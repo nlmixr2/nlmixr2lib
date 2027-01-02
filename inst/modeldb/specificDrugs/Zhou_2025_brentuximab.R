@@ -3,7 +3,7 @@ Zhou_2025_brentuximab <- function() {
   reference <- "Zhou X, Mould DR, Gore L, Bai X, Gupta N. Optimizing Brentuximab Vedotin Dosing in Pediatric Patients with Advanced Hodgkin Lymphoma: A Population Pharmacokinetic and Exposure-Response Analysis. Clin Pharmacol Ther. 2025;117(6):1803-1810. doi:10.1002/cpt.3629. PMID 40095373."
   vignette <- "Zhou_2025_brentuximab"
   paper_specific_compartments <- c("lag")
-  paper_specific_parameters <- c("lklag_mmae")
+  paper_specific_parameters <- c("lk_lag_central_mmae")
 
   units <- list(
     time = "h",
@@ -153,7 +153,7 @@ Zhou_2025_brentuximab <- function() {
     lvp_mmae   <- log(2.74);     label("MMAE peripheral volume (L)")                               # Zhou 2025 Table S2: 2.74 (0.7% RSE)
     lkd_mmae   <- log(0.0186);   label("MMAE binding rate constant (1/h)")                         # Zhou 2025 Table S2: 0.0186 (0.4% RSE)
     lalfm_mmae <- log(0.00462);  label("Decay rate of ADC->MMAE proteolytic-conversion fraction (1/h)") # Zhou 2025 Table S2: 0.00462 (0.7% RSE)
-    lklag_mmae <- log(60.8);     label("Lag-compartment empty rate constant (1/h)")              # Zhou 2025 Table S2: 60.8 (1.3% RSE)
+    lk_lag_central_mmae <- log(60.8);     label("Lag-compartment empty rate constant (1/h)")              # Zhou 2025 Table S2: 60.8 (1.3% RSE)
     # FM (fraction metabolized) is fixed to 1 in Zhou 2025 Table S2 — encoded
     # as a literal constant in model() rather than an estimated parameter.
 
@@ -225,7 +225,7 @@ Zhou_2025_brentuximab <- function() {
     vp_mmae <- exp(lvp_mmae)
     kd      <- exp(lkd_mmae + etalkd_mmae) * nalb^cov_alb_kd_mmae
     alfm    <- exp(lalfm_mmae + etalalfm_mmae) * cov_nonhl_alfm_mmae^nonhl
-    klag    <- exp(lklag_mmae)
+    k_lag_central_mmae    <- exp(lk_lag_central_mmae)
 
     # 3. Micro-constants
     k10 <- cl_adc  / v1_adc
@@ -252,8 +252,8 @@ Zhou_2025_brentuximab <- function() {
     d/dt(peripheral1)      <-  k12 * central - k21 * peripheral1
     d/dt(peripheral2)      <-  k13 * central - k31 * peripheral2
     d/dt(target)           <- -kd * target * central
-    d/dt(lag)              <-  kd * target * central + fmt * k10 * central - klag * lag
-    d/dt(central_mmae)     <-  klag * lag - (k40 + k47) * central_mmae + k74 * peripheral1_mmae
+    d/dt(lag)              <-  kd * target * central + fmt * k10 * central - k_lag_central_mmae * lag
+    d/dt(central_mmae)     <-  k_lag_central_mmae * lag - (k40 + k47) * central_mmae + k74 * peripheral1_mmae
     d/dt(peripheral1_mmae) <-  k47 * central_mmae - k74 * peripheral1_mmae
 
     # 6. Observations and residual error. The Zhou 2025 NONMEM dataset uses

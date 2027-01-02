@@ -124,10 +124,10 @@ is run in code below and covers all 19 estimated parameters.
 | `lkout_HR` | kout_HR | 11.6 1/h | | 19.1 | 7.27 - 15.9 | Table 5 |
 | `lkout_SV` | kout_SV | 0.126 1/h | | 30.7 | 0.0501 - 0.202 | Table 5 |
 | `lkout_TPR` | kout_TPR | 3.58 1/h | | 29.1 | 1.54 - 5.62 | Table 5 |
-| `lfb0` | FB0 | 0.00290 1/mmHg | | 5.93 | 0.00256 - 0.00324 | Table 5 |
+| `lgain_feedback_map` | FB0 | 0.00290 1/mmHg | | 5.93 | 0.00256 - 0.00324 | Table 5 |
 | `cov_bslmap_fb` | FB0_MAP | -1.98 | | 10.6 | -2.39 - -1.57 | Table 5; Equation 9 |
-| `lhrsv` | HR_SV | 0.312 | | 15.6 | 0.216 - 0.408 | Table 5 |
-| `lkhd` | kHD | 4.70 1/h | | 8.19 | 3.95 - 5.45 | Table 5 |
+| `lslope_hr_sv` | HR_SV | 0.312 | | 15.6 | 0.216 - 0.408 | Table 5 |
+| `lkdecay_handling` | kHD | 4.70 1/h | | 8.19 | 3.95 - 5.45 | Table 5 |
 | `lphd_hr` | P_HR | 0.632 | | 9.67 | 0.512 - 0.752 | Table 5 |
 | `lphd_tpr` | P_TPR | 0.331 | | 12.9 | 0.247 - 0.415 | Table 5 |
 | `hor_HR` | hor_HR | 8.73 h | | 3.10 | 8.20 - 9.26 | Table 5 |

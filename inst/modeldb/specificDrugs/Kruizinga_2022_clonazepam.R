@@ -124,6 +124,8 @@ Kruizinga_2022_clonazepam <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lfcontam_saliva", "lfsaliva_max")
+
   ini({
     # Plasma kinetics (Kruizinga 2022 Table 2)
     lka <- log(1.106); label("Absorption rate constant, slow-absorption class (1/h)") # Table 2 'theta ka - slow group' = 1.106 (RSE 12.8%)

@@ -45,8 +45,6 @@ Huang_2026_cholecalciferol_pbpk <- function() {
   # serum 25(OH)D3 was reported); the vitamin D3 states are mechanistic and
   # carry no measured matrix of their own. The assayed quantity is serum
   # 25(OH)D3, read off the venous 25(OH)D3 compartment.
-  paper_specific_parameters <- c("lmclh")
-
   compartmentData <- list(
     depot = list(
       analyte = "cholecalciferol",
@@ -186,7 +184,7 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     # ---------------------------------------------------------------
     lka <- fixed(log(0.19))
     label("Vitamin D3 first-order absorption rate constant (h^-1)")  # Muhamad 2025 Table S4 (Huang 2026 Model 2 physiology): Ka = 0.19 h^-1
-    lmclh <- fixed(log(0.222))
+    lcl_hepatic_repeated_dose <- fixed(log(0.222))
     label("Vitamin D3 hepatic clearance after repeated daily dosing MCLH (L/h)")  # Muhamad 2025 Table S4: MCLH = 0.222 (see vignette Errata on the unit label)
     lpc_liver <- fixed(log(1))
     label("Vitamin D3 liver:venous-blood partition coefficient Kpl (unitless)")  # Muhamad 2025 Table S4: Kpl = 1
@@ -199,7 +197,7 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     # ---------------------------------------------------------------
     lpc_liver_25d3 <- fixed(log(1))
     label("25(OH)D3 liver:venous-blood partition coefficient Kp25l (unitless)")  # Muhamad 2025 Table S4: Kp25l = 1
-    lc50 <- fixed(log(86.3))
+    lec50_cl <- fixed(log(86.3))
     label("25(OH)D3 concentration at half-maximum clearance rate C50 (nmol/L)")  # Muhamad 2025 Table S4: C50 = 86.3 nmol/L
     lhill <- fixed(log(5.64))
     label("Hill exponent of the sigmoidal 25(OH)D3 clearance (unitless)")  # Muhamad 2025 Table S4: gamma = 5.64
@@ -258,12 +256,12 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     # 2. INDIVIDUAL PARAMETERS
     # =================================================================
     ka <- exp(lka)
-    mclh <- exp(lmclh)
+    cl_hepatic_repeated_dose <- exp(lcl_hepatic_repeated_dose)
     pc_liver <- exp(lpc_liver)
     pc_other <- exp(lpc_other)
     pc_liver_25d3 <- exp(lpc_liver_25d3)
     pc_other_25d3 <- exp(lpc_other_25d3 + etalpc_other_25d3)
-    c50 <- exp(lc50)
+    ec50_cl <- exp(lec50_cl)
     hill <- exp(lhill)
 
     # Huang 2026 Section 2.4: every lumped volume is directly proportional
@@ -283,7 +281,7 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     #    formation at the measured baseline. The factor 1/Fm = 3 restores
     #    the vitamin D3 production that forms that much 25(OH)D3.
     # =================================================================
-    endog <- clmax * D25OH_BL^hill / (c50^hill + D25OH_BL^hill) *
+    endog <- clmax * D25OH_BL^hill / (ec50_cl^hill + D25OH_BL^hill) *
       D25OH_BL / fm_25d3
 
     # =================================================================
@@ -298,7 +296,7 @@ Huang_2026_cholecalciferol_pbpk <- function() {
 
     d/dt(depot) <- -ka * depot
     d/dt(venous) <- q_liver * cliver + q_other * cother - q_co * cvenous
-    d/dt(liver) <- q_liver * carterial - q_liver * cliver - mclh * cliver +
+    d/dt(liver) <- q_liver * carterial - q_liver * cliver - cl_hepatic_repeated_dose * cliver +
       endog + ka * depot
     d/dt(other) <- q_other * carterial - q_other * cother
     d/dt(arterial) <- q_co * cvenous - q_liver * carterial - q_other * carterial
@@ -315,12 +313,12 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     c25_venous <- venous_25d3 / v_venous
     c25_arterial <- arterial_25d3 / v_arterial
 
-    cl_25d3 <- clmax * c25_liver^hill / (c50^hill + c25_liver^hill)
+    cl_25d3 <- clmax * c25_liver^hill / (ec50_cl^hill + c25_liver^hill)
 
     d/dt(venous_25d3) <- q_liver * c25_liver + q_other * c25_other -
       q_co * c25_venous
     d/dt(liver_25d3) <- q_liver * c25_arterial - q_liver * c25_liver +
-      fm_25d3 * mclh * cliver - cl_25d3 * c25_liver
+      fm_25d3 * cl_hepatic_repeated_dose * cliver - cl_25d3 * c25_liver
     d/dt(other_25d3) <- q_other * c25_arterial - q_other * c25_other
     d/dt(arterial_25d3) <- q_co * c25_venous - q_liver * c25_arterial -
       q_other * c25_arterial
@@ -333,10 +331,10 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     #    that ENDOG sustains under MCLH.
     # =================================================================
     depot(0) <- 0
-    venous(0) <- endog / mclh * v_venous
-    liver(0) <- endog / mclh * v_liver * pc_liver
-    other(0) <- endog / mclh * v_other * pc_other
-    arterial(0) <- endog / mclh * v_arterial
+    venous(0) <- endog / cl_hepatic_repeated_dose * v_venous
+    liver(0) <- endog / cl_hepatic_repeated_dose * v_liver * pc_liver
+    other(0) <- endog / cl_hepatic_repeated_dose * v_other * pc_other
+    arterial(0) <- endog / cl_hepatic_repeated_dose * v_arterial
     venous_25d3(0) <- D25OH_BL * v_venous
     liver_25d3(0) <- D25OH_BL * v_liver * pc_liver_25d3
     other_25d3(0) <- D25OH_BL * v_other * pc_other_25d3

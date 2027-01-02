@@ -69,7 +69,7 @@ table below collects them in one place for review.
 | `lfdepot` (F) | log(0.137) | Table 4, Original dataset Mean, F (13.7%) |
 | `lka` (FIXED) | log(4.5 1/h) | Table 4, Original dataset, ka fixed; from Jusko 1995 (ref 10) |
 | `tcl50` | 3.81 days | Table 4, Original dataset Mean, TCL50 |
-| `gamma_cl` | 2.54 | Table 4, Original dataset Mean, gCl |
+| `cl_time_hill` | 2.54 | Table 4, Original dataset Mean, gCl |
 | `cov_pred_dose_high_cl` (theta_PRD) | 0.575 | Table 4, Original dataset Mean, qPRD |
 | `etalcl` IIV (%CV 31%) | log(0.31^2 + 1) | Table 4, wClmin (%) |
 | `etalvc` IIV (%CV 79%) | log(0.79^2 + 1) | Table 4, wV (%) |
@@ -270,7 +270,7 @@ effect) and `PRED_DOSE = 30 mg/day` (high-dose effect active).
 ```{r figure-2}
 pod_grid <- seq(0, 15, length.out = 200)
 tcl50     <- 3.81
-gamma_cl  <- 2.54
+cl_time_hill  <- 2.54
 clmin     <- 1.81
 theta_prd <- 0.575
 
@@ -279,7 +279,7 @@ cl_by_pod <- tibble::tibble(
   cohort = rep(c("typical_PRED_22mg", "high_PRED_30mg"), each = length(pod_grid))
 ) |>
   dplyr::mutate(
-    pod_effect  = 1 + POD^gamma_cl / (POD^gamma_cl + tcl50^gamma_cl),
+    pod_effect  = 1 + POD^cl_time_hill / (POD^cl_time_hill + tcl50^cl_time_hill),
     pred_effect = ifelse(cohort == "high_PRED_30mg", 1 + theta_prd, 1),
     CL          = clmin * pod_effect * pred_effect
   )
@@ -374,7 +374,7 @@ nca_res  <- PKNCA::pk.nca(nca_data)
 ```{r nca_compare}
 # Analytical one-compartment first-order absorption (oral) expectations at
 # POD = 1, PRED_DOSE = 22 mg/day (no high-dose boost).
-cl_at_pod1 <- clmin * (1 + 1^gamma_cl / (1^gamma_cl + tcl50^gamma_cl))   # L/h
+cl_at_pod1 <- clmin * (1 + 1^cl_time_hill / (1^cl_time_hill + tcl50^cl_time_hill))   # L/h
 v   <- 98.4                                                              # L
 f   <- 0.137                                                             # fraction
 ka  <- 4.5                                                               # 1/h
@@ -436,7 +436,7 @@ knitr::kable(
   registered canonical `PRED_DOSE` (mg/day). The 25 mg/day threshold in
   the model is then a daily-dose threshold.
 - `POD = 1` anchor. The paper states `POD = 1` corresponds to the
-  transplantation date. To avoid evaluating `POD^gamma_cl` at `POD = 0`
+  transplantation date. To avoid evaluating `POD^cl_time_hill` at `POD = 0`
   in the recovery curve (numerically `0^2.54 = 0`, which makes the
   bracket equal to 1 = the correct CLmin limit but can be sensitive to
   rounding in some implementations), the vignette anchors simulations at

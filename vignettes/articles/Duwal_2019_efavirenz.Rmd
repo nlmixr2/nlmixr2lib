@@ -87,8 +87,8 @@ The same information is available programmatically via
 | `ic50_fold_*`, `hill_fold_*`, `fitness_*` | Y181C 2.8 / 0.9 / 0.78; K103N 89.1 / 0.83 / 0.74; G190S 72.1 / 0.6 / 0.24 | Table 2 (Sampah 2011) |
 | `etalic50`, `etahill` | 0.0274, 0.0064 | Table 2 (sd 0.9 on 5.4; sd 0.08) |
 | Viral ODEs | reactions (6)-(11) | Section 3.3 |
-| `lambda_t`, `delta_t`, `delta_t1`, `delta_t2`, `delta_pic_t`, `k_t`, `beta_t`, `n_t`, `cl_virus_naive` | 2e9, 0.02, 0.02, 1, 0.35, 0.35, 8e-12, 670, 2.3 | Table 3 |
-| `rho_rev` | 0.5 | Section 3.3 |
+| `kprod_tcell_uninfected`, `kdeath_tcell_uninfected`, `kdeath_tcell_early`, `kdeath_tcell_infected`, `kdeg_pic_tcell`, `k_tcell_early_tcell_infected`, `kinfect_tcell`, `prod_virus_tcell`, `cl_virus_naive` | 2e9, 0.02, 0.02, 1, 0.35, 0.35, 8e-12, 670, 2.3 | Table 3 |
+| `prob_reverse_transcription` | 0.5 | Section 3.3 |
 | `phi_*` | Eq. (13), single virion | Section 3.6, Figure 2A |
 
 The prophylactic efficacy `phi` is the one place where the model goes beyond

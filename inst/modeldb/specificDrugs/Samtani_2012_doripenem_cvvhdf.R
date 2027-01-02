@@ -75,7 +75,7 @@ Samtani_2012_doripenem_cvvhdf <- function() {
     lvp <- log(23.7); label("Peripheral volume of distribution V2 (L)") # Supplementary Table 1, CVVHDF: V2 mean 23.7 (SD 8.2) L
 
     # CVVHDF clearance = QCRRT x Sc; Sc fixed from Cirillo 2011.
-    sc_crrt <- fixed(0.7); label("Doripenem saturation coefficient across the CVVHDF membrane (unitless)") # Supplementary Table 1, CVVHDF: Sc mean 0.7 (SD 0.1); footnote 'QCRRT and Sc are fixed parameters based on Cirillo et al. (2011)'
+    sieving_crrt <- fixed(0.7); label("Doripenem saturation coefficient across the CVVHDF membrane (unitless)") # Supplementary Table 1, CVVHDF: Sc mean 0.7 (SD 0.1); footnote 'QCRRT and Sc are fixed parameters based on Cirillo et al. (2011)'
 
     # Residual renal clearance (simulations only): Nandy 2010 total-clearance
     # relationship CL = 13.6 x (CrCL/98)^0.659 (Introduction) less the 3.7 L/h
@@ -107,7 +107,7 @@ Samtani_2012_doripenem_cvvhdf <- function() {
   model({
     cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * cov_dis_arf_cl_nonrenal^DIS_ARF
     cl_renal <- max(0, exp(lcl_crcl98) * (CRCL / 98)^cov_crcl_cl - cl_nonrenal_healthy)
-    cl_crrt <- sc_crrt * RRT_CRRT_EFFLUENT_FLOW / 1000
+    cl_crrt <- sieving_crrt * RRT_CRRT_EFFLUENT_FLOW / 1000
     cl <- cl_nonrenal + cl_renal + cl_crrt
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
@@ -123,7 +123,7 @@ Samtani_2012_doripenem_cvvhdf <- function() {
     # Total plasma doripenem (mg / L).
     Cc <- central / vc
     # Unbound plasma doripenem, the concentration compared with the MIC.
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ lnorm(expSd)
   })
 }

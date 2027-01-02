@@ -116,14 +116,14 @@ The per-parameter origin is also recorded as an in-file comment next to each
 | `lktr_cd34` (ktr_pd) | 0.059 1/h | Table 2, "ktr_pd (h-1)"; RSE 3.79%; also `kprol` and `kel` per Figure 1 and Discussion |
 | `lemax` | 1.15 | Table 2, "Emax"; RSE 8.11%; bootstrap median 0.6 (0.274-1.308) |
 | `lec50` | 0.11 ng/mL | Table 2, "EC50 (ng/mL)"; RSE 32.2%; bootstrap median 0.0081 (0.000164-0.197) |
-| `lgamma` | 0.2 | Table 2, "Gamma"; RSE 8.42%; Figure 1 feedback term |
+| `lpow_feedback` | 0.2 | Table 2, "Gamma"; RSE 8.42%; Figure 1 feedback term |
 | IIV `etalvc` | omega 0.11 (CV 10.89%) | Table 2 IIV block, footnote b ("IIV and IOV are presented as SD (CV)") |
 | IIV `etalcl` | omega 0.23 (CV 23.31%) | Table 2 IIV block |
 | IIV `etalktr` | omega 0.13 (CV 12.88%) | Table 2 IIV block |
 | IIV `etalrbase` | omega 0.4 (CV 41.81%) | Table 2 IIV block |
 | IIV `etalktr_cd34` | omega 0.16 (CV 16.46%) | Table 2 IIV block |
 | IIV `etalemax` | omega 0.24 (CV 24.61%) | Table 2 IIV block |
-| IIV `etalgamma` | omega 0.34 (CV 34.89%) | Table 2 IIV block |
+| IIV `etalpow_feedback` | omega 0.34 (CV 34.89%) | Table 2 IIV block |
 | IOV `etaiov_ktr_*` | gamma 0.22 (CV 21.94%) | Table 2 IOV block, "gamma ktr_pk" |
 | IOV `etaiov_rbase_*` | gamma 0.15 (CV 14.95%) | Table 2 IOV block, "gamma N0" |
 | `addSd` | 0.4 ng/mL | Table 2, "Magnitude of additive error for G-CSF" |

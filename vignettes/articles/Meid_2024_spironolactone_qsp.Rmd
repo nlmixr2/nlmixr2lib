@@ -147,7 +147,7 @@ tribble(
   ~Parameter, ~Value, ~`Source location`,
   "hyperaldo", "0 (fixed)", "Figure A4 caption: 'The nominal (starting) value of the latter is set to zero in case of no hyperaldosteronism (A) or set to 0.1 in case of little hyperaldosteronism (B)'",
   "etalkin, etalmr", "CV 80%", "Section 2 (fourth workflow step): CV 131% for potassium intake and MR abundance, 'capped to a maximum of 80%' in the application",
-  "etalnain", "CV 5.2%", "Section 2 (fourth workflow step)",
+  "etalintake_sodium", "CV 5.2%", "Section 2 (fourth workflow step)",
   "etalv_ecf", "CV 18%", "Section 2 (fourth workflow step)",
   "etahyperaldo", "CV 36%", "Section 2 (fourth workflow step)",
   "propSd", "0.075 (fixed)", "Figure A6 caption: simulated potassium values 'multiplied with mean 1 and SD of 0.075'; Figure A7 uses 0.1 for a higher-noise scenario",
@@ -177,13 +177,13 @@ tribble(
   "nephrons_ref", "2,000,000",
   "Reproduces four printed constants exactly: `Na_out_loH0` = 1.38888888888889, `norm_Na_reabsorption_MCD` = 0.625, `potassium_in_MCD0` = 0.0945866666666666, `eta_MCD0` = 0.154214829433323.",
   "not given; 2e6 is the classical adult nephron count",
-  "lnain", "0.0694444444444444 mEq/min",
+  "lintake_sodium", "0.0694444444444444 mEq/min",
   "The only value at which the aldosterone sodium term `max(0, exp(-m_Na_ALDO * (Nain - norm_Na_intake)) - 1)` is exactly zero, i.e. aldosterone sits at `norm_Aldo`. Also required by the `Na_out_loH0` and `norm_Na_reabsorption_MCD` identities above. Equals 100 mEq/day.",
   "[0.01; 0.17] mEq/min (Section 4.3.2)",
   "lkin", "0.08 mEq/min",
   "At steady state `d/dt(K) = 0` forces Kin = urinary excretion = `potassium_in_MCD0 * (1 - eta_MCD0)` = 0.0945866666666666 * 0.845785170566677 = 0.08 exactly. Equals 115 mEq/day.",
   "[0.073; 0.084] mEq/min (Section 4.3.2)",
-  "lmr", "1",
+  "lsf_mr_abundance", "1",
   "Printed `MR_value_init = 1`; Section 4.3.2 describes the global-SA range as 'factors for mineral corticoid receptor abundance [0.8; 1.2]', i.e. a multiplicative factor centred on 1.",
   "[0.8; 1.2] (Section 4.3.2)",
   "gfr_ref", "125 mL/min",
@@ -393,9 +393,9 @@ n_sub <- 200                       # 200 per arm is the library cap
 draw <- data.frame(
   id        = seq_len(n_sub),
   lkin      = log(runif(n_sub, 0.073, 0.084)),
-  lnain     = log(runif(n_sub, 0.01, 0.17)),
+  lintake_sodium     = log(runif(n_sub, 0.01, 0.17)),
   lv_ecf    = log(runif(n_sub, 10000, 25000)),
-  lmr       = log(runif(n_sub, 0.8, 1.2)),
+  lsf_mr_abundance       = log(runif(n_sub, 0.8, 1.2)),
   hyperaldo = runif(n_sub, -0.5, 0.5)
 )
 ev <- rxode2::et(amt = 0, cmt = "depot") |>
@@ -462,7 +462,7 @@ bind_rows(
            `Plasma K (mmol/L)` = tail(o$plasmaK, 1))
   }),
   lapply(c(0.01, 0.0694444, 0.17), function(na) {
-    o <- sim(days = 1, lnain = log(na))
+    o <- sim(days = 1, lintake_sodium = log(na))
     tibble(Perturbation = "Sodium intake",
            Value = na, `Aldosterone (source units)` = tail(o$aldo, 1),
            `Plasma K (mmol/L)` = tail(o$plasmaK, 1))
@@ -480,9 +480,9 @@ Meid 2024 states that "the effect of mineral corticoid receptor abundance
 becomes relevant for a situation with at least mild hyperaldosteronism".
 
 ```{r sa-mr}
-expand.grid(mr = c(0.8, 1.0, 1.2), hyperaldo = c(0, 0.1)) |>
+expand.grid(sf_mr_abundance = c(0.8, 1.0, 1.2), hyperaldo = c(0, 0.1)) |>
   rowwise() |>
-  mutate(`Plasma K at 24 h` = tail(sim(days = 1, lmr = log(mr),
+  mutate(`Plasma K at 24 h` = tail(sim(days = 1, lsf_mr_abundance = log(sf_mr_abundance),
                                        hyperaldo = hyperaldo)$plasmaK, 1)) |>
   ungroup() |>
   group_by(hyperaldo) |>
@@ -676,7 +676,7 @@ and are back-transformed in `model()`. Values are unchanged throughout.
 
 **Initial conditions written as products.** `K_init = 63` and
 `intracellular_K_init = 3750000` are encoded as `v_ecf * norm_plasma_k` and
-`v_ic * nom_intracellular_k_conc`. These evaluate to exactly the printed numbers
+`v_intracellular * nom_intracellular_k_conc`. These evaluate to exactly the printed numbers
 at the typical values, but keep the baseline at the physiological 4.2 mmol/L
 when `V_ecf` carries its 18% inter-individual variability -- which matches the
 source's own workflow, where the initial state is derived per patient from that

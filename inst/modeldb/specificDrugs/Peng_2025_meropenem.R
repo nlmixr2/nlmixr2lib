@@ -88,7 +88,7 @@ Peng_2025_meropenem <- function() {
       description = "Procalcitonin",
       units = "ng/mL",
       type = "continuous",
-      notes = "Peng 2025 Methods: screened; not retained. Cohort values not tabulated. Documentation only. The paper writes the covariate as PCT; the canonical column in inst/references/covariate-columns.md is PROCALCITONIN spelled out, because a bare PCT collides with the _PCT percent suffix (BODYFAT_PCT, RACE_ASIAN_PCT, CUM_FLUID_BAL_PCT and others) and with PCT = proximal convoluted tubule in Lu_2014_sglt_qsp.R. The units above are the conventional clinical ones (ng/mL = ug/L), not a source-paper statement."
+      notes = "Peng 2025 Methods: screened; not retained. Cohort values not tabulated. Documentation only. The paper writes the covariate as PCT; the canonical column in data-raw/registers/covariates/ is PROCALCITONIN spelled out, because a bare PCT collides with the _PCT percent suffix (BODYFAT_PCT, RACE_ASIAN_PCT, CUM_FLUID_BAL_PCT and others) and with PCT = proximal convoluted tubule in Lu_2014_sglt_qsp.R. The units above are the conventional clinical ones (ng/mL = ug/L), not a source-paper statement."
     ),
     DIS_SEPSIS = list(
       description = "Sepsis (versus other infection) indicator",

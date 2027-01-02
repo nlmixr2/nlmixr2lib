@@ -1,0 +1,293 @@
+---
+title: "VH4524184 HIV-1 RNA exposure-response (Rogg 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{VH4524184 HIV-1 RNA exposure-response (Rogg 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Rogg_2026_VH4524184"))$reference`
+* Article: <https://doi.org/10.1093/cid/ciag357>
+* Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13715974/>
+
+Rogg et al. (2026) report the proof-of-concept phase 2a trial (NCT06214052) of
+**VH4524184** (VH-184), a third-generation HIV-1 integrase strand transfer
+inhibitor being developed for long-acting use. The compound has no INN, so the
+development code is used for the model name. Antiretroviral-naive adults took
+oral VH4524184 10, 50 or 300 mg, or placebo, on days 1, 4 and 7, and started
+standard-of-care combination therapy on day 10.
+
+Pharmacokinetics were characterised by noncompartmental analysis only. The
+exposure-response analysis related steady-state (day 7/10) exposure metrics
+(Cmax, Cmin, Ctau, AUC0-tau) to the change from baseline in log10 HIV-1 RNA
+with simple and sigmoid Emax models. The final model is a **simple Emax model
+with the Hill coefficient equal to 1 and E0 fixed at 0**, driven by **Cmin**
+(Results, Figure 3):
+
+$$ \Delta \log_{10}\text{RNA} = E_0 + E_{max} \cdot \frac{C_{min}}{EC_{50} + C_{min}},
+\quad E_0 = 0,\; E_{max} = -2.54\ \log_{10}\ \text{copies/mL},\; EC_{50} = 0.099\ \mu\text{g/mL}. $$
+
+The packaged model writes Emax as a positive magnitude with the minus sign
+explicit, `d_viral_load = e0 - emax * CTROUGH / (ec50 + CTROUGH)`, which is the
+same curve. Cmin enters as the covariate `CTROUGH` (the library's trough
+exposure column, for which `Cmin` is a registered alias), in ug/mL. There is
+no PK model, no dose event and no ODE.
+
+```{r load-model}
+mod <- readModelDb("Rogg_2026_VH4524184")
+
+# The model is static: no ODE states and no dose events. The event table is a
+# plain observation frame carrying the driving covariate, with
+# cmt = NA_character_ because there is no compartment to point at.
+#
+# rxode2 warns "multi-subject simulation without 'omega'" on every solve: the
+# model has no random effects, so there is no omega to supply. Only that
+# message is muffled; any other warning propagates.
+solve_static <- function(mod, ctrough, ...) {
+  ev <- data.frame(
+    id = seq_along(ctrough),
+    CTROUGH = ctrough,
+    time = 0,
+    evid = 0,
+    amt = 0,
+    cmt = NA_character_
+  )
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod, events = ev, ...)),
+    warning = function(w) {
+      if (grepl("without.*'omega'", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+```
+
+# Population
+
+Twenty-two participants were randomised at 14 centres in Argentina, Canada,
+Italy, Spain and the United States (Table 1): 6 to 10 mg, 6 to 50 mg, 7 to
+300 mg and 3 to placebo. Entry required HIV-1 RNA of at least 3000 copies/mL,
+a CD4+ count of at least 200 cells/mm^3, a BMI of 18.5-31.0 kg/m^2 and no
+prior antiretroviral therapy. Overall, 86% were male, 68% White, 14% American
+Indian or Alaska Native, 14% Black and 5% Asian, and 59% of Hispanic or Latin
+American ethnicity, with a median age of 32 (range 19-60) years. Mean baseline
+HIV-1 RNA was 5.00, 4.74, 4.32 and 4.42 log10 copies/mL in the 10, 50, 300 mg
+and placebo groups. One 300 mg participant with a baseline HIV-1 RNA of 838
+copies/mL was excluded from the Emax analysis (Figure 3 footnote), leaving 18
+VH4524184 recipients in it.
+
+```{r population}
+pop <- rxode2::rxode(mod)$population
+str(pop[c("species", "n_subjects", "disease_state", "endpoint")])
+```
+
+# Source trace
+
+| Parameter / equation | Value | Source location |
+|---|---|---|
+| `d_viral_load = e0 - emax * CTROUGH / (ec50 + CTROUGH)` | n/a | Methods, "Statistical and Exposure-Response Analysis" (simple and sigmoid Emax models); Results, "Pharmacokinetics and Exposure-Response Analysis" (simple Emax, Hill coefficient = 1) |
+| `e0` | 0 (fixed) | Results: "E0 = 0" |
+| `lemax` = log(2.54) | 2.54 log10 copies/mL decline (printed as -2.54) | Results and Discussion, Cmin metric |
+| `lec50` = log(0.099) | 0.099 ug/mL | Results and Discussion, Cmin metric |
+| `addSd` | 0 (fixed) | not reported |
+| `CTROUGH` definition (observed steady-state Cmin, day 7/10) | n/a | Methods; Results; Figure 3 |
+| Day 7 Cmin and Ctau per dose group | see below | Table 2 |
+| Mean maximum change in HIV-1 RNA per dose group | see below | Abstract; Results, "Efficacy"; Figure 2 |
+
+# Structural verification
+
+These checks are algebraic identities of the encoding and are asserted at
+machine precision.
+
+```{r structural}
+chk <- solve_static(mod, c(0, 0.099, 1e9))
+pred <- chk$d_viral_load
+
+stopifnot(
+  # Zero exposure (placebo) returns E0 = 0.
+  isTRUE(all.equal(pred[1], 0)),
+  # At CTROUGH = EC50 the response is exactly half of Emax.
+  isTRUE(all.equal(pred[2], -2.54 / 2, tolerance = 1e-12)),
+  # At saturating exposure the response tends to Emax = -2.54.
+  abs(pred[3] - (-2.54)) < 1e-6
+)
+round(pred, 4)
+```
+
+# Reproducing the per-dose antiviral response
+
+The paper does not print the individual Cmin values or the fitted curve's
+predictions, but it does print each dose group's day 7 Cmin (geometric mean,
+Table 2) and its mean maximum change from baseline in HIV-1 RNA (Results and
+Figure 2: -1.17, -2.15 and -2.31 log10 copies/mL at 10, 50 and 300 mg). The
+model evaluated at each group's Cmin should track those means.
+
+Agreement is not exact, for three reasons. The observed values are means of 6-7
+subjects whose individual Cmin span a 60-180% CV. Table 2 rounds Cmin to one
+decimal in ug/mL, so the 10 mg value of 0.1 ug/mL stands for anything from 0.05
+to 0.15 ug/mL, and over that range the model's response runs from -0.85 to -1.53
+log10 copies/mL. And the 300 mg mean includes the participant who was excluded
+from the fit. The 300 mg Cmin geometric mean (2.9 ug/mL, CV 184%) is also higher
+than that group's Ctau (1.2 ug/mL), which the paper does not explain. At either
+value the model sits on the plateau of the curve, so the 300 mg prediction is
+evaluated at both.
+
+```{r per-dose}
+tab2 <- tibble::tibble(
+  group = c("10 mg", "50 mg", "300 mg", "300 mg (Ctau)"),
+  exposure = c(0.1, 0.5, 2.9, 1.2),
+  observed = c(-1.17, -2.15, -2.31, -2.31)
+)
+tab2$predicted <- solve_static(mod, tab2$exposure)$d_viral_load
+tab2$difference <- tab2$predicted - tab2$observed
+
+# Deterministic: a fixed curve at transcribed exposures, no random draws. A
+# wrong sign on Emax, an EC50 slipped by a factor of 10 (0.99 or 0.0099 ug/mL)
+# or a unit slip (ng/mL read as ug/mL) moves the 10 mg and 50 mg predictions by
+# far more than these bounds; the largest residue (0.15 at 300 mg) is within
+# the standard error of a 7-subject mean.
+stopifnot(
+  median(abs(tab2$difference)) < 0.15,
+  max(abs(tab2$difference)) < 0.25
+)
+
+tab2 |>
+  dplyr::rename(
+    "Group" = group,
+    "Table 2 day 7 exposure (ug/mL)" = exposure,
+    "Observed mean maximum change (log10 copies/mL)" = observed,
+    "Model (log10 copies/mL)" = predicted,
+    "Model - observed" = difference
+  ) |>
+  knitr::kable(digits = c(0, 2, 2, 3, 3))
+```
+
+## Averaging over the cohort's spread of exposure
+
+Because the Emax curve is nonlinear, the mean response of a group need not
+equal the response at the group's geometric-mean exposure. The chunk
+below draws 200 log-normal Cmin values per dose group from the Table 2
+geometric mean and between-participant CV, and averages the model's response
+over them. This is a sensitivity check on the comparison above, not a
+reproduction of the fit.
+
+```{r cohort}
+# The exposures are drawn with base R's rnorm(), so base R's seed applies.
+set.seed(20260612)
+cohort <- tibble::tibble(
+  group = rep(c("10 mg", "50 mg", "300 mg"), each = 200),
+  gm = rep(c(0.1, 0.5, 2.9), each = 200),
+  cv = rep(c(66.1, 59.7, 184.1), each = 200) / 100
+)
+cohort$CTROUGH <- cohort$gm * exp(sqrt(log(cohort$cv^2 + 1)) * rnorm(nrow(cohort)))
+cohort$d_viral_load <- solve_static(mod, cohort$CTROUGH)$d_viral_load
+stopifnot(!anyNA(cohort$d_viral_load))
+
+cohort_summary <- cohort |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    mean_pred = mean(d_viral_load),
+    median_pred = median(d_viral_load),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    tibble::tibble(
+      group = c("10 mg", "50 mg", "300 mg"),
+      observed = c(-1.17, -2.15, -2.31)
+    ),
+    by = "group"
+  ) |>
+  dplyr::arrange(match(group, c("10 mg", "50 mg", "300 mg")))
+
+# The group mean is a robust statistic of 200 draws; a mis-transcribed
+# parameter moves it by several tenths.
+stopifnot(abs(cohort_summary$mean_pred - cohort_summary$observed) < 0.35)
+
+cohort_summary |>
+  dplyr::rename(
+    "Group" = group,
+    "Mean model response (log10 copies/mL)" = mean_pred,
+    "Median model response (log10 copies/mL)" = median_pred,
+    "Observed mean maximum change (log10 copies/mL)" = observed
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+# Replicating Figure 3
+
+Replicates the fitted curve of Figure 3 of Rogg 2026: the Emax model of the
+change in HIV-1 RNA against steady-state Cmin. The individual data of the
+published figure are not reproduced; the dose-group Table 2 Cmin geometric
+means are marked with the observed mean maximum change of each group.
+
+```{r fig3, fig.width = 7, fig.height = 4.5}
+curve <- data.frame(CTROUGH = exp(seq(log(0.005), log(10), length.out = 200)))
+curve$pred <- solve_static(mod, curve$CTROUGH)$d_viral_load
+points <- tab2[1:3, ]
+points$group <- factor(points$group, levels = points$group)
+
+ggplot(curve, aes(CTROUGH, pred)) +
+  geom_line() +
+  geom_hline(yintercept = -2.54, linetype = "dotted") +
+  geom_point(data = points, aes(exposure, observed, shape = group), size = 2.5) +
+  scale_x_log10() +
+  labs(
+    x = "Steady-state Cmin (ug/mL)",
+    y = "Change from baseline in\nHIV-1 RNA (log10 copies/mL)",
+    shape = "Dose group\n(observed mean)",
+    title = "Replicates Figure 3 of Rogg 2026"
+  ) +
+  theme_bw()
+```
+
+# PKNCA
+
+There is no structural PK model in this paper, so there is no simulated
+concentration profile for PKNCA to analyse: the exposure is the model's input.
+The paper's noncompartmental results (Table 2) are recorded in the `CTROUGH`
+covariate notes and used above.
+
+# Assumptions and deviations
+
+* **Residual error not reported.** The article and its supplement give no
+  residual variance or standard errors, so `addSd` is fixed at 0 and the model
+  returns the typical response. A stochastic simulation would need a residual
+  SD the paper does not provide.
+* **Endpoint wording.** Methods name the exposure-response endpoint as the
+  maximum change from baseline in log10 HIV-1 RNA; Results describe the
+  reduction from baseline to day 10. The two coincide for most participants
+  because HIV-1 RNA was still falling at day 10 (Figure 2). The output is
+  encoded under the library's change-from-baseline viral-load output
+  `d_viral_load`.
+* **Sign convention.** The paper prints Emax as -2.54 log10 copies/mL. The
+  model keeps the minus sign explicit so that `emax` is positive and can be
+  estimated on the log scale; the curve is identical.
+* **Cmin, not Ctau.** The paper distinguishes the minimum observed
+  concentration (Cmin) from the concentration at the end of the dosing interval
+  (Ctau); the final model uses Cmin. The covariate column `CTROUGH` carries the
+  Cmin value. Its unit here is ug/mL, as printed.
+* **Placebo.** E0 is fixed at 0, so a participant with `CTROUGH = 0` is
+  predicted to have no change. Whether the 3 placebo participants entered the
+  fit is not stated.
+* **Other exposure metrics not packaged.** Cmax, Ctau and AUC0-tau also showed
+  exposure-response relationships, but only the Cmin fit's parameters are
+  printed. The Discussion also quotes an estimated maximum decline of -2.69
+  log10 copies/mL without naming its exposure metric or an EC50, so that fit
+  cannot be reproduced and is not packaged.
+* **No PK model.** The pharmacokinetics are noncompartmental only, and exposure
+  was less than dose-proportional from 10 to 300 mg (Supplementary Table 2).
+  To simulate, supply the steady-state Cmin directly.
+* **No errata** were found for this article: a Europe PMC search for
+  VH4524184 / VH-184 returned no correction notice, checked 2026-12-30.

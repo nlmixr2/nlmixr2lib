@@ -118,7 +118,7 @@ scenarios_typ <- lapply(scenarios, rxode2::zeroRe)
 | `f_reab_water` | 0.64 | `DefineSystem.m`; Section S7 |
 | `pka_creatinine`, `ph_blood`, `ph_ptc`, `em_ptc` | 4.74, 7.4, 7.2, -0.07 V | `Run_simulation.m`, `DefineSystem.m` |
 | `papp_creatinine` | 28.87 (uptake) / 14.01 (bidirectional) x 1e-6 cm/s | `Run_simulation.m` |
-| `sa_pt`, `sa_loh`, `sa_dt`, `sa_cd`, `q_loh`, `q_dt`, `q_cd`, `f_transcellular` | see file | `ReabIVIVE_Freab.m` |
+| `sa_pt`, `sa_loh`, `sa_dt`, `sa_cd`, `q_loh`, `q_distal_tubule`, `q_collecting_duct`, `f_transcellular` | see file | `ReabIVIVE_Freab.m` |
 | `rsyn_c0_*`, `rsyn_c1_*` | 27 / 0.173 (men), 25 / 0.175 (women) | Eq S5 |
 | `clint_*_healthy` | see file | `Run_simulation.m` `Optim_list.CLint`; Table 2 healthy column |
 | `fx_oat2_slope`, `fx_oat2_int` | 0.4973, 0.5027 | Eq S9 |

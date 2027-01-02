@@ -72,6 +72,8 @@ Feldmuller_2025_zabedosertib <- function() {
     notes = "PopPK data set (Supplementary Section 1.5, Table S3): 45 SAD participants (1065 samples) and 32 MAD participants (1435 samples), 2500 concentrations in total. SAD data after the liquid formulation or in the fed state were excluded. Demographics from main Table 1 (no body weight reported; BMI only). No covariate analysis was performed."
   )
 
+  paper_specific_parameters <- c("fmin_fdepot")
+
   ini({
     # Structural PK parameters (Supplementary Table S4)
     lka <- log(1.2); label("Absorption rate constant, depot -> transit1 and transit1 -> central (1/h)") # Table S4 'ka' = 1.2 1/h (RSE 9.17%)
@@ -125,24 +127,24 @@ Feldmuller_2025_zabedosertib <- function() {
     kon_irak4 <- koff_irak4 / kd_irak4
 
     # Unbound and bound concentrations in uM (mg/L / (g/mol) * 1000)
-    cu_um <- central / vc / mw * 1000
-    cb_um <- complex_agp / vc / mw * 1000
+    cc_unbound_um <- central / vc / mw * 1000
+    cc_bound_um <- complex_agp / vc / mw * 1000
 
     # Net binding flux in uM/h, converted to mg/h for the amount states
-    bind_um <- kon_pb * cu_um * (bmax_pb - cb_um) - koff_pb * cb_um
+    bind_um <- kon_pb * cc_unbound_um * (bmax_pb - cc_bound_um) - koff_pb * cc_bound_um
     bind_mg <- bind_um * vc * mw / 1000
 
     d/dt(depot) <- -ka * depot
     d/dt(transit1) <- ka * depot - ka * transit1
     d/dt(central) <- ka * transit1 - kel * central - bind_mg
     d/dt(complex_agp) <- bind_mg
-    d/dt(occ_irak4) <- kon_irak4 * cu_um * (1 - occ_irak4) - koff_irak4 * occ_irak4
+    d/dt(occ_irak4) <- kon_irak4 * cc_unbound_um * (1 - occ_irak4) - koff_irak4 * occ_irak4
 
     # Relative bioavailability falls with the per-administration dose amount;
     # podo(depot) is the unscaled amount of the current dose.
     f(depot) <- fmin_fdepot + (1 - fmin_fdepot) * exp(-log(2) / d50_fdepot * podo(depot))
 
-    Cu <- central / vc
+    Cc_unbound <- central / vc
     Cc <- (central + complex_agp) / vc
 
     addSd_cc <- addSd * (1 - STUDY_NCT03493269) + addSd_mad * STUDY_NCT03493269

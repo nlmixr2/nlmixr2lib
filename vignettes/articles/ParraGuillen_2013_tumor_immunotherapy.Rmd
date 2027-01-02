@@ -82,7 +82,7 @@ Initial conditions at tumor cell inoculation (day 0): `Ts(0) = Ts0`, the rest
 zero. The vaccine virtual compartment `VAC` is reset to 1 at the time of
 vaccine injection (paper Methods p. 799: "VAC0 was set to an arbitrary value
 of 1 due to the absence of pharmacokinetic data"). The mixture covariate
-`MIX_VAC_RELAPSE` gates `k2`:
+`MIX_VAC_RELAPSE` gates `kdeg_svac`:
 
 * `MIX_VAC_RELAPSE = 0` (responder / cure, P(1) = 0.844): `k2 = 0`, so SVAC
   remains constant once formed and the tumor is eradicated permanently.
@@ -90,7 +90,7 @@ of 1 due to the absence of pharmacokinetic data"). The mixture covariate
   at the same rate as the vaccine virtual drug, and the tumor regrows after
   vaccine clearance.
 
-The shared `k1` between vaccine elimination and SVAC degradation is forced by
+The shared `ktr` between vaccine elimination and SVAC degradation is forced by
 identifiability (Methods last paragraph p. 799).
 
 # Source trace
@@ -100,12 +100,12 @@ identifiability (Methods last paragraph p. 799).
 | `Ts0` (initial tumor size) | 0.324 mm | 1.16e-6 mm | Table I row `Ts0` |
 | `lambda` (zero-order growth) | 0.354 mm / day | 0.335 mm / day | Table I row `lambda` |
 | IAV on `lambda` | 10.1 % | 19.3 % | Table I IAV columns |
-| `k1` (vaccine kinetics) | 0.0907 / day | 0.189 / day | Table I row `k1` |
+| `ktr` (vaccine kinetics) | 0.0907 / day | 0.189 / day | Table I row `ktr` |
 | `P(1)` (responder fraction) | 0.844 FIX | 0.844 FIX | Table I row `P(1)` |
 | `k2_pop1` (cure) | 0 FIX | 0 FIX | Table I row `k2_pop1` |
-| `k2_pop2` (relapse) | = `k1` = 0.0907 | = `k1` = 0.189 | Table I row `k2_pop2`; Methods p. 799 |
-| `k3` (vaccine efficacy) | 1.08 / day | 1.08 FIX | Table I row `k3` |
-| `k4` (REG dynamics) | 0.0390 / day | 0.0390 FIX | Table I row `k4` |
+| `k2_pop2` (relapse) | = `ktr` = 0.0907 | = `ktr` = 0.189 | Table I row `k2_pop2`; Methods p. 799 |
+| `kkill` (vaccine efficacy) | 1.08 / day | 1.08 FIX | Table I row `kkill` |
+| `k_turnover_reg` (REG dynamics) | 0.0390 / day | 0.0390 FIX | Table I row `k_turnover_reg` |
 | `REG50` (REG half-inhibition) | 3.18 mm | 2.08 mm | Table I row `REG50` |
 | IAV on `REG50` | 33.8 % | 36.1 % | Table I IAV columns |
 | `gamma` (Hill steepness) | 5.24 | 5.24 FIX | Table I row `gamma` |

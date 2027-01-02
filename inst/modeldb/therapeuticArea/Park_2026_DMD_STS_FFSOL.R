@@ -57,7 +57,8 @@ Park_2026_DMD_STS_FFSOL <- function() {
     "cov_ff_sol_bl_old_emax_ff_sol",
     "cov_supine_stand_vel_bl_old_t50max_supine_stand_vel",
     "cov_supine_stand_vel_bl_young_rmax_supine_stand_vel",
-    "cov_supine_stand_vel_bl_young_t50max_supine_stand_vel"
+    "cov_supine_stand_vel_bl_young_t50max_supine_stand_vel",
+    "lk_growth_supine_stand_vel"
   )
 
   population <- list(

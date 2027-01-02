@@ -12,13 +12,13 @@ Ma_2022_fluorouracil_ls174t_sensitive_mouse_qsp <- function() {
   vignette <- "Ma_2022_fluorouracil_qsp"
 
   # Mechanistic states of the Ma 2022 cellular sub-model with no canonical
-  # analogue in inst/references/compartment-names.md (A4, A5, A6, A7, A8, A9,
+  # analogue in data-raw/registers/compartments/ (A4, A5, A6, A7, A8, A9,
   # Nucp, U and the drug-free DSB reference trajectory N_DSB,0).
   paper_specific_compartments <- c(
     "intracellular",
     "anabolites",
-    "fu_rna",
-    "fu_dna",
+    "fluorouracil_rna",
+    "fluorouracil_dna",
     "dump",
     "ts_fdump",
     "nucp",
@@ -26,7 +26,27 @@ Ma_2022_fluorouracil_ls174t_sensitive_mouse_qsp <- function() {
     "dsb",
     "dsb_baseline"
   )
-  paper_specific_parameters <- c("k56")
+  paper_specific_parameters <- c(
+    "k_fluorouracil_rna_anabolites",
+    "k_anabolites_fluorouracil_rna",
+    "coef_excision_lag_fluorouracil_rna",
+    "coef_excision_lag_fluorouracil_dna",
+    "k50_ts_perturbation_nucp",
+    "coef_saturation_nucp_amelioration",
+    "coef_saturation_salvage_effect",
+    "coef_attenuation_salvage_effect",
+    "k50_ts_perturbation_salvage",
+    "pow_excision_lag_fluorouracil_rna",
+    "pow_excision_lag_fluorouracil_dna",
+    "td_rna",
+    "td_dna",
+    "g0_dump",
+    "kb_dntp",
+    "ki_hr",
+    "td_dsb",
+    "td_tv",
+    "ratio_ts_stimulated_baseline"
+  )
 
   units <- list(
     time = "min",
@@ -45,13 +65,13 @@ Ma_2022_fluorouracil_ls174t_sensitive_mouse_qsp <- function() {
       specimen = "tumor",
       verified = TRUE
     ),
-    fu_rna = list(
+    fluorouracil_rna = list(
       analyte = "FUTP incorporated into RNA (FU-RNA)",
       units = "pmol/mg tissue",
       specimen = "tumor",
       verified = TRUE
     ),
-    fu_dna = list(
+    fluorouracil_dna = list(
       analyte = "FdUTP incorporated into DNA (FU-DNA)",
       units = "pmol/mg tissue",
       specimen = "tumor",
@@ -148,7 +168,7 @@ Ma_2022_fluorouracil_ls174t_sensitive_mouse_qsp <- function() {
     label("Maximal efflux rate out of tumour cells Vmax,efflux (pmol/mg/min)")  # Table 1, Vmax,efflux
     km_efflux <- 6.704
     label("Half-saturation constant of efflux Km,efflux (pmol/mg)")  # Table 1, Km,efflux
-    k03 <- 135.995
+    kel_isf <- 135.995
     label("First-order elimination from interstitial fluid k03 (1/min)")  # Table 1, k03
     vmax_anab <- 27.138
     label("Maximal rate of 5-FU anabolism Vmax,54 (pmol/mg/min)")  # Table 1, Vmax,54
@@ -159,13 +179,13 @@ Ma_2022_fluorouracil_ls174t_sensitive_mouse_qsp <- function() {
     # 5-FU incorporation into RNA and DNA -- Table 1. Td,RNA and Td,DNA
     # are reported in days and converted to minutes in model().
     # ==================================================================
-    k65 <- 0.089
+    k_anabolites_fluorouracil_rna <- 0.089
     label("First-order incorporation of FUTP into RNA k65 (1/min)")  # Table 1, k65
-    k56 <- 0.521
+    k_fluorouracil_rna_anabolites <- 0.521
     label("First-order removal of FUTP from RNA k56 (1/min)")  # Table 1, k56
-    k06 <- 0.114
+    coef_excision_lag_fluorouracil_rna <- 0.114
     label("Delayed-excision coefficient for FU-RNA k06; Table 1 prints 1/min (mg/pmol)")  # Table 1, k06
-    gamma_rna <- 0.310
+    pow_excision_lag_fluorouracil_rna <- 0.310
     label("Shape exponent of delayed FU-RNA excision gamma_lag,RNA (unitless)")  # Table 1, gamma_lag,RNA
     vmax_dna_in <- 0.0199
     label("Maximal FdUTP incorporation rate into DNA Vmax,75 (pmol/mg/min)")  # Table 1, Vmax,75
@@ -175,9 +195,9 @@ Ma_2022_fluorouracil_ls174t_sensitive_mouse_qsp <- function() {
     label("Maximal removal rate of FdUTP from DNA Vmax,7 (pmol/mg/min)")  # Table 1, Vmax,57
     km_dna_out <- 0.95908
     label("Half-saturation constant of FdUTP removal Km,7 (pmol/mg)")  # Table 1, Km,57
-    k07 <- 0.808
+    coef_excision_lag_fluorouracil_dna <- 0.808
     label("Delayed-excision coefficient for FU-DNA k07; Table 1 prints 1/min (mg/pmol)")  # Table 1, k07
-    gamma_dna <- 0.554
+    pow_excision_lag_fluorouracil_dna <- 0.554
     label("Shape exponent of delayed FU-DNA excision gamma_lag,DNA (unitless)")  # Table 1, gamma_lag,DNA
     td_rna <- 0.396
     label("Delay of FU-RNA excision Td,RNA (day)")  # Table 1, Td,RNA
@@ -188,11 +208,11 @@ Ma_2022_fluorouracil_ls174t_sensitive_mouse_qsp <- function() {
     # TS inhibition -- Table 1. alpha_TS, k_d and TS0 are printed without a
     # credible interval and are constants in the authors' code.
     # ==================================================================
-    k95 <- 0.038
+    kon_ts_fdump <- 0.038
     label("TS-FdUMP complex formation rate constant k95; Table 1 prints 1/min (mg/pmol/min)")  # Table 1, k95
-    k59 <- 2.882
+    koff_ts_fdump <- 2.882
     label("TS-FdUMP complex dissociation rate constant k59 (1/min)")  # Table 1, k59
-    k09 <- 0.152
+    kdeg_ts_fdump <- 0.152
     label("TS-FdUMP complex degradation rate constant k09 (1/min)")  # Table 1, k09
     kd_dump <- 21.935
     label("Dissociation constant of the TS-dUMP complex KdUMP (pmol/mg)")  # Table 1, KdUMP
@@ -200,43 +220,43 @@ Ma_2022_fluorouracil_ls174t_sensitive_mouse_qsp <- function() {
     label("Zero-order dUMP synthesis rate G0; Table 1 prints mg/min (pmol/mg/min)")  # Table 1, G0
     kcat <- 17.430
     label("TS catalytic rate constant kcat (1/min)")  # Table 1, kcat
-    k08 <- 0.032
+    kdeg_dump <- 0.032
     label("First-order dUMP degradation rate constant k08 (1/min)")  # Table 1, k08
-    alpha_ts <- fixed(2.021)
+    ratio_ts_stimulated_baseline <- fixed(2.021)
     label("Ratio of drug-stimulated to normal TS synthesis alpha_TS (unitless)")  # Table 1, alpha_TS
     kd_ts <- fixed(1.034)
     label("Rate constant of the rise in total TS after a dose k_d (1/min)")  # Table 1, k_d
-    ts0 <- fixed(0.0186)
+    rbase_thymidylate_synthase_total <- fixed(0.0186)
     label("Total TS before 5-FU TS0 (pmol/mg)")  # Table 1, TS0
 
     # ==================================================================
     # dNTP pool imbalance -- Table 1 (all unitless).
     # ==================================================================
-    k1_dntp <- 0.213
+    kprod_max_nucp <- 0.213
     label("Maximal TS-driven production of dNTP imbalance k1 (1/min)")  # Table 1, k1
-    k2_dntp <- 32.50
+    k50_ts_perturbation_nucp <- 32.50
     label("Half-saturation term of dNTP-imbalance production k2 (unitless)")  # Table 1, k2
-    k3_dntp <- 3.713
+    kout_nucp <- 3.713
     label("Self-amelioration rate of dNTP imbalance k3 (1/min)")  # Table 1, k3
-    k4_dntp <- 73.389
+    coef_saturation_nucp_amelioration <- 73.389
     label("Saturation coefficient of dNTP self-amelioration k4 (unitless)")  # Table 1, k4
-    k5_dntp <- 3.695
+    kout_salvage_nucp <- 3.695
     label("Salvage-mediated reduction of dNTP imbalance k5 (1/min)")  # Table 1, k5
-    k6_dntp <- 0.303
+    coef_saturation_salvage_effect <- 0.303
     label("Saturation coefficient of salvage activity k6 (unitless)")  # Table 1, k6
-    k7_dntp <- 3.339
+    coef_attenuation_salvage_effect <- 3.339
     label("TS-perturbation attenuation coefficient of salvage effect k7 (unitless)")  # Table 1, k7
-    k8_dntp <- 1.382
+    k50_ts_perturbation_salvage <- 1.382
     label("Half-saturation term of salvage-activity production k8 (unitless)")  # Table 1, k8
-    k9_dntp <- 0.27672
+    kout_salvage <- 0.27672
     label("Loss rate of salvage activity k9 (1/min)")  # Table 1, k9
     kb_dntp <- 35.65
     label("Saturation coefficient of dNTP imbalance in the salvage term kB (unitless)")  # Table 1, kB
     ka_dntp <- 6.038
     label("Saturation coefficient of salvage-activity loss kA (unitless)")  # Table 1, kA
-    k10_dntp <- 0.0794
+    kprod_max_salvage <- 0.0794
     label("Maximal TS-driven production of salvage activity k10 (1/min)")  # Table 1, k10
-    gamma_dntp <- fixed(0.15)
+    hill_dntp <- fixed(0.15)
     label("Hill exponent of the TS perturbation gamma_dNTP (unitless)")  # Table 1, gamma_dNTP
 
     # ==================================================================
@@ -255,9 +275,9 @@ Ma_2022_fluorouracil_ls174t_sensitive_mouse_qsp <- function() {
     label("Half-saturation DSB count for repair Km,HR; thousand breaks (10^3 count)")  # Table 1, Km,HR
     ki_hr <- 0.121
     label("Inhibition coefficient of repair by dNTP imbalance ki (unitless)")  # Table 1, ki
-    k0_dsb <- 2.803
+    kin_dsb <- 2.803
     label("Zero-order DSB generation rate k0; thousand breaks/min (10^3 count/min)")  # Table 1, k0
-    gamma_dsb <- fixed(0.6)
+    hill_dsb <- fixed(0.6)
     label("Shape exponent of the delayed DSB response gamma_DSB (unitless)")  # Table 1, gamma_DSB
     td_dsb <- 1.801
     label("Delay of DSB induction after dNTP imbalance Td,DSB (day)")  # Table 1, Td,DSB
@@ -273,13 +293,13 @@ Ma_2022_fluorouracil_ls174t_sensitive_mouse_qsp <- function() {
     label("Maximal DSB-driven fractional increase in damaged-cell production Emax,damage (unitless)")  # Table 4, Model 8
     ec50_damage <- 62.875
     label("Relative DSB excess giving half-maximal damage EC50,damage (unitless)")  # Table 4, Model 8
-    lambda_g <- 0.00023163
+    kgrow_tumor <- 0.00023163
     label("Tumour growth rate lambda_g (1/min)")  # Table 4, Model 8
     popmax <- 8.9848
     label("Tumour carrying capacity Pmax (cm^3)")  # Table 4, Model 8
-    lambda_d <- 4.036e-06
+    kdeath_tumor <- 4.036e-06
     label("Natural tumour-cell death rate lambda_d (1/min)")  # Table 4, Model 8
-    gamma_tv <- fixed(0.2)
+    hill_tv <- fixed(0.2)
     label("Shape exponent of the anabolite and DSB effects gamma_Tv (unitless)")  # Table 4, gamma_Tv, footnote a
 
     # ==================================================================
@@ -296,9 +316,9 @@ Ma_2022_fluorouracil_ls174t_sensitive_mouse_qsp <- function() {
     label("Additive residual SD of intracellular 5-FU (pmol/mg)")  # Table 1, s2_intra = 199.9999
     addSd_anabolites <- 14.1423
     label("Additive residual SD of 5-FU anabolites (pmol/mg)")  # Table 1, s2_FNUC = 200.004
-    addSd_fu_rna <- 2.23406
+    addSd_fluorouracil_rna <- 2.23406
     label("Additive residual SD of FU-RNA (pmol/mg)")  # sqrt(4.991), deposited cellular chain posterior mean
-    addSd_fu_dna <- 1.41739
+    addSd_fluorouracil_dna <- 1.41739
     label("Additive residual SD of FU-DNA (pmol/mg)")  # Table 1, s2_DNA = 2.009
     addSd_ts_fdump <- 0.450555
     label("Additive residual SD of the TS-FdUMP complex (pmol/mg)")  # Table 1, s2_TS = 0.203
@@ -337,11 +357,11 @@ Ma_2022_fluorouracil_ls174t_sensitive_mouse_qsp <- function() {
     # since the start of the simulation.
     tsd <- tad()
     if (is.na(tsd)) tsd <- t
-    ts_total <- ts0 * (alpha_ts + (1 - alpha_ts) * exp(-kd_ts * tsd))
+    ts_total <- rbase_thymidylate_synthase_total * (ratio_ts_stimulated_baseline + (1 - ratio_ts_stimulated_baseline) * exp(-kd_ts * tsd))
     # Free FdUMP-binding sites (Eq 11) and the rapid-equilibrium TS-dUMP
     # complex in terms of total dUMP (Eq 13).
-    ts_free <- ts_total - ts_fdump
-    ts_dump <- dump * ts_free / (kd_dump + ts_free)
+    ts_unbound <- ts_total - ts_fdump
+    ts_dump <- dump * ts_unbound / (kd_dump + ts_unbound)
 
     # ---- PK model (Eqs 1-3), written on concentrations -----------------
     d/dt(central) <- q / vc * (peripheral1 - central) - vmax * central / (km + central)
@@ -352,64 +372,64 @@ Ma_2022_fluorouracil_ls174t_sensitive_mouse_qsp <- function() {
     influx <- vmax_influx * isf / (km_influx + isf)
     efflux <- vmax_efflux * intracellular / (km_efflux + intracellular)
     anabolism <- vmax_anab * intracellular / (km_anab + intracellular)
-    d/dt(isf) <- q_isf * central * 1e6 / mw_fu + efflux - influx - k03 * isf
+    d/dt(isf) <- q_isf * central * 1e6 / mw_fu + efflux - influx - kel_isf * isf
     d/dt(intracellular) <- influx - efflux - anabolism
 
     # ---- FU-RNA / FU-DNA with delayed excision (Eqs 6-8) ---------------
     # A6(t) = A7(t) = 0 before the first dose, which is the constant
     # initial-condition history delay() uses.
-    rna_out <- k56 * fu_rna / (1 + k06 * delay(fu_rna, td_rna_min))^gamma_rna
+    rna_out <- k_fluorouracil_rna_anabolites * fluorouracil_rna / (1 + coef_excision_lag_fluorouracil_rna * delay(fluorouracil_rna, td_rna_min))^pow_excision_lag_fluorouracil_rna
     dna_in <- vmax_dna_in * anabolites / (km_dna_in + anabolites)
-    dna_out <- vmax_dna_out * fu_dna / (km_dna_out + fu_dna) /
-      (1 + k07 * delay(fu_dna, td_dna_min))^gamma_dna
-    ts_binding <- k95 * (ts_total - ts_dump) * anabolites
-    d/dt(anabolites) <- anabolism + rna_out + k59 * ts_fdump -
-      (k65 * anabolites + dna_in + ts_binding)
-    d/dt(fu_rna) <- k65 * anabolites - rna_out
-    d/dt(fu_dna) <- dna_in - dna_out
+    dna_out <- vmax_dna_out * fluorouracil_dna / (km_dna_out + fluorouracil_dna) /
+      (1 + coef_excision_lag_fluorouracil_dna * delay(fluorouracil_dna, td_dna_min))^pow_excision_lag_fluorouracil_dna
+    ts_binding <- kon_ts_fdump * (ts_total - ts_dump) * anabolites
+    d/dt(anabolites) <- anabolism + rna_out + koff_ts_fdump * ts_fdump -
+      (k_anabolites_fluorouracil_rna * anabolites + dna_in + ts_binding)
+    d/dt(fluorouracil_rna) <- k_anabolites_fluorouracil_rna * anabolites - rna_out
+    d/dt(fluorouracil_dna) <- dna_in - dna_out
 
     # ---- TS-FdUMP complex and dUMP (Eqs 9, 14, 15) ---------------------
-    d/dt(ts_fdump) <- ts_binding - k59 * ts_fdump - k09 * ts_fdump
-    d/dt(dump) <- g0_dump - kcat * ts_dump - k08 * dump
+    d/dt(ts_fdump) <- ts_binding - koff_ts_fdump * ts_fdump - kdeg_ts_fdump * ts_fdump
+    d/dt(dump) <- g0_dump - kcat * ts_dump - kdeg_dump * dump
     dump(0) <- 3.878
 
     # ---- dNTP pool imbalance (Eqs 17-19) -------------------------------
     # The perturbation enters as (1 - TSf/TStotal)^gamma_dNTP; the max()
     # keeps the base non-negative when solver round-off pushes the
     # TS-FdUMP state a hair below zero.
-    ts_p <- max(1 - ts_free / ts_total, 0)^gamma_dntp
-    d/dt(nucp) <- k1_dntp * ts_p / (k2_dntp^gamma_dntp + ts_p) -
-      k3_dntp * nucp / (1 + k4_dntp * nucp) -
-      k5_dntp * salvage * nucp / ((1 + k6_dntp * salvage) *
-        (1 + k7_dntp^gamma_dntp * ts_p) * (1 + kb_dntp * nucp))
-    d/dt(salvage) <- k10_dntp * ts_p / (k8_dntp^gamma_dntp + ts_p) -
-      k9_dntp * salvage / (1 + ka_dntp * salvage)
+    ts_p <- max(1 - ts_unbound / ts_total, 0)^hill_dntp
+    d/dt(nucp) <- kprod_max_nucp * ts_p / (k50_ts_perturbation_nucp^hill_dntp + ts_p) -
+      kout_nucp * nucp / (1 + coef_saturation_nucp_amelioration * nucp) -
+      kout_salvage_nucp * salvage * nucp / ((1 + coef_saturation_salvage_effect * salvage) *
+        (1 + coef_attenuation_salvage_effect^hill_dntp * ts_p) * (1 + kb_dntp * nucp))
+    d/dt(salvage) <- kprod_max_salvage * ts_p / (k50_ts_perturbation_salvage^hill_dntp + ts_p) -
+      kout_salvage * salvage / (1 + ka_dntp * salvage)
 
     # ---- DSB induction (Eqs 20-22) -------------------------------------
     # Nucp(t) = 0 before the first dose, so for t <= Td,DSB Eq 21 reduces to
     # Eq 20. max() guards the fractional power against round-off below 0.
     nucp_lag <- max(delay(nucp, td_dsb_min), 0)
-    d/dt(dsb) <- k0_dsb * (1 + vmax_dntp * nucp_lag^gamma_dsb / (km_dntp^gamma_dsb + nucp_lag^gamma_dsb)) -
-      vmax_hr * dsb / (km_hr + dsb) / (nucp_lag^gamma_dsb * ki_hr^gamma_dsb + 1)
+    d/dt(dsb) <- kin_dsb * (1 + vmax_dntp * nucp_lag^hill_dsb / (km_dntp^hill_dsb + nucp_lag^hill_dsb)) -
+      vmax_hr * dsb / (km_hr + dsb) / (nucp_lag^hill_dsb * ki_hr^hill_dsb + 1)
     # N_DSB,0(t): the same DSB equation without drug (Nucp = 0).
-    d/dt(dsb_baseline) <- k0_dsb - vmax_hr * dsb_baseline / (km_hr + dsb_baseline)
+    d/dt(dsb_baseline) <- kin_dsb - vmax_hr * dsb_baseline / (km_hr + dsb_baseline)
     dsb(0) <- 42.755
     dsb_baseline(0) <- 42.755
     dsb_deviation <- max((dsb - dsb_baseline) / dsb_baseline, 0)
     dsb_deviation_lag <- max((delay(dsb, td_tv) - delay(dsb_baseline, td_tv)) / delay(dsb_baseline, td_tv), 0)
 
     # ---- Tumour growth inhibition (Eqs 23-28) --------------------------
-    e_a <- ic50^gamma_tv / (ic50^gamma_tv + max(anabolites, 0)^gamma_tv)
-    e_dsb <- emax_damage * dsb_deviation^gamma_tv / (ec50_damage^gamma_tv + dsb_deviation^gamma_tv)
-    e_dsb_lag <- emax_damage * dsb_deviation_lag^gamma_tv / (ec50_damage^gamma_tv + dsb_deviation_lag^gamma_tv)
+    e_a <- ic50^hill_tv / (ic50^hill_tv + max(anabolites, 0)^hill_tv)
+    e_dsb <- emax_damage * dsb_deviation^hill_tv / (ec50_damage^hill_tv + dsb_deviation^hill_tv)
+    e_dsb_lag <- emax_damage * dsb_deviation_lag^hill_tv / (ec50_damage^hill_tv + dsb_deviation_lag^hill_tv)
     cycling_cells(0) <- TUM_VOL / 1000
-    d/dt(cycling_cells) <- e_a * lambda_g * cycling_cells * (1 - cycling_cells / popmax) -
-      (1 + e_dsb) * lambda_d * cycling_cells
+    d/dt(cycling_cells) <- e_a * kgrow_tumor * cycling_cells * (1 - cycling_cells / popmax) -
+      (1 + e_dsb) * kdeath_tumor * cycling_cells
     # Life-span model: cells damaged at t - Td,Tv leave the tumour at t.
     # Before Td,Tv the delayed DSB excess is 0, so the delayed term vanishes
     # as Eq 26 requires (P(t) = D(t) = 0 for t < 0).
-    d/dt(damaged_cells1) <- e_dsb * lambda_d * cycling_cells -
-      e_dsb_lag * lambda_d * delay(cycling_cells, td_tv)
+    d/dt(damaged_cells1) <- e_dsb * kdeath_tumor * cycling_cells -
+      e_dsb_lag * kdeath_tumor * delay(cycling_cells, td_tv)
     tumor_vol <- cycling_cells + damaged_cells1
     # Ma 2022 fits the drug-free (control) and the treated tumour volumes
     # with separate noise variances; both arms follow these same equations
@@ -419,8 +439,8 @@ Ma_2022_fluorouracil_ls174t_sensitive_mouse_qsp <- function() {
     Cc ~ add(addSd)
     intracellular ~ add(addSd_intracellular)
     anabolites ~ add(addSd_anabolites)
-    fu_rna ~ add(addSd_fu_rna)
-    fu_dna ~ add(addSd_fu_dna)
+    fluorouracil_rna ~ add(addSd_fluorouracil_rna)
+    fluorouracil_dna ~ add(addSd_fluorouracil_dna)
     ts_fdump ~ add(addSd_ts_fdump)
     dump ~ add(addSd_dump)
     nucp ~ add(addSd_nucp)

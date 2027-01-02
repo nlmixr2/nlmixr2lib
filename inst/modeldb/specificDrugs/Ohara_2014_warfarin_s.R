@@ -23,9 +23,9 @@ Ohara_2014_warfarin_s <- function() {
 
   # `npt` is the plasma normal-prothrombin turnover pool of Ohara 2014 Eq 2. It is
   # a concentration-scale biomarker state, not a drug compartment, so it has no
-  # canonical equivalent in compartment-names.md.
+  # canonical equivalent in data-raw/registers/compartments/.
   paper_specific_compartments <- c("npt")
-  paper_specific_parameters <- c("llambda")
+  paper_specific_parameters <- c("lpow_inr")
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
   dosing <- c("depot", "central")
@@ -154,11 +154,11 @@ Ohara_2014_warfarin_s <- function() {
     # (Ohara 2014 Eq 3; parameters Ohara 2014 Table 2)
     # =====================================================================
     linrmax <- fixed(log(5)) ; label("Maximum INR increase above baseline (unitless)")  # Ohara 2014 Table 2 row "INR Max (fixed)" = 5; Methods: set at 5 because 97.3% of observed INR were < 6
-    llambda <- log(3.48)     ; label("Exponent of the NPT-depletion / INR relationship at NPT0 = 119 mg/L (unitless)")  # Ohara 2014 Table 2 (95% CI 3.30, 3.66)
+    lpow_inr <- log(3.48)     ; label("Exponent of the NPT-depletion / INR relationship at NPT0 = 119 mg/L (unitless)")  # Ohara 2014 Table 2 (95% CI 3.30, 3.66)
 
     # Covariate effect on lambda -- exponential, per Shi 2024 Table 3 footnote d:
     #   lambda = 3.48 * exp(0.00588 * (NPT0_individual - 119))
-    cov_npt0_lambda <- 0.00588 ; label("Exponential coefficient for baseline NPT on lambda (L/mg)")  # Ohara 2014 Table 2 (95% CI 0.00304, 0.00872); Shi 2024 Table 3
+    cov_npt0_pow_inr <- 0.00588 ; label("Exponential coefficient for baseline NPT on lambda (L/mg)")  # Ohara 2014 Table 2 (95% CI 0.00304, 0.00872); Shi 2024 Table 3
 
     # =====================================================================
     # Inter-individual variability -- exponential on all four estimated
@@ -169,7 +169,7 @@ Ohara_2014_warfarin_s <- function() {
     etalcl     ~ 0.15920 ; label("IIV on CL(S) (variance on log scale)")   # Ohara 2014 Table 2: omega CL(S) = 39.9% -> 0.399^2
     etalic50   ~ 0.14822 ; label("IIV on IC50 (variance on log scale)")    # Ohara 2014 Table 2: omega IC50  = 38.5% -> 0.385^2
     etalkout   ~ 0.20794 ; label("IIV on Kout (variance on log scale)")    # Ohara 2014 Table 2: omega Kout  = 45.6% -> 0.456^2
-    etallambda ~ 0.05808 ; label("IIV on lambda (variance on log scale)")  # Ohara 2014 Table 2: omega lambda = 24.1% -> 0.241^2
+    etalpow_inr ~ 0.05808 ; label("IIV on lambda (variance on log scale)")  # Ohara 2014 Table 2: omega lambda = 24.1% -> 0.241^2
 
     # =====================================================================
     # Residual unexplained variability -- one endpoint each
@@ -203,7 +203,7 @@ Ohara_2014_warfarin_s <- function() {
     imax <- exp(limax)
 
     inrmax <- exp(linrmax)
-    lambda <- exp(llambda + etallambda) * exp(cov_npt0_lambda * (NPT_BASE - 119))
+    pow_inr <- exp(lpow_inr + etalpow_inr) * exp(cov_npt0_pow_inr * (NPT_BASE - 119))
 
     # -----------------------------------------------------------------
     # 3. Micro-constants
@@ -249,7 +249,7 @@ Ohara_2014_warfarin_s <- function() {
     Cc <- central / vc
     NPT <- npt
     nptDepletion <- max(1 - npt / NPT_BASE, 0)
-    INR <- INR_BASE + inrmax * nptDepletion^lambda
+    INR <- INR_BASE + inrmax * nptDepletion^pow_inr
 
     Cc  ~ add(addSd)
     NPT ~ add(addSd_NPT)

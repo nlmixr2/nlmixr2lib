@@ -37,6 +37,8 @@ Zecchin_2026_depemokimab_dose_time <- function() {
     notes = "622 BEC measurements from 48 patients in the depemokimab first-time-in-human Phase I trial; the model was fitted to the 293 observations from Day 57 onward (return-to-baseline phase) and externally checked on the 47 Day 29 observations (Zecchin 2026 Results). Estimation: SAS Bayesian procedure (MCMC, 10,000 retained samples); the values here are the posterior means of Table 1."
   )
 
+  paper_specific_parameters <- c("ked50")
+
   ini({
     # Posterior means, Zecchin 2026 Table 1 (N = 10,000 MCMC samples each).
     # LNEOS = log(BEC in GI/L); LNBASE = log(baseline BEC in GI/L); LNDOSE = log(dose in mg).

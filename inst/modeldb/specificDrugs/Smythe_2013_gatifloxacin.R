@@ -46,7 +46,7 @@ Smythe_2013_gatifloxacin <- function() {
         "the GFR-mediated component of apparent oral clearance:",
         "CL/F_GFR = (CL/F_GFR)_STD * CRCL / 94 (Smythe 2013 equation 4).",
         "Stored under the canonical CRCL with raw Cockcroft-Gault mL/min",
-        "per inst/references/covariate-columns.md (the CLCR alias is the",
+        "per data-raw/registers/covariates/ (the CLCR alias is the",
         "raw, non-BSA-normalised Cockcroft-Gault form).",
         sep = " "
       ),
@@ -168,6 +168,8 @@ Smythe_2013_gatifloxacin <- function() {
       "any individual absorption or elimination phase."
     )
   )
+
+  paper_specific_parameters <- c("lclgfr", "lfdose1")
 
   ini({
     # Structural PK parameters. All values are FINAL ESTIMATES from

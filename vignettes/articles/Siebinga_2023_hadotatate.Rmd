@@ -508,10 +508,10 @@ introduced three canonical names, ratified by the maintainers:
 
 - `sstr` - the lumped somatostatin-receptor-expressing organ-group compartment
   (compartment five: lungs, pancreas, stomach, thyroid, liver), registered in
-  `inst/references/compartment-names.md`. Distinct from `other`, which is the
+  `data-raw/registers/compartments/`. Distinct from `other`, which is the
   non-receptor-expressing rest-of-body sink.
 - `TUM_VOL_TOTAL` and `TUM_VOL_TARGET` - clinical functional-imaging-segmented
-  tumor volumes in mL, registered in `inst/references/covariate-columns.md`. Both
+  tumor volumes in mL, registered in `data-raw/registers/covariates/`. Both
   are needed because they drive different effects with different coefficients,
   and only the target-lesion volume is the modelled compartment volume. Both are
   distinct from the preclinical caliper `TUM_VOL` (mm^3) and from the length-valued
@@ -520,7 +520,7 @@ introduced three canonical names, ratified by the maintainers:
 The naming proposal also included a new `lkupt_<tissue>` parameter family for the
 capacity-limited uptake rate constant. Between the proposal being made and
 ratified, the canonical `lkin_<compartment>` / `lkout_<compartment>`
-tissue-exchange family was registered in `inst/references/parameter-names.md`
+tissue-exchange family was registered in `data-raw/registers/parameters/`
 (founded in part by this paper's sibling model
 `Siebinga_2023_lu177psma617.R`), and it covers precisely this role. The register's
 own precedence rule is to reuse an existing canonical, so these models use

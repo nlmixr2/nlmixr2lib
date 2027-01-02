@@ -59,7 +59,7 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     "cartm_t",
     "sbcma"
   )
-  paper_specific_parameters <- c("lrm")
+  paper_specific_parameters <- c("lk_carte_cartm", "lpow_mprotein", "lpow_sbcma", "transc")
 
   units <- list(
     time = "day",
@@ -143,7 +143,7 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     label("Maximum first-order CAR T-cell expansion rate constant, Kexp_max (1/day)") # Table 1 clinical: K_Exp_max = 1.73 (10% RSE)
     lec50_exp <- log(10)
     label("CAR-target complexes per CAR T cell giving half-maximal expansion, EC50_Exp (complexes/cell)") # Table 1 clinical: EC_Exp_50 = 10 (18% RSE)
-    lrm <- log(0.00002)
+    lk_carte_cartm <- log(0.00002)
     label("Net first-order effector-to-memory conversion rate constant, Rm (1/day)") # Table 1 clinical: Rm = 0.00002 (66% RSE)
     lkel_e <- log(113)
     label("First-order elimination rate constant of effector CAR T cells from blood, Kel_e (1/day)") # Table 1 clinical: Kel_e = 113 (19% RSE)
@@ -155,9 +155,9 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     label("Bone-marrow-to-blood redistribution rate constant, K21 (1/day)") # Table 1 clinical: K21 = 0.176 (14% RSE)
     lkkill_max <- log(0.343)
     label("Maximum first-order tumour-cell killing rate constant, Kkill_max (1/day)") # Table 1 clinical: K_Kill_max = 0.343 (21% RSE)
-    lgam_mprotein <- log(0.215)
+    lpow_mprotein <- log(0.215)
     label("Exponent of relative tumour burden on M-protein production, gamma_m (unitless)") # Table 1 clinical: gamma_m = 0.215 (5% RSE)
-    lgam_sbcma <- fixed(log(1))
+    lpow_sbcma <- fixed(log(1))
     label("Exponent of relative tumour burden on soluble BCMA production, gamma_b (unitless)") # Table 1 clinical: gamma_b = 1 (Fixed)
 
     # ---- Fixed system- and drug-specific parameters (Table 1, clinical) ----
@@ -195,10 +195,10 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     # log-normal random effect; variances below are omega^2. The paper itself
     # calls omega = 0.62 "~60% IIV", so the SI's "50% IIV" is omega = 0.5.
     etalkexp_max ~ 0.0484 # Table 1 clinical: omega K_Exp_max = 0.22 (38% RSE); 0.22^2
-    etalrm ~ fixed(1.6e-9) # Table 1 clinical: omega Rm = 0.00004, not estimated; variance 0.00004^2
+    etalk_carte_cartm ~ fixed(1.6e-9) # Table 1 clinical: omega Rm = 0.00004, not estimated; variance 0.00004^2
     etalkkill_max ~ 0.25 # Table 1 clinical: omega K_Kill_max = 0.50 (37% RSE); 0.50^2
-    etalgam_mprotein ~ 0.0441 # Table 1 clinical: omega gamma_m = 0.21 (44% RSE); 0.21^2
-    etalgam_sbcma ~ 1 # Table 1 clinical: omega gamma_b = 1.0 (31% RSE); 1.0^2
+    etalpow_mprotein ~ 0.0441 # Table 1 clinical: omega gamma_m = 0.21 (44% RSE); 0.21^2
+    etalpow_sbcma ~ 1 # Table 1 clinical: omega gamma_b = 1.0 (31% RSE); 1.0^2
     etalk12 ~ fixed(0.25) # SI p.4 lines 169-171 and 181-182: assumed 50% IIV on K12; 0.5^2
     etalk21 ~ fixed(0.25) # SI p.4 lines 169-171 and 181-182: assumed 50% IIV on K21; 0.5^2
     etalkel_e ~ fixed(0.25) # SI p.4 lines 169-171 and 181-182: assumed 50% IIV on Kel_e; 0.5^2
@@ -209,14 +209,14 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     # ---- Individual parameters ----
     kexp_max <- exp(lkexp_max + etalkexp_max)
     ec50_exp <- exp(lec50_exp)
-    rm <- exp(lrm + etalrm)
+    k_carte_cartm <- exp(lk_carte_cartm + etalk_carte_cartm)
     kel_e <- exp(lkel_e + etalkel_e)
     kel_m <- exp(lkel_m + etalkel_m)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
     kkill_max <- exp(lkkill_max + etalkkill_max)
-    gam_mprotein <- exp(lgam_mprotein + etalgam_mprotein)
-    gam_sbcma <- exp(lgam_sbcma + etalgam_sbcma)
+    pow_mprotein <- exp(lpow_mprotein + etalpow_mprotein)
+    pow_sbcma <- exp(lpow_sbcma + etalpow_sbcma)
     kc50_kill <- exp(lkc50_kill)
     kgrow <- exp(lkgrow)
 
@@ -227,8 +227,8 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
 
     # ---- Bone-marrow concentrations (SI Eqs. 11-15) ----
     cart_t_conc <- (carte_t + cartm_t) / v_bone_marrow # CAR T cells / L of marrow
-    car_free <- cart_t_conc * ag_car - complex # SI Eq. 11, free CARs (#/L)
-    ag_free <- tumor * ag_tumor - complex # SI Eq. 12, free BCMA (#/L)
+    car_unbound <- cart_t_conc * ag_car - complex # SI Eq. 11, free CARs (#/L)
+    ag_unbound <- tumor * ag_tumor - complex # SI Eq. 12, free BCMA (#/L)
     cplx_per_cart <- complex / cart_t_conc # SI Eq. 14
     # SI Eq. 15. A complete responder's tumour decays to ~1e-17 cells/L and the
     # integrator can step it to or below 0, where the ratio is not finite; no
@@ -244,11 +244,11 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     # ---- CAR T-cell kinetics (SI Eqs. 6, 7, 9, 10 in cell numbers) ----
     d/dt(carte_pb) <- -k12 * carte_pb + k21 * carte_t - kel_e * carte_pb
     d/dt(cartm_pb) <- -k12 * cartm_pb + k21 * cartm_t - kel_m * cartm_pb
-    d/dt(carte_t) <- k12 * carte_pb - k21 * carte_t + kexp * carte_t - rm * carte_t
-    d/dt(cartm_t) <- k12 * cartm_pb - k21 * cartm_t + rm * carte_t
+    d/dt(carte_t) <- k12 * carte_pb - k21 * carte_t + kexp * carte_t - k_carte_cartm * carte_t
+    d/dt(cartm_t) <- k12 * cartm_pb - k21 * cartm_t + k_carte_cartm * carte_t
 
     # ---- CAR-BCMA binding in bone marrow (SI Eq. 13) ----
-    d/dt(complex) <- kon_d * car_free * ag_free - koff_d * complex
+    d/dt(complex) <- kon_d * car_unbound * ag_unbound - koff_d * complex
 
     # ---- Tumour (Monolix code ddt_Tumor_T; see file header) ----
     d/dt(tumor) <- kgrow * tumor - kkill * tumor
@@ -258,9 +258,9 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     # to g/L and 1e-6 converts sBCMA to ng/mL (1 ng/mL = 1e6 pg/L). The tumour
     # is floored at 0 before the non-integer power, which is NaN below 0.
     tumor_pos <- max(tumor, 0)
-    d/dt(mprotein) <- ksyn_mprotein * 1e-12 * tumor0 * (tumor_pos / tumor0)^gam_mprotein -
+    d/dt(mprotein) <- ksyn_mprotein * 1e-12 * tumor0 * (tumor_pos / tumor0)^pow_mprotein -
       kdeg_mprotein * mprotein
-    d/dt(sbcma) <- ksyn_sbcma * 1e-6 * tumor0 * (tumor_pos / tumor0)^gam_sbcma -
+    d/dt(sbcma) <- ksyn_sbcma * 1e-6 * tumor0 * (tumor_pos / tumor0)^pow_sbcma -
       kdeg_sbcma * sbcma
 
     # ---- Initial conditions ----

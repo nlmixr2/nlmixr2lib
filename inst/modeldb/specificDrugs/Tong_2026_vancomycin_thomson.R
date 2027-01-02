@@ -59,7 +59,7 @@ Tong_2026_vancomycin_thomson <- function() {
         "the unit-converted creatinine clearance, not a BSA-normalized eGFR. This model file takes",
         "CRCL directly in mL/min, which is the scale the 66 mL/min centring value and the 150 mL/min",
         "cap are expressed on, so no conversion is applied here. Stored under the canonical CRCL",
-        "column per inst/references/covariate-columns.md, which accepts raw un-normalized mL/min when",
+        "column per data-raw/registers/covariates/, which accepts raw un-normalized mL/min when",
         "the source does not BSA-normalize (same convention as Goti_2018_vancomycin.R and",
         "Delattre_2010_amikacin.R). Tong 2026 Table 1 reports serum creatinine (median 0.90 mg/dL)",
         "rather than creatinine clearance for this cohort.",
@@ -180,10 +180,10 @@ Tong_2026_vancomycin_thomson <- function() {
     vp <- exp(lvp + etalvp) * WT
 
     # Total elimination clearance, CLTOT = CL + CL_HEMO.
-    cltot <- cl + cl_hemo
+    cl_total <- cl + cl_hemo
 
     # 3. Micro-constants.
-    kel <- cltot / vc
+    kel <- cl_total / vc
     k12 <- q / vc
     k21 <- q / vp
 

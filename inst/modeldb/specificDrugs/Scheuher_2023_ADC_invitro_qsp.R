@@ -17,7 +17,20 @@ Scheuher_2023_ADC_invitro_qsp <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkcleave")
+  paper_specific_parameters <- c(
+    "lkcleave",
+    "lkonab",
+    "lkendoher2",
+    "lkrecher2",
+    "lkdegher2",
+    "lkonpl",
+    "ltpercell",
+    "lkinpl",
+    "lkoutpl",
+    "lvmedia",
+    "lncell",
+    "lrpcher2"
+  )
 
   compartmentData <- list(
     adc_ext = list(analyte = "ADC", units = "nmol", specimen = "plasma", verified = FALSE),
@@ -74,7 +87,7 @@ Scheuher_2023_ADC_invitro_qsp <- function() {
     lkonab <- fixed(log(0.36)); label("HER2 binding association rate constant (1/nM/h)")  # Table S2a: 1e-4 /nM/s (Schlosshauer & Baker 2004 typical)
 
     # HER2 equilibrium binding constant (nM)
-    lkdab <- log(0.314); label("HER2:ADC equilibrium binding constant K_D_Ab (nM)")   # Table S2a: 0.314 nM; fit to Austin 2004
+    lkd_her2_antibody <- log(0.314); label("HER2:ADC equilibrium binding constant K_D_Ab (nM)")   # Table S2a: 0.314 nM; fit to Austin 2004
 
     # HER2 receptor kinetics (1/s, converted to 1/h)
     # Table S2a: k_endo_HER2 = 4.27e-5 /s -> 4.27e-5 * 3600 = 0.15372 /h
@@ -91,7 +104,7 @@ Scheuher_2023_ADC_invitro_qsp <- function() {
     # Payload target binding
     # k_on_PL = 1e-3 /nM/s -> 3.6 /nM/h (typical binding, per Frost 2016 / Guan 2015)
     lkonpl <- fixed(log(3.6)); label("Payload:target association rate constant (1/nM/h)")  # Table S2a: 1e-3 /nM/s
-    lkdpl  <- log(930); label("Payload:target equilibrium binding K_D_PL (nM)")               # Table S2a: 930 nM DM1:tubulin (Lopus 2010)
+    lkd_payload_target  <- log(930); label("Payload:target equilibrium binding K_D_PL (nM)")               # Table S2a: 930 nM DM1:tubulin (Lopus 2010)
 
     # Cytosolic target concentration per cell (nM)
     ltpercell <- log(65); label("Intracellular target concentration T_per_cell (nM)")  # Table S2a: 65 nM tubulin (Shah 2012 estimate)
@@ -122,15 +135,15 @@ Scheuher_2023_ADC_invitro_qsp <- function() {
     # -------------------------------------------------------------------
     kdec      <- exp(lkdec)
     konab     <- exp(lkonab)
-    kdab      <- exp(lkdab)
-    koffab    <- konab * kdab                       # Table S2a inferred: k_off,Ab = k_on,Ab * K_D,Ab
+    kd_her2_antibody      <- exp(lkd_her2_antibody)
+    koffab    <- konab * kd_her2_antibody                       # Table S2a inferred: k_off,Ab = k_on,Ab * K_D,Ab
     kendoher2 <- exp(lkendoher2)
     krecher2  <- exp(lkrecher2)
     kdegher2  <- exp(lkdegher2)
     kcleave   <- exp(lkcleave)
     konpl     <- exp(lkonpl)
-    kdpl      <- exp(lkdpl)
-    koffpl    <- konpl * kdpl                       # Table S2a inferred: k_off,PL = k_on,PL * K_D,PL
+    kd_payload_target      <- exp(lkd_payload_target)
+    koffpl    <- konpl * kd_payload_target                       # Table S2a inferred: k_off,PL = k_on,PL * K_D,PL
     Tpercell  <- exp(ltpercell)
     kinpl     <- exp(lkinpl)
     koutpl    <- exp(lkoutpl)

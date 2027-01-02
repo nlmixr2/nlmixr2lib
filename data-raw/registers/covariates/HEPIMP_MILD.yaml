@@ -14,12 +14,21 @@ source_aliases:
 - alias: HEPIMP
   note: '`HEPIMP` (with values `1 = mild / 0 = others`) -- used in `Lin_2024_casirivimab.R`.'
   from: bullet
+- alias: LF
+  note: '`LF` (coded 1 = normal liver function, 2 = mild liver dysfunction; `HEPIMP_MILD
+    = LF - 1`) -- Chen 2022 omeprazole supplement NONMEM code; the paper''s mild category
+    is total bilirubin > 1-1.5 x ULN, or ALT > ULN, or AST > ULN, i.e. NCI ODWG mild
+    with an added ALT criterion.'
+  from: bullet
 example_models:
 - Lin_2024_casirivimab.R
 - Lu_2022_patritumab.R
 - Desai_2016_isavuconazole.R
 - Nguyen_2019_cabozantinib_liver_dysfunction.R
 - Nguyen_2019_cabozantinib.R
+- FDA_2014_esomeprazole_oral.R
+- FDA_2014_esomeprazole_iv_hepatic.R
+- Chen_2022_omeprazole.R
 notes: Use this column when a model dichotomizes hepatic-impairment status as "mild
   vs. others" (i.e., normal + the rare moderate/severe cases pooled into the reference).
   For models that test moderate or severe as separate categories, register additional

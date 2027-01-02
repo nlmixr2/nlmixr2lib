@@ -192,9 +192,9 @@ Roberts_2025_piperacillin <- function() {
     addSd <- 4.1; label("Additive residual error, pre-filter total concentration (mg/L)") # Table E: additive error Cp(pre) 4.1
     propSd <- 0.10; label("Proportional residual error, pre-filter total concentration (fraction)") # Table E: proportional error Cp(pre) 0.10
     propSd_Cpostfilter <- 0.14; label("Proportional residual error, post-filter total concentration (fraction)") # Table E: proportional error Cp(post) 0.14
-    addSd_Cu <- 7.3; label("Additive residual error, pre-filter unbound concentration (mg/L)") # Table E: additive error Cp(pre) unbound 7.3
-    propSd_Cu <- 0.07; label("Proportional residual error, pre-filter unbound concentration (fraction)") # Table E: proportional error Cp(pre) unbound 0.07
-    propSd_Cupostfilter <- 0.17; label("Proportional residual error, post-filter unbound concentration (fraction)") # Table E: proportional error Cp(post) unbound 0.17
+    addSd_Cc_unbound <- 7.3; label("Additive residual error, pre-filter unbound concentration (mg/L)") # Table E: additive error Cp(pre) unbound 7.3
+    propSd_Cc_unbound <- 0.07; label("Proportional residual error, pre-filter unbound concentration (fraction)") # Table E: proportional error Cp(pre) unbound 0.07
+    propSd_Cpostfilter_unbound <- 0.17; label("Proportional residual error, post-filter unbound concentration (fraction)") # Table E: proportional error Cp(post) unbound 0.17
     propSd_Ceffluent <- 0.21; label("Proportional residual error, effluent concentration (fraction)") # Table E: proportional error Ceffl 0.21
   })
 
@@ -236,13 +236,13 @@ Roberts_2025_piperacillin <- function() {
     Ceffluent <- Cc * cl_crrt / max(intensity, 0.001)
 
     # Unbound concentrations (Supplement 1 p. 8).
-    Cu <- Cc * fu_prefilter
-    Cupostfilter <- Cpostfilter * fu_postfilter
+    Cc_unbound <- Cc * fu_prefilter
+    Cpostfilter_unbound <- Cpostfilter * fu_postfilter
 
     Cc ~ add(addSd) + prop(propSd) + combined1()
     Cpostfilter ~ prop(propSd_Cpostfilter)
-    Cu ~ add(addSd_Cu) + prop(propSd_Cu) + combined1()
-    Cupostfilter ~ prop(propSd_Cupostfilter)
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound) + combined1()
+    Cpostfilter_unbound ~ prop(propSd_Cpostfilter_unbound)
     Ceffluent ~ prop(propSd_Ceffluent)
   })
 }

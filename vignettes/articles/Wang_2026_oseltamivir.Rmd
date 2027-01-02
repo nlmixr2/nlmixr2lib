@@ -77,9 +77,9 @@ Wang 2026.
 | Effect delay chain and viral ODE | Eq. 7-10 | Methods, Equations 7-10 (lambda = c1 * (1 - v / vmax)) |
 | `lic50` | IC50 7.02 ng/mL | Table 1 |
 | `limax` | Imax 1, fixed | Results, 'Imax and Vmax were fixed to 1 and 10^9 copies/mL' |
-| `ltau` | T1 0.274 d | Table 1 |
+| `lmtt_effect` | T1 0.274 d | Table 1 |
 | `lkkill` | c 3.11 1/d (printed mL/d) | Table 1 |
-| `lp` | c1 0.515 1/d (printed mL/d) | Table 1 |
+| `lkgrow_virus` | c1 0.515 1/d (printed mL/d) | Table 1 |
 | `lvirus_max` | vmax 1e9 copies/mL, fixed | Table 1; Results |
 | `eta*` (12 terms) | omega^2 = log(1 + CV^2) | Table 1 'IIV CV%' column |
 | Residual error | proportional + fixed additive, magnitudes not reported | Results; carried as `fixed(0)` |

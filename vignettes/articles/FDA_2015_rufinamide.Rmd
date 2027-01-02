@@ -1,0 +1,417 @@
+---
+title: "Rufinamide, Lennox-Gastaut syndrome ages 1-35 years (FDA 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rufinamide, Lennox-Gastaut syndrome ages 1-35 years (FDA 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This model comes from the FDA Clinical Pharmacology review of the Banzel
+(rufinamide) oral suspension pediatric efficacy supplement, sNDA 201367
+(0041) Supplement 003, which extended the Lennox-Gastaut syndrome (LGS)
+indication to children aged 1 to < 4 years. The review was written by
+Michael Bewernitz with team leaders Angela Men and Kevin Krudys and signed
+between 29 January and 3 February 2015. Drugs@FDA files it under NDA 201367
+with the date of the original approval, 3 March 2011; the file name uses the
+year of the review itself.
+
+**The model was fitted by the sponsor**, Eisai (population PK report
+CPMS-E2080-002R-v1, NONMEM 7.2), and reviewed by FDA, which judged the
+model-building procedure and final model acceptable (review p. 31). The FDA
+reviewer then used the sponsor's model for their own predictions of the
+valproic acid interaction (review pp. 13-14) and of exposure at the
+recommended doses (Figure 6, p. 11). The same analysis is summarised, with
+CL/F = 2.19 L/h, in Arzimanoglou et al. 2016 (Eur J Paediatr Neurol
+20:393-402), which prints no other estimate; every value here is from the
+review.
+
+No other rufinamide model is in nlmixr2lib. The original rufinamide tablet
+approval (NDA 021911, 2006) used a similar constant-rate-infusion approach on
+an earlier data set, which is not this model.
+
+```{r load-model}
+mod <- readModelDb("FDA_2015_rufinamide")
+ui <- rxode2::rxode(mod)
+ui
+```
+
+# Model structure
+
+The data were sparse steady-state samples, so the sponsor used a
+"constant rate infusion model parameterized in terms of clearance (CL/F)"
+(review p. 36). The model has no volume, absorption or time course: the
+prediction is the steady-state average concentration,
+
+$$C_{av,ss} = \frac{Amt/12}{CL/F}, \qquad 2 \times Amt = \text{total daily dose},$$
+
+which is the daily dose divided by 24 h divided by CL/F. The final clearance
+model (review pp. 25, 29 and 38) is
+
+$$CL/F\ (\mathrm{L/h}) = 2.19 \left(\frac{WT}{18.1}\right)^{0.831} - 0.496 \cdot \frac{C_{VPA}}{96}.$$
+
+The valproic acid term is additive in L/h: each median valproic acid
+concentration (96 ug/mL) takes 0.496 L/h off the weight-scaled clearance,
+whatever the body weight. Its relative effect is therefore larger in small
+children than in adults. Between-subject variability (33.3 %CV) is on CL/F;
+the residual error is additive (4.31 ug/mL).
+
+In the packaged model the daily dose is the covariate `DOSE_RUFINAMIDE_MGD`
+and the valproic acid concentration is `CONC_VALPROICACID_UGML` (0 without
+valproic acid). `Cc` is the individual steady-state average concentration in
+ug/mL.
+
+# Population
+
+The analysis pooled 115 patients with LGS from three studies (review pp. 6,
+8, 36 and 37): study E2080-G000-303 (n = 24 with PK, ages 1 to < 4 years,
+oral suspension titrated to 45 mg/kg/day), study E2080-J081-304 (n = 26,
+ages 4-30 years, Japan) and study CRUF331 0022 (n = 65, ages 4-30 years),
+the last two with weight-banded doses of 1000-3200 mg/day. By age group
+there were 24 patients aged 1 to < 4 years, 40 aged 4-12, 21 aged 13-18 and
+30 aged 19-35. The population table (p. 37) gives:
+
+| Covariate | Mean (SD) | Median | Range |
+|---|---|---|---|
+| Dose (mg/day) | 1315 (845) | 1000 | 160-4400 |
+| Age (years) | 12.6 (8.8) | 11 | 1-35 |
+| Weight (kg) | 28.8 (23.2) | 18.1 | 7-138.5 |
+| Creatinine clearance (mL/min) | 68.7 (41.5) | 53.4 | 23.3-289.7 |
+
+Sex: 47 female, 68 male. Race: 75 Caucasian, 40 non-Caucasian. Sex, race,
+age, alkaline phosphatase, bilirubin and creatinine clearance had no effect
+on CL/F; carbamazepine, phenytoin and daily dose were dropped at backward
+deletion.
+
+```{r population-meta}
+str(mod()$meta$population)
+```
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| `lcl` | log(2.19) L/h | Table 8, 'Basal CL/F in L/h', p. 29 |
+| `cov_wt_cl` | 0.831 | Table 8, 'Exponent of weight effect on CL/F', p. 29 |
+| `cov_valproicacid_cl` | -0.496 L/h | Table 8, 'Slope for effect of valproic acid on CL/F', p. 29 |
+| `etalcl` | log(1 + 0.333^2) | Table 8, 'Inter-individual variability (%CV), CL/F' 33.3, p. 29 |
+| `addSd` | 4.31 ug/mL | Table 8, 'Residual variability (ug/mL, SD), Additive', p. 29 |
+| Weight reference 18.1 kg | | Equation pp. 25, 38; Table 8 footnote ('median body weight') |
+| Valproic acid reference 96 | | Equation pp. 25, 38 (Table 8 footnote prints 96.1) |
+| CL/F equation | | Pages 14, 25, 29 (Table 8 header) and 38 |
+| `Cc = (DOSE_RUFINAMIDE_MGD / 24) / cl` | | Cavss = (Amt/12)/(CL/F), 2 x Amt = daily dose, pp. 25 and 38 |
+| Exponential IIV on the whole CL/F | | Assumption (see below) |
+
+```{r source-trace-check}
+th <- mod()$theta
+stopifnot(
+  abs(exp(th[["lcl"]]) - 2.19) < 1e-12,
+  th[["cov_wt_cl"]] == 0.831,
+  th[["cov_valproicacid_cl"]] == -0.496,
+  th[["addSd"]] == 4.31
+)
+```
+
+# The reviewer's worked examples
+
+On pages 13-14 the reviewer used the sponsor's model to predict CL/F and
+Cav for a child of 13 kg (the median weight of the 1 to < 4 year olds who
+took valproic acid) on 300 mg twice daily, without valproic acid, at the
+median valproic acid concentration of that group (81) and at the study
+maximum (160). These are typical-value calculations, so the packaged model
+must reproduce them to the printed rounding.
+
+```{r typical-helper}
+# Typical-value solve: random effects zeroed, one observation row per
+# covariate combination (the model is algebraic).
+typical <- function(covs) {
+  ev <- covs
+  ev$id <- seq_len(nrow(ev))
+  ev$time <- 0
+  ev$evid <- 0
+  out <- rxode2::rxSolve(rxode2::zeroRe(ui), ev, returnType = "data.frame")
+  if (is.null(out$id)) out$id <- 1L
+  stopifnot(nrow(out) == nrow(covs))
+  out
+}
+```
+
+```{r reviewer-examples}
+reviewer <- data.frame(
+  WT = 13,
+  DOSE_RUFINAMIDE_MGD = 600,
+  CONC_VALPROICACID_UGML = c(0, 81, 160),
+  cl_printed = c(1.66, 1.24, 0.84),
+  cav_printed = c(15, 20, 30)
+)
+res <- typical(reviewer[, c("WT", "DOSE_RUFINAMIDE_MGD", "CONC_VALPROICACID_UGML")])
+reviewer$cl_model <- res$cl
+reviewer$cav_model <- res$Cc
+
+reviewer |>
+  dplyr::rename(
+    "Weight (kg)" = WT,
+    "Daily dose (mg)" = DOSE_RUFINAMIDE_MGD,
+    "Valproic acid (ug/mL)" = CONC_VALPROICACID_UGML,
+    "CL/F printed (L/h)" = cl_printed,
+    "CL/F model (L/h)" = cl_model,
+    "Cav printed (ug/mL)" = cav_printed,
+    "Cav model (ug/mL)" = cav_model
+  ) |>
+  knitr::kable(digits = 3, caption = "Replicates the reviewer's calculations on pages 13-14 of the review.")
+
+# Same equations, same inputs: reproduce the printed values to their
+# rounding (CL/F to 2 decimals, Cav to the nearest ug/mL).
+stopifnot(
+  all(abs(reviewer$cl_model - reviewer$cl_printed) <= 0.005 + 1e-9),
+  all(abs(reviewer$cav_model - reviewer$cav_printed) <= 0.5)
+)
+```
+
+All three clearances and concentrations are reproduced. Two slips in the
+review's arithmetic do not affect the values: each line prints an
+intermediate "= 20 mg/L" that belongs to none of the three cases, and the
+third case divides by 1.24 L/h although its result (30 ug/mL) is the one for
+0.84 L/h.
+
+# Typical CL/F across weight and valproic acid
+
+```{r cl-curves, fig.width = 7, fig.height = 4.5}
+grid <- expand.grid(
+  WT = seq(7, 100, by = 1),
+  CONC_VALPROICACID_UGML = c(0, 50, 96, 160),
+  DOSE_RUFINAMIDE_MGD = 1000
+)
+cl_grid <- typical(grid) |>
+  dplyr::mutate(VPA = factor(grid$CONC_VALPROICACID_UGML), WT = grid$WT)
+stopifnot(all(cl_grid$cl > 0))
+
+ggplot(cl_grid, aes(WT, cl, colour = VPA)) +
+  geom_line() +
+  labs(x = "Body weight (kg)", y = "Typical CL/F (L/h)",
+       colour = "Valproic acid\n(ug/mL)",
+       title = "Typical rufinamide CL/F") +
+  theme_minimal()
+```
+
+Because the valproic acid term is a fixed amount of clearance, the relative
+reduction falls with body weight: at the median concentration it is about
+30% at 13 kg and about 7% at 70 kg. The smallest CL/F in the study ranges
+(7 kg, 160 ug/mL) is still positive; the model gives a negative clearance for
+valproic acid concentrations above 96 * 2.19 * (WT/18.1)^0.831 / 0.496,
+which is about 190 ug/mL at 7 kg, outside the data.
+
+# Virtual cohort
+
+The review does not print body weight by age group, the fraction of patients
+on valproic acid, or the distribution of valproic acid concentrations. The
+cohort below uses:
+
+- group median weights of 13 kg for 1 to < 4 years (the median of the
+  valproic acid users in this group, review p. 13), 22 kg for 4-12 years,
+  45 kg for 13-18 years, and 62 kg for 19-35 years (the adult median dose of
+  2400 mg/day, Figure 3, divided by the adult median of about 39 mg/kg read
+  from Figure 4), with a 25% log-normal spread, truncated to the observed
+  7-138.5 kg;
+- valproic acid in half the patients, with a log-normal concentration of
+  median 96 ug/mL and 35% spread, capped at 160 ug/mL (the study 303
+  maximum).
+
+With weight-based dosing the predicted concentration varies with weight only
+as WT^0.169, so the pediatric weights matter little; the adult prediction at
+a fixed 3200 mg/day varies as WT^-0.831.
+
+```{r cohort}
+rxode2::rxSetSeed(2015)
+set.seed(2015)
+groups <- data.frame(
+  age_group = factor(c("1 to <4", "4 to 12", "13 to 18", "19 to 35"),
+                     levels = c("1 to <4", "4 to 12", "13 to 18", "19 to 35")),
+  wt_median = c(13, 22, 45, 62),
+  adult = c(FALSE, FALSE, FALSE, TRUE)
+)
+
+make_cohort <- function(n_per_group) {
+  out <- groups[rep(seq_len(nrow(groups)), times = n_per_group), ]
+  n <- nrow(out)
+  out$WT <- pmin(pmax(out$wt_median * exp(rnorm(n, 0, 0.25)), 7), 138.5)
+  on_vpa <- rbinom(n, 1, 0.5) == 1
+  out$CONC_VALPROICACID_UGML <- ifelse(
+    on_vpa, pmin(96 * exp(rnorm(n, 0, 0.35)), 160), 0
+  )
+  out$id <- seq_len(n)
+  out
+}
+```
+
+# Predicted concentrations at the recommended doses (Figure 6)
+
+Figure 6 of the review shows the predicted concentration in each age group
+after 45 mg/kg/day in pediatric patients and 3200 mg/day in adults, with
+medians of 16.5, 19.6, 19.3 and 21.5 ug/mL (review p. 11). The simulation
+below gives each of 200 virtual patients per group that dose, with the
+3200 mg/day maximum applied to children too, and between-subject
+variability.
+
+```{r fig6, fig.width = 7, fig.height = 4.5}
+fig6 <- make_cohort(c(200, 200, 200, 200))
+fig6$DOSE_RUFINAMIDE_MGD <- ifelse(fig6$adult, 3200, pmin(45 * fig6$WT, 3200))
+ev6 <- fig6 |>
+  dplyr::mutate(time = 0, evid = 0) |>
+  dplyr::select(id, time, evid, WT, CONC_VALPROICACID_UGML, DOSE_RUFINAMIDE_MGD)
+sim6 <- rxode2::rxSolve(ui, ev6, returnType = "data.frame")
+stopifnot(!anyNA(sim6$Cc), all(sim6$cl > 0))
+sim6$age_group <- fig6$age_group[match(sim6$id, fig6$id)]
+
+ggplot(sim6, aes(age_group, Cc, fill = age_group)) +
+  geom_boxplot(outlier.shape = NA, show.legend = FALSE) +
+  coord_cartesian(ylim = c(0, 60)) +
+  labs(x = "Age group (years)", y = "Rufinamide Cav,ss (ug/mL)",
+       title = "45 mg/kg/day (children) or 3200 mg/day (adults)",
+       caption = "Replicates Figure 6 of the FDA review.") +
+  theme_minimal()
+
+fig6_cmp <- sim6 |>
+  dplyr::group_by(age_group) |>
+  dplyr::summarise(simulated = median(Cc), .groups = "drop") |>
+  dplyr::mutate(
+    published = c(16.5, 19.6, 19.3, 21.5),
+    ratio = simulated / published
+  )
+fig6_cmp |>
+  dplyr::rename(
+    "Age group (years)" = age_group,
+    "Simulated median (ug/mL)" = simulated,
+    "Review Figure 6 median (ug/mL)" = published,
+    "Ratio" = ratio
+  ) |>
+  knitr::kable(digits = 2)
+
+# Centre-only check: a mis-transcribed clearance or exponent moves every
+# group by tens of percent; the weight and valproic acid assumptions above
+# move them by less than 20%.
+stopifnot(all(abs(log(fig6_cmp$ratio)) < log(1.25)))
+```
+
+The simulated medians are within the tolerance of the review's Figure 6 in
+every group, and the ordering is the same: children aged 1 to < 4 years have
+the lowest concentration at 45 mg/kg/day.
+
+# Visual predictive check (Figure 16)
+
+Figure 16 of the review is the sponsor's VPC of the observed average
+concentrations at study visits 4-8, whose 5th, 50th and 95th percentiles
+read from the figure are about 6, 18 and 36 ug/mL. The simulation below
+uses the same cohort construction with the study's age mix (24/40/21/30 per
+115), weight-based doses of 45 mg/kg/day in children and 2400 mg/day (the
+adult median, Figure 3) in adults, three sampling visits per patient, and
+between-subject and residual variability.
+
+```{r vpc, fig.width = 7, fig.height = 4.5}
+n_vpc <- c(42, 70, 36, 52) # 200 patients in the 24/40/21/30 proportions
+vpc <- make_cohort(n_vpc)
+vpc$DOSE_RUFINAMIDE_MGD <- ifelse(vpc$adult, 2400, pmin(45 * vpc$WT, 3200))
+
+ev_vpc <- merge(vpc, data.frame(visit = 4:6)) |>
+  dplyr::mutate(time = (visit - 4) * 24 * 28, evid = 0) |>
+  dplyr::arrange(id, time) |>
+  dplyr::select(id, time, evid, visit, WT, CONC_VALPROICACID_UGML, DOSE_RUFINAMIDE_MGD)
+sim_vpc <- rxode2::rxSolve(ui, ev_vpc, returnType = "data.frame", keep = "visit")
+stopifnot(!anyNA(sim_vpc$sim))
+
+vpc_q <- quantile(sim_vpc$sim, c(0.05, 0.5, 0.95))
+vpc_q
+summary(vpc$DOSE_RUFINAMIDE_MGD)
+
+ggplot(sim_vpc, aes(factor(visit), sim)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_hline(yintercept = c(6, 18, 36), linetype = "dashed", colour = "grey40") +
+  coord_cartesian(ylim = c(0, 50)) +
+  labs(x = "Visit", y = "Rufinamide Cav,ss with residual error (ug/mL)",
+       title = "Simulated concentrations by visit",
+       caption = "Dashed lines: 5th, 50th and 95th percentiles read from Figure 16 of the review.") +
+  theme_minimal()
+
+# The median is the structural check; the tails depend on the assumed
+# weight and valproic acid distributions and are shown, not asserted.
+stopifnot(abs(log(vpc_q[["50%"]] / 18)) < log(1.25))
+```
+
+The simulated median is close to the review's VPC median of about
+18 ug/mL. The 5th and 95th percentiles are shown for comparison only; they
+depend on the assumed weight and valproic acid distributions.
+
+# PKNCA
+
+The model predicts only the steady-state average concentration; it has no
+volume or absorption, so there is no concentration-time profile for
+non-compartmental analysis and the review reports no NCA parameters. The
+average concentration over a dosing interval is what the model returns, so
+the check below confirms with PKNCA that a flat steady-state profile at the
+typical 13 kg prediction gives AUC0-12 / 12 equal to that concentration.
+
+```{r pknca}
+cav_13 <- reviewer$cav_model[1]
+flat <- data.frame(
+  id = 1, treatment = "300 mg bid, 13 kg, no valproic acid",
+  time = c(0, 2, 4, 6, 8, 10, 12), Cc = cav_13
+)
+stopifnot(!anyNA(flat$Cc))
+conc_obj <- PKNCA::PKNCAconc(flat, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  data.frame(id = 1, treatment = flat$treatment[1], time = 0, dose = 300),
+  dose ~ time | treatment + id
+)
+data_obj <- PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = data.frame(start = 0, end = 12, auclast = TRUE, cav = TRUE)
+)
+nca <- as.data.frame(PKNCA::pk.nca(data_obj))
+nca[, c("treatment", "PPTESTCD", "PPORRES")]
+stopifnot(abs(nca$PPORRES[nca$PPTESTCD == "cav"] - cav_13) < 1e-9)
+```
+
+# Assumptions and deviations
+
+- **Valproic acid units.** The review labels the valproic acid
+  concentrations ng/mL (Table 8 footnote "96.1 ng/mL", the medians of 81 and
+  maximum of 160 on pp. 13-14, the axis of Figure 9, and p. 38). Its own
+  valproic acid assay table (Table 4, p. 18) has a lower limit of 1 ug/mL and
+  a 1-200 ug/mL calibration range, and the usual clinical range of valproic
+  acid is about 50-100 ug/mL, so these numbers are ug/mL. The model column is
+  `CONC_VALPROICACID_UGML`. Only the ratio to 96 enters the model, so the
+  estimates are unaffected.
+- **Valproic acid reference.** The equation divides by 96 (pp. 25 and 38 and
+  the worked examples on p. 14); the Table 8 footnote gives the median as
+  96.1. The model uses 96, as in the equation the reviewer evaluated.
+- **IIV form.** The review says only that between-subject variability was
+  estimated for CL/F (33.3 %CV). It is encoded as exponential on the whole
+  CL/F, variance log(1 + 0.333^2), the usual NONMEM form; the review gives no
+  CV definition.
+- **Dose input.** The sponsor's Cavss = (Amt/12)/(CL/F) with 2 x Amt the
+  daily dose is encoded as `(DOSE_RUFINAMIDE_MGD / 24) / cl`, with the daily
+  dose as a covariate, since the model has no compartments to dose into.
+- **Virtual cohort.** Weight by age group, the fraction of patients on
+  valproic acid (50%) and the distribution of valproic acid concentrations
+  are not printed and were chosen by the maintainers as described above. The
+  adult median weight (62 kg) is derived from the review's Figures 3 and 4.
+  These choices affect the Figure 6 and VPC comparisons, which is why those
+  checks assert on medians only.
+- **Reviewer arithmetic.** The p. 14 calculations carry a stray "= 20 mg/L"
+  and, in the third case, the wrong divisor (1.24 instead of 0.84 L/h); the
+  printed results are correct and are reproduced above.
+- **Negative clearance.** The additive valproic acid term can make CL/F
+  negative at concentrations above about 190 ug/mL in the smallest children,
+  outside the data (maximum 160 ug/mL in study 303). Keep inputs inside the
+  study ranges.

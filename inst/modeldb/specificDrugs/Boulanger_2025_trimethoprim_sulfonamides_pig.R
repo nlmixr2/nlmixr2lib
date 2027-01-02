@@ -57,7 +57,7 @@ Boulanger_2025_trimethoprim_sulfonamides_pig <- function() {
   # (Table 1 reports every regimen in mg/kg), so the states carry dose-
   # normalised amounts in mg/kg and dividing by the L/kg volumes yields
   # ug/mL directly.
-  paper_specific_parameters <- c("lfdepot2")
+  paper_specific_parameters <- c("lfdepot2", "lfdepot2_sdz")
 
   compartmentData <- list(
     depot = list(analyte = "trimethoprim", units = "mg/kg", specimen = "administration site", verified = TRUE),
@@ -154,7 +154,7 @@ Boulanger_2025_trimethoprim_sulfonamides_pig <- function() {
 
     # --- Trimethoprim (unsuffixed parent) ---
     lka          <- log(0.66)  ; label("Oral absorption rate constant, trimethoprim (1/h)")                 # Table 2, ka_TMP
-    lka2         <- log(1.14)  ; label("Intramuscular absorption rate constant, trimethoprim (1/h)")        # Table 2, ka_TMP_IM
+    lka_depot2         <- log(1.14)  ; label("Intramuscular absorption rate constant, trimethoprim (1/h)")        # Table 2, ka_TMP_IM
     lfdepot      <- log(0.58)  ; label("Oral bioavailability, trimethoprim (fraction)")                      # Table 2, F_TMP_oral = 58%
     lfdepot2     <- log(0.99)  ; label("Intramuscular bioavailability, trimethoprim (fraction)")             # Table 2, F_TMP_IM = 99%
     lcl          <- log(0.48)  ; label("Clearance, trimethoprim (L/h/kg)")                                  # Table 2, Cl_TMP
@@ -164,7 +164,7 @@ Boulanger_2025_trimethoprim_sulfonamides_pig <- function() {
 
     # --- Sulfadiazine ---
     lka_sdz      <- log(0.50)  ; label("Oral absorption rate constant, sulfadiazine (1/h)")                 # Table 2, ka_SDZ
-    lka2_sdz     <- log(1.3)   ; label("Intramuscular absorption rate constant, sulfadiazine (1/h)")        # Table 2, ka_SDZ_IM
+    lka_depot2_sdz     <- log(1.3)   ; label("Intramuscular absorption rate constant, sulfadiazine (1/h)")        # Table 2, ka_SDZ_IM
     lfdepot_sdz  <- log(0.93)  ; label("Oral bioavailability, sulfadiazine (fraction)")                      # Table 2, F_SDZ_oral = 93%
     lfdepot2_sdz <- log(0.99)  ; label("Intramuscular bioavailability, sulfadiazine (fraction)")             # Table 2, F_SDZ_IM = 99%
     lcl_sdz      <- log(0.12)  ; label("Clearance, sulfadiazine (L/h/kg)")                                  # Table 2, Cl_SDZ
@@ -314,14 +314,14 @@ Boulanger_2025_trimethoprim_sulfonamides_pig <- function() {
     # 3. Individual parameters. Body weight enters as a power function
     #    normalised to the 31.1 kg median pig (Methods Equation 3).
     ka        <- exp(lka + etalka)
-    ka2       <- exp(lka2)
+    ka_depot2       <- exp(lka_depot2)
     cl        <- exp(lcl + iov_cl) * (WT / 31.1)^cov_wt_cl
     vc        <- exp(lvc + iov_vc) * (WT / 31.1)^cov_wt_vc
     q         <- exp(lq)
     vp        <- exp(lvp + iov_vp)
 
     ka_sdz    <- exp(lka_sdz + etalka_sdz)
-    ka2_sdz   <- exp(lka2_sdz)
+    ka_depot2_sdz   <- exp(lka_depot2_sdz)
     cl_sdz    <- exp(lcl_sdz + iov_cl_sdz) * (WT / 31.1)^cov_wt_cl_sdz
     vc_sdz    <- exp(lvc_sdz + iov_vc_sdz) * (WT / 31.1)^cov_wt_vc_sdz
     q_sdz     <- exp(lq_sdz)
@@ -342,14 +342,14 @@ Boulanger_2025_trimethoprim_sulfonamides_pig <- function() {
     # 4. ODE system. Two compartments per drug; TMP and SDZ each carry a
     #    separate intramuscular depot (depot2) with its own ka and F.
     d/dt(depot)            <- -ka * depot
-    d/dt(depot2)           <- -ka2 * depot2
-    d/dt(central)          <-  ka * depot + ka2 * depot2 -
+    d/dt(depot2)           <- -ka_depot2 * depot2
+    d/dt(central)          <-  ka * depot + ka_depot2 * depot2 -
       (cl / vc) * central - (q / vc) * central + (q / vp) * peripheral1
     d/dt(peripheral1)      <-  (q / vc) * central - (q / vp) * peripheral1
 
     d/dt(depot_sdz)        <- -ka_sdz * depot_sdz
-    d/dt(depot2_sdz)       <- -ka2_sdz * depot2_sdz
-    d/dt(central_sdz)      <-  ka_sdz * depot_sdz + ka2_sdz * depot2_sdz -
+    d/dt(depot2_sdz)       <- -ka_depot2_sdz * depot2_sdz
+    d/dt(central_sdz)      <-  ka_sdz * depot_sdz + ka_depot2_sdz * depot2_sdz -
       (cl_sdz / vc_sdz) * central_sdz - (q_sdz / vc_sdz) * central_sdz +
       (q_sdz / vp_sdz) * peripheral1_sdz
     d/dt(peripheral1_sdz)  <-  (q_sdz / vc_sdz) * central_sdz -

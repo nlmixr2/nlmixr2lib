@@ -360,7 +360,7 @@ are possible:
 
 - **CRCL stored under the canonical `CRCL` column despite NOT being
   BSA-normalized.** The canonical `CRCL` column in
-  `inst/references/covariate-columns.md` accepts either MDRD- or
+  `data-raw/registers/covariates/` accepts either MDRD- or
   CKD-EPI-estimated GFR or BSA-normalized measured creatinine clearance,
   both reported in mL/min/1.73 m^2. Delattre 2010 instead uses the raw
   Cockcroft-Gault equation (mL/min, NOT BSA-normalized). Following the

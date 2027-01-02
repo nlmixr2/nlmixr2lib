@@ -750,7 +750,7 @@ knitr::kable(
   canonical nlmixr2lib chain family, ratified with these models by maintainer
   ruling 2026-09-21; the paired parameter `lmtt_bile` was ratified in the same
   ruling under the existing `lmtt_<context>` family, with the caveat recorded
-  in `inst/references/parameter-names.md` that it is a **per-sub-compartment**
+  in `data-raw/registers/parameters/` that it is a **per-sub-compartment**
   residence time rather than the chain's total mean transit time.
 * **Observation.** `Cc` is the mixed-venous *plasma* concentration of the free
   (unconjugated) catechin, `C_venous / BLPLR` (eq A10). It is not a total

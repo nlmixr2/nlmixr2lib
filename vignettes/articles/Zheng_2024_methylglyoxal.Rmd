@@ -77,10 +77,10 @@ entry in `inst/modeldb/specificDrugs/Zheng_2024_methylglyoxal_mouse.R` and its
 | `kst` | 0.36 /h | 2.8 /h | model code |
 | `PappCaco2` | -5.96 (log10 cm/s) | -5.96 | model code (Caco-2, 1.09e-6 cm/s) |
 | `Papp` scaling | Eqs. 1-2 (/3.6 to mouse) | Eq. 1 | text / model code |
-| `Vin`,`SAin`,`kin` | 0.00012 L / 0.013 dm^2 / 4.17 /h | 1.29 L / 10.3 dm^2 / 2.19 /h | model code |
-| `kfe` | 0.27 /h | 0.27 /h | model code |
+| `Vin`,`SAin`,`ktr_small_intestine` | 0.00012 L / 0.013 dm^2 / 4.17 /h | 1.29 L / 10.3 dm^2 / 2.19 /h | model code |
+| `k_colon_feces` | 0.27 /h | 0.27 /h | model code |
 | `CLapp` | 7.69 L/h/kg | 7.69 L/h/kg | model code (Ghosh et al., 50 mg/kg) |
-| `lagt` | 0.92 h (55 min) | -- (omitted) | text |
+| `tlag` | 0.92 h (55 min) | -- (omitted) | text |
 | tissue clearance | `CL_tissue = CLapp * V_tissue` | same | model code |
 
 # Simulation -- mouse Table 1 reproduction

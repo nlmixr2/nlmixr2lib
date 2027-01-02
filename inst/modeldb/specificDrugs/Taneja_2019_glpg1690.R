@@ -192,6 +192,8 @@ Taneja_2019_glpg1690 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lcprel")
+
   ini({
     # -- Structural PK (Table 3, 'Estimate (%RSE)' column; footnote a = log-transformed) --
     lcl <- 3.15; label("Apparent clearance; CL/F (L/h)") # Table 3 CL: exp(3.15) = 23.3 L/h

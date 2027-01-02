@@ -339,7 +339,7 @@ VarelaGonzalezAller_2025_fludarabine <- function() {
     # clearance arms.
 
     # Non-renal clearance arm, referenced to the axi-cel cohort. Registered
-    # multi-component CL canonical `lcl_nonren` (parameter-names.md
+    # multi-component CL canonical `lcl_nonren` (data-raw/registers/parameters/
     # "Multi-component clearance"); the paper names this arm CL_non-renal.
     lcl_nonrenal <- log(4.4);  label("Non-renal clearance arm at WT = 70 kg, axi-cel (L/h)")   # Table 2 row 'CL': theta_CART=1 = 4.4 (RSE 1.2%)
 
@@ -398,7 +398,7 @@ VarelaGonzalezAller_2025_fludarabine <- function() {
     # scale.' Table 2 reports the selected term as 'Error [log(ng/mL)] = 0.29
     # (RSE 18.6%, shrinkage 12.1%)' -- an additive SD on the natural-log scale,
     # i.e. O_ij = Y_ij x exp(eps_ij), which is nlmixr2's lnorm() error and NOT
-    # add() on the linear scale. Encoded as expSd per parameter-names.md
+    # add() on the linear scale. Encoded as expSd per data-raw/registers/parameters/
     # (Billard_1995_methoxsalen_plasma.R precedent). Because the error is
     # additive on the log scale it is invariant to the mg/L-to-ng/mL scale
     # factor applied to Cc below.

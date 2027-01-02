@@ -124,7 +124,7 @@ Neira_2021_i131iopofosine <- function() {
     # maintainers used the 131I half-life 8.0252 d (ICRP Publication 107
     # nuclear decay data), lambda = ln(2) / (8.0252 * 24 h).
     # ------------------------------------------------------------------
-    lambda_phy <- fixed(log(2) / (8.0252 * 24)); label("Physical decay rate constant of iodine-131 (1/h)") # Eq. 5 and Eqs. SM1-SM9 term lambda; value not printed in the paper, 131I half-life 8.0252 d from ICRP 107
+    kdecay_physical <- fixed(log(2) / (8.0252 * 24)); label("Physical decay rate constant of iodine-131 (1/h)") # Eq. 5 and Eqs. SM1-SM9 term lambda; value not printed in the paper, 131I half-life 8.0252 d from ICRP 107
 
     # ------------------------------------------------------------------
     # Rate constants (1/h), Table 3 'Best-fitting parameter values'.
@@ -240,44 +240,44 @@ Neira_2021_i131iopofosine <- function() {
       k_heart_central * heart + k_kidney_central * kidney +
       k_bonemarrow_central * bonemarrow + k_liver_central * liver +
       k_tumor_central * tumor -
-      (lambda_phy + k_central_other + k_central_lung + k_central_heart +
+      (kdecay_physical + k_central_other + k_central_lung + k_central_heart +
         k_central_kidney + k_central_spleen + k_central_bonemarrow +
         k_central_liver + k_central_tumor) * central
 
     # Heart wall, lungs, liver, bone marrow, remaining tissues: fast
     # compartment exchanging with blood, slow compartment a sink (Eqs. SM2-SM3)
     d/dt(heart) <- k_central_heart * central -
-      (lambda_phy + k_heart_heart_deep + k_heart_central) * heart
-    d/dt(heart_deep) <- k_heart_heart_deep * heart - lambda_phy * heart_deep
+      (kdecay_physical + k_heart_heart_deep + k_heart_central) * heart
+    d/dt(heart_deep) <- k_heart_heart_deep * heart - kdecay_physical * heart_deep
     d/dt(lung) <- k_central_lung * central -
-      (lambda_phy + k_lung_lung_deep + k_lung_central) * lung
-    d/dt(lung_deep) <- k_lung_lung_deep * lung - lambda_phy * lung_deep
+      (kdecay_physical + k_lung_lung_deep + k_lung_central) * lung
+    d/dt(lung_deep) <- k_lung_lung_deep * lung - kdecay_physical * lung_deep
     d/dt(liver) <- k_central_liver * central -
-      (lambda_phy + k_liver_liver_deep + k_liver_central) * liver
-    d/dt(liver_deep) <- k_liver_liver_deep * liver - lambda_phy * liver_deep
+      (kdecay_physical + k_liver_liver_deep + k_liver_central) * liver
+    d/dt(liver_deep) <- k_liver_liver_deep * liver - kdecay_physical * liver_deep
     d/dt(bonemarrow) <- k_central_bonemarrow * central -
-      (lambda_phy + k_bonemarrow_bonemarrow_deep + k_bonemarrow_central) * bonemarrow
+      (kdecay_physical + k_bonemarrow_bonemarrow_deep + k_bonemarrow_central) * bonemarrow
     d/dt(bonemarrow_deep) <- k_bonemarrow_bonemarrow_deep * bonemarrow -
-      lambda_phy * bonemarrow_deep
+      kdecay_physical * bonemarrow_deep
     d/dt(other) <- k_central_other * central -
-      (lambda_phy + k_other_other_deep + k_other_central) * other
-    d/dt(other_deep) <- k_other_other_deep * other - lambda_phy * other_deep
+      (kdecay_physical + k_other_other_deep + k_other_central) * other
+    d/dt(other_deep) <- k_other_other_deep * other - kdecay_physical * other_deep
 
     # Spleen: single sink compartment (Eq. SM4)
-    d/dt(spleen) <- k_central_spleen * central - lambda_phy * spleen
+    d/dt(spleen) <- k_central_spleen * central - kdecay_physical * spleen
 
     # Tumor: the slow compartment returns to the fast one (Eqs. SM5-SM6)
     d/dt(tumor) <- k_central_tumor * central + k_tumor_deep_tumor * tumor_deep -
-      (lambda_phy + k_tumor_tumor_deep + k_tumor_central) * tumor
+      (kdecay_physical + k_tumor_tumor_deep + k_tumor_central) * tumor
     d/dt(tumor_deep) <- k_tumor_tumor_deep * tumor -
-      (lambda_phy + k_tumor_deep_tumor) * tumor_deep
+      (kdecay_physical + k_tumor_deep_tumor) * tumor_deep
 
     # Kidneys and cumulative urinary-bladder contents (Eqs. SM7-SM9); the
     # bladder never voids, so it holds the decayed cumulative excreted activity
     d/dt(kidney) <- k_central_kidney * central -
-      (lambda_phy + k_kidney_kidney_deep + k_kidney_central + k_kidney_urine) * kidney
-    d/dt(kidney_deep) <- k_kidney_kidney_deep * kidney - lambda_phy * kidney_deep
-    d/dt(urine) <- k_kidney_urine * kidney - lambda_phy * urine
+      (kdecay_physical + k_kidney_kidney_deep + k_kidney_central + k_kidney_urine) * kidney
+    d/dt(kidney_deep) <- k_kidney_kidney_deep * kidney - kdecay_physical * kidney_deep
+    d/dt(urine) <- k_kidney_urine * kidney - kdecay_physical * urine
 
     # Measured organ activities (Eq. 2): tissue compartments plus the organ's
     # share of the blood activity; tumor and bladder blood fractions are zero

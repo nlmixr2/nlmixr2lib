@@ -755,10 +755,10 @@ rather than incidental.
 
 ## Registry additions made alongside this extraction
 
-* `inst/references/compartment-names.md`: the metabolite suffix `ndmima`
+* `data-raw/registers/compartments/`: the metabolite suffix `ndmima`
   (N-desmethyl imatinib, CGP74588), following the `ndm<drug>` contraction
   established by `ndmsel`.
-* `inst/references/covariate-columns.md`: `T_FIRSTDOSE` (time elapsed since the
+* `data-raw/registers/covariates/`: `T_FIRSTDOSE` (time elapsed since the
   first dose of a treatment course, hours) and `SNP_SLC22A1_RS683369` (SLC22A1 /
   OCT1 c.480C>G L160F variant carrier indicator), both well-formed members of
   existing accepted canonical families.

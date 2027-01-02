@@ -1,0 +1,350 @@
+---
+title: "Sulfasalazine gut-microbiome azoreductase conversion kinetics (Cheng 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sulfasalazine gut-microbiome azoreductase conversion kinetics (Cheng 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Cheng_2026_sulfasalazine_invitro"))$reference`
+* Article: <https://doi.org/10.1002/psp4.70246>
+* PubMed Central open-access copy: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13274740/>
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Cheng_2026_sulfasalazine_invitro"))
+
+# Fixed ini() values are not returned as columns by rxSolve(), so read them
+# straight off the packaged model when a check needs one.
+ini_val <- function(mod, nm) {
+  stopifnot(nm %in% mod$iniDf$name)
+  mod$iniDf$est[mod$iniDf$name == nm]
+}
+
+cat(mod$description)
+```
+
+# Scope: what this paper does and does not contribute
+
+Cheng 2026 is a translational framework for predicting the effect of
+gut-microbiome-mediated drug metabolism on the pharmacokinetics of a parent drug
+and its metabolites, worked through with sulfasalazine as the case example.
+Sulfasalazine is cleaved by gut-bacterial azoreductase in the colon lumen into
+two metabolites, sulfapyridine and mesalamine (5-aminosalicylic acid).
+
+The paper has two halves.
+
+The first half is an **in vitro enzyme-kinetics study**: sulfasalazine is
+incubated across 5-5000 uM in 1% w/v pooled human fecal homogenate, and the
+formation of each metabolite is fit to a Michaelis-Menten velocity. Every
+constant of that layer is printed -- `Vmax` and `Km` for both products -- and it
+is the paper's own bench measurement (Figure S1). That is the layer this
+vignette validates and that the model file carries.
+
+The second half uses those in vitro kinetics, scaled from feces to colon lumen
+by the measured colon-to-fecal bacterial-count ratio of 0.47, as an input to
+three whole-body **Simcyp physiologically based models** (version 22, one each
+for sulfasalazine, sulfapyridine and mesalamine) that predict the metabolites'
+plasma PK after an oral sulfasalazine dose. That layer is **not** extracted. The
+paper prints the compound-level Simcyp inputs (Table 1) but none of the platform
+physiology the models consume: the ADAM multi-segment gut-transit model, the
+regional effective permeabilities' underlying segment geometry, organ volumes
+and blood flows are all built-in Simcyp population values, and the supplement
+deposits Simcyp `.wksz` workspace binaries rather than portable equations. The
+Simcyp predictions (Tables 1-3, Figures 2-4) are therefore recorded here as
+published results, not reproduced.
+
+# In vitro system
+
+```{r population}
+pop <- readModelDb("Cheng_2026_sulfasalazine_invitro")()$population
+
+tibble::tibble(
+  Field = c("species", "system", "temperature", "kinetic incubation",
+            "concentration range", "assay"),
+  Value = c(pop$species, pop$system, pop$temperature,
+            pop$kinetic_incubation, pop$concentration_range, pop$assay)
+) |>
+  knitr::kable()
+```
+
+There is no patient population and no dosing: the "dose" of the model is the
+sulfasalazine concentration spiked into the fecal-homogenate incubation at time
+zero.
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment naming its source location. The
+table below collects them.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `v = Vmax * [S] / (Km + [S])` | n/a | Results, "In Vitro Kinetics of Sulfasalazine Metabolism" (Michaelis-Menten form) |
+| `vmax_sulfapyridine` | 650.5 pmol/min/mg feces | Results, same section; Abstract; Figure S1 |
+| `km_sulfapyridine` | 3648 uM | Results, same section; Abstract; Figure S1 |
+| `vmax_mesalamine` | 200.9 pmol/min/mg feces | Results, same section; Abstract; Figure S1 |
+| `km_mesalamine` | 1605 uM | Results, same section; Abstract; Figure S1 |
+| `feces_conc` | 10 mg/mL (1% w/v) | Materials and methods, "In Vitro Sulfasalazine Kinetic Evaluation Using Fresh Feces" |
+| colon-to-fecal bacterial-count ratio | 0.47 | Results, "Bacteria Count in Human Colon and Fecal Samples" |
+
+## Dimensional analysis
+
+The kinetic parameters are reported on a per-mg-feces basis while the states
+hold uM concentrations, so each ODE term needs one explicit conversion.
+
+| Term | Symbol units | Product | Required |
+|---|---|---|---|
+| `vsulfapyridine` | pmol/(min mg) x (uM / uM) | pmol/(min mg) | pmol/(min mg) |
+| `rate_sulfapyridine` | pmol/(min mg) x mg/mL | pmol/(mL min) = nmol/(L min) | uM/min, hence `* 0.001` |
+| `clint_sulfapyridine` | (pmol/(min mg)) / uM | pmol/(min mg uM) | pmol/(min mg uM) |
+
+1 pmol/mL is 1 nmol/L, which is 0.001 uM: that is the entire content of the
+`* 0.001` factors, and getting it wrong would misstate every rate by three
+orders of magnitude.
+
+Non-applicability of NCA: this is a static enzyme incubation with no dose, no
+absorption and no distribution phase, so there is no exposure metric for PKNCA to
+integrate. Following the mechanistic-model validation pattern, the checks below
+are structural identities, a flux check and figure replication.
+
+# Simulation grid
+
+The model is deterministic -- the paper reports no between-experiment random
+effects -- so the simulations below are single-replicate solves over a grid of
+starting sulfasalazine concentrations spanning the 5 to 5000 uM range the kinetic
+experiment used.
+
+```{r grid}
+# 41 log-spaced substrate concentrations across the experimental range (these
+# are concentrations, not subjects, so the 200-per-arm cohort cap does not bind).
+s_grid <- exp(seq(log(5), log(5000), length.out = 41))
+
+solve_grid <- function(mod, s0, times = seq(0, 20, by = 1)) {
+  ev <- rxode2::et(times)
+  out <- lapply(seq_along(s0), function(i) {
+    r <- rxode2::rxSolve(mod, ev, inits = c(sulfasalazine = s0[i]),
+                         returnType = "data.frame")
+    r$s0 <- s0[i]
+    r
+  })
+  dplyr::bind_rows(out)
+}
+
+sim <- solve_grid(mod, s_grid)
+stopifnot(!anyNA(sim$vsulfapyridine), !anyNA(sim$vmesalamine))
+
+# Initial velocities: the quantities Figure S1 plots against [S].
+v0 <- dplyr::filter(sim, time == 0) |>
+  dplyr::select(s0, vsulfapyridine, vmesalamine)
+head(v0)
+```
+
+# Replicating Figure S1
+
+Replicates Figure S1 of Cheng 2026: the Michaelis-Menten plots of sulfapyridine
+and mesalamine formation velocity against sulfasalazine concentration in pooled
+human fecal homogenate.
+
+```{r fig-mm, fig.cap = "Michaelis-Menten plots of sulfapyridine and mesalamine formation in pooled human fecal homogenate. Replicates Figure S1 of Cheng 2026."}
+v_long <- v0 |>
+  tidyr::pivot_longer(c(vsulfapyridine, vmesalamine),
+                      names_to = "product", values_to = "v") |>
+  dplyr::mutate(product = dplyr::recode(product,
+                                        vsulfapyridine = "Sulfapyridine",
+                                        vmesalamine = "Mesalamine"))
+
+ggplot(v_long, aes(s0, v, colour = product)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Sulfasalazine concentration (uM)",
+       y = "Formation velocity (pmol / min / mg feces)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The Eadie-Hofstee transform is a linear identity of the Michaelis-Menten form,
+so for each product its slope must recover `-Km` and its intercept `Vmax`
+exactly.
+
+```{r check-eadie-hofstee}
+eh <- v_long |>
+  dplyr::group_by(product) |>
+  dplyr::group_modify(function(d, key) {
+    fit <- stats::lm(v ~ I(v / s0), data = d)
+    tibble::tibble(km_recovered = -unname(stats::coef(fit)[2]),
+                   vmax_recovered = unname(stats::coef(fit)[1]))
+  }) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(km_published = c(1605, 3648),
+               vmax_published = c(200.9, 650.5))
+
+knitr::kable(eh, digits = 4)
+
+stopifnot(
+  isTRUE(all.equal(eh$km_recovered, eh$km_published, tolerance = 1e-6)),
+  isTRUE(all.equal(eh$vmax_recovered, eh$vmax_published, tolerance = 1e-6))
+)
+```
+
+A second, independent identity: the velocity at `[S] = Km` must be exactly half
+of `Vmax` for each product.
+
+```{r check-half-vmax}
+half <- dplyr::bind_rows(
+  dplyr::filter(solve_grid(mod, ini_val(mod, "km_sulfapyridine"), times = 0), time == 0) |>
+    dplyr::transmute(product = "Sulfapyridine", v = vsulfapyridine,
+                     vmax = ini_val(mod, "vmax_sulfapyridine")),
+  dplyr::filter(solve_grid(mod, ini_val(mod, "km_mesalamine"), times = 0), time == 0) |>
+    dplyr::transmute(product = "Mesalamine", v = vmesalamine,
+                     vmax = ini_val(mod, "vmax_mesalamine"))
+)
+
+knitr::kable(dplyr::mutate(half, ratio = v / vmax), digits = 8)
+
+stopifnot(isTRUE(all.equal(half$v / half$vmax, c(0.5, 0.5), tolerance = 1e-10)))
+```
+
+# Intrinsic clearances
+
+The low-concentration limit of each Michaelis-Menten route is `Vmax / Km`, the
+first-order intrinsic clearance that governs conversion when the luminal
+sulfasalazine concentration is well below `Km`. The packaged model exposes both.
+
+```{r check-clint}
+d0 <- dplyr::filter(sim, time == 0)[1, ]
+
+clint <- tibble::tibble(
+  Product = c("Sulfapyridine", "Mesalamine"),
+  `CLint model (pmol/min/mg/uM)` = c(d0$clint_sulfapyridine, d0$clint_mesalamine),
+  `CLint from published Vmax/Km` = c(650.5 / 3648, 200.9 / 1605)
+) |>
+  dplyr::mutate(`Percent difference` =
+                  100 * (`CLint model (pmol/min/mg/uM)` - `CLint from published Vmax/Km`) /
+                  `CLint from published Vmax/Km`)
+
+knitr::kable(clint, digits = 6)
+
+stopifnot(max(abs(clint$`Percent difference`)) < 1e-6)
+```
+
+Sulfapyridine formation has the higher maximum velocity but also the higher
+`Km`; the two intrinsic clearances are closer than the `Vmax` values alone would
+suggest, which is the quantity that matters at the sub-`Km` concentrations
+reached in the colon lumen at therapeutic doses.
+
+# Mass balance on the cleavage arm
+
+Azoreductase cleaves the sulfasalazine azo bond stoichiometrically into one
+sulfapyridine and one mesalamine. The model drives substrate depletion by the
+sulfapyridine formation rate (the stable 1:1 marker of cleavage), so every
+micromole of sulfasalazine consumed must appear as sulfapyridine. The check below
+confirms the two states close across the incubation.
+
+```{r check-mass-balance}
+mb <- sim |>
+  dplyr::group_by(s0) |>
+  dplyr::arrange(time, .by_group = TRUE) |>
+  dplyr::summarise(
+    consumed = dplyr::first(sulfasalazine) - dplyr::last(sulfasalazine),
+    formed = dplyr::last(sulfapyridine),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(residual = consumed - formed,
+                rel_residual = residual / pmax(consumed, 1e-12))
+
+knitr::kable(utils::head(mb, 3), digits = 8)
+
+# Exact by construction: d/dt(sulfasalazine) = -d/dt(sulfapyridine). The only
+# departure is solver tolerance.
+stopifnot(max(abs(mb$rel_residual)) < 1e-6)
+```
+
+Mesalamine is carried with its own measured apparent formation rate, which is
+lower than the cleavage rate because 5-aminosalicylic acid is unstable and
+further metabolised in the fecal matrix; it is therefore deliberately *not*
+mass-balanced against substrate loss. See Assumptions and deviations.
+
+# In vitro to in vivo translation (documented, not reproduced)
+
+To carry the fecal kinetics into the colon lumen the authors multiplied the
+in vitro `Vmax` by the geometric-mean colon-to-fecal bacterial-count ratio of
+0.47 (colon geometric mean 1.08e7 cells/uL over nine subjects, fecal geometric
+mean 2.33e7 cells/uL) and converted the per-mg-feces units to the per-gram-
+luminal-content units the Simcyp ADAM colon compartment expects. Because the
+Simcyp input allows a maximum `Km` of 1000 uM, below the measured values, the
+authors capped `Km` at 1000 uM and rescaled `Vmax` to preserve the measured
+`Vmax / Km` ratio (the intrinsic clearance), so that low-concentration behaviour
+is unchanged. The inter-individual coefficient of variation of the ratio, 56%,
+was used as the %CV of luminal metabolism in the virtual population.
+
+These are inputs to the non-portable Simcyp platform model and are recorded here
+rather than encoded; the unit reporting of the scaled colon `Vmax` is internally
+inconsistent between Table 1 (pmol/min/mg luminal content) and the sensitivity
+analysis text (nmol/h/g luminal content), so no single scaled value is asserted.
+
+# Published results not reproduced here
+
+For completeness, the paper's headline Simcyp prediction performance is recorded
+below. These are outputs of the whole-body platform models described under
+"Scope" and are not computed by the packaged in vitro model.
+
+| Analyte after dosing sulfasalazine | Weighted mean fold-error, Cmax | Tmax | AUC0-t |
+|---|---|---|---|
+| Sulfasalazine (parent) | 1.29 | 1.14 | 1.15 |
+| Sulfapyridine, slow acetylators | 1.11 | 1.28 | 0.76 |
+| Sulfapyridine, intermediate acetylators | 0.93 | 1.65 | 0.85 |
+| Sulfapyridine, fast acetylators | 0.92 | 1.59 | 0.95 |
+| Mesalamine | 2.96 | 0.95 | 0.43 |
+| All studies combined | 1.21 | 1.22 | 1.05 |
+
+Source: Results, "PBPK Model Results", and Table 3 of Cheng 2026. Fold-error is
+observed / predicted.
+
+# Assumptions and deviations
+
+* **The Simcyp PBPK layer is not extracted.** See "Scope". The three whole-body
+  models that consume these in vitro kinetics are built in the Simcyp Simulator
+  (version 22) with the proprietary ADAM absorption model and full-PBPK
+  physiology; the paper prints the compound inputs (Table 1) but not the gut
+  geometry, transit times, organ volumes or blood flows the platform supplies,
+  and the supplement deposits Simcyp `.wksz` workspace binaries rather than
+  portable equations, so the plasma predictions cannot be reproduced outside the
+  platform.
+* **Substrate depletion is driven by the sulfapyridine arm.** Azo-bond cleavage
+  is stoichiometrically 1:1:1, so sulfapyridine formation is the stable marker of
+  how much sulfasalazine was cleaved, and `d/dt(sulfasalazine)` is set to
+  `-rate_sulfapyridine`. Mesalamine is formed with its own separately measured
+  apparent Michaelis-Menten kinetics, whose lower `Vmax` reflects concurrent
+  instability and further microbial metabolism of 5-aminosalicylic acid; it is
+  not subtracted from the substrate a second time, which would double-count the
+  cleavage. The model is an initial-rate kinetic characterisation valid in the
+  regime Figure S1 was measured; it is not intended to track long-run metabolite
+  mass balance in the fecal matrix.
+* **No residual error and no between-experiment variability.** The paper reports
+  `Vmax` and `Km` as point estimates without standard errors and without a fitted
+  residual-error model, so the model carries neither `eta` terms nor an error
+  model, following the deterministic in vitro convention of
+  `Smith_2022_pah_competitive_metabolism`.
+* **The incubation protein basis is fixed at the reported 1% w/v.** The fecal
+  homogenate concentration (`feces_conc`, 10 mg/mL) converts the per-mg-feces
+  velocities to a volumetric concentration rate. A separate time-course turnover
+  experiment in the supplement used a 100-fold-diluted slurry from two donors and
+  a single 100 uM sulfasalazine concentration; its rates are on a different
+  protein basis and are not used to parameterise this model.
+* **The observation is a reaction velocity, not a concentration.** The fitted
+  endpoints of Figure S1 are formation velocities in pmol per min per mg feces.
+  The model returns these as derived quantities (`vsulfapyridine`,
+  `vmesalamine`) alongside the three species' concentrations; there is no `Cc`
+  observation, because a concentration name would misstate their units and
+  meaning.
+```

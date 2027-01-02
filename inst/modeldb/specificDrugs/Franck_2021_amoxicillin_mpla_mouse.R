@@ -89,10 +89,7 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     "log_cfu_spleen",
     "t_above_mic"
   )
-  paper_specific_parameters <- c(
-    "lgam_haz",
-    "lklag"
-  )
+  paper_specific_parameters <- c("lkmpla_spleen", "lkamx_spleen", "lsa_haz", "lsw_haz", "lpt_haz")
 
   population <- list(
     species = "mouse (RjOrl:Swiss / CD-1 and Balb/cJRj, female, S. pneumoniae serotype 1 pneumonia model)",
@@ -157,7 +154,7 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     label("Initial lung bacterial burden at infection; per lung (log10 CFU)") # Table 1: N_bacteria,t=0 = 6.12 log10(CFU/lung) ** (fixed; 'at -12 h', i.e. at infection)
     lkgrow <- log(0.477)
     label("First-order bacterial growth rate constant in lung kg (1/h)") # Table 1: kg = 0.477 1/h (RSE 7.00%)
-    lklag <- log(0.0595)
+    lkgrow_lag <- log(0.0595)
     label("First-order rate constant for the delayed onset of lung growth klag (1/h)") # Table 1: klag = 0.0595 1/h (RSE 46.2%)
     lkdeath_lung <- log(0.274)
     label("Treatment-unrelated killing and natural death rate constant in lung kkill,lung (1/h)") # Table 1: kkill,lung = 0.274 1/h (RSE 20.3%)
@@ -187,7 +184,7 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     label("Surge amplitude of the baseline hazard SA (1/h)") # Table 2: SA = 0.0404 1/h (RSE 20.9%)
     lsw_haz <- log(35.7)
     label("Surge width at half-maximum intensity SW (h)") # Table 2: SW = 35.7 h (RSE 17.3%)
-    lgam_haz <- log(2.24)
+    lhaz_shape <- log(2.24)
     label("Shape parameter of the surge peak gamma (unitless)") # Table 2: gamma = 2.24 (RSE 26.0%)
     lpt_haz <- log(89.2)
     label("Peak time of the baseline hazard PT after infection (h)") # Table 2: PT = 89.2 h (RSE 4.80%)
@@ -234,12 +231,12 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     # 3. Lung bacteria (Supplementary Eq. 2 plus the treatment terms of
     #    Figure 1). `t` is the time since infection.
     kgrow <- exp(lkgrow)
-    klag <- exp(lklag)
+    kgrow_lag <- exp(lkgrow_lag)
     kdeath_lung <- exp(lkdeath_lung) * cov_conmed_mpla_kdeath_lung^CONMED_MPLA
     emax <- exp(lemax)
     ec50 <- exp(lec50)
     kill_amx_lung <- emax * effect_lung^hill_lung / (ec50^hill_lung + effect_lung^hill_lung)
-    d/dt(bacteria_lung) <- kgrow * (1 - exp(-klag * t)) * bacteria_lung -
+    d/dt(bacteria_lung) <- kgrow * (1 - exp(-kgrow_lag * t)) * bacteria_lung -
       kdeath_lung * bacteria_lung - kill_amx_lung * bacteria_lung
     bacteria_lung(0) <- 10^bl_log_cfu_lung
 
@@ -268,9 +265,9 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     d/dt(t_above_mic) <- (Cc >= mic)
     sa_haz <- exp(lsa_haz)
     sw_haz <- exp(lsw_haz)
-    gam_haz <- exp(lgam_haz)
+    haz_shape <- exp(lhaz_shape)
     pt_haz <- exp(lpt_haz)
-    hazard0 <- sa_haz / (((t - pt_haz)^2 / sw_haz^2)^gam_haz + 1)
+    hazard0 <- sa_haz / (((t - pt_haz)^2 / sw_haz^2)^haz_shape + 1)
     d/dt(cumhaz) <- hazard0
     hr_haz <- exp(cov_tmic_haz * t_above_mic + cov_conmed_mpla_haz * CONMED_MPLA)
     hazard <- hazard0 * hr_haz

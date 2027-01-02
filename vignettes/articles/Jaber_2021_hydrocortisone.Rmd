@@ -66,7 +66,7 @@ The same information is available programmatically via
 | `lka_splitpeak` | log(7.6) 1/h | Table 1 'KA', Split-Peak column |
 | `lktr` | log(8.2) 1/h | Table 1 'KTR', Erlang column |
 | `lktr_splitpeak` | log(5.2) 1/h | Table 1 'KTR', Split-Peak column |
-| `logitffo` | logit(1 - 0.78) | Table 1 'Fraction (%)' = 78, the share through the transit chain (control stream `F1 = FR`; Figure 2C 'Dose x F') |
+| `logitf_first_order` | logit(1 - 0.78) | Table 1 'Fraction (%)' = 78, the share through the transit chain (control stream `F1 = FR`; Figure 2C 'Dose x F') |
 | `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | control stream `TVCL`, `TVV` |
 | `lkin`, `lkin_salt_wasting` | log(3.26), log(1.15) | control stream `$THETA` 9 'CORT SV', 8 'CORT SW' |
 | `cov_wt_kin` | 0.75 (fixed) | control stream `TVCORT` |
@@ -74,7 +74,7 @@ The same information is available programmatically via
 | `hill` | 3 (fixed) | control stream `GAM = 3` |
 | `e0_cortisol`, `e0_cortisol_fourier_*` | 1.311; 0.35, 0.2445, 0.004036, -0.04736; period 24 h (all fixed) | control stream Fourier block `A0`, `A1`, `B1`, `A2`, `B2`; `COS(2*PI*T/24)` |
 | `lkout` | log(0.2467) 1/h (fixed) | control stream `KELA` |
-| `etalcl`, `etalvc`, `etalka`, `etalktr`, `etalogitffo` | 0.0841, 0.0441, 0.2304, 0.0529, 0.64 | Table 1 BSV 29%, 21%, 48%, 23%, 80% as `(CV/100)^2` |
+| `etalcl`, `etalvc`, `etalka`, `etalktr`, `etalogitf_first_order` | 0.0841, 0.0441, 0.2304, 0.0529, 0.64 | Table 1 BSV 29%, 21%, 48%, 23%, 80% as `(CV/100)^2` |
 | `etalkin`, `etalic50` | 0.98, 0.1 | control stream `$OMEGA` 6, 5 |
 | `propSd` | 0.165 | Table 1 'RUVprop' 16.5% |
 | `addSd` | sqrt(0.015) ug/dL | control stream `$SIGMA` 2 |

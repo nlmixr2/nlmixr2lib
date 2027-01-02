@@ -45,10 +45,10 @@ models <- list(Estimated = mod_est, Fixed = mod_fix)
 ```
 
 The model has no endogenous IgG production term. Every subject entered the
-studies on stable replacement therapy, so the pre-treatment total IgG (`IGG`,
+studies on stable replacement therapy, so the pre-treatment total IgG (`IMMUNOGLOBULIN_G`,
 g/L) initialises both compartments at a steady-state distribution
-(`central(0) = IGG * vc`, `peripheral1(0) = IGG * vp`) and the observed total
-IgG is `Cc = central / vc`. Setting `IGG = 0` gives the exogenous IgG from an
+(`central(0) = IMMUNOGLOBULIN_G * vc`, `peripheral1(0) = IMMUNOGLOBULIN_G * vp`) and the observed total
+IgG is `Cc = central / vc`. Setting `IMMUNOGLOBULIN_G = 0` gives the exogenous IgG from an
 empty system, which is what the steady-state simulations below use.
 
 The proportional residual error differs by data source: IgG results from
@@ -92,7 +92,7 @@ str(mod_est()$population)
 | `propSd` (PK samples, SDTM PC) | 0.119 | 0.119 | Table 2 |
 | `propSd_lb` (central laboratory, SDTM LB) | 0.0808 | 0.0820 | Table 2 |
 | Two-compartment ODEs, `k10 = CL/V1`, `k12 = Q/V1`, `k21 = Q/V2` | | | Listing S1 `$DES` |
-| `central(0) = IGG * vc`, `peripheral1(0) = IGG * vp` | | | Listing S1 `A_0(1) = BIGG*V1`, `A_0(2) = BIGG*V2` |
+| `central(0) = IMMUNOGLOBULIN_G * vc`, `peripheral1(0) = IMMUNOGLOBULIN_G * vp` | | | Listing S1 `A_0(1) = BIGG*V1`, `A_0(2) = BIGG*V2` |
 | `Cc = central / vc`, proportional error by data source | | | Listing S1 `$ERROR` (`W = THETA * IPRED`, `$SIGMA 1 FIX`) |
 
 The `log(1 + CV^2)` conversion is confirmed by Listing S1, whose `$OMEGA`
@@ -113,7 +113,7 @@ typical_subjects <- tibble(
   id = 1:2,
   subject = c("Adult, 70 kg", "Child 2 to <6 years, 17.4 kg"),
   WT = c(70, 17.4),
-  IGG = c(10.40, 7.95)
+  IMMUNOGLOBULIN_G = c(10.40, 7.95)
 )
 inf_dur <- 2 / 24
 ev_typ <- typical_subjects |>
@@ -195,7 +195,7 @@ subjects <- age_groups |>
   )
 
 # One steady-state (ss = 1) infusion per subject and a grid over the dosing
-# interval; IGG = 0 so the profile is the dosing steady state alone.
+# interval; IMMUNOGLOBULIN_G = 0 so the profile is the dosing steady state alone.
 obs_times <- function(tau) c(seq(0, 1, by = 1 / 24), 2:tau)
 events <- bind_rows(
   subjects |>
@@ -206,8 +206,8 @@ events <- bind_rows(
     left_join(subjects |> select(-amt), by = "id") |>
     mutate(evid = 0L, ss = 0L, ii = 0, amt = 0, rate = 0)
 ) |>
-  mutate(cmt = "central", IGG = 0, SAMPLE_CENTRAL_LAB = 0) |>
-  select(id, time, evid, amt, rate, ss, ii, cmt, WT, IGG, SAMPLE_CENTRAL_LAB,
+  mutate(cmt = "central", IMMUNOGLOBULIN_G = 0, SAMPLE_CENTRAL_LAB = 0) |>
+  select(id, time, evid, amt, rate, ss, ii, cmt, WT, IMMUNOGLOBULIN_G, SAMPLE_CENTRAL_LAB,
          age_group, dose_mgkg, tau, tau_wk) |>
   arrange(id, time, desc(evid))
 stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
@@ -505,7 +505,7 @@ as published.
 - **Pre-treatment IgG as the initial condition.** Following Listing S1, both
   compartments start at the baseline total IgG concentration, and the model
   has no endogenous production. The source column `BIGG` was in mg/dL; the
-  packaged `IGG` column is in g/L (divide mg/dL by 100).
+  packaged `IMMUNOGLOBULIN_G` column is in g/L (divide mg/dL by 100).
 - **Residual-error data source.** The source dataset coded the data source
   as `DVID` (1 = PK sample, 2 = central laboratory); the packaged column is
   `SAMPLE_CENTRAL_LAB = DVID - 1`. The steady-state simulations use the PK
@@ -519,7 +519,7 @@ as published.
   distribution with median 80 kg and 22% spread. These weights are not from
   the paper.
 - **Steady state.** The simulations use `ss = 1` dosing with no baseline IgG
-  (`IGG = 0`). The paper describes its Table 4 values as steady-state troughs
+  (`IMMUNOGLOBULIN_G = 0`). The paper describes its Table 4 values as steady-state troughs
   but does not say how steady state was reached.
 - **Table 4 mean column.** The published "mean total IgG concentration" is
   higher than the simulated steady-state average concentration and could not

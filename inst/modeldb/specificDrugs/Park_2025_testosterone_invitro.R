@@ -103,11 +103,11 @@ Park_2025_testosterone_invitro <- function() {
 
     # Fixed 508-mesh Weibull diffusion shape, carried from the rosiglitazone
     # absorption model. ra = 1/alpha so that (ra*t)^gam1 = (t/alpha)^beta.
-    lra <- fixed(log(1 / 1.565))
+    lrate_weibull <- fixed(log(1 / 1.565))
     label("Weibull diffusion rate-scaling parameter, ra = 1/alpha (1/h)") # alpha = 1.565 (FIX); Results p.2429; Table 2 rounds to 1.56
     # Magnitude of the (negative) Weibull shape; the negative sign is applied in
     # model() so the transfer rate decays rather than rises (beta = -3.3).
-    lgam1 <- fixed(log(3.3))
+    lshape_weibull <- fixed(log(3.3))
     label("Magnitude of the Weibull diffusion shape parameter, |beta| (unitless)") # beta = -3.3 (FIX); Table 2
 
     # Per-cell metabolic clearance and its cell-count scaling exponent.
@@ -131,15 +131,15 @@ Park_2025_testosterone_invitro <- function() {
 
   model({
     kamax <- exp(lkamax)
-    ra <- exp(lra)
-    gam1 <- exp(lgam1)
+    rate_weibull <- exp(lrate_weibull)
+    shape_weibull <- exp(lshape_weibull)
     cl <- exp(lcl + cov_cell_count_cl * log(CELL_COUNT) + etalcl)
     vc <- exp(lvc)
 
     # Weibull time factor: transfer rate is maximal at t = 0 and decays to 0 as
     # the chambers equilibrate. The negative exponent reproduces the published
     # (1 - exp(-((time/alpha)^beta))) with ra = 1/alpha and beta = -gam1.
-    wb <- 1 - exp(-(ra * time)^(-gam1))
+    wb <- 1 - exp(-(rate_weibull * time)^(-shape_weibull))
 
     elim <- cl * insert
     flow_parent <- kamax * (media - insert) * wb

@@ -64,7 +64,7 @@ VeyratFollet_2000_docetaxel_dropout <- function() {
     # Log hazard: log(lambda(t)) = theta1 + theta2*log(t). The time unit is not
     # printed; with months, 1 - S(12) = 22%, matching the 21% of patients who
     # dropped out (see the vignette).
-    llam_haz <- -5.76
+    lhaz_rate <- -5.76
     label("Intercept theta1 of the log hazard of drop-out; natural log of the hazard scale exp(theta1), whose unit is 1/month^(1 + theta2) (ln 1/month^2.05)") # Table II time to drop-out: theta1 = -5.76 (95% CI -7.07; -4.45)
     pow_haz <- 1.05
     label("Coefficient theta2 of log(time) in the log hazard of drop-out; Weibull shape minus 1 (unitless)") # Table II time to drop-out: theta2 = 1.05 (95% CI 0.47; 1.63)
@@ -72,7 +72,7 @@ VeyratFollet_2000_docetaxel_dropout <- function() {
 
   model({
     # Weibull hazard; t^pow_haz is finite (zero) at t = 0 because pow_haz > 0.
-    hazard <- exp(llam_haz) * t^pow_haz
+    hazard <- exp(lhaz_rate) * t^pow_haz
 
     cumhaz(0) <- 0
     d/dt(cumhaz) <- hazard

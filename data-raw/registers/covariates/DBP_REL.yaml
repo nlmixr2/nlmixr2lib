@@ -21,7 +21,7 @@ notes: 'Reference: enters a log-linear hazard term `exp(cov_dbprel_haz * DBP_REL
   the same relative-dBP-change driver should add itself to the Example models list
   (and consider promotion) rather than reuse the name with different semantics. Structurally
   analogous to `RCFB1MAX` (relative change from baseline in SUVmax driving the Schindler
-  2016 OS hazard). The related raw-state PD output is the `dbp` compartment in `compartment-names.md`;
+  2016 OS hazard). The related raw-state PD output is the `dbp` compartment in `data-raw/registers/compartments/`;
   the placebo-arm indicator paired with that model family is `PLACEBO`.'
 gloss: canonical for relative change in diastolic blood pressure from baseline
 section: Vital signs

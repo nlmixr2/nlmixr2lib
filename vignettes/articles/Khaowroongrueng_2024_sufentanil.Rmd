@@ -715,7 +715,7 @@ by adjusting any parameter.
   phase as a single 0/1/2/3 column. Per the standing convention of decomposing
   categorical covariates rather than testing levels inside `model()`, this is
   encoded as the canonical `CPB_ON` (phase 1) and `CPB_REWARM` (phase 2), both
-  newly registered in `inst/references/covariate-columns.md` alongside this
+  newly registered in `data-raw/registers/covariates/` alongside this
   extraction. The clearance effect uses the sum of the two indicators because
   the paper estimated a single typical value spanning both windows.
 * **IIV variance scale.** Table 2 reports IIV as %CV and Methods states a

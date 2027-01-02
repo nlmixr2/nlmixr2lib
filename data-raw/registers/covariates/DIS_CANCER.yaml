@@ -17,6 +17,8 @@ example_models:
 - Silva_2024_apx3330.R
 - Kubota_2018_naldemedine.R
 - Kim_2026_bevacizumab.R
+- DeCarlo_2026_cambritaxestat.R
+- FDA_2011_denosumab.R
 notes: 'Used together with `DIS_HEALTHY` to decompose a three-level "participant population"
   categorical (cGVHD reference, advanced solid tumor, healthy volunteer) into two
   orthogonal binary indicators (Yang 2024 form), or as a single binary stratifier

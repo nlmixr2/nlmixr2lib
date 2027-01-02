@@ -1,5 +1,5 @@
 Yu_2016_LL1729_melittin_pexiganan <- function() {
-  description <- "In vitro (Escherichia coli MG1655). Pharmacodynamic net-growth Hill model (Regoes 2004) for the three-AMP combination LL 17-29 + Melittin + Pexiganan against E. coli MG1655 in Yu 2016's in-vitro time-kill assay. The net bacterial growth rate psi(a) = psimax - (psimax - psimin) * (a/zmic)^hill / ((a/zmic)^hill - psimin/psimax) (Yu 2016 equation 4), where a is the AMP(s) concentration in multiples of the broth-microdilution MIC, drives log10 CFU/mL as d/dt(bacteria) = log(10) * psi * bacteria. zmic is the pharmacodynamic MIC at which net growth is zero, hill (kappa) the steepness, psimax the drug-free net growth rate and psimin the saturating net kill rate (signed negative). Parameters are the MCMC posterior medians from Yu 2016 Table S2, row LLMelPex. Single in-vitro organism: Yu 2016 reports only 95% credible intervals, with no between-replicate variability or residual-error magnitude, so there are no eta terms and addSd is held at zero for typical-value simulation."
+  description <- "In vitro (Escherichia coli MG1655). Pharmacodynamic net-growth Hill model (Regoes 2004) for the three-AMP combination LL 17-29 + Melittin + Pexiganan against E. coli MG1655 in Yu 2016's in-vitro time-kill assay. The net bacterial growth rate psi(a) = kgrow_net_max - (kgrow_net_max - kgrow_net_min) * (a/zmic)^hill / ((a/zmic)^hill - kgrow_net_min/kgrow_net_max) (Yu 2016 equation 4), where a is the AMP(s) concentration in multiples of the broth-microdilution MIC, drives log10 CFU/mL as d/dt(bacteria) = log(10) * psi * bacteria. zmic is the pharmacodynamic MIC at which net growth is zero, hill (kappa) the steepness, kgrow_net_max the drug-free net growth rate and kgrow_net_min the saturating net kill rate (signed negative). Parameters are the MCMC posterior medians from Yu 2016 Table S2, row LLMelPex. Single in-vitro organism: Yu 2016 reports only 95% credible intervals, with no between-replicate variability or residual-error magnitude, so there are no eta terms and addSd is held at zero for typical-value simulation."
   reference <- paste(
     "Yu G, Baeder DY, Regoes RR, Rolff J. (2016).",
     "Combination effects of antimicrobial peptides.",
@@ -44,14 +44,14 @@ Yu_2016_LL1729_melittin_pexiganan <- function() {
   )
 
   ini({
-    zmic <- 1.58
+    mic_pharmacodynamic <- 1.58
     label("Pharmacodynamic MIC zMIC, net growth zero, in multiples of MIC (unitless)") # Yu 2016 Table S2, row 'LLMelPex', zMIC = 1.58 (95% CI 1.42,1.80); multiples of the measured MIC
     hill <- 7.19
     label("Hill steepness coefficient kappa of the net-growth curve (unitless)") # Yu 2016 Table S2, row 'LLMelPex', kappa = 7.19 (95% CI 6.13,8.99)
-    psimax <- 0.15
-    label("Drug-free net bacterial growth rate psimax = psi(0) (log10 CFU/mL/h)") # Yu 2016 Table S2, row 'LLMelPex', psi_max = 0.15 (95% CI 0.10,0.20)
-    psimin <- -5.77
-    label("Saturating net kill rate psimin = psi(Inf); negative (log10 CFU/mL/h)") # Yu 2016 Table S2, row 'LLMelPex', psi_min = -5.77 (95% CI -5.82,-5.72)
+    kgrow_net_max <- 0.15
+    label("Drug-free net bacterial growth rate kgrow_net_max = psi(0) (log10 CFU/mL/h)") # Yu 2016 Table S2, row 'LLMelPex', psi_max = 0.15 (95% CI 0.10,0.20)
+    kgrow_net_min <- -5.77
+    label("Saturating net kill rate kgrow_net_min = psi(Inf); negative (log10 CFU/mL/h)") # Yu 2016 Table S2, row 'LLMelPex', psi_min = -5.77 (95% CI -5.82,-5.72)
 
     log10_cfu0 <- fixed(7.3)
     label("log10 starting E. coli density (log10 CFU/mL)") # Yu 2016 Methods: 2x10^6 bacteria in 100 uL = 2x10^7 CFU/mL, log10 = 7.3
@@ -64,11 +64,11 @@ Yu_2016_LL1729_melittin_pexiganan <- function() {
     # AMP(s) concentration a, held static in the central compartment (no PK);
     # expressed in multiples of the broth-microdilution MIC.
     amp <- central
-    ratio <- (amp / zmic)^hill
+    ratio <- (amp / mic_pharmacodynamic)^hill
 
     # Regoes (2004) net-growth Hill function (Yu 2016 equations 3-4).
-    mu <- (psimax - psimin) * ratio / (ratio - psimin / psimax)
-    psi <- psimax - mu
+    mu <- (kgrow_net_max - kgrow_net_min) * ratio / (ratio - kgrow_net_min / kgrow_net_max)
+    psi <- kgrow_net_max - mu
 
     d/dt(central) <- 0
     # Net growth / kill of log10(bacteria): d(log10 N)/dt = psi.

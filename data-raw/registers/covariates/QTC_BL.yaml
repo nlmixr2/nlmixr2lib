@@ -10,11 +10,11 @@ description: 'Subject''s pre-dose baseline QT interval corrected for heart rate,
   method (Bazett, Fridericia, individual, study-population-specific) is model-specific
   and documented per-model in `covariateData[[QTC_BL]]$notes`; the canonical name
   does NOT carry the correction method, on the same precedent as `HGB_BL` (units /
-  convention documented per-model) and `IGG` (units documented per-model). Distinct
-  from `HR` (heart rate at observation, beats/min) and `BODYTEMP` (vital-sign covariate):
-  `QTC_BL` is a derived per-subject ECG summary statistic, not a per-observation vital-sign
-  reading. Units: the standard ECG / QT interval unit; document the correction method
-  per-model in `covariateData[[QTC_BL]]$notes`.'
+  convention documented per-model) and `IMMUNOGLOBULIN_G` (units documented per-model).
+  Distinct from `HR` (heart rate at observation, beats/min) and `BODYTEMP` (vital-sign
+  covariate): `QTC_BL` is a derived per-subject ECG summary statistic, not a per-observation
+  vital-sign reading. Units: the standard ECG / QT interval unit; document the correction
+  method per-model in `covariateData[[QTC_BL]]$notes`.'
 source_aliases:
 - alias: QTcF_i0
   note: '`QTcF_i0` / `Baseline QTcF` -- Mukker 2026 Equation 1 and Table 2; the per-subject
@@ -37,21 +37,22 @@ example_models:
 - Masters_2021_glasdegib_QTcF.R
 - Krishnatry_2022_molibresib_QTcF.R
 - Taylor_2021_navtemadlin_QTcF.R
-notes: 'Reference: enters as a centered linear deviation `cov_qtc_bl_e0 * (QTC_BL -
-  QTC_BL_ref)`. Reference values observed: 390 ms (Darpo 2014; rounded standard reflecting
-  the male-dominated 28 men / 11 women cohort with day-0 QTcI ranges 384-394 ms (men)
-  / 398-412 ms (women) and similar QTcF ranges; the specific cohort median was not
-  quoted in the paper). Future popPK-DeltaQTc models centering on a different reference
-  (e.g., 400 ms in older / sicker cohorts where QTc is elevated) should document the
-  per-model reference in `covariateData[[QTC_BL]]$notes`. General scope because pre-dose
-  QTc baseline is a universally applicable ECG-derived per-subject covariate in any
-  concentration-DeltaQTc model. The QT correction method (Bazett, Fridericia, individual,
-  study-population-specific) is model-specific and is the per-model documentation
-  responsibility of `covariateData[[QTC_BL]]$notes`; do NOT register parallel canonicals
-  like `QTCI_BL` or `QTCF_BL` for different correction methods (the unit, role, and
-  centering pattern are identical -- only the precise QT-to-QTc conversion formula
-  differs upstream of the model). Future concentration-DeltaQTc papers using a non-zero
-  centering reference different from the Darpo 2014 rounded standard 390 ms should
-  document the per-model reference in `covariateData[[QTC_BL]]$notes`.'
+- Kempsford_2014_vilanterol_peak_qtcf.R
+notes: 'Reference: enters as a centered linear deviation `cov_qtc_bl_e0 * (QTC_BL
+  - QTC_BL_ref)`. Reference values observed: 390 ms (Darpo 2014; rounded standard
+  reflecting the male-dominated 28 men / 11 women cohort with day-0 QTcI ranges 384-394
+  ms (men) / 398-412 ms (women) and similar QTcF ranges; the specific cohort median
+  was not quoted in the paper). Future popPK-DeltaQTc models centering on a different
+  reference (e.g., 400 ms in older / sicker cohorts where QTc is elevated) should
+  document the per-model reference in `covariateData[[QTC_BL]]$notes`. General scope
+  because pre-dose QTc baseline is a universally applicable ECG-derived per-subject
+  covariate in any concentration-DeltaQTc model. The QT correction method (Bazett,
+  Fridericia, individual, study-population-specific) is model-specific and is the
+  per-model documentation responsibility of `covariateData[[QTC_BL]]$notes`; do NOT
+  register parallel canonicals like `QTCI_BL` or `QTCF_BL` for different correction
+  methods (the unit, role, and centering pattern are identical -- only the precise
+  QT-to-QTc conversion formula differs upstream of the model). Future concentration-DeltaQTc
+  papers using a non-zero centering reference different from the Darpo 2014 rounded
+  standard 390 ms should document the per-model reference in `covariateData[[QTC_BL]]$notes`.'
 gloss: canonical for subject's heart-rate-corrected QT interval at pre-dose baseline
 section: Vital signs

@@ -142,6 +142,20 @@ Volkova_2023_lipidLowering_mace_mbma <- function() {
     notes = "Study-level (aggregate) meta-analytic data only -- no individual patient data. Each observation is a trial-level risk ratio computed from the per-arm event and subject counts, and the model predicts trial-level mean treatment effects. The composite MACE endpoint itself was DROPPED from the modelling after the Egger test showed significant publication bias (p < 0.001) for it alone; all downstream work is on the stand-alone components. Per-trial characteristics are tabulated in Volkova 2023 Supplementary Table 2."
   )
 
+  paper_specific_parameters <- c(
+    "int_cr",
+    "int_cvm",
+    "int_hf",
+    "int_ist",
+    "int_mi",
+    "int_st",
+    "int_tm",
+    "int_cm",
+    "int_fst",
+    "int_nfmi",
+    "quantile_normal_975"
+  )
+
   ini({
     # =========================================================================
     # Volkova 2023 Table 1 -- final random-effects meta-regression per endpoint.
@@ -242,7 +256,7 @@ Volkova_2023_lipidLowering_mace_mbma <- function() {
     # in Volkova 2023 Section 2.4: the upper bound of the 95% CI for the
     # meta-analysis average must be below zero, i.e. 1.96 * SE(theta) + theta = 0
     # at the minimal N. A structural constant of the method, not a fitted value.
-    z975 <- fixed(1.96) ; label("Two-sided 95% standard-normal quantile used in the sample-size formula (unitless)")  # Volkova 2023 Section 2.4 and Supplementary File 2
+    quantile_normal_975 <- fixed(1.96) ; label("Two-sided 95% standard-normal quantile used in the sample-size formula (unitless)")  # Volkova 2023 Section 2.4 and Supplementary File 2
   })
 
   model({
@@ -304,7 +318,7 @@ Volkova_2023_lipidLowering_mace_mbma <- function() {
     # =======================================================================
     rr_target  <- exp(LOGRR_TARGET)
     n_required <-
-      z975 * z975 * (2 - 4 * K_CTRL * rr_target + 2 * rr_target) /
+      quantile_normal_975 * quantile_normal_975 * (2 - 4 * K_CTRL * rr_target + 2 * rr_target) /
       (K_CTRL * rr_target * LOGRR_TARGET * LOGRR_TARGET)
   })
 }

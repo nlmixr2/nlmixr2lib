@@ -253,7 +253,7 @@ Nakashima_2015_valproic_acid_le18y <- function() {
 
   # See Nakashima_2015_valproic_acid.R: `prob_seizure50` is an algebraic
   # probability output, registered as a canonical member of the
-  # `prob_<endpoint>` PD-output family in compartment-names.md.
+  # `prob_<endpoint>` PD-output family in data-raw/registers/compartments/.
 
   population <- list(
     species = "human",

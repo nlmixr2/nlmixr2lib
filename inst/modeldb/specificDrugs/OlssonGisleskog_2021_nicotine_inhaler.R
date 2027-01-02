@@ -94,6 +94,8 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     notes = "Olsson Gisleskog 2021 Table 1 (inhaler row) and Table 2 (Inhaler column)."
   )
 
+  paper_specific_parameters <- c("logitf_swallowed")
+
   ini({
     # Disposition fixed to the IV model (ESM inhaler control stream
     # $THETA ... FIX; Table 3).
@@ -117,7 +119,7 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     # Absorption (Table 5, Inhaler column).
     lka <- log(0.753)
     label("Oromucosal absorption rate constant ka (1/h)") # Table 5 'Ka (h-1)' 0.753
-    logitfsw <- logit(0.669)
+    logitf_swallowed <- logit(0.669)
     label("Fraction of the dose swallowed, Frsw; logit scale (unitless)") # Table 5 'Frsw (%)' 66.9
     lktr <- log(5.26)
     label("Gut and transit rate constant Ktrg (1/h)") # Table 5 'Ktrg (h-1)' 5.26
@@ -161,8 +163,8 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     # per $OMEGA BLOCK(1) SAME.
     etaiov_fcentral_1 ~ 0.0579 # Table 5 'IOV pre-washout nicotine dose' 24.4% CV; ESM output OMEGA(11,11) 5.79E-02
     etaiov_fcentral_2 ~ fixed(0.0579) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_1 ~ 0.483 # Table 5 'IOV Frsw' 0.483 (logit scale); ESM output OMEGA(13,13) 4.83E-01
-    etaiov_fsw_2 ~ fixed(0.483) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_1 ~ 0.483 # Table 5 'IOV Frsw' 0.483 (logit scale); ESM output OMEGA(13,13) 4.83E-01
+    etaiov_f_swallowed_2 ~ fixed(0.483) # $OMEGA BLOCK(1) SAME
     etaiov_ktr_1 ~ 0.246 # Table 5 'IOV Ktr' 52.8% CV; ESM output OMEGA(15,15) 2.46E-01
     etaiov_ktr_2 ~ fixed(0.246) # $OMEGA BLOCK(1) SAME
 
@@ -176,7 +178,7 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     oc1 <- (OCC == 1)
     oc2 <- (OCC == 2)
     iov_fcentral <- oc1 * etaiov_fcentral_1 + oc2 * etaiov_fcentral_2
-    iov_fsw <- oc1 * etaiov_fsw_1 + oc2 * etaiov_fsw_2
+    iov_f_swallowed <- oc1 * etaiov_f_swallowed_1 + oc2 * etaiov_f_swallowed_2
     iov_ktr <- oc1 * etaiov_ktr_1 + oc2 * etaiov_ktr_2
 
     # 2. Allometric scaling (ESM $PK).
@@ -209,8 +211,8 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     ka <- exp(lka)
     ktr <- exp(lktr + iov_ktr)
 
-    logit_fsw <- logitfsw + iov_fsw
-    fsw <- expit(logit_fsw)
+    logit_fsw <- logitf_swallowed + iov_f_swallowed
+    f_swallowed <- expit(logit_fsw)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -240,8 +242,8 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     f_study <- 1 + cov_study_97nnin024_f * STUDY_97NNIN024
     fdepot_buccal <- exp(lfdepot_buccal + etalfdepot_buccal) * f_study
     fdepot_oral <- exp(lfdepot_oral + etalfdepot_oral) * f_study
-    f(depot_buccal) <- fdepot_buccal * (1 - fsw)
-    f(depot_oral) <- fdepot_oral * fsw
+    f(depot_buccal) <- fdepot_buccal * (1 - f_swallowed)
+    f(depot_oral) <- fdepot_oral * f_swallowed
     fcentral <- exp(lfcentral + etalfcentral + iov_fcentral)
     f(central) <- fcentral
 

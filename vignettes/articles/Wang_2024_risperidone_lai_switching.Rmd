@@ -107,17 +107,17 @@ because the covariance step failed).
 | `lka` (main release) | 0.288 /day | 0.179 /day | Table 2, row `KA_CT-1S01 and CT-USA-104` (footnote: `KA_CT-USA-104` for Consta) |
 | `cov_study102_ka` | log(0.380 / 0.288) | log(0.271 / 0.179) | Table 2, row `KA_CT-USA-102` |
 | `ltlag_main` (`ALAG1`) | 13.3 day | 27.0 day | Table 2, row `ALAG1` |
-| `logitffo` (`F1`) | qlogis(0.430) | qlogis(0.755) | Table 2, row `F1` |
-| `ld2` (`D2`) | 0.764 day | 0.0467 day | Table 2, row `D2` |
-| `logitfburst` (`F2`) | qlogis(0.148 / (1 - 0.430)) | qlogis(0.119 / (1 - 0.755)) | Table 2, row `F2` |
+| `logitf_main_release` (`F1`) | qlogis(0.430) | qlogis(0.755) | Table 2, row `F1` |
+| `ldur_central` (`D2`) | 0.764 day | 0.0467 day | Table 2, row `D2` |
+| `logitf_burst_release` (`F2`) | qlogis(0.148 / (1 - 0.430)) | qlogis(0.119 / (1 - 0.755)) | Table 2, row `F2` |
 | `ltlag_mid` (`ALAG3`) | 3.47 day | 0.0417 day | Table 2, row `ALAG3` |
-| `ld3` (`D3`) | 2.18 day | 23.9 day | Table 2, row `D3` |
+| `ldur_depot2` (`D3`) | 2.18 day | 23.9 day | Table 2, row `D3` |
 | `lka_mid` (`K32`) | 0.118 /day | 0.0830 /day | Table 2, row `K32` |
 | `etalcl` | 35% CV | 34% CV | Table 2, IIV column |
 | `etalka` | 27% CV | 26% CV | Table 2, IIV column |
-| `etald2` | 52% CV | fixed 0 | Table 2, IIV column |
-| `etalogitffo` | logit variance 1.3958 | fixed 0 | Table 2 IIV `F1` = 52% CV (Rykindo); Consta entry uninterpretable, see Errata |
-| `etalogitfburst` | logit variance 0.2605 | fixed 0 | Table 2 IIV `F2` = 57% CV (Rykindo); Consta entry uninterpretable, see Errata |
+| `etaldur_central` | 52% CV | fixed 0 | Table 2, IIV column |
+| `etalogitf_main_release` | logit variance 1.3958 | fixed 0 | Table 2 IIV `F1` = 52% CV (Rykindo); Consta entry uninterpretable, see Errata |
+| `etalogitf_burst_release` | logit variance 0.2605 | fixed 0 | Table 2 IIV `F2` = 57% CV (Rykindo); Consta entry uninterpretable, see Errata |
 | `etaltlag_main` | fixed 0 | fixed 0 | Table 2 `ALAG1` IIV `Fix to 0` (Rykindo); Consta entry uninterpretable, see Errata |
 | `addSd` | 0.363 ng/mL | 0.0546 ng/mL | Table 2, row `add` |
 | `propSd` | 26% | 32% | Table 2, row `prop` |
@@ -131,9 +131,9 @@ the logit encoding of the two estimated fractions is correct.
 ```{r fractions}
 releaseFractions <- function(nm) {
   th <- rxode2::rxode(readModelDb(nm))$theta
-  ffo <- plogis(th[["logitffo"]])
-  fburst <- (1 - ffo) * plogis(th[["logitfburst"]])
-  c(F1 = ffo, F2 = fburst, F3 = 1 - ffo - fburst)
+  f_main_release <- plogis(th[["logitf_main_release"]])
+  f_burst_release <- (1 - f_main_release) * plogis(th[["logitf_burst_release"]])
+  c(F1 = f_main_release, F2 = f_burst_release, F3 = 1 - f_main_release - f_burst_release)
 }
 fracTable <- rbind(
   Rykindo = releaseFractions("Wang_2024_risperidone_rykindo"),
@@ -545,7 +545,7 @@ three rows deserve comment rather than a claim of agreement:
   point estimates exactly at `eta = 0` (verified in the "Release fractions"
   table above). The logit-scale IIV variances (1.3958 and 0.2605) were chosen by
   moment matching so the simulated coefficient of variation of `F1` and `F2`
-  equals the published 52% and 57%. `logitfburst` is therefore stated relative
+  equals the published 52% and 57%. `logitf_burst_release` is therefore stated relative
   to the non-main-release remainder: `qlogis(0.148 / (1 - 0.430))` for Rykindo
   and `qlogis(0.119 / (1 - 0.755))` for Consta, with the paper's own `F1` and
   `F2` values visible verbatim in the expression.

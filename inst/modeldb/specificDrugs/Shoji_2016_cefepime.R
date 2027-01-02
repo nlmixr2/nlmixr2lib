@@ -114,6 +114,8 @@ Shoji_2016_cefepime <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ga_ref")
+
   ini({
     # Structural PK -- Shoji 2016 Table 3 final-model expressions and
     # Table 5 bootstrap estimates (rows labeled theta_1 .. theta_9).

@@ -6,5 +6,30 @@ example_models:
 - Betts_2020_PF06804103_bt474_mouse_tgi.R
 - Choi_2021_doxorubicin_mouse.R
 - Eigenmann_2017_erlotinib_gefitinib_mouse.R
+former_names:
+- name: lkgl
+  now: ltumor_lin_growth
+  models: 5
+  step: one-meaning
+- name: llam
+  now: ltumor_lin_growth
+  models: 2
+  step: one-meaning
+- name: lk1
+  now: ltumor_lin_growth
+  models: 1
+  step: numbered-series
+- name: lkg1
+  now: ltumor_lin_growth
+  models: 1
+  step: numbered-series
+- name: llambda1
+  now: ltumor_lin_growth
+  models: 1
+  step: numbered-series
+- name: lkgl
+  now: ltumor_lin_growth
+  models: 5
+  step: short-names
 gloss: canonical log-transformed linear-phase tumour growth rate
 section: Paper-named mechanistic parameters

@@ -65,7 +65,7 @@ Truong_2025_elexacaftor <- function() {
       description = "Elexacaftor/tezacaftor/ivacaftor formulation indicator (1 = oral granule packet, 0 = tablet).",
       units = "(binary)",
       type = "binary",
-      notes = "Screened as covariate GAL (type of ETI formulation, granules or tablet) and not retained (Truong 2025 Methods 2.4 and Results 3.2). Recorded here under the canonical FORM_<drug>_<formulation> family name for provenance; because it is not retained it is not registered in inst/references/covariate-columns.md."
+      notes = "Screened as covariate GAL (type of ETI formulation, granules or tablet) and not retained (Truong 2025 Methods 2.4 and Results 3.2). Recorded here under the canonical FORM_<drug>_<formulation> family name for provenance; because it is not retained it is not registered in data-raw/registers/covariates/."
     )
   )
 

@@ -51,7 +51,7 @@ Yin_2026_ceftazidime <- function() {
         "WEEKS, not the register-default months: Yin 2026 writes equation 1",
         "in weeks and its fixed constants (TM50 = 47.7 weeks, Hill = 3.4)",
         "are only meaningful on the week scale. See the PAGE entry in",
-        "inst/references/covariate-columns.md, which explicitly permits a",
+        "data-raw/registers/covariates/, which explicitly permits a",
         "model to declare weeks when its source equations are written in",
         "weeks. Entered a priori (not by stepwise selection) as a sigmoidal",
         "maturation function on CL only; PMA has no effect on V. The",

@@ -16,7 +16,7 @@ Jiao_2008_mycophenolic_acid <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lehcp")
+  paper_specific_parameters <- c("ldur_gb", "sf_eta_q_cl_mpag")
 
   compartmentData <- list(
     depot = list(
@@ -194,15 +194,15 @@ Jiao_2008_mycophenolic_acid <- function() {
     # EHCP = k45 / (k40 + k45) is the fraction of MPAG flux routed into
     # the gallbladder (vs. renal); the packaged model derives k45 from
     # EHCP and the renal-clearance branch inside model().
-    lehcp    <- log(0.291);  label("EHCP: fraction of MPAG biliary-routed at the branch (unitless)")  # Table 3 Final Model EHCP = 29.1% (RSE 10.4%)
-    lk51     <- log(67.5);   label("Gallbladder-to-GI rate constant k51; active only in the bolus emptying window (1/h)")  # Table 3 Final Model k51 = 67.5 1/h (RSE 12.7%)
+    lf_ehc    <- log(0.291);  label("EHCP: fraction of MPAG biliary-routed at the branch (unitless)")  # Table 3 Final Model EHCP = 29.1% (RSE 10.4%)
+    lkehc     <- log(67.5);   label("Gallbladder-to-GI rate constant k51; active only in the bolus emptying window (1/h)")  # Table 3 Final Model k51 = 67.5 1/h (RSE 12.7%)
 
     # Gallbladder emptying timing (paper Methods, p. 5: 'GB emptying is
     # postulated to be at mealtime, i.e. at 4 and 10 h postdose in the
     # first study and 4 and 9.5 h postdose in the second study').
     # Packaged model fixes the study-1 schedule; users may override.
-    ltet1    <- fixed(log(4));    label("First gallbladder emptying time ET1; h post-dose, study-1 schedule (h)")    # Methods p. 5
-    ltet2    <- fixed(log(10));   label("Second gallbladder emptying time ET2; h post-dose, study-1 schedule (h)")   # Methods p. 5
+    lt_ehc_first    <- fixed(log(4));    label("First gallbladder emptying time ET1; h post-dose, study-1 schedule (h)")    # Methods p. 5
+    lt_ehc_second    <- fixed(log(10));   label("Second gallbladder emptying time ET2; h post-dose, study-1 schedule (h)")   # Methods p. 5
     ldur_gb  <- fixed(log(0.01)); label("Gallbladder emptying bolus duration (h)")                                # Methods p. 5: 'assuming emptying duration was 0.01 h'
 
     # ---- Body-weight scaling on CL_MPA/F, Q/F, V_3/F ----
@@ -217,7 +217,7 @@ Jiao_2008_mycophenolic_acid <- function() {
     # eta(CL_MPAG/F) = q * eta(Q/F). Encoded as a paper-named parameter;
     # not in the canonical PK-parameter register (analogous precedent:
     # Ide 2009 'ltg').
-    psi_q_cl_mpag <- 1.33;   label("Cross-parameter eta scalar: eta(CL_MPAG/F) = psi_q_cl_mpag * eta(Q/F); paper q (unitless)")  # Table 3 Final Model q = 1.33 (RSE 27.2%)
+    sf_eta_q_cl_mpag <- 1.33;   label("Cross-parameter eta scalar: eta(CL_MPAG/F) = psi_q_cl_mpag * eta(Q/F); paper q (unitless)")  # Table 3 Final Model q = 1.33 (RSE 27.2%)
 
     # ---- Inter-individual variability (exponential IIV) ----
     # Paper Methods Eq 1 (Pi = P' * exp(eta_i)) with paper-reported CV%.
@@ -231,7 +231,7 @@ Jiao_2008_mycophenolic_acid <- function() {
     etalvc      ~ 0.1125    # Table 3 IIV V_2/F    = 34.5% CV -> log(1 + 0.345^2) = 0.1125
     etalvp      ~ 0.0502    # Table 3 IIV V_3/F    = 22.7% CV -> log(1 + 0.227^2) = 0.0502
     etalvc_mpag ~ 0.0520    # Table 3 IIV V_4/F    = 23.1% CV -> log(1 + 0.231^2) = 0.0520
-    etalehcp    ~ log(1 + 0.290^2)  # Table 3 IIV EHCP     = 29.0% CV
+    etalf_ehc    ~ log(1 + 0.290^2)  # Table 3 IIV EHCP     = 29.0% CV
 
     # ---- Residual error (exponential / log-normal per Methods Eq 3) ----
     # Y = IPRED * exp(epsilon) with epsilon ~ N(0, expSd^2); the paper-
@@ -251,11 +251,11 @@ Jiao_2008_mycophenolic_acid <- function() {
     vc_mpag  <- exp(lvc_mpag  + etalvc_mpag)
     # IIV on CL_MPAG/F is linked to etalq via the paper's 'q' scalar
     # (Table 3): eta(CL_MPAG/F) = psi_q_cl_mpag * eta(Q/F).
-    cl_mpag  <- exp(lcl_mpag  + psi_q_cl_mpag * etalq)
-    ehcp     <- exp(lehcp     + etalehcp)
-    k51      <- exp(lk51)
-    et1      <- exp(ltet1)
-    et2      <- exp(ltet2)
+    cl_mpag  <- exp(lcl_mpag  + sf_eta_q_cl_mpag * etalq)
+    f_ehc     <- exp(lf_ehc     + etalf_ehc)
+    kehc      <- exp(lkehc)
+    et1      <- exp(lt_ehc_first)
+    et2      <- exp(lt_ehc_second)
     dur_gb   <- exp(ldur_gb)
 
     # ---- 2. Micro-constant derivations ----
@@ -268,7 +268,7 @@ Jiao_2008_mycophenolic_acid <- function() {
     # arm (CL_MPAG/F at rate k40 = CL_MPAG/F / V_4/F) and a biliary arm
     # (rate k45 = k40 * EHCP / (1 - EHCP) from EHCP = k45 / (k40 + k45)).
     k40_mpag_renal    <- cl_mpag / vc_mpag                # = k40 (paper)
-    k45_mpag_to_gb    <- k40_mpag_renal * ehcp / (1 - ehcp)  # = k45 (paper)
+    k45_mpag_to_gb    <- k40_mpag_renal * f_ehc / (1 - f_ehc)  # = k45 (paper)
 
     # ---- 3. Gallbladder emptying window ----
     # Paper Methods: bolus emptying of duration dur_gb (= 0.01 h) at meal
@@ -276,7 +276,7 @@ Jiao_2008_mycophenolic_acid <- function() {
     # rxode2 exposes absolute simulation time as the lowercase variable t.
     in_emptying  <- ((t >= et1) * (t < (et1 + dur_gb))) +
                     ((t >= et2) * (t < (et2 + dur_gb)))
-    k51_active   <- k51 * in_emptying
+    k51_active   <- kehc * in_emptying
 
     # ---- 4. ODE system ----
     # State (amount, mg-equivalent):

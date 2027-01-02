@@ -20,12 +20,12 @@ Dumas_2026_immunoglobulin_allometryFixed <- function() {
       notes = "Baseline (time-fixed) body weight; fixed power scaling (WT/70)^0.75 on CL and (WT/70)^1 on Vc only (Dumas 2026 Methods 'Fixed-allometry standard exponents were applied to CL and Vc'; Results 'standard exponents were applied to the central compartment'). Q and Vp are not weight-scaled in this variant, unlike the estimated-exponent model, whose Listing S1 code shares the exponents with Q and Vp. Cohort range 16.4-135 kg (Table 1).",
       source_name = "BWT"
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Pre-treatment (baseline) serum total IgG concentration",
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Not a covariate effect: sets the initial condition of both compartments (central(0) = IGG * vc, peripheral1(0) = IGG * vp), assuming pre-dose steady-state distribution because every subject entered on stable replacement therapy (Dumas 2026 Methods; Listing S1 A_0(1) = BIGG*V1, A_0(2) = BIGG*V2). The source dataset carried mg/dL (Listing S1 'BIGG = baseline total IGG LEVEL MEAN=989 mg/dL'); divide by 100 to get g/L. Set IGG = 0 to simulate exogenous IgG alone from an empty system.",
+      notes = "Not a covariate effect: sets the initial condition of both compartments (central(0) = IMMUNOGLOBULIN_G * vc, peripheral1(0) = IMMUNOGLOBULIN_G * vp), assuming pre-dose steady-state distribution because every subject entered on stable replacement therapy (Dumas 2026 Methods; Listing S1 A_0(1) = BIGG*V1, A_0(2) = BIGG*V2). The source dataset carried mg/dL (Listing S1 'BIGG = baseline total IMMUNOGLOBULIN_G LEVEL MEAN=989 mg/dL'); divide by 100 to get g/L. Set IMMUNOGLOBULIN_G = 0 to simulate exogenous IgG alone from an empty system.",
       source_name = "BIGG"
     ),
     SAMPLE_CENTRAL_LAB = list(
@@ -98,8 +98,8 @@ Dumas_2026_immunoglobulin_allometryFixed <- function() {
     # the pre-treatment level in both compartments (Listing S1 A_0).
     d/dt(central)     <- -kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
-    central(0)     <- IGG * vc
-    peripheral1(0) <- IGG * vp
+    central(0)     <- IMMUNOGLOBULIN_G * vc
+    peripheral1(0) <- IMMUNOGLOBULIN_G * vp
 
     Cc <- central / vc
     propSd_eff <- propSd * (1 - SAMPLE_CENTRAL_LAB) + propSd_lb * SAMPLE_CENTRAL_LAB

@@ -436,7 +436,7 @@ Gaffney_2026_niraparib <- function() {
     #         steps are depot -> transit1, transit1 -> transit2 and
     #         transit2 -> central, matching Figure 3 arrow for arrow. The
     #         same depot-plus-(n-1)-transit idiom is used in
-    #         Comisar_2025_rimegepant.
+    #         Comisar_2025b_rimegepant.
     d/dt(depot)       <- -ktr * depot
     d/dt(transit1)    <-  ktr * depot    - ktr * transit1
     d/dt(transit2)    <-  ktr * transit1 - ktr * transit2

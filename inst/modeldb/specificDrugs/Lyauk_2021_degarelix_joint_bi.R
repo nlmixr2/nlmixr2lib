@@ -47,7 +47,27 @@ Lyauk_2021_degarelix_joint_bi <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lthalfrec")
+  paper_specific_parameters <- c(
+    "lthalf_placebo",
+    "gsd_bii",
+    "probitstep1_ipssqol",
+    "probitstep2_ipssqol",
+    "probitstep3_ipssqol",
+    "probitstep4_ipssqol",
+    "probitstep5_ipssqol",
+    "probitstep1_bii",
+    "probitstep2_bii",
+    "probitstep3_bii",
+    "probitstep4_bii",
+    "probitstep5_bii",
+    "probitstep6_bii",
+    "probitstep7_bii",
+    "probitstep8_bii",
+    "probitstep9_bii",
+    "probitstep10_bii",
+    "probitstep11_bii",
+    "probitstep12_bii"
+  )
 
   population <- list(
     species = "human",
@@ -68,7 +88,7 @@ Lyauk_2021_degarelix_joint_bi <- function() {
     label("Baseline latent value on the IPSS probit scale; z-score (unitless)") # Supplemental Table 2.1 'Baseline' = 0.13 (RSE 13.3%)
     pmax <- -0.298
     label("Maximal placebo effect on the IPSS probit scale; z-score (unitless)") # Supplemental Table 2.1 'Asymptote' = -0.298 (RSE 8.9%)
-    lthalfrec <- log(22.3)
+    lthalf_placebo <- log(22.3)
     label("Half-life to reach the maximal placebo effect, Tprog (day)") # Supplemental Table 2.1 'Progression half-life' = 22.3 (RSE 9.8%)
     cov_on_treatment_ipssprobit <- -0.142
     label("Offset degarelix effect on the IPSS probit scale from day 0; z-score (unitless)") # Supplemental Table 2.1 'Drug effect' = -0.142 (RSE 14.4%)
@@ -128,7 +148,7 @@ Lyauk_2021_degarelix_joint_bi <- function() {
     # random effects; Tprog and both g() are log-normal.
     etaprobitrbase + etaRUV ~ c(0.059536, 0.072777, 0.366025) # Supplemental Table 2.1 IIV 'Baseline' = 24.4% (0.244^2), 'Standard deviation IPSS and QoL' = 60.5% (0.605^2), 'Baseline - Standard deviation IPSS and QoL correlation' = 49.3% (0.493 * 0.244 * 0.605)
     etapmax ~ 0.146689 # Supplemental Table 2.1 IIV 'Asymptote' = 38.3% -> 0.383^2
-    etalthalfrec ~ 0.556516 # Supplemental Table 2.1 IIV 'Progression half-life' = 74.6% -> 0.746^2
+    etalthalf_placebo ~ 0.556516 # Supplemental Table 2.1 IIV 'Progression half-life' = 74.6% -> 0.746^2
     etagsd_bii ~ 0.094249 # Supplemental Table 2.1 IIV 'Standard deviation BII' = 30.7% -> 0.307^2
   })
 
@@ -138,7 +158,7 @@ Lyauk_2021_degarelix_joint_bi <- function() {
     # BII separately; no drift term)
     rbase_i <- probitrbase + etaprobitrbase
     pmax_i <- pmax + etapmax
-    thalfrec <- exp(lthalfrec + etalthalfrec)
+    thalf_placebo <- exp(lthalf_placebo + etalthalf_placebo)
     gi <- addSd_ipssprobit * exp(etaRUV)
     gbii <- gsd_bii * exp(etagsd_bii)
 
@@ -148,7 +168,7 @@ Lyauk_2021_degarelix_joint_bi <- function() {
 
     # Latent value shared by the three scales (Supplement 3.2 IPRED); time in
     # days since the dose
-    ipssprobit <- rbase_i + pmax_i * (1 - exp(-log(2) / thalfrec * t)) + drug
+    ipssprobit <- rbase_i + pmax_i * (1 - exp(-log(2) / thalf_placebo * t)) + drug
 
     # IPSS: cut-offs qnorm((1:35) / 36), so the integer score is
     # floor(36 * pnorm(ipssprobit + g * eps)); ipss is its median on the

@@ -118,6 +118,8 @@ Liu_2026_ipf_6mwd_placebo_mbma <- function() {
     )
   )
 
+  paper_specific_compartments <- c("walk_distcfb")
+
   ini({
     slope_placebo <- -2.39
     label("Placebo-arm rate of change of 6-minute walk distance (m/month)") # Supplementary Material 2 Table S5 (6MWD) 'theta B0' = 2.39 (RSE 15.0%; bootstrap median 2.39, 95% CI 1.75-2.97). The control stream writes EFT = -B0*Time with B0 > 0; the sign is carried here so that walk_distcfb = slope_placebo * t.

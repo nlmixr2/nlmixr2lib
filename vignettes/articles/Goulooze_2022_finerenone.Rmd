@@ -84,8 +84,8 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `lemax`           | log(0.0905)    | Table 1 `theta_pop,EMAX` = 0.0905 (RSE 16.2%) |
 | `lec50`           | log(0.512)     | Table 1 `theta_pop,EC50` = 0.512 mg*h/L (RSE 33.3%) |
 | `lhill` (fixed)   | log(1)         | Supplement `$THETA(9) = 1 FIX` (HILL fixed to 1; sigmoid -> Emax) |
-| `ltslope_placebo` | log(0.00412)   | Table 1 `theta_pop,TSLOPE,placebo` = 0.00412 /year (RSE 14.2%) |
-| `ltslope_active`  | log(0.00161)   | Table 1 `theta_pop,TSLOPE,active`  = 0.00161 /year (RSE 24.9%) |
+| `lslope_dp_placebo` | log(0.00412)   | Table 1 `theta_pop,TSLOPE,placebo` = 0.00412 /year (RSE 14.2%) |
+| `lslope_dp_drug`  | log(0.00161)   | Table 1 `theta_pop,TSLOPE,active`  = 0.00161 /year (RSE 24.9%) |
 | `cov_egfr_baseK`    | -0.0429        | Table 1 `theta_EGFR,BSL`  = -0.0429 (RSE 8.02%) |
 | `cov_jap_baseK_pct` | -3.62          | Table 1 `theta_JAP,BSL`   = -3.62% (RSE 10.1%) |
 | `cov_sexf_baseK` (fixed) | 0         | Supplement `$THETA(15) = 0 FIX` |
@@ -266,8 +266,8 @@ params_fig5 <- c(CRCL = 45, UACR = 800, SEXF = 0,
 # intrinsic dose-response figure: TSLOPE_active is replaced with 0. This is the
 # cleanest way to "ignore disease progression" for the figure replication.
 mod_intr <- mod |>
-  ini(ltslope_active  = log(1e-12)) |>
-  ini(ltslope_placebo = log(1e-12))
+  ini(lslope_dp_drug  = log(1e-12)) |>
+  ini(lslope_dp_placebo = log(1e-12))
 
 sim_fig5 <- rxode2::rxSolve(mod_intr, events = ev_all,
                             params = params_fig5,
@@ -376,7 +376,7 @@ The Box-Cox shape parameter bxpar = -1.61 produces a slightly right-skewed basel
 
 7. **Drug-titration paradox not reproduced inside the package.** Reproducing the FIDELIO-DKD apparent inverse dose-response (Goulooze 2022 Figure 5(b)) requires the full simulated titration algorithm from the supplement: dynamic local-lab observations, uptitration rules, safety-visit triggers, and the `NO20UP` blocking probability table (supplement Table S1). The packaged model exposes the underlying PD structure that the supplement's titration algorithm calls into; reproducing Figure 5(b) is a downstream stochastic-simulation use case rather than part of this validation vignette.
 
-8. **UACR canonical added alongside this model.** `UACR` (urine albumin-to-creatinine ratio) is a renal-damage biomarker (KDIGO CKD staging) and is registered as a new canonical entry in `inst/references/covariate-columns.md` alongside this model. It is paired with the function-marker `CRCL` (which here carries CKD-EPI eGFR) in the FIDELIO-DKD covariate set.
+8. **UACR canonical added alongside this model.** `UACR` (urine albumin-to-creatinine ratio) is a renal-damage biomarker (KDIGO CKD staging) and is registered as a new canonical entry in `data-raw/registers/covariates/` alongside this model. It is paired with the function-marker `CRCL` (which here carries CKD-EPI eGFR) in the FIDELIO-DKD covariate set.
 
 9. **New canonical reuse.** `ON_TREATMENT` (per-subject active-arm indicator, source TREA < 3) re-uses the existing canonical established by the Lee 2011 Parkinson's-progression model; `RACE_JAPANESE` re-uses the existing canonical established by other multi-regional models; `CRCL` re-uses the canonical that accepts CKD-EPI eGFR (per the entry's source aliases).
 

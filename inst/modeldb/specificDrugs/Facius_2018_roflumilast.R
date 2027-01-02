@@ -46,7 +46,7 @@ Facius_2018_roflumilast <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("allov")
+  paper_specific_parameters <- c("allov", "lratio_ka")
 
   compartmentData <- list(
     depot = list(analyte = "roflumilast", units = "ug", specimen = "administration site", verified = FALSE),
@@ -171,7 +171,7 @@ Facius_2018_roflumilast <- function() {
     lvp_noxide <- fixed(log(12.4))
     label("N-oxide apparent peripheral volume V6/F at 70 kg reference (L)")    # Facius 2018 Online Resource Table S2: V6 = 12.4 L (Fixed)
 
-    lf5 <- fixed(log(0.0649))
+    lfdepot_noxide <- fixed(log(0.0649))
     label("N-oxide pre-systemic depot relative bioavailability F5; applied with MW correction MWm/MWp = 419.21/403.22 in model() (unitless)")  # Facius 2018 Online Resource Table S2: F5 = 0.0649 (Fixed)
 
     lratio_ka <- fixed(log(0.635))
@@ -344,7 +344,7 @@ Facius_2018_roflumilast <- function() {
     lag(depot)        <- tlag_dep
     lag(depot_noxide) <- tlag_dep
     f(depot)          <- 1.0
-    f(depot_noxide)   <- exp(lf5) * mw_ratio
+    f(depot_noxide)   <- exp(lfdepot_noxide) * mw_ratio
 
     # Observations. Dose is in ug, volumes in L, so central / vc gives
     # ug/L = ng/mL (the units used in Facius 2018 main-text Figure 2

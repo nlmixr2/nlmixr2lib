@@ -74,11 +74,11 @@ Both scales share one structure. At every observation occasion the model asks a
 subject neither fully recovered nor dropped out -- predicts *how much* the score
 moved:
 
-1. `p_improve` -- did the score improve, or decline? (An unchanged score counts
+1. `prob_improve` -- did the score improve, or decline? (An unchanged score counts
    as a decline, per Karlsson 2010 Data Preparation.)
-2. If it improved: `p_notmax` -- did it stop short of the fully-recovered score,
+2. If it improved: `prob_notmax` -- did it stop short of the fully-recovered score,
    or reach it?
-3. If it declined: `p_dropout` -- did the subject drop out?
+3. If it declined: `prob_dropout` -- did the subject drop out?
 4. `imz` / `dez` -- the *relative* magnitude of the improvement or decline, on
    the logit scale, back-transformed onto the raw scale by the authors'
    reconstruction rules.
@@ -184,7 +184,7 @@ c1 <- solve_typical(ui_nihss, data.frame(
   id = 1:2, time = 30, evid = 0, amt = NA_real_, AGE = c(64, 74),
   SCORE_NIHSS = 16.8, SCORE_NIHSS_PREV = 16.8, T_PREVOBS = 23
 ))
-claim1 <- c1$p_improve[1] - c1$p_improve[2]
+claim1 <- c1$prob_improve[1] - c1$prob_improve[2]
 
 ## Claims 2 and 4 are both stated per unit of the model-PREDICTED declined
 ## score, which is a reconstruction of the previous score rather than an input.
@@ -212,7 +212,7 @@ prev_n <- vapply(c(16.8, 17.8),
                  function(x) invert_to(solve_nihss, "nihss_decline", x, c(0, 42)),
                  numeric(1))
 c2 <- solve_nihss(prev_n)
-claim2 <- c2$p_dropout[2] - c2$p_dropout[1]
+claim2 <- c2$prob_dropout[2] - c2$prob_dropout[1]
 
 ## Claim 3 -- BI: p(improvement) falls 0.07 between ages 64 and 74 at a
 ## previous BI of 50.
@@ -220,7 +220,7 @@ c3 <- solve_typical(ui_bi, data.frame(
   id = 1:2, time = 30, evid = 0, amt = NA_real_, AGE = c(64, 74),
   SCORE_BI_PREV = 50, SCORE_NIHSS = 16.8, T_PREVOBS = 23
 ))
-claim3 <- c3$p_improve[1] - c3$p_improve[2]
+claim3 <- c3$prob_improve[1] - c3$prob_improve[2]
 
 ## Claim 4 -- BI: p(dropout) falls 0.035 per 5-point increase in the
 ## predicted declined BI score.
@@ -228,7 +228,7 @@ prev_b <- vapply(c(20, 25),
                  function(x) invert_to(solve_bi, "bi_decline", x, c(0, 100)),
                  numeric(1))
 c4 <- solve_bi(prev_b)
-claim4 <- c4$p_dropout[2] - c4$p_dropout[1]
+claim4 <- c4$prob_dropout[2] - c4$prob_dropout[1]
 ```
 
 The two dropout claims are evaluated at previous scores of
@@ -386,9 +386,9 @@ simulate_scale <- function(ui, cohort, etas, visits, cfg) {
     imz <- plogis(sim[[cfg$logit_improve]] + rnorm(n, 0, cfg$sd_imz))
     dez <- plogis(sim[[cfg$logit_decline]] + rnorm(n, 0, cfg$sd_dez))
 
-    improved <- runif(n) < sim$p_improve
-    not_max  <- runif(n) < sim$p_notmax
-    drops    <- runif(n) < sim$p_dropout
+    improved <- runif(n) < sim$prob_improve
+    not_max  <- runif(n) < sim$prob_notmax
+    drops    <- runif(n) < sim$prob_dropout
 
     new_score <- cfg$reconstruct(state$score, imz, dez, improved, not_max)
     event <- ifelse(
@@ -446,7 +446,7 @@ traj_nihss <- simulate_scale(
     start_day      = 0,
     start_score    = cohort$SCORE_NIHSS,
     prev_col       = "SCORE_NIHSS_PREV",
-    logit_improve  = "logitimpr",
+    logit_improve  = "logitf_improvement",
     logit_decline  = "logitdecl_i",
     sd_imz         = th(ui_nihss, "addSd_imz"),
     sd_dez         = th(ui_nihss, "addSd_dez"),
@@ -583,11 +583,11 @@ grid_b <- solve_bi(seq(0, 100, length.out = 100))
 
 dplyr::bind_rows(
   tibble::tibble(scale = "NIHSS (0-42)",
-                 predicted = grid_n$nihss_decline, p_dropout = grid_n$p_dropout),
+                 predicted = grid_n$nihss_decline, prob_dropout = grid_n$prob_dropout),
   tibble::tibble(scale = "Barthel Index (0-100)",
-                 predicted = grid_b$bi_decline,    p_dropout = grid_b$p_dropout)
+                 predicted = grid_b$bi_decline,    prob_dropout = grid_b$prob_dropout)
 ) |>
-  ggplot(aes(predicted, p_dropout)) +
+  ggplot(aes(predicted, prob_dropout)) +
   geom_line(linewidth = 0.8) +
   facet_wrap(~scale, scales = "free_x") +
   labs(x = "Model-predicted declined score", y = "p(dropout)",
@@ -700,7 +700,7 @@ reproduce that rather than clamping it.
   time since previous observation" and "Influence of time since baseline" as
   separate rows; the second clock is `TSS = DAY`, carried here by rxode2's
   `time`. Taking the legend at face value would silently mis-specify
-  `cov_t_prevobs_p_notmax` (NIHSS) and `cov_t_prevobs_decl` (BI).
+  `cov_t_prevobs_prob_notmax` (NIHSS) and `cov_t_prevobs_f_decline` (BI).
 - **Four undefined variables in the BI control stream are omitted.** That stream
   writes `DECOV = DETLS + DEGGT + DEANG`, `A1COV = A1PBI + A1AGE + A1CGL` and
   `A2COV = A2PBI + A2TLS + A2TSS`, but `DEGGT`, `DEANG`, `A1CGL` and `A2TLS` are
@@ -725,7 +725,7 @@ reproduce that rather than clamping it.
 **Encoding**
 
 - **Placeholder residuals on the three probability endpoints.** The source
-  likelihood for `p_improve`, `p_notmax` and `p_dropout` is Bernoulli on the
+  likelihood for `prob_improve`, `prob_notmax` and `prob_dropout` is Bernoulli on the
   observed binary event (NONMEM `F_FLAG = 1`), which carries no residual-error
   parameter. rxode2 requires an error model per endpoint, so each probability is
   emitted with a fixed additive residual SD of 0.001, following

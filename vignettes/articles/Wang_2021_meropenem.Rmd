@@ -861,7 +861,7 @@ relative to Tables 5--6.
 - **Ratified extracorporeal parameters:** The maintainers ratified `sieving`
   (hemofilter sieving coefficient, fraction 0.257) and `qeff_wt` (fixed
   weight-normalised CRRT effluent flow, 0.045 L/h/kg) as canonical
-  extracorporeal circuit parameters in `inst/references/parameter-names.md` so
+  extracorporeal circuit parameters in `data-raw/registers/parameters/` so
   the paper's fixed in-model flow prescription (`0.045 * WT`, gated by
   `RRT_CRRT_STATUS`) is preserved verbatim.
 - **PTA level offset and apparent table misprint:** Simulations from the

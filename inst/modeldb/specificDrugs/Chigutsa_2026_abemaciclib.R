@@ -160,7 +160,7 @@ Chigutsa_2026_abemaciclib <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkgl")
+  paper_specific_parameters <- c("ltumor_lin_growth", "ltdelay_res")
 
   compartmentData <- list(
     depot = list(analyte = "abemaciclib", units = "umol", specimen = "administration site", verified = TRUE),
@@ -248,7 +248,7 @@ Chigutsa_2026_abemaciclib <- function() {
     # ---- Tumor-size layer: Chigutsa 2026 Table 1 ----
     lrbase <- log(36.7); label("Baseline tumor size, sum of longest diameters (mm)") # Table 1: 36.7 mm
     lktr <- log(0.934); label("Damaged-cell transit rate constant (1/week)") # Table 1: 0.934 /week
-    lkgl <- log(0.00715); label("Zero-order tumor growth rate (mm/week)") # Table 1: 0.00715 mm/week
+    ltumor_lin_growth <- log(0.00715); label("Zero-order tumor growth rate (mm/week)") # Table 1: 0.00715 mm/week
     lkkill <- log(0.00647); label("Tumor damage rate constant due to fulvestrant (1/week)") # Table 1: 0.00647 /week
     lkkill_slope <- log(0.0399); label("Abemaciclib tumor damage rate per unit plasma concentration (1/week/(umol/L))") # Table 1: 0.0399 /week
     lthalf_res <- log(2.51); label("Half-life of the waning tumor drug effect, control arm (week)") # Table 1: 2.51 weeks
@@ -256,7 +256,7 @@ Chigutsa_2026_abemaciclib <- function() {
     ltdelay_res <- log(7.11); label("Delay before the tumor drug effect starts to wane (week)") # Table 1: 7.11 weeks
 
     # Tumor IIV: omega^2 = log(1 + CV^2) (Table 1 footnote a); correlations from Table 1.
-    etalrbase + etalkgl ~ c(0.484954, 0.567973, 9.47247) # Table 1: BSV 79.0% and 11400%, correlation 0.265
+    etalrbase + etaltumor_lin_growth ~ c(0.484954, 0.567973, 9.47247) # Table 1: BSV 79.0% and 11400%, correlation 0.265
     etalktr ~ fixed(0.0225) # Table 1: 15.1% (OMEGA 0.0225, not estimated; footnote b)
     etalkkill + etalkkill_slope + etalthalf_res + etalthalf_res_abemaciclib + etaltdelay_res ~ c(
       2.10199,
@@ -347,7 +347,7 @@ Chigutsa_2026_abemaciclib <- function() {
     # ---- Tumor-size layer ----
     rbase <- exp(lrbase + etalrbase)
     ktr <- exp(lktr + etalktr)
-    kgl <- exp(lkgl + etalkgl)
+    tumor_lin_growth <- exp(ltumor_lin_growth + etaltumor_lin_growth)
     kkill <- exp(lkkill + etalkkill)
     kkill_slope <- exp(lkkill_slope + etalkkill_slope)
     thalf_res <- exp(lthalf_res + etalthalf_res)
@@ -360,7 +360,7 @@ Chigutsa_2026_abemaciclib <- function() {
     kdamage <- (kkill + kkill_slope * cmolar) * exp(-kres * t_res)
 
     cycling_cells(0) <- rbase
-    d/dt(cycling_cells) <- kgl - kdamage * cycling_cells
+    d/dt(cycling_cells) <- tumor_lin_growth - kdamage * cycling_cells
     d/dt(damaged_cells1) <- kdamage * cycling_cells - ktr * damaged_cells1
     d/dt(damaged_cells2) <- ktr * damaged_cells1 - ktr * damaged_cells2
     d/dt(damaged_cells3) <- ktr * damaged_cells2 - ktr * damaged_cells3
@@ -373,12 +373,20 @@ Chigutsa_2026_abemaciclib <- function() {
     thaz <- cov_cfb_haz * (1 + cov_mix_high_ts_hazard_cfb * MIX_HIGH_TS_HAZARD) * measurable
     cfb <- (tumor_size - rbase) * measurable
     kdecay_haz <- log(2) / exp(lthalf_haz) * measurable
-    hazard <- hbase * exp(thaz * cfb - slope_haz * cmolar * exp(-kdecay_haz * t))
-    # Numerical guard: stop integrating once survival < exp(-50). The
-    # 11400% CV on the growth rate gives a few subjects tumor growth of tens
-    # of mm/week, whose hazard then overflows and fails the solve.
-    hazard_ode <- hazard
-    if (cumhaz > 50) hazard_ode <- 0
+    # Published hazard: hbase * exp(log_hr), with no cap.
+    log_hr <- thaz * cfb - slope_haz * cmolar * exp(-kdecay_haz * t)
+    # Numerical guard (not part of the published model): the 11400% CV on the
+    # growth rate gives a few subjects tumor growth of tens of mm/week, whose
+    # hazard would overflow and fail the solve. Two smooth saturations keep it
+    # finite: the hazard ratio saturates at exp(25), i.e.
+    # hazard = hbase * exp(log_hr) / (1 + exp(log_hr - 25)), and the hazard
+    # feeding cumhaz is damped by expit(70 - cumhaz), which bounds cumhaz below
+    # about 100. Both are smooth, replacing a discontinuous cut-off at
+    # cumhaz > 50 at which the solver could fail. The relative change is below
+    # 1.4e-11 while log_hr <= 0 and below 2.1e-9 from the cumhaz damping up to
+    # cumhaz = 50 (survival 1.9e-22).
+    hazard <- hbase * exp(25) * expit(log_hr - 25)
+    hazard_ode <- hazard * expit(70 - cumhaz)
     d/dt(cumhaz) <- hazard_ode
     surv <- exp(-cumhaz)
 

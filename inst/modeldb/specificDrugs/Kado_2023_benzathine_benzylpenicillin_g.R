@@ -22,7 +22,7 @@ Kado_2023_benzathine_benzylpenicillin_g <- function() {
   # equivalent (bootstrap ratio 0.990, 95% CI 0.897-1.08), so the DBS fit is
   # interchangeable with a plasma fit. `depot` and `depot2` are the bolus and
   # zero-order halves of the single subcutaneous depot of Figure 2.
-  paper_specific_parameters <- c("ldur")
+  paper_specific_parameters <- c("ldur_depot2", "lrat_bolus")
 
   compartmentData <- list(
     depot = list(
@@ -152,7 +152,7 @@ Kado_2023_benzathine_benzylpenicillin_g <- function() {
     # Half-lives are converted to rate constants inside model(): k = log(2)/t1/2.
     lthalf_abs <- log(11.8);        label("Absorption half-life from the transit compartment, t1/2,abs (day)")  # Table 2: t1/2,abs = 11.8 days (bootstrap 11.8, 95% CI 10.8-12.8)
     lthalf_tr  <- log(0.702 / 24);  label("Transit-compartment half-life, t1/2,tr (day)")  # Table 2: t1/2,tr = 0.702 hours (bootstrap 0.69, 95% CI 0.519-0.873) -> 0.02925 days
-    ldur       <- log(1062 / 24);   label("Duration of the zero-order input into the depot, DUR (day)")  # Table 2: DUR = 1,062 hours (bootstrap 1,055, 95% CI 832-1,250) -> 44.25 days
+    ldur_depot2       <- log(1062 / 24);   label("Duration of the zero-order input into the depot, DUR (day)")  # Table 2: DUR = 1,062 hours (bootstrap 1,055, 95% CI 832-1,250) -> 44.25 days
 
     # RATIO is the amount of dose assigned to the bolus path RELATIVE TO the
     # zero-order path (Table 2 footnote b: "RATIO, the relative amount of drug
@@ -165,7 +165,7 @@ Kado_2023_benzathine_benzylpenicillin_g <- function() {
 
     # Power relationship of BMI on DUR. See covariateData$BMI$notes for the
     # reconstruction of the 25 kg/m^2 centering value used in model().
-    cov_bmi_dur  <- 1.13;             label("Exponent of the power BMI relationship on DUR (unitless)")  # Table 2: exponent of power BMI relationship on DUR = 1.13 (RSE 28%; bootstrap 1.11, 95% CI 0.21-2.22)
+    cov_bmi_dur_depot2  <- 1.13;             label("Exponent of the power BMI relationship on DUR (unitless)")  # Table 2: exponent of power BMI relationship on DUR = 1.13 (RSE 28%; bootstrap 1.11, 95% CI 0.21-2.22)
 
     # ==========================================================================
     # Inter-individual variability
@@ -177,7 +177,7 @@ Kado_2023_benzathine_benzylpenicillin_g <- function() {
     # pharmacokinetic analysis': "The IIV was exponentially modeled for all
     # parameters"). No IIV was reported on t1/2,tr.
     etalvc        ~ 0.0225;  # Table 2: IIV in V/F = 15% (shrinkage 9%); omega^2 = 0.15^2
-    etaldur       ~ 0.0484;  # Table 2: IIV in DUR = 22% (shrinkage 14%); omega^2 = 0.22^2
+    etaldur_depot2       ~ 0.0484;  # Table 2: IIV in DUR = 22% (shrinkage 14%); omega^2 = 0.22^2
     etalthalf_abs ~ 0.0144;  # Table 2: IIV in t1/2,abs = 12% (shrinkage 26%); omega^2 = 0.12^2
     etalrat_bolus ~ 0.7744;  # Table 2: IIV in RAT = 88% (shrinkage 16%); omega^2 = 0.88^2 -- the paper notes this parameter had the highest IIV (88%)
 
@@ -214,7 +214,7 @@ Kado_2023_benzathine_benzylpenicillin_g <- function() {
     rat_bolus <- exp(lrat_bolus + etalrat_bolus)
     # Power BMI relationship on DUR, per the Supplemental Information general
     # power form theta_i = theta_POP * (x_i / x_tilde)^theta_POWER.
-    durZero   <- exp(ldur + etaldur) * (BMI / bmiRef)^cov_bmi_dur
+    durZero   <- exp(ldur_depot2 + etaldur_depot2) * (BMI / bmiRef)^cov_bmi_dur_depot2
 
     ka  <- log(2) / thalf_abs
     ktr <- log(2) / thalf_tr

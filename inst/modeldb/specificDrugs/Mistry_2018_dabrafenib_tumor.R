@@ -63,6 +63,8 @@ Mistry_2018_dabrafenib_tumor <- function() {
     )
   )
 
+  paper_specific_parameters <- c("tregrow")
+
   ini({
     # Supplementary Table S4, dabrafenib row. log(BSL) mean on the natural-log
     # scale; d and g on the linear scale (mm/day).

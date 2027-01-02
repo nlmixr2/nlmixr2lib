@@ -84,6 +84,24 @@ deAlwis_1998_ondansetron <- function() {
     notes = "Total 1506 plasma concentrations from 99 model-building subjects (studies 1-4) and 607 plasma concentrations from 54 test-set subjects (studies 5-7). de Alwis 1998 Methods, Data paragraph. Demographics available for modelling were limited to age, weight, and gender; no race, no laboratory chemistry, no concomitant-medication, and no organ-function covariates were tested. The aged subgroup (study 2, AGE 75-82 y) is recorded as a distinct stratum from the elderly subgroup (AGE 61-74 y) only in the residual-error structure; the structural covariate model treats AGE as continuous."
   )
 
+  paper_specific_parameters <- c(
+    "th_cl_int_m",
+    "th_cl_wt_m",
+    "th_cl_age_m",
+    "th_cl_int_f",
+    "th_cl_wt_f",
+    "th_cl_age_f",
+    "th_v1_int",
+    "th_v1_wt",
+    "th_vss_int",
+    "th_vss_wt",
+    "th_vss_age",
+    "th_cld_int_m",
+    "th_cld_wt_m",
+    "th_cld_int_f",
+    "th_cld_wt_f"
+  )
+
   ini({
     # -----------------------------------------------------------------
     # Structural parameters: empirical additive linear-regression

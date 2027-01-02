@@ -65,7 +65,7 @@ they are collected here for review.
 | `lkon` (binding on-rate) | `0.05` 1/h | Table 3, kon = 0.05 1/h (SE 0.01) |
 | `lkoff` (dissociation off-rate) | `0.11` 1/h | Table 3, koff = 0.11 1/h (SE 0.02) |
 | `lkel_virus` (free-virus clearance) | `1.18` 1/h | Table 3, c = 1.18 1/h (SE 0.11); t1/2 = 35 min |
-| `lkl` (loss after binding, hNTCP) | `0.07` 1/h | Table 3, kl = 0.07 1/h (SE 0.04); kl = 0 for NRG |
+| `lkel_virus_bound` (loss after binding, hNTCP) | `0.07` 1/h | Table 3, kl = 0.07 1/h (SE 0.04); kl = 0 for NRG |
 | IIV omega (Vf0, kon, koff, c, kl) | 0.06, 0.99, 0.23, 0.44, 0.07 | Table 3, "Inter-individual variability" column |
 | Residual error SD | not reported | Supplementary Methods (additive on log10; estimate not tabulated) |
 
@@ -97,7 +97,7 @@ paper <- tibble::tribble(
   "kon (1/h)",   0.05,               exp(th[["lkon"]]),
   "koff (1/h)",  0.11,               exp(th[["lkoff"]]),
   "c (1/h)",     1.18,               exp(th[["lkel_virus"]]),
-  "kl (1/h)",    0.07,               exp(th[["lkl"]])
+  "kl (1/h)",    0.07,               exp(th[["lkel_virus_bound"]])
 )
 knitr::kable(paper, digits = c(0, 3, 3), caption = "Maya 2023 Table 3 vs. the packaged model.")
 
@@ -107,7 +107,7 @@ stopifnot(
   abs(exp(th[["lkon"]]) - 0.05) < 1e-8,
   abs(exp(th[["lkoff"]]) - 0.11) < 1e-8,
   abs(exp(th[["lkel_virus"]]) - 1.18) < 1e-8,
-  abs(exp(th[["lkl"]]) - 0.07) < 1e-8
+  abs(exp(th[["lkel_virus_bound"]]) - 0.07) < 1e-8
 )
 ```
 
@@ -302,13 +302,13 @@ sim_vpc |>
   the reported inter-individual variability. Supply a non-zero `addSd` to add
   measurement noise if required.
 - **hNTCP transgene as the covariate `STRAIN_HNTCP_TG`.** The loss-after-binding
-  rate `kl` was fitted as a covariate effect of the human-NTCP transgene
+  rate `kel_virus_bound` was fitted as a covariate effect of the human-NTCP transgene
   (`kl = 0` in non-transgenic NRG mice, `kl > 0` in NRG-hNTCP mice). The
   maintainers encode this with the binary genetic-line covariate
   `STRAIN_HNTCP_TG` (1 = hNTCP transgenic), a member of the `STRAIN_<GROUP>`
   animal-line family. The paper's reparameterisation
   `kl_i = 1e-9 * exp(beta_hNTCP + eta)` is mathematically a group-specific
-  `kl`; the packaged model uses the equivalent `kl = STRAIN_HNTCP_TG *
+  `kel_virus_bound`; the packaged model uses the equivalent `kl = STRAIN_HNTCP_TG *
   exp(lkl + etalkl)` with the Table 3 value 0.07 1/h for the transgenic group.
 - **First-phase descriptive slopes are not model outputs.** The paper's Table 1
   first-phase slopes (e.g. 1.2 log10/h for NRG) are linear regressions over a

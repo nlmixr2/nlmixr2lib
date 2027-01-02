@@ -95,9 +95,9 @@ str(ui_final$population[c("n_subjects", "n_studies", "age_range", "weight_range"
 | Interim omega CL/F, V/F, covariance | 0.0424, 0.0443, 0.0330 | Table 4 |
 | Interim omega ka | 2.63 | Table 4 |
 | Interim `propSd` = sqrt(sigma^2) | sqrt(0.0645) = 0.254 | Table 4 (CV 25.4%) |
-| Cure `logit_ref`, `cov_log10faucmic_success` | -0.4565, 1.0865 | Table 6, continuous model; log10 per footnote a |
-| CART `logit_ref`, `cov_faucmic28_success` | -0.4055, 2.8214 | Table 6, categorical model |
-| CART split `faucmic_split` | 28 h | Table 6 footnote b; Results |
+| Cure `logit_ref`, `cov_log10aucmic_unbound_success` | -0.4565, 1.0865 | Table 6, continuous model; log10 per footnote a |
+| CART `logit_ref`, `cov_aucmic28_unbound_success` | -0.4055, 2.8214 | Table 6, categorical model |
+| CART split `aucmic_unbound_split` | 28 h | Table 6 footnote b; Results |
 | `fu` (both cure models) | 0.25 | Discussion: serum protein binding 75% |
 | mL/min to L/h conversion | x 60 / 1000 | unit conversion |
 
@@ -506,13 +506,13 @@ below spans fAUC0-24/MIC from 1 to 1000 h.
 ratio_grid <- 10^seq(0, 3, length.out = 121)
 cov_grid <- data.frame(AUC_GARENOXACIN = ratio_grid / 0.25, MIC = 1)
 er_curve <- tibble::tibble(
-  faucmic = ratio_grid,
+  aucmic_unbound = ratio_grid,
   continuous = er_eval(mod_cure, cov_grid),
   cart = er_eval(mod_cart, cov_grid)
 )
 er_curve |>
-  tidyr::pivot_longer(-faucmic, names_to = "model", values_to = "p") |>
-  ggplot(aes(faucmic, 100 * p, linetype = model)) +
+  tidyr::pivot_longer(-aucmic_unbound, names_to = "model", values_to = "p") |>
+  ggplot(aes(aucmic_unbound, 100 * p, linetype = model)) +
   geom_line() +
   geom_vline(xintercept = 28, linetype = "dotted") +
   scale_x_log10() +

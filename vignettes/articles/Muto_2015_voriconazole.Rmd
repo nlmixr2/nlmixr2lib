@@ -59,7 +59,7 @@ collects them in one place for review.
 | `lkm`           (Km)        |  0.922 ug/mL      | Table 3 Km (RSE 30%) |
 | `lvmax`         (Vmax,1)    |  118 mg/h per 70 kg | Table 3 Vmax,1 (RSE 14%) |
 | `logitvmaxinh`  (logit Vmax_inh, EM/UM) | 2.61   | Table 3 Vmax,inh logit (RSE 19%); expit -> 93.2% |
-| `lt50`          (T50)       |  2.45 h           | Table 3 T50 (RSE 6.3%) |
+| `lvmax_t50`          (T50)       |  2.45 h           | Table 3 T50 (RSE 6.3%) |
 | `lvmaxscale`    (theta_Vmax,scale) | 1.25       | Table 3 theta_Vmax,scale (RSE 12%) |
 | `lcl`           (CL)        |  6.02 L/h per 70 kg | Table 3 CL (RSE 11%) |
 | `lvc`           (V2)        |  75.0 L per 70 kg | Table 3 V2 (RSE 3.2%) |

@@ -95,6 +95,8 @@ Shoji_2011_pregabalin <- function() {
     notes = "Total 5275 plasma pregabalin concentrations: 4650 (88.2%) from healthy subjects and 625 (11.8%) from patients. Sparse-sample distribution: 36 observations in the absorption phase (<= 0.75 h), 358 around Cmax (0.75-3.00 h), and 231 in the elimination phase (> 3.0 h). Two subjects with missing height were imputed to 167 cm (the cohort-mean height). Estimation used NONMEM V Level 1.1 with key results confirmed in NONMEM 7 Level 1.2; first-order conditional estimation with eta-epsilon interaction (FOCE-I)."
   )
 
+  paper_specific_parameters <- c("th_bp")
+
   ini({
     # ---------------------------------------------------------------
     # Clearance: CL/F is parameterised in the paper as a strict slope on

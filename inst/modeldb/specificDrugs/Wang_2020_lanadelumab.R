@@ -169,7 +169,8 @@ Wang_2020_lanadelumab <- function() {
     # Dose in mg and volume in L give mg/L = ug/mL.
     Cc <- central / vc
 
-    inh <- imax * Cc^hill / (ic50^hill + Cc^hill)
+    # Cc can dip just below zero in the solve, and a fractional hill then gives NaN.
+    inh <- imax * max(Cc, 0)^hill / (ic50^hill + max(Cc, 0)^hill)
     chmwk(0) <- kin / kout
     d/dt(chmwk) <- kin * (1 - inh) - kout * chmwk
 

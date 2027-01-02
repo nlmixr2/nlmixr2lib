@@ -367,15 +367,15 @@ the steady-state plateau.
 band <- sim_vpc |>
   filter(time <= TEND) |>
   group_by(time) |>
-  summarise(Q05 = quantile(Cu, 0.05), Q50 = quantile(Cu, 0.50),
-            Q95 = quantile(Cu, 0.95), .groups = "drop")
+  summarise(Q05 = quantile(Cc_unbound, 0.05), Q50 = quantile(Cc_unbound, 0.50),
+            Q95 = quantile(Cc_unbound, 0.95), .groups = "drop")
 typ_ref <- sim_typ |>
   filter(cohort == "Reference infant (3.4 kg, 36 d)", time <= TEND)
 
 ggplot(band, aes(time, Q50)) +
   geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "#4444aa") +
   geom_line(linewidth = 0.8, colour = "#22226e") +
-  geom_line(data = typ_ref, aes(time, Cu), colour = "firebrick",
+  geom_line(data = typ_ref, aes(time, Cc_unbound), colour = "firebrick",
             linetype = "dashed", linewidth = 0.7) +
   geom_hline(yintercept = c(0.5, 1), linetype = "dotted") +
   coord_cartesian(ylim = c(0, 8)) +
@@ -387,8 +387,8 @@ ggplot(band, aes(time, Q50)) +
 ```
 
 ```{r figure-2-numbers}
-peak_u <- max(typ_ref$Cu)
-css_u  <- typ_ref$Cu[typ_ref$time == TEND]
+peak_u <- max(typ_ref$Cc_unbound)
+css_u  <- typ_ref$Cc_unbound[typ_ref$time == TEND]
 # Digitised from Figure 2 (top right), calibrated on the MIC = 0.5 and
 # MIC = 1 mg/L dotted reference lines that the panel itself draws.
 fig2 <- c(peak = 4.00, plateau = 2.48)
@@ -461,7 +461,7 @@ pta <- lapply(MICS, function(m) {
   sim_pta |>
     filter(time >= TEND - win_h) |>
     group_by(regimen, pnad, id) |>
-    summarise(hit = all(Cu > m), .groups = "drop") |>
+    summarise(hit = all(Cc_unbound > m), .groups = "drop") |>
     group_by(regimen, pnad) |>
     summarise(pta = 100 * mean(hit), .groups = "drop") |>
     mutate(mic = m)

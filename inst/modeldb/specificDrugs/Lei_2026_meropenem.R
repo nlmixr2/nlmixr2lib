@@ -141,6 +141,8 @@ Lei_2026_meropenem <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lpyridoxic_acid_bl_hinge")
+
   ini({
     # ===== Structural PK (Lei 2026 Table 2, 'Final Model' column) =====
     # Reference subject: CLcr = 2.62 L/h, baseline PDA <= 26.5 ng/mL,

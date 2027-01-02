@@ -152,6 +152,8 @@ Yang_2020_enrofloxacin_rainbowTrout_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_gill_water", "vwater")
+
   ini({
     # ---------------------------------------------------------------
     # Oral absorption (Yang 2020 Table 4, optimisation step 2, fitted to

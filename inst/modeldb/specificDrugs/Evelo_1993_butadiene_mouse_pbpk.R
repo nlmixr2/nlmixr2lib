@@ -261,7 +261,7 @@ Evelo_1993_butadiene_mouse_pbpk <- function() {
     qvr <- q_vessel_rich_group * 0.06
     qbr <- q_bronchial * 0.06
     qpu <- qli + qf + qm + qvr
-    qtot <- qpu + qbr
+    q_total <- qpu + qbr
 
     vli <- v_liver_ml * 0.001
     vf <- v_fat_ml * 0.001
@@ -293,10 +293,10 @@ Evelo_1993_butadiene_mouse_pbpk <- function() {
     #    exhaled-air concentration (Eq 2) and the arterial mixture of the
     #    post-gas-exchange and bronchial outflows (Eq 6).
     # -------------------------------------------------------------------
-    cv_tot <- (qli * cv_li + qf * cv_f + qvr * cv_vr + qm * cv_m) / qpu
-    cvi_pu <- (qalv * c_air + qpu * cv_tot) / (qalv / pbl_air + qpu)
+    cv_total <- (qli * cv_li + qf * cv_f + qvr * cv_vr + qm * cv_m) / qpu
+    cvi_pu <- (qalv * c_air + qpu * cv_total) / (qalv / pbl_air + qpu)
     cexh <- cvi_pu / pbl_air
-    cart <- (qpu * cv_pu + qbr * cv_br) / qtot
+    cart <- (qpu * cv_pu + qbr * cv_br) / q_total
 
     # Saturable Michaelis-Menten oxidation (umol/h) in the three metabolic
     # sites, all sharing Km (Eqs 4, 5, 8 metabolic terms).
@@ -344,7 +344,7 @@ Evelo_1993_butadiene_mouse_pbpk <- function() {
     #    and liver tissue concentrations drive the paper's first-pass argument
     #    (alveolar tissue is several-fold above liver at low exposure).
     # -------------------------------------------------------------------
-    Cc <- cv_tot
+    Cc <- cv_total
     Cair_ppm <- c_air * molar_vol
     Cexhaled_ppm <- cexh * molar_vol
     Cart <- cart

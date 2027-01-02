@@ -25,5 +25,10 @@ notes: 'Member of the established `k_<from>_<to>` directional-transfer family al
   named non-numbered compartment: `k13` / `k31` are reserved for `central` <-> `peripheral2`
   and reusing them for a physiologic matrix hides which compartment the constant actually
   feeds. Pairs with `lvelf`.'
+former_names:
+- name: lk13
+  now: lk_central_elf
+  models: 1
+  step: numbered-series
 gloss: canonical bare central-to-ELF and ELF-to-central rate constants
 section: Bare structural PK parameters

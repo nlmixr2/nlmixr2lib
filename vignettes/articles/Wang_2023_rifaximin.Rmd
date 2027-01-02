@@ -1,0 +1,576 @@
+---
+title: "Rifaximin PK/PD in mouse E. coli mastitis (Wang 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifaximin PK/PD in mouse E. coli mastitis (Wang 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Wang 2023 studies intramammary **rifaximin** against *Escherichia coli*
+mastitis, using lactating CD-1 mice as a surrogate for dairy cows. Rifaximin
+was injected into a gland of the fourth pair, and drug concentrations and
+bacterial counts were measured in the gland tissue. The paper has two models:
+
+| Model file | What it is | Source |
+|---|---|---|
+| `Wang_2023_rifaximin_mouse` | Two-compartment gland PK after an intramammary bolus (mean of the four per-dose WinNonlin fits) | Table 3; Supplementary Tables 4-7 |
+| `Wang_2023_rifaximin_aucmic` | Inhibitory sigmoid Emax model of the 24 h change in gland count against AUC24/MIC | Methods equation; Table 4; Supplementary Table 8 |
+
+The two are linked through the index: the paper's AUC24 values are
+predictions of the PK model for each treatment regimen. The PD model takes the
+AUC as the covariate `AUC_RIFAXIMIN_MAMMARY` and divides it by its parameter
+`mic`, the MIC90 of 8 ug/mL. Its output `Cc` is the predicted change in
+log10 CFU/gland over 24 h of treatment (negative = kill).
+
+* Article: <https://doi.org/10.1186/s12917-022-03564-2>
+* Supplement (raw data): Additional file 1 of the article.
+* No erratum or correction was found on Europe PMC (checked 2026-12-29).
+
+```{r models}
+mod_pk <- rxode2::rxode2(readModelDb("Wang_2023_rifaximin_mouse"))
+mod_pd <- rxode2::rxode2(readModelDb("Wang_2023_rifaximin_aucmic"))
+```
+
+# Population
+
+**PK study.** 120 healthy lactating CD-1 mice weighing 30-45 g were split
+into four groups of 30, each given a single intramammary dose of 50, 100, 200
+or 400 ug/gland. Glands were sampled destructively at 11 times from 5 min
+to 24 h, with six glands per time point. Rifaximin was assayed by HPLC-UV
+(LOQ 0.4 ug/g). Each dose group was fitted separately to its pooled
+concentrations in WinNonlin, and a two-compartment model was preferred on
+AIC.
+
+**PD study.** Each gland of the fourth pair was inoculated with 50 uL of
+10^6 CFU/mL *E. coli* ATCC 25922 and the infection grew for 12 h, to about
+8.1 log10 CFU/gland. Thirty-six mice (three per regimen, six glands) then
+received one of 12 regimens: 25, 50, 100, 200, 400 or 800 ug/gland, given
+once (q24h) or twice 12 h apart (q12h). Glands were plated 24 h after the
+start of treatment, and three untreated infected mice served as controls.
+The rifaximin MIC for 45 bovine clinical isolates ranged from 4 to 16 ug/mL,
+with MIC50 = MIC90 = 8 ug/mL (Table 1).
+
+There is no between-animal variability in either model, so every simulation
+below is a deterministic typical-value solve and no virtual cohort is needed.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure: 2-compartment, bolus into the gland | -- | Results, Pharmacokinetics; Table 3 (2-cmt Cmax = Dose / V1) |
+| `lvc` (V1) | log(2.11) g | Table 3, mean row |
+| `lcl` (CL1) | log(0.27) g/h | Table 3, per-dose values 0.29, 0.21, 0.30, 0.29 (mean misprinted as 2.07) |
+| `lvp` (V2) | log(0.56) g | Table 3, mean row |
+| `lq` (CL2) | log(0.97) g/h | Table 3, mean row |
+| Per-dose 2-cmt fits | see the PKNCA section | Table 3 |
+| Observed gland concentrations | -- | Supplementary Tables 4-7 |
+| Sigmoid Emax equation | `E = Emax - (Emax - E0)*Ce^N/(EC50^N + Ce^N)` | Methods, PK/PD analysis |
+| `e0` (paper's 'Log Emax') | 2.36 log10 CFU/gland | Table 4 |
+| `imax` (paper's 'Log Emax - log E0') | 6.91 log10 CFU/gland | Table 4 |
+| `ec50` | 38.85 h | Table 4 |
+| `hill` (N) | 1.35 | Table 4 |
+| `mic` (MIC90) | 8 ug/mL | Results, Susceptibility tests; Discussion |
+| Targets for 2 and 2.5 log10 kill | 57.80 h and 73.63 h | Table 4; Results, PK/PD analysis |
+| Index and effect per gland | -- | Supplementary Tables 1 and 8 |
+| Cow Monte Carlo inputs | AUC 340.73 +/- 43.968 h*ug/mL; MIC 4/8/16 at 0.222/0.689/0.089 | Methods, Monte Carlo simulation; Results, Susceptibility tests |
+
+# The PK model reproduces the paper's AUC24/MIC index
+
+The paper prints no AUC for the infected glands; its Supplementary Table 8
+lists AUC/MIC for each regimen. Solving the packaged mean model for all 12
+regimens, taking AUC from 0 to 24 h with PKNCA, and dividing by 8 ug/mL
+reproduces every one of those values to within 0.1%. This confirms three
+things: the paper used the mean parameter row, the CL1 mean is 0.27 g/h
+rather than the printed 2.07, and the index denominator is the MIC90.
+
+```{r regimens}
+regimens <- expand.grid(dose = c(25, 50, 100, 200, 400, 800), interval = c(24, 12)) |>
+  dplyr::mutate(regimen = sprintf("%g ug q%gh", dose, interval), id = dplyr::row_number())
+
+obs_times <- sort(unique(c(seq(0, 24, by = 0.02), 12)))
+make_events <- function(id, dose, interval) {
+  dose_times <- if (interval == 12) c(0, 12) else 0
+  dplyr::bind_rows(
+    data.frame(id = id, time = dose_times, amt = dose, evid = 1, cmt = "central"),
+    data.frame(id = id, time = obs_times, amt = NA_real_, evid = 0, cmt = "central")
+  ) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+ev_reg <- do.call(rbind, Map(make_events, regimens$id, regimens$dose, regimens$interval))
+sim_reg <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), ev_reg, returnType = "data.frame") |>
+  dplyr::left_join(regimens, by = "id")
+stopifnot(!anyNA(sim_reg$Cc), all(sim_reg$Cc >= -1e-6 * max(sim_reg$Cc)))
+
+dose_reg <- ev_reg |>
+  dplyr::filter(evid == 1) |>
+  dplyr::left_join(regimens, by = "id")
+o_reg <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_reg, Cc ~ time | regimen + id),
+  PKNCA::PKNCAdose(dose_reg, amt ~ time | regimen + id),
+  intervals = data.frame(start = 0, end = 24, auclast = TRUE),
+  options = list(auc.method = "linear")
+))
+auc_reg <- as.data.frame(o_reg) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(regimen, auc24 = PPORRES)
+
+# Supplementary Table 8, AUC/MIC per regimen (the paper's values).
+pub_index <- tibble::tribble(
+  ~regimen, ~pub_aucmic,
+  "25 ug q24h", 10.5394855, "50 ug q24h", 21.07897125,
+  "100 ug q24h", 42.1579425, "200 ug q24h", 84.315885,
+  "400 ug q24h", 168.631775, "800 ug q24h", 337.2635375,
+  "25 ug q12h", 18.6699475, "50 ug q12h", 37.339895,
+  "100 ug q12h", 74.67978875, "200 ug q12h", 149.359575,
+  "400 ug q12h", 298.71915, "800 ug q12h", 597.4383125
+)
+index_chk <- regimens |>
+  dplyr::left_join(auc_reg, by = "regimen") |>
+  dplyr::left_join(pub_index, by = "regimen") |>
+  dplyr::mutate(aucmic = auc24 / 8, pct_diff = 100 * (aucmic / pub_aucmic - 1))
+
+index_chk |>
+  dplyr::transmute(
+    regimen,
+    auc24 = round(auc24, 2),
+    aucmic = round(aucmic, 3),
+    pub_aucmic = round(pub_aucmic, 3),
+    pct_diff = round(pct_diff, 3)
+  ) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "AUC0-24 (h*ug/g)" = auc24,
+    "AUC24/MIC, packaged (h)" = aucmic,
+    "AUC/MIC, Supplementary Table 8 (h)" = pub_aucmic,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "AUC0-24 from the packaged PK model divided by the MIC90 of 8 ug/mL, against the paper.")
+
+# Same drawn parameters on both sides (no variability), so a tight bound is
+# correct; the residual is rounding of the printed two-decimal parameters.
+stopifnot(all(abs(index_chk$pct_diff) < 0.1))
+```
+
+# Replicate Figure 2: gland concentrations
+
+Figure 2 plots the measured gland concentrations of the four dose groups.
+The points below are the means of the six glands in Supplementary Tables 4-7.
+Solid lines are the packaged mean model, and dashed lines are each group's
+own Table 3 fit.
+
+```{r fig2-data}
+pk_obs <- tibble::tibble(
+  time = rep(c(0.08, 0.17, 0.25, 0.5, 1, 4, 8, 10, 12, 24), 4),
+  dose = rep(c(400, 200, 100, 50), each = 10),
+  Cobs = c(
+    162.44, 155.84, 155.45, 152.45, 127.80, 87.09, 64.06, 49.44, 40.35, 13.01,
+    83.59, 79.82, 78.76, 73.16, 63.67, 52.65, 29.96, 24.00, 19.27, 6.09,
+    49.73, 48.33, 45.67, 41.50, 37.67, 28.17, 22.50, 17.33, 12.17, 4.83,
+    25.01, 24.84, 23.23, 19.59, 17.95, 11.76, 8.34, 5.78, 5.21, 1.37
+  )
+)
+
+# Wang 2023 Table 3, two-compartment fits per dose group.
+fits <- tibble::tibble(
+  dose = c(50, 100, 200, 400),
+  V1 = c(1.85, 1.88, 2.29, 2.41),
+  CL1 = c(0.29, 0.21, 0.30, 0.29),
+  V2 = c(0.75, 0.53, 0.39, 0.58),
+  CL2 = c(1.13, 1.21, 1.14, 0.40)
+)
+```
+
+```{r fig2}
+times_pk <- c(seq(0, 1, by = 0.01), seq(1.05, 48, by = 0.05), seq(49, 240, by = 1))
+single_dose <- function(mod, dose, id) {
+  ev <- dplyr::bind_rows(
+    data.frame(id = id, time = 0, amt = dose, evid = 1, cmt = "central"),
+    data.frame(id = id, time = times_pk, amt = NA_real_, evid = 0, cmt = "central")
+  )
+  out <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")
+  out$id <- id
+  out$dose <- dose
+  out
+}
+fit_model <- function(i) {
+  f <- fits[i, ]
+  mod_pk |>
+    rxode2::ini(lvc = log(f$V1), lcl = log(f$CL1), lvp = log(f$V2), lq = log(f$CL2))
+}
+sim_mean <- dplyr::bind_rows(lapply(seq_len(nrow(fits)), function(i) {
+  single_dose(mod_pk, fits$dose[i], i)
+})) |>
+  dplyr::mutate(fit = "Packaged mean model")
+sim_fit <- dplyr::bind_rows(lapply(seq_len(nrow(fits)), function(i) {
+  single_dose(fit_model(i), fits$dose[i], i + 10)
+})) |>
+  dplyr::mutate(fit = "Per-dose Table 3 fit")
+sim_pk <- dplyr::bind_rows(sim_mean, sim_fit)
+stopifnot(!anyNA(sim_pk$Cc), all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
+
+ggplot(dplyr::filter(sim_pk, time <= 24), aes(time, Cc, colour = factor(dose))) +
+  geom_line(aes(linetype = fit)) +
+  geom_point(data = pk_obs, aes(y = Cobs), size = 2) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)", y = "Rifaximin in gland (ug/g)",
+    colour = "Dose (ug/gland)", linetype = NULL
+  ) +
+  theme_bw()
+```
+
+Replicates Figure 2 of Wang 2023. The mean model describes the 50, 200 and
+400 ug groups closely. It underpredicts the 100 ug group, whose own fit has
+the lowest clearance (0.21 g/h).
+
+```{r fig2-check}
+pred_obs <- sim_mean |>
+  dplyr::transmute(dose, time = round(time, 2), Cc) |>
+  dplyr::inner_join(pk_obs, by = c("dose", "time")) |>
+  dplyr::mutate(pct_diff = 100 * (Cc / Cobs - 1))
+stopifnot(nrow(pred_obs) == nrow(pk_obs))
+stopifnot(
+  # A wrong clearance, volume or dose unit moves the whole set by tens of %.
+  abs(median(pred_obs$pct_diff)) < 10,
+  quantile(abs(pred_obs$pct_diff), 0.9) < 40
+)
+```
+
+# PKNCA: per-dose fits against Table 3
+
+Table 3 gives, for each two-compartment fit, a Cmax, an "AUC24" and an MRT.
+The 2-cmt Cmax is the concentration at time zero (Dose / V1), and the MRT is
+(V1 + V2) / CL1. The "AUC24" column is Dose / CL1 with the unrounded
+clearance, which makes it AUC from zero to infinity rather than to 24 h: for
+the 50 ug group, AUC0-24 from that fit is 160 h*ug/g, below the printed 175.41.
+PKNCA on each per-dose fit is therefore compared on `cmax`, `aucinf.obs` and
+`mrt.iv.obs`.
+
+```{r pknca}
+conc_fit <- sim_fit |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(treatment = paste(dose, "ug"))
+dose_fit <- conc_fit |>
+  dplyr::distinct(id, dose, treatment) |>
+  dplyr::mutate(time = 0, amt = dose)
+o_fit <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_fit, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_fit, amt ~ time | treatment + id, route = "intravascular"),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, mrt.iv.obs = TRUE
+  )
+))
+ref_fit <- data.frame(
+  treatment = paste(c(50, 100, 200, 400), "ug"),
+  cmax = c(27.08, 53.07, 87.31, 165.99),
+  aucinf.obs = c(175.41, 469.08, 677.08, 1400.29),
+  mrt.iv.obs = c(9.10, 11.34, 9.08, 10.46)
+)
+cmp_fit <- nlmixr2lib::ncaComparisonTable(
+  o_fit, ref_fit,
+  by = "treatment",
+  params = c("cmax", "aucinf.obs", "mrt.iv.obs"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_fit, caption = "PKNCA on each Table 3 two-compartment fit (simulated) against the Table 3 two-compartment rows (reference).")
+```
+
+```{r pknca-check}
+res_fit <- as.data.frame(o_fit) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "mrt.iv.obs")) |>
+  dplyr::left_join(
+    tidyr::pivot_longer(ref_fit, -treatment, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / ref - 1))
+# Two-decimal rounding of V and CL in Table 3 accounts for up to about 2%.
+stopifnot(nrow(res_fit) == 12, all(abs(res_fit$pct_diff) < 3))
+```
+
+Each fit reproduces its own Table 3 row to within the rounding of the printed
+parameters. This confirms the structure (a bolus into the gland compartment)
+and the units (g for the volumes and g/h for the clearances).
+
+The non-compartmental rows of Table 3 come from the observed concentrations.
+PKNCA on the packaged mean model, over the same 0-24 h window, gives:
+
+```{r pknca-mean}
+conc_mean <- sim_mean |>
+  dplyr::filter(time <= 24) |>
+  dplyr::mutate(treatment = paste(dose, "ug"))
+dose_mean <- conc_mean |>
+  dplyr::distinct(id, dose, treatment) |>
+  dplyr::mutate(time = 0, amt = dose)
+o_mean <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_mean, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_mean, amt ~ time | treatment + id, route = "intravascular"),
+  intervals = data.frame(start = 0, end = 24, auclast = TRUE)
+))
+ref_mean <- data.frame(
+  treatment = paste(c(50, 100, 200, 400), "ug"),
+  auclast = c(170.23, 414.31, 653.22, 1287.03)
+)
+cmp_mean <- nlmixr2lib::ncaComparisonTable(
+  o_mean, ref_mean,
+  by = "treatment", params = "auclast", tolerance_pct = 20
+)
+knitr::kable(cmp_mean, caption = "Packaged mean model (simulated) against the non-compartmental AUC24 of Table 3 (reference).")
+
+res_mean <- as.data.frame(o_mean) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(ref_mean, by = "treatment") |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / auclast - 1))
+stopifnot(
+  nrow(res_mean) == 4,
+  all(abs(res_mean$pct_diff[res_mean$treatment != "100 ug"]) < 5),
+  abs(res_mean$pct_diff[res_mean$treatment == "100 ug"] + 19) < 3
+)
+```
+
+The mean model agrees with the observed AUC0-24 of the 50, 200 and 400 ug
+groups (within 5%). It falls about a fifth short for the 100 ug group, whose observed
+exposure was higher than dose-proportional.
+
+# The PD model reproduces Table 4 and Figure 4
+
+## Reading the Table 4 labels and signs
+
+Figure 4 plots the change as final minus initial log10 CFU/gland, so a kill
+is negative. Table 4 prints 'Log Emax' = 2.36, which is the change in an
+untreated gland (net growth), and 'Log Emax - log E0' = 6.91, the span from
+there to the change at saturating exposure. The packaged form is
+`E = e0 - imax * f`, with `e0 = 2.36` and `imax = 6.91`, which falls from
++2.36 towards -4.55. Inverting it at E = -2 and E = -2.5 gives the paper's two
+target indices:
+
+```{r targets}
+target_index <- function(E, e0, imax, ec50, hill) {
+  f <- (e0 - E) / imax
+  ec50 * (f / (1 - f))^(1 / hill)
+}
+tp <- as.list(mod_pd$theta)
+targets <- tibble::tibble(
+  effect = c("2 log10 CFU/gland kill (E = -2)", "2.5 log10 CFU/gland kill (E = -2.5)"),
+  E = c(-2, -2.5),
+  published = c(57.80, 73.63)
+) |>
+  dplyr::mutate(
+    packaged = target_index(E, tp$e0, exp(tp$limax), exp(tp$lec50), exp(tp$lhill))
+  )
+targets |>
+  dplyr::transmute(effect, published, packaged = round(packaged, 2)) |>
+  dplyr::rename(
+    "Effect" = effect,
+    "Published AUC24/MIC (h)" = published,
+    "Packaged model (h)" = packaged
+  ) |>
+  knitr::kable(caption = "Table 4 target indices against the packaged PD model.")
+stopifnot(all(abs(targets$packaged - targets$published) < 0.02))
+```
+
+## Refit of the supplementary data
+
+Supplementary Table 8 lists the 72 glands, each with its index and its change
+in count. These tables print the change with the opposite sign to Figure 4
+(positive = kill), so the sign is reversed here. An unweighted least-squares
+fit of the printed equation to these 72 points returns the Table 4 estimates
+and their standard errors:
+
+```{r refit}
+pd_obs <- tibble::tibble(
+  aucmic = rep(pub_index$pub_aucmic, each = 6),
+  kill = c(
+    -1.5, -0.8, -1.6, -1.3, -1.1, -1.6, -0.3, -0.5, 0.3, 0.6, 0.3, 0.4,
+    1.6, 1.3, 1.4, 1.2, 1.7, 1.9, 2.7, 2.9, 3.1, 3.4, 2.8, 2.9,
+    3.9, 4.3, 4.2, 3.7, 3.4, 3.5, 4.3, 4.5, 4.2, 4.1, 3.7, 3.8,
+    -0.4, -1.5, -1.2, -0.4, -0.5, -0.9, 0.7, 0.9, 0.5, 1.1, 0.8, 0.4,
+    2.2, 2.0, 2.5, 2.7, 2.4, 1.9, 3.6, 3.7, 3.2, 3.4, 3.9, 3.7,
+    4.4, 4.2, 4.4, 3.7, 3.6, 3.9, 4.6, 4.4, 4.8, 4.2, 4.2, 4.7
+  )
+) |>
+  dplyr::mutate(E = -kill)
+stopifnot(nrow(pd_obs) == 72)
+
+sig <- function(x, e0, imax, ec50, hill) e0 - imax * x^hill / (x^hill + ec50^hill)
+fit_pd <- nls(
+  E ~ sig(aucmic, e0, imax, ec50, hill),
+  data = pd_obs, algorithm = "port",
+  lower = c(e0 = -5, imax = 0.1, ec50 = 1, hill = 0.1),
+  start = list(e0 = 2, imax = 7, ec50 = 40, hill = 1.3)
+)
+refit <- tibble::tibble(
+  parameter = c("e0", "imax", "ec50", "hill"),
+  table4 = c(2.36, 6.91, 38.85, 1.35),
+  se_table4 = c(0.50, 0.63, 4.43, 0.18),
+  refit = unname(coef(fit_pd)),
+  se_refit = unname(summary(fit_pd)$coefficients[, "Std. Error"])
+)
+refit |>
+  dplyr::mutate(dplyr::across(-parameter, ~ signif(.x, 3))) |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Table 4" = table4,
+    "Table 4 SE" = se_table4,
+    "Refit" = refit,
+    "Refit SE" = se_refit
+  ) |>
+  knitr::kable(caption = "Unweighted least-squares refit of Supplementary Table 8.")
+stopifnot(all(abs(refit$refit - refit$table4) < 0.5 * refit$se_table4))
+```
+
+## Replicate Figure 4
+
+```{r fig4}
+grid <- c(0, seq(0.5, 600, length.out = 300))
+ev_pd <- data.frame(
+  id = seq_along(grid), time = 24, evid = 0, amt = NA_real_,
+  AUC_RIFAXIMIN_MAMMARY = grid * 8
+)
+curve <- rxode2::rxSolve(mod_pd, ev_pd, returnType = "data.frame")
+stopifnot(nrow(curve) == length(grid), !anyNA(curve$Cc))
+curve$aucmic <- grid
+
+ggplot(curve, aes(aucmic, Cc)) +
+  geom_line(colour = "blue") +
+  geom_point(data = pd_obs, aes(y = E), shape = 1, colour = "red", size = 2.5) +
+  labs(x = "AUC24/MIC (h)", y = "Change in log10 CFU/gland over 24 h") +
+  theme_bw()
+```
+
+Replicates Figure 4 of Wang 2023.
+
+# Replicate Figure 3: effect per regimen
+
+Chaining the two models (regimen to AUC0-24 from the PK model, then to the
+predicted change from the PD model) gives the expected effect of each of the
+12 regimens. These are compared below with the six-gland means of
+Supplementary Table 1, with the sign of Figure 4.
+
+```{r fig3}
+ev_chain <- index_chk |>
+  dplyr::transmute(id, time = 24, evid = 0, amt = NA_real_, AUC_RIFAXIMIN_MAMMARY = auc24)
+chain <- rxode2::rxSolve(mod_pd, ev_chain, returnType = "data.frame") |>
+  dplyr::select(id, pred = Cc) |>
+  dplyr::left_join(index_chk, by = "id")
+obs_means <- pd_obs |>
+  dplyr::group_by(aucmic) |>
+  dplyr::summarise(obs = mean(E), .groups = "drop")
+chain <- chain |>
+  dplyr::left_join(obs_means, by = c("pub_aucmic" = "aucmic"))
+stopifnot(!anyNA(chain$pred), !anyNA(chain$obs))
+
+ggplot(chain, aes(factor(dose), colour = factor(interval))) +
+  geom_point(aes(y = obs), shape = 1, size = 3) +
+  geom_point(aes(y = pred), shape = 4, size = 3) +
+  labs(
+    x = "Dose (ug/gland)", y = "Change in log10 CFU/gland over 24 h",
+    colour = "Interval (h)",
+    caption = "Circles: Supplementary Table 1 means; crosses: chained PK and PD models"
+  ) +
+  theme_bw()
+
+chain |>
+  dplyr::transmute(regimen, obs = round(obs, 2), pred = round(pred, 2)) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Observed mean change" = obs,
+    "Predicted change" = pred
+  ) |>
+  knitr::kable(caption = "Change in log10 CFU/gland over 24 h by regimen.")
+
+stopifnot(
+  abs(median(chain$pred - chain$obs)) < 0.3,
+  max(abs(chain$pred - chain$obs)) < 1
+)
+```
+
+Replicates the content of Figure 3 of Wang 2023 (the paper plots the
+observed changes only).
+
+# The cow Monte Carlo inputs
+
+The paper carries the two target indices into a Monte Carlo simulation of
+100 mg/gland in dairy cows. It assumes a log-normal milk AUC of
+340.73 +/- 43.968 h*ug/mL from an unpublished cow study, and draws the MIC
+from the clinical distribution (4, 8 and 16 ug/mL at 0.222, 0.689 and 0.089).
+For once-daily dosing, the probability of target attainment (PTA) can be
+computed exactly from those inputs, and it agrees with the paper's 10,000-draw
+result:
+
+```{r pta}
+m <- 340.73
+s <- 43.968
+sdlog <- sqrt(log(1 + (s / m)^2))
+meanlog <- log(m) - sdlog^2 / 2
+mic_dist <- c(4, 8, 16)
+mic_prob <- c(0.222, 0.689, 0.089)
+pta_q24 <- function(target) {
+  100 * sum(mic_prob * plnorm(target * mic_dist, meanlog, sdlog, lower.tail = FALSE))
+}
+pta <- tibble::tibble(
+  target = c("2 log10 kill (57.80 h)", "2.5 log10 kill (73.63 h)"),
+  published = c(22.78, 19.26),
+  exact = c(pta_q24(57.80), pta_q24(73.63))
+)
+pta |>
+  dplyr::mutate(exact = round(exact, 2)) |>
+  dplyr::rename(
+    "Target" = target,
+    "Published PTA, q24h (%)" = published,
+    "Exact PTA from the inputs (%)" = exact
+  ) |>
+  knitr::kable(caption = "Probability of target attainment for 100 mg/gland once daily in cows.")
+stopifnot(all(abs(pta$exact - pta$published) < 0.5))
+```
+
+The twice- and three-times-daily PTAs (91.08% and 96.93% for 2 log10, and
+76.61% and 91.68% for 2.5 log10) need a daily AUC for repeated cow dosing.
+The paper does not print one, and they are not reproduced by scaling the
+single-dose AUC by 2 or 3: that gives 81.3% rather than 76.61% for twice daily
+at the 2.5 log10 target. The cow simulation is not a model in this package.
+
+# Assumptions and deviations
+
+* **CL1 mean misprinted.** Table 3 prints the CL1 mean as 2.07 +/- 0.04. The
+  four per-dose values average 0.2725 (SD 0.044), and only 0.27 reproduces
+  the paper's AUC/MIC values, so 0.27 g/h is packaged.
+* **Mean of the per-dose fits packaged.** The paper fits each dose group
+  separately and reports the mean. The mean is packaged because it is the
+  parameter set the paper used for its PK/PD integration. The per-dose fits
+  are reproduced above with `rxode2::ini()`.
+* **Units of the PK parameters.** Table 3 prints no units. Volumes in g and
+  clearances in g/h follow from the dose in ug and the concentration in ug/g,
+  and they reproduce the Table 3 Cmax, AUC and MRT.
+* **Table 3 "AUC24" of the 2-cmt fits is AUC0-inf.** It equals Dose / CL1.
+  The non-compartmental "AUC24" is AUC0-24.
+* **Sign of the effect.** The packaged model follows the printed equation and
+  Figure 4 (final minus initial, negative = kill). The supplementary tables
+  print the opposite sign despite their header.
+* **MIC.** The Results give MIC50 = MIC90 = 8 ug/mL; the Discussion gives
+  MIC50 = 4 ug/mL. From Table 1 the median is 8 ug/mL. The index denominator
+  is the MIC90 of 8 ug/mL, confirmed by Supplementary Table 8.
+* **1 g of gland taken as 1 mL.** The index divides an AUC in h*ug/g by an
+  MIC in ug/mL, as in the paper.
+* **The PK model was fitted to healthy glands.** The AUC values for the
+  infected glands are predictions, as in the paper.
+* **No variability.** Neither model reports between-animal variability or
+  residual error. There are no etas, and `propSd` (PK) and `addSd` (PD) are
+  fixed at 0.
+* **Not packaged.** The in vitro time-kill curves (Figure 1) were described
+  but not modelled. The T > MIC and Cmax/MIC indices were screened, with no
+  parameters reported. The cow Monte Carlo simulation is a target-attainment
+  calculation based on an unpublished AUC distribution.

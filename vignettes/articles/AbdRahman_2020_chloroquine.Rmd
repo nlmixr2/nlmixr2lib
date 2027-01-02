@@ -82,7 +82,7 @@ whole-blood).
 | `lhill` (Hill) | 2.5 (fixed) | Table 3 |
 | `lke0` (ke0) | 0.0212 / 0.0288 1/h | Table 3 |
 | `lkgrow` (kgrow) | 0.059 1/h (shared) | Table 3 |
-| `plbase` (PLbase) | -3.36 log10/mL (shared) | Table 3 |
+| `rbase_parasitemia_log10` (PLbase) | -3.36 log10/mL (shared) | Table 3 |
 | `d/dt(central)` etc. (2-cmt CQ + DCQ) | n/a | Figure 1 |
 | `dCe/dt = ke0*(Cc-Ce)`; `kkill = Emax*Ce^Hill/(EC50^Hill+Ce^Hill)` | n/a | Suppl. S1 |
 | `dPL/dt = kgrow - kkill` (log parasitaemia) | n/a | Suppl. S1 |
@@ -168,7 +168,7 @@ columns to 0 and passing `omega = NA`.
 ```{r simulate-typical}
 eta_cols_plasma <- c(
   "etalka", "etalfdepot", "etalcl", "etalvc", "etalcl_dcq",
-  "etaplbase", "etalkgrow", "etalemax", "etalec50", "etalke0"
+  "etarbase_parasitemia_log10", "etalkgrow", "etalemax", "etalec50", "etalke0"
 )
 eta_cols_wb <- c(eta_cols_plasma, "etalvc_dcq")
 

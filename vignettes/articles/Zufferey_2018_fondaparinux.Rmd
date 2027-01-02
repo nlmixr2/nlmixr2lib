@@ -340,7 +340,7 @@ Reported values for context (Table 1): POP-A-RIX 9.3 +/- 3.4, PROPICE 6.4
   uses this derived form.
 - **Sex encoding inverted.** The source paper uses `SEX = 1` for male, `SEX =
   0` for female (Table 3 footnote a). The canonical nlmixr2lib covariate is
-  `SEXF` (1 = female, 0 = male; see `inst/references/covariate-columns.md`).
+  `SEXF` (1 = female, 0 = male; see `data-raw/registers/covariates/`).
   The hazard log-coefficient `cov_sexf_bleed = +1.62` is applied as `cov_sexf_bleed
   * (1 - SEXF)` inside `model()` so the paper's published positive value and
   male-reference interpretation are preserved.

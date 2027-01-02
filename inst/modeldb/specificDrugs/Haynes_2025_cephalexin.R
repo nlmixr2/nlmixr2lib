@@ -35,7 +35,7 @@ Haynes_2025_cephalexin <- function() {
       units = "months",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Drives an estimated power effect on the absorption rate constant: ka = ka_pop * (PNA_days / 29.14)^0.92 (Haynes 2025 Results 'Final Model' equation 2). The canonical PNA column is carried in MONTHS per inst/references/covariate-columns.md, whereas the source equation is written in days, so model() recovers days as PNA * 30.4375 before forming the age ratio. This is the same reparameterisation used by Zhao_2018_omeprazole.R (days) and Bardhi_2026_ampicillin_foal.R (hours). The 29.14-day reference corresponds to 0.9574 months.",
+      notes = "Time-varying. Drives an estimated power effect on the absorption rate constant: ka = ka_pop * (PNA_days / 29.14)^0.92 (Haynes 2025 Results 'Final Model' equation 2). The canonical PNA column is carried in MONTHS per data-raw/registers/covariates/, whereas the source equation is written in days, so model() recovers days as PNA * 30.4375 before forming the age ratio. This is the same reparameterisation used by Zhao_2018_omeprazole.R (days) and Bardhi_2026_ampicillin_foal.R (hours). The 29.14-day reference corresponds to 0.9574 months.",
       source_name = "PNA"
     ),
     PAGE = list(

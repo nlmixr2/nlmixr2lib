@@ -159,6 +159,8 @@ Tarning_2014b_piperaquine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lsurge_sw", "surge_shp", "surge_period")
+
   ini({
     # ---- Absorption -------------------------------------------------
     # 'A transit-compartment model with a fixed number of transit

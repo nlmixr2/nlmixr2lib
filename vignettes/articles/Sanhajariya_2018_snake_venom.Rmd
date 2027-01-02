@@ -292,7 +292,7 @@ agrees with the population value.
   name for the snake-family indicator is not disclosed in Appendix
   Table A1. We registered the canonical column `SNAKEFAMILY_ELAPID`
   (binary; 1 = elapid bite, 0 = viperid reference) following the
-  paper's Section 2.2.3 prose. See `inst/references/covariate-columns.md`
+  paper's Section 2.2.3 prose. See `data-raw/registers/covariates/`
   for the full entry.
 - **`lfdepot` used without a depot compartment (semantic stretch).**
   The structural model has only a central compartment; the dose

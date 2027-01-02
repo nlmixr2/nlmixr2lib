@@ -220,19 +220,19 @@ Netterberg_2020_atezolizumab_os_aad <- function() {
     # Rates retain the paper's per-week units and are divided by 7 in model().
     lrbase_tumor_size <- fixed(log(4.96506))
     label("Baseline tumor size SLD0, two or fewer metastatic sites (cm)") # Supplement 8 $THETA(10) = 4.96506 FIX; Table S2 = 4.97 cm (RSE 12%)
-    lrgrowth <- fixed(log(0.0225443))
+    lslope_grow <- fixed(log(0.0225443))
     label("Zero-order tumor growth rate RGrowth, no liver metastases (cm/week)") # Supplement 8 $THETA(11)/1000 = 22.5443/1000 FIX; Table S2 = 0.0225 cm/week (RSE 30%)
-    lkshr_drug <- fixed(log(3.00706e-6))
+    lkshrink_drug <- fixed(log(3.00706e-6))
     label("Tumor shrinkage rate constant per unit cycle AUC, current/former smokers (L/mg/day/week)") # Supplement 8 $THETA(12)/1000 = 0.00300706/1000 FIX; Table S2 = 3.01e-6 (RSE 28%)
-    llambda_drug <- fixed(log(0.0601567))
+    lk_effect_decay_drug <- fixed(log(0.0601567))
     label("Rate constant for waning AUC effect on tumor shrinkage lambdaDrug (1/week)") # Supplement 8 $THETA(13) = 0.0601567 FIX; Table S2 = 0.0602 1/week (RSE 12%)
-    lkshr_il18 <- fixed(log(0.00453838))
+    lkshrink_il18 <- fixed(log(0.00453838))
     label("Tumor shrinkage rate constant per unit IL-18 relative change at day 21 (1/week)") # Supplement 8 $THETA(14)/1e6 = 4538.38/1e6 FIX; Table S2 = 0.00454 (RSE 56%)
-    cov_lmet_rgrowth <- fixed(6.71028)
+    cov_lmet_slope_grow <- fixed(6.71028)
     label("Fractional change in RGrowth with liver metastases at baseline, as 1 + theta (unitless)") # Supplement 8 $THETA(15) = 6.71028 FIX; Table S2 = 6.71 (RSE 44%)
     cov_met_ge3_rbase_tumor_size <- fixed(0.726411)
     label("Fractional change in SLD0 with more than two metastatic sites, as 1 + theta (unitless)") # Supplement 8 $THETA(16) = 0.726411 FIX; Table S2 = 0.726 (RSE 37%)
-    kshr_drug_smoke_never <- fixed(0)
+    kshrink_drug_smoke_never <- fixed(0)
     label("AUC-related tumor shrinkage rate constant in never smokers (L/mg/day/week)") # Table S2 row 'theta KShr,Drug-Non-Smoking' = 0; Supplement 8 IF(SMK.EQ.1) KDRUG = 0
 
     # Overall survival model - AAD censoring strategy (Table 3; Supplement 8 $THETA(20..23))
@@ -251,9 +251,9 @@ Netterberg_2020_atezolizumab_os_aad <- function() {
     etalslope_il18 ~ fixed(0.646851) # Supplement 8 $OMEGA(7) = 0.646851 FIX 'IIV-Kdrug IL-18'
     etalbl_il18_pool ~ fixed(0.600057) # Supplement 8 $OMEGA(8) = 0.600057 FIX 'IIV-Pool base IL-18'
     etalrbase_tumor_size ~ fixed(0.409994) # Supplement 8 $OMEGA(10) = 0.409994 FIX 'IIV-TSBA'; Table S2 64%
-    etalrgrowth ~ fixed(0.976965) # Supplement 8 $OMEGA(11) = 0.976965 FIX 'IIV-RG'; Table S2 99%
-    etalkshr_drug ~ fixed(1.30359) # Supplement 8 $OMEGA(12) = 1.30359 FIX 'IIV-KDRUG'; Table S2 114%
-    etalkshr_il18 ~ fixed(2.18795) # Supplement 8 $OMEGA(14) = 2.18795 FIX 'IIV-KIL18'; Table S2 148%
+    etalslope_grow ~ fixed(0.976965) # Supplement 8 $OMEGA(11) = 0.976965 FIX 'IIV-RG'; Table S2 99%
+    etalkshrink_drug ~ fixed(1.30359) # Supplement 8 $OMEGA(12) = 1.30359 FIX 'IIV-KDRUG'; Table S2 114%
+    etalkshrink_il18 ~ fixed(2.18795) # Supplement 8 $OMEGA(14) = 2.18795 FIX 'IIV-KIL18'; Table S2 148%
 
     # Residual error (Supplement 8 $ERROR: IPRED = LOG(prediction),
     # Y = IPRED + THETA*EPS; $THETA(17..19) FIX)
@@ -287,11 +287,11 @@ Netterberg_2020_atezolizumab_os_aad <- function() {
     # Individual tumor-model parameters (per week)
     rbase_tumor_size <- exp(lrbase_tumor_size + etalrbase_tumor_size) *
       (1 + cov_met_ge3_rbase_tumor_size * MET_GE3)
-    rgrowth <- exp(lrgrowth + etalrgrowth) * (1 + cov_lmet_rgrowth * LMET)
-    kshr_drug <- (1 - SMOKE_NEVER) * exp(lkshr_drug + etalkshr_drug) +
-      SMOKE_NEVER * kshr_drug_smoke_never
-    lambda_drug <- exp(llambda_drug)
-    kshr_il18 <- exp(lkshr_il18 + etalkshr_il18)
+    slope_grow <- exp(lslope_grow + etalslope_grow) * (1 + cov_lmet_slope_grow * LMET)
+    kshrink_drug <- (1 - SMOKE_NEVER) * exp(lkshrink_drug + etalkshrink_drug) +
+      SMOKE_NEVER * kshrink_drug_smoke_never
+    k_effect_decay_drug <- exp(lk_effect_decay_drug)
+    kshrink_il18 <- exp(lkshrink_il18 + etalkshrink_il18)
     haz_base <- exp(lhaz_base)
 
     # PK and effect compartment
@@ -317,9 +317,9 @@ Netterberg_2020_atezolizumab_os_aad <- function() {
     auc_cycle <- DOSE_ATEZOLIZUMAB_MG / cl
 
     # Tumor size ODE (per-week rates divided by 7 to per-day)
-    rate_tumor_size <- rgrowth / 7 -
-      (kshr_drug * auc_cycle * exp(-lambda_drug * t / 7) +
-        kshr_il18 * rcfb_il18_d21) / 7 * tumor_size
+    rate_tumor_size <- slope_grow / 7 -
+      (kshrink_drug * auc_cycle * exp(-k_effect_decay_drug * t / 7) +
+        kshrink_il18 * rcfb_il18_d21) / 7 * tumor_size
     d/dt(tumor_size) <- rate_tumor_size
     tumor_size(0) <- rbase_tumor_size
 

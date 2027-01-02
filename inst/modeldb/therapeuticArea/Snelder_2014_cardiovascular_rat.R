@@ -24,10 +24,7 @@ Snelder_2014_cardiovascular_rat <- function() {
   # 3 h); `effect` is the canonical effect compartment of Equation 8,
   # used only by enalapril.
   paper_specific_compartments <- c("hr", "svt", "tpr", "handling")
-  paper_specific_parameters <- c(
-    "hor_hr",
-    "hor_tpr"
-  )
+  paper_specific_parameters <- c("hor_hr", "hor_tpr", "lphd_hr", "lphd_tpr", "pow_prazosin")
 
   units <- list(
     time = "h",
@@ -174,7 +171,7 @@ Snelder_2014_cardiovascular_rat <- function() {
     # ---- Strain-specific hemodynamic baselines -----------------------
     # Snelder 2014 estimated BSL_HR, BSL_MAP and BSL_CO separately in
     # each strain within one joint fit, so each carries an explicit
-    # stratum suffix (parameter-names.md, "Stratum-suffixed
+    # stratum suffix (data-raw/registers/parameters/, "Stratum-suffixed
     # parameters"). BSL_SV and BSL_TPR are NOT parameters: the paper
     # derives them from these three ("in the modelling, the BSL_MAP and
     # BSL_CO and BSL_HR were estimated and BSL_SV and BSL_TPR were
@@ -203,14 +200,14 @@ Snelder_2014_cardiovascular_rat <- function() {
     # power function of the individual baseline MAP normalised to the
     # SHR typical value of 155 mmHg (Equation 9), so a low-BSL_MAP
     # animal has stronger feedback. The exponent is negative.
-    lfb0        <- log(0.00290) ; label("Negative feedback of MAP on HR, SV and TPR production for a typical SHR, FB0 (1/mmHg)")   # Snelder 2014 Table 5 (0.00290, RSE 5.93%, 95% CI 0.00256-0.00324)
+    lgain_feedback_map        <- log(0.00290) ; label("Negative feedback of MAP on HR, SV and TPR production for a typical SHR, FB0 (1/mmHg)")   # Snelder 2014 Table 5 (0.00290, RSE 5.93%, 95% CI 0.00256-0.00324)
     cov_bslmap_fb <- -1.98        ; label("Power exponent of the individual baseline MAP (normalised to 155 mmHg) on FB, FB0_MAP (unitless)")  # Snelder 2014 Table 5 (-1.98, RSE 10.6%, 95% CI -2.39 to -1.57) and Equation 9
 
     # ---- Direct HR-on-SV coupling ------------------------------------
     # Log-linear: SV = SVT * (1 - HR_SV * ln(HR / BSL_HR)) (Equation 2).
     # Represents the shortening of left-ventricular filling time when
     # the cardiac interval shortens. At HR = BSL_HR the term is 1.
-    lhrsv <- log(0.312) ; label("Magnitude of the direct inverse log-linear HR-on-SV coupling, HR_SV (unitless)")    # Snelder 2014 Table 5 (0.312, RSE 15.6%, 95% CI 0.216-0.408)
+    lslope_hr_sv <- log(0.312) ; label("Magnitude of the direct inverse log-linear HR-on-SV coupling, HR_SV (unitless)")    # Snelder 2014 Table 5 (0.312, RSE 15.6%, 95% CI 0.216-0.408)
 
     # ---- Handling effect (Equation 4) --------------------------------
     # Brief manual restraint and oral gavage -- experienced directly or
@@ -221,7 +218,7 @@ Snelder_2014_cardiovascular_rat <- function() {
     # on the HR and TPR production rates only. kHD = 4.70 1/h gives a
     # 8.8 min half-life, so the artefact is essentially gone within an
     # hour -- the paper shows it at 3 h post-vehicle in Figure 2.
-    lkhd     <- log(4.70)  ; label("First-order rate of disappearance of the handling effect, kHD (1/h)")            # Snelder 2014 Table 5 (4.70, RSE 8.19%, 95% CI 3.95-5.45)
+    lkdecay_handling     <- log(4.70)  ; label("First-order rate of disappearance of the handling effect, kHD (1/h)")            # Snelder 2014 Table 5 (4.70, RSE 8.19%, 95% CI 3.95-5.45)
     lphd_hr  <- log(0.632) ; label("Magnitude of the handling effect on HR production, P_HR (unitless)")             # Snelder 2014 Table 5 (0.632, RSE 9.67%, 95% CI 0.512-0.752)
     lphd_tpr <- log(0.331) ; label("Magnitude of the handling effect on TPR production, P_TPR (unitless)")           # Snelder 2014 Table 5 (0.331, RSE 12.9%, 95% CI 0.247-0.415)
 
@@ -378,13 +375,13 @@ Snelder_2014_cardiovascular_rat <- function() {
     kout_HR  <- exp(lkout_HR)
     kout_SV  <- exp(lkout_SV)
     kout_TPR <- exp(lkout_TPR)
-    hrsv     <- exp(lhrsv)
-    khd      <- exp(lkhd)
+    slope_hr_sv     <- exp(lslope_hr_sv)
+    kdecay_handling      <- exp(lkdecay_handling)
     phd_HR   <- exp(lphd_hr)
     phd_TPR  <- exp(lphd_tpr)
     ke0_enalapril <- exp(lke0_enalapril)
 
-    fb <- exp(lfb0) * (bsl_MAP / 155)^cov_bslmap_fb
+    fb <- exp(lgain_feedback_map) * (bsl_MAP / 155)^cov_bslmap_fb
 
     # ==================================================================
     # 3. Steady-state production rate constants -- Snelder 2014
@@ -473,7 +470,7 @@ Snelder_2014_cardiovascular_rat <- function() {
     #    of the feedback-driven turnover state SVT; CO and MAP are pure
     #    products, with no circadian or error term of their own.
     # ==================================================================
-    sv  <- svt * (1 - hrsv * log(hr / bsl_HR))
+    sv  <- svt * (1 - slope_hr_sv * log(hr / bsl_HR))
     co  <- hr * sv
     map <- co * tpr
 
@@ -494,7 +491,7 @@ Snelder_2014_cardiovascular_rat <- function() {
 
     # Handling artefact -- unit impulses dosed into this state; see
     # section 5. First-order decay at kHD.
-    d/dt(handling) <- -khd * handling
+    d/dt(handling) <- -kdecay_handling * handling
 
     # Initial conditions: the system starts at its (non-oscillating)
     # baseline steady state, which section 3 constructs Kin to satisfy.

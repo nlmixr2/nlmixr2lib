@@ -1,0 +1,185 @@
+names:
+- pow_feedback
+type: paper-named-param
+role: 'Feedback exponent of a Friberg-type semi-mechanistic model: the power on the ratio
+  of the baseline to the current value of the regulated quantity, `(circ0 / circ)^pow_feedback`,
+  that scales proliferation (or another rate) as the quantity falls or rises. Papers
+  write it `gamma`. Log form `lpow_feedback`. A model with one exponent per regulated
+  quantity suffixes it: `pow_feedback_plt`, `pow_feedback_anc`, `pow_feedback_tsh_production`.'
+example_models:
+- Abbiati_2021_avadomide_dlbcl.R
+- Abbiati_2021_avadomide_gbm.R
+- Abbiati_2021_avadomide_mm.R
+- Arshad_2020_fluorouracil.R
+- Boak_2014_linezolid.R
+- Brain_2008_ifosfamide.R
+- Centanni_2025_sunitinib_thrombocytopenia.R
+- Chen_2014_nab_paclitaxel.R
+- Courlet_2022_palbociclib_anc.R
+- Dave_2019_venetoclax.R
+notes: Not `lgamma` (generalized logistic / Gompertz growth shape exponent) and not `lhill`
+  (sigmoid Emax exponent). A linear feedback gain, or the maximum of a saturable feedback
+  term, is a different quantity and does not take this name.
+former_names:
+- name: llambda
+  now: lpow_feedback
+  models: 2
+  step: one-meaning
+- name: nf1
+  now: pow_feedback_tsh_production
+  models: 2
+  step: one-meaning
+- name: nf2
+  now: pow_feedback_tsh_turnover
+  models: 2
+  step: numbered-series
+- name: gamma
+  now: pow_feedback
+  models: 12
+  step: friberg-feedback
+- name: gamma
+  now: pow_feedback_platelet_erythrocyte
+  models: 1
+  step: friberg-feedback
+- name: gamma_anc
+  now: pow_feedback_anc
+  models: 1
+  step: friberg-feedback
+- name: gamma_feedback_host_nk
+  now: pow_feedback_host_nk
+  models: 1
+  step: friberg-feedback
+- name: gamma_feedback_host_t
+  now: pow_feedback_host_t
+  models: 1
+  step: friberg-feedback
+- name: gamma_feedback_tsh_production
+  now: pow_feedback_tsh_production
+  models: 2
+  step: friberg-feedback
+- name: gamma_feedback_tsh_turnover
+  now: pow_feedback_tsh_turnover
+  models: 2
+  step: friberg-feedback
+- name: gamma_heme
+  now: pow_feedback_heme
+  models: 1
+  step: friberg-feedback
+- name: gamma_mat_cmp
+  now: pow_feedback_mat_cmp
+  models: 2
+  step: friberg-feedback
+- name: gamma_mat_mep
+  now: pow_feedback_mat_mep
+  models: 2
+  step: friberg-feedback
+- name: gamma_pbgd
+  now: pow_feedback_pbgd
+  models: 1
+  step: friberg-feedback
+- name: gamma_pcsk9
+  now: pow_feedback_pcsk9
+  models: 1
+  step: friberg-feedback
+- name: gamma_pd
+  now: pow_feedback_pd
+  models: 1
+  step: friberg-feedback
+- name: gamma_prol_trans
+  now: pow_feedback_prol_trans
+  models: 2
+  step: friberg-feedback
+- name: gamma_stem
+  now: pow_feedback_stem
+  models: 2
+  step: friberg-feedback
+- name: lgamma
+  now: lpow_feedback
+  models: 58
+  step: friberg-feedback
+- name: lgamma_anc
+  now: lpow_feedback_anc
+  models: 2
+  step: friberg-feedback
+- name: lgamma_anca
+  now: lpow_feedback_anca
+  models: 1
+  step: friberg-feedback
+- name: lgamma_feedback
+  now: lpow_feedback
+  models: 2
+  step: friberg-feedback
+- name: lgamma_feedback_egfr_signal
+  now: lpow_feedback_egfr_signal
+  models: 1
+  step: friberg-feedback
+- name: lgamma_hct
+  now: lpow_feedback_hct
+  models: 1
+  step: friberg-feedback
+- name: lgamma_mtt
+  now: lpow_feedback_mtt
+  models: 1
+  step: friberg-feedback
+- name: lgamma_nt
+  now: lpow_feedback_nt
+  models: 1
+  step: friberg-feedback
+- name: lgamma_plt
+  now: lpow_feedback_plt
+  models: 3
+  step: friberg-feedback
+- name: lgamma_wbc
+  now: lpow_feedback_wbc
+  models: 1
+  step: friberg-feedback
+- name: lbeta
+  now: lpow_feedback_egress
+  models: 3
+  step: greek-letters
+- name: lgamma1
+  now: lpow_feedback
+  models: 1
+  step: greek-letters
+- name: lgam
+  now: lpow_feedback
+  models: 1
+  step: short-names
+- name: locpw
+  now: pow_feedback_local
+  models: 1
+  step: short-names
+- name: lpo
+  now: lpow_feedback
+  models: 1
+  step: short-names
+- name: spw
+  now: pow_feedback_systemic
+  models: 1
+  step: short-names
+- name: lgam1
+  now: lpow_feedback_reticulocyte
+  models: 1
+  step: short-stems
+- name: lgam2
+  now: lpow_feedback_rbc
+  models: 1
+  step: short-stems
+- name: gam_afpc
+  now: pow_feedback_plasma_cell
+  models: 1
+  step: greek-abbreviations
+- name: gam_b
+  now: pow_feedback_b_cell
+  models: 2
+  step: greek-abbreviations
+- name: gam_mb
+  now: pow_feedback_memory_b_cell
+  models: 1
+  step: greek-abbreviations
+- name: gam_pc
+  now: pow_feedback_plasma_cell
+  models: 1
+  step: greek-abbreviations
+gloss: canonical feedback exponent of a Friberg-type model
+section: Paper-named mechanistic parameters

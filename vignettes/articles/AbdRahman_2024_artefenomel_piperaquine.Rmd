@@ -723,7 +723,7 @@ model was fitted across the full 42-day clearance and regrowth trajectory.
 * **Sibling-drug suffix naming**: Because artefenomel and piperaquine enter the
   GPDI model symmetrically against one shared `parasites` state, the
   maintainers ratified the full lowercase INN suffixes `artefenomel` and
-  `piperaquine` in `inst/references/compartment-names.md` (matching the
+  `piperaquine` in `data-raw/registers/compartments/` (matching the
   `rosuvastatin`/`ezetimibe` and `mefloquine`/`artesunate` precedent). The
   standalone `McCarthy_2016_artefenomel.R` and piperaquine popPK models retain
   bare canonical names and are unchanged.

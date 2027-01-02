@@ -14,19 +14,14 @@ McKenna_2017_doxorubicin_mdamb231_pk <- function() {
   # medium state follows the conc_dox precedent of
   # Mody_2023_doxorubicin_dexrazoxane_mdamb468.R; none of the three is a
   # registered canonical compartment.
-  paper_specific_compartments <- c("conc_dox", "intracellular_free", "intracellular_bound")
-  paper_specific_parameters <- c(
-    "lkef",
-    "lkfe",
-    "lvext",
-    "lvint"
-  )
+  paper_specific_compartments <- c("conc_dox", "intracellular_unbound", "intracellular_bound")
+  paper_specific_parameters <- c("lk_conc_dox_intracellular_unbound", "lk_intracellular_unbound_conc_dox")
 
   dosing <- c("conc_dox")
 
   compartmentData <- list(
     conc_dox = list(analyte = "doxorubicin", units = "nM", specimen = "administration site", verified = TRUE),
-    intracellular_free = list(analyte = "doxorubicin (free)", units = "nM", specimen = "tumor", verified = TRUE),
+    intracellular_unbound = list(analyte = "doxorubicin (free)", units = "nM", specimen = "tumor", verified = TRUE),
     intracellular_bound = list(analyte = "doxorubicin (DNA-bound)", units = "nM", specimen = "tumor", verified = TRUE)
   )
 
@@ -44,27 +39,27 @@ McKenna_2017_doxorubicin_mdamb231_pk <- function() {
   )
 
   ini({
-    lkef  <- log(1.94e-05) ; label("Rate constant from the medium into the free intracellular compartment kEF (1/h)")  # Fig 2f bar, MDA-MB-231 (digitised; axis x10^-5 1/h)
-    lkfe  <- log(0.779) ; label("Rate constant from the free intracellular compartment back to the medium kFE (1/h)")  # Fig 2g bar, MDA-MB-231 (digitised)
-    lkfb  <- log(0.0865) ; label("Binding rate constant from free to DNA-bound intracellular doxorubicin kFB (1/h)")  # Fig 2h bar, MDA-MB-231 (digitised; axis x10^-1 1/h)
-    lvext <- fixed(log(250)) ; label("Extracellular (medium) volume vE (uL)")  # Methods, Doxorubicin compartment modeling: vE set to 250 uL, the media volume per well
+    lk_conc_dox_intracellular_unbound  <- log(1.94e-05) ; label("Rate constant from the medium into the free intracellular compartment kEF (1/h)")  # Fig 2f bar, MDA-MB-231 (digitised; axis x10^-5 1/h)
+    lk_intracellular_unbound_conc_dox  <- log(0.779) ; label("Rate constant from the free intracellular compartment back to the medium kFE (1/h)")  # Fig 2g bar, MDA-MB-231 (digitised)
+    lkon_dna  <- log(0.0865) ; label("Binding rate constant from free to DNA-bound intracellular doxorubicin kFB (1/h)")  # Fig 2h bar, MDA-MB-231 (digitised; axis x10^-1 1/h)
+    lv_medium <- fixed(log(250)) ; label("Extracellular (medium) volume vE (uL)")  # Methods, Doxorubicin compartment modeling: vE set to 250 uL, the media volume per well
     # vI = 10,000 seeded cells x an ellipsoid-fit cell volume (Methods); the cell volume is not printed. Back-solved by the maintainers so that the bound concentration after washout per unit AUC (kFB/(kFE+kFB) * kEF * vE/vI = 0.01834 nM per nM*h) matches the geometric mean of the CB,max/AUC ratios printed in Figs 3-4: 156.2 nM x 6 h -> 17.2 (Fig4); 312.5 nM x 6 h -> 34.4 (Fig4); 625 nM x 6 h -> 68.7 (Fig4).
-    lvint <- fixed(log(0.02643)) ; label("Intracellular volume vI (uL)")  # back-solved from the Figs 3-4 printed CB,max values; see comment above
+    lv_intracellular <- fixed(log(0.02643)) ; label("Intracellular volume vI (uL)")  # back-solved from the Figs 3-4 printed CB,max values; see comment above
   })
 
   model({
-    kef  <- exp(lkef)
-    kfe  <- exp(lkfe)
-    kfb  <- exp(lkfb)
-    vext <- exp(lvext)
-    vint <- exp(lvint)
+    k_conc_dox_intracellular_unbound  <- exp(lk_conc_dox_intracellular_unbound)
+    k_intracellular_unbound_conc_dox  <- exp(lk_intracellular_unbound_conc_dox)
+    kon_dna  <- exp(lkon_dna)
+    v_medium <- exp(lv_medium)
+    v_intracellular <- exp(lv_intracellular)
 
     # Eqs 1-3. The free and bound pools share the intracellular volume vI.
-    d/dt(conc_dox)            <- kfe * vint / vext * intracellular_free - kef * conc_dox
-    d/dt(intracellular_free)  <- kef * vext / vint * conc_dox - kfe * intracellular_free - kfb * intracellular_free
-    d/dt(intracellular_bound) <- kfb * intracellular_free
+    d/dt(conc_dox)            <- k_intracellular_unbound_conc_dox * v_intracellular / v_medium * intracellular_unbound - k_conc_dox_intracellular_unbound * conc_dox
+    d/dt(intracellular_unbound)  <- k_conc_dox_intracellular_unbound * v_medium / v_intracellular * conc_dox - k_intracellular_unbound_conc_dox * intracellular_unbound - kon_dna * intracellular_unbound
+    d/dt(intracellular_bound) <- kon_dna * intracellular_unbound
 
     # Total intracellular concentration, the quantity imaged in Fig 2e
-    cint <- intracellular_free + intracellular_bound
+    cint <- intracellular_unbound + intracellular_bound
   })
 }

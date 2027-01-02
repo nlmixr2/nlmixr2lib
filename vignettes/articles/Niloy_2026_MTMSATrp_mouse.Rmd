@@ -170,6 +170,7 @@ sim_typical |>
 # percentiles over time.
 sim |>
   dplyr::filter(time > 0) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::group_by(time, treatment) |>
   dplyr::summarise(
     Q05 = quantile(Cc, 0.05, na.rm = TRUE),
@@ -253,8 +254,10 @@ p_auc; p_dn
 ```{r pknca}
 # Keep only observation rows; the filter is intentionally minimal
 # (only !is.na(Cc)) so the time=0 row is preserved for AUC anchoring.
+# Floor tiny negative ODE solver noise in the far tail at 0 (time grid kept intact).
 sim_nca <- sim |>
   dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, time, Cc, treatment)
 
 # Defensive time=0 guarantee: an IV bolus produces a non-zero C(0+);

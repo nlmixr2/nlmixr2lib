@@ -378,7 +378,7 @@ knitr::kable(
   normalization: `WNCL = BCCL / (BWT / 70)^0.75` (approximate; the paper
   cites Rhodin et al. 2009 for the exact form and the exponent choice). The
   canonical `CRCL` column in nlmixr2lib holds BSA-normalized creatinine
-  clearance in mL/min/1.73 m^2 (per `inst/references/covariate-columns.md`).
+  clearance in mL/min/1.73 m^2 (per `data-raw/registers/covariates/`).
   For the reference 70-kg adult with BSA ~ 1.73 m^2, weight-normalized and
   BSA-normalized creatinine clearance are numerically nearly identical, so
   the `CRCL` column with reference 100 mL/min is a compatible substitute.

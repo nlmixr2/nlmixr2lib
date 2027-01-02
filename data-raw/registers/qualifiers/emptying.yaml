@@ -1,0 +1,10 @@
+names:
+- emptying
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: emptying.'
+example_models:
+- DeVito_2026_synb1618_qsp.R
+- Herrgardh_2023_insulinResistance_qsp.R
+- Jiao_2008_mycophenolic_acid.R
+gloss: process word
+section: Processes

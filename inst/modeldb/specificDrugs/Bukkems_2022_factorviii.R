@@ -57,7 +57,7 @@ Bukkems_2022_factorviii <- function() {
       source_name = "recombinant product"
     ),
     ADA_POS = list(
-      description = "FVIII inhibitor status by the Nijmegen low-titre inhibitor assay (NLTIA): 1 = positive, 0 = negative. FVIII inhibitors are neutralising alloantibodies to the administered FVIII; mapped onto the canonical ADA_POS column per the neutralising-antibody alias in inst/references/covariate-columns.md.",
+      description = "FVIII inhibitor status by the Nijmegen low-titre inhibitor assay (NLTIA): 1 = positive, 0 = negative. FVIII inhibitors are neutralising alloantibodies to the administered FVIII; mapped onto the canonical ADA_POS column per the neutralising-antibody alias in data-raw/registers/covariates/.",
       units = "(binary)",
       type = "binary",
       reference_category = "0 (NLTIA negative)",

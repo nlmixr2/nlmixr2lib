@@ -9,5 +9,50 @@ source_aliases:
   note: '`Density`'
   from: header
 example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+former_names:
+- name: dens
+  now: density_particle
+  models: 1
+  step: one-meaning
+- name: m_kidney
+  now: density_kidney_phagocyte
+  models: 3
+  step: one-meaning
+- name: rho
+  now: density_particle
+  models: 4
+  step: one-meaning
+- name: lrho_ce
+  now: ldensity_cholesteryl_ester
+  models: 1
+  step: greek-letters
+- name: lrho_ch
+  now: ldensity_cholesterol
+  models: 1
+  step: greek-letters
+- name: rho_body
+  now: density_body
+  models: 1
+  step: greek-letters
+- name: rho_cells
+  now: density_cell_tumor
+  models: 1
+  step: greek-letters
+- name: rho_min
+  now: density_bone_mineral
+  models: 1
+  step: greek-letters
+- name: rho_org
+  now: density_bone_organic
+  models: 1
+  step: greek-letters
+- name: rho_particle
+  now: density_particle
+  models: 1
+  step: greek-letters
+- name: rho_tissue
+  now: density
+  models: 1
+  step: greek-letters
 gloss: canonical tissue density
 section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

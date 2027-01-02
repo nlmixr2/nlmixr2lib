@@ -93,6 +93,8 @@ Frey_2013_tocilizumab <- function() {
     notes = "Baseline demographics from Frey 2013 Supplementary Table S1 (OPTION + TOWARD; OPTION N = 572 in the demographics table per the male+female totals of 105 + 467, TOWARD N = 1131 per 200 + 931 -- the paper's PKPD analysis subset n = 1703 reflects the union after restricting to subjects with at least one DAS28 observation and available individual PK estimates). Approximately 80% female and predominantly White; the smaller race groups (Asian, American Indian/Alaska Native, Other) are pooled by the paper into the Asian-and-others composite that drives the RACE_ASIAN_AMIND_OTH covariate. The PD analysis used DAS28-ESR (not DAS28-CRP); the residual error of 0.68 DAS28 units is consistent with the published DAS28 measurement error of 0.60."
   )
 
+  paper_specific_parameters <- c("ldmard")
+
   ini({
     # ------------------------------------------------------------------
     # PK backbone (Frey 2010 Table II final-model estimates) - reused

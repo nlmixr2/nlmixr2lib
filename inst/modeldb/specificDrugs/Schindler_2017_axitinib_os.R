@@ -17,7 +17,7 @@ Schindler_2017_axitinib_os <- function() {
   )
   vignette <- "Schindler_2017_axitinib"
   paper_specific_compartments <- c("cumhaz_os", "cumhaz_cens")
-  paper_specific_parameters <- c("llambda")
+  paper_specific_parameters <- c("k_svegfr3", "lshape_reciprocal_os", "lshape_reciprocal_cens")
 
   units <- list(
     time = "day",
@@ -100,26 +100,26 @@ Schindler_2017_axitinib_os <- function() {
     lec50_svegfr23 <- fixed(log(717)); label("AUCdaily giving half-maximal inhibition of sVEGFR-3 production, AUC50 (ug*h/L)") # Table 2 'AUC50' sVEGFR-2 and -3 = 717
     lkgrow <- fixed(log(0.00361)); label("First-order tumour growth rate constant KG (1/week)") # Table 3 'KG' = 0.00361 /week
     k_svegfr3 <- fixed(-0.174); label("Tumour-size reduction rate constant per unit relative change in sVEGFR-3, ksVEGFR-3 (1/week)") # Table 3 'ksVEGFR-3' = -0.174 /week; Supplement 2 OS stream KD3 = 174/7/1000 /day with the sign carried by -(-CFBV3*KD3)
-    llambda <- fixed(log(0.101)); label("Rate constant of the exponential decline of the drug effect (resistance appearance), lambda (1/week)") # Table 3 'lambda' = 0.101 /week
+    lk_resistance_on <- fixed(log(0.101)); label("Rate constant of the exponential decline of the drug effect (resistance appearance), lambda (1/week)") # Table 3 'lambda' = 0.101 /week
 
     etalrbase_svegfr3 ~ fixed(0.237) # Table 2 IIV 'Base' sVEGFR-3 49% CV; Supplement 2 $OMEGA 0.237
     etalec50_svegfr ~ fixed(0.206) # Table 2 IIV 'AUC50' sVEGFR-1, -2, -3 45% CV; Supplement 2 $OMEGA 0.206
     etalkgrow ~ fixed(2.56) # Table 3 IIV 'KG' 160% CV -> 1.60^2
-    etallambda ~ fixed(0.5184) # Table 3 IIV 'lambda' 72% CV -> 0.72^2
+    etalk_resistance_on ~ fixed(0.5184) # Table 3 IIV 'lambda' 72% CV -> 0.72^2
 
     # ------------------------------------------------------------------
     # Overall survival: Schindler 2017 Table 3 'Overall survival model',
     # Eqs. 5-6 (time in days, as in the Supplement 2 OS stream).
     # ------------------------------------------------------------------
-    beta0_os <- 7.09; label("Scale parameter of the log-logistic baseline hazard of death, beta0; psi = exp(-beta0) (1/day)") # Table 3 'beta0' = 7.09 (RSE 3.2%)
-    lgamma_os <- log(0.298); label("Shape parameter of the log-logistic baseline hazard of death, gamma (unitless)") # Table 3 'gamma' = 0.298 (RSE 22%)
+    lhaz_time_os <- 7.09; label("Scale parameter of the log-logistic baseline hazard of death, beta0; psi = exp(-beta0) (1/day)") # Table 3 'beta0' = 7.09 (RSE 3.2%)
+    lshape_reciprocal_os <- log(0.298); label("Shape parameter of the log-logistic baseline hazard of death, gamma (unitless)") # Table 3 'gamma' = 0.298 (RSE 22%)
     cov_sld_os <- 0.0115; label("Coefficient of the model-predicted SLD(t) on the log hazard of death (1/mm)") # Table 3 'betaSLD' = 0.0115 /mm (RSE 17%)
 
     # Censoring hazard: values printed only in the Supplement 2 OS control
     # stream $THETA (Results 'Overall survival model' reports only that a
     # competing log-logistic function described censoring).
-    beta0_cens <- 6.21; label("Scale parameter of the log-logistic censoring hazard, beta0; psi = exp(-beta0) (1/day)") # Supplement 2 OS stream $THETA (0,6.21) 'Beta0_censoring'
-    lgamma_cens <- log(0.162); label("Shape parameter of the log-logistic censoring hazard, gamma (unitless)") # Supplement 2 OS stream $THETA (0,0.162) 'Gamma_censoring'
+    lhaz_time_cens <- 6.21; label("Scale parameter of the log-logistic censoring hazard, beta0; psi = exp(-beta0) (1/day)") # Supplement 2 OS stream $THETA (0,6.21) 'Beta0_censoring'
+    lshape_reciprocal_cens <- log(0.162); label("Shape parameter of the log-logistic censoring hazard, gamma (unitless)") # Supplement 2 OS stream $THETA (0,0.162) 'Gamma_censoring'
   })
 
   model({
@@ -136,21 +136,21 @@ Schindler_2017_axitinib_os <- function() {
 
     # Tumour size (Eq. 3); rate constants printed per week -> per day.
     kgrow <- exp(lkgrow + etalkgrow) / 7
-    lambda <- exp(llambda + etallambda) / 7
+    k_resistance_on <- exp(lk_resistance_on + etalk_resistance_on) / 7
     kd_svegfr3 <- k_svegfr3 / 7
     svegfr3_rel <- (svegfr3 - rbase_svegfr3) / rbase_svegfr3
     tumor_size(0) <- TUM_SLD
-    d/dt(tumor_size) <- kgrow * tumor_size - kd_svegfr3 * svegfr3_rel * exp(-lambda * t) * tumor_size
+    d/dt(tumor_size) <- kgrow * tumor_size - kd_svegfr3 * svegfr3_rel * exp(-k_resistance_on * t) * tumor_size
 
     # Log-logistic hazards (Eqs. 5-6; Supplement 2 OS stream DADT(3), DADT(4)).
-    psi_os <- exp(-beta0_os)
-    gamma_os <- exp(lgamma_os)
-    psi_cens <- exp(-beta0_cens)
-    gamma_cens <- exp(lgamma_cens)
-    hazard_os <- psi_os^(1 / gamma_os) * t^(1 / gamma_os - 1) /
-      (gamma_os * (1 + (psi_os * t)^(1 / gamma_os))) * exp(cov_sld_os * tumor_size)
-    hazard_cens <- psi_cens^(1 / gamma_cens) * t^(1 / gamma_cens - 1) /
-      (gamma_cens * (1 + (psi_cens * t)^(1 / gamma_cens)))
+    psi_os <- exp(-lhaz_time_os)
+    shape_reciprocal_os <- exp(lshape_reciprocal_os)
+    psi_cens <- exp(-lhaz_time_cens)
+    shape_reciprocal_cens <- exp(lshape_reciprocal_cens)
+    hazard_os <- psi_os^(1 / shape_reciprocal_os) * t^(1 / shape_reciprocal_os - 1) /
+      (shape_reciprocal_os * (1 + (psi_os * t)^(1 / shape_reciprocal_os))) * exp(cov_sld_os * tumor_size)
+    hazard_cens <- psi_cens^(1 / shape_reciprocal_cens) * t^(1 / shape_reciprocal_cens - 1) /
+      (shape_reciprocal_cens * (1 + (psi_cens * t)^(1 / shape_reciprocal_cens)))
 
     cumhaz_os(0) <- 0
     cumhaz_cens(0) <- 0

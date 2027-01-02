@@ -116,8 +116,8 @@ Karakitsios_2024_gevokizumab <- function() {
     # posterior means). Physiologic restrictions (S5)-(S6) require both
     # reflection coefficients to lie in (0, 1); a beta(1, 1) prior enforced
     # these bounds during estimation (Section 2.2).
-    sigma_tight <- 0.9584; label("Vascular reflection coefficient for tight tissues (unitless)")  # Karakitsios 2024 Table 3: rc1_mean = 0.9584 (95% CrI 0.877-0.999)
-    sigma_leaky <- 0.7645; label("Vascular reflection coefficient for leaky tissues (unitless)")  # Karakitsios 2024 Table 3: rc2_mean = 0.7645 (95% CrI 0.709-0.830)
+    reflection_vascular_tight <- 0.9584; label("Vascular reflection coefficient for tight tissues (unitless)")  # Karakitsios 2024 Table 3: rc1_mean = 0.9584 (95% CrI 0.877-0.999)
+    reflection_vascular_leaky <- 0.7645; label("Vascular reflection coefficient for leaky tissues (unitless)")  # Karakitsios 2024 Table 3: rc2_mean = 0.7645 (95% CrI 0.709-0.830)
     lcl         <- log(0.0065); label("Plasma clearance (L/h)")                                   # Karakitsios 2024 Table 3: CLp_mean = 0.0065 L/h (95% CrI 0.006-0.007)
 
     # Plasma volume is a fixed physiologic constant for a 70 kg person, not
@@ -178,12 +178,12 @@ Karakitsios_2024_gevokizumab <- function() {
     # here in amounts (each concentration-form equation multiplied through
     # by its compartment volume).
     d/dt(plasma) <- clymph * lymphflow -
-                    cp * l1 * (1 - sigma_tight) -
-                    cp * l2 * (1 - sigma_leaky) -
+                    cp * l1 * (1 - reflection_vascular_tight) -
+                    cp * l2 * (1 - reflection_vascular_leaky) -
                     cl * cp
-    d/dt(tight)  <- l1 * (1 - sigma_tight) * cp -
+    d/dt(tight)  <- l1 * (1 - reflection_vascular_tight) * cp -
                     l1 * (1 - sigmal) * ctight
-    d/dt(leaky)  <- l2 * (1 - sigma_leaky) * cp -
+    d/dt(leaky)  <- l2 * (1 - reflection_vascular_leaky) * cp -
                     l2 * (1 - sigmal) * cleaky
     d/dt(lymph)  <- l1 * (1 - sigmal) * ctight +
                     l2 * (1 - sigmal) * cleaky -

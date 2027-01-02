@@ -57,10 +57,7 @@ Claret_2014_motesanib_tumorsize_OS <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Verified against Claret 2014 Methods ("TS denotes the
   # tumor size (sum of longest diameters of the target lesions, in mm)").
-  paper_specific_parameters <- c(
-    "lkdrug",
-    "llambda"
-  )
+  paper_specific_parameters <- c("lkdrug", "mean_log_time_os_int_logdays")
 
   compartmentData <- list(
     tumor_size = list(
@@ -278,7 +275,7 @@ Claret_2014_motesanib_tumorsize_OS <- function() {
 
     # Rate constant for treatment-effect decay. Accounts for the
     # appearance of resistance and for dose reductions, if any.
-    llambda <- log(0.0193)  ; label("Rate constant for treatment-effect decay lambda (1/day)")                          # Table S1: estimate 0.0193 read off the KDE row (transposed, see ERRATUM); RSE 3.72 % and SD 0.797 stay on the printed lambda row (the .doc-to-text conversion mangles the Greek lambda; the abbreviation line confirms the row)
+    lkdecay_drug_effect <- log(0.0193)  ; label("Rate constant for treatment-effect decay lambda (1/day)")                          # Table S1: estimate 0.0193 read off the KDE row (transposed, see ERRATUM); RSE 3.72 % and SD 0.797 stay on the printed lambda row (the .doc-to-text conversion mangles the Greek lambda; the abbreviation line confirms the row)
 
     # Inter-individual variability: log-normal, diagonal covariance
     # matrix. variance = (Table S1 SD)^2. The KDE/lambda erratum above
@@ -287,7 +284,7 @@ Claret_2014_motesanib_tumorsize_OS <- function() {
     etalrbase   ~ 0.683^2    # Table S1: SD for BASE = 0.683  -> variance 0.4665
     etalkge      ~ 1.18^2     # Table S1: SD for KL   = 1.18   -> variance 1.3924
     etalkdrug  ~ 0.679^2    # Table S1: SD for KDE  = 0.679  -> variance 0.4610
-    etallambda ~ 0.797^2    # Table S1: SD for lambda = 0.797 -> variance 0.6352
+    etalkdecay_drug_effect ~ 0.797^2    # Table S1: SD for lambda = 0.797 -> variance 0.6352
 
     # Residual error on TS. Claret 2014 Methods: "additive Gaussian
     # distribution was assumed for residual error variability"; the
@@ -307,7 +304,7 @@ Claret_2014_motesanib_tumorsize_OS <- function() {
     # so a separate eta would be redundant (and is not reported).
     # The parameter covariance matrix is Supplementary Table S3.
     # ==================================================================
-    mu_os_int_logdays   <- 1.079    ; label("Intercept of mu_OS on the AFT scale; log scale (day)")                            # Table 3: Intercept = 1.079 (SE 0.436, Z 2.48, P 0.0133)
+    mean_log_time_os_int_logdays   <- 1.079    ; label("Intercept of mu_OS on the AFT scale; log scale (day)")                            # Table 3: Intercept = 1.079 (SE 0.436, Z 2.48, P 0.0133)
     cov_tsb_mu_os     <- -0.00197 ; label("Slope of baseline tumor size on mu_OS (1/mm)")                           # Table 3: Baseline TS (mm) = -0.00197 (SE 0.00035, Z -5.59, P < 0.00001)
     cov_ttg_mu_os         <- 0.97695  ; label("Slope of log(TTG + 100) on mu_OS (unitless)")                           # Table 3: Log(TTG*(day)) = 0.97695 (SE 0.0794, Z 12.3, P < 0.00001)
     cov_race_asian_mu_os  <- 0.319    ; label("Additive effect of Asian ethnicity on mu_OS; log-days (unitless)")                   # Table 3: Asian ethnicity = 0.319 (SE 0.069, Z 4.62, P < 0.00001)
@@ -318,7 +315,7 @@ Claret_2014_motesanib_tumorsize_OS <- function() {
     # (1 - SMOKE_NEVER); see covariateData[[SMOKE_NEVER]]$notes.
     cov_smoke_ever_mu_os <- -0.264   ; label("Additive effect of ever-smoking (former or current vs never) on mu_OS; log-days (unitless)")  # Table 3: Smoking history = -0.264 (SE 0.063, Z -4.18, P 0.00003)
 
-    sigma_os_log        <- -0.24    ; label("log(scale) of the log-normal AFT survival distribution (unitless)")        # Table 3: Log(scale) = -0.24 (SE 0.0282, Z -8.36, P < 0.00001); footnote e: "Scale is the standard deviation of log(OS)"
+    lsd_log_time_os        <- -0.24    ; label("log(scale) of the log-normal AFT survival distribution (unitless)")        # Table 3: Log(scale) = -0.24 (SE 0.0282, Z -8.36, P < 0.00001); footnote e: "Scale is the standard deviation of log(OS)"
   })
 
   model({
@@ -326,7 +323,7 @@ Claret_2014_motesanib_tumorsize_OS <- function() {
     rbase  <- exp(lrbase  + etalrbase)
     kge    <- exp(lkge    + etalkge)
     kdrug  <- exp(lkdrug  + etalkdrug)
-    lambda <- exp(llambda + etallambda)
+    kdecay_drug_effect <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
 
     # ---- TS sub-model (Claret 2014 Methods, TS model equation) ----
     #   TS(t) = BASE * exp[ KL*t - (KDE/lambda) * (1 - exp(-lambda*t)) ]
@@ -335,7 +332,7 @@ Claret_2014_motesanib_tumorsize_OS <- function() {
     # with TS(0) = BASE. The drug term decays from KDE at t = 0 towards 0
     # as resistance develops, so net growth resumes once
     # KDE*exp(-lambda*t) falls below KL -- which happens exactly at TTG.
-    d/dt(tumor_size) <- tumor_size * (kge - kdrug * exp(-lambda * t))
+    d/dt(tumor_size) <- tumor_size * (kge - kdrug * exp(-kdecay_drug_effect * t))
     tumor_size(0)    <- rbase
 
     # ---- Time to tumor growth (TTG), the model-predicted time to nadir TS ----
@@ -357,7 +354,7 @@ Claret_2014_motesanib_tumorsize_OS <- function() {
     # forward simulation with freshly drawn etas a small fraction of
     # subjects falls outside it and yields NaN; the vignette quantifies
     # that fraction rather than silently clipping it.
-    ttg     <- (log(kdrug) - log(kge)) / lambda
+    ttg     <- (log(kdrug) - log(kge)) / kdecay_drug_effect
     log_ttg <- log(ttg + 100)
 
     # ---- OS sub-model: log-normal AFT (Claret 2014 Table 3) ----
@@ -368,13 +365,13 @@ Claret_2014_motesanib_tumorsize_OS <- function() {
     # modellib('Struemper_2025_tumorsize_OS_nsclc').
     smoke_ever <- 1 - SMOKE_NEVER
 
-    mu_os_logdays <- mu_os_int_logdays +
+    mu_os_logdays <- mean_log_time_os_int_logdays +
       cov_tsb_mu_os      * rbase +
       cov_ttg_mu_os        * log_ttg +
       cov_race_asian_mu_os * RACE_ASIAN +
       cov_smoke_ever_mu_os * smoke_ever
 
-    sigma_os <- exp(sigma_os_log)
+    sigma_os <- exp(lsd_log_time_os)
 
     # Log-normal survivor function S(t) = 1 - Phi((log t - mu)/sigma) and
     # the corresponding density / hazard. del_t keeps log(t) finite at

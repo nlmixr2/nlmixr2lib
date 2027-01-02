@@ -25,7 +25,7 @@ Kelman_1984_gentamicin_manchester2 <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Manchester II cohort range 6 months to 15 years. Paper Table 4 Model 1 reports theta2 = -0.13 L/h per unit-of-AGE; the magnitude (a few L/h spread across the cohort) is only consistent with AGE in years, not days, since the cohort spans 0.5-15 years. Encoded here on the canonical AGE-in-years scale (see inst/references/covariate-columns.md). Note: the Glasgow I and Manchester I cohorts use PNA in months because their subjects are < 6 months old; the unit shift across cohorts is implicit in the paper.",
+      notes = "Time-varying. Manchester II cohort range 6 months to 15 years. Paper Table 4 Model 1 reports theta2 = -0.13 L/h per unit-of-AGE; the magnitude (a few L/h spread across the cohort) is only consistent with AGE in years, not days, since the cohort spans 0.5-15 years. Encoded here on the canonical AGE-in-years scale (see data-raw/registers/covariates/). Note: the Glasgow I and Manchester I cohorts use PNA in months because their subjects are < 6 months old; the unit shift across cohorts is implicit in the paper.",
       source_name = "age"
     ),
     CREAT = list(

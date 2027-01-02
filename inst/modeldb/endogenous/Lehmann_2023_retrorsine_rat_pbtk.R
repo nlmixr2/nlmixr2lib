@@ -176,18 +176,12 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     "f_prot",
     "fnc_liv",
     "fnint_liv",
-    "fuc_liv",
-    "fugut",
     "k_dna",
     "kagut",
     "kliv_intuvi",
     "kliv_vasvi",
     "kmliv",
-    "kper",
-    "lambda1_dna",
-    "lambda2_dna",
-    "lambda_gsh",
-    "lambda_prot",
+    "k_peritoneum_liver_vi",
     "psdiff",
     "vmaxliv"
   )
@@ -297,9 +291,9 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     # ---- Physico-/biochemical properties (Both species) -----------------
     fu <- fixed(0.600)
     label("Fraction unbound in blood plasma (unitless)") # Table S1 fuP; assumed equal to human (Haas 2019)
-    fuc_liv <- fixed(0.600)
+    fu_liver_c <- fixed(0.600)
     label("Fraction unbound in liver cell (unitless)") # Table S1 fuc_liv; assumed equal to fuP
-    fugut <- fixed(0.600)
+    fu_gut <- fixed(0.600)
     label("Fraction unbound in gut tissue (unitless)") # Table S1 fugut; assumed equal to fuP
     fnint_liv <- fixed(0.776)
     label("Fraction neutral in liver interstitium (unitless)") # Table S1 fnint_liv; Henderson-Hasselbalch
@@ -357,13 +351,13 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     label("Fraction of hepatic metabolism to DHR:DNA (unitless)") # Table S1 fDHR:DNA; MLE [1.25e-6, 2.82e-6]
 
     # ---- Adduct depletion rate constants (Both species; estimated) ------
-    lambda_gsh <- fixed(4.94)
+    kdecay_dhr_gsh_depletion <- fixed(4.94)
     label("DHR:GSH depletion rate constant (1/h)") # Table S1 lambdaDHR:GSH; MLE [3.38, 7.87]
-    lambda_prot <- fixed(0.0847)
+    kdecay_dhr_prot_depletion <- fixed(0.0847)
     label("DHR:PROT depletion rate constant (1/h)") # Table S1 lambdaDHR:PROT; MLE [0.0481, 0.162]
-    lambda1_dna <- fixed(0.0926)
+    kdeg_dhr_dna_initial <- fixed(0.0926)
     label("DHR:DNA 1st-phase depletion rate constant (1/h)") # Table S1 lambda1,DHR:DNA; MLE [0.0413, 0.611]
-    lambda2_dna <- fixed(2.91e-3)
+    kdeg_dhr_dna_terminal <- fixed(2.91e-3)
     label("DHR:DNA 2nd-phase depletion rate constant (1/h)") # Table S1 lambda2,DHR:DNA; MLE [1.81e-3, 4.42e-3]
     k_dna <- fixed(0.106)
     label("DHR:DNA depletion-phase transition rate constant (1/h)") # Table S1 kDHR:DNA; MLE [0.0576, 0.260]
@@ -373,7 +367,7 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     label("Intestinal fraction absorbed (unitless)") # Table S1 Fa; Caco-2 permeability assay (Eq. S35)
     kagut <- fixed(0.910)
     label("Intestinal absorption rate constant (1/h)") # Table S1 ka; MLE [0.581, 3.51]
-    kper <- fixed(166)
+    k_peritoneum_liver_vi <- fixed(166)
     label("Peritoneal absorption rate constant (1/h)") # Table S1 kper; fixed, t1/2 = 15 sec
   })
 
@@ -416,7 +410,7 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     # total flux into the three measured adducts and f_other (Eq. S11,
     # metabolic elimination term; reused as the adduct formation term in
     # Eqs. S13-S15).
-    met_liv <- vmaxliv_o * fuc_liv * c_liv_c / (kmliv_c + fuc_liv * c_liv_c)
+    met_liv <- vmaxliv_o * fu_liver_c * c_liv_c / (kmliv_c + fu_liver_c * c_liv_c)
 
     # ---- Retrorsine distribution and elimination (Eqs. S1-S12) ----------
     # Peritoneum (i.p. site, Eq. S1); absorbed amount enters the liver
@@ -424,7 +418,7 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     # the S10 influx is kper * peritoneum (the amount leaving the
     # peritoneum, by mass balance with S1); the printed 'kper * Vper'
     # factor is an undefined-symbol typo (see vignette Errata).
-    d/dt(peritoneum) <- -kper * peritoneum
+    d/dt(peritoneum) <- -k_peritoneum_liver_vi * peritoneum
     # Gut lumen (oral site, Eq. S2).
     d/dt(gutlumen) <- -kagut * fa * gutlumen
     # Venous blood (i.v. site, Eq. S3): tissue returns + liver outflow -
@@ -452,26 +446,26 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     # Gut tissue (Eq. S9): oral absorption + perfusion - intestinal
     # (Michaelis-Menten) metabolism.
     d/dt(gut) <- kagut * fa * gutlumen + q_gut * (c_art - c_gut / kp_gut) -
-      vmaxgut_o * fugut * c_gut / (kmgut_c + fugut * c_gut)
+      vmaxgut_o * fu_gut * c_gut / (kmgut_c + fu_gut * c_gut)
     # Liver vascular/interstitial space (Eq. S10): peritoneal absorption,
     # arterial + splenic + gut (portal) inflow, lumped-space outflow,
     # active+passive uptake into cells, active+passive efflux from cells.
-    d/dt(liver_vi) <- kper * peritoneum +
+    d/dt(liver_vi) <- k_peritoneum_liver_vi * peritoneum +
       (q_liver - q_spleen - q_gut) * c_art +
       q_spleen * c_spl / kp_spleen + q_gut * c_gut / kp_gut -
       q_liver * kliv_vasvi * c_liv_vi -
       (clactin_o + psdiff_o) * kliv_intuvi * c_liv_vi +
-      clactef_o * fuc_liv * c_liv_c +
-      psdiff_o * (fnc_liv / fnint_liv) * fuc_liv * c_liv_c
+      clactef_o * fu_liver_c * c_liv_c +
+      psdiff_o * (fnc_liv / fnint_liv) * fu_liver_c * c_liv_c
     # Liver cellular space (Eq. S11): uptake, efflux, passive efflux,
     # biliary excretion, saturable metabolism.
     d/dt(liver_c) <- (clactin_o + psdiff_o) * kliv_intuvi * c_liv_vi -
-      clactef_o * fuc_liv * c_liv_c -
-      psdiff_o * (fnc_liv / fnint_liv) * fuc_liv * c_liv_c -
-      clbile_o * fuc_liv * c_liv_c -
+      clactef_o * fu_liver_c * c_liv_c -
+      psdiff_o * (fnc_liv / fnint_liv) * fu_liver_c * c_liv_c -
+      clbile_o * fu_liver_c * c_liv_c -
       met_liv
     # Bile (Eq. S12): cumulative biliary excretion.
-    d/dt(bile) <- clbile_o * fuc_liv * c_liv_c
+    d/dt(bile) <- clbile_o * fu_liver_c * c_liv_c
 
     # ---- Reactive-metabolite surrogates (Eqs. S13-S15) ------------------
     # First-order formation (fraction of hepatic metabolism) and
@@ -480,10 +474,10 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     # t = 0; see vignette Errata). For DHR:DNA the rate transitions from
     # the 1st-phase constant lambda1 (t=0) to the 2nd-phase lambda2
     # (t->inf) with transition rate k_dna.
-    d/dt(dhr_gsh) <- f_gsh * met_liv - exp(-lambda_gsh * time) * dhr_gsh
-    d/dt(dhr_prot) <- f_prot * met_liv - exp(-lambda_prot * time) * dhr_prot
+    d/dt(dhr_gsh) <- f_gsh * met_liv - exp(-kdecay_dhr_gsh_depletion * time) * dhr_gsh
+    d/dt(dhr_prot) <- f_prot * met_liv - exp(-kdecay_dhr_prot_depletion * time) * dhr_prot
     d/dt(dhr_dna) <- f_dna * met_liv -
-      (lambda2_dna + (lambda1_dna - lambda2_dna) * exp(-k_dna * time)) * dhr_dna
+      (kdeg_dhr_dna_terminal + (kdeg_dhr_dna_initial - kdeg_dhr_dna_terminal) * exp(-k_dna * time)) * dhr_dna
 
     # ---- Outputs --------------------------------------------------------
     # Retrorsine systemic plasma concentration (nmol/L), total hepatic

@@ -129,6 +129,8 @@ Salem_2021_gfr_ontogeny <- function() {
     )
   )
 
+  paper_specific_parameters <- c("gfrbirth_base", "gfrmax", "gfrlate_amp", "gfrlate_rate", "pna_gfrlate")
+
   ini({
     # Salem 2021 Table 1 'Parameter Values for the Final GFR Model',
     # used with the Table 1 footer equations:

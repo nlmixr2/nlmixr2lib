@@ -83,7 +83,7 @@ Mosha_2014_lumefantrine <- function() {
         "treatment, all pregnant; the effect is statistically",
         "significant (Delta-OFV = -15, p = 1.1e-4) but rests on a very",
         "small subsample. The canonical covariate-column register",
-        "(inst/references/covariate-columns.md) does not currently",
+        "(data-raw/registers/covariates/) does not currently",
         "list DIARR, and a new canonical is not introduced without prior",
         "registration by the maintainers. The diarrhoea effect is therefore not encoded",
         "in the model file; it is documented here in",

@@ -40,8 +40,8 @@ updated model", which added the day-169 and day-239 visits and is the model
 behind every simulation in the paper.
 
 The model (Dari 2023 Eq. 1-6, Figure 1): a K-PD virtual antigen compartment
-(`antigen`) decays at `k_ag`; antigen drives memory-B-cell (`bcell_memory`)
-production at `kp_ag`, which also self-replicates logistically (`kp_m`, ceiling
+(`antigen`) decays at `kdeg_antigen`; antigen drives memory-B-cell (`bcell_memory`)
+production at `kp_ag`, which also self-replicates logistically (`kgrow_bcell_memory`, ceiling
 `n_mem`) and differentiates, by a second-order antigen x memory-B-cell process,
 into short-lived (`plasma_short`) and long-lived (`plasma_long`) plasma cells.
 Plasma cells secrete antibody (`kab_s`, `kab_l`) into serum (`antibody`), which
@@ -78,22 +78,22 @@ the same trace.
 
 | Parameter | S-ELISA | wtVNA | Source |
 |---|---|---|---|
-| `k_ag` (1/day) | 0.065 (fixed) | 0.065 (fixed) | Table 2; Balelli 2020 |
+| `kdeg_antigen` (1/day) | 0.065 (fixed) | 0.065 (fixed) | Table 2; Balelli 2020 |
 | `kp_ag` (cells/antigen unit/day) | 1 (fixed) | 1 (fixed) | Table 2; nonidentifiable, set to 1 |
-| `kp_m`, age < 60 y (1/day) | 0.523 | 0.523 (from S-ELISA) | Table 2 |
-| `ke_m` (1/day) | 0 (fixed) | 0 (fixed) | Table 2 (0 /year) |
+| `kgrow_bcell_memory`, age < 60 y (1/day) | 0.523 | 0.523 (from S-ELISA) | Table 2 |
+| `kdeath_bcell_memory` (1/day) | 0 (fixed) | 0 (fixed) | Table 2 (0 /year) |
 | `n_mem` (cells) | 3.019 x 10^4 (fixed) | 3.019 x 10^4 (fixed) | Table 2; Goel 2021 |
 | `kdiff_plasma_cell` = kpS + kpL | 0.691 x 10^-5 | 0.691 x 10^-5 (from S-ELISA) | Table 2 |
 | `r_kp_s_l` = kpS/kpL | 2.5/0.011 (fixed) | 2.5/0.011 (fixed) | Table 2; Balelli 2020 |
 | `kp_s`, `kp_l` | derived | derived | Table 2 'Derived' rows: kpS = kpSpL/(1 + 0.011/2.5), kpL = kpSpL - kpS |
-| `ke_s` (1/day) | 0.578 (fixed) | 0.578 (fixed) | Table 2; Pasin 2019 |
-| `ke_l` (1/day) | 16.8 x 10^-4 | 0 (fixed) | Table 2 (final updated model); Supplementary Materials 1.4 |
+| `kdeath_plasma_short` (1/day) | 0.578 (fixed) | 0.578 (fixed) | Table 2; Pasin 2019 |
+| `kdeath_plasma_long` (1/day) | 16.8 x 10^-4 | 0 (fixed) | Table 2 (final updated model); Supplementary Materials 1.4 |
 | `kab_s` | 0.530 | 0.603 | Table 2 |
 | `kab_l`, males | 4.43 | 1.86 | Table 2 |
 | `kab_p`, `kp_ab`, `ke_ab` (1/day) | 0.2075, 0.2716, 0.0556 (fixed) | same | Table 2; Davda 2014 |
-| `cov_age_ge60_kp_m` | -0.441 | -0.441 (from S-ELISA) | Table 2; form `kpM * (1 + e * AGE_GE60)`, Supplementary Materials 1.7 |
+| `cov_age_ge60_kgrow_bcell_memory` | -0.441 | -0.441 (from S-ELISA) | Table 2; form `kpM * (1 + e * AGE_GE60)`, Supplementary Materials 1.7 |
 | `cov_sexf_kab_l` | 0.671 | 1.10 | Table 2; form `kAbL * (1 + e * SEXF)` |
-| IIV on `kp_m` (CV) | 78.5% | none | Table 2 (final updated model); `omega^2 = log(1 + CV^2)` |
+| IIV on `kgrow_bcell_memory` (CV) | 78.5% | none | Table 2 (final updated model); `omega^2 = log(1 + CV^2)` |
 | IIV on `kab_s` (CV) | 147% | 102% | Table 2 (final updated model) |
 | IIV on `kab_l` (CV) | 141% | 104% | Table 2 (final updated model) |
 | Residual SD (log10 scale) | 0.117 | 0.191 | Table 2 'Proportional error' (final updated model); see Assumptions |
@@ -472,9 +472,9 @@ long-lived-plasma-cell antibody production.
   almost flat after month 8 (about 89% at 24 months), against 80.4% in Table 3;
   the log10 reading gives 83-85%.
 - **Final model vs final updated model.** Only the final updated model (day-239
-  data, `ke_l` estimated for S-ELISA, IIV and residual error re-estimated) is
+  data, `kdeath_plasma_long` estimated for S-ELISA, IIV and residual error re-estimated) is
   packaged. The day-85 final model shares the same structural estimates with
-  `ke_l = 0`; its IIV and residual-error values are recorded in the model-file
+  `kdeath_plasma_long = 0`; its IIV and residual-error values are recorded in the model-file
   comments.
 - **Persistence simulation.** The paper simulated 250,000 participants with
   parameter uncertainty and drew age from the COV3001 distribution; this

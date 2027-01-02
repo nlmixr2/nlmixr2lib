@@ -45,15 +45,15 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | nlmixr2 parameter | NONMEM source             | Bundle .mod $THETA / $OMEGA / $SIGMA | .lst final estimate | Back-transformed value |
 |-------------------|---------------------------|--------------------------------------|---------------------|------------------------|
 | `lkgrow`             | `THETA(1)` kG             | 0.206361                             | TH 1 = 2.06E-01     | kG = 0.206 /day        |
-| `lkfslin`         | `THETA(2)` kFSLIN (/100)  | 0.1657                               | TH 2 = 1.66E-01     | kFSLIN = 1.66e-3 /day^2 |
-| `lkfn`            | `THETA(3)` kFN (/1e6)     | 0.9                                  | TH 3 = 8.97E-01     | kFN = 8.97e-7 /day     |
-| `lksf`            | `THETA(4)` kSF (/10)      | 0.14478                              | TH 4 = 1.45E-01     | kSF = 0.0145 /day      |
-| `lksn`            | `THETA(5)` kSN            | 0.185568                             | TH 5 = 1.86E-01     | kSN = 0.186 /day       |
-| `lkns`            | `THETA(6)` kNS (/100)     | 0.1227                               | TH 6 = 1.23E-01     | kNS = 1.23e-3 /day     |
+| `lk_fbugs_sbugs_time_slope`         | `THETA(2)` kFSLIN (/100)  | 0.1657                               | TH 2 = 1.66E-01     | kFSLIN = 1.66e-3 /day^2 |
+| `lk_fbugs_nbugs`            | `THETA(3)` kFN (/1e6)     | 0.9                                  | TH 3 = 8.97E-01     | kFN = 8.97e-7 /day     |
+| `lk_sbugs_fbugs`            | `THETA(4)` kSF (/10)      | 0.14478                              | TH 4 = 1.45E-01     | kSF = 0.0145 /day      |
+| `lk_sbugs_nbugs`            | `THETA(5)` kSN            | 0.185568                             | TH 5 = 1.86E-01     | kSN = 0.186 /day       |
+| `lk_nbugs_sbugs`            | `THETA(6)` kNS (/100)     | 0.1227                               | TH 6 = 1.23E-01     | kNS = 1.23e-3 /day     |
 | `lbmax`           | `THETA(7)` Bmax (*1e6)    | 241.6170                             | TH 7 = 2.42E+02     | Bmax = 2.42e8 CFU/mL   |
-| `lf0`             | `THETA(8)` F0             | 4.109880                             | TH 8 = 4.10E+00     | F0 = 4.10 CFU/mL       |
+| `lrbase_fbugs`             | `THETA(8)` F0             | 4.109880                             | TH 8 = 4.10E+00     | F0 = 4.10 CFU/mL       |
 | `ls0`             | `THETA(9)` S0             | 9770.730                             | TH 9 = 9.77E+03     | S0 = 9770 CFU/mL       |
-| `etalf0`          | `$OMEGA(1,1)` on ETA(1)   | 22.37250                             | OMEGA ETA1 = 2.24E+01 | variance on log F0   |
+| `etalrbase_fbugs`          | `$OMEGA(1,1)` on ETA(1)   | 22.37250                             | OMEGA ETA1 = 2.24E+01 | variance on log F0   |
 | `expSd`           | `$SIGMA(1,1)` on EPS(1)   | 0.400262 (initial)                   | SIGMA EPS1 = 1.60E-01 | sqrt(0.160) = 0.400  |
 | ODE F             | .mod `$DES` line 14 (`DADT(1) = A(1)*GROWTHFUNC + KSF*A(2) - KFS*A(1) - KFN*A(1)`) |  |  |  |
 | ODE S             | .mod `$DES` line 15 (`DADT(2) = KFS*A(1) + KNS*A(3) - KSN*A(2) - KSF*A(2)`)        |  |  |  |

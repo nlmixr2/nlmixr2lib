@@ -66,7 +66,7 @@ Tran_2026_cis43ls <- function() {
   )
 
   covariatesDataExcluded <- list(
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline serum total IgG",
       units = "g/L",
       type = "continuous",

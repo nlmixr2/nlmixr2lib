@@ -496,8 +496,8 @@ sim_sul <- rxode2::rxSolve(readModelDb("Setiawan_2023_sulbactam"), ev_sul,
                            keep = "arm") |>
   as.data.frame()
 
-stopifnot(nrow(sim_amp) > 0, nrow(sim_sul) > 0, !anyNA(sim_amp$Cu),
-          all(sim_amp$Cu >= 0), all(sim_sul$Cu >= 0))
+stopifnot(nrow(sim_amp) > 0, nrow(sim_sul) > 0, !anyNA(sim_amp$Cc_unbound),
+          all(sim_amp$Cc_unbound >= 0), all(sim_sul$Cc_unbound >= 0))
 ```
 
 ```{r pta}
@@ -508,7 +508,7 @@ mic_grid <- 2^seq(-5, 6)  # 0.03125 to 64 mg/L, doubling dilutions
 pta_one <- function(df, mic, target_pct = 60) {
   per_subject <- df |>
     dplyr::group_by(id, arm, interval) |>
-    dplyr::summarise(ft = 100 * mean(Cu > mic), .groups = "drop")
+    dplyr::summarise(ft = 100 * mean(Cc_unbound > mic), .groups = "drop")
   per_subject |>
     dplyr::group_by(arm, interval) |>
     dplyr::summarise(PTA = 100 * mean(ft >= target_pct), .groups = "drop") |>
@@ -683,7 +683,7 @@ stopifnot(
   `4.79 L/h` describe a patient at the 1.4 mg/dL cohort median.
 * **Protein binding is fixed, not measured.** The 28% and 38% bound fractions
   are literature values the authors applied in the simulations (Methods 2.4.4,
-  and Limitations 4.3 flags this explicitly as a study limitation). `Cu` is
+  and Limitations 4.3 flags this explicitly as a study limitation). `Cc_unbound` is
   therefore a fixed multiple of `Cc` and carries no variability of its own.
 * **The covariate model is a raw reciprocal with no lower bound.** Clearance
   grows without limit as serum creatinine approaches zero. Simulations should

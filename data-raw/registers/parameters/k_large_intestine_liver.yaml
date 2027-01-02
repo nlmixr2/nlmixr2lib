@@ -5,5 +5,18 @@ role: Transfer rate constant from large intestine to liver.
 example_models:
 - Wang_2022_daidzein_equol_pbpk.R
 - Widjaja_2023_senecionineNoxide_rat_pbpk.R
+former_names:
+- name: Kll
+  now: k_large_intestine_liver_equol
+  models: 1
+  step: short-names
+- name: kb2
+  now: k_large_intestine_liver_sen
+  models: 1
+  step: short-names
+- name: kll
+  now: k_large_intestine_liver_equol
+  models: 1
+  step: short-names
 gloss: canonical transfer rate constant from large intestine to liver
 section: Paper-named mechanistic parameters

@@ -56,7 +56,7 @@ Straube_2025_omalizumab_1cmt <- function() {
 
     # Drug-target binding. Kd is fixed from an external source and koff is
     # estimated, so kon = koff / Kd is derived in model() (Equation 7).
-    lk2     <- log(3.288);        label("Dissociation (off) rate constant of drug-target binding (1/day)")  # Table 2, Omalizumab: koff = 3.288 1/day (pooled)
+    lkoff     <- log(3.288);        label("Dissociation (off) rate constant of drug-target binding (1/day)")  # Table 2, Omalizumab: koff = 3.288 1/day (pooled)
     lkd     <- fixed(log(2.3));   label("Equilibrium dissociation constant; Kd = koff/kon (nM)")     # Table 2 footnote *: Kd fixed at 2.3 nM from Stein and Ramakrishna. Table 2 reports the derived kon = koff/Kd = 1.430 1/(nM*day)
 
     # Target turnover. Figure 1: free target is synthesised at ksyn = keR*Rb
@@ -72,7 +72,7 @@ Straube_2025_omalizumab_1cmt <- function() {
     vc    <- exp(lvc)
     cl    <- exp(lcl)
     ka    <- exp(lka)
-    k2    <- exp(lk2)
+    koff    <- exp(lkoff)
     kd    <- exp(lkd)
     rbase_target <- exp(lrbase_target)
     kdeg  <- exp(lkdeg)
@@ -80,7 +80,7 @@ Straube_2025_omalizumab_1cmt <- function() {
 
     # Derived constants, exactly as Table 2 and Figure 1 define them.
     kel  <- cl / vc      # keD = CL/Vc
-    k1   <- k2 / kd      # kon = koff/Kd (Equation 7)
+    k1   <- koff / kd      # kon = koff/Kd (Equation 7)
     ksyn <- kdeg * rbase_target # ksyn = keR*Rb (Figure 1)
 
     # Mager-Jusko TMDD system, Straube 2025 Equation (2), with the
@@ -89,9 +89,9 @@ Straube_2025_omalizumab_1cmt <- function() {
     # AMOUNTS in nmol within the central volume vc, so every concentration is
     # state/vc and each bimolecular term carries one 1/vc.
     d/dt(depot)   <- -ka * depot
-    d/dt(central) <-  ka * depot - k1 * central * target / vc + k2 * complex - kel * central
-    d/dt(target)  <- -k1 * central * target / vc + k2 * complex + ksyn * vc - kdeg * target
-    d/dt(complex) <-  k1 * central * target / vc - k2 * complex - kint * complex
+    d/dt(central) <-  ka * depot - k1 * central * target / vc + koff * complex - kel * central
+    d/dt(target)  <- -k1 * central * target / vc + koff * complex + ksyn * vc - kdeg * target
+    d/dt(complex) <-  k1 * central * target / vc - koff * complex - kint * complex
 
     # Equation (3): the target starts at its drug-free steady state Rb.
     target(0) <- rbase_target * vc
@@ -104,8 +104,8 @@ Straube_2025_omalizumab_1cmt <- function() {
     # Observations. Figure 5a plots total drug (DT), total target (RT) and
     # free target (R); the FTBR is Equation (28).
     Cc          <- (central + complex) / vc
-    totalTarget <- (target + complex) / vc
-    freeTarget  <- target / vc
-    ftbr        <- freeTarget / rbase_target
+    target_total <- (target + complex) / vc
+    target_unbound  <- target / vc
+    ftbr        <- target_unbound / rbase_target
   })
 }

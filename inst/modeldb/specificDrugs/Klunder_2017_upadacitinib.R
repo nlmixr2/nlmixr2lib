@@ -80,9 +80,9 @@ Klunder_2017_upadacitinib <- function() {
     # log(30.172), and lvc_ra = log(146) because Klunder 2017 reports no
     # disease-state effect on the typical Vc/F (only on the Vc/F ISV variance).
     lka     <- log(12.3);         label("First-order absorption rate constant Ka (1/h)")                      # Klunder 2017 Table 3: Ka = 12.3 1/h, modeled as exp(theta) with theta = 2.51 (RSE 5.3%)
-    lcl_h   <- log(39.7);         label("Apparent oral clearance CL/F in healthy males at CrCL=107 (L/h)")    # Klunder 2017 Table 3: CL/F = 39.7 L/h, RSE 2% (healthy / male / CrCL=107 reference)
+    lcl_healthy   <- log(39.7);         label("Apparent oral clearance CL/F in healthy males at CrCL=107 (L/h)")    # Klunder 2017 Table 3: CL/F = 39.7 L/h, RSE 2% (healthy / male / CrCL=107 reference)
     lcl_ra  <- log(39.7 * 0.76);  label("Apparent oral clearance CL/F in RA males at CrCL=107 (L/h)")         # Klunder 2017 Table 3: CL/F * theta1 = 39.7 * 0.76 = 30.172 L/h (theta1 = 0.76, RSE 2.9%)
-    lvc_h   <- log(146);          label("Apparent central volume Vc/F in healthy males at WT=74 kg (L)")      # Klunder 2017 Table 3: Vc/F = 146 L, RSE 2.2%
+    lvc_healthy   <- log(146);          label("Apparent central volume Vc/F in healthy males at WT=74 kg (L)")      # Klunder 2017 Table 3: Vc/F = 146 L, RSE 2.2%
     lvc_ra  <- log(146);          label("Apparent central volume Vc/F in RA males at WT=74 kg (L)")           # Klunder 2017 Table 3: no disease-state effect on typical Vc/F; the cohort split affects only the Vc/F ISV variance (etalvc_h vs etalvc_ra below)
     lvp     <- log(64.3);         label("Apparent peripheral volume Vp/F (L)")                                # Klunder 2017 Table 3: Vp/F = 64.3 L, RSE 1.1%
     lq      <- log(3.23);         label("Apparent intercompartmental clearance Q/F (L/h)")                    # Klunder 2017 Table 3: Q/F = 3.23 L/h, RSE 2.5%
@@ -108,9 +108,9 @@ Klunder_2017_upadacitinib <- function() {
     # and the RA etas pair with lcl_ra / lvc_ra and are gated by
     # (1 - DIS_HEALTHY) in model().
     etalka    ~ 2.25                                                                                          # Klunder 2017 Table 3: %ISV Ka = 150%, RSE 39%; 1.50^2
-    etalcl_h  ~ 0.0256                                                                                        # Klunder 2017 Table 3: %ISV CL/F healthy = 16%, RSE 8.5%; 0.16^2
+    etalcl_healthy  ~ 0.0256                                                                                        # Klunder 2017 Table 3: %ISV CL/F healthy = 16%, RSE 8.5%; 0.16^2
     etalcl_ra ~ 0.0676                                                                                        # Klunder 2017 Table 3: %ISV CL/F RA = 26%, RSE 2.9%; 0.26^2
-    etalvc_h  ~ 0.0196                                                                                        # Klunder 2017 Table 3: %ISV Vc/F healthy = 14%, RSE 14%; 0.14^2
+    etalvc_healthy  ~ 0.0196                                                                                        # Klunder 2017 Table 3: %ISV Vc/F healthy = 14%, RSE 14%; 0.14^2
     etalvc_ra ~ 0.0729                                                                                        # Klunder 2017 Table 3: %ISV Vc/F RA = 27%, RSE 5.5%; 0.27^2
 
     # ---------------- Residual error (combined additive + proportional) ------
@@ -133,10 +133,10 @@ Klunder_2017_upadacitinib <- function() {
     # so the per-subject log-normal variance on CL/F is omega_h^2 = 0.0256
     # for healthy subjects and omega_ra^2 = 0.0676 for RA patients (mirror
     # for Vc/F: 0.0196 vs 0.0729).
-    lcl_eff    <- lcl_h * DIS_HEALTHY + lcl_ra * (1 - DIS_HEALTHY)
-    etalcl_eff <- etalcl_h * DIS_HEALTHY + etalcl_ra * (1 - DIS_HEALTHY)
-    lvc_eff    <- lvc_h * DIS_HEALTHY + lvc_ra * (1 - DIS_HEALTHY)
-    etalvc_eff <- etalvc_h * DIS_HEALTHY + etalvc_ra * (1 - DIS_HEALTHY)
+    lcl_eff    <- lcl_healthy * DIS_HEALTHY + lcl_ra * (1 - DIS_HEALTHY)
+    etalcl_eff <- etalcl_healthy * DIS_HEALTHY + etalcl_ra * (1 - DIS_HEALTHY)
+    lvc_eff    <- lvc_healthy * DIS_HEALTHY + lvc_ra * (1 - DIS_HEALTHY)
+    etalvc_eff <- etalvc_healthy * DIS_HEALTHY + etalvc_ra * (1 - DIS_HEALTHY)
 
     ka <- exp(lka + etalka)
     cl <- exp(lcl_eff + etalcl_eff

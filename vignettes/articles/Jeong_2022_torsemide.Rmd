@@ -331,7 +331,7 @@ reason to tune the model.
   Table 4 represents the IM-typical value, not the population-average
   value. The packaged model preserves this parameterisation directly. The
   new canonical covariate `CYP2C9_EM` was registered in
-  `inst/references/covariate-columns.md` alongside this extraction
+  `data-raw/registers/covariates/` alongside this extraction
   (ratified 2026-05-17) following the `CYP3A5_EXPR` precedent (functional
   allele = 1) so the paper's coefficient signs are preserved.
 - **OATP1B1 phenotypes mapped to SLCO1B1_HAP15 canonical indicators.**

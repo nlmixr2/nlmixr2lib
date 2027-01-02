@@ -659,7 +659,7 @@ N = 101, 42.5 mg/kg in N = 121).
   start days (-11 to -2) are not simulated.
 * **Canonical naming.** The maintainers ratified `lvmax_peripheral1` /
   `lkm_peripheral1` (bare `vmax_peripheral1` / `km_peripheral1`, IIV
-  `etalkm_peripheral1`) in `inst/references/parameter-names.md` for saturable
+  `etalkm_peripheral1`) in `data-raw/registers/parameters/` for saturable
   central-to-peripheral distribution (`Tmax` / `Tm` in Oostenbrink 2024).
 * **Errata check.** No correction notice or erratum was present in the PMC
   JATS record or Online Supplementary Appendix as of 2026-12-20.

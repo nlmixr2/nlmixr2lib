@@ -65,6 +65,8 @@ Gibson_2024_amikacin_hfim_aucmic_dcfumax <- function() {
     )
   )
 
+  paper_specific_compartments <- c("nadir_log_cfu_change")
+
   ini({
     # Amikacin MIC of the challenge strain; a measured design constant, not estimated.
     mic <- fixed(8)

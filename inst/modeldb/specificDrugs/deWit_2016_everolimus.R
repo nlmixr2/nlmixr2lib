@@ -209,7 +209,7 @@ deWit_2016_everolimus <- function() {
     # ------------------------------------------------------------
     # Occasion indicators for IOV on bioavailability. OCC is the
     # integer-valued canonical (oc1 / oc2 binary decomposition; see
-    # inst/references/covariate-columns.md OCC entry).
+    # data-raw/registers/covariates/ OCC entry).
     # ------------------------------------------------------------
     oc1 <- (OCC == 1)
     oc2 <- (OCC == 2)

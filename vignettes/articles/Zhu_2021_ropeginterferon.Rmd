@@ -74,7 +74,7 @@ table collects them.
 | `d/dt(central)` (total drug) | | Equation 3 |
 | `d/dt(total_target)` | | Equation 4 |
 | `total_target(0) = R0`, `ksyn = R0 * kdeg` | | Equation 5; Figure 1B |
-| free drug `cfree` | | Equation 6 |
+| free drug `Cc_unbound` | | Equation 6 |
 | `CL/F = 0.778 * (WT/70)^0.927` | | Equation 15 |
 
 # Unit check: kint and kdeg are per hour

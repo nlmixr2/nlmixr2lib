@@ -86,26 +86,26 @@ comments in `inst/modeldb/ddmore/Bizzotto_2016_glucose.R`):
 
 | Equation / parameter        | Value (typical, log / logit form) | Source location |
 |-----------------------------|-----------------------------------|-----------------|
-| `lkmg`                      | `log(3.88)` mmol/L                 | `glucoseKinetics.mdl` `STRUCTURAL` `typ_KmG` |
+| `lkm`                      | `log(3.88)` mmol/L                 | `glucoseKinetics.mdl` `STRUCTURAL` `typ_KmG` |
 | `lvmax0`                    | `log(338)` umol/min/m^2            | `STRUCTURAL` `typ_Vmax0` |
 | `lemax`                     | `log(4812)` umol/min/m^2           | `STRUCTURAL` `typ_Emax` |
 | `lgamma`                    | `log(1.62)`                        | `STRUCTURAL` `typ_gamma` |
-| `lkmi`                      | `log(784)` pmol/L                  | `STRUCTURAL` `typ_KmI` |
-| `lt12i`                     | `log(15.9)` min                    | `STRUCTURAL` `typ_t12I` |
-| `lt12g`                     | `fixed(log(0.7))` min              | `STRUCTURAL` `typ_t12G` (`fix = true`) |
-| `lvtot`                     | `log(12648)` mL                    | `STRUCTURAL` `typ_V` |
+| `lec50_vmax_insulin`                      | `log(784)` pmol/L                  | `STRUCTURAL` `typ_KmI` |
+| `lthalf_action_insulin`                     | `log(15.9)` min                    | `STRUCTURAL` `typ_t12I` |
+| `lthalf_action_glucose`                     | `fixed(log(0.7))` min              | `STRUCTURAL` `typ_t12G` (`fix = true`) |
+| `lv_total`                     | `log(12648)` mL                    | `STRUCTURAL` `typ_V` |
 | `lflambda3`                 | `log(0.0582 / 0.9418)`             | `STRUCTURAL` `typ_flambda3` |
 | `lflambda2`                 | `log(0.154  / 0.846)`              | `STRUCTURAL` `typ_flambda2` |
-| `lw1`                       | `log(0.609  / 0.391)`              | `STRUCTURAL` `typ_w1` |
+| `logitfq_channel1`                       | `log(0.609  / 0.391)`              | `STRUCTURAL` `typ_w1` |
 | `lfw2`                      | `log(0.901  / 0.099)`              | `STRUCTURAL` `typ_fw2` |
 | `lpflow`                    | `fixed(log(2688))` mL/min/m^2      | `STRUCTURAL` `typ_F` (`fix = true`, 3200*0.84) |
-| `etalkmg`                   | `~ 0.219` (log-scale variance)     | `VARIABILITY` `var_KmG` |
+| `etalkm`                   | `~ 0.219` (log-scale variance)     | `VARIABILITY` `var_KmG` |
 | `etalemax`                  | `~ 0.112`                          | `VARIABILITY` `var_Emax` |
 | `etalgamma + etalkmi` block | `c(0.111, -0.0752, 0.263)`         | `VARIABILITY` `var_gamma`, `corr_gamma_KmI = -0.44`, `var_KmI` |
-| `etalt12i`                  | `~ 0.151`                          | `VARIABILITY` `var_t12I` |
-| `etalvtot`                  | `~ 0.0557`                         | `VARIABILITY` `var_V` |
+| `etalthalf_action_insulin`                  | `~ 0.151`                          | `VARIABILITY` `var_t12I` |
+| `etalv_total`                  | `~ 0.0557`                         | `VARIABILITY` `var_V` |
 | `etalflambda3`              | `~ 0.179`                          | `VARIABILITY` `var_flambda3` |
-| `etalw1`                    | `~ 0.773`                          | `VARIABILITY` `var_w1` |
+| `etalogitfq_channel1`                    | `~ 0.773`                          | `VARIABILITY` `var_w1` |
 | `addSd`                     | `0.014` mmol/L                     | `VARIABILITY` `alpha`; observation `Y = G + alpha*epsilon`, `epsilon ~ N(0,1)` |
 | `d/dt(X1) = (GLU - X1) * log(2) / t12g`             | n/a | `MODEL_PREDICTION DEQ` |
 | `d/dt(X)  = (X1  - X)  * log(2) / t12g`             | n/a | `MODEL_PREDICTION DEQ` |

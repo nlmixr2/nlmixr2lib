@@ -407,7 +407,7 @@ oral.
 - **WHO PS draw uses the empirical 79 / 98 / 11 / 2 distribution.** The
   cohort's PS distribution is encoded directly (Table 1). PS values are
   treated as continuous-integer per the encoded covariate model
-  (canonical column `WHO_PS`, added to `inst/references/covariate-columns.md`
+  (canonical column `WHO_PS`, added to `data-raw/registers/covariates/`
   as part of this extraction). The `(1 - 0.12 * WHO_PS)` form means a
   WHO_PS = 3 patient has 36% lower CL than a reference WHO_PS = 0
   patient.

@@ -177,7 +177,7 @@ have no TNF in the model, as in the data, and are omitted.
 lloq <- data.frame(matrix = c("Serum", "Colon"), lloq = c(1.12, 2.81))
 sim_tnf <- sim |>
   dplyr::filter(group != "G1") |>
-  dplyr::select(label, day, Serum = freeTnf, Colon = freeTnf_colon) |>
+  dplyr::select(label, day, Serum = tnf_unbound, Colon = tnf_colon_unbound) |>
   tidyr::pivot_longer(c(Serum, Colon), names_to = "matrix", values_to = "tnf_nM") |>
   dplyr::mutate(tnf_pM = tnf_nM * 1000)
 
@@ -205,7 +205,7 @@ p <- as.list(mod_typ$theta)
 # Intrinsic serum clearance Vmax/Km: 0.015 (non-IBD) and 0.020 (IBD) mL/h (Results)
 cl_int <- c(healthy = exp(p$lvmax_healthy - p$lkm), ibd = exp(p$lvmax_ibd - p$lkm))
 # TNF synthesis rates: 0.028 nM/h serum, 0.49 nM/h colon (Results)
-ksyn <- c(serum = exp(p$lkdeg + p$lr0), colon = exp(p$lkdeg_colon + p$lr0_colon))
+ksyn <- c(serum = exp(p$lkdeg + p$lrbase_target), colon = exp(p$lkdeg_colon + p$lr0_colon))
 # CL_colon / L_colon: 1.06 (IBD) and 0.077 (non-IBD) (Results)
 cl_over_l <- c(
   ibd = exp(p$lcl_colon_ibd - p$lq_lymph_colon_ibd),
@@ -240,8 +240,8 @@ Untreated IBD baselines and early target engagement:
 
 ```{r checks-tnf}
 g2 <- at("G2", 24)
-tnf24 <- sapply(c("G3", "G4", "G5", "G6"), function(g) at(g, 24)$freeTnf * 1000)
-tnf24_red_g6 <- 100 * (1 - tnf24[["G6"]] / (g2$freeTnf * 1000))
+tnf24 <- sapply(c("G3", "G4", "G5", "G6"), function(g) at(g, 24)$tnf_unbound * 1000)
+tnf24_red_g6 <- 100 * (1 - tnf24[["G6"]] / (g2$tnf_unbound * 1000))
 knitr::kable(data.frame(
   Quantity = c(
     "Serum free TNF, isotype control (pM)",
@@ -249,14 +249,14 @@ knitr::kable(data.frame(
     paste("Serum free TNF at 24 h,", names(tnf24), "(pM)"),
     "G6 serum free TNF reduction at 24 h (%)"
   ),
-  Model = signif(c(g2$freeTnf * 1000, g2$freeTnf_colon * 1000, tnf24, tnf24_red_g6), 3),
+  Model = signif(c(g2$tnf_unbound * 1000, g2$tnf_colon_unbound * 1000, tnf24, tnf24_red_g6), 3),
   Paper = c("2.2 (mean)", "73 (mean)", rep("< 1.12 (BLQ)", 3), "", "22")
 ))
 
 stopifnot(
   # R0 = 2.22 pM and R0,colon = 420 pM map to the observed control-group means (Results)
-  abs(g2$freeTnf * 1000 / 2.2 - 1) < 0.05,
-  abs(g2$freeTnf_colon * 1000 / 73 - 1) < 0.05,
+  abs(g2$tnf_unbound * 1000 / 2.2 - 1) < 0.05,
+  abs(g2$tnf_colon_unbound * 1000 / 73 - 1) < 0.05,
   # Serum free TNF below the 1.12 pM LLOQ 24 h after the first dose in Groups 3-5
   all(tnf24[c("G3", "G4", "G5")] < 1.12),
   # Group 6 only partially suppressed (observed 22% reduction)
@@ -282,8 +282,8 @@ ratio_colon_24 <- g3_24$Ccolon / g1_24$Ccolon
 cplx <- sim |>
   dplyr::filter(group %in% c("G3", "G4", "G5", "G6"), time > 0) |>
   dplyr::summarise(
-    serum = max(ar / cfree_s),
-    colon = max(pmax(ar_colon1 / cfree_colon1, ar_colon2 / cfree_colon2))
+    serum = max(ar / cs_unbound),
+    colon = max(pmax(ar_colon1 / ccolon1_unbound, ar_colon2 / ccolon2_unbound))
   )
 knitr::kable(data.frame(
   Quantity = c(

@@ -87,6 +87,8 @@ Sathe_2025b_sacituzumab_pfs <- function() {
     notes = "The 277-patient exposure-response set less two ASCENT patients without PFS data. 204 PFS events (74.2%; Table S4). PFS was by blinded independent central review in ASCENT and by investigator assessment in IMMU-132-01, where central review was missing for most patients. The proportional-hazards assumption was formally violated for CAVG_tAB, but Schoenfeld and Martingale residuals showed limited bias and the model was accepted (Supplementary Section 1)."
   )
 
+  paper_specific_parameters <- c("ch0_pfs_12mo")
+
   ini({
     # Sathe 2025b Supplementary Table S10, PFS rows (log-hazard scale;
     # positive = higher risk of progression or death).

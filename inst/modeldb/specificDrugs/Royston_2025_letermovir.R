@@ -67,7 +67,7 @@ Royston_2025_letermovir <- function() {
   # provenance of the covariate screen.
   #
   # The list below covers every screened covariate that maps onto an existing
-  # canonical column in inst/references/covariate-columns.md. Royston 2025 also
+  # canonical column in data-raw/registers/covariates/. Royston 2025 also
   # screened the following, which have no canonical column and are recorded here
   # in prose rather than as list entries so that no new canonical is implied for
   # an effect that cannot be implemented: vomiting, nausea and mild-to-moderate

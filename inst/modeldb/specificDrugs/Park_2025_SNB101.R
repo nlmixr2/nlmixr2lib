@@ -118,7 +118,7 @@ Park_2025_SNB101 <- function() {
     label("Central volume of the nanoparticle forms, V1 = V6 (L)") # Table 2, 'V1 (=V6)' = 54.4 L; $THETA(2), $PK V6 = V1
     lvp_np <- log(287)
     label("Peripheral volume of the nanoparticle forms, V2 = V7 (L)") # Table 2, 'V2 (=V7)' = 287 L; $THETA(3), $PK V7 = V2
-    lq_np <- log(6.45)
+    lq_nanoparticle <- log(6.45)
     label("Intercompartmental clearance of the nanoparticle forms, Q1 = Q4 (L/h)") # Table 2, 'Q1 (=Q4)' = 6.45 L/h; $THETA(4), $PK Q4 = Q1
     lkrel <- log(64.4)
     label("Release rate constant, NP-irinotecan to S-irinotecan, k13 (1/h)") # Table 2, k13 = 64.4 1/h; $THETA(5)
@@ -189,7 +189,7 @@ Park_2025_SNB101 <- function() {
     cl <- exp(lcl + etalcl)
     vc_np <- exp(lvc_np + etalvc_np)
     vp_np <- exp(lvp_np + etalvp_np)
-    q_np <- exp(lq_np)
+    q_nanoparticle <- exp(lq_nanoparticle)
     krel <- exp(lkrel)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
@@ -211,8 +211,8 @@ Park_2025_SNB101 <- function() {
     vp_sn38g <- vp_sn38
 
     # Micro-constants, named after the control stream's K-block
-    k12 <- q_np / vc_np # K12 = K67
-    k21 <- q_np / vp_np # K21 = K76
+    k12 <- q_nanoparticle / vc_np # K12 = K67
+    k21 <- q_nanoparticle / vp_np # K21 = K76
     k34 <- q / vc
     k43 <- q / vp
     k35 <- q2 / vc

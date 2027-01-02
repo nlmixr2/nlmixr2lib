@@ -460,7 +460,7 @@ change their AUC0-inf (since CL is independent of WBC).
   the reduction was not retained as a structural covariate in the
   published analysis.
 - **WBC unit translation.** Bogason 2011 reports WBC as 10^6 cells/mL of
-  blood. The canonical `WBC` unit in `inst/references/covariate-columns.md`
+  blood. The canonical `WBC` unit in `data-raw/registers/covariates/`
   is 10^9 cells/L. The two are numerically identical (1 x 10^6 cells/mL =
   1 x 10^9 cells/L) so no rescaling of the published 0.0138 coefficient is
   required.

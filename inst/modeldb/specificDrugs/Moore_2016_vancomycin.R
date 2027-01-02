@@ -26,7 +26,7 @@ Moore_2016_vancomycin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Moore 2016 Table 1: mean 84 mL/min, SD 37 (n = 14). Centering value 84 mL/min confirmed in Figure 4 caption. Cockcroft-Gault method per Moore 2016 Table 1 footnote ('Renal impairment definition based on creatinine clearance calculated using the Cockcroft-Gault equation'). Stored under the canonical CRCL column with units mL/min (raw Cockcroft-Gault, not BSA-normalized), matching the existing Delattre_2010_amikacin.R and Goti_2018_vancomycin.R precedents in inst/references/covariate-columns.md. Used with an additive linear effect on the typical value of CL: CL_typ = 2.83 + 0.0154 * (CRCL - 84) (Moore 2016 Table 2 CLCRCL row).",
+      notes = "Moore 2016 Table 1: mean 84 mL/min, SD 37 (n = 14). Centering value 84 mL/min confirmed in Figure 4 caption. Cockcroft-Gault method per Moore 2016 Table 1 footnote ('Renal impairment definition based on creatinine clearance calculated using the Cockcroft-Gault equation'). Stored under the canonical CRCL column with units mL/min (raw Cockcroft-Gault, not BSA-normalized), matching the existing Delattre_2010_amikacin.R and Goti_2018_vancomycin.R precedents in data-raw/registers/covariates/. Used with an additive linear effect on the typical value of CL: CL_typ = 2.83 + 0.0154 * (CRCL - 84) (Moore 2016 Table 2 CLCRCL row).",
       source_name = "CRCL"
     )
   )

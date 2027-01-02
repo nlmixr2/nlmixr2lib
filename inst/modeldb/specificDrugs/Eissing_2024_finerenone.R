@@ -62,7 +62,7 @@ Eissing_2024_finerenone <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power scaling on CL/F and inversely on F1 with reference 71 g/L (= 7.1 g/dL FIGARO-DKD median in the supplement code). The supplement reports the reference and coefficient in g/dL; the model converts the canonical TPRO g/L input to g/dL inline via tpro_gdL <- TPRO * 0.1 so the structural coefficient remains aligned with its original calibration (per inst/references/covariate-columns.md TPRO Section g/L canonical convention).",
+      notes = "Power scaling on CL/F and inversely on F1 with reference 71 g/L (= 7.1 g/dL FIGARO-DKD median in the supplement code). The supplement reports the reference and coefficient in g/dL; the model converts the canonical TPRO g/L input to g/dL inline via tpro_gdL <- TPRO * 0.1 so the structural coefficient remains aligned with its original calibration (per data-raw/registers/covariates/ TPRO Section g/L canonical convention).",
       source_name = "PROT"
     )
   )

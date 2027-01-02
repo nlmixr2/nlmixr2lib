@@ -27,6 +27,9 @@ notes: 'The HIGH threshold is **`>= 9100 IU/mL`**, stated in the Sun 2025 Table 
   model, with very-low and low pooled into the reference -- so this single indicator
   carries the whole published covariate and no `CMVDNA_LOW` sibling is needed for
   these models. A future paper fitting the three levels separately should register
-  the decomposed set rather than overloading this name. Scope: specific.'
+  the decomposed set rather than overloading this name. **Distinct from `CMV_VIREMIC_BL`**,
+  which is a detectable-vs-undetectable dichotomy (above vs below the assay detection
+  limit) rather than this high-vs-low/very-low threshold on an already-detectable baseline
+  CMV DNA load. Scope: specific.'
 gloss: canonical for high baseline plasma CMV DNA load indicator
 section: Infectious disease

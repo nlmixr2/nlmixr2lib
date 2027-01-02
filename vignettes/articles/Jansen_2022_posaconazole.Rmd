@@ -88,14 +88,14 @@ The final model (Results, Pharmacokinetic model; Figure S1; supplementary
 | `cov_citrulline_lt10_fdepot` | 0.761 | Table 2 final, 'Mucositis impact on F'; `$THETA(9)` |
 | `cov_wt_cl`, `cov_wt_vc`, `cov_wt_ka` | 0.75, 1, -0.25 (fixed) | Methods, Pharmacokinetic model; `$PK` |
 | `etalclint`, `etalvc`, `etalka`, `etalfdepot` | 0.257, 0.474, 0.467, 0.25 | `$OMEGA`; Table 2 final %CV 54.1, 77.9, 77.1, 53.3 |
-| `propSd`, `propSd_Cu` | sqrt(0.0367), sqrt(0.06) | `$SIGMA BLOCK(2)`; Table 2 final %CV 19.3, 24.9 |
+| `propSd`, `propSd_Cc_unbound` | sqrt(0.0367), sqrt(0.06) | `$SIGMA BLOCK(2)`; Table 2 final %CV 19.3, 24.9 |
 | Hepatic blood flow QH | 90 L/h x (WT/70)^0.75 | Methods; `$PK` QH |
 | `fq` (QHP) | QH x (1 - HCT/100) | Eq. 1; `$PK` QHP |
 | `eh`, `clh` | well-stirred | Eqs. 2-3; `$PK` EH, CLH |
 | `v_liver` (VL) | 0.822 x BSA^(1.108 x AGE^-0.022) | Eq. 4; `$PK` POWER, VL |
 | BSA (Du Bois) | 0.007184 x WT^0.425 x HT^0.725 | `$PK` BSA |
 | ODEs | k12, k21, k14, k41, k40, ka | Figure S1; `$PK` micro-constants, ADVAN5 |
-| `Cu` | fu x Cc | Eq. 5; `$ERROR` CU |
+| `Cc_unbound` | fu x Cc | Eq. 5; `$ERROR` CU |
 
 # Typical-value replication of Figure 2
 
@@ -358,7 +358,7 @@ ev_study <- dplyr::bind_rows(
 sim_study <- rxode2::rxSolve(mod_typical, ev_study, returnType = "data.frame")
 
 sim_study |>
-  dplyr::select(time, Total = Cc, Unbound = Cu) |>
+  dplyr::select(time, Total = Cc, Unbound = Cc_unbound) |>
   tidyr::pivot_longer(-time) |>
   ggplot(aes(time / 24, value)) +
   geom_line() +
@@ -366,7 +366,7 @@ sim_study |>
   labs(x = "Time (days)", y = "Posaconazole (mg/L)",
        caption = "Typical patient, IV days 1-7 then oral; 200 mg from day 13.")
 
-stopifnot(isTRUE(all.equal(sim_study$Cu, 0.027 * sim_study$Cc)))
+stopifnot(isTRUE(all.equal(sim_study$Cc_unbound, 0.027 * sim_study$Cc)))
 ```
 
 # PKNCA validation

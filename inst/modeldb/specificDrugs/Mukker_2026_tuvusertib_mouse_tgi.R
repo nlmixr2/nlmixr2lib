@@ -88,7 +88,7 @@ Mukker_2026_tuvusertib_mouse_tgi <- function() {
     ltumor_lin_growth  <- fixed(log(6.4));     label("Tumor growth rate during the later linear phase (mm^3/h)")                # Table S1: lambda1 = 6.4 Vol/h
     ldamage_transit   <- fixed(log(0.0003));  label("Rate at which damaged cells progress through the death chain (1/h)")           # Table S1: k1 = 0.0003 1/h
     ldrug_slope       <- fixed(log(0.00002)); label("Rate of drug-induced irreversible cell damage; k2 (1/(h*ng/mL))")                  # Table S1: k2 = 0.00002 1/h/conc.
-    psi              <- fixed(20);           label("Switch sharpness between the exponential and linear growth phases (unitless)")     # Table S1: psi = 20
+    pow_growth_switch              <- fixed(20);           label("Switch sharpness between the exponential and linear growth phases (unitless)")     # Table S1: psi = 20
 
     # Randomisation tumor volume. NOT reported anywhere in Mukker 2026 or its
     # supplement; assumed from the Figure 4c y-axis, whose curves all originate
@@ -139,7 +139,7 @@ Mukker_2026_tuvusertib_mouse_tgi <- function() {
     drugEffectCyclingCells <- drugSlope * Cc
 
     d/dt(cycling_cells)  <- tumorExpGrowth * cycling_cells /
-                             (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^psi)^(1 / psi) -
+                             (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^pow_growth_switch)^(1 / pow_growth_switch) -
                             drugEffectCyclingCells * cycling_cells
     d/dt(damaged_cells1) <- drugEffectCyclingCells * cycling_cells - damageTransit * damaged_cells1
     d/dt(damaged_cells2) <- damageTransit * (damaged_cells1 - damaged_cells2)

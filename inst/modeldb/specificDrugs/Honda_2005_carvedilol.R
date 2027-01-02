@@ -31,10 +31,7 @@ Honda_2005_carvedilol <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "lclf",
-    "lvf"
-  )
+  paper_specific_parameters <- c("lratiocl", "lratiov")
 
   compartmentData <- list(
     central_r = list(analyte = "R-enantiomer of carvedilol", units = "mg", specimen = "plasma", verified = FALSE),
@@ -83,7 +80,7 @@ Honda_2005_carvedilol <- function() {
         "'Genotyping of CYP2D6'). Cohort distribution: 5 *1/*1, 1 *1/*2,",
         "12 *1/*10, 3 *2/*10, 2 *10/*10. No null alleles (*5 or *14)",
         "detected. The broader canonical CYP2D6_PM (poor-metabolizer",
-        "indicator) in inst/references/covariate-columns.md is used here",
+        "indicator) in data-raw/registers/covariates/ is used here",
         "as documentation only; downstream users who want the *10-carrier",
         "stratification effect can post-process the Bayes-estimate output",
         "rather than re-fit with CYP2D6 as a covariate."
@@ -127,8 +124,8 @@ Honda_2005_carvedilol <- function() {
     # theta_3^S and theta_4^S onto log-additive S/R ratios lratiocl /
     # lratiov so that R-enantiomer parameters use lclf / lvf alone and
     # S-enantiomer parameters use lclf + lratiocl and lvf + lratiov.
-    lclf     <- log(1.01) ; label("R-carvedilol CL/F per kg body weight (L/h/kg)") # Honda 2005 Table 1: theta_1 = 1.01 L/h/kg (95% CI 0.84-1.18)
-    lvf      <- log(2.53) ; label("R-carvedilol V/F per kg body weight (L/kg)")    # Honda 2005 Table 1: theta_2 = 2.53 L/kg (95% CI 2.04-3.02)
+    lcl_r     <- log(1.01) ; label("R-carvedilol CL/F per kg body weight (L/h/kg)") # Honda 2005 Table 1: theta_1 = 1.01 L/h/kg (95% CI 0.84-1.18)
+    lvc_r      <- log(2.53) ; label("R-carvedilol V/F per kg body weight (L/kg)")    # Honda 2005 Table 1: theta_2 = 2.53 L/kg (95% CI 2.04-3.02)
     lratiocl <- log(2.13) ; label("Log S/R ratio for CL/F; theta_3 (unitless)")              # Honda 2005 Table 1: theta_3 = 2.13 (95% CI 1.64-2.62)
     lratiov  <- log(2.94) ; label("Log S/R ratio for V/F; theta_4 (unitless)")               # Honda 2005 Table 1: theta_4 = 2.94 (95% CI 1.98-3.90)
 
@@ -139,7 +136,7 @@ Honda_2005_carvedilol <- function() {
     # c(var(etalclf), cov, var(etalvf)) per nlmixr2 block syntax.
     # Honda reports omega_CL/F,V/F = 0.130, giving correlation
     # rho = 0.130 / sqrt(0.130 * 0.161) = 0.898 (paper says 0.899).
-    etalclf + etalvf ~ c(0.130, 0.130, 0.161)
+    etalcl_r + etalvc_r ~ c(0.130, 0.130, 0.161)
     # Honda 2005 Table 1: omega^2(CL/F) = 0.130 (95% CI 0.073-0.187);
     #                     omega^2(V/F)  = 0.161 (95% CI 0.054-0.268);
     #                     omega(CL/F,V/F) = 0.130 (95% CI 0.058-0.202).
@@ -184,10 +181,10 @@ Honda_2005_carvedilol <- function() {
     # parser sees a single fixed-effect parameter per eta-bearing
     # exponential (otherwise it errors "2+ population parameters in a
     # single mu-referenced expression").
-    cl_r <- exp(lclf + etalclf) * WT
-    cl_s <- exp(lclf + etalclf) * exp(lratiocl) * WT
-    v_r  <- exp(lvf  + etalvf)  * WT
-    v_s  <- exp(lvf  + etalvf)  * exp(lratiov)  * WT
+    cl_r <- exp(lcl_r + etalcl_r) * WT
+    cl_s <- exp(lcl_r + etalcl_r) * exp(lratiocl) * WT
+    v_r  <- exp(lvc_r  + etalvc_r)  * WT
+    v_s  <- exp(lvc_r  + etalvc_r)  * exp(lratiov)  * WT
 
     kel_r <- cl_r / v_r
     kel_s <- cl_s / v_s

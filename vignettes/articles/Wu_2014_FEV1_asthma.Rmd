@@ -59,16 +59,16 @@ paper's three published values.
 
 | Equation / parameter | Value | Source location |
 |----------------------|------:|-----------------|
-| `theta_age` (rate of change with AGE) | 0.0137 1/year | Table 2 NONMEM final (theta1; RSE 16.1%) |
-| `theta_ht` (rate of change with HT) | 0.0169 1/cm | Table 2 NONMEM final (theta2; RSE 2.20%) |
-| `theta_int` (reference intercept, White / Mexican American) | 1.89 | Table 2 NONMEM final (theta3 White/Mexican; RSE 1.78%) |
+| `coef_age_fev1` (rate of change with AGE) | 0.0137 1/year | Table 2 NONMEM final (theta1; RSE 16.1%) |
+| `coef_ht_fev1` (rate of change with HT) | 0.0169 1/cm | Table 2 NONMEM final (theta2; RSE 2.20%) |
+| `neg_intercept_fev1` (reference intercept, White / Mexican American) | 1.89 | Table 2 NONMEM final (theta3 White/Mexican; RSE 1.78%) |
 | `cov_race_black_int` (additive delta for RACE_BLACK = 1) | 0.15 | Table 2: 2.04 (African American) - 1.89 (White/Mexican); paper Results "the FEV1 level ... was significantly lower in African American children with asthma" |
 | `cov_race_other_int` (additive delta for RACE_OTHER = 1) | 0.06 | Table 2: 1.95 (Others) - 1.89 (White/Mexican) |
 | `cov_conmed_budesonide_fev1` (additive budesonide effect on FEV1) | 0.103 L | Table 2 NONMEM final (theta_drugeffect; RSE 14.1%); paper Results "FEV1 with long-term treatment of budesonide was predicted to be 0.103 +/- 0.129 higher" |
-| IIV SD on `theta_age` (`etatheta_age`) | 0.00722 | Table 2 NONMEM final (shrinkage 32.9%); variance 5.21e-5 |
-| IIV SD on `theta_int` (`etatheta_int`) | 0.0912 | Table 2 NONMEM final (shrinkage 26.4%); variance 8.32e-3 |
+| IIV SD on `coef_age_fev1` (`etacoef_age_fev1`) | 0.00722 | Table 2 NONMEM final (shrinkage 32.9%); variance 5.21e-5 |
+| IIV SD on `neg_intercept_fev1` (`etaneg_intercept_fev1`) | 0.0912 | Table 2 NONMEM final (shrinkage 26.4%); variance 8.32e-3 |
 | IIV SD on `cov_conmed_budesonide_fev1` | 0.129 L | Table 2 NONMEM final (shrinkage 67.3%); variance 1.66e-2 |
-| IIV on `theta_ht` (theta2) | fixed to 0 | Paper Results: "theta2's interindividual variability was very small (less than 10^-6) ... fixed to zero" |
+| IIV on `coef_ht_fev1` (theta2) | fixed to 0 | Paper Results: "theta2's interindividual variability was very small (less than 10^-6) ... fixed to zero" |
 | Proportional residual CV | 5.91% | Table 2 NONMEM final intraindividual variability proportional (shrinkage 4.52%) |
 | Additive residual SD | 0.0863 L | Table 2 NONMEM final intraindividual variability additive (shrinkage 4.52%) |
 | Exponential structural model selected over linear | n/a | Methods: "The best prediction for FEV1 was achieved by an exponential function of age and height"; Table E1 (supplementary) reports the AIC comparison favouring the exponential form |
@@ -88,7 +88,7 @@ cm at age 9 per WHO 2007 references) and the SD is too large to be a
 unit-conversion artefact alone -- the values appear to be either centred
 deviations or a column-labelling error in the published Table 1. The
 structural model itself uses HT in cm at the per-observation level and the
-fitted `theta_ht = 0.0169 1/cm` is consistent with the published model
+fitted `coef_ht_fev1 = 0.0169 1/cm` is consistent with the published model
 predictions in Figures 1 and 2, so this vignette assumes the model is to be
 applied with absolute standing height in cm (the convention assumed in
 paediatric spirometry references such as Hankinson 1999) and treats Table 1's
@@ -200,16 +200,23 @@ superimposed, split into two panels -- (A) placebo + nedocromil pooled and
 (B) budesonide. The paper-reported behaviour is a steady rise of FEV1 with
 age, with the budesonide arm sitting ~0.10 L above the placebo arm at every
 age. We reproduce the typical-value backbone of that VPC (the deterministic
-expectation across the median height-for-age curve of the cohort) below.
+expectation across the interpolated height-for-age curve of the cohort) below.
+Because `approxfun()` is defined only within the cohort's realised age span
+(`r sprintf("%.2f to %.2f years", min(cohort$AGE), max(cohort$AGE))`), `age_grid`
+is clipped to `range(cohort$AGE)` (5.1 to 12.9 years) rather than clamped with
+`rule = 2`: height in the virtual cohort is drawn with individual scatter, so
+clipping avoids extrapolating a noisy endpoint subject's height past the ages
+the cohort actually covers.
 
-```{r figure-2-typical, fig.cap = "Typical-value FEV1 vs age for the budesonide arm and the pooled placebo + nedocromil arm (median-height-for-age curve)."}
-# Build a smooth age sweep at the cohort-median height for each arm. The
-# paper's Figure 2 is a function of age alone (height co-varies with age in
-# children), so we approximate the median-height-for-age relationship by
-# linearly interpolating cohort height over the 5 to 13 year range.
-ht_smoother <- with(cohort, approxfun(AGE, HT, ties = list("ordered", mean)))
+```{r figure-2-typical, fig.cap = "Typical-value FEV1 vs age for the budesonide arm and the pooled placebo + nedocromil arm (cohort height-for-age curve, clipped to the cohort's realised age range)."}
+# Build an age sweep over the cohort's realised age range. Use `ties = mean`
+# (not `ties = list("ordered", mean)`, because cohort$AGE is randomly drawn
+# and unsorted) and clip age_grid to range(cohort$AGE) so every grid point
+# lies inside the cohort's support without endpoint clamping.
+ht_smoother <- with(cohort, approxfun(AGE, HT, ties = mean))
 
 age_grid <- seq(5, 13, by = 0.1)
+age_grid <- age_grid[age_grid >= min(cohort$AGE) & age_grid <= max(cohort$AGE)]
 trajectory <- tidyr::expand_grid(
   AGE = age_grid,
   arm = c("placebo+nedocromil", "budesonide")
@@ -387,31 +394,31 @@ values exactly.
   three independent thetas for the race-stratified intercept (Table 2:
   1.89 for White / Mexican American, 2.04 for African American, 1.95 for
   Other). The model file re-parameterises this as one reference intercept
-  (`theta_int = 1.89`, White / Mexican American reference) plus two
+  (`neg_intercept_fev1 = 1.89`, White / Mexican American reference) plus two
   additive race deltas (`cov_race_black_int = 0.15`, `cov_race_other_int =
   0.06`). This is an exact algebraic reparameterisation: at any subject's
   (RACE_BLACK, RACE_OTHER) covariate setting, summing the reference
   intercept plus the indicator-weighted deltas reproduces the paper's
   three published intercept values. The deltas inherit no separate IIV
-  (the IIV is on `theta_int` itself).
+  (the IIV is on `neg_intercept_fev1` itself).
 - **Nedocromil pooled into the placebo reference.** The paper found no
   significant FEV1 effect for nedocromil and pooled it with placebo for
   the treatment-arm covariate. The model file follows that pooling:
   `CONMED_BUDESONIDE = 0` covers both placebo and nedocromil arms; the
   estimated treatment effect (`cov_conmed_budesonide_fev1 = 0.103 L`)
   applies only to budesonide-arm subjects.
-- **`theta_ht` IIV fixed to 0.** The paper reports the inter-individual
+- **`coef_ht_fev1` IIV fixed to 0.** The paper reports the inter-individual
   variability of theta2 (rate of change with height) as "very small
   (less than 10^-6)" and fixed it to zero in the final model. The model
   file does not declare an `etatheta_ht`; only the three estimated IIVs
-  (on `theta_age`, `theta_int`, `cov_conmed_budesonide_fev1`) appear in
+  (on `coef_age_fev1`, `neg_intercept_fev1`, `cov_conmed_budesonide_fev1`) appear in
   `ini()`.
 - **Table 1 height values treated as a transcription anomaly.** Paper
   Table 1 reports mean (SD) height values around 55-57 (~28) cm across
   the three arms, which are implausibly low for 9-year-old children
   (~125 to 135 cm at age 9 per WHO 2007 references). The structural
   model itself uses HT in cm at the per-observation level and the
-  fitted `theta_ht = 0.0169 1/cm` is consistent with the published
+  fitted `coef_ht_fev1 = 0.0169 1/cm` is consistent with the published
   Figures 1 and 2, so the model file (and this vignette) assume absolute
   standing height in cm. Treat Table 1's "Height" column as a probable
   baseline-deviation or unit-label anomaly, not as the units the model

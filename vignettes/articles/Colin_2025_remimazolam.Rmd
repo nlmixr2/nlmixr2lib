@@ -81,7 +81,7 @@ each back-transforms to the Table 4 entry.
 | `lhill` (gamma) | log 3.56 | Table 5 |
 | `lec50`, `ldec50_umss2`, `ldec50_umss3` | log 206, 224, 347 ng/mL | Table 5; equations 1-2 |
 | `lec50_fentanyl`, `ldec50_umss2_fentanyl`, `ldec50_umss3_fentanyl` | log 0.560, 1.60, 4.14 ng/mL | Table 5 |
-| `beta2_u50` (Minto interaction) | 0, fixed | SDC1 THETA(23) '0 FIX'; Discussion |
+| `interaction_remimazolam_fentanyl` (Minto interaction) | 0, fixed | SDC1 THETA(23) '0 FIX'; Discussion |
 | IIV remimazolam EC50 (all three categories) | 68.2 % (omega^2 = 0.682^2) | Table 5; SDC1 `EC50_k = TVEC50_k * EXP(ETA(1))` |
 | IIV gamma, fentanyl EC50 | omega^2 = 0.01, fixed | SDC1 $OMEGA '1E-2 FIX' |
 | Effect compartments `d/dt(effect) = ke0 * (Cc - effect)` | -- | SDC1 $DES DADT(12), DADT(13) |
@@ -613,9 +613,9 @@ directly, agree closely.
   supplement's `OPIOID` flag only zeroes a fentanyl concentration that is
   already zero without fentanyl doses, so no flag column is needed.
 * **Minto interaction.** The interaction coefficient is fixed to 0 (additive
-  interaction) as in the source; it is kept as the parameter `beta2_u50` so a
+  interaction) as in the source; it is kept as the parameter `interaction_remimazolam_fentanyl` so a
   user can explore synergy or infra-additivity. The supplement computes it
-  only when fentanyl is present; with `beta2_u50 = 0` the guard has no
+  only when fentanyl is present; with `interaction_remimazolam_fentanyl = 0` the guard has no
   effect.
 * **UMSS 4.** Not observed before rescue sedation, so the model has four
   categories (0-3) and `prob_umss3` is P(UMSS >= 3). The ordinal observation

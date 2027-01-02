@@ -132,7 +132,7 @@ Standing_2018_ceftriaxone <- function() {
     # Residual error (stream $SIGMA variances; Y = IPRED*(1+EPS) + EPS)
     propSd <- 0.19039; label("Proportional residual SD, total ceftriaxone (fraction)") # stream $SIGMA(3) 0.0362471 -> sqrt = 0.1904; Table 2 '19%'
     addSd <- 0.22361; label("Additive residual SD, total ceftriaxone (mg/L)") # stream $SIGMA(4) 0.05 (not FIX) -> sqrt = 0.2236
-    propSd_Cu <- 0.26663; label("Proportional residual SD, unbound ceftriaxone (fraction)") # stream $SIGMA(1) 0.0710923 -> sqrt = 0.2666; Table 2 '27%'; additive $SIGMA(2) is 0 FIX
+    propSd_Cc_unbound <- 0.26663; label("Proportional residual SD, unbound ceftriaxone (fraction)") # stream $SIGMA(1) 0.0710923 -> sqrt = 0.2666; Table 2 '27%'; additive $SIGMA(2) is 0 FIX
   })
 
   model({
@@ -164,15 +164,15 @@ Standing_2018_ceftriaxone <- function() {
     # Total central concentration and the unbound concentration from
     # instantaneous Michaelis-Menten binding (Methods equations; stream $DES)
     Cc <- central / vc
-    Cu <- 0.5 * ((Cc - bmax_pb - kd_pb) + sqrt((Cc - bmax_pb - kd_pb)^2 + 4 * kd_pb * Cc))
+    Cc_unbound <- 0.5 * ((Cc - bmax_pb - kd_pb) + sqrt((Cc - bmax_pb - kd_pb)^2 + 4 * kd_pb * Cc))
 
     # Only unbound drug leaves the central compartment. The stream writes
     # K*A(1)*FU with FU = CFREE/CTOT; A(1)*FU = Cu*vc avoids 0/0 before a dose.
-    d/dt(central) <- -(kel + k12 + k13) * Cu * vc + k21 * peripheral1 + k31 * peripheral2
-    d/dt(peripheral1) <- k12 * Cu * vc - k21 * peripheral1
-    d/dt(peripheral2) <- k13 * Cu * vc - k31 * peripheral2
+    d/dt(central) <- -(kel + k12 + k13) * Cc_unbound * vc + k21 * peripheral1 + k31 * peripheral2
+    d/dt(peripheral1) <- k12 * Cc_unbound * vc - k21 * peripheral1
+    d/dt(peripheral2) <- k13 * Cc_unbound * vc - k31 * peripheral2
 
     Cc ~ add(addSd) + prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

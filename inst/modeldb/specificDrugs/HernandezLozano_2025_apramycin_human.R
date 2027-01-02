@@ -42,7 +42,26 @@ HernandezLozano_2025_apramycin_human <- function() {
     "bact_s2b",
     "bact_d2b"
   )
-  paper_specific_parameters <- c("gam")
+  paper_specific_parameters <- c(
+    "lkg1ken591",
+    "lkg1k_atcc",
+    "redukgk_en591",
+    "redukgk_atcc",
+    "lkdk_en591",
+    "lkdk_atcc",
+    "kadak",
+    "lbmaxk",
+    "linock",
+    "lkg1ben591",
+    "lkg1batcc",
+    "redukgb_en591",
+    "redukgb_atcc",
+    "lkdb_en591",
+    "lkdb_atcc",
+    "kadab",
+    "lbmaxb",
+    "linocb"
+  )
 
   compartmentData <- list(
     central = list(analyte = "apramycin", units = "mg", specimen = "plasma", verified = TRUE),
@@ -200,7 +219,7 @@ HernandezLozano_2025_apramycin_human <- function() {
     lbmaxb <- fixed(log(10^7.07)); label("Log maximum bacterial density in bladder; per organ (CFU)")                           # Table 1: Bmax,b = 7.07 log10 CFU/organ, Fixed
     linocb <- fixed(log(10^5)); label("Log initial bacterial density in bladder; per organ (CFU)")                              # Methods, Prediction of human efficacy: "initial bacterial densities were set to 10^6 and 10^5 per organ for kidneys and bladder, respectively"
 
-    gam <- fixed(1); label("Power on the MIC-normalized drug effect, kidneys and bladder (unitless)")                      # Table 1: gamma = 1, Fixed (kidneys and bladder)
+    pow_drug_effect <- fixed(1); label("Power on the MIC-normalized drug effect, kidneys and bladder (unitless)")                      # Table 1: gamma = 1, Fixed (kidneys and bladder)
 
     # ---- Inter-individual variability (Zhao 2022 Table 2, plasma+urine) --
     # Reported as CV%; converted with omega^2 = log(CV^2 + 1) per the table
@@ -279,27 +298,27 @@ HernandezLozano_2025_apramycin_human <- function() {
     d/dt(urine) <- fe * kel * central
 
     Cc <- central / vc
-    cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     # ---- 3. Drug effect, kidney (pH 7.4) ---------------------------------
-    cmick <- cu / micKidney
-    kdrug1k <- slope_sk * cmick^gam
-    kdrug2k <- slope_rk * cmick^gam
+    cmick <- Cc_unbound / micKidney
+    kdrug1k <- slope_sk * cmick^pow_drug_effect
+    kdrug2k <- slope_rk * cmick^pow_drug_effect
     kada1to2k <- kadak * cmick
 
-    btotk <- bact_s1k + bact_d1k + bact_s2k + bact_d2k
-    ksr1k <- (kg1k - kdk) * btotk / bmaxk
-    ksr2k <- (kg2k - kdk) * btotk / bmaxk
+    b_kidney_total <- bact_s1k + bact_d1k + bact_s2k + bact_d2k
+    ksr1k <- (kg1k - kdk) * b_kidney_total / bmaxk
+    ksr2k <- (kg2k - kdk) * b_kidney_total / bmaxk
 
     # ---- 4. Drug effect, bladder (pH 6) ----------------------------------
-    cmicb <- cu / micBladder
-    kdrug1b <- slope_sb * cmicb^gam
-    kdrug2b <- slope_rb * cmicb^gam
+    cmicb <- Cc_unbound / micBladder
+    kdrug1b <- slope_sb * cmicb^pow_drug_effect
+    kdrug2b <- slope_rb * cmicb^pow_drug_effect
     kada1to2b <- kadab * cmicb
 
-    btotb <- bact_s1b + bact_d1b + bact_s2b + bact_d2b
-    ksr1b <- (kg1b - kdb) * btotb / bmaxb
-    ksr2b <- (kg2b - kdb) * btotb / bmaxb
+    b_bladder_total <- bact_s1b + bact_d1b + bact_s2b + bact_d2b
+    ksr1b <- (kg1b - kdb) * b_bladder_total / bmaxb
+    ksr2b <- (kg2b - kdb) * b_bladder_total / bmaxb
 
     # ---- 5. Bacterial system in the kidneys (Figure 1) -------------------
     d/dt(bact_s1k) <- kg1k * bact_s1k - (kdk + kdrug1k) * bact_s1k -
@@ -324,8 +343,8 @@ HernandezLozano_2025_apramycin_human <- function() {
     bact_s1b(0) <- exp(linocb)
 
     # ---- 8. Observations --------------------------------------------------
-    cfuKidney <- log10(btotk + 1e-6)
-    cfuBladder <- log10(btotb + 1e-6)
+    cfuKidney <- log10(b_kidney_total + 1e-6)
+    cfuBladder <- log10(b_bladder_total + 1e-6)
 
     Cc ~ prop(propSd)
     cfuKidney ~ add(addSd_cfuKidney)

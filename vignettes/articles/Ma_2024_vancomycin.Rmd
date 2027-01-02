@@ -714,7 +714,7 @@ consequent risk of subtherapeutic exposure.
   variables against the empirical-Bayes parameters by Spearman
   correlation and then by stepwise forward inclusion / backward
   elimination, and retained only `CLcr` on CL. Those with a canonical
-  column in `inst/references/covariate-columns.md` are recorded in the
+  column in `data-raw/registers/covariates/` are recorded in the
   model file's `covariatesDataExcluded` for provenance; the remainder
   (SOFA score, dialysis, uric acid, respiratory failure type,
   co-medication count, diabetes, hypertension, hyperlipidemia, and

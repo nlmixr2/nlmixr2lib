@@ -54,6 +54,8 @@ Oualha_2018_enoxaparin <- function() {
     notes = "Per Table 1 of Oualha 2018. 19 of 22 patients required perioperative vasopressor support (norepinephrine). Acute renal dysfunction (transient) in 7 patients (31.8%); baseline creatinine 25 umol/L (range 13-100); baseline creatinine clearance 143.3 mL/min/1.73 m^2 (range 79-308). Median perioperative fluid administration 2634 mL (range 1008-6520 mL). 136 anti-Xa activity samples collected within 10-156 h after enoxaparin initiation; 37 samples below the 0.1 IU/mL limit of quantification (Monolix M3 censored handling). Target therapeutic anti-Xa activity 0.2-0.4 IU/mL was reached in only 23 of 74 steady-state samples (31%); all 22 children experienced at least one sub-therapeutic exposure during the first post-operative week."
   )
 
+  paper_specific_parameters <- c("lf_body_weight_retained", "ltbw50")
+
   ini({
     # ---- Structural PK parameters (Table 3 of Oualha 2018) -----------------
     # Apparent ka, CL/F and V/F at the 70 kg adult allometric reference.
@@ -71,8 +73,8 @@ Oualha_2018_enoxaparin <- function() {
     # Post-operative bodyweight curve: BW(t) = (BWPREOP + PFA/1000) *
     # (1 - (1 - fbw) * t^hill_bw / (tbw50^hill_bw + t^hill_bw)).
     # Encoded under the canonical lfbw / lhill_bw / ltbw50 family registered
-    # alongside this paper in parameter-names.md section "Body-weight evolution".
-    lfbw     <- log(0.89)    ; label("Asymptotic fractional body-weight retention after fluid loss (unitless)") # Table 3: theta_fBW = 0.89 (RSE 1%)
+    # alongside this paper in data-raw/registers/parameters/ section "Body-weight evolution".
+    lf_body_weight_retained     <- log(0.89)    ; label("Asymptotic fractional body-weight retention after fluid loss (unitless)") # Table 3: theta_fBW = 0.89 (RSE 1%)
     lhill_bw <- log(4.43)    ; label("Hill steepness of the BW(t) decline curve (unitless)")                    # Table 3: theta_Hill = 4.43 (RSE 7%)
     ltbw50   <- log(61.3)    ; label("Time to 50% of the post-operative BW loss (h)")                           # Table 3: theta_tBW50 = 61.3 h (RSE 18%)
 
@@ -81,7 +83,7 @@ Oualha_2018_enoxaparin <- function() {
     # No correlations reported; encoded as independent etas.
     etalcl     ~ 0.3969      # eta_CL  : omega = 0.63 (shrinkage 10.0%); variance = 0.63^2
     etalvc     ~ 1.5129      # eta_V   : omega = 1.23 (shrinkage 20.6%); variance = 1.23^2
-    etalfbw    ~ 0.0036      # eta_FBW : omega = 0.06 (shrinkage 4.08%); variance = 0.06^2
+    etalf_body_weight_retained    ~ 0.0036      # eta_FBW : omega = 0.06 (shrinkage 4.08%); variance = 0.06^2
     etaltbw50  ~ 0.64        # eta_tBW50: omega = 0.80 (shrinkage 4.60%); variance = 0.80^2
 
     # ---- Residual error (Table 3) ------------------------------------------
@@ -100,10 +102,10 @@ Oualha_2018_enoxaparin <- function() {
     # (BWPREOP + PFA/1000, with PFA in mL converted to kg) with a
     # post-operative diuresis governed by the fractional retention fbw,
     # the Hill steepness hill_bw, and the half-time tbw50 (all in hours).
-    fbw     <- exp(lfbw     + etalfbw)
+    f_body_weight_retained     <- exp(lf_body_weight_retained     + etalf_body_weight_retained)
     hill_bw <- exp(lhill_bw)
     tbw50   <- exp(ltbw50   + etaltbw50)
-    bwt     <- (WT + PFA / 1000) * (1 - (1 - fbw) * t^hill_bw / (tbw50^hill_bw + t^hill_bw))
+    bwt     <- (WT + PFA / 1000) * (1 - (1 - f_body_weight_retained) * t^hill_bw / (tbw50^hill_bw + t^hill_bw))
 
     # ---- Individual PK parameters ------------------------------------------
     # ka is fixed; CL scaled allometrically by static BWPREOP (=WT);

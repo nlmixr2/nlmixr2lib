@@ -114,7 +114,7 @@ Tables S7/S8.
 | `cov_study_usa2_cl` | -0.136097 | Table 4 `dCldSource_of_data3`; S7 `dCldNationcode4` |
 | `cov_study_japan_cl` | -0.156692 | SD2 `fixef(dCldNationcode3)`; S7 (-0.1567) |
 | `cov_study_sweden_im_cl` | -0.314631 | SD2 `fixef(dCldNationcode11)`; S7 (-0.3146) |
-| `lka_im_na`, `lka2_im_na` | 1.02419, 0.248124 /h | SD2 `tvKa1PeniNa`, `tvKa2PeniNa`; Table 6, S7 |
+| `lka_im_na`, `lka_late_im_na` | 1.02419, 0.248124 /h | SD2 `tvKa1PeniNa`, `tvKa2PeniNa`; Table 6, S7 |
 | `ltlag_im_na` | 0.470980 h | SD2 `tvtlagPeni`; Table 6, S7 (0.471) |
 | `lfdepot_im_na` | 0.891329 | SD2 `tvFPeniNa`; Table 6, S7 (89.1%) |
 | `lka_proc` | 0.0465948 /h | SD2 `tvKaPROC`; S7 (0.0466) |
@@ -188,7 +188,7 @@ secondary <- tibble::tribble(
   "tvHL_Gamma",        log(2) / slopes[3],     1.48,
   "tvVarea",           cl / slopes[3],         1030,
   "MAT1 BP-Na",        1 / exp(g("lka_im_na")),   0.976,
-  "MAT2 BP-Na",        1 / exp(g("lka2_im_na")),  4.03,
+  "MAT2 BP-Na",        1 / exp(g("lka_late_im_na")),  4.03,
   "Tlag BP-Na",        exp(g("ltlag_im_na")),     0.471,
   "F BP-Na (%)",       100 * exp(g("lfdepot_im_na")), 89.1,
   "MAT procaine France", 1 / exp(g("lka_proc")),  21.46,
@@ -429,7 +429,7 @@ The paper reports the **Q90%** quantile: the value that 90% of horses exceed, i.
 10th percentile of the simulated distribution. The PK/PD cutoff is the highest MIC whose
 Q90% still reaches the PDT.
 
-The model integrates both indices as ODE states (`auc_free` and `t_above_mic`), exactly as
+The model integrates both indices as ODE states (`auc_unbound` and `t_above_mic`), exactly as
 the Phoenix `deriv(AUC_...)` / `deriv(T_above_...)` constructs did, so they can be read
 straight off the solution.
 
@@ -457,10 +457,10 @@ sim_proc <- solve_scenario(sc_proc)
 mic_grid <- c(0.0625, 0.1, 0.125, 0.25, 0.375, 0.5, 1, 2)
 
 # fAUC/MIC scales exactly as 1/MIC, so one simulation serves every MIC.
-end_proc <- sim_proc |> filter(time == 72) |> select(id, arm, auc_free)
+end_proc <- sim_proc |> filter(time == 72) |> select(id, arm, auc_unbound)
 
 fauc <- tidyr::expand_grid(end_proc, mic = mic_grid) |>
-  mutate(index = auc_free / mic)
+  mutate(index = auc_unbound / mic)
 
 fauc_q <- fauc |>
   group_by(arm, mic) |>
@@ -642,10 +642,10 @@ la_end <- bind_rows(
   sim_la |> filter(arm == "Duplocilline", time == 96) |> mutate(pdt = 96),
   sim_la |> filter(arm == "Penethamate",  time == 72) |> mutate(pdt = 72)
 ) |>
-  select(id, arm, pdt, auc_free)
+  select(id, arm, pdt, auc_unbound)
 
 la_q <- tidyr::expand_grid(la_end, mic = mic_grid) |>
-  mutate(index = auc_free / mic) |>
+  mutate(index = auc_unbound / mic) |>
   group_by(arm, pdt, mic) |>
   summarise(Mean = mean(index), `CV%` = 100 * sd(index) / mean(index),
             `Q90%` = quantile(index, 0.10), .groups = "drop")

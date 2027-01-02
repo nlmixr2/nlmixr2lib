@@ -602,7 +602,7 @@ stopifnot(girls_med > 1.3 * boys_med)
   `FDA_2008_anastrozole_sponsor`**: Sponsor Model COVMOD207 uses NONMEM
   `ADVAN4 TRANS3`, holding `Vss/F = 194 L` constant across all subjects while
   `V/F` varies with `BSA` and `etalvc` (Table 5 footnote a, p. 88). The
-  maintainers registered `lvss` and `vss` in `inst/references/parameter-names.md`
+  maintainers registered `lvss` and `vss` in `data-raw/registers/parameters/`
   so `vp <- max(vss - vc, 1)` preserves the exact `Vss - Vc` relation across
   the observed BSA range (`0.680-2.50 m^2`, typical `vc = 11.8-107 L`) while
   guarding against extreme stochastic tail draws where `vc >= vss` (the exact

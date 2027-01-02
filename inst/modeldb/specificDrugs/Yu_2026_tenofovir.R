@@ -84,7 +84,7 @@ Yu_2026_tenofovir <- function() {
 
   # Tenofovir alafenamide is the dosed parent for the TAF arm and is carried as
   # an ODE state, so it keeps the bare canonical depot / central / Cc names and
-  # tenofovir takes the registered `_tfv` metabolite suffix (compartment-names.md
+  # tenofovir takes the registered `_tfv` metabolite suffix (data-raw/registers/compartments/
   # `tfv` entry, parent-wins rule; precedent Thoueille_2023_tenofovir_alafenamide.R).
   # `pbmc_tfvdp` and `rbc_tfvdp` are BIOPHASE states carried in concentration
   # units (umol/L), not amounts -- the paper writes their ODEs directly in

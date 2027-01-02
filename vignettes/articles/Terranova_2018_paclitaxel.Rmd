@@ -96,27 +96,27 @@ lines 205-226.
 
 | Equation / parameter        | Value (typical, log form) | Source location (.ctl)      | Notes |
 |-----------------------------|---------------------------|-----------------------------|-------|
-| `lmu`                       | `log(0.0223)`             | `$THETA(1)` `mu_POP`        | Body-weight reduction rate from tumor (1/day) |
-| `lmu_u`                     | `log(13.3)`               | `$THETA(2)` `mu_u_POP`      | Cachexia coupling parameter |
-| `lgu`                       | `log(11.7)`               | `$THETA(3)` `gu_POP`        | Tumor energy-budget threshold |
-| `ldelta_vmax`               | `log(0.185)`              | `$THETA(4)` `delta_Vmax_POP`| Maximum body-weight loss rate (g/day) |
+| `lkdeath`                       | `log(0.0223)`             | `$THETA(1)` `mu_POP`        | Body-weight reduction rate from tumor (1/day) |
+| `lcoef_tumor_cachexia`                     | `log(13.3)`               | `$THETA(2)` `mu_u_POP`      | Cachexia coupling parameter |
+| `lenergy_investment_ratio_tumor`                       | `log(11.7)`               | `$THETA(3)` `gu_POP`        | Tumor energy-budget threshold |
+| `lmax_rate_loss_body_weight`               | `log(0.185)`              | `$THETA(4)` `delta_Vmax_POP`| Maximum body-weight loss rate (g/day) |
 | `lw_initial`                | `log(21.2)`               | `$THETA(5)` `W_initial_POP` | Initial mouse body weight (g) |
-| `lvu1_initial`              | `log(0.0023)`             | `$THETA(6)` `Vu1_initial_POP` | Initial proliferating tumor mass (g) |
+| `lv_tumor1_initial`              | `log(0.0023)`             | `$THETA(6)` `Vu1_initial_POP` | Initial proliferating tumor mass (g) |
 | `lic50`                     | `log(0.461)`              | `$THETA(7)` `IC50_POP`      | Paclitaxel inhibition IC50 |
-| `lk1`                       | `log(0.462)`              | `$THETA(8)` `k1_POP`        | Damaged-tumor transit rate (1/day) |
-| `lk2`                       | `log(6.53e-4)`            | `$THETA(9)` `k2_POP`        | Linear cell-kill coefficient |
+| `lktr`                       | `log(0.462)`              | `$THETA(8)` `k1_POP`        | Damaged-tumor transit rate (1/day) |
+| `ldrug_slope`                       | `log(6.53e-4)`            | `$THETA(9)` `k2_POP`        | Linear cell-kill coefficient |
 | `addSd_bodyWeight`          | `0.101`                   | `$THETA(10)` `b_W`          | See "Residual error" deviation note below |
 | `addSd_tumorWeight`         | `0.134`                   | `$THETA(11)` `b_Wu`         | See "Residual error" deviation note below |
-| `lk10`                      | `fixed(log(20.832))`      | `$THETA(12)` `K10_POP` FIX  | Paclitaxel central-elim rate (1/day) |
+| `lkel`                      | `fixed(log(20.832))`      | `$THETA(12)` `K10_POP` FIX  | Paclitaxel central-elim rate (1/day) |
 | `lk12`                      | `fixed(log(0.144))`       | `$THETA(13)` `K12_POP` FIX  | Paclitaxel central->peripheral rate |
 | `lk21`                      | `fixed(log(2.011))`       | `$THETA(14)` `K21_POP` FIX  | Paclitaxel peripheral->central rate |
 | `lvc`                       | `fixed(log(813.1))`       | `$THETA(15)` `V1_POP` FIX   | Paclitaxel central volume |
 | `len_initial`               | `fixed(log(1.3))`         | `$THETA(16)` `En_initial_POP` FIX | Initial enzyme density |
-| `lxi`                       | `fixed(log(0.184))`       | `$THETA(17)` `xi_POP` FIX   | DEB body-composition coupling |
-| `lni`                       | `fixed(log(1.2242))`      | `$THETA(18)` `ni_POP` FIX   | Tumor proliferation rate scale |
-| `lgr`                       | `fixed(log(12.2))`        | `$THETA(19)` `gr_POP` FIX   | Tumor energy-budget rate |
+| `lcoef_body_composition`                       | `fixed(log(0.184))`       | `$THETA(17)` `xi_POP` FIX   | DEB body-composition coupling |
+| `lenergy_conductance`                       | `fixed(log(1.2242))`      | `$THETA(18)` `ni_POP` FIX   | Tumor proliferation rate scale |
+| `lenergy_investment_ratio_host`                       | `fixed(log(12.2))`        | `$THETA(19)` `gr_POP` FIX   | Tumor energy-budget rate |
 | `lv1inf`                    | `fixed(log(22.6))`        | `$THETA(20)` `V1inf_POP` FIX | Asymptotic tumor-volume scale (g) |
-| `lrho_b`                    | `fixed(log(1.0))`         | `$THETA(21)` `rho_b_POP` FIX | Basal proliferation factor |
+| `lsf_proliferation_basal`                    | `fixed(log(1.0))`         | `$THETA(21)` `rho_b_POP` FIX | Basal proliferation factor |
 | `d/dt(central)` (Q1)        | n/a                       | `$DES` `DADT(1)`            | Two-compartment paclitaxel central |
 | `d/dt(peripheral1)` (Q2)    | n/a                       | `$DES` `DADT(3)`            | Two-compartment paclitaxel peripheral |
 | `d/dt(bodyZ)` (Z)           | n/a                       | `$DES` `DADT(2)` (= `DEV_Z`)| Piecewise (3 branches) DEB structural-body flux |
@@ -505,9 +505,9 @@ sim_treated |>
   entries in `covariateData`. Users wanting between-subject
   variability for a virtual cohort must add IIV by hand on top of
   the typical-value structure (e.g. lognormal scatter on
-  `lvu1_initial`, `lic50`, `lk2`).
+  `lv_tumor1_initial`, `lic50`, `ldrug_slope`).
 
-- **`density_V`, `density_Vu`, `omeg` hard-coded.** The `.ctl`
+- **`density_V`, `density_tumor`, `omeg` hard-coded.** The `.ctl`
   fixes `DENSITY_V = DENSITY_VU = 1` and `OMEG = 0.75` as literal
   constants in `$PK` rather than via `$THETA`. The packaged model
   hard-codes them inside `model()` to match.

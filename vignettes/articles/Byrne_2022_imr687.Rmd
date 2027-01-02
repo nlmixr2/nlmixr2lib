@@ -67,7 +67,7 @@ collects every numeric and structural decision in one place.
 | `etalka` ~ log(0.770^2+1) | 77.0% CV     | Poster Results-PK-ER text: "77.0% for ... Ka" |
 | `propSd` = 0.409          | 40.9% CV     | Poster Results-PK-ER text: "Residual proportional error was 40.9% CV" |
 | RTTE form: exponential hazard with saturable drug effect | n/a | Poster Results-PK-ER text RTTE block: "exponential hazard model with a saturable (Michaelis-Menten) drug effect ... h(t) = lambda * eta * EFFECT, EFFECT = (1 - (Cavg / (Cavg + EC50)))" |
-| `llambda` = log(0.0311)   | 0.0311 1/day | Poster Results-PK-ER text: "base hazard estimate was 0.0311 (0.0140, 0.0481 95% CI)"; time unit 1/day inferred from Figure 6 x-axis ("Time (days)") |
+| `lhaz_base` = log(0.0311)   | 0.0311 1/day | Poster Results-PK-ER text: "base hazard estimate was 0.0311 (0.0140, 0.0481 95% CI)"; time unit 1/day inferred from Figure 6 x-axis ("Time (days)") |
 | `lec50` = log(574)        | 574 ng/mL    | Poster Results-PK-ER text: "EC50 for IMR-687 as 574 ng/mL (0, 1266 95% CI)" |
 | `etallambda` omitted      | omega^2 not reported | Poster Results-PK-ER text: hazard equation declares eta ~ N(0, omega^2) but omega^2 value is not published; no IIV eta is declared in `ini()` |
 | Body weight effect on CL/F and V/F | not encoded | Poster Results-PK-ER text names WT as a covariate but does not report the parameter values or functional form (see `covariatesDataExcluded$WT`) |

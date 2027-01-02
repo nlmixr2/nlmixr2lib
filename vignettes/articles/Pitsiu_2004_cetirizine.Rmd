@@ -64,10 +64,10 @@ str(readModelDb("Pitsiu_2004_cetirizine")()$population)
 | `cov_age_cl` | 0.120 L/h/year | Table 4, theta_CL,AGE |
 | `lvc` (V/F intercept) | `log(4.00)` L | Table 4, theta_V |
 | `cov_age_vc` | 1.42 L/year | Table 4, theta_V,AGE |
-| `lka` (theta_ka) | `log(2.14)` 1/h | Table 4, theta_ka |
+| `lka_minus_kel` (theta_ka) | `log(2.14)` 1/h | Table 4, theta_ka |
 | `etalcl` | 0.356^2 = 0.1267 | Table 4, IIV CL/F 35.6% CV (footnote: CV = sqrt(variance)) |
 | `etalvc` | 0.197^2 = 0.0388 | Table 4, IIV V/F 19.7% CV |
-| `etalka` | 1.45^2 = 2.1025 | Table 4, IIV ka 145% CV |
+| `etalka_minus_kel` | 1.45^2 = 2.1025 | Table 4, IIV ka 145% CV |
 | `propSd` | 0.269 | Table 4, residual variability 26.9% CV; proportional model (Results, Basic model) |
 | CL/F and V/F equations | n/a | Table 4; Results text after Table 4 |
 | ka = theta_ka + CL/V | n/a | Table 4 and its footnote |
@@ -167,7 +167,7 @@ The 7-year value of 25 mL/min in the Discussion is a rounded 1.61 L/h
 
 ```{r ka-share}
 ka_share <- typical |>
-  transmute(AGE, kel_m = cl_m / v, share_pct = 100 * kel_m / (exp(th[["lka"]]) + kel_m))
+  transmute(AGE, kel_m = cl_m / v, share_pct = 100 * kel_m / (exp(th[["lka_minus_kel"]]) + kel_m))
 knitr::kable(ka_share, digits = 3)
 stopifnot(all(ka_share$share_pct < 10))
 ```

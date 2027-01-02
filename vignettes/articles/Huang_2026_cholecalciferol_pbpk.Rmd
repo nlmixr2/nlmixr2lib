@@ -105,11 +105,11 @@ the packaged `Muhamad_2025_cholecalciferol_pbpk` sibling.
 | `propSd` | 0.0186 | Huang 2026 Table S4 Model 3 |
 | `addSd` | 0.00394 nmol/L | Huang 2026 Table S4 Model 3 |
 | `lka` (Ka) | 0.19 h^-1, fixed | Muhamad 2025 Table S4 |
-| `lmclh` (MCLH) | 0.222, fixed | Muhamad 2025 Table S4 |
+| `lcl_hepatic_repeated_dose` (MCLH) | 0.222, fixed | Muhamad 2025 Table S4 |
 | `lpc_liver` (Kpl) | 1, fixed | Muhamad 2025 Table S4 |
 | `lpc_other` (Kprb) | 0.09, fixed | Muhamad 2025 Table S4 |
 | `lpc_liver_25d3` (Kp25l) | 1, fixed | Muhamad 2025 Table S4 |
-| `lc50` (C50) | 86.3 nmol/L, fixed | Muhamad 2025 Table S4 |
+| `lec50_cl` (C50) | 86.3 nmol/L, fixed | Muhamad 2025 Table S4 |
 | `lhill` (gamma) | 5.64, fixed | Muhamad 2025 Table S4 |
 | `fm_25d3` (Fm) | 1/3, fixed | Huang 2021 / Muhamad 2025; equations use 3 and 1/3 |
 | `cov_wt_clmax` | 0.75, fixed | Huang 2026 Section 2.4 (`CLmax x (WT/30)^0.75`) |
@@ -130,8 +130,8 @@ the packaged `Muhamad_2025_cholecalciferol_pbpk` sibling.
 | `q_co`, `q_liver`, `q_other` | blood flows | L/h |
 | `v_venous`, `v_arterial`, `v_liver`, `v_other` | volumes | L |
 | `ka` | absorption rate constant | 1/h |
-| `mclh`, `clmax` | hepatic clearances | L/h (see Errata) |
-| `c50` | half-maximal 25(OH)D3 concentration | nmol/L |
+| `cl_hepatic_repeated_dose`, `clmax` | hepatic clearances | L/h (see Errata) |
+| `ec50_cl` | half-maximal 25(OH)D3 concentration | nmol/L |
 | `hill`, `fm_25d3`, `kp_*` | shape / partition / fraction | unitless |
 | `endog` | endogenous vitamin D3 input | nmol/h |
 | `Cc` | serum 25(OH)D3 | nmol/L |
@@ -292,8 +292,8 @@ confirmed numerically from the packaged parameters.
 ```{r flux-balance}
 flux_check <- function(bl_conc) {
   clmax <- exp(th("lclmax"))
-  c50 <- exp(th("lc50")); hill <- exp(th("lhill")); fm <- th("fm_25d3")
-  sig <- bl_conc^hill / (c50^hill + bl_conc^hill)
+  ec50_cl <- exp(th("lec50_cl")); hill <- exp(th("lhill")); fm <- th("fm_25d3")
+  sig <- bl_conc^hill / (ec50_cl^hill + bl_conc^hill)
   endog <- clmax * sig * bl_conc / fm            # nmol/h, vitamin D3 input
   formation <- endog * fm                        # nmol/h into 25(OH)D3
   elimination <- clmax * sig * bl_conc           # nmol/h out of 25(OH)D3
@@ -394,12 +394,12 @@ the sub-proportional increase.
 
 ```{r clearance-curve}
 conc <- seq(1, 250, length.out = 400)
-clmax <- exp(th("lclmax")); c50 <- exp(th("lc50")); hill <- exp(th("lhill"))
+clmax <- exp(th("lclmax")); ec50_cl <- exp(th("lec50_cl")); hill <- exp(th("lhill"))
 tibble::tibble(conc = conc,
-               rate = clmax * conc^hill / (c50^hill + conc^hill) * conc) |>
+               rate = clmax * conc^hill / (ec50_cl^hill + conc^hill) * conc) |>
   ggplot(aes(conc, rate)) +
   geom_line(linewidth = 0.7) +
-  geom_vline(xintercept = c50, linetype = "dashed") +
+  geom_vline(xintercept = ec50_cl, linetype = "dashed") +
   scale_x_log10() + scale_y_log10() +
   labs(x = "Serum 25(OH)D (nmol/L)", y = "25(OH)D clearance rate (nmol/h)",
        title = "Sigmoidal 25(OH)D clearance (Model 3)",

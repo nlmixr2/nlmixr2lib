@@ -46,7 +46,7 @@ Fratoni_2025_tobramycin_plasma_mouse <- function() {
     d/dt(central) <- ka * depot - kel * central
 
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ prop(propSd)
   })
 }

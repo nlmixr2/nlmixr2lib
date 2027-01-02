@@ -181,7 +181,7 @@ Muensterman_2022_upadacitinib <- function() {
     label("Absorption lag time of the extended-release tablet (h)")
     # Table S3 'Extended-Release Lag time (h)' = 0.153 (95% CI 0.131-0.178). Control stream: ALAG1 = ALAG2 = LAG, so both arms carry it.
 
-    logitffo <- log(0.269 / 0.731)
+    logitf_first_order <- log(0.269 / 0.731)
     label("Logit of the share of the extended-release dose taking the first-order depot route (fraction)")
     # Complement of Table S3 'Fraction of Extended-Release Dose Absorbed through Zero-Order Process (%)' = 73.1 (95% CI 70.5-75.6): first-order share 1 - 0.731 = 0.269. The control stream estimates the zero-order share on the logit scale (INFRAC = EXP(MM_5)/(1+EXP(MM_5))), and logit(1 - x) = -logit(x).
 
@@ -272,7 +272,7 @@ Muensterman_2022_upadacitinib <- function() {
     ka <- exp((lka_er + etalka_er) * FORM_UPA_ER + lka_ir * (1 - FORM_UPA_ER))
     tlag <- exp(ltlag_er * FORM_UPA_ER + ltlag_ir * (1 - FORM_UPA_ER))
     frel <- exp(lfrel_er * FORM_UPA_ER)
-    ffo <- expit(logitffo) * FORM_UPA_ER + (1 - FORM_UPA_ER)
+    f_first_order <- expit(logitf_first_order) * FORM_UPA_ER + (1 - FORM_UPA_ER)
 
     # Phase-stratified random effects (control stream ETA(1)/ETA(2) versus
     # ETA(4)/ETA(5) selected by Ph23flag).
@@ -305,8 +305,8 @@ Muensterman_2022_upadacitinib <- function() {
 
     # Control stream: F1 = TBIO*(1-INFRAC), F2 = TBIO*INFRAC, D2 = INDUR,
     # ALAG1 = ALAG2 = LAG; here ffo = 1 - INFRAC.
-    f(depot) <- frel * ffo
-    f(central) <- frel * (1 - ffo)
+    f(depot) <- frel * f_first_order
+    f(central) <- frel * (1 - f_first_order)
     dur(central) <- d2
     alag(depot) <- tlag
     alag(central) <- tlag

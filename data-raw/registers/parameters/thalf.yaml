@@ -7,5 +7,46 @@ example_models:
 - LarrosaGarcia_2025_rituximab.R
 - Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim.R
 notes: See `lthalf`.
+former_names:
+- name: t12_klag
+  now: thalf_grow_lag
+  models: 3
+  step: one-meaning
+- name: t50_cl
+  now: thalf_maturation_cl
+  models: 2
+  step: one-meaning
+- name: t50_cl
+  now: thalf_pna_cl
+  models: 1
+  step: one-meaning
+- name: thalf_bound_c1inh
+  now: thalf_c1inh_bound
+  models: 1
+  step: binding-state
+- name: beta_pv_erlbl
+  now: thalf_portal_vein_erlbl
+  models: 2
+  step: greek-letters
+- name: beta_pv_erlpost
+  now: thalf_portal_vein_erlpost
+  models: 2
+  step: greek-letters
+- name: beta_pv_rifbl
+  now: thalf_portal_vein_rifbl
+  models: 2
+  step: greek-letters
+- name: beta_pv_rifpost
+  now: thalf_portal_vein_rifpost
+  models: 2
+  step: greek-letters
+- name: eta_halflife
+  now: thalf_inhibition_et_a
+  models: 1
+  step: greek-letters
+- name: gest
+  now: thalf_gastric_emptying
+  models: 7
+  step: short-names
 gloss: canonical bare elimination half-life
 section: Bare structural PK parameters

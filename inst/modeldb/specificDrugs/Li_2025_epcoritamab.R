@@ -152,26 +152,26 @@ Li_2025_epcoritamab <- function() {
     # far below BASE + KSS (C rounds to exactly 0 and elimination stops), so
     # the algebraically identical rationalised form is used:
     # C = 2 * KSS * Ctot / (sqrt(a^2 + 4 * KSS * Ctot) - a).
-    ctot <- central / vc
-    qss_a <- ctot - rbase_target - kss
-    cfree <- 2 * kss * ctot / (sqrt(qss_a^2 + 4 * kss * ctot) - qss_a)
+    Cc_total <- central / vc
+    qss_a <- Cc_total - rbase_target - kss
+    Cc_unbound <- 2 * kss * Cc_total / (sqrt(qss_a^2 + 4 * kss * Cc_total) - qss_a)
 
     # ODEs (supplementary Fig. S1: A1 = depot, A2 = central, A3 = peripheral1)
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl * cfree - q * cfree + q / vp * peripheral1 -
-      kint * rbase_target * cfree * vc / (kss + cfree)
-    d/dt(peripheral1) <- q * cfree - q / vp * peripheral1
+    d/dt(central) <- ka * depot - cl * Cc_unbound - q * Cc_unbound + q / vp * peripheral1 -
+      kint * rbase_target * Cc_unbound * vc / (kss + Cc_unbound)
+    d/dt(peripheral1) <- q * Cc_unbound - q / vp * peripheral1
 
     # Derived quantities shown in Figure 3: overall target saturation
     # C / (KSS + C) and concentration-dependent apparent total clearance
     # CLtot/F = CL/F + kint * BASE * (Vc/F) / (KSS + C).
-    target_saturation <- cfree / (kss + cfree)
-    cltot <- cl + kint * rbase_target * vc / (kss + cfree)
+    target_saturation <- Cc_unbound / (kss + Cc_unbound)
+    cl_total <- cl + kint * rbase_target * vc / (kss + Cc_unbound)
 
     # Observation: free epcoritamab concentration (ug/mL = mg/L). Residual
     # SD = sqrt(C^2 * propSd^2 + addSd^2) * exp(etaRUV) (supplementary Fig. S1);
     # scaling both components by exp(etaRUV) is exactly that form.
-    Cc <- cfree
+    Cc <- Cc_unbound
     propSdi <- propSd * exp(etaRUV)
     addSdi <- addSd * exp(etaRUV)
     Cc ~ add(addSdi) + prop(propSdi) + combined2()

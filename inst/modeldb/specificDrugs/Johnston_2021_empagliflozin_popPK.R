@@ -67,7 +67,7 @@ Johnston_2021_empagliflozin_popPK <- function() {
       notes = paste(
         "Power-form effect centred at 99 mL/min/1.73 m^2 on CL/F (Table S2 theta_25).",
         "Renamed from the source column eGFR to the canonical CRCL per",
-        "covariate-columns.md. The paper does not specify which eGFR equation",
+        "data-raw/registers/covariates/. The paper does not specify which eGFR equation",
         "(MDRD vs CKD-EPI) was used."
       ),
       source_name = "eGFR"
@@ -85,7 +85,7 @@ Johnston_2021_empagliflozin_popPK <- function() {
       units = "U/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power-form effect centred at 73 U/L on CL/F (Table S2 theta_24). Reference value read from the equation `AP_i(IU/L)/73(IU/L)` on page 10 (the Figure S1 caption prints `AP = 73 IU/kg` but the model equation uses IU/L; treated as a caption typo). Renamed from the source column AP to the canonical ALP per covariate-columns.md.",
+      notes = "Power-form effect centred at 73 U/L on CL/F (Table S2 theta_24). Reference value read from the equation `AP_i(IU/L)/73(IU/L)` on page 10 (the Figure S1 caption prints `AP = 73 IU/kg` but the model equation uses IU/L; treated as a caption typo). Renamed from the source column AP to the canonical ALP per data-raw/registers/covariates/.",
       source_name = "AP"
     ),
     INSDOSE_BL = list(

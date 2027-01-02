@@ -130,7 +130,7 @@ Mohanan_2017_fludarabine <- function() {
         "established physiological covariate. Reference category is aplastic anemia because that is",
         "the group the paper's printed typical value 7.12 L/h/m^2 belongs to; keeping the published",
         "orientation lets Table 2's values be quoted unchanged, following the DIS_OUD / DIS_CHB",
-        "precedent in inst/references/covariate-columns.md.",
+        "precedent in data-raw/registers/covariates/.",
         sep = " "
       ),
       source_name = "Diagnosis"

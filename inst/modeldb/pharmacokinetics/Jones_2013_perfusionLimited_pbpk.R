@@ -182,7 +182,7 @@ Jones_2013_perfusionLimited_pbpk <- function() {
 
     fu   <- fixed(1); label("Fraction unbound in plasma (fraction)")                                  # suppl {In vitro binding data} `fup = 1 ; fraction unbound in plasma`
     bpr    <- fixed(1); label("Blood-to-plasma concentration ratio (unitless)")                          # suppl {In vitro binding data} `BP = 1 ; blood to plasma ratio`
-    fumic <- fixed(1); label("Fraction unbound in liver microsomes (fraction)")                         # suppl {In vitro binding data} `fumic = 1 ; fraction unbound in microsomes`
+    fu_microsomes <- fixed(1); label("Fraction unbound in liver microsomes (fraction)")                         # suppl {In vitro binding data} `fumic = 1 ; fraction unbound in microsomes`
 
     mppgl    <- fixed(45); label("Microsomal protein per gram of liver (mg/g)")              # suppl {Clearance calculations} `MPPGL = 45 ; mg microsomal protein per g liver`
     clint    <- fixed(10); label("Apparent human liver microsomal intrinsic clearance; per mg protein (uL/min/mg)")  # suppl {Clearances} `HLM_CLint = 10 ; HLM CLint apparent (ul/min/mg)`
@@ -268,13 +268,13 @@ Jones_2013_perfusionLimited_pbpk <- function() {
     # drives elimination with the free concentration in the emergent
     # venous blood, C_T/(Kp/BP)*fup, which coincides with this only
     # because the template sets Kp = BP = 1.
-    cu_liver  <- c_liver * fu    # suppl {Calculation of free concentrations - mg/L} `Cliverfree = Cliver*fup`
-    cu_kidney <- c_kidney * fu   # suppl `Ckidneyfree = Ckidney*fup`
+    c_liver_unbound  <- c_liver * fu    # suppl {Calculation of free concentrations - mg/L} `Cliverfree = Cliver*fup`
+    c_kidney_unbound <- c_kidney * fu   # suppl `Ckidneyfree = Ckidney*fup`
 
     # ================= Clearance and absorption =================
     # Microsomal scaling, main-text Eq 3. The factor 60/1000 is
     # (1000 g liver per L) * (60 min per h) / (1e6 uL per L).
-    cl_met <- (clint / fumic) * mppgl * v_liver * 60 / 1000  # suppl `CLmet = (HLM_CLint/fumic)*MPPGL*Vli*60/1000 ; CLint scaled (L/hr)`
+    cl_met <- (clint / fu_microsomes) * mppgl * v_liver * 60 / 1000  # suppl `CLmet = (HLM_CLint/fumic)*MPPGL*Vli*60/1000 ; CLint scaled (L/hr)`
 
     absorption <- ka * depot * fdepot  # suppl `Absorption = Ka*D*F`
 
@@ -303,12 +303,12 @@ Jones_2013_perfusionLimited_pbpk <- function() {
     d/dt(gut)      <- absorption + q_gut * (c_arterial - c_gut / kp_gut * bpr)          # suppl `d/dt(Agu) = Absorption + Qgu*(Carterial - Cgut/Kpgu*BP)`
     d/dt(heart)    <- q_heart * (c_arterial - c_heart / kp_heart * bpr)                 # suppl `d/dt(Ahe) = Qhe*(Carterial - Cheart/Kphe*BP)`
     d/dt(kidney)   <- q_kidney * (c_arterial - c_kidney / kp_kidney * bpr) -
-      cl_renal * cu_kidney                                                             # suppl `d/dt(Aki) = Qki*(Carterial - Ckidney/Kpki*BP) - CLrenal*Ckidneyfree`
+      cl_renal * c_kidney_unbound                                                             # suppl `d/dt(Aki) = Qki*(Carterial - Ckidney/Kpki*BP) - CLrenal*Ckidneyfree`
     d/dt(liver)    <- q_ha * c_arterial +
       q_gut * (c_gut / kp_gut * bpr) +
       q_spleen * (c_spleen / kp_spleen * bpr) -
       q_hepatic * (c_liver / kp_liver * bpr) -
-      cu_liver * cl_met                                                                # suppl `d/dt(Ali)= Qha*Carterial + Qgu*(Cgut/Kpgu*BP) + Qsp*(Cspleen/Kpsp*BP) - Qh*(Cliver/Kpli*BP) - Cliverfree*CLmet`
+      c_liver_unbound * cl_met                                                                # suppl `d/dt(Ali)= Qha*Carterial + Qgu*(Cgut/Kpgu*BP) + Qsp*(Cspleen/Kpsp*BP) - Qh*(Cliver/Kpli*BP) - Cliverfree*CLmet`
     d/dt(lung)     <- q_lung * c_venous - q_lung * (c_lung / kp_lung * bpr)             # suppl `d/dt(Alu) = Qlu*Cvenous - Qlu*(Clung/Kplu*BP)`
     d/dt(muscle)   <- q_muscle * (c_arterial - c_muscle / kp_muscle * bpr)              # suppl `d/dt(Amu) = Qmu*(Carterial - Cmuscle/Kpmu*BP)`
     d/dt(skin)     <- q_skin * (c_arterial - c_skin / kp_skin * bpr)                    # suppl `d/dt(Ask) = Qsk*(Carterial - Cskin/Kpsk*BP)`

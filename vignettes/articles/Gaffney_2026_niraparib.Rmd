@@ -130,7 +130,7 @@ In the packaged file the three boxes are written as `depot`, `transit1` and
 `transit2`, so the dose lands in the canonical extravascular dosing compartment;
 the three `ktr` arrows are `depot -> transit1`, `transit1 -> transit2` and
 `transit2 -> central`, matching Figure 3 arrow for arrow. This is the same
-depot-plus-(n-1)-transit idiom used by `Comisar_2025_rimegepant`.
+depot-plus-(n-1)-transit idiom used by `Comisar_2025b_rimegepant`.
 
 # Typical-value scenarios
 

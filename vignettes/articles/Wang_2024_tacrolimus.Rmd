@@ -605,7 +605,7 @@ these data and the absorption phase should not be used for inference.
 
 - **Hematocrit is consumed as a volume fraction, not as a percent.** The
   canonical register entry for `HCT` in
-  `inst/references/covariate-columns.md` specifies percent units, and this model
+  `data-raw/registers/covariates/` specifies percent units, and this model
   overrides that to L/L, following the same override already made in
   `Andrews_2017_tacrolimus.R`. This is not a stylistic choice: Wang 2024 Table 1
   reports hematocrit as 0.29 +/- 0.056, and only the fraction reading

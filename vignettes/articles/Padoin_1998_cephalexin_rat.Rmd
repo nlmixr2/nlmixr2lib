@@ -373,7 +373,7 @@ sim_cohort |>
   given via a GT", i.e. groups 3 and 5) and a separate CL contrast
   (CL_2 vs CL_1 for "group 5 only"). The packaged model collapses both
   contrasts into a single binary covariate `CONMED_QPRL_ORAL`
-  (registered specific-scope in `inst/references/covariate-columns.md`)
+  (registered specific-scope in `data-raw/registers/covariates/`)
   whose `= 1` state activates both effects, and which a downstream user
   sets to 1 only for the group-5-equivalent simulation scenario
   (cephalexin GT + quinapril GT). For group 3 (cephalexin IA +

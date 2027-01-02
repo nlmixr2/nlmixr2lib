@@ -77,6 +77,8 @@ Fadini_2026_semaglutide_weight <- function() {
     notes = "Retrospective real-world cohort (Fadini 2026 Table 1). Plasma semaglutide was never measured; exposure was estimated from covariates. The model was fitted to all visits of all patients pooled, in SPSS version 28 or later."
   )
 
+  paper_specific_compartments <- c("bwpctcfb")
+
   ini({
     # Fadini 2026 Results, 'Exposure and Weight Loss': "the observed
     # relationship between eCavg and percentage weight loss did not reach

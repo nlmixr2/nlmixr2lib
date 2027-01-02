@@ -111,6 +111,14 @@ Gaohua_2015_lung_pbpk_pyrazinamide <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "f_ventilation_right_top_lobe",
+    "f_ventilation_right_middle_lobe",
+    "f_ventilation_right_lower_lobe",
+    "f_ventilation_left_top_lobe",
+    "f_ventilation_left_lower_lobe"
+  )
+
   ini({
     # ================= System: reference physiology =================
     # Cardiac output and the total lung / blood volumes come from the upstream
@@ -151,11 +159,11 @@ Gaohua_2015_lung_pbpk_pyrazinamide <- function() {
     # ratio and then partitioned by lobe (Methods "Ventilation/perfusion
     # distribution").
     vq_ratio <- fixed(1.0);   label("Ventilation/perfusion ratio (unitless)")   # Methods "Ventilation/perfusion distribution" (geometric mean = 1.0)
-    fvrt    <- fixed(0.149); label("Ventilation fraction, right top lobe (fraction)")     # Methods (14.9% RT)
-    fvrm    <- fixed(0.124); label("Ventilation fraction, right middle lobe (fraction)")  # Methods (12.4% RM)
-    fvrl    <- fixed(0.259); label("Ventilation fraction, right lower lobe (fraction)")   # Methods (25.9% RL)
-    fvlt    <- fixed(0.148); label("Ventilation fraction, left top lobe (fraction)")      # Methods (14.8% LT)
-    fvll    <- fixed(0.320); label("Ventilation fraction, left lower lobe (fraction)")    # Methods (32.0% LL)
+    f_ventilation_right_top_lobe    <- fixed(0.149); label("Ventilation fraction, right top lobe (fraction)")     # Methods (14.9% RT)
+    f_ventilation_right_middle_lobe    <- fixed(0.124); label("Ventilation fraction, right middle lobe (fraction)")  # Methods (12.4% RM)
+    f_ventilation_right_lower_lobe    <- fixed(0.259); label("Ventilation fraction, right lower lobe (fraction)")   # Methods (25.9% RL)
+    f_ventilation_left_top_lobe    <- fixed(0.148); label("Ventilation fraction, left top lobe (fraction)")      # Methods (14.8% LT)
+    f_ventilation_left_lower_lobe    <- fixed(0.320); label("Ventilation fraction, left lower lobe (fraction)")    # Methods (32.0% LL)
 
     # Absorption (permeation) surface area: the deep lung is apportioned by
     # relative alveolar volume, the airways are split 50:50 (Methods
@@ -197,7 +205,7 @@ Gaohua_2015_lung_pbpk_pyrazinamide <- function() {
     # alveolar-air compartment holds no drug and the ventilation terms of
     # equations 3, 21 and 24 drop out.  Exposed as a parameter so the
     # ventilation limb can be switched on for a volatile compound.
-    kaf <- fixed(0); label("Air:fluid partition coefficient (unitless)")  # Appendix S1 eq 1; H not printed, taken to the non-volatile limit H -> 0
+    kp_air_fluid <- fixed(0); label("Air:fluid partition coefficient (unitless)")  # Appendix S1 eq 1; H not printed, taken to the non-volatile limit H -> 0
 
     # ================= Compound file: pyrazinamide =================
     # Supplementary Table S2 unless noted.
@@ -266,13 +274,13 @@ Gaohua_2015_lung_pbpk_pyrazinamide <- function() {
     # Appendix S1 eq 2: the fluid and air compartments are in immediate
     # equilibrium, so they are solved as one state with effective volume
     # V_AF = V_F + K_AF * V_A.
-    vafRt <- vFluidLobe   + kaf * vAirRt
-    vafRm <- vFluidLobe   + kaf * vAirRm
-    vafRl <- vFluidLobe   + kaf * vAirRl
-    vafLt <- vFluidLobe   + kaf * vAirLt
-    vafLl <- vFluidLobe   + kaf * vAirLl
-    vafLa <- vFluidAirway + kaf * v_airway_air
-    vafUa <- vFluidAirway + kaf * v_airway_air
+    vafRt <- vFluidLobe   + kp_air_fluid * vAirRt
+    vafRm <- vFluidLobe   + kp_air_fluid * vAirRm
+    vafRl <- vFluidLobe   + kp_air_fluid * vAirRl
+    vafLt <- vFluidLobe   + kp_air_fluid * vAirLt
+    vafLl <- vFluidLobe   + kp_air_fluid * vAirLl
+    vafLa <- vFluidAirway + kp_air_fluid * v_airway_air
+    vafUa <- vFluidAirway + kp_air_fluid * v_airway_air
 
     # Permeation surface area (m^2) per segment.
     saRt <- sa_deep * f_alvrt
@@ -316,11 +324,11 @@ Gaohua_2015_lung_pbpk_pyrazinamide <- function() {
     qUa <- fq_upper_airway * qc
 
     ventTotal <- vq_ratio * qc
-    ventRt    <- fvrt * ventTotal
-    ventRm    <- fvrm * ventTotal
-    ventRl    <- fvrl * ventTotal
-    ventLt    <- fvlt * ventTotal
-    ventLl    <- fvll * ventTotal
+    ventRt    <- f_ventilation_right_top_lobe * ventTotal
+    ventRm    <- f_ventilation_right_middle_lobe * ventTotal
+    ventRl    <- f_ventilation_right_lower_lobe * ventTotal
+    ventLt    <- f_ventilation_left_top_lobe * ventTotal
+    ventLl    <- f_ventilation_left_lower_lobe * ventTotal
 
     # =============== 4. Compartment concentrations ===============
     Cc   <- central / vc
@@ -358,21 +366,21 @@ Gaohua_2015_lung_pbpk_pyrazinamide <- function() {
     # follows from the definition of the blood:plasma ratio.
     fuBlood <- fu / bpr
 
-    uElf_rt   <- fniFluid * fu_fluid * Celf_rt
-    uElf_rm   <- fniFluid * fu_fluid * Celf_rm
-    uElf_rl   <- fniFluid * fu_fluid * Celf_rl
-    uElf_lt   <- fniFluid * fu_fluid * Celf_lt
-    uElf_ll   <- fniFluid * fu_fluid * Celf_ll
-    uElf_la   <- fniFluid * fu_fluid * Celf_la
-    uElf_ua   <- fniFluid * fu_fluid * Celf_ua
+    Celf_rt_unionized_unbound   <- fniFluid * fu_fluid * Celf_rt
+    Celf_rm_unionized_unbound   <- fniFluid * fu_fluid * Celf_rm
+    Celf_rl_unionized_unbound   <- fniFluid * fu_fluid * Celf_rl
+    Celf_lt_unionized_unbound   <- fniFluid * fu_fluid * Celf_lt
+    Celf_ll_unionized_unbound   <- fniFluid * fu_fluid * Celf_ll
+    Celf_la_unionized_unbound   <- fniFluid * fu_fluid * Celf_la
+    Celf_ua_unionized_unbound   <- fniFluid * fu_fluid * Celf_ua
 
-    uMass_rt  <- fniMass * fu_mass * Cmass_rt
-    uMass_rm  <- fniMass * fu_mass * Cmass_rm
-    uMass_rl  <- fniMass * fu_mass * Cmass_rl
-    uMass_lt  <- fniMass * fu_mass * Cmass_lt
-    uMass_ll  <- fniMass * fu_mass * Cmass_ll
-    uMass_la  <- fniMass * fu_mass * Cmass_la
-    uMass_ua  <- fniMass * fu_mass * Cmass_ua
+    Cmass_rt_unionized_unbound  <- fniMass * fu_mass * Cmass_rt
+    Cmass_rm_unionized_unbound  <- fniMass * fu_mass * Cmass_rm
+    Cmass_rl_unionized_unbound  <- fniMass * fu_mass * Cmass_rl
+    Cmass_lt_unionized_unbound  <- fniMass * fu_mass * Cmass_lt
+    Cmass_ll_unionized_unbound  <- fniMass * fu_mass * Cmass_ll
+    Cmass_la_unionized_unbound  <- fniMass * fu_mass * Cmass_la
+    Cmass_ua_unionized_unbound  <- fniMass * fu_mass * Cmass_ua
 
     uBlood_rt <- fniBlood * fuBlood * Cblood_rt
     uBlood_rm <- fniBlood * fuBlood * Cblood_rm
@@ -387,103 +395,103 @@ Gaohua_2015_lung_pbpk_pyrazinamide <- function() {
     f(depot)    <- exp(lfdepot)
 
     # right lung top lobe (Appendix S1 eq 3-5 / 6-8 written per segment).
-    d/dt(lung_rt_fluid) <- ventRt * kaf * (Celf_la - Celf_rt) +
-      clpdRt * (uMass_rt - uElf_rt) +
+    d/dt(lung_rt_fluid) <- ventRt * kp_air_fluid * (Celf_la - Celf_rt) +
+      clpdRt * (Cmass_rt_unionized_unbound - Celf_rt_unionized_unbound) +
       cl_efflux_fm * fu_mass * Cmass_rt - cl_uptake_fm * fu_fluid * Celf_rt
-    d/dt(lung_rt_mass) <- clpdRt * (uElf_rt - uMass_rt) +
+    d/dt(lung_rt_mass) <- clpdRt * (Celf_rt_unionized_unbound - Cmass_rt_unionized_unbound) +
       cl_uptake_fm * fu_fluid * Celf_rt - cl_efflux_fm * fu_mass * Cmass_rt +
-      clpdRtMb * (uBlood_rt - uMass_rt) +
+      clpdRtMb * (uBlood_rt - Cmass_rt_unionized_unbound) +
       cl_uptake_mb * fuBlood * Cblood_rt - cl_efflux_mb * fu_mass * Cmass_rt -
       cl_met * fu_mass * Cmass_rt
     d/dt(lung_rt_blood) <- qRt * (Cpbr - Cblood_rt) +
-      clpdRtMb * (uMass_rt - uBlood_rt) +
+      clpdRtMb * (Cmass_rt_unionized_unbound - uBlood_rt) +
       cl_efflux_mb * fu_mass * Cmass_rt - cl_uptake_mb * fuBlood * Cblood_rt
 
     # right lung middle lobe (Appendix S1 eq 3-5 / 6-8 written per segment).
-    d/dt(lung_rm_fluid) <- ventRm * kaf * (Celf_la - Celf_rm) +
-      clpdRm * (uMass_rm - uElf_rm) +
+    d/dt(lung_rm_fluid) <- ventRm * kp_air_fluid * (Celf_la - Celf_rm) +
+      clpdRm * (Cmass_rm_unionized_unbound - Celf_rm_unionized_unbound) +
       cl_efflux_fm * fu_mass * Cmass_rm - cl_uptake_fm * fu_fluid * Celf_rm
-    d/dt(lung_rm_mass) <- clpdRm * (uElf_rm - uMass_rm) +
+    d/dt(lung_rm_mass) <- clpdRm * (Celf_rm_unionized_unbound - Cmass_rm_unionized_unbound) +
       cl_uptake_fm * fu_fluid * Celf_rm - cl_efflux_fm * fu_mass * Cmass_rm +
-      clpdRmMb * (uBlood_rm - uMass_rm) +
+      clpdRmMb * (uBlood_rm - Cmass_rm_unionized_unbound) +
       cl_uptake_mb * fuBlood * Cblood_rm - cl_efflux_mb * fu_mass * Cmass_rm -
       cl_met * fu_mass * Cmass_rm
     d/dt(lung_rm_blood) <- qRm * (Cpbr - Cblood_rm) +
-      clpdRmMb * (uMass_rm - uBlood_rm) +
+      clpdRmMb * (Cmass_rm_unionized_unbound - uBlood_rm) +
       cl_efflux_mb * fu_mass * Cmass_rm - cl_uptake_mb * fuBlood * Cblood_rm
 
     # right lung lower lobe (Appendix S1 eq 3-5 / 6-8 written per segment).
-    d/dt(lung_rl_fluid) <- ventRl * kaf * (Celf_la - Celf_rl) +
-      clpdRl * (uMass_rl - uElf_rl) +
+    d/dt(lung_rl_fluid) <- ventRl * kp_air_fluid * (Celf_la - Celf_rl) +
+      clpdRl * (Cmass_rl_unionized_unbound - Celf_rl_unionized_unbound) +
       cl_efflux_fm * fu_mass * Cmass_rl - cl_uptake_fm * fu_fluid * Celf_rl
-    d/dt(lung_rl_mass) <- clpdRl * (uElf_rl - uMass_rl) +
+    d/dt(lung_rl_mass) <- clpdRl * (Celf_rl_unionized_unbound - Cmass_rl_unionized_unbound) +
       cl_uptake_fm * fu_fluid * Celf_rl - cl_efflux_fm * fu_mass * Cmass_rl +
-      clpdRlMb * (uBlood_rl - uMass_rl) +
+      clpdRlMb * (uBlood_rl - Cmass_rl_unionized_unbound) +
       cl_uptake_mb * fuBlood * Cblood_rl - cl_efflux_mb * fu_mass * Cmass_rl -
       cl_met * fu_mass * Cmass_rl
     d/dt(lung_rl_blood) <- qRl * (Cpbr - Cblood_rl) +
-      clpdRlMb * (uMass_rl - uBlood_rl) +
+      clpdRlMb * (Cmass_rl_unionized_unbound - uBlood_rl) +
       cl_efflux_mb * fu_mass * Cmass_rl - cl_uptake_mb * fuBlood * Cblood_rl
 
     # left lung top lobe (Appendix S1 eq 3-5 / 6-8 written per segment).
-    d/dt(lung_lt_fluid) <- ventLt * kaf * (Celf_la - Celf_lt) +
-      clpdLt * (uMass_lt - uElf_lt) +
+    d/dt(lung_lt_fluid) <- ventLt * kp_air_fluid * (Celf_la - Celf_lt) +
+      clpdLt * (Cmass_lt_unionized_unbound - Celf_lt_unionized_unbound) +
       cl_efflux_fm * fu_mass * Cmass_lt - cl_uptake_fm * fu_fluid * Celf_lt
-    d/dt(lung_lt_mass) <- clpdLt * (uElf_lt - uMass_lt) +
+    d/dt(lung_lt_mass) <- clpdLt * (Celf_lt_unionized_unbound - Cmass_lt_unionized_unbound) +
       cl_uptake_fm * fu_fluid * Celf_lt - cl_efflux_fm * fu_mass * Cmass_lt +
-      clpdLtMb * (uBlood_lt - uMass_lt) +
+      clpdLtMb * (uBlood_lt - Cmass_lt_unionized_unbound) +
       cl_uptake_mb * fuBlood * Cblood_lt - cl_efflux_mb * fu_mass * Cmass_lt -
       cl_met * fu_mass * Cmass_lt
     d/dt(lung_lt_blood) <- qLt * (Cpbr - Cblood_lt) +
-      clpdLtMb * (uMass_lt - uBlood_lt) +
+      clpdLtMb * (Cmass_lt_unionized_unbound - uBlood_lt) +
       cl_efflux_mb * fu_mass * Cmass_lt - cl_uptake_mb * fuBlood * Cblood_lt
 
     # left lung lower lobe (Appendix S1 eq 3-5 / 6-8 written per segment).
-    d/dt(lung_ll_fluid) <- ventLl * kaf * (Celf_la - Celf_ll) +
-      clpdLl * (uMass_ll - uElf_ll) +
+    d/dt(lung_ll_fluid) <- ventLl * kp_air_fluid * (Celf_la - Celf_ll) +
+      clpdLl * (Cmass_ll_unionized_unbound - Celf_ll_unionized_unbound) +
       cl_efflux_fm * fu_mass * Cmass_ll - cl_uptake_fm * fu_fluid * Celf_ll
-    d/dt(lung_ll_mass) <- clpdLl * (uElf_ll - uMass_ll) +
+    d/dt(lung_ll_mass) <- clpdLl * (Celf_ll_unionized_unbound - Cmass_ll_unionized_unbound) +
       cl_uptake_fm * fu_fluid * Celf_ll - cl_efflux_fm * fu_mass * Cmass_ll +
-      clpdLlMb * (uBlood_ll - uMass_ll) +
+      clpdLlMb * (uBlood_ll - Cmass_ll_unionized_unbound) +
       cl_uptake_mb * fuBlood * Cblood_ll - cl_efflux_mb * fu_mass * Cmass_ll -
       cl_met * fu_mass * Cmass_ll
     d/dt(lung_ll_blood) <- qLl * (Cpbr - Cblood_ll) +
-      clpdLlMb * (uMass_ll - uBlood_ll) +
+      clpdLlMb * (Cmass_ll_unionized_unbound - uBlood_ll) +
       cl_efflux_mb * fu_mass * Cmass_ll - cl_uptake_mb * fuBlood * Cblood_ll
 
     # Lower airway.  The LA is the ventilation hub: it exchanges air with the
     # UA and with each of the five lobes (Appendix S1 eq 21).
-    d/dt(lung_la_fluid) <- ventTotal * kaf * (Celf_ua - Celf_la) +
-      ventRt * kaf * (Celf_rt - Celf_la) +
-      ventRm * kaf * (Celf_rm - Celf_la) +
-      ventRl * kaf * (Celf_rl - Celf_la) +
-      ventLt * kaf * (Celf_lt - Celf_la) +
-      ventLl * kaf * (Celf_ll - Celf_la) +
-      clpdLa * (uMass_la - uElf_la) +
+    d/dt(lung_la_fluid) <- ventTotal * kp_air_fluid * (Celf_ua - Celf_la) +
+      ventRt * kp_air_fluid * (Celf_rt - Celf_la) +
+      ventRm * kp_air_fluid * (Celf_rm - Celf_la) +
+      ventRl * kp_air_fluid * (Celf_rl - Celf_la) +
+      ventLt * kp_air_fluid * (Celf_lt - Celf_la) +
+      ventLl * kp_air_fluid * (Celf_ll - Celf_la) +
+      clpdLa * (Cmass_la_unionized_unbound - Celf_la_unionized_unbound) +
       cl_efflux_fm * fu_mass * Cmass_la - cl_uptake_fm * fu_fluid * Celf_la
-    d/dt(lung_la_mass) <- clpdLa * (uElf_la - uMass_la) +
+    d/dt(lung_la_mass) <- clpdLa * (Celf_la_unionized_unbound - Cmass_la_unionized_unbound) +
       cl_uptake_fm * fu_fluid * Celf_la - cl_efflux_fm * fu_mass * Cmass_la +
-      clpdLaMb * (uBlood_la - uMass_la) +
+      clpdLaMb * (uBlood_la - Cmass_la_unionized_unbound) +
       cl_uptake_mb * fuBlood * Cblood_la - cl_efflux_mb * fu_mass * Cmass_la -
       cl_met * fu_mass * Cmass_la
     d/dt(lung_la_blood) <- qLa * (Cpbr - Cblood_la) +
-      clpdLaMb * (uMass_la - uBlood_la) +
+      clpdLaMb * (Cmass_la_unionized_unbound - uBlood_la) +
       cl_efflux_mb * fu_mass * Cmass_la - cl_uptake_mb * fuBlood * Cblood_la
 
     # Upper airway.  Inhaled air carries no drug and exhaled air leaves at the
     # UA air concentration (Appendix S1 eq 24); the UA is perfused directly by
     # arterial blood and drains to the venous side (eq 26 and eq 8).
-    d/dt(lung_ua_fluid) <- ventTotal * kaf * (0 - Celf_ua) +
-      ventTotal * kaf * (Celf_la - Celf_ua) +
-      clpdUa * (uMass_ua - uElf_ua) +
+    d/dt(lung_ua_fluid) <- ventTotal * kp_air_fluid * (0 - Celf_ua) +
+      ventTotal * kp_air_fluid * (Celf_la - Celf_ua) +
+      clpdUa * (Cmass_ua_unionized_unbound - Celf_ua_unionized_unbound) +
       cl_efflux_fm * fu_mass * Cmass_ua - cl_uptake_fm * fu_fluid * Celf_ua
-    d/dt(lung_ua_mass) <- clpdUa * (uElf_ua - uMass_ua) +
+    d/dt(lung_ua_mass) <- clpdUa * (Celf_ua_unionized_unbound - Cmass_ua_unionized_unbound) +
       cl_uptake_fm * fu_fluid * Celf_ua - cl_efflux_fm * fu_mass * Cmass_ua +
-      clpdUaMb * (uBlood_ua - uMass_ua) +
+      clpdUaMb * (uBlood_ua - Cmass_ua_unionized_unbound) +
       cl_uptake_mb * fuBlood * Cblood_ua - cl_efflux_mb * fu_mass * Cmass_ua -
       cl_met * fu_mass * Cmass_ua
     d/dt(lung_ua_blood) <- qUa * (Cab - Cblood_ua) +
-      clpdUaMb * (uMass_ua - uBlood_ua) +
+      clpdUaMb * (Cmass_ua_unionized_unbound - uBlood_ua) +
       cl_efflux_mb * fu_mass * Cmass_ua - cl_uptake_mb * fuBlood * Cblood_ua
 
     # Pulmonary blood reservoir (Appendix S1 eq 6).  Venous blood enters at

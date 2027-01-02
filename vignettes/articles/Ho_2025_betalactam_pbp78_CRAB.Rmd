@@ -70,9 +70,9 @@ Ho 2025 Table 1; the ODE structure comes from supplementary Figure S5
 | LOGCFUmax (`log10_cfumax`) | 8.20 | log10 CFU/mL | Table 1 |
 | LOGINOC (`log10_cfu0`) | 6.71 | log10 CFU/mL | Table 1 |
 | LOGMUTR (`log10mutr`) | 5.03 | -- | Table 1 (MUTR = 10^-LOGMUTR, eq S5-5) |
-| MGTS (`mgts`) | 75.3 | min | Table 1 |
-| MGTR (`mgtr`) | 46.4 | min | Table 1 |
-| KDiv (`lkdiv`, FIXED) | 50 | 1/h | Bulitta 2009 framework (ref 29); not reported in Ho 2025 |
+| MGTS (`time_generation_susceptible`) | 75.3 | min | Table 1 |
+| MGTR (`time_generation_resistant`) | 46.4 | min | Table 1 |
+| KDiv (`lk_division`, FIXED) | 50 | 1/h | Bulitta 2009 framework (ref 29); not reported in Ho 2025 |
 | Kmax,S (MER/IMI/ATM/CEF/PMB) | 2.09 / 1.56 / 1.12 / 1.52 / 2.98 | 1/h | Table 1 |
 | Kmax,R (MER/IMI/ATM/CEF/PMB) | 1.13 / 0.83 / 0.76 / 0.89 / 1.12 | 1/h | Table 1 |
 | KC50 (MER/IMI/ATM/CEF/PMB) | 47.6 / 16.8 / 78.6 / 76.0 / 1.00 | mg/L | Table 1 |

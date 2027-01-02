@@ -177,6 +177,8 @@ Nakamura_2026_migraine_mbma <- function() {
     )
   )
 
+  paper_specific_compartments <- c("migraine_dayscfb")
+
   ini({
     # ================================================================
     # Drug-specific treatment effects at the standard-dose regimen

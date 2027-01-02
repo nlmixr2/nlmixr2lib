@@ -53,6 +53,10 @@ notes: 'Distinct from `FED` (binary fed-vs-fasted): `FED_HIGHFAT` carries the sp
   `DIS_HEALTHY` indicators for the composite healthy-fasted effect (Goel 2016 applies
   the cov_healthy_fast_f effect via `(DIS_HEALTHY * (1 - FED))`); the retired `HV_FAST`
   composite indicator was deleted on 2026-05-11. Sibling of `FED_LOWFAT` for the low-fat-meal
-  end of the meal-type spectrum.'
+  end of the meal-type spectrum. Also distinct from its duration-qualified sibling
+  `FED_HIGHFAT_3D`, which encodes a 3-day hypercaloric high-fat dietary regimen
+  (habitual diet plus 500 mL cream/day after dinner) followed by an overnight fast
+  before intravenous dosing rather than a single high-fat test meal taken with an
+  oral dose; do not pool `FED_HIGHFAT` and `FED_HIGHFAT_3D`.'
 gloss: canonical for high-fat-meal-at-dosing indicator
 section: Formulation / assay / study

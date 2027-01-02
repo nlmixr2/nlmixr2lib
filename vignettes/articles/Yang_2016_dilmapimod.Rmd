@@ -90,10 +90,10 @@ of `inst/modeldb/specificDrugs/Yang_2016_dilmapimod.R`):
 | `etalq2`  (IIV Q2)      | 0.226       | Yang 2016 Table 2: variance 0.226, CV 47.5%, shrinkage 26.5% |
 | `propSd`  (Cc residual) | sqrt(0.144) ~ 0.379 | Yang 2016 Table 2: Sigma variance 0.144 -> SD 0.3795 (CV 37.9%); proportional model |
 | `lkdecline` (CRP K_decline) | log(0.008) | Yang 2016 Table 3: K_decline = exp(theta_pop,1) = 0.008 1/h, theta_pop,1 = -4.77 |
-| `lkin0`  (CRP K_in0)    | log(7.171)  | Yang 2016 Table 3: K_in0 = exp(theta_pop,2) = 7.171, theta_pop,2 = 1.97 (units re-stated as mg/L per h -- see Assumptions) |
+| `lkin_crp_injury`  (CRP K_in0)    | log(7.171)  | Yang 2016 Table 3: K_in0 = exp(theta_pop,2) = 7.171, theta_pop,2 = 1.97 (units re-stated as mg/L per h -- see Assumptions) |
 | `lkout`  (CRP K_out)    | log(0.026)  | Yang 2016 Table 3: K_out = exp(theta_pop,3) = 0.026 1/h, theta_pop,3 = -3.64 |
 | `etalkdecline` (IIV K_decline) | 0.377 | Yang 2016 Table 3: variance 0.377, CV 61.4%, shrinkage 39.0% |
-| `etalkin0`     (IIV K_in0)     | 0.230 | Yang 2016 Table 3: variance 0.230, CV 48.0%, shrinkage 5.80% |
+| `etalkin_crp_injury`     (IIV K_in0)     | 0.230 | Yang 2016 Table 3: variance 0.230, CV 48.0%, shrinkage 5.80% |
 | `etalkout`     (IIV K_out)     | 0.373 | Yang 2016 Table 3: variance 0.373, CV 61.1%, shrinkage 27.2% |
 | `propSd_crpobs` (CRP residual) | sqrt(0.216) ~ 0.465 | Yang 2016 Table 3: Sigma variance 0.216 -> SD 0.4648 (CV 46.5%); proportional model |
 | `d/dt(central, peripheral1, peripheral2)` | n/a | Yang 2016 section 2.5.1 and Figure 1 (left panel): three-compartment IV with first-order elimination; mass-balance ODEs reproduce the structural diagram |

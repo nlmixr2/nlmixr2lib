@@ -52,7 +52,7 @@ Liu_2016_histamine_plasma <- function() {
     # Plasma-PK validation model, Liu 2016 Table 3.
     lka <- fixed(log(0.094))
     label("Absorption rate constant ka from injection depot into the local compartment (1/min)") # Table 3: ka 0.094 fixed (from the local model)
-    lktr <- fixed(log(0.0006 / 0.006))
+    lk_transit1_central <- fixed(log(0.0006 / 0.006))
     label("Partitioning rate constant from the local subcutaneous compartment into plasma, = CLpar/F / (V1/F) (1/min)") # Table 3: CLpar/F 0.0006 fixed and V1/F 0.006 fixed; Discussion gives CLpar/V1 = 0.1/min
     lcl <- log(5.09)
     label("Apparent plasma clearance CL/F (L/min)") # Table 3: CL/F 5.09 (95% CI 2.96-76.2)
@@ -64,7 +64,7 @@ Liu_2016_histamine_plasma <- function() {
     # var(log(CLpar/F)).
     etalcl ~ 0.124 # Table 3: 'omega2 - CL/F' 0.124 (RSE 64.3%)
     etalvc ~ 0.306 # Table 3: 'omega2 - V2/F' 0.306 (RSE 34.3%)
-    etalktr ~ 0.488 # Table 3: 'omega2 - CLpar/F' 0.488 (RSE 42.4%); V1/F fixed, so this is the ktr BSV
+    etalk_transit1_central ~ 0.488 # Table 3: 'omega2 - CLpar/F' 0.488 (RSE 42.4%); V1/F fixed, so this is the ktr BSV
 
     # Additive residual error; sigma2 = 0.98 (ug/L)^2 is a variance, so the SD
     # is sqrt(0.98) = 0.99 ug/L.
@@ -74,14 +74,14 @@ Liu_2016_histamine_plasma <- function() {
 
   model({
     ka <- exp(lka)
-    ktr <- exp(lktr + etalktr)
+    k_transit1_central <- exp(lk_transit1_central + etalk_transit1_central)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot
-    d/dt(transit1) <- ka * depot - ktr * transit1
-    d/dt(central) <- ktr * transit1 - kel * central
+    d/dt(transit1) <- ka * depot - k_transit1_central * transit1
+    d/dt(central) <- k_transit1_central * transit1 - kel * central
 
     Cc <- central / vc
     Cc ~ add(addSd)

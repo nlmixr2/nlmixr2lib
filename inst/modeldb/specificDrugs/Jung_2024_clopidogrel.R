@@ -164,6 +164,12 @@ Jung_2024_clopidogrel <- function() {
     notes = "Prospective phase I trial, IRB 4-2019-0740, NCT04171687. Estimation in MonolixSuite 2021R2 with the SAEM algorithm; simulations in Simulx 2021R2. Assay LLOQs 0.09 ng/mL (clopidogrel), 0.3 ng/mL (H4) and 50 ng/mL (carboxylic acid); calibration ranges 0.09-10, 0.3-50 and 50-5000 ng/mL respectively. PRU by the VerifyNow P2Y12 assay (Accumetrics) on citrated whole blood analysed within 4 h of collection. Baseline PRU was 207.41 +/- 23.60 (EM), 199.83 +/- 28.60 (IM) and 207.50 +/- 33.48 (PM). Covariates screened and rejected are recorded in `covariatesDataExcluded`."
   )
 
+  paper_specific_parameters <- c(
+    "logitf_h4_of_measured_metabolites",
+    "cov_cyp2c19_im_logitf_h4_of_measured_metabolites",
+    "cov_cyp2c19_pm_logitf_h4_of_measured_metabolites"
+  )
+
   ini({
     # ==================================================================
     # CLOPIDOGREL (PARENT) STRUCTURAL PARAMETERS
@@ -224,10 +230,10 @@ Jung_2024_clopidogrel <- function() {
     #   logit(0.125) = log(0.125/0.875) = -1.945910
     #   logit(0.960) = log(0.960/0.040) = +3.178054
 
-    logitfm1 <- fixed(log(0.125 / (1 - 0.125)))
+    logitf_h4_of_measured_metabolites <- fixed(log(0.125 / (1 - 0.125)))
     label("Logit of the typical fraction of the measured metabolic flux routed to clopidogrel H4; logit(fm1) (unitless)")  # Jung 2024 Table 2: fm1 = 0.125 FIX -> logit(0.125) = -1.94591
 
-    logitfm2 <- fixed(log(0.960 / (1 - 0.960)))
+    logitfm_measured_metabolites <- fixed(log(0.960 / (1 - 0.960)))
     label("Logit of the typical fraction of the hepatic metabolic flux routed to the two measured metabolites; logit(fm2) (unitless)")  # Jung 2024 Table 2: fm2 = 0.960 FIX -> logit(0.960) = 3.178054
 
     # ==================================================================
@@ -246,16 +252,16 @@ Jung_2024_clopidogrel <- function() {
     #   IM fmH4 0.071 / fmcarbo 0.781 / fmothers 0.148
     #   PM fmH4 0.034 / fmcarbo 0.644 / fmothers 0.322
 
-    cov_cyp2c19_im_logitfm1 <- -0.450
+    cov_cyp2c19_im_logitf_h4_of_measured_metabolites <- -0.450
     label("Additive logit-scale shift of fm1 for CYP2C19 intermediate metabolizers (unitless)")  # Jung 2024 Table 2: fm1 ~ IM = -0.450 (%RSE 29.8)
 
-    cov_cyp2c19_pm_logitfm1 <- -0.996
+    cov_cyp2c19_pm_logitf_h4_of_measured_metabolites <- -0.996
     label("Additive logit-scale shift of fm1 for CYP2C19 poor metabolizers (unitless)")          # Jung 2024 Table 2: fm1 ~ PM = -0.996 (%RSE 17.6)
 
-    cov_cyp2c19_im_logitfm2 <- -1.428
+    cov_cyp2c19_im_logitfm_measured_metabolites <- -1.428
     label("Additive logit-scale shift of fm2 for CYP2C19 intermediate metabolizers (unitless)")  # Jung 2024 Table 2: fm2 ~ IM = -1.428 (%RSE 29.8)
 
-    cov_cyp2c19_pm_logitfm2 <- -2.432
+    cov_cyp2c19_pm_logitfm_measured_metabolites <- -2.432
     label("Additive logit-scale shift of fm2 for CYP2C19 poor metabolizers (unitless)")          # Jung 2024 Table 2: fm2 ~ PM = -2.432 (%RSE 24.2)
 
     # ==================================================================
@@ -345,8 +351,8 @@ Jung_2024_clopidogrel <- function() {
                         0.079700, 0.117649)                                    # Jung 2024 Table 2: SD(Vc) = 0.331 -> var 0.331^2 = 0.109561; SD(CLc) = 0.343 -> var 0.343^2 = 0.117649; Cor(Vc, CLc) = 0.702 -> cov = 0.702 * 0.331 * 0.343 = 0.0797
 
     etalq_liver ~ 0.094249                                                     # Jung 2024 Table 2: SD(Qc) = 0.307 -> var 0.307^2 = 0.094249
-    etalogitfm1 ~ 0.065025                                                     # Jung 2024 Table 2: SD(fm1) = 0.255 (on the logit scale) -> var 0.255^2 = 0.065025
-    etalogitfm2 ~ 1.276900                                                     # Jung 2024 Table 2: SD(fm2) = 1.130 (on the logit scale) -> var 1.130^2 = 1.2769
+    etalogitf_h4_of_measured_metabolites ~ 0.065025                                                     # Jung 2024 Table 2: SD(fm1) = 0.255 (on the logit scale) -> var 0.255^2 = 0.065025
+    etalogitfm_measured_metabolites ~ 1.276900                                                     # Jung 2024 Table 2: SD(fm2) = 1.130 (on the logit scale) -> var 1.130^2 = 1.2769
     etalvp_cloca ~ 0.081225                                                 # Jung 2024 Table 2: SD(Vp2) = 0.285 -> var 0.285^2 = 0.081225
     etalcl_cloca ~ 0.015129                                                 # Jung 2024 Table 2: SD(CLm2) = 0.123 -> var 0.123^2 = 0.015129
     etalkin ~ 0.014400                                                         # Jung 2024 Table 2: SD(Kin) = 0.120 -> var 0.120^2 = 0.0144
@@ -403,12 +409,12 @@ Jung_2024_clopidogrel <- function() {
     # Linear predictor first, inverse logit second, following the
     # `logitfm_ind` / `fm` form of the founding logitfm model
     # (Mitra_2026_ziftomenib.R).
-    logitfm1_ind <- logitfm1 + cov_cyp2c19_im_logitfm1 * CYP2C19_IM +
-                    cov_cyp2c19_pm_logitfm1 * CYP2C19_PM + etalogitfm1
-    logitfm2_ind <- logitfm2 + cov_cyp2c19_im_logitfm2 * CYP2C19_IM +
-                    cov_cyp2c19_pm_logitfm2 * CYP2C19_PM + etalogitfm2
-    fm1 <- expit(logitfm1_ind)
-    fm2 <- expit(logitfm2_ind)
+    logitfm1_ind <- logitf_h4_of_measured_metabolites + cov_cyp2c19_im_logitf_h4_of_measured_metabolites * CYP2C19_IM +
+                    cov_cyp2c19_pm_logitf_h4_of_measured_metabolites * CYP2C19_PM + etalogitf_h4_of_measured_metabolites
+    logitfm2_ind <- logitfm_measured_metabolites + cov_cyp2c19_im_logitfm_measured_metabolites * CYP2C19_IM +
+                    cov_cyp2c19_pm_logitfm_measured_metabolites * CYP2C19_PM + etalogitfm_measured_metabolites
+    f_h4_of_measured_metabolites <- expit(logitfm1_ind)
+    fm_measured_metabolites <- expit(logitfm2_ind)
 
     # ------------------------------------------------------------------
     # Metabolite PK parameters
@@ -470,10 +476,10 @@ Jung_2024_clopidogrel <- function() {
                           q / vp * peripheral1
     d/dt(peripheral1) <-  q / vc * central - q / vp * peripheral1
 
-    d/dt(central_h4)  <-  mpr_h4 * fm1 * fm2 * cl / vh * liver -
+    d/dt(central_h4)  <-  mpr_h4 * f_h4_of_measured_metabolites * fm_measured_metabolites * cl / vh * liver -
                           cl_h4 / vc_h4 * central_h4
 
-    d/dt(central_cloca)     <- mpr_cloca * (1 - fm1) * fm2 * cl / vh * liver -
+    d/dt(central_cloca)     <- mpr_cloca * (1 - f_h4_of_measured_metabolites) * fm_measured_metabolites * cl / vh * liver -
                                   (cl_cloca + q_cloca) / vc_cloca * central_cloca +
                                   q_cloca / vp_cloca * peripheral1_cloca
     d/dt(peripheral1_cloca) <- q_cloca / vc_cloca * central_cloca -

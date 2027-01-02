@@ -133,7 +133,7 @@ Winzenborg_2020_elagolix <- function() {
     "logitp01_nmpp",
     "logitp02_dys",
     "logitp02_nmpp",
-    "logitp03",
+    "logitprob_dropout_month7",
     "logitp10_dys",
     "logitp10_nmpp",
     "logitp12_nmpp"
@@ -187,7 +187,7 @@ Winzenborg_2020_elagolix <- function() {
     logitp02_dys <- logit(0.0459); label("Monthly DYS dropout probability from either state, months 1-6 and 8 onward, logit scale; P02D = P12D (fraction)") # Table 2 'P 02D/P 12D' = 0.0459 (logit scale, back-transformed for the table)
     logitp02_nmpp <- logit(0.0522); label("Monthly NMPP dropout probability from the nonresponder state, months 1-6 and 8 onward, logit scale; P02N (fraction)") # Table 2 'P 02N' = 0.0522 (logit scale, back-transformed for the table)
     logitp12_nmpp <- logit(0.0375); label("Monthly NMPP dropout probability from the responder state, months 1-6 and 8 onward, logit scale; P12N (fraction)") # Table 2 'P 12N' = 0.0375 (logit scale, back-transformed for the table)
-    logitp03 <- logit(0.242); label("Month-7 dropout probability from either state, both endpoints, logit scale; P03D = P13D = P03N = P13N (fraction)") # Table 2 'P 03D = P 13D = P 03N = P 13N' = 0.242 (logit scale, back-transformed for the table)
+    logitprob_dropout_month7 <- logit(0.242); label("Month-7 dropout probability from either state, both endpoints, logit scale; P03D = P13D = P03N = P13N (fraction)") # Table 2 'P 03D = P 13D = P 03N = P 13N' = 0.242 (logit scale, back-transformed for the table)
 
     # ---- Between-subject variability (Table 2; $OMEGA BLOCK(2)). Additive on
     # the nonresponder -> responder logits. Table 2 lists the two diagonal
@@ -232,10 +232,10 @@ Winzenborg_2020_elagolix <- function() {
     pd0_nmpp <- expit(logitp02_nmpp)
     pd1_nmpp <- expit(logitp12_nmpp)
     if (time > 6.5 & time < 7.5) {
-      pd0_dys <- expit(logitp03)
-      pd1_dys <- expit(logitp03)
-      pd0_nmpp <- expit(logitp03)
-      pd1_nmpp <- expit(logitp03)
+      pd0_dys <- expit(logitprob_dropout_month7)
+      pd1_dys <- expit(logitprob_dropout_month7)
+      pd0_nmpp <- expit(logitprob_dropout_month7)
+      pd1_nmpp <- expit(logitprob_dropout_month7)
     }
 
     # Full one-month transition matrices (S2 likelihood): dropout is resolved

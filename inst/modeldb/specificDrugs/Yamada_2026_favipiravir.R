@@ -138,8 +138,8 @@ Yamada_2026_favipiravir <- function() {
     hill <- exp(lhill + etalhill)
     hill_m1 <- exp(lhill_m1)
     # Unbound potencies converted to total-concentration potencies (Equation 10)
-    ic50_tot <- exp(lic50) / fu
-    ic50_tot_m1 <- exp(lic50_m1) / fu_m1
+    ic50_total <- exp(lic50) / fu
+    ic50_m1_total <- exp(lic50_m1) / fu_m1
 
     kel <- cl / vc
     kel_m1 <- cl_m1 / vc_m1
@@ -159,8 +159,8 @@ Yamada_2026_favipiravir <- function() {
     # Additive Imax inhibition by favipiravir and M1 (Equation 9 with the
     # interaction coefficient alpha = 0 in the final model, Section 2.3).
     # Cc can dip just below zero in the solve, and a fractional hill then gives NaN.
-    occ <- (max(Cc, 0) / ic50_tot)^hill
-    occ_m1 <- (max(Cc_m1, 0) / ic50_tot_m1)^hill_m1
+    occ <- (max(Cc, 0) / ic50_total)^hill
+    occ_m1 <- (max(Cc_m1, 0) / ic50_m1_total)^hill_m1
     edrug <- imax * (occ + occ_m1) / (1 + occ + occ_m1)
 
     # Turnover with zero-order production and first-order elimination that the

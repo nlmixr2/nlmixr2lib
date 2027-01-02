@@ -573,7 +573,7 @@ agree with it except for the following, none of which changes the model:
   events.
 
 - **Canonical PAGE / PNA units (months) vs source-paper units
-  (weeks / days).** The covariate-columns register fixes PAGE in months
+  (weeks / days).** The covariate register fixes PAGE in months
   and PNA in months. The Germovsek 2016 source uses PMA in weeks (with
   T50 = 55.4 weeks, Hill = 3.33) and PNA in days (with P50 = 1.70 days).
   To preserve the `.lst` final-estimate values verbatim, the model file

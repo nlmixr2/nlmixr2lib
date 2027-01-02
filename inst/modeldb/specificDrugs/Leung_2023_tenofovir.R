@@ -42,6 +42,8 @@ Leung_2023_tenofovir <- function() {
     notes = "Demographics from Leung 2023 Table S1 (25 enrolled in the TDF arm); 23 participants with 413 observations were modelled (275 plasma TFV, 23 TFV and 23 TFV-DP in each of vaginal, cervical and rectal tissue; Results). Each participant gave one vaginal, cervical and rectal biopsy at 6, 12, 24 or 48 h post-dose. No covariates were tested because of the homogeneous population."
   )
 
+  paper_specific_parameters <- c("lfcl_vagina", "lfcl_cervix", "lfcl_rectum")
+
   ini({
     # Plasma two-compartment model. Leung 2023 Table 1 'Final estimate TFV'
     # column; the supplement 2 TFV control stream (run17) fixes the structure.

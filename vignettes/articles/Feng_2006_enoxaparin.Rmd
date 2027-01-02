@@ -535,7 +535,7 @@ knitr::kable(
   BSA-normalized.** Feng 2006 uses the Cockcroft-Gault equation on
   ideal body weight (or the Brater equation when serum creatinine is
   unstable), reporting CrCL in raw mL/min. The canonical `CRCL` entry
-  in `inst/references/covariate-columns.md` accepts both
+  in `data-raw/registers/covariates/` accepts both
   BSA-normalized (mL/min/1.73 m^2) and raw (mL/min) forms with the
   per-model `units` and `notes` documenting the assay choice. The
   reference value 80 mL/min (= 4.8 L/h) is paper-derived from the

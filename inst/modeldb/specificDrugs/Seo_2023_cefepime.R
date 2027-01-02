@@ -156,7 +156,7 @@ Seo_2023_cefepime <- function() {
     # Unbound plasma concentration driving the paper's fT>MIC PK/PD index
     # (Methods 'PD target attainment'). Returned alongside Cc; it carries no
     # residual error of its own.
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ prop(propSd)
   })
 }

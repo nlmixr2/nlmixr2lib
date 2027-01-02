@@ -34,7 +34,7 @@ Yang_2010_rosuvastatin_mbma <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = Western (predominantly White / Caucasian) -- the reference category in the source paper (RACE=0 in Yang 2010 covariate-modeling equation).",
-      notes = "MBMA study-arm-level indicator (a property of the trial cohort, not of an individual subject). Yang 2010 defines RACE=0 for Westerners (predominantly Whites / Caucasians) and RACE=1 for Asians (Chinese, Japanese, and South Asian subjects). The covariate enters as a multiplicative factor on ED50: ED50_arm = ED50_Western * cov_asian_ed50^RACE_ASIAN, so RACE_ASIAN=1 multiplies ED50 by 0.564 (twofold-lower ED50, i.e. greater LDL-C sensitivity per mg of rosuvastatin) and RACE_ASIAN=0 leaves ED50 at the Western reference. This mirrors the canonical RACE_ASIAN entry in inst/references/covariate-columns.md; the MBMA application aggregates per arm rather than per subject.",
+      notes = "MBMA study-arm-level indicator (a property of the trial cohort, not of an individual subject). Yang 2010 defines RACE=0 for Westerners (predominantly Whites / Caucasians) and RACE=1 for Asians (Chinese, Japanese, and South Asian subjects). The covariate enters as a multiplicative factor on ED50: ED50_arm = ED50_Western * cov_asian_ed50^RACE_ASIAN, so RACE_ASIAN=1 multiplies ED50 by 0.564 (twofold-lower ED50, i.e. greater LDL-C sensitivity per mg of rosuvastatin) and RACE_ASIAN=0 leaves ED50 at the Western reference. This mirrors the canonical RACE_ASIAN entry in data-raw/registers/covariates/; the MBMA application aggregates per arm rather than per subject.",
       source_name = "RACE (Yang 2010 Eq for P = TVP * theta_RACE^RACE)"
     )
   )

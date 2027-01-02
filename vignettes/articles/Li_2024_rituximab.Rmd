@@ -587,7 +587,7 @@ stopifnot(length(hl_sim) == 1L, abs(hl_sim / 14.1 - 1) < 0.02)
   of `1.15 g/L`.
 * **Covariates screened but not retained.** Additional baseline demographic and
   laboratory variables summarized in Supplementary Table S3 (`SEXF`, `AGE`,
-  `BSA`, `HGB`, `ALB`, `ALT`, `CYSC`, `IGG`, `IGM`) are recorded in
+  `BSA`, `HGB`, `ALB`, `ALT`, `CYSC`, `IMMUNOGLOBULIN_G`, `IMMUNOGLOBULIN_M`) are recorded in
   `covariatesDataExcluded`.
 * **Errata.** No erratum or correction notice is present in the PMC JATS XML
   record (PMC11746908, version 1) as of 2026-12-21.

@@ -323,7 +323,7 @@ Zhang_2026_tebipenem <- function() {
     Cc <- central / vc
     # Free (unbound) plasma tebipenem, the driver of the 40% fT > MIC and
     # fAUC0-24/MIC/tau PK/PD targets in Zhang 2026 Methods 2.5 and 2.8.
-    Ccfree <- Cc * fu
+    Cc_unbound <- Cc * fu
     Cc ~ add(addSd)
   })
 }

@@ -107,7 +107,7 @@ str(mod_ui$population, max.level = 1)
 | `cov_induction_alemtuzumab_k_recovery_egfr` | 0.5 | Table 2 ka induction, alemtuzumab |
 | `cov_induction_other_k_recovery_egfr` | 0.21 | Table 2 ka induction, other |
 | `cov_induction_none_k_recovery_egfr` | -0.015 | Table 2 ka induction, none |
-| `cov_cni_free_k_decline_egfr` | -0.91 | Table 2 ke 'CNI not used' |
+| `cov_nocni_k_decline_egfr` | -0.91 | Table 2 ke 'CNI not used' |
 | `cov_age_donor_k_decline_egfr` | 0.020 per year | Table 2 ke 'Donor age' |
 | `cov_race_black_k_decline_egfr` | 3.97 | Table 2 ke 'Black recipients' |
 | `cov_age_donor_amp_decline_egfr` | -0.011 per year | Table 2 eGFRdelta 'Donor age' |

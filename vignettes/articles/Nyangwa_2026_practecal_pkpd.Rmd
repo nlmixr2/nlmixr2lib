@@ -103,7 +103,7 @@ dplyr::bind_rows(
 | bedaquiline | Three-compartment, transit absorption | -- | Results; Table S1; deposited fit `bedaquiline.final.model` |
 | bedaquiline | `lcl`, `lvc`, `lvp`, `lq`, `lvp2`, `lq2` | 1.93 L/h, 103 L, 6508 L, 7.49 L/h, 98.9 L, 7.02 L/h | Table S1; deposited fit |
 | bedaquiline | `lmat` (fixed) | log(6 x 0.66 = 3.96 h) | Table S1 'MAT 0.66 FIXED'; deposited code `MAT = 6 * expit(logit(0.66))` |
-| bedaquiline | `fr` (fixed) | 0.47 | Table S1 'FR 0.47 FIXED'; deposited code |
+| bedaquiline | `f_mat_transit` (fixed) | 0.47 | Table S1 'FR 0.47 FIXED'; deposited code |
 | bedaquiline | `ka = log(2) / ((1 - FR) MAT / 3.3)`, `ktr = 2 / (FR MAT)` | -- | deposited code; Table S1 footnote ('MAT ... delay and 90% complete absorption') |
 | bedaquiline | BMI exponents 0.75 (CL, Q, Q2) / 1 (Vc, Vp, Vp2), reference 19.72 kg/m^2 | -- | Table S1 footnote; deposited code `covbmiPow1-6`; deposited dataset |
 | bedaquiline | `etalcl`-`etalq` 4 x 4 block | variances 0.171, 1.007, 0.129, 0.363 | deposited fit omega; Table S1 BSV 43.1%, 132%, 37.1%, 66.1% |

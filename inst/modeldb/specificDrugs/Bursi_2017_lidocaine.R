@@ -257,7 +257,7 @@ Bursi_2017_lidocaine <- function() {
 
     # ---- GX elimination rate constant, DLVL strata (Table 3) ----
     # Table 3 prints two parallel baselines rather than a reference plus an
-    # offset, which is the stratum-suffix case in parameter-names.md. Sect.
+    # offset, which is the stratum-suffix case in data-raw/registers/parameters/. Sect.
     # 2.7.4 eq. (3) gives the switch form directly: hTV = h1 * COV + h2 *
     # (1 - COV).
     lkel_gx_dlvlle2 <- log(1.44)

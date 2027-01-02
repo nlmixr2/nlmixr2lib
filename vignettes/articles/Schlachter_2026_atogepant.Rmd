@@ -106,7 +106,7 @@ refers to the unnumbered display equations printed in Section 3.1 of the paper.
 | `lvp2` (V3/F) | 13.0 L | Table 2, "Apparent second peripheral volume of distribution" (RSE 11.9%) |
 | `ld1` (Tk0) | 0.908 h | Table 2, "Duration zero-order absorption" (RSE 4.7%) |
 | `ltlag` (ALAG) | 0.276 h | Table 2, "Lag time" (RSE 0.5%) |
-| `fzo` (Fk0) | 0.693 | Table 2, "Fraction zero-order absorption" (RSE 2.9%) |
+| `f_absorption_time_zero_order` (Fk0) | 0.693 | Table 2, "Fraction zero-order absorption" (RSE 2.9%) |
 | `lfdepot` (Frel at 60 mg) | 1 (fixed) | Sect. 3.1 Frel Eq.; Frel is purely relative, anchored at the 60 mg reference |
 | `bpr` | 0.573 | Table 2, "Blood-plasma ratio" (RSE 2%) |
 | `cov_dis_healthy_cl` | 0.3161 | **Derived** from the two Table 2 typical values: 22.9 / 17.4 - 1 |
@@ -147,7 +147,7 @@ th <- ui$theta
 
 # Fk0 / Tk0 / ka relationship, Sect. 3.1.
 tk0_ref <- exp(th[["ld1"]])
-fzo_ref <- th[["fzo"]]
+fzo_ref <- th[["f_absorption_time_zero_order"]]
 ka_derived <- fzo_ref / (tk0_ref * (1 - fzo_ref))
 
 # Frel ratio between the 60 mg and 10 mg doses, Sect. 3.1 / Discussion.

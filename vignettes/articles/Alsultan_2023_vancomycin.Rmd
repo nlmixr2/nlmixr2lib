@@ -409,9 +409,15 @@ typ_grid <- tidyr::expand_grid(
 ) |>
   mutate(id = row_number())
 
-ev_typ <- typ_grid |>
-  mutate(time = 0, amt = 10, evid = 1L, cmt = "central",
-         dur = infusion_h, ss = 0L, ii = 0)
+ev_typ <- bind_rows(
+  typ_grid |>
+    mutate(time = 0, amt = 10, evid = 1L, cmt = "central",
+           dur = infusion_h, ss = 0L, ii = 0),
+  typ_grid |>
+    mutate(time = 1, amt = NA_real_, evid = 0L, cmt = "central",
+           dur = NA_real_, ss = 0L, ii = 0)
+) |>
+  arrange(id, time, desc(evid))
 sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ,
                            keep = c("WT", "PAGE", "CREAT"),
                            returnType = "data.frame") |>

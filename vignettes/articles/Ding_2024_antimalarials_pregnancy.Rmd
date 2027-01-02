@@ -717,7 +717,7 @@ paper reports only as a median and range.
     `Ali_2018_amodiaquine`, which models the identical parent-metabolite
     pair. The suffix was not previously in the canonical register, so both
     files raised `checkModelConventions()` warnings; `deaq` is registered in
-    `inst/references/compartment-names.md` alongside this extraction, which
+    `data-raw/registers/compartments/` alongside this extraction, which
     clears the warnings on both.
 
 11. **Supplementary figures not used.** Figures S1-S6 (structure diagrams,

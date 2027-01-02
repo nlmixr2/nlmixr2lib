@@ -424,7 +424,7 @@ structural model and covariate-effect implementation are coherent.
   the canonical names `BC_USE` and `UF`. Maintainer review
   preferred the full-word forms `CONMED_BIRTHCONTROL` and
   `URINE_FLOW` for clarity in source traces; the canonicals were
-  renamed in `inst/references/covariate-columns.md` and propagated
+  renamed in `data-raw/registers/covariates/` and propagated
   through this model file and vignette. The source-data column names
   in the DDMORE bundle (`BC`, `UF`) are unchanged and remain the
   documented source aliases. Datasets passed to `rxSolve` for this

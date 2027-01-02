@@ -175,6 +175,22 @@ Mann_2022_mu_receptor_binding <- function() {
     n_ligands = 13L
   )
 
+  paper_specific_parameters <- c(
+    "n_alfentanil",
+    "n_buprenorphine",
+    "n_butyrylfentanyl",
+    "n_carfentanil",
+    "n_fluorobutyrylfentanyl",
+    "n_fentanyl",
+    "n_fluoroisobutyrylfentanyl",
+    "n_furanylfentanyl",
+    "n_isobutyrylfentanyl",
+    "n_naloxone",
+    "n_remifentanil",
+    "n_sufentanil",
+    "n_nalmefene"
+  )
+
   ini({
     # 12-ligand Table S2 binding-kinetic parameter set. Mann 2022
     # reports Kon in pM^-n s^-1 and Koff in s^-1; the values are
@@ -405,7 +421,7 @@ Mann_2022_mu_receptor_binding <- function() {
     # Mann 2022 Supplement 1, multi-ligand competitive extension stated
     # implicitly in Results (Independent validation of the receptor
     # binding component): both ligands compete for the same shared pool.
-    R_free <- 1 - RL_op - RL_antag
+    R_unbound <- 1 - RL_op - RL_antag
 
     # Multi-ligand competitive binding ODEs (Mann 2022 Supplement 1
     # Equation 1, per slot). L_OPIOID_pM and L_ANTAGONIST_pM enter as

@@ -71,17 +71,17 @@ table below collects them in one place for review.
 | `lvc` | 47.66 L | Table 4, Vc, SE 2.61, %RSE 5.5 |
 | `lq` | 14.32 L/h | Table 4, Q, SE 0.90, %RSE 6.3 |
 | `lvp` | 205.94 L | Table 4, Vp, SE 10.89, %RSE 5.3 |
-| `ltk0` | 1.12 h | Table 4, Tk0, SE 0.14, %RSE 12.9 (duration; see Errata 1) |
+| `ldur_zero_order` | 1.12 h | Table 4, Tk0, SE 0.14, %RSE 12.9 (duration; see Errata 1) |
 | `ltlag` | 0.63 h | Table 4, Tlag, SE 0.15, %RSE 24.2 |
-| `logitfr_zo` | logit(0.62) | Table 4, F, SE 0.05, %RSE 8.0 (logit scale; see Errata 2) |
+| `logitf_zero_order` | logit(0.62) | Table 4, F, SE 0.05, %RSE 8.0 (logit scale; see Errata 2) |
 | `etalka` | 0.94^2 = 0.8836 | Table 4, omega_ka, C.V. 118.88% |
 | `etalcl` | 0.28^2 = 0.0784 | Table 4, omega_CL, C.V. 28.76% |
 | `etalvc` | 0.26^2 = 0.0676 | Table 4, omega_Vc, C.V. 26.66% |
 | `etalq` | 0.31^2 = 0.0961 | Table 4, omega_Q, C.V. 31.30% |
 | `etalvp` | 0.26^2 = 0.0676 | Table 4, omega_Vp, C.V. 26.38% |
-| `etaltk0` | 0.48^2 = 0.2304 | Table 4, omega_Tk0, C.V. 50.82% |
+| `etaldur_zero_order` | 0.48^2 = 0.2304 | Table 4, omega_Tk0, C.V. 50.82% |
 | `etaltlag` | 0.78^2 = 0.6084 | Table 4, omega_Tlag, C.V. 91.25% |
-| `etalogitfr_zo` | 0.76^2 = 0.5776 | Table 4, omega_F, C.V. 27.05% |
+| `etalogitf_zero_order` | 0.76^2 = 0.5776 | Table 4, omega_F, C.V. 27.05% |
 | `propSd` | 0.1 | Table 4, sigma_prop, SE 0.0056, %RSE 5.3 |
 | Covariate screen (none retained) | n/a | Methods "Population pharmacokinetic modeling"; Results "Model development" |
 
@@ -145,7 +145,7 @@ tibble::tibble(
 ```
 
 The logit-normal reading reproduces the published 27.05% almost exactly, so
-the model file carries `F` on the logit scale (`logitfr_zo` / `expit()`).
+the model file carries `F` on the logit scale (`logitf_zero_order` / `expit()`).
 This falsifies the paper's blanket prose claim that "we assumed a lognormal
 distribution for all the model parameters" -- see Errata 2.
 

@@ -77,17 +77,17 @@ str(os()$population)
 |----------------------|-------|-----------------|
 | `d/dt(tumor_size) = kgl - kkill * exp(-res * t) * AUC_PTX * tumor_size` | n/a | Equations 1-4 (Methods) |
 | `tumor_size(0) = TUMSZ` (observed baseline) | n/a | Methods; IIV only on growth and drug-effect parameters |
-| `lkgl` (Kg) | 1.03 um/h = 1.03e-3 mm/h | Table 1 |
+| `ltumor_lin_growth` (Kg) | 1.03 um/h = 1.03e-3 mm/h | Table 1 |
 | `lkkill` (beta02_pac) | 2.30e-5 (umol/L*h)^-1 h^-1 | Table 1 |
-| `lres` (lambda) | 8.75e-4 1/h | Table 1 |
-| `etalkgl`, `etalkkill`, `etalres` | CV 117%, 86.3%, 53.9% | Table 1 (variance = (CV/100)^2; see below) |
+| `lkdecay_drug_effect` (lambda) | 8.75e-4 1/h | Table 1 |
+| `etaltumor_lin_growth`, `etalkkill`, `etalkdecay_drug_effect` | CV 117%, 86.3%, 53.9% | Table 1 (variance = (CV/100)^2; see below) |
 | `expSd` | 0.179 | Table 1, exponential residual model CV 17.9% |
 | Dropout hazard `haz_base * exp(beta * (BASE - TS)/BASE)` | n/a | Appendix S1, equation 6 |
 | `lhaz_base` (dropout lambda0) | 0.000473 1/h | Table S4, right column (both arms) |
 | `cov_tsshrink_haz` (dropout beta) | -1.88 | Table S4, right column |
 | OS hazard `lambda * alpha * (lambda * t)^(alpha - 1) * exp(E_CRP*(CRP - 23.5)) * exp(E_RS8*(RS8 - 80))` | n/a | Equation 5; Appendix S1 `$DES` |
-| `llam_haz` (OS lambda) | 0.00010 1/h | Table 2, Weibull covariate model |
-| `lalfa_haz` (OS alpha) | 1.29 | Table 2, Weibull covariate model |
+| `lhaz_rate` (OS lambda) | 0.00010 1/h | Table 2, Weibull covariate model |
+| `lhaz_shape` (OS alpha) | 1.29 | Table 2, Weibull covariate model |
 | `cov_crp_haz` | 0.00744 per mg/L | Table 2, Weibull covariate model |
 | `cov_rcfb8_haz` | 0.0233 per % | Table 2, Weibull covariate model |
 | Centring values CRP 23.5 mg/L, RS8 80.0% | n/a | Appendix S1 NONMEM `$PK` comments and `$DES` |
@@ -106,10 +106,10 @@ AUCcycle (18.3 umol*h/L) and median baseline (8.3 cm) into a shrinkage rate of
 ini_tgi <- tgi()$iniDf
 th <- setNames(ini_tgi$est, ini_tgi$name)
 kkill <- exp(th[["lkkill"]])
-res <- exp(th[["lres"]])
-kgl <- exp(th[["lkgl"]])
+kdecay_drug_effect <- exp(th[["lkdecay_drug_effect"]])
+tumor_lin_growth <- exp(th[["ltumor_lin_growth"]])
 
-reduction <- 1 - exp(-res * c(42, 84) * 24)
+reduction <- 1 - exp(-kdecay_drug_effect * c(42, 84) * 24)
 shrink_cm_week <- kkill * 18.3 * 83 * 168 / 10
 
 checks_tgi <- tibble::tibble(
@@ -152,24 +152,24 @@ z975 <- qnorm(0.975)
 om <- function(eta) {
   sqrt(ini_tgi$est[ini_tgi$neta1 == ini_tgi$neta2 & ini_tgi$name == eta])
 }
-omega_sd <- c(kgl = om("etalkgl"), kkill = om("etalkkill"))
+omega_sd <- c(tumor_lin_growth = om("etaltumor_lin_growth"), kkill = om("etalkkill"))
 omega_sd_logcv <- sqrt(log(1 + omega_sd^2))
 
 scenarios <- tibble::tribble(
   ~scenario, ~eta_kgl, ~eta_kkill,
   "(a) Typical", 0, 0,
-  "(b) Worst case", z975 * omega_sd[["kgl"]], -z975 * omega_sd[["kkill"]],
-  "(c) Best case", -z975 * omega_sd[["kgl"]], z975 * omega_sd[["kkill"]],
-  "(c) Best case, omega^2 = log(1 + CV^2)", -z975 * omega_sd_logcv[["kgl"]], z975 * omega_sd_logcv[["kkill"]]
+  "(b) Worst case", z975 * omega_sd[["tumor_lin_growth"]], -z975 * omega_sd[["kkill"]],
+  "(c) Best case", -z975 * omega_sd[["tumor_lin_growth"]], z975 * omega_sd[["kkill"]],
+  "(c) Best case, omega^2 = log(1 + CV^2)", -z975 * omega_sd_logcv[["tumor_lin_growth"]], z975 * omega_sd_logcv[["kkill"]]
 ) |>
   mutate(id = seq_len(n()))
 
 ev_fig3 <- do.call(rbind, lapply(scenarios$id, profile_events))
 params_fig3 <- data.frame(
   id = scenarios$id,
-  etalkgl = scenarios$eta_kgl,
+  etaltumor_lin_growth = scenarios$eta_kgl,
   etalkkill = scenarios$eta_kkill,
-  etalres = 0
+  etalkdecay_drug_effect = 0
 )
 # zeroRe() removes the random effects, so the eta columns of `params` set
 # each scenario's parameter percentiles exactly. rxode2 warns that the
@@ -250,7 +250,7 @@ also settles a units question: the Results text says a threshold AUCcycle of
 4.49 umol*h/L is needed to start shrinkage, which equals `Kg / beta02_pac`
 without the tumor size factor that Equation 2 requires. With the tumor size
 included the threshold is `Kg / (beta02_pac * 83 mm)` =
-`r signif(kgl / (kkill * 83), 3)` umol*h/L. A Kg 8.3-fold larger, which would
+`r signif(tumor_lin_growth / (kkill * 83), 3)` umol*h/L. A Kg 8.3-fold larger, which would
 make the 4.49 statement exact, would have the typical tumor regrowing to
 about 9 cm by week 30, which Figure 3a does not show. The Table 1 value is
 used.
@@ -386,7 +386,7 @@ ini_os <- os()$iniDf
 tho <- setNames(ini_os$est, ini_os$name)
 median_os_wk <- function(crp, rs8_pct) {
   m <- exp(tho[["cov_crp_haz"]] * (crp - 23.5) + tho[["cov_rcfb8_haz"]] * (rs8_pct - 80))
-  (log(2) / m)^(1 / exp(tho[["lalfa_haz"]])) / exp(tho[["llam_haz"]]) / 168
+  (log(2) / m)^(1 / exp(tho[["lhaz_shape"]])) / exp(tho[["lhaz_rate"]]) / 168
 }
 os_checks <- tibble::tibble(
   Covariates = c("Medians (CRP 23.5, RS8 80%)", "Both 5th percentiles", "Both 95th percentiles"),

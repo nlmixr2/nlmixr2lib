@@ -108,15 +108,15 @@ Goeyvaerts_2026_mosnodenvir_vdm_c1 <- function() {
     label("Infected cell death rate kI (1/day)") # Table 2: kI = Fixed 0.14 1/day
     lprod_virus <- fixed(log(1e2))
     label("Virion production rate pI; copies/mL per infected cell per day (copies/(mL*cell*day))") # Table 2: pI = Fixed 10^2
-    lalpha_immune <- fixed(log(1e-3))
+    lkkill_immune <- fixed(log(1e-3))
     label("Infected cell removal rate by the immune response alpha; 1/(immune cell*day) (1/(cell*day))") # Table 2: alpha = Fixed 10^-3
     lrbase_virus <- fixed(log(10^1.05))
     label("Baseline viral load V0 at inoculation (copies/mL)") # Table 2, C1 column: V0 = Fixed 10^1.05 copies/mL (placebo-model estimate)
-    lbeta_infect <- fixed(log(10^-8.34))
+    lkinfect <- fixed(log(10^-8.34))
     label("Target cell infection rate beta (1/(virion*day))") # Table 2, C1 column: beta = Fixed 10^-8.34
     lkdeg_virus <- fixed(log(1.13))
     label("Virion clearance rate kV (1/day)") # Table 2, C1 column: kV = Fixed 1.13 1/day
-    lphi_immune <- fixed(log(10^-2.03))
+    lkgrow_immune <- fixed(log(10^-2.03))
     label("Immune cell proliferation rate phi; 1/(infected cell*day) (1/(cell*day))") # Table 2, C1 column: phi = Fixed 10^-2.03
     lrbase_immune <- fixed(log(1))
     label("Baseline immune response A0; immune cells (cells)") # Table 2: A0 = Fixed 1
@@ -132,7 +132,7 @@ Goeyvaerts_2026_mosnodenvir_vdm_c1 <- function() {
     # CV% = sqrt(omega^2)/|theta| * 100 with theta the log10 estimate. The
     # natural-log variance is (log(10) * CV * |theta|)^2.
     etalrbase_virus ~ fixed(1.6111226) # Table 2, C1: IIV of log10 V0 = 52.5 %CV of 1.05 -> SD 0.55125 log10 units
-    etalphi_immune ~ fixed(0.4100762) # Table 2, C1: IIV of log10 phi = 13.7 %CV of 2.03 -> SD 0.27811 log10 units
+    etalkgrow_immune ~ fixed(0.4100762) # Table 2, C1: IIV of log10 phi = 13.7 %CV of 2.03 -> SD 0.27811 log10 units
     etalic50 ~ 1.1927746 # Table 2, C1: IIV of log10 IC50 = 19.6 %CV of log10(263) = 2.41996 -> SD 0.47431 log10 units
 
     expSd <- 1.27
@@ -144,11 +144,11 @@ Goeyvaerts_2026_mosnodenvir_vdm_c1 <- function() {
     kdeg_target <- exp(lkdeg_target)
     kdeg_infected <- exp(lkdeg_infected)
     prod_virus <- exp(lprod_virus)
-    alpha_immune <- exp(lalpha_immune)
+    kkill_immune <- exp(lkkill_immune)
     v0 <- exp(lrbase_virus + etalrbase_virus)
-    beta_infect <- exp(lbeta_infect)
+    kinfect <- exp(lkinfect)
     kdeg_virus <- exp(lkdeg_virus)
-    phi_immune <- exp(lphi_immune + etalphi_immune)
+    kgrow_immune <- exp(lkgrow_immune + etalkgrow_immune)
     a0 <- exp(lrbase_immune)
     ic50 <- exp(lic50 + etalic50)
     hill <- exp(lhill)
@@ -162,19 +162,19 @@ Goeyvaerts_2026_mosnodenvir_vdm_c1 <- function() {
     eps_p <- imax * CAV^hill / (ic50^hill + CAV^hill)
 
     # Eq. 2 (immune response model) with pI -> (1 - eps_p) * pI.
-    d/dt(target) <- kin_target - beta_infect * virus * target - kdeg_target * target
-    d/dt(infected) <- beta_infect * virus * target - kdeg_infected * infected -
-      alpha_immune * immune * infected
+    d/dt(target) <- kin_target - kinfect * virus * target - kdeg_target * target
+    d/dt(infected) <- kinfect * virus * target - kdeg_infected * infected -
+      kkill_immune * immune * infected
     d/dt(virus) <- (1 - eps_p) * prod_virus * infected - kdeg_virus * virus
-    d/dt(immune) <- phi_immune * infected * immune
+    d/dt(immune) <- kgrow_immune * infected * immune
     target(0) <- t0_target
     infected(0) <- 0
     virus(0) <- v0
     immune(0) <- a0
 
     # Supplement, Reproductive numbers and RMIC (Jacqmin 2010).
-    R0 <- prod_virus * beta_infect * t0_target /
-      (kdeg_virus * (kdeg_infected + alpha_immune * a0))
+    R0 <- prod_virus * kinfect * t0_target /
+      (kdeg_virus * (kdeg_infected + kkill_immune * a0))
     Re <- (1 - eps_p) * R0
     rmic <- (R0 - 1)^(1 / hill) * ic50
 

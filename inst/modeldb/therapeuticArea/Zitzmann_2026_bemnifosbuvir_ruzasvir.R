@@ -71,7 +71,7 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkappa")
+  paper_specific_parameters <- c("lsf_kdeg_vrna", "lk_assembly_secretion")
 
   population <- list(
     species = "human",
@@ -91,31 +91,31 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     # Viral-kinetic parameters (Table 3; days throughout)
     lrbase <- log(10^6.48)
     label("Baseline (pre-treatment) HCV RNA V0 (IU/mL)") # Table 3: V0 = 6.48 log10 IU/mL (RSE 0.79%); the S2_Text table reports it as Log10(V0)
-    ldelta <- log(0.269)
+    lkdeath_infected <- log(0.269)
     label("Loss rate of infected cells delta (1/day)") # Table 2 model B24: delta = 0.269 [0.245-0.296] /day; Table 3 rounds to 0.27 (RSE 4.90%)
     lkel_virus <- log(19.62)
     label("Plasma virion clearance rate c (1/day)") # Table 3: c = 19.62 /day (RSE 4.90%)
-    ltau <- log(1.8 / 24)
+    ltlag_effect <- log(1.8 / 24)
     label("Pharmacological delay tau before the drug effect starts (day)") # Table 3: tau_v = 1.8 h (RSE 4.82%) = 0.075 day
-    lalpha_r <- fixed(log(40))
+    lkprod_vrna <- fixed(log(40))
     label("Maximum intracellular HCV RNA production rate alpha_R; RNA (copies/day)") # Table 3: alpha_R = 40 /day, fixed (Methods: fixed from prior studies)
-    lrho <- fixed(log(8.18))
+    lk_assembly_secretion <- fixed(log(8.18))
     label("Virion assembly and secretion rate rho (1/day)") # Table 3: rho = 8.18 /day, fixed
-    lmu <- fixed(log(1))
+    lkdeg_vrna <- fixed(log(1))
     label("Baseline intracellular HCV RNA degradation rate mu (1/day)") # Table 3: mu = 1 /day, fixed
 
     # Modes of action (Table 3 / Table 2 model B24)
-    logiteps_alpha <- logit(0.9859)
+    logitefficacy_rna_production <- logit(0.9859)
     label("Drug effectiveness in blocking HCV RNA production eps_alpha, F0-F3 (fraction)") # Table 3: eps_alpha F0-F3 = 0.9859 (RSE 0.21%)
-    cov_dis_cirrhosis_eps_alpha <- logit(0.9935) - logit(0.9859)
+    cov_dis_cirrhosis_efficacy_rna_production <- logit(0.9935) - logit(0.9859)
     label("Logit-scale shift of eps_alpha for compensated cirrhosis F4 (unitless)") # Table 3: eps_alpha F4 = 0.9935 (RSE 0.22%), P = 0.00913
-    logiteps_s <- logit(0.9978)
+    logitefficacy_assembly_secretion <- logit(0.9978)
     label("Drug effectiveness in blocking virion assembly/secretion eps_s, F0-F3 (fraction)") # Table 3: eps_s F0-F3 = 0.9978 (RSE 0.04%)
-    cov_dis_cirrhosis_eps_s <- logit(0.9904) - logit(0.9978)
+    cov_dis_cirrhosis_efficacy_assembly_secretion <- logit(0.9904) - logit(0.9978)
     label("Logit-scale shift of eps_s for compensated cirrhosis F4 (unitless)") # Table 3: eps_s F4 = 0.9904 (RSE 0.37%), P = 2.4e-5
-    lkappa <- log(1.705)
+    lsf_kdeg_vrna <- log(1.705)
     label("Drug-induced enhancement factor kappa of intracellular HCV RNA degradation (unitless)") # Table S5 model B24: kappa = 1.705 [1.516, 1.963]; Table 3 rounds to 1.70 (RSE 6.70%)
-    gamma_rc <- fixed(0)
+    kdeg_rc_drug <- fixed(0)
     label("Drug-induced replication-complex decay rate gamma (1/day)") # Table 3: gamma = 0 (model B24 fixes gamma to 0)
 
     # ALT sub-model (Table 3)
@@ -129,12 +129,12 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     # Between-subject variability: the S2_Text individual estimates vary on
     # all ten estimated parameters, but no variance is reported.
     etalrbase ~ fixed(0)
-    etaldelta ~ fixed(0)
+    etalkdeath_infected ~ fixed(0)
     etalkel_virus ~ fixed(0)
-    etaltau ~ fixed(0)
-    etalogiteps_alpha ~ fixed(0)
-    etalogiteps_s ~ fixed(0)
-    etalkappa ~ fixed(0)
+    etaltlag_effect ~ fixed(0)
+    etalogitefficacy_rna_production ~ fixed(0)
+    etalogitefficacy_assembly_secretion ~ fixed(0)
+    etalsf_kdeg_vrna ~ fixed(0)
     etalkin_alt ~ fixed(0)
     etalkout_alt ~ fixed(0)
     etalrbase_alt ~ fixed(0)
@@ -149,16 +149,16 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
 
   model({
     v0 <- exp(lrbase + etalrbase)
-    delta <- exp(ldelta + etaldelta)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     kel_virus <- exp(lkel_virus + etalkel_virus)
-    tau <- exp(ltau + etaltau)
-    alpha_r <- exp(lalpha_r)
-    rho <- exp(lrho)
-    mu <- exp(lmu)
-    eps_alpha <- expit(logiteps_alpha + cov_dis_cirrhosis_eps_alpha * DIS_CIRRHOSIS + etalogiteps_alpha)
-    eps_s <- expit(logiteps_s + cov_dis_cirrhosis_eps_s * DIS_CIRRHOSIS + etalogiteps_s)
-    kappa <- exp(lkappa + etalkappa)
-    gamma <- gamma_rc
+    tlag_effect <- exp(ltlag_effect + etaltlag_effect)
+    kprod_vrna <- exp(lkprod_vrna)
+    k_assembly_secretion <- exp(lk_assembly_secretion)
+    kdeg_vrna <- exp(lkdeg_vrna)
+    efficacy_rna_production <- expit(logitefficacy_rna_production + cov_dis_cirrhosis_efficacy_rna_production * DIS_CIRRHOSIS + etalogitefficacy_rna_production)
+    efficacy_assembly_secretion <- expit(logitefficacy_assembly_secretion + cov_dis_cirrhosis_efficacy_assembly_secretion * DIS_CIRRHOSIS + etalogitefficacy_assembly_secretion)
+    sf_kdeg_vrna <- exp(lsf_kdeg_vrna + etalsf_kdeg_vrna)
+    kdeg_rc <- kdeg_rc_drug
 
     kin_alt <- exp(lkin_alt + etalkin_alt)
     kout_alt <- exp(lkout_alt + etalkout_alt)
@@ -167,27 +167,27 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     # S1_Text eq (2) and the definitions under it: N is the pre-treatment
     # steady-state intracellular-RNA scaling, A_R the residual RNA production
     # rate and B the on-treatment intracellular RNA loss rate.
-    n_ss <- rho * (alpha_r + delta) / (delta * (rho + mu + delta))
-    a_r <- alpha_r * (1 - eps_alpha)
-    b_rna <- rho * (1 - eps_s) + kappa * mu
-    pref <- (1 - eps_s) * kel_virus * rho / n_ss
-    term3 <- a_r / ((b_rna - gamma) * delta * (kel_virus - delta - gamma))
-    term2 <- (n_ss / rho - a_r / ((b_rna - gamma) * delta)) / (kel_virus - b_rna - delta)
+    n_ss <- k_assembly_secretion * (kprod_vrna + kdeath_infected) / (kdeath_infected * (k_assembly_secretion + kdeg_vrna + kdeath_infected))
+    a_r <- kprod_vrna * (1 - efficacy_rna_production)
+    b_rna <- k_assembly_secretion * (1 - efficacy_assembly_secretion) + sf_kdeg_vrna * kdeg_vrna
+    pref <- (1 - efficacy_assembly_secretion) * kel_virus * k_assembly_secretion / n_ss
+    term3 <- a_r / ((b_rna - kdeg_rc) * kdeath_infected * (kel_virus - kdeath_infected - kdeg_rc))
+    term2 <- (n_ss / k_assembly_secretion - a_r / ((b_rna - kdeg_rc) * kdeath_infected)) / (kel_virus - b_rna - kdeath_infected)
     c3_vl <- pref * term3
     c2_vl <- pref * term2
     c1_vl <- 1 - c2_vl - c3_vl
 
     # Viral load is V0 until the pharmacological delay has elapsed; the three
     # coefficients sum to 1, so the solution is continuous at t = tau.
-    t_eff <- (t - tau) * (t > tau)
-    vl <- v0 * (c1_vl * exp(-kel_virus * t_eff) + c2_vl * exp(-(b_rna + delta) * t_eff) +
-      c3_vl * exp(-(gamma + delta) * t_eff))
+    t_eff <- (t - tlag_effect) * (t > tlag_effect)
+    vl <- v0 * (c1_vl * exp(-kel_virus * t_eff) + c2_vl * exp(-(b_rna + kdeath_infected) * t_eff) +
+      c3_vl * exp(-(kdeg_rc + kdeath_infected) * t_eff))
 
     # S1_Text eq (4): ALT relaxes from A0 to the uninfected level s / c_A as
     # infected cells are lost. The equation carries no delay term.
     alt_n <- kin_alt / kout_alt
-    alt <- alt_n * (1 - (a0 - alt_n) / (alt_n * (kout_alt - delta)) *
-      (delta * exp(-kout_alt * t) - kout_alt * exp(-delta * t)))
+    alt <- alt_n * (1 - (a0 - alt_n) / (alt_n * (kout_alt - kdeath_infected)) *
+      (kdeath_infected * exp(-kout_alt * t) - kout_alt * exp(-kdeath_infected * t)))
 
     log10_viral_load <- log10(vl)
     lnalt <- log(alt)

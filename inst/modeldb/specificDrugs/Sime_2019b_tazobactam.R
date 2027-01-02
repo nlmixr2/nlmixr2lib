@@ -195,6 +195,8 @@ Sime_2019b_tazobactam <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lqpostfilter")
+
   ini({
     # =====================================================================
     # STRUCTURAL PARAMETERS -- Sime 2019b Table 3, 'Tazobactam Mean'

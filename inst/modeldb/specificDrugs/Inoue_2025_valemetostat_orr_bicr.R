@@ -9,10 +9,10 @@ Inoue_2025_valemetostat_orr_bicr <- function() {
     "term> + x'b1 + x'b2 * zE), where x is the baseline covariate vector, ",
     "b1 are covariate effects on the logit intercept and b2 are covariate ",
     "effects on the exposure slope (supplementary Table S4). The exposure ",
-    "term is linear in the standardized exposure zE = (CSSU_VALE - 13.9) ",
+    "term is linear in the standardized exposure zE = (CSS_VALE_UNBOUND - 13.9) ",
     "/ 12.2 ng/mL. Continuous covariates enter centred and scaled; binary ",
     "covariates enter raw. There is no PK layer and no ODE: the ",
-    "individual exposure metric is supplied as the CSSU_VALE data column, ",
+    "individual exposure metric is supplied as the CSS_VALE_UNBOUND data column, ",
     "computed by the companion population PK model ",
     "Inoue_2025_valemetostat.R from each patient actual dosing history. ",
     "No between-subject random effect and no residual error are estimated ",
@@ -31,12 +31,12 @@ Inoue_2025_valemetostat_orr_bicr <- function() {
   vignette <- "Inoue_2025_valemetostat_ptcl"
   units <- list(
     time = "n/a (static landmark exposure-response model; no time dimension)",
-    dosing = "n/a (no dose events; exposure enters as the CSSU_VALE covariate column)",
+    dosing = "n/a (no dose events; exposure enters as the CSS_VALE_UNBOUND covariate column)",
     concentration = "prob_orr_central (probability of objective response by blinded independent central review, 0-1; also logit_orr_central)"
   )
 
   covariateData <- list(
-    CSSU_VALE = list(
+    CSS_VALE_UNBOUND = list(
       description = "Unbound (free) valemetostat average plasma concentration over the on-treatment window up to the endpoint event (the paper Cavgtte). Supplied as data: this model has no PK layer, and the source analysis computed it from each patient post hoc parameters, actual dosing records and concomitant medications using the companion population PK model, so it reflects dose reductions and interruptions.",
       units = "ng/mL",
       type = "continuous",
@@ -235,7 +235,7 @@ Inoue_2025_valemetostat_orr_bicr <- function() {
     # Inoue 2025 Table S4, 'Population mean' 0.597 (0.362, 0.802); Rhat 1.00, ESS-bulk 13,974
 
     # ----- Exposure effect -----
-    cov_cssu_logit <- log(1.10)
+    cov_css_unbound_logit <- log(1.10)
     label("Log-odds of objective response by blinded independent central review per 12.2 ng/mL increase in unbound valemetostat Cavgtte (unitless)")
     # Inoue 2025 Table S4, 'Unbound Cavg up to response (Cavgtte) by BICR' 1.10 (0.330, 4.05); Rhat 1.00, ESS-bulk 13,724
 
@@ -359,7 +359,7 @@ Inoue_2025_valemetostat_orr_bicr <- function() {
 
   model({
     # ----- Centre and scale the continuous predictors -----
-    zexpo <- (CSSU_VALE - 13.9) / 12.2
+    zexpo <- (CSS_VALE_UNBOUND - 13.9) / 12.2
     zldh <- (log(LDH) - 5.5) / 0.579
     ztumsz <- (log(TUMSZ) - 7.37) / 1.104
     zage <- (AGE - 69) / 12.6
@@ -405,7 +405,7 @@ Inoue_2025_valemetostat_orr_bicr <- function() {
                  cov_hepimp_slope * HEPIMP
 
     # ----- Linear exposure term on the standardized scale -----
-    expo_effect <- cov_cssu_logit * zexpo
+    expo_effect <- cov_css_unbound_logit * zexpo
 
     # ----- Linear predictor -----
     logit_orr_central <- logit_ref + expo_effect + cov_logit + cov_slope * zexpo

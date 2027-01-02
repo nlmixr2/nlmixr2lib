@@ -33,7 +33,7 @@ HuynhDelerme_2012_ethanol_pbpk <- function() {
     "from Pastino et al. (1997), all tabulated in Table 1."
   )
   vignette <- "HuynhDelerme_2012_ethanol"
-  paper_specific_parameters <- c("f_abs")
+  paper_specific_parameters <- c("f_abs_airway")
   units <- list(
     time = "h",
     dosing = "mg",
@@ -105,9 +105,9 @@ HuynhDelerme_2012_ethanol_pbpk <- function() {
     # from data in this paper.
     # =====================================================================
     qc_per_kg <- fixed(18); label("Cardiac output (L/h/kg^0.75)") # Table 1, 'Cardiac output (L/h/kg)^0.75' = 18
-    qp_per_kg <- fixed(18); label("Alveolar ventilation (L/h/kg^0.75)") # Table 1, 'Alveolar ventilation (L/h/kg)^0.75' = 18
+    q_alveolar_ventilation_per_kg <- fixed(18); label("Alveolar ventilation (L/h/kg^0.75)") # Table 1, 'Alveolar ventilation (L/h/kg)^0.75' = 18
     cov_wt_flow <- fixed(0.75); label("Allometric exponent on cardiac output, ventilation and Vmax (unitless)") # Table 1, '(L/h/kg)^0.75' and '(mg/h/kg)^0.75'
-    f_abs <- fixed(0.62); label("Fractional ethanol uptake in the airways (fraction)") # Table 1, 'Absorbed fraction' = 0.62
+    f_abs_airway <- fixed(0.62); label("Fractional ethanol uptake in the airways (fraction)") # Table 1, 'Absorbed fraction' = 0.62
 
     # Fractions of cardiac output to each compartment (sum = 1.00) -- Table 1
     fq_fat <- fixed(0.05); label("Fat blood flow, fraction of cardiac output (fraction)") # Table 1, 'Fat' = 0.05
@@ -155,7 +155,7 @@ HuynhDelerme_2012_ethanol_pbpk <- function() {
     #    capacity (mg/h) from body weight WT (kg).
     # -------------------------------------------------------------------
     qc <- qc_per_kg * WT^cov_wt_flow
-    qp <- qp_per_kg * WT^cov_wt_flow
+    qp <- q_alveolar_ventilation_per_kg * WT^cov_wt_flow
 
     q_fat <- fq_fat * qc
     q_liver <- fq_liver * qc
@@ -212,7 +212,7 @@ HuynhDelerme_2012_ethanol_pbpk <- function() {
     ) / qc
 
     # Instantaneous alveolar gas exchange with fractional airway uptake f_abs
-    c_arterial <- (qc * c_venous + qp * f_abs * ci) / (qc + qp / pc_blood_air)
+    c_arterial <- (qc * c_venous + qp * f_abs_airway * ci) / (qc + qp / pc_blood_air)
     c_alveolar <- c_arterial / pc_blood_air
 
     # Saturable Michaelis-Menten hepatic elimination (mg/h)
@@ -229,7 +229,7 @@ HuynhDelerme_2012_ethanol_pbpk <- function() {
 
     # Cumulative mass-balance accumulators (mg)
     d/dt(a_metabolized) <- r_metab
-    d/dt(a_inhaled) <- qp * f_abs * ci
+    d/dt(a_inhaled) <- qp * f_abs_airway * ci
     d/dt(a_exhaled) <- qp * c_alveolar
 
     # -------------------------------------------------------------------

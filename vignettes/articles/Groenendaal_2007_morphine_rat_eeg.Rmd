@@ -78,7 +78,7 @@ Groenendaal 2007 Br J Pharmacol 151(5):701-712 (doi:10.1038/sj.bjp.0707257).
 | `propSd` | sqrt(0.074) | Companion Table 2, Proportional error |
 | Body-weight covariate form | n/a | Companion Equation 7 |
 | Blood PK is a 3-compartment input function | n/a | Lead Figure 1 legend; Lead Data analysis |
-| `lk1e` | 0.0378 1/min | Lead Table 1, k1e |
+| `lkin_effect` | 0.0378 1/min | Lead Table 1, k1e |
 | `lke0` | 0.0426 1/min | Lead Table 1, keo -GF120918 |
 | `cov_conmed_elacridar_ke0` | -0.644 | Lead Table 1, Pgp inhibition factor |
 | `etalke0` | 0.237 | Lead Table 1, omega^2 keo |
@@ -648,7 +648,7 @@ c(model = eeg_at_ec50, closed_form = e0 + emax / 2)
 - **`CONMED_ELACRIDAR` is a newly registered covariate column.** The paper uses
   the development code GF120918; the register entry uses the INN elacridar per
   the standing generic-name policy, with `GF120918` recorded as a source alias.
-  The `inst/references/covariate-columns.md` entry for `CONMED_TARIQUIDAR`
+  The `data-raw/registers/covariates/` entry for `CONMED_TARIQUIDAR`
   already anticipated this name for a structurally distinct P-gp inhibitor.
 
 - **Co-medications are not modelled.** Midazolam (present at a constant

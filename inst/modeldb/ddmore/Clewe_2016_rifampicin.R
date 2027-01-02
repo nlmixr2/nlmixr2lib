@@ -56,6 +56,14 @@ Clewe_2016_rifampicin <- function() {
     notes = "In vitro time-kill experiments on Mycobacterium tuberculosis H37Rv (St George's University strain). The bundled DDMODEL00000240 .mod fits 12 replicate cultures (per the Output_real_MTP.lst ETABAR N = 12) followed for ~200 days under untreated growth conditions. Initial F (fast-multiplying), S (slow-multiplying) and N (non-multiplying) bacterial counts and the inter-state transfer rate constants are estimated from the CFU/mL trajectory; only IIV on initial F is identifiable. The Clewe 2016 publication then uses this scaffold + a separate rifampicin exposure-response layer (scenario 4 in Model_Accomodations.txt), but the rifampicin layer is NOT shipped in the DDMORE bundle; the model file therefore contains only the natural-growth scaffold."
   )
 
+  paper_specific_parameters <- c(
+    "lk_fbugs_nbugs",
+    "lk_sbugs_fbugs",
+    "lk_sbugs_nbugs",
+    "lk_nbugs_sbugs",
+    "lk_fbugs_sbugs_time_slope"
+  )
+
   ini({
     # All values are FINAL PARAMETER ESTIMATES from
     # Output_real_MTP.lst lines 386-411 (post `MINIMIZATION SUCCESSFUL`,
@@ -68,23 +76,23 @@ Clewe_2016_rifampicin <- function() {
     label("Growth rate of fast-multiplying bacteria (1/day)")
     # Output_real_MTP.lst TH 1 = 2.06E-01; .mod $THETA(1) = 0.206361 (kG).
 
-    lkfslin <- log(0.166 / 100)
+    lk_fbugs_sbugs_time_slope <- log(0.166 / 100)
     label("Slope of time-varying F->S transfer; kFSLIN, scaled /100 in .mod (1/day^2)")
     # Output_real_MTP.lst TH 2 = 1.66E-01; .mod $THETA(2) = 0.1657 with KFSLIN = THETA(2)/100.
 
-    lkfn <- log(0.897 / 1e6)
+    lk_fbugs_nbugs <- log(0.897 / 1e6)
     label("Transfer rate F->N; kFN, scaled /1e6 in .mod (1/day)")
     # Output_real_MTP.lst TH 3 = 8.97E-01; .mod $THETA(3) = 0.9 with KFN = THETA(3)/1e6.
 
-    lksf <- log(0.145 / 10)
+    lk_sbugs_fbugs <- log(0.145 / 10)
     label("Transfer rate S->F; kSF, scaled /10 in .mod (1/day)")
     # Output_real_MTP.lst TH 4 = 1.45E-01; .mod $THETA(4) = 0.14478 with KSF = THETA(4)/10.
 
-    lksn <- log(0.186)
+    lk_sbugs_nbugs <- log(0.186)
     label("Transfer rate S->N; kSN (1/day)")
     # Output_real_MTP.lst TH 5 = 1.86E-01; .mod $THETA(5) = 0.185568.
 
-    lkns <- log(0.123 / 100)
+    lk_nbugs_sbugs <- log(0.123 / 100)
     label("Transfer rate N->S; kNS, scaled /100 in .mod (1/day)")
     # Output_real_MTP.lst TH 6 = 1.23E-01; .mod $THETA(6) = 0.1227 with KNS = THETA(6)/100.
 
@@ -92,7 +100,7 @@ Clewe_2016_rifampicin <- function() {
     label("System carrying capacity; Bmax, scaled *1e6 in .mod (CFU/mL)")
     # Output_real_MTP.lst TH 7 = 2.42E+02; .mod $THETA(7) = 241.6170 with BMAX = THETA(7)*1e6.
 
-    lf0 <- log(4.10)
+    lrbase_fbugs <- log(4.10)
     label("Typical initial F (fast-multiplying) bacterial count (CFU/mL)")
     # Output_real_MTP.lst TH 8 = 4.10E+00; .mod $THETA(8) = 4.109880.
 
@@ -102,7 +110,7 @@ Clewe_2016_rifampicin <- function() {
 
     # IIV on log(F0). NONMEM `F0 = TVF0 * EXP(ETA(1))` puts ETA on log scale,
     # so etalf0 ~ var translates the diagonal $OMEGA verbatim.
-    etalf0 ~ 22.4
+    etalrbase_fbugs ~ 22.4
     # Output_real_MTP.lst OMEGA ETA1 = 2.24E+01 (variance, log-scale);
     # very wide IIV -- etabar p-value 0.06, 41% etashrink -- see vignette Errata.
 
@@ -119,17 +127,17 @@ Clewe_2016_rifampicin <- function() {
     # Derived rate constants in absolute units (back out the .mod's
     # /100, /10, /1e6, *1e6 NONMEM-bookkeeping scalings).
     kgrow     <- exp(lkgrow)
-    kfslin <- exp(lkfslin)
-    kfn    <- exp(lkfn)
-    ksf    <- exp(lksf)
-    ksn    <- exp(lksn)
-    kns    <- exp(lkns)
+    k_fbugs_sbugs_time_slope <- exp(lk_fbugs_sbugs_time_slope)
+    k_fbugs_nbugs    <- exp(lk_fbugs_nbugs)
+    k_sbugs_fbugs    <- exp(lk_sbugs_fbugs)
+    k_sbugs_nbugs    <- exp(lk_sbugs_nbugs)
+    k_nbugs_sbugs    <- exp(lk_nbugs_sbugs)
     bmax   <- exp(lbmax)
-    f0     <- exp(lf0 + etalf0)
+    rbase_fbugs     <- exp(lrbase_fbugs + etalrbase_fbugs)
     rbase     <- exp(lrbase)
 
     # Initial bacterial population (CFU/mL).
-    fbugs(0) <- f0
+    fbugs(0) <- rbase_fbugs
     sbugs(0) <- rbase
     nbugs(0) <- 0.00001
 
@@ -141,12 +149,12 @@ Clewe_2016_rifampicin <- function() {
     growthfunc <- max(growthfunc, 0)
 
     # Time-varying F->S transfer rate (kFS = kFSLIN * t).
-    kfs <- kfslin * t
+    k_fbugs_sbugs <- k_fbugs_sbugs_time_slope * t
 
     # Three-state ODE system from .mod $DES.
-    d/dt(fbugs) <- fbugs * growthfunc + ksf * sbugs - kfs * fbugs - kfn * fbugs
-    d/dt(sbugs) <- kfs * fbugs + kns * nbugs - ksn * sbugs - ksf * sbugs
-    d/dt(nbugs) <- ksn * sbugs + kfn * fbugs - kns * nbugs
+    d/dt(fbugs) <- fbugs * growthfunc + k_sbugs_fbugs * sbugs - k_fbugs_sbugs * fbugs - k_fbugs_nbugs * fbugs
+    d/dt(sbugs) <- k_fbugs_sbugs * fbugs + k_nbugs_sbugs * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs
+    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - k_nbugs_sbugs * nbugs
 
     # Observation: culturable CFU = F + S (matches IPRED = LOG(A(1)+A(2))
     # in .mod $ERROR; non-multiplying N bacteria do not form colonies).

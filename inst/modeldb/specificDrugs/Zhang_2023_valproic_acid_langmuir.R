@@ -152,9 +152,9 @@ Zhang_2023_valproic_acid_langmuir <- function() {
     # 6. Observation. Cu is the unbound plasma concentration; Cb is the
     #    protein-bound concentration from the Langmuir isotherm
     #    (Zhang 2023 Eq. 4); the measured quantity is their sum.
-    Cu <- central / vc
-    Cb <- bmax_pb * Cu / (kd_pb + Cu)
-    Cc <- Cu + Cb
+    Cc_unbound <- central / vc
+    Cc_bound <- bmax_pb * Cc_unbound / (kd_pb + Cc_unbound)
+    Cc <- Cc_unbound + Cc_bound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

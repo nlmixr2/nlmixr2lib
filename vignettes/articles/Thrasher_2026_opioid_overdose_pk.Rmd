@@ -1,0 +1,249 @@
+---
+title: "Opioid overdose rescue PK: oral fentanyl and 8 mg intranasal naloxone (Thrasher 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Opioid overdose rescue PK: oral fentanyl and 8 mg intranasal naloxone (Thrasher 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+* Oral fentanyl citation: `r rxode2::rxode(readModelDb("Thrasher_2026_fentanyl_oral"))$reference`
+* 8 mg IN naloxone citation: `r rxode2::rxode(readModelDb("Thrasher_2026_naloxone_in8mg"))$reference`
+* Article: <https://doi.org/10.1002/cpt.70186>
+* FDA code repository: <https://github.com/FDA/Mechanistic-PK-PD-Model-to-Rescue-Opioid-Overdose>
+
+Thrasher 2026 extends the FDA mechanistic PK-PD opioid-overdose rescue model
+(Mann 2022, already packaged as `Mann_2022_fentanyl_iv`,
+`Mann_2022_mu_receptor_binding` and `Mann_2022_respiratory_physiology`) to
+quantify the combined effect of rescue breathing and naloxone across fentanyl
+overdose routes. Two previously unpublished pharmacokinetic sub-models are
+introduced in its Supporting Information and are packaged here:
+
+1. **Oral fentanyl** (`Thrasher_2026_fentanyl_oral`) -- a two-compartment model
+   (Supplement equations 1-4, Table S1) fit to the mean oral-solution plasma
+   data of Streisand 1991, parameterised directly in first-order rate
+   constants.
+2. **8 mg intranasal naloxone** (`Thrasher_2026_naloxone_in8mg`) -- a
+   two-compartment model with two absorption transit compartments (Supplement
+   equations 5-10, Table S2) parameterised against an FDA-approved 8 mg
+   naloxone HCl nasal spray, with log-normal population standard deviations
+   used to generate the 2000 virtual patients.
+
+The rescue-breathing extension of the cardiopulmonary physiology submodel
+(Supplement equations 11-16) is **not** packaged here; see Assumptions and
+deviations.
+
+# Population
+
+The oral fentanyl structural parameters were fit to the mean plasma profile of
+8 healthy adults given a 15 ug/kg oral transmucosal fentanyl citrate solution
+(Streisand 1991); the model carries no between-subject variability for the oral
+route. The 8 mg IN naloxone typical parameters were fit by CMA-ES to mean data
+from an FDA-approved 8 mg naloxone nasal spray, and a Bayesian hierarchical
+(MCMC) fit to individual-subject data produced the log-normal population
+standard deviations in Table S2, which Thrasher 2026 used to sample 2000
+virtual patients.
+
+Programmatic access to each model's population metadata:
+`readModelDb("Thrasher_2026_fentanyl_oral")()$population` and
+`readModelDb("Thrasher_2026_naloxone_in8mg")()$population`.
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments beside each `ini()`
+entry; collected here for review. All rate constants are tabulated in the paper
+in s^-1 (and clearances in L/s) and are converted to a minute time base (x 60)
+to match the opioid-overdose model family.
+
+| Model | Parameter | Paper value | Source |
+|-------|-----------|-------------|--------|
+| oral fentanyl | `lka` (k_in) | 6.91e-5 1/s | Table S1 |
+| oral fentanyl | `lkel` (k_out) | 1.89e-4 1/s | Table S1 |
+| oral fentanyl | `lk12` | 7.68e-5 1/s | Table S1 |
+| oral fentanyl | `lk21` | 6.74e-5 1/s | Table S1 |
+| oral fentanyl | `lvc` (V1) | 460 L | Table S1 |
+| oral fentanyl | `d/dt` system | eqs 1-4 | Supplement eqs 1-4 |
+| 8 mg IN naloxone | `lcl` (CL) | 0.026 L/s | Table S2 |
+| 8 mg IN naloxone | `lq` (Q) | 0.0746 L/s | Table S2 |
+| 8 mg IN naloxone | `lvc` (V1) | 77.2 L | Table S2 |
+| 8 mg IN naloxone | `lvp` (V2) | 74.9 L | Table S2 |
+| 8 mg IN naloxone | `lktr` (ktr) | 0.0136 1/s | Table S2 |
+| 8 mg IN naloxone | `lka` (kin) | 0.00215 1/s | Table S2 |
+| 8 mg IN naloxone | `lfdepot` (F) | 0.205 | Table S2 |
+| 8 mg IN naloxone | IIV (SD, log-scale) | per-parameter SD column | Table S2 |
+| 8 mg IN naloxone | `d/dt` system | eqs 5-10 | Supplement eqs 5-10 |
+
+# Oral fentanyl
+
+The published oral model is deterministic (typical values only), so it is
+solved directly. The terminal phase is absorption-limited (flip-flop:
+`ka < kel`), so the profile is solved over a long horizon to anchor the
+AUC extrapolation.
+
+```{r fentanyl-simulate}
+mod_fent <- rxode2::rxode(readModelDb("Thrasher_2026_fentanyl_oral"))
+
+# Streisand 1991 calibration dose: 15 ug/kg ~ 1.05 mg for a 70 kg adult
+# (the dose Thrasher 2026 Figure S1 simulates).
+ev_fent <- rxode2::et(time = 0, amt = 1.05, cmt = "depot", evid = 1) |>
+  rxode2::et(seq(0, 3000, by = 15))
+
+sim_fent <- rxode2::rxSolve(mod_fent, ev_fent, returnType = "data.frame")
+stopifnot(!anyNA(sim_fent$Cc), all(sim_fent$Cc >= -1e-6 * max(sim_fent$Cc)))
+```
+
+```{r figure-s1, fig.cap = "Replicates Figure S1 of Thrasher 2026: simulated oral fentanyl plasma concentration after a 1.05 mg oral dose."}
+ggplot(dplyr::filter(sim_fent, time <= 600), aes(time, Cc)) +
+  geom_line(colour = "darkgreen") +
+  labs(x = "Time (min)", y = "Fentanyl (ng/mL)",
+       title = "Oral fentanyl, 1.05 mg",
+       caption = "Replicates Figure S1 of Thrasher 2026.")
+```
+
+**Known-answer check.** For a linear model with complete absorption from the
+depot, AUC(0-Inf) = Dose / CL with CL = kel * V1. PKNCA's extrapolated
+`aucinf.obs` must reproduce this closed form (the only difference is terminal
+extrapolation error).
+
+```{r fentanyl-nca}
+kel_fent <- 0.01134 # 1/min (k_out, Table S1, x 60)
+v1_fent  <- 460     # L
+cl_fent  <- kel_fent * v1_fent # L/min
+# Dose 1.05 mg -> 1.05e6 ng; CL in L/min -> mL/min (x 1000). AUC in ng*min/mL.
+auc_closed_fent <- 1.05 * 1e6 / (cl_fent * 1000)
+
+nca_fent_in <- sim_fent |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::select(id, time, Cc) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc))
+
+conc_fent <- PKNCA::PKNCAconc(nca_fent_in, Cc ~ time | id)
+dose_fent <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, time = 0, amt = 1.05),
+  amt ~ time | id
+)
+intervals <- data.frame(start = 0, end = Inf,
+                        cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_fent <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_fent, dose_fent, intervals = intervals))
+auc_fent_sim <- nca_fent$result$PPORRES[nca_fent$result$PPTESTCD == "aucinf.obs"]
+
+# Pure numerical / extrapolation error on a linear model; tight bound.
+stopifnot(abs(auc_fent_sim - auc_closed_fent) / auc_closed_fent < 0.02)
+c(closed_form = auc_closed_fent, pknca = auc_fent_sim)
+```
+
+# 8 mg intranasal naloxone
+
+## Typical-value known-answer check
+
+```{r naloxone-typical}
+mod_nal <- rxode2::rxode(readModelDb("Thrasher_2026_naloxone_in8mg"))
+
+ev_nal <- rxode2::et(time = 0, amt = 8, cmt = "depot", evid = 1) |>
+  rxode2::et(seq(0, 720, by = 5))
+
+sim_nal_typ <- rxode2::rxSolve(rxode2::zeroRe(mod_nal), ev_nal,
+                               omega = NA, returnType = "data.frame")
+stopifnot(!anyNA(sim_nal_typ$Cc), all(sim_nal_typ$Cc >= -1e-6 * max(sim_nal_typ$Cc)))
+
+# Closed form for the bioavailable two-compartment model: AUC(0-Inf) = F*Dose/CL.
+f_nal  <- 0.205
+cl_nal <- 1.56 # L/min
+auc_closed_nal <- f_nal * 8 * 1e6 / (cl_nal * 1000)
+
+nca_nal_in <- sim_nal_typ |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::select(id, time, Cc) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc))
+
+conc_nal <- PKNCA::PKNCAconc(nca_nal_in, Cc ~ time | id)
+dose_nal <- PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, amt = 8), amt ~ time | id)
+nca_nal <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_nal, dose_nal, intervals = intervals))
+auc_nal_sim <- nca_nal$result$PPORRES[nca_nal$result$PPTESTCD == "aucinf.obs"]
+
+stopifnot(abs(auc_nal_sim - auc_closed_nal) / auc_closed_nal < 0.02)
+c(closed_form = auc_closed_nal, pknca = auc_nal_sim)
+```
+
+## Virtual population
+
+Thrasher 2026 Figure S2 shows the mean simulated 8 mg IN naloxone plasma
+profile with its 95% interval across the virtual population. Here a 200-subject
+cohort is drawn from the log-normal population SDs (the paper used 2000; 200 is
+ample for the envelope and keeps the vignette fast).
+
+```{r naloxone-vpc, fig.cap = "Replicates Figure S2 of Thrasher 2026: median and 5th-95th percentile simulated 8 mg IN naloxone plasma concentration across the virtual population."}
+set.seed(20261230)
+n_sub <- 200L
+ev_pop <- rxode2::et(time = 0, amt = 8, cmt = "depot", evid = 1) |>
+  rxode2::et(seq(0, 180, by = 5)) |>
+  rxode2::et(id = seq_len(n_sub))
+
+sim_pop <- rxode2::rxSolve(mod_nal, ev_pop, returnType = "data.frame")
+stopifnot(!anyNA(sim_pop$Cc))
+
+sim_pop |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue") +
+  labs(x = "Time (min)", y = "Naloxone (ng/mL)",
+       title = "8 mg IN naloxone, virtual population (n = 200)",
+       caption = "Replicates Figure S2 of Thrasher 2026.")
+```
+
+# Assumptions and deviations
+
+- **Time base.** All rate constants (Tables S1, S2) are tabulated in s^-1 and
+  clearances in L/s; the maintainers converted them to a minute time base
+  (x 60) so these layers share the minute time base of the opioid-overdose
+  model family (e.g. `Mann_2022_fentanyl_iv`). Values are otherwise unchanged.
+- **Oral fentanyl is deterministic.** Table S1 reports a single CMA-ES fit to
+  mean data with no between-subject variability or residual error for the oral
+  route; the model carries no IIV and no error model, consistent with its use
+  as a simulation input.
+- **Oral fentanyl carries no biophase.** Unlike the IV layer
+  (`Mann_2022_fentanyl_iv`, which adds a first-order effect-site compartment),
+  the published oral model (equations 1-4) is plasma PK only. Downstream
+  coupling to the receptor-binding layer is left to the composed simulation.
+- **Rate-constant parameterisation.** The oral model is written in
+  micro-constants (ka, kel, k12, k21, V1) exactly as published; the peripheral
+  volume is not separately identifiable in this form and is not required.
+- **Log-normal F can exceed 1.** Table S2 assigns the bioavailable fraction F a
+  log-normal population SD (0.403). Encoded faithfully, a small fraction of
+  virtual subjects therefore draw F > 1. This reproduces the source's virtual-
+  population generation and is retained rather than truncated.
+- **No published NCA table.** Thrasher 2026 reports simulated concentration
+  time courses (Figures S1-S3) but no tabulated NCA parameters, so validation
+  here is by the exact closed-form AUC(0-Inf) identities (Dose/CL for oral
+  fentanyl; F*Dose/CL for 8 mg IN naloxone), which a correct transcription must
+  reproduce to within terminal-extrapolation error.
+- **Rescue-breathing physiology extension not packaged.** The paper's headline
+  contribution (Supplement equations 11-16) modifies the already-packaged
+  `Mann_2022_respiratory_physiology` cardiopulmonary submodel with an apnea-
+  triggered external-ventilation source. Its faithful encoding depends on the
+  FDA "Combinatorial-Effects" branch source code (for the spontaneous-
+  ventilation switch, the alveolar dead-space fraction, and the inspired-gas
+  partial pressures of mouth-to-mouth breaths), which is not among the sources
+  on hand; the six printed equations alone do not pin those constants. It is
+  left for a follow-up once that code is obtained. No correction notice for
+  this article was found as of 2026-12-30.

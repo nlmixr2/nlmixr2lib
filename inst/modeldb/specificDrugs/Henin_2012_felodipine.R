@@ -32,7 +32,18 @@ Henin_2012_felodipine <- function() {
   )
   vignette <- "Henin_2012_gastrointestinal_transit_time_absorption"
   paper_specific_compartments <- c("fundus", "antrum", "proximal_si", "distal_si", "colon")
-  paper_specific_parameters <- c("sig")
+  paper_specific_parameters <- c(
+    "lk_fundus_antrum",
+    "lk_antrum_proximal_si_fasted",
+    "lk_antrum_proximal_si_fed",
+    "lk_small_intestine_liver",
+    "lk_colon_liver",
+    "ld_fundus",
+    "ld_antrum_psi",
+    "ld_dsi_colon",
+    "k_si_bump",
+    "qh_per_kg075"
+  )
 
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -132,9 +143,9 @@ Henin_2012_felodipine <- function() {
     # 5 1/h once the tablet reaches the small intestine (Table I
     # footnote a). K34 has separate fasted / fed typical values.
     # ------------------------------------------------------------------
-    lk23         <- log(0.43)  ; label("Log dissolved-drug transfer rate fundus -> antrum K23 (1/h)")                  # Table I: K23 = 0.43 1/h (RSE 9.3%)
-    lk34_fasted  <- log(3.48)  ; label("Log dissolved-drug transfer rate antrum -> PSI K34 (1/h)")             # Table I: K34 fasted = 3.48 1/h (RSE 7.4%)
-    lk34_fed     <- log(0.81)  ; label("Log dissolved-drug transfer rate antrum -> PSI K34 (1/h)")                # Table I: K34 fed = 0.81 1/h (RSE 5.9%)
+    lk_fundus_antrum         <- log(0.43)  ; label("Log dissolved-drug transfer rate fundus -> antrum K23 (1/h)")                  # Table I: K23 = 0.43 1/h (RSE 9.3%)
+    lk_antrum_proximal_si_fasted  <- log(3.48)  ; label("Log dissolved-drug transfer rate antrum -> PSI K34 (1/h)")             # Table I: K34 fasted = 3.48 1/h (RSE 7.4%)
+    lk_antrum_proximal_si_fed     <- log(0.81)  ; label("Log dissolved-drug transfer rate antrum -> PSI K34 (1/h)")                # Table I: K34 fed = 0.81 1/h (RSE 5.9%)
     k_si_bump    <- fixed(5)   ; label("Additive increase in K23 and K34 after tablet reaches SI (1/h)")        # Table I footnote a: rate increased by 5 h^-1 after tablet movement to small intestine
 
     # ------------------------------------------------------------------
@@ -142,8 +153,8 @@ Henin_2012_felodipine <- function() {
     # liver (Table I). K47 = K57 = 2.87 1/h (PSI and DSI share), K67 =
     # 1.15 1/h (colon).
     # ------------------------------------------------------------------
-    lk47_57      <- log(2.87)  ; label("Log absorption rate constant PSI -> liver; K47 = K57 (1/h)")                    # Table I: K47 = K57 = 2.87 1/h (RSE 8.4%)
-    lk67         <- log(1.15)  ; label("Log absorption rate constant colon -> liver K67 (1/h)")                         # Table I: K67 = 1.15 1/h (RSE 18.8%)
+    lk_small_intestine_liver      <- log(2.87)  ; label("Log absorption rate constant PSI -> liver; K47 = K57 (1/h)")                    # Table I: K47 = K57 = 2.87 1/h (RSE 8.4%)
+    lk_colon_liver         <- log(1.15)  ; label("Log absorption rate constant colon -> liver K67 (1/h)")                         # Table I: K67 = 1.15 1/h (RSE 18.8%)
 
     # ------------------------------------------------------------------
     # Gut-wall bioavailability fraction FA (Table I). Separate fasted /
@@ -189,7 +200,7 @@ Henin_2012_felodipine <- function() {
     # ~ 0.22 h at SIG = 20). Held FIXED to preserve the paper's mechanistic
     # intent of a sharp step-function switch between GI regions.
     # ------------------------------------------------------------------
-    sig          <- fixed(20) ; label("STEP-function sigmoidicity factor SIG; not reported in paper (unitless)") # Paper Eq 1; specific SIG value not reported in Henin 2012 (see vignette Errata) -- FIXED at 20 per common practice
+    slope_step_switch          <- fixed(20) ; label("STEP-function sigmoidicity factor SIG; not reported in paper (unitless)") # Paper Eq 1; specific SIG value not reported in Henin 2012 (see vignette Errata) -- FIXED at 20 per common practice
 
     # ------------------------------------------------------------------
     # Residual error (Table I): 23% proportional on plasma felodipine
@@ -205,7 +216,7 @@ Henin_2012_felodipine <- function() {
     # variance carried on logitfa is documented alongside each entry.
     # ------------------------------------------------------------------
     etald_fundus  ~ log(0.092^2 + 1)         # Table I: D1 IIV = 9.2% (RSE 30.8%)
-    etalk34       ~ log(0.464^2 + 1)         # Table I: K34 fasted IIV = 46.4% (RSE 32.1%); shared across fasted (fed IIV not reported)
+    etalk_antrum_proximal_si       ~ log(0.464^2 + 1)         # Table I: K34 fasted IIV = 46.4% (RSE 32.1%); shared across fasted (fed IIV not reported)
     etalogitfa_fasted ~ log(0.174^2 + 1)     # Table I: FA fasted IIV = 17.4% (RSE 15.7%); carried on logit scale approximation
     etalogitfa_fed    ~ log(0.123^2 + 1)     # Table I: FA fed IIV = 12.3% (RSE 14.2%); carried on logit scale approximation
     etalogiteh    ~ log(0.108^2 + 1)         # Table I: EH IIV = 10.8% (RSE 17.5%); carried on logit scale approximation
@@ -223,13 +234,13 @@ Henin_2012_felodipine <- function() {
     d_antrum_psi   <- exp(ld_antrum_psi)
     d_dsi_colon    <- exp(ld_dsi_colon)
 
-    k23_base       <- exp(lk23)
-    k34_typ        <- exp(lk34_fasted) * (1 - FED) + exp(lk34_fed) * FED
-    k34_base       <- k34_typ * exp(etalk34)
+    k_fundus_antrum_base       <- exp(lk_fundus_antrum)
+    k_antrum_proximal_si_typ        <- exp(lk_antrum_proximal_si_fasted) * (1 - FED) + exp(lk_antrum_proximal_si_fed) * FED
+    k_antrum_proximal_si_base       <- k_antrum_proximal_si_typ * exp(etalk_antrum_proximal_si)
 
-    k47            <- exp(lk47_57)
-    k57            <- exp(lk47_57)
-    k67            <- exp(lk67)
+    k_proximal_si_liver            <- exp(lk_small_intestine_liver)
+    k_distal_si_liver            <- exp(lk_small_intestine_liver)
+    k_colon_liver            <- exp(lk_colon_liver)
 
     # Gut-wall bioavailability on logit scale. Per-condition eta is
     # additively applied on the logit scale; the fed / fasted branch
@@ -260,10 +271,10 @@ Henin_2012_felodipine <- function() {
     # No-return-to-fundus subpopulation only: fundus -> antrum -> PSI
     # -> DSI -> colon in monotonic order (see description).
     # ------------------------------------------------------------------
-    s_fa           <- expit(sig * (t - IP_FA))
-    s_apsi         <- expit(sig * (t - IP_APSI))
-    s_psidsi       <- expit(sig * (t - IP_PSI_DSI))
-    s_dsic         <- expit(sig * (t - IP_DSI_C))
+    s_fa           <- expit(slope_step_switch * (t - IP_FA))
+    s_apsi         <- expit(slope_step_switch * (t - IP_APSI))
+    s_psidsi       <- expit(slope_step_switch * (t - IP_PSI_DSI))
+    s_dsic         <- expit(slope_step_switch * (t - IP_DSI_C))
 
     pos_fundus     <- 1 - s_fa
     pos_antrum     <- s_fa - s_apsi
@@ -273,8 +284,8 @@ Henin_2012_felodipine <- function() {
 
     # Tablet-reaches-SI indicator for the K23 / K34 bump (footnote a).
     in_si          <- pos_psi + pos_dsi + pos_colon
-    k23_dyn        <- k23_base + k_si_bump * in_si
-    k34_dyn        <- k34_base + k_si_bump * in_si
+    k_fundus_antrum_dyn        <- k_fundus_antrum_base + k_si_bump * in_si
+    k_antrum_proximal_si_dyn        <- k_antrum_proximal_si_base + k_si_bump * in_si
 
     # ------------------------------------------------------------------
     # Zero-order tablet release (only while drug remains in tablet).
@@ -304,12 +315,12 @@ Henin_2012_felodipine <- function() {
     # vliver_i eliminated hepatically.
     # ------------------------------------------------------------------
     d/dt(depot)       <- -release_total
-    d/dt(fundus)      <-  release_fundus - k23_dyn * fundus
-    d/dt(antrum)      <-  release_antrum + k23_dyn * fundus - k34_dyn * antrum
-    d/dt(proximal_si) <-  release_psi    + k34_dyn * antrum - k47 * proximal_si
-    d/dt(distal_si)   <-  release_dsi                        - k57 * distal_si
-    d/dt(colon)       <-  release_colon                      - k67 * colon
-    d/dt(liver)       <-  fa * (k47 * proximal_si + k57 * distal_si + k67 * colon) +
+    d/dt(fundus)      <-  release_fundus - k_fundus_antrum_dyn * fundus
+    d/dt(antrum)      <-  release_antrum + k_fundus_antrum_dyn * fundus - k_antrum_proximal_si_dyn * antrum
+    d/dt(proximal_si) <-  release_psi    + k_antrum_proximal_si_dyn * antrum - k_proximal_si_liver * proximal_si
+    d/dt(distal_si)   <-  release_dsi                        - k_distal_si_liver * distal_si
+    d/dt(colon)       <-  release_colon                      - k_colon_liver * colon
+    d/dt(liver)       <-  fa * (k_proximal_si_liver * proximal_si + k_distal_si_liver * distal_si + k_colon_liver * colon) +
                           qh * central / vc - qh * liver / vliver_i
     d/dt(central)     <-  qh * (1 - eh) * liver / vliver_i - qh * central / vc -
                           q  * central / vc + q  * peripheral1 / vp -

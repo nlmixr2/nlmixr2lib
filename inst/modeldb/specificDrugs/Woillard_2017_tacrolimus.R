@@ -26,13 +26,6 @@ Woillard_2017_tacrolimus <- function() {
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
-  paper_specific_parameters <- c(
-    "lmtt1",
-    "lmtt2",
-    "lntr1",
-    "lntr2"
-  )
-
   compartmentData <- list(
     depot = list(
       analyte = "tacrolimus",
@@ -69,7 +62,7 @@ Woillard_2017_tacrolimus <- function() {
         "cluster (PM / IM / EM) is reconstructed inside model(), following the",
         "two-binary-input convention documented in the SNP_CYP3A4_RS35599367",
         "and CYP3A5_EXPR_DONOR entries of",
-        "inst/references/covariate-columns.md. Cohort distribution (Table 1):",
+        "data-raw/registers/covariates/. Cohort distribution (Table 1):",
         "*1/*1 4 (6.8%), *1/*3 14 (23.7%), *3/*3 41 (69.5%), so",
         "CYP3A5_EXPR = 1 in 18 of 59 subjects -- exactly the 18 patients the",
         "paper classifies as extensive metabolizers.",
@@ -169,7 +162,7 @@ Woillard_2017_tacrolimus <- function() {
         "and was dropped. Only 4 of 59 patients were A/A homozygotes, 2 of whom",
         "were also CYP3A PM (Discussion). No point estimate is published.",
         "Column name is the shape-validated SNP_<GENE>_RS<rsid> form; it is NOT",
-        "registered in inst/references/covariate-columns.md because the model",
+        "registered in data-raw/registers/covariates/ because the model",
         "does not use it.",
         sep = " "
       )
@@ -354,15 +347,15 @@ Woillard_2017_tacrolimus <- function() {
   ini({
     # Double-gamma absorption, component 1 (the fast route). Stored as
     # (ntr, mtt); a1 = ntr1 + 1 and b1 = a1/mtt1 recover Table 2 exactly.
-    lntr1 <- log(12.33 - 1)
+    lntr_fast <- log(12.33 - 1)
     label("Gamma component 1 shape minus 1 (unitless)") # Woillard 2017 Table 2 final model: a1 = 12.33 [CI95% 6.25-18.41]; ntr1 = a1 - 1 = 11.33
-    lmtt1 <- log(12.33 / 20.36)
+    lmat_fast <- log(12.33 / 20.36)
     label("Gamma component 1 mean absorption time MAT1 (h)") # Woillard 2017 Table 2 final model: a1 = 12.33, b1 = 20.36 [CI95% 7.37-33.35] 1/h; MAT1 = a1/b1 = 0.6056 h
 
     # Double-gamma absorption, component 2 (the slow route).
-    lntr2 <- log(15.19 - 1)
+    lntr_slow <- log(15.19 - 1)
     label("Gamma component 2 shape minus 1 (unitless)") # Woillard 2017 Table 2 final model: a2 = 15.19 [CI95% 9.46-20.91]; ntr2 = a2 - 1 = 14.19
-    lmtt2 <- log(15.19 / 5.05)
+    lmat_slow <- log(15.19 / 5.05)
     label("Gamma component 2 mean absorption time MAT2 (h)") # Woillard 2017 Table 2 final model: a2 = 15.19, b2 = 5.05 [CI95% 1.02-9.08] 1/h; MAT2 = a2/b2 = 3.008 h
 
     # Fraction of the dose absorbed through the fast (component 1) route.
@@ -394,10 +387,10 @@ Woillard_2017_tacrolimus <- function() {
   model({
     # Individual parameters (typical values only; see the 'NO IIV IS ENCODED'
     # implementation note).
-    ntr1 <- exp(lntr1)
-    mtt1 <- exp(lmtt1)
-    ntr2 <- exp(lntr2)
-    mtt2 <- exp(lmtt2)
+    ntr_fast <- exp(lntr_fast)
+    mat_fast <- exp(lmat_fast)
+    ntr_slow <- exp(lntr_slow)
+    mat_slow <- exp(lmat_slow)
     fdepot <- exp(lfdepot)
     vc <- exp(lvc)
     kel <- exp(lkel)
@@ -418,10 +411,10 @@ Woillard_2017_tacrolimus <- function() {
 
     # Gamma shape / rate parameters of the two absorption routes
     # (Woillard 2017 Supplemental Data 1). a_i = ntr_i + 1, b_i = a_i/mtt_i.
-    ga1 <- ntr1 + 1
-    gb1 <- ga1 / mtt1
-    ga2 <- ntr2 + 1
-    gb2 <- ga2 / mtt2
+    ga1 <- ntr_fast + 1
+    gb1 <- ga1 / mat_fast
+    ga2 <- ntr_slow + 1
+    gb2 <- ga2 / mat_slow
 
     # Dose-registration state; always empty (see compartmentData notes).
     d/dt(depot) <- -kel * depot

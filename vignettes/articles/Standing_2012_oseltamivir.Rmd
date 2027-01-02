@@ -112,7 +112,7 @@ nmol_dose <- function(mg_per_kg, wt_kg) {
 make_cohort <- function(n, pma_weeks_lo, pma_weeks_hi, wt_kg_lo, wt_kg_hi,
                         mg_per_kg, tau_h, treatment, id_offset = 0L) {
   # PMA and WT drawn uniformly across the published range bands; PAGE recorded
-  # in months (canonical units in inst/references/covariate-columns.md PAGE).
+  # in months (canonical units in data-raw/registers/covariates/ PAGE).
   pma_weeks <- runif(n, pma_weeks_lo, pma_weeks_hi)
   wt_kg     <- runif(n, wt_kg_lo,     wt_kg_hi)
   page_mo   <- pma_weeks / WEEKS_PER_MONTH

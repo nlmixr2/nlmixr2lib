@@ -7,5 +7,14 @@ example_models:
 - Alsultan_2023_vancomycin.R
 - Chen_2023_vancomycin.R
 - Chen_2026_vancomycin.R
+former_names:
+- name: gamma_cl
+  now: pma_hill
+  models: 1
+  step: gamma-x
+- name: gamma_mat
+  now: pma_hill
+  models: 1
+  step: gamma-x
 gloss: canonical Hill coefficient of a maturation function
 section: Paper-named mechanistic parameters

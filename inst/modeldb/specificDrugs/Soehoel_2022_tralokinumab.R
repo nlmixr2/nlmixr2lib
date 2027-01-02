@@ -27,7 +27,7 @@ Soehoel_2022_tralokinumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ECZTRA trial)",
-      notes = "1 = any study other than ECZTRA; 0 = ECZTRA study. The source paper writes this column `nonECZTRA`; renamed to the ALL-CAPS canonical per covariate-columns.md, with the source spelling kept in source_name.",
+      notes = "1 = any study other than ECZTRA; 0 = ECZTRA study. The source paper writes this column `nonECZTRA`; renamed to the ALL-CAPS canonical per data-raw/registers/covariates/, with the source spelling kept in source_name.",
       source_name = "nonECZTRA"
     ),
     DILUTION = list(
@@ -35,7 +35,7 @@ Soehoel_2022_tralokinumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (not diluted)",
-      notes = "1 = drug diluted as in study D2213C00001; 0 = not diluted (typical). The source paper writes this column `dilution`; renamed to the ALL-CAPS canonical per covariate-columns.md, with the source spelling kept in source_name.",
+      notes = "1 = drug diluted as in study D2213C00001; 0 = not diluted (typical). The source paper writes this column `dilution`; renamed to the ALL-CAPS canonical per data-raw/registers/covariates/, with the source spelling kept in source_name.",
       source_name = "dilution"
     )
   )

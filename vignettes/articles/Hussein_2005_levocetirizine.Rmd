@@ -59,11 +59,11 @@ below collects the entries in one place for review.
 | `lcl` -- CL/F intercept (theta_CL) | 0.244 L/h | Table 3 row "theta_CL (l h-1)" |
 | `cov_wt_cl` -- CL/F slope on WT (theta_CL,WT) | 0.0442 L/h/kg | Table 3 row "theta_CL,WT (L/h/kg)" |
 | `lvc` -- V/F per kg of body weight (theta_V) | 0.639 L/kg | Table 3 row "theta_V (l kg-1)" |
-| `lka` -- ka additive offset (theta_ka) | 1.140 1/h | Table 3 row "theta_ka (h-1)"; ka modelled as theta_ka + CL/V per Table 3 footnote a |
+| `lka_minus_kel` -- ka additive offset (theta_ka) | 1.140 1/h | Table 3 row "theta_ka (h-1)"; ka modelled as theta_ka + CL/V per Table 3 footnote a |
 | `lfdepot` -- F1 anchor (fixed at 1) | 1 (fixed) | Methods / Results: F1 = 1 in the compliant cohort; F_noncomp = 0.281 documented separately (Table 3, q_F1) |
 | `etalcl` variance | 0.244^2 = 0.05954 | Table 3 row "Inter-patient variability in CL/F (% CV)b" = 24.4% CV; footnote b explains the first-order approximation so variance = (CV/100)^2 |
 | `etalvc` variance | 0.147^2 = 0.02161 | Table 3 row "Inter-patient variability in V/F (% CV)b" = 14.7% CV |
-| `etalka` variance | 1.054^2 = 1.11092 | Table 3 row "Inter-patient variability in ka (% CV)b" = 105.4% CV |
+| `etalka_minus_kel` variance | 1.054^2 = 1.11092 | Table 3 row "Inter-patient variability in ka (% CV)b" = 105.4% CV |
 | `addSdLow` -- additive RUV when Cc <= 400 ng/mL | 53.5 ng/mL | Table 3 row "Residual variability in concentration <= 400 ng ml-1 (ng ml-1)" |
 | `addSdHigh` -- additive RUV when Cc > 400 ng/mL | 316 ng/mL | Table 3 row "Residual variability in concentration > 400 ng ml-1 (ng ml-1)" |
 | `d/dt(depot)` and `d/dt(central)` | one-compartment open with first-order ka and first-order CL/V elimination | Methods "A one-compartment model with a first order absorption process and first order elimination was fitted to the levocetirizine plasma concentration-time data." |

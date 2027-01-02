@@ -428,7 +428,7 @@ unchanged while lowering VI Cmax (via V2/F), as in Tables 7 and 10.
 * **No IIV correlations** are reported; all etas are independent.
 * **FF treatment-arm covariate.** The paper's FF/VI indicator is encoded as
   `1 - CONMED_UMECLIDINIUM` (new canonical, registered in
-  `inst/references/covariate-columns.md`), because both reference arms --
+  `data-raw/registers/covariates/`), because both reference arms --
   single-inhaler FF/UMEC/VI and FF/VI + UMEC -- contain umeclidinium. The
   indicator records arm assignment only; the paper proposes no mechanism.
 * **Covariate references.** Eq. 1 says REF is the dataset median, but the

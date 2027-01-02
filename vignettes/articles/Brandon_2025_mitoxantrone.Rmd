@@ -1,0 +1,522 @@
+---
+title: "Mitoxantrone (Brandon 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mitoxantrone (Brandon 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+PKNCA::PKNCA.options(progress = FALSE)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+mod <- readModelDb("Brandon_2025_mitoxantrone")
+ui <- rxode2::rxode(mod)
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+```
+
+* Abstract: <https://www.page-meeting.org/?abstract=11355>
+* Poster: <https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/2025/11355.pdf>
+
+The source is a PAGE 2025 conference abstract and its poster. The model
+structure, the allometric scaling and the fixed values are stated in both; the
+parameter values are taken from the poster's table "Mitoxantrone PK final
+parameter estimates", which is complete (it includes the proportional residual
+error) and is a later fit than the values printed in the abstract text (see
+Errata below).
+
+The same group later published a final model of the same 44-patient cohort,
+packaged as `Brandon_2026_mitoxantrone`. Both share the structure, the 27.5 kg
+reference weight, the fixed 0.75 / 1 allometric exponents, the fixed 23.2 L
+central volume and the fixed 2.5 ng/mL additive error. They differ in the
+estimates (this model: CL 34.9 L/h, Q 30.6 L/h, Vp 133 L; the published model
+was refitted after excluding artificially high end-of-infusion samples) and in
+the random effects: the poster reports independent IIV on CL and Vp, whereas the
+published model estimates a correlated CL-Vp block.
+
+# Population
+
+Plasma concentrations came from a pharmacology sub-study of a phase III clinical
+trial in children with acute myeloid leukaemia (AML). Forty-four patients aged
+0.9-17 years were sampled (313 samples according to the abstract, more than 40%
+of them below the assay LLOQ). Patients received mitoxantrone as an approximately
+1-h intravenous infusion once daily for 3-4 days, at 12 mg/m^2/day (41 patients)
+or, for children under 12 months, weighing 10 kg or less, or with a body surface
+area below 0.5 m^2, at 0.4 mg/kg/day (3 patients). Sampling covered 0-24 h after
+the first infusion and 48 and 72 h after the end of the final infusion. The model
+was fitted in NONMEM 7.5 by SAEM with the M3 method for below-LLOQ data.
+
+The abstract and poster report the population median body weight (27.5 kg) and
+the age range, but not the weight range, the sex split or other demographics.
+
+```{r population, echo = FALSE}
+pop <- ui$population
+data.frame(
+  Field = names(pop),
+  Value = vapply(pop, function(x) paste(as.character(x), collapse = "; "), character(1)),
+  row.names = NULL
+) |>
+  knitr::kable(caption = "Population metadata carried with the packaged model.")
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL at 27.5 kg) | 34.9 L/h (RSE 9.95%) | Poster table, row "CL (L/h)" |
+| `lvc` (Vc, fixed) | 23.2 L | Poster table, row "V1 (L)" "23.2 fixed"; abstract Results "V1 was fixed to an existing literature value (23.2 L)" |
+| `lq` (Q at 27.5 kg) | 30.6 L/h (RSE 19.5%) | Poster table, row "Q (L/h)" |
+| `lvp` (Vp at 27.5 kg) | 133 L (RSE 26.8%) | Poster table, row "V2 (L)" |
+| `cov_wt_cl_q` | 0.75 fixed | Poster table, row "WT effect on CL Q"; abstract Results |
+| `cov_wt_vc_vp` | 1 fixed | Poster table, row "WT effect on V1 V2"; abstract Results |
+| Reference weight 27.5 kg | n/a | Abstract Results "scaled to the population median body weight of 27.5 kg" |
+| `etalcl` variance | 0.2176 = log(0.493^2 + 1) | Poster table, row "IIV CL" 49.3% CV (shrinkage 16.45%, RSE 31.3%) |
+| `etalvp` variance | 1.1322 = log(1.45^2 + 1) | Poster table, row "IIV V2" 145% CV (shrinkage 30.95%, RSE 53.1%) |
+| `propSd` | 0.377 (RSE 6.76%) | Poster table, row "Proportional error" |
+| `addSd` | 2.5 ng/mL fixed | Poster table, row "Additive error"; abstract Results "additive error fixed to 2.5 ng/mL, reflecting 50% of the assay LLOQ" |
+| Two-compartment IV model, IIV on CL and V2 | n/a | Poster Results "Model"; abstract Results |
+| `P = theta * (WT/27.5)^k` | n/a | Abstract Results (allometric scaling to the median weight); poster table exponents |
+| Exponential IIV `P_i = TVP * exp(eta_i)` | n/a | Not stated; the usual NONMEM form for an IIV reported as CV% (Assumptions below) |
+| `Cc = central / vc * 1000` (mg/L to ng/mL) | n/a | Unit conversion: doses in mg, volumes in L, concentrations reported in ng/mL |
+
+# Errata
+
+**The abstract text and the poster report different parameter estimates.** Both
+describe the same model (same cohort, structure, fixed values and estimation
+method), but every estimated value differs. The poster table is used here
+because it is the later fit, it is the one presented at the meeting, and it is
+complete. Neither set is demonstrably wrong; the abstract values are recorded
+here so a reader can compare them:
+
+| Parameter | Abstract text | Poster table (used) |
+|---|---|---|
+| CL (L/h) | 37.1 (RSE 11%) | 34.9 (RSE 9.95%) |
+| Q (L/h) | 29.1 (RSE 14%) | 30.6 (RSE 19.5%) |
+| V2 (L) | 118 (RSE 25%) | 133 (RSE 26.8%) |
+| V1 (L) | 23.2 fixed | 23.2 fixed |
+| IIV CL (CV%) | 64.6 (RSE 27%) | 49.3 (RSE 31.3%) |
+| IIV V2 (CV%) | 108 (RSE 29%) | 145 (RSE 53.1%) |
+| Proportional error | not reported | 0.377 (RSE 6.76%) |
+| Additive error (ng/mL) | 2.5 fixed | 2.5 fixed |
+| AUC, 12 mg/m^2 group (ug*h/L) | 332 +/- 146 | 347 +/- 138 |
+| AUC, 0.4 mg/kg group (ug*h/L) | 160 +/- 44 | 186 +/- 39 |
+| CL / BSA, 12 mg/m^2 group (L/h/m^2) | 42.4 +/- 18.5 | 40 +/- 15 |
+| CL / BSA, 0.4 mg/kg group (L/h/m^2) | 53.4 +/- 12.0 | 45 +/- 8 |
+
+The poster does not restate the reference weight; 27.5 kg is taken from the
+abstract, which describes the same cohort and the same scaling.
+
+# Omega scale
+
+The poster prints the interindividual variability as CV% only. The variances in
+the model file use the exact log-normal relation `omega^2 = log(CV^2 + 1)`. The
+same group's published model of this cohort (`Brandon_2026_mitoxantrone`) prints
+CV% alongside the NONMEM `$OMEGA` record, and there the exact relation, not the
+`CV^2` shorthand, reproduces the estimated variances. The poster reports no
+covariance, so the two random effects are independent.
+
+```{r omega-scale}
+cv_poster <- c(etalcl = 0.493, etalvp = 1.45)
+omega_model <- diag(ui$omega)[names(cv_poster)]
+omega_exact <- log(cv_poster^2 + 1)
+
+data.frame(
+  `Random effect` = names(cv_poster),
+  `Poster CV` = cv_poster,
+  `log(CV^2 + 1)` = round(omega_exact, 4),
+  `Model omega^2` = omega_model,
+  check.names = FALSE, row.names = NULL
+) |>
+  knitr::kable(caption = "Poster CV% and the variances in the model file.")
+
+# The model file must carry the conversion to the 4 decimals it is written to.
+stopifnot(max(abs(omega_model - omega_exact)) < 1e-4)
+stopifnot(ui$omega["etalcl", "etalvp"] == 0)
+```
+
+# Structural verification
+
+These checks use `rxode2::zeroRe()`, so there is no random draw, and they compare
+the compiled ODE solution against closed forms of the published
+parameterisation. The only disagreement is numerical integration error, so the
+bounds are tight.
+
+```{r structural-setup}
+mod_typ <- rxode2::zeroRe(mod)
+
+ref_wt <- 27.5
+ref <- c(cl = 34.9, vc = 23.2, q = 30.6, vp = 133)
+
+obs_times <- sort(unique(c(
+  seq(0, 2, by = 0.1),
+  seq(2.5, 12, by = 0.5),
+  seq(14, 72, by = 2)
+)))
+
+# One subject: a 1-h infusion into the ODE state `central`, with observation
+# records on the same state (rxode2 returns `Cc` at each of them).
+make_subject <- function(id, wt, amt, infusion_h = 1) {
+  dplyr::bind_rows(
+    data.frame(id = id, time = 0, amt = amt, rate = amt / infusion_h,
+               evid = 1L, cmt = "central"),
+    data.frame(id = id, time = obs_times, amt = NA_real_, rate = NA_real_,
+               evid = 0L, cmt = "central")
+  ) |>
+    dplyr::mutate(WT = wt)
+}
+
+beta_analytic <- function(cl, vc, q, vp) {
+  kel <- cl / vc; k12 <- q / vc; k21 <- q / vp
+  b <- kel + k12 + k21
+  (b - sqrt(b^2 - 4 * kel * k21)) / 2
+}
+```
+
+## Typical values reproduce the poster table
+
+```{r check-typical-values}
+s_ref <- rxode2::rxSolve(mod_typ, make_subject(1L, ref_wt, amt = 12),
+                         atol = 1e-12, rtol = 1e-10, returnType = "data.frame")
+got <- c(cl = unique(s_ref$cl), vc = unique(s_ref$vc),
+         q = unique(s_ref$q), vp = unique(s_ref$vp))
+
+data.frame(Parameter = names(ref), Poster = ref, Model = got,
+           check.names = FALSE, row.names = NULL) |>
+  knitr::kable(caption = "Typical values at the reference body weight of 27.5 kg.")
+
+stopifnot(max(abs(got - ref) / ref) < 1e-10)
+```
+
+## Terminal half-life matches the analytic two-compartment root
+
+```{r check-half-life}
+hl_analytic <- log(2) / beta_analytic(ref[["cl"]], ref[["vc"]], ref[["q"]], ref[["vp"]])
+tail_fit <- s_ref |> dplyr::filter(time >= 24, time <= 72)
+stopifnot(!anyNA(tail_fit$Cc), all(tail_fit$Cc > 1e-6 * max(s_ref$Cc)))
+hl_solve <- -log(2) / stats::coef(stats::lm(log(Cc) ~ time, data = tail_fit))[["time"]]
+
+cat(sprintf("Terminal half-life: analytic %.3f h, from the solve %.3f h\n",
+            hl_analytic, hl_solve))
+stopifnot(abs(hl_solve - hl_analytic) / hl_analytic < 0.005)
+```
+
+## AUC from the solve equals Dose / CL
+
+The poster's exposures are AUCs computed from individual clearances. The packaged
+ODE, with its `x 1000` unit scaling and its allometric term, must reproduce
+`AUCinf = Dose / CL` across the paediatric weight range.
+
+```{r check-auc-closed-form}
+auc_check <- lapply(c(5, 10, 27.5, 45, 70), function(wt) {
+  s <- rxode2::rxSolve(mod_typ, make_subject(1L, wt, amt = 12),
+                       atol = 1e-12, rtol = 1e-10, returnType = "data.frame")
+  stopifnot(!anyNA(s$Cc), all(s$Cc >= -1e-6 * max(s$Cc)))
+  s$Cc <- pmax(s$Cc, 0)
+  cl_i <- unique(s$cl)
+  data.frame(
+    `WT (kg)` = wt,
+    `CL (L/h)` = round(cl_i, 2),
+    `AUCinf, solve` = PKNCA::pk.calc.auc.last(conc = s$Cc, time = s$time) +
+      s$Cc[nrow(s)] / beta_analytic(cl_i, unique(s$vc), unique(s$q), unique(s$vp)),
+    `AUCinf, Dose/CL` = 12 / cl_i * 1000,
+    check.names = FALSE
+  )
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(`% diff` = 100 * (`AUCinf, solve` - `AUCinf, Dose/CL`) / `AUCinf, Dose/CL`)
+
+knitr::kable(auc_check, digits = c(1, 2, 1, 1, 4),
+             caption = "AUCinf (ug*h/L) for a 12 mg 1-h infusion: trapezoidal solve vs. Dose / CL.")
+stopifnot(max(abs(auc_check$`% diff`)) < 0.5)
+```
+
+# Virtual cohort
+
+The patient-level data are not public, and the abstract and poster publish only
+the median body weight and the age range. The cohort below is an assumption,
+documented under Assumptions and deviations:
+
+* **12 mg/m^2 arm**: body weight log-normal with median 27.5 kg (the published
+  median) and log-SD 0.55, which puts the 5th-95th percentiles at about
+  11-68 kg in expectation, roughly a 1-year-old to a 17-year-old. Draws outside 9-70 kg are
+  redrawn.
+* **0.4 mg/kg arm**: infants eligible for the reduced regimen, body weight
+  uniform between 7 and 10 kg (the eligibility ceiling).
+* Body surface area, needed for the mg/m^2 dose and for the per-m^2 summaries,
+  from the weight-only formula of Livingston and Lee (2001),
+  `BSA = 0.1173 * WT^0.6466`.
+
+```{r cohort}
+set.seed(20251135)
+n_arm <- 100L
+
+draw_lognormal_band <- function(n, median, sdlog, lower, upper) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- stats::rlnorm(n, log(median), sdlog)
+    out <- c(out, x[x >= lower & x <= upper])
+  }
+  out[seq_len(n)]
+}
+
+bsa_from_wt <- function(wt) 0.1173 * wt^0.6466
+
+wt_std <- draw_lognormal_band(n_arm, 27.5, 0.55, 9, 70)
+wt_inf <- stats::runif(n_arm, 7, 10)
+
+arm_spec <- list(
+  list(label = "12 mg/m2", wt = wt_std, dose = function(wt) 12 * bsa_from_wt(wt), offset = 0L),
+  list(label = "0.4 mg/kg", wt = wt_inf, dose = function(wt) 0.4 * wt, offset = n_arm)
+)
+
+events <- lapply(arm_spec, function(a) {
+  Map(function(i, w) make_subject(a$offset + i, w, amt = a$dose(w)),
+      seq_len(n_arm), a$wt) |>
+    dplyr::bind_rows() |>
+    dplyr::mutate(treatment = a$label)
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(BSA = bsa_from_wt(WT))
+
+stopifnot(dplyr::n_distinct(events$id) == 2L * n_arm)
+
+events |>
+  dplyr::distinct(id, treatment, WT, BSA) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(n = dplyr::n(),
+                   `WT median` = round(median(WT), 1),
+                   `WT 5th-95th` = sprintf("%.1f-%.1f", quantile(WT, 0.05), quantile(WT, 0.95)),
+                   `BSA median` = round(median(BSA), 2),
+                   .groups = "drop") |>
+  knitr::kable(caption = "Virtual cohort.")
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20251135)
+sim <- rxode2::rxSolve(mod, events = events, atol = 1e-12, rtol = 1e-10,
+                       keep = c("treatment", "WT", "BSA")) |>
+  as.data.frame()
+
+# `Cc` is the individual prediction without residual error. A subject with a
+# small Vp and a large CL decays into the solver's absolute-tolerance floor, so
+# the far tail can be microscopically negative: gate the magnitude, not the sign.
+stopifnot(!anyNA(sim$Cc), min(sim$Cc) >= -1e-6 * max(sim$Cc))
+sim$Cc <- pmax(sim$Cc, 0)
+```
+
+## Concentration-time profiles (analogue of poster panel b)
+
+The poster's visual predictive check plots log concentration against time after
+dose. The observed data are not public, so the panel shows the simulated median
+and 2.5th-97.5th percentiles per arm, with the 5 ng/mL LLOQ (twice the fixed
+additive error) marked.
+
+```{r profiles}
+sim |>
+  dplyr::filter(dplyr::between(time, 0.05, 25)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(Q025 = quantile(Cc, 0.025), Q50 = quantile(Cc, 0.50),
+                   Q975 = quantile(Cc, 0.975), .groups = "drop") |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q025, 1e-2), ymax = Q975), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 5, colour = "red") +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Mitoxantrone (ng/mL)",
+       caption = paste("Analogue of the poster's VPC panel (b). Red line: 5 ng/mL LLOQ.",
+                       "Median and 2.5th-97.5th percentiles, n = 100 per arm."))
+```
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# A time-zero row per subject (pre-infusion concentration is 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id,
+                             concu = "ng/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs"))
+stopifnot(nrow(nca_tbl) > 0, !anyNA(nca_tbl$PPORRES))
+
+nca_tbl |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = signif(median(PPORRES), 3),
+                   `5th` = signif(quantile(PPORRES, 0.05), 3),
+                   `95th` = signif(quantile(PPORRES, 0.95), 3),
+                   .groups = "drop") |>
+  knitr::kable(caption = "Simulated single-dose NCA (Cmax ng/mL, AUCinf ng*h/mL).")
+```
+
+## AUCinf from NCA reproduces Dose / CL per subject
+
+Both sides use the same drawn clearances, so the difference is numerical error
+only and a tight bound is appropriate.
+
+```{r check-auc-per-subject}
+auc_cmp <- nca_tbl |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::select(id, treatment, auc_nca = PPORRES) |>
+  dplyr::left_join(sim |> dplyr::distinct(id, cl, vc, q, vp, WT, BSA), by = "id") |>
+  dplyr::left_join(dose_df |> dplyr::select(id, amt), by = "id") |>
+  dplyr::mutate(auc_closed = amt / cl * 1000,
+                pct_diff = 100 * (auc_nca - auc_closed) / auc_closed)
+
+stopifnot(nrow(auc_cmp) == 2L * n_arm)
+cat(sprintf("AUCinf vs Dose/CL across %d subjects: max |diff| %.3f%%\n",
+            nrow(auc_cmp), max(abs(auc_cmp$pct_diff))))
+stopifnot(max(abs(auc_cmp$pct_diff)) < 1)
+```
+
+## Exposure by dosing regimen (analogue of the poster's "AUC vs dosing regimen")
+
+```{r auc-by-regimen}
+ggplot(auc_cmp, aes(treatment, auc_nca)) +
+  geom_boxplot(outlier.alpha = 0.3) +
+  labs(x = "Dosing regimen", y = "AUCinf (ug*h/L)",
+       caption = "Analogue of the poster's 'AUC vs dosing regimen' panel. 1 ug*h/L = 1 ng*h/mL.")
+```
+
+## Comparison against the published exposures
+
+The poster reports the observed patients' AUC as mean +/- SD by regimen, computed
+from their post hoc (empirical Bayes) clearances. Those are shrunk toward the
+typical value (CL shrinkage 16.45%), while the virtual cohort draws clearance
+from the full population distribution, whose mean of `1 / exp(eta)` exceeds the
+typical value by `exp(omega^2 / 2)` = 1.12. The simulated column below is
+therefore the median, which sits at the typical-value exposure.
+
+```{r nca-compare}
+sim_auc <- auc_cmp |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(aucinf.obs = median(auc_nca), .groups = "drop") |>
+  as.data.frame()
+
+published <- data.frame(
+  treatment = c("12 mg/m2", "0.4 mg/kg"),
+  aucinf.obs = c(347, 186)   # poster, 'Dosing regimen, clearance and exposure'
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_auc, reference = published, by = "treatment",
+  units = c(aucinf.obs = "ug*h/L"), tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Median simulated AUCinf vs. the poster's mean AUC by regimen.",
+  "* differs from the reference by more than 20%."))
+
+m <- stats::setNames(sim_auc$aucinf.obs, sim_auc$treatment)
+stopifnot(
+  # The 41-patient arm. The median of 100 draws carries about 6% Monte Carlo
+  # error (omega_CL / sqrt(n)) that differs between rxode2 builds and thread
+  # counts; 25% leaves room for it and for the shrunk-EBE reference while a
+  # mis-transcribed CL, dose or unit still moves this by far more.
+  abs(m[["12 mg/m2"]] / 347 - 1) < 0.25,
+  # The poster's conclusion: the mg/kg group is under-exposed relative to the
+  # mg/m2 group (reported ratio 186 / 347 = 0.54; the typical-value ratio for
+  # the virtual infants is about 0.7).
+  m[["0.4 mg/kg"]] < 0.90 * m[["12 mg/m2"]]
+)
+```
+
+The 0.4 mg/kg arm sits above the poster's mean. That reference rests on three
+patients, whose weights are not reported; the virtual infants (7-10 kg) are an
+assumption, and under mg/kg dosing exposure scales as `WT^0.25`, so the arm is
+sensitive to it. Only the direction of the poster's conclusion is gated.
+
+## Body-surface-area-normalised parameters
+
+The poster also reports per-m^2 parameter means over the whole cohort. Vc and Q
+carry no random effect, so their per-m^2 values depend only on the structural
+values, the allometric exponents and the weight distribution, and their ratio
+depends almost only on the structural values. That ratio is the sharpest check
+the poster permits on the Q / Vc transcription.
+
+```{r bsa-normalised}
+per_m2 <- auc_cmp |>
+  dplyr::filter(treatment == "12 mg/m2") |>
+  dplyr::summarise(`CL (L/h/m2)` = median(cl / BSA), `V1 (L/m2)` = mean(vc / BSA),
+                   `Q (L/h/m2)` = mean(q / BSA), `V2 (L/m2)` = median(vp / BSA))
+
+poster_m2 <- c(`CL (L/h/m2)` = 39.9, `V1 (L/m2)` = 25.4, `Q (L/h/m2)` = 33.1, `V2 (L/m2)` = 185.8)
+
+data.frame(Parameter = names(poster_m2),
+           `Poster mean` = unname(poster_m2),
+           Simulated = signif(unlist(per_m2), 3),
+           Statistic = c("median", "mean", "mean", "median"),
+           check.names = FALSE, row.names = NULL) |>
+  knitr::kable(caption = "BSA-normalised parameters: poster cohort mean vs. the virtual 12 mg/m2 arm.")
+
+ratio_sim <- per_m2$`Q (L/h/m2)` / per_m2$`V1 (L/m2)`
+ratio_poster <- 33.1 / 25.4
+cat(sprintf("Q / V1 per m2: poster %.3f, simulated %.3f\n", ratio_poster, ratio_sim))
+stopifnot(
+  abs(ratio_sim / ratio_poster - 1) < 0.05,
+  abs(per_m2$`V1 (L/m2)` / 25.4 - 1) < 0.20
+)
+```
+
+CL and V2 carry random effects, and the poster's means are over post hoc
+estimates, which are pulled toward the typical value by shrinkage (16.45% and
+30.95%) but still skewed upward by the log-normal tail. The simulated medians
+sit at the typical value, so they are expected to fall below the poster's means,
+by more for V2 (145% CV) than for CL; they are shown for orientation only.
+
+# Assumptions and deviations
+
+- **Parameter source.** Values come from the poster table, not the abstract text
+  (Errata above).
+- **IIV scale and form.** The poster prints IIV as CV% without stating the
+  random-effect model. Exponential (log-normal) IIV and the exact conversion
+  `omega^2 = log(CV^2 + 1)` are assumed, the form and convention of the same
+  group's published model of this cohort. The poster reports no covariance
+  between the two random effects; they are encoded as independent.
+- **Proportional error scale.** The poster prints "Proportional error 0.377"
+  beside "Additive error 2.5 fixed" (the abstract: 2.5 ng/mL). Both are read as
+  standard deviations, the proportional one as a fraction, combined on the
+  variance scale.
+- **Virtual cohort.** Neither source gives the weight distribution beyond the
+  27.5 kg median, the weights of the three infants on mg/kg dosing, or a BSA
+  formula. The log-normal weight spread, the 9-70 kg band, the 7-10 kg infant
+  weights and the Livingston and Lee BSA formula are the maintainers' choices.
+- **Single dose.** Patients received 3-4 daily doses; the exposures reported are
+  per-dose AUCs from individual clearance, so a single 1-h infusion is simulated.
+  The infusion was "~1 h" in the abstract and "1h" on the poster.
+- **Below-LLOQ data.** The fit used the M3 method; a simulation has no
+  equivalent step, so the LLOQ line in the profile plot is descriptive only.
+- **Exposure-response.** The abstract states that the influence of PK on
+  toxicity and response was still being investigated; no exposure-response model
+  is reported, so none is packaged.

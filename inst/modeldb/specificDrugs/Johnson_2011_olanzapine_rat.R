@@ -43,7 +43,7 @@ Johnson_2011_olanzapine_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lfip")
+  paper_specific_parameters <- c("lf_intraperitoneal")
 
   compartmentData <- list(
     central = list(analyte = "olanzapine", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -127,7 +127,7 @@ Johnson_2011_olanzapine_rat <- function() {
     lq   <- log(1.70)
     label("Plasma inter-compartmental clearance Q (L/h/kg)")          # Table III: Q = 1.70 (RSE 30%)
 
-    lfip <- log(0.636)
+    lf_intraperitoneal <- log(0.636)
     label("Log bioavailability for intraperitoneal route FIP (unitless)") # Table III: FIP = 0.636 (RSE 12%); FSC = FIV = 1 (fixed per Results)
 
     # ----- Brain PK + PD -- Johnson 2011 Table V (reduced PBPKPD final estimates) -----
@@ -183,7 +183,7 @@ Johnson_2011_olanzapine_rat <- function() {
     etalcl  ~ 0.3136
     # ^ Table III: IAV-CL = 56% CV (RSE 19%)
 
-    etalfip ~ 0.7569
+    etalf_intraperitoneal ~ 0.7569
     # ^ Table III: IAV-F1 (IP only; SC/IV F=1 fixed) = 87% CV (RSE 18%)
 
     # ----- Residual error -----
@@ -239,7 +239,7 @@ Johnson_2011_olanzapine_rat <- function() {
     Cbv          <- brain_vascular      / v_brain_vascular  # brain vascular       (mg/L)
     Cbev         <- brain_extravascular / v_brain_extravascular # brain extravascular  (mg/L)
     Cbev_nM      <- Cbev * 1e6 / mw_olanzapine     # mg/L -> nM
-    Cbev_free_nM <- fu_brain * Cbev_nM             # free brain conc (nM)
+    Cbev_unbound_nM <- fu_brain * Cbev_nM             # free brain conc (nM)
 
     # ----- ODEs (Appendix 1, reduced model) -----
     # Central: linear CL elimination + Q exchange with peripheral + cerebral
@@ -266,7 +266,7 @@ Johnson_2011_olanzapine_rat <- function() {
     # assumed not to affect the free drug concentration in the brain) so
     # the receptor-occupancy ODE is driven by the free brain-extravascular
     # concentration directly.
-    d/dt(effect)              <-  kon  * Cbev_free_nM * (1 - effect) -
+    d/dt(effect)              <-  kon  * Cbev_unbound_nM * (1 - effect) -
                                   koff * effect
 
     # ----- Bioavailability (route-dependent) -----
@@ -274,7 +274,7 @@ Johnson_2011_olanzapine_rat <- function() {
     # to 1 when ROUTE_IP = 0 (SC or IV) and to exp(lfip + etalfip) when
     # ROUTE_IP = 1 (IP). Drug enters central directly because ka was not
     # estimable.
-    f(central) <- exp(ROUTE_IP * (lfip + etalfip))
+    f(central) <- exp(ROUTE_IP * (lf_intraperitoneal + etalf_intraperitoneal))
 
     # ----- Observations -----
     Cc     <- Cp        # plasma olanzapine (mg/L)

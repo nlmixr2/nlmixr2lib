@@ -270,7 +270,7 @@ Williamson_2026_tazobactam <- function() {
     #    total concentration; Cu is the unbound concentration on which the
     #    paper's 100% fT > threshold targets are evaluated.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ add(addSd) + prop(propSd) + combined1()
   })
 }

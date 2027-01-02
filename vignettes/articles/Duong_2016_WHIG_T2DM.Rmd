@@ -73,7 +73,7 @@ Before the placebo run-in step at t = 0 all four biomarkers should hold at the m
 ```{r ss-check}
 mod_ss <- mod |>
   rxode2::zeroRe() |>
-  rxode2::ini(efde = 0, efpl = 0, efloss = 0, efbt = 0)
+  rxode2::ini(effect_diet_exercise = 0, effect_placebo = 0, efloss = 0, effect_treatment_beta_cell = 0)
 
 ev_ss <- tibble::tibble(id = 1L, time = seq(0, 100, by = 10),
                         evid = 0L, dvid = 1L, STUDY_1 = 1L)

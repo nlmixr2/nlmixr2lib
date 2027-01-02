@@ -163,7 +163,7 @@ Minichmayr_2021_irinotecan <- function() {
     # ---------------------------------------------------------------
     lcirc0 <- log(5.58); label("Baseline circulating neutrophil count Circ0 (10^9/L)") # Table I Circ0 = 5.58 x10^9/L
     lmtt <- log(92.8); label("Mean transit time MTT = 4 / ktr (h)") # Table I MTT = 92.8 h
-    lgamma <- log(0.165); label("Feedback exponent gamma on (Circ0 / Circ) (unitless)") # Table I gamma = 0.165
+    lpow_feedback <- log(0.165); label("Feedback exponent gamma on (Circ0 / Circ) (unitless)") # Table I gamma = 0.165
     lslope <- log(26.8); label("Linear SN-38 effect on proliferation, SLO (L/umol)") # Table I SLO = 26.8 uM^-1; Methods 'slope = 26.8 uM-1'
 
     # ---------------------------------------------------------------
@@ -233,7 +233,7 @@ Minichmayr_2021_irinotecan <- function() {
 
     circ0 <- exp(lcirc0 + etalcirc0)
     mtt <- exp(lmtt + etalmtt)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     slope <- exp(lslope + etalslope)
     # kprol = ktr = kcirc; three transit compartments (Figure 1)
     ktr <- 4 / mtt
@@ -270,7 +270,7 @@ Minichmayr_2021_irinotecan <- function() {
     # a value printed in the paper.
     edrug <- slope * Cc_sn38 / 392.4
 
-    d/dt(precursor1) <- ktr * precursor1 * (1 - edrug) * (circ0 / circ)^gamma - ktr * precursor1
+    d/dt(precursor1) <- ktr * precursor1 * (1 - edrug) * (circ0 / circ)^pow_feedback - ktr * precursor1
     d/dt(precursor2) <- ktr * precursor1 - ktr * precursor2
     d/dt(precursor3) <- ktr * precursor2 - ktr * precursor3
     d/dt(precursor4) <- ktr * precursor3 - ktr * precursor4

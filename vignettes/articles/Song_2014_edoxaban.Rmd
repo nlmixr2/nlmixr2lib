@@ -88,7 +88,7 @@ summarizes every equation and parameter across both files.
 | `Song_2014_edoxaban` | `lka` (`Ka`) | `log(3.54)` 1/h (RSE 5.96%) | Song 2014 Table 2, p. 913 |
 | `Song_2014_edoxaban` | `ltlag` (`TLAG1`) | `log(0.391)` h (RSE 0.108%) | Song 2014 Table 2, p. 913 |
 | `Song_2014_edoxaban` | `lkd` (`KD`) | `log(9.04)` ng/mL (RSE 4.55%) | Song 2014 Table 2, p. 913 |
-| `Song_2014_edoxaban` | `lk2` (`Koff`) | `log(0.220)` 1/h (RSE 8.55%) | Song 2014 Table 2, p. 913 |
+| `Song_2014_edoxaban` | `lkoff` (`Koff`) | `log(0.220)` 1/h (RSE 8.55%) | Song 2014 Table 2, p. 913 |
 | `Song_2014_edoxaban` | `etalcl` | `log(1 + 0.291^2) = 0.08128` (29.1% CV) | Song 2014 Table 2, p. 913 |
 | `Song_2014_edoxaban` | `etalvc` | `log(1 + 0.361^2) = 0.12250` (36.1% CV) | Song 2014 Table 2, p. 913 |
 | `Song_2014_edoxaban` | `etalq` | `log(1 + 0.732^2) = 0.42906` (73.2% CV) | Song 2014 Table 2, p. 913 |

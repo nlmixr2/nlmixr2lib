@@ -381,7 +381,7 @@ AUC0-inf vs (Dose / CL) ratio raises.
 - **DIS_EOPE canonical covariate ratified with this extraction.**
   Early-onset pre-eclampsia (eoPE; pre-eclampsia diagnosed < 34
   weeks gestation) is registered as a new canonical covariate name
-  in `inst/references/covariate-columns.md` alongside this model.
+  in `data-raw/registers/covariates/` alongside this model.
   Future models that enrol mixed early-/late-onset cohorts should
   register a separate canonical (e.g., `PREECL` for any-onset PE,
   `LOPE` for late-onset PE) rather than reusing `DIS_EOPE` with relaxed

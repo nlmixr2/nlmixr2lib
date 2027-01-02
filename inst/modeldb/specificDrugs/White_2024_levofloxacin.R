@@ -29,7 +29,7 @@ White_2024_levofloxacin <- function() {
   vignette <- "White_2024_levofloxacin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
-  paper_specific_parameters <- c("tm50_cl")
+  paper_specific_parameters <- c("page50_cl")
 
   compartmentData <- list(
     depot = list(
@@ -286,7 +286,7 @@ White_2024_levofloxacin <- function() {
     cov_wt_vc <- fixed(1);    label("Allometric exponent on V (unitless)")   # Table 3 footnotes a, c: exponent 1 on (WT / 13)
 
     # Hill-type postmenstrual-age maturation parameters on CL (Table 3 footnote b).
-    tm50_cl <- 8.94; label("Postmenstrual age at 50% CL maturation, PMA50 (month)")  # Table 3 'Maturation function for CL--PMA50 (mo)' = 8.94 (RSE 8%, 95% CI 7.94-11.1)
+    page50_cl <- 8.94; label("Postmenstrual age at 50% CL maturation, PMA50 (month)")  # Table 3 'Maturation function for CL--PMA50 (mo)' = 8.94 (RSE 8%, 95% CI 7.94-11.1)
     hill_cl <- 3.46; label("Hill coefficient of CL maturation function (unitless)")  # Table 3 'Maturation function for CL--Hill coefficient' = 3.46 (RSE 18%, 95% CI 2.88-5.01)
 
     # Formulation effect on relative bioavailability (Table 3).
@@ -313,7 +313,7 @@ White_2024_levofloxacin <- function() {
 
   model({
     # 1. Postmenstrual-age maturation factor on CL (Table 3 footnote b).
-    mat_cl <- PAGE^hill_cl / (tm50_cl^hill_cl + PAGE^hill_cl)
+    mat_cl <- PAGE^hill_cl / (page50_cl^hill_cl + PAGE^hill_cl)
 
     # 2. Individual PK parameters (allometric reference 13 kg; Table 3).
     cl   <- exp(lcl + etalcl + etalcl_study) * (WT / 13)^cov_wt_cl * mat_cl

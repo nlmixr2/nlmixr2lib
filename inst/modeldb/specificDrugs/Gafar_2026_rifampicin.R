@@ -231,7 +231,7 @@ Gafar_2026_rifampicin <- function() {
     # ----- Fixed physiological constants (Results 'Parameter Estimates') ---
     lq_liver        <- fixed(log(90)) ; label("Hepatic blood flow QH for a 70 kg reference adult of 56 kg fat-free mass (L/h)")            # Table 2 QH = 90 L/h fixed, citing Abdelgawad 2025 and Yang 2007; control stream $THETA (90) FIX ;[QH]
     lv_liver        <- fixed(log(1))  ; label("Liver volume VH for a 70 kg reference adult of 56 kg fat-free mass (L)")                    # Table 2 VH = 1 L fixed; control stream $THETA (1) FIX ;[VH]
-    fub        <- fixed(0.2)     ; label("Fraction of rifampicin unbound in blood fu (unitless)")                                     # Table 2 fu = 0.2 fixed, citing Acocella 1978; control stream $THETA (0.2) FIX ;[FU]
+    fu_blood        <- fixed(0.2)     ; label("Fraction of rifampicin unbound in blood fu (unitless)")                                     # Table 2 fu = 0.2 fixed, citing Acocella 1978; control stream $THETA (0.2) FIX ;[FU]
 
     # ----- Allometric exponents, fixed a priori ---------------------------
     # Methods 'Covariate Model': "with power exponents fixed at 0.75 for
@@ -355,7 +355,7 @@ Gafar_2026_rifampicin <- function() {
     #     solver sees no discontinuity.
     c_liver <- liver / v_liver
     clint   <- vmax / (c_liver + km)
-    eh      <- (clint * fub) / (clint * fub + q_liver)
+    eh      <- (clint * fu_blood) / (clint * fu_blood + q_liver)
     fh      <- 1 - eh
 
     k20 <- q_liver * eh / v_liver   # liver -> eliminated

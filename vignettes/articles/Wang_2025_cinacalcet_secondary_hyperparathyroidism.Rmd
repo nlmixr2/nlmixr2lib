@@ -119,12 +119,12 @@ knitr::kable(
     "Ca structural E = -Emax*(1-exp(-k*t))", "Suppl. Method 5, CA $PRED; Eq 2", "exponential onset",
     "emax (Ca)", "Table 1, Emax", "0.811 mg/dL (RSE 4.0%)",
     "cov_conmed_vitamin_d_pct_emax (Ca)", "Table 1, theta(VD) on Emax", "-0.00588 mg/dL/%, centered 66%",
-    "lkel (Ca)", "Table 1, K", "log(4.64) /month (RSE 13.9%)",
+    "lkonset (Ca)", "Table 1, K", "log(4.64) /month (RSE 13.9%)",
     "eta_study_emax (Ca)", "Table 1, eta Emax = 12.1%", "variance 0.121^2 = 0.014641",
     "addSd (Ca)", "Table 1, epsilon = 1.881 (variance)", "sqrt(1.881) = 1.3715",
     "P structural E = -Emax*(1-exp(-k*t))", "Suppl. Method 5, P $PRED; Eq 2", "exponential onset",
     "emax (P)", "Table 1, Emax", "0.524 mg/dL (RSE 14.1%)",
-    "lkel (P)", "Table 1, K", "log(2.4) /month (RSE 22.4%)",
+    "lkonset (P)", "Table 1, K", "log(2.4) /month (RSE 22.4%)",
     "eta_study_emax (P)", "Table 1, eta Emax = 45.4%", "variance 0.454^2 = 0.206116",
     "eta_study_kel (P)", "Table 1, eta K = 0.763 (additive variance)", "k = TVk + eta",
     "addSd (P)", "Table 1, epsilon = 1.597 (variance)", "sqrt(1.597) = 1.2637",
@@ -218,13 +218,13 @@ y_pth <- solve_typ("PTH", c(0, et50_pth, 1e6), list(PARATHYROID_HORMONE = 636))
 
 # Calcium: E(0)=0; E(ln2/k) = -Emax/2; E(large) -> -Emax
 emax_ca <- mod_ca$theta[["emax"]]
-k_ca    <- exp(mod_ca$theta[["lkel"]])
+k_ca    <- exp(mod_ca$theta[["lkonset"]])
 y_ca <- solve_typ("Calcium", c(0, log(2) / k_ca, 1e6),
                   list(CONMED_VITAMIN_D_PCT = 66))
 
 # Phosphorus: E(0)=0; E(ln2/k) = -Emax/2; E(large) -> -Emax
 emax_p <- mod_p$theta[["emax"]]
-k_p    <- exp(mod_p$theta[["lkel"]])
+k_p    <- exp(mod_p$theta[["lkonset"]])
 y_p <- solve_typ("Phosphorus", c(0, log(2) / k_p, 1e6))
 
 gates <- tibble::tribble(
@@ -501,7 +501,7 @@ stopifnot(
   calendar 4.345 weeks/month degrades the match, so 4 weeks/month is used.
 * **Additive random effect on the phosphorus onset rate `k`.** Faithful to the
   P `$PRED` (`k = TVk + ETA(2)`, variance 0.763). The typical value is stored
-  log-transformed (`lkel`) for convention, and the additive effect is applied to
+  log-transformed (`lkonset`) for convention, and the additive effect is applied to
   the back-transformed value in `model()` (`kelArm <- exp(lkel) + eta_study_kel`)
   so `TVk = exp(lkel) = 2.4` exactly matches the paper. A small fraction of
   stochastic arms can draw `k <= 0`; the figure uses 5th-95th percentile bands,
@@ -513,7 +513,7 @@ stopifnot(
   is the study-arm percentage of patients using vitamin D compounds (the active
   vitamin D / VDRA class in dialysis SHPT: calcitriol, paricalcitol, alfacalcidol
   and derivatives), centered at the 66% median. It was registered as a new
-  canonical in `inst/references/covariate-columns.md` -- a member of both the
+  canonical in `data-raw/registers/covariates/` -- a member of both the
   `CONMED_<INN>` and the MBMA `_PCT` arm-proportion families -- distinct from the
   per-subject binary `CONMED_COLECALCIFEROL`, which is specific to nutritional
   colecalciferol.

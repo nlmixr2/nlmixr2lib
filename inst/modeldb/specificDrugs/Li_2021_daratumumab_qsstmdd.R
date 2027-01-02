@@ -11,7 +11,7 @@ Li_2021_daratumumab_qsstmdd <- function() {
   compartmentData <- list(
     central = list(analyte = "daratumumab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "daratumumab", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "CD38", units = "mg", specimen = "not applicable", verified = FALSE)
+    target_total = list(analyte = "CD38", units = "mg", specimen = "not applicable", verified = FALSE)
   )
 
   covariateData <- list()
@@ -126,29 +126,29 @@ Li_2021_daratumumab_qsstmdd <- function() {
     t0 <- ksyn / kdeg
 
     # Initial condition: free target at the synthesis/degradation equilibrium.
-    total_target(0) <- t0
+    target_total(0) <- t0
 
     # QSS algebra (Gibiansky et al. 2008 Eq. 7).
     # central is the total drug AMOUNT in the central compartment (mg, free +
     # complex); total_target is the total target CONCENTRATION (mg/L, free +
     # complex). Peripheral distribution acts on free drug only.
-    ctot     <- central / vc
-    ttot     <- total_target
-    qss_disc <- (ctot - ttot)^2 + 2 * (ctot + ttot) * kss + kss^2
-    complex  <- ((ctot + ttot + kss) - sqrt(qss_disc)) / 2
-    cfree    <- ctot - complex
-    tfree    <- ttot - complex
+    Cc_total     <- central / vc
+    c_target_total     <- target_total
+    qss_disc <- (Cc_total - c_target_total)^2 + 2 * (Cc_total + c_target_total) * kss + kss^2
+    complex  <- ((Cc_total + c_target_total + kss) - sqrt(qss_disc)) / 2
+    Cc_unbound    <- Cc_total - complex
+    target_unbound    <- c_target_total - complex
 
     # Two-compartment IV-input PK. Linear (non-specific, FcRn-mediated) CL
     # operates on the free drug concentration; the drug-target complex is
     # eliminated via internalisation at rate kint. Peripheral distribution
     # uses free drug only.
-    d/dt(central)      <- -cl * cfree - q * cfree + q * (peripheral1 / vp) - kint * complex * vc
-    d/dt(peripheral1)  <-               q * cfree - q * (peripheral1 / vp)
-    d/dt(total_target) <-  ksyn - kdeg * tfree - kint * complex
+    d/dt(central)      <- -cl * Cc_unbound - q * Cc_unbound + q * (peripheral1 / vp) - kint * complex * vc
+    d/dt(peripheral1)  <-               q * Cc_unbound - q * (peripheral1 / vp)
+    d/dt(target_total) <-  ksyn - kdeg * target_unbound - kint * complex
 
     # Observation: total drug concentration in the central compartment.
-    Cc <- ctot
+    Cc <- Cc_total
     Cc ~ prop(propSd)
   })
 }

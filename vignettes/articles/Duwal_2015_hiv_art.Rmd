@@ -1,0 +1,650 @@
+---
+title: "HIV-1 antiretroviral treatment strategies (Duwal 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HIV-1 antiretroviral treatment strategies (Duwal 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Duwal_2015_hiv_art_qsp"))$reference`
+* Article: <https://doi.org/10.1371/journal.pcbi.1004200>
+* PMC record (open access): <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4423987/>
+
+Duwal and colleagues compared antiretroviral treatment strategies for
+'treatment for prevention' of HIV-1 in South Africa using a coarse-grained
+stochastic model of within-host viral dynamics and drug resistance. The model
+is a continuous-time Markov jump process whose chemical master equation
+`dp/dt = L_a p` (Eq 2) is small enough to solve directly. Four viral strains
+are tracked: wild type (WT), a strain resistant to first-line therapy (R1), a
+strain resistant to second-line therapy (R2) and a highly resistant strain (HR).
+Each strain sits in one of four lumped copy-number levels: absent (`0`), low
+(`l`, < 50 copies/mL), medium (`m`, 50-4000 copies/mL) or high (`h`,
+> 4000 copies/mL). That gives 4^4 = 256 viral states plus an absorbing
+patient-death state.
+
+The packaged model carries one ODE state per Markov state, named
+`s_<WT><R1><R2><HR>` (for example `s_h000` is a high wild-type load with no
+resistant virus) plus `s_death`. The states hold state-occupancy
+probabilities, not drug amounts. There is no pharmacokinetics: the regimen in
+use enters through two time-varying indicators, `TRT_EFV_HAART` (first-line
+efavirenz + zidovudine + lamivudine, action `a1`) and `TRT_LPVR_HAART`
+(second-line ritonavir-boosted lopinavir + NRTI backbone, action `a2`). A
+treatment strategy is an event table that switches these indicators.
+
+Because the model carries no drug concentration, PKNCA does not apply. The
+article validates the model the way the paper reports it: against the viral
+state probabilities, the life-time gained (Table 4), the reduction of
+secondary cases (Table 5), the expected discounted costs (Table 3), the
+switching-time sensitivity (Figure 7) and the S4 Text comparison of constant
+treatment with the pro-active strategy. The paper's optimal-control
+algorithms (policy iteration and dynamic programming) are not part of the
+model; the optimal pro-active strategy they return (first-line therapy for 14
+days, then second-line therapy) is simulated here as an event schedule.
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Duwal_2015_hiv_art_qsp"))
+```
+
+# Population
+
+The model is not fitted to individual patients. Its viral-dynamics parameters
+were fitted by weighted least squares (MATLAB `lsqcurvefit`, Eq 13) to
+data-derived probabilities of the lumped viral states from published clinical
+studies:
+
+* viral decay after treatment initiation: 311 viral loads from 31 patients in
+  4 studies (Figure 2A-C), giving `delta_h` and `delta_m`;
+* viral growth after treatment interruption: 89 viral loads from 17 patients
+  in 3 trials (Figure 2D-F), giving `k_l,0` and `k_m,0`;
+* long-term (> 2 years) viral suppression in 5 studies of efavirenz-based
+  first-line therapy and 3 studies of lopinavir/ritonavir-based second-line
+  therapy (Figure 3), giving the efficacies `eta` and mutation propensities
+  `mu`.
+
+Death propensities come from life-expectancy data (Winkelmann 2014, the
+paper's reference 25) and the HIV-1 incidence rates in sexual partners from the
+meta-analysis of 11 studies of serodiscordant heterosexual couples by Attia
+and colleagues (S5 Text). Costs, inflation and life expectancy are those of
+South Africa.
+
+# Source trace
+
+| Model element | Value | Source location |
+|---|---|---|
+| State space: 4 strains x levels {0, l, m, h} + death | 257 states | Methods 'State space'; Figure 1 |
+| Within-strain growth l -> m, m -> h | `k_l,a`, `k_m,a` | Eq 4; Figure 1A |
+| Within-strain decay m -> l, h -> m | `delta_m`, `delta_h` | Eq 4; Figure 1A |
+| Death propensity by highest level present | `d_l`, `d_m`, `d_h` | Eq 5; Figure 1A |
+| Strain transitions from m or h into an absent neighbour at l | `mu_R1,a`, `mu_R2,a` | Eqs 6-9; Figure 1B |
+| Mutation classes (WT-R1, R2-HR: `mu_R1`; WT-R2, R1-HR: `mu_R2`) | | Figure 1B |
+| Treatment effect `(1 - eta(a, M))` of the reactant strain | | Eqs 10-12 |
+| `kgrow_low` (`k_l,0`) | 0.2027 /day | Table 1 |
+| `kgrow_med` (`k_m,0`) | 0.1308 /day | Table 1 |
+| `kdecay_med` (`delta_m`) | 1.13e-2 /day | Table 1 |
+| `kdecay_high` (`delta_h`) | 6.62e-2 /day | Table 1 |
+| `kmort_low`, `kmort_med`, `kmort_high` (`d_l`, `d_m`, `d_h`) | 9.4e-5, 2.7e-4, 5.5e-4 /day | Table 1 |
+| `kmut_r1`, `kmut_r2` (`mu_R1,0`, `mu_R2,0`) | 1.739e-1, 2.54e-2 /day | Table 1 |
+| `eff_line1` (`eta(a1, {WT, R2})`) | 0.9894 | Table 1 |
+| `eff_line2` (`eta(a2, {WT, R1})`) | 0.9825 | Table 1 |
+| `eta(a1, {R1, HR})`, `eta(a2, {R2, HR})` | 0 | Table 1 |
+| `ir_low`, `ir_med`, `ir_high` (`IR`) | 0.2, 1.85, 13.18 per 100 person-years | Table 1; S5 Text |
+| Incidence rate follows the total viral load | | S5 Text |
+| Expected secondary cases per survivor | | Eq 33 |
+| Life-time gained | | Eq 32 |
+| `ploss_low`, `ploss_med`, `ploss_high`, `ploss_death` (`pL`) | 0, 0.1, 0.4, 1 | Table 2 |
+| `kdisc` (`lambda`) | 1.47e-4 /day | Table 2 |
+| `cA(a1)`, `cA(a2)` (applied in this article) | 0.3, 1.08 US$/day | Table 2 |
+| GDP (applied in this article) | 6,620 US$ per person per year | Table 2 |
+| Running cost `c(x, a) = pL(x) GDP + cA(a)`, discounted | | Eqs 14-15 |
+| Initial state: treatment naive, high wild-type load | `s_h000 = 1` | Results; Figure 4 legend |
+| Pro-active strategy: `a1` for 14 days, then `a2` | | Results 'Optimal Treatment Strategy' |
+
+# Mass balance and an independent re-implementation
+
+The probabilities must sum to 1 at all times. As a check on the 257
+hand-generated ODEs, the generator matrix `L_a` is rebuilt below directly from
+Eqs 4-12, Figure 1 and Table 1, and `p(t) = exp(L_a t) p(0)` (Eq 3) is computed
+with a base-R matrix exponential. The two must agree to solver tolerance.
+
+```{r reimplementation}
+levels4 <- c("0", "l", "m", "h")
+grid <- as.matrix(expand.grid(WT = 0:3, R1 = 0:3, R2 = 0:3, HR = 0:3))
+state_names <- paste0("s_", apply(grid, 1, function(v) paste(levels4[v + 1], collapse = "")))
+n_states <- nrow(grid) + 1
+
+par <- list(
+  kl = 0.2027, km = 0.1308, dm = 1.13e-2, dh = 6.62e-2,
+  death = c(9.4e-5, 9.4e-5, 2.7e-4, 5.5e-4),
+  mu = c(R1 = 1.739e-1, R2 = 2.54e-2)
+)
+# eta(a, strain) for strains WT, R1, R2, HR (Table 1)
+eta_a1 <- c(0.9894, 0, 0.9894, 0)
+eta_a2 <- c(0.9825, 0.9825, 0, 0)
+# neighbouring strain pairs and their mutation class (Figure 1B)
+pairs <- list(c(1, 2, 1), c(1, 3, 2), c(2, 4, 2), c(3, 4, 1))
+
+state_index <- function(v) 1 + v[1] + 4 * v[2] + 16 * v[3] + 64 * v[4]
+
+build_generator <- function(eta) {
+  gen <- matrix(0, n_states, n_states)
+  for (i in seq_len(nrow(grid))) {
+    v <- grid[i, ]
+    for (s in 1:4) {
+      w <- v
+      if (v[s] == 1) {
+        w[s] <- 2
+        gen[state_index(w), i] <- gen[state_index(w), i] + par$kl * (1 - eta[s])
+      }
+      if (v[s] == 2) {
+        w[s] <- 3
+        gen[state_index(w), i] <- gen[state_index(w), i] + par$km * (1 - eta[s])
+        w[s] <- 1
+        gen[state_index(w), i] <- gen[state_index(w), i] + par$dm
+      }
+      if (v[s] == 3) {
+        w[s] <- 2
+        gen[state_index(w), i] <- gen[state_index(w), i] + par$dh
+      }
+    }
+    for (p in pairs) {
+      for (dir in list(p[1:2], p[2:1])) {
+        if (v[dir[1]] >= 2 && v[dir[2]] == 0) {
+          w <- v
+          w[dir[2]] <- 1
+          gen[state_index(w), i] <- gen[state_index(w), i] + par$mu[p[3]] * (1 - eta[dir[1]])
+        }
+      }
+    }
+    gen[n_states, i] <- par$death[max(v) + 1]
+  }
+  diag(gen) <- -colSums(gen)
+  gen
+}
+
+# Matrix exponential by scaling and squaring of a Taylor series
+expm_base <- function(a, terms = 30) {
+  k <- max(0, ceiling(log2(max(abs(a)) * nrow(a))) + 1)
+  a <- a / 2^k
+  out <- term <- diag(nrow(a))
+  for (j in seq_len(terms)) {
+    term <- term %*% a / j
+    out <- out + term
+  }
+  for (j in seq_len(k)) out <- out %*% out
+  out
+}
+
+gen_a1 <- build_generator(eta_a1)
+gen_a2 <- build_generator(eta_a2)
+p0 <- numeric(n_states)
+p0[state_index(c(3, 0, 0, 0))] <- 1
+p14 <- expm_base(gen_a1 * 14) %*% p0
+p_matrix <- rbind(
+  t(expm_base(gen_a1 * 7) %*% p0),
+  t(expm_base(gen_a2 * (100 - 14)) %*% p14),
+  t(expm_base(gen_a2 * (1000 - 14)) %*% p14)
+)
+colnames(p_matrix) <- c(state_names, "s_death")
+
+ev_check <- data.frame(id = 1, time = c(0, 7, 14, 100, 1000), evid = 0, amt = 0)
+ev_check$TRT_EFV_HAART <- as.integer(ev_check$time < 14)
+ev_check$TRT_LPVR_HAART <- 1L - ev_check$TRT_EFV_HAART
+sim_check <- rxode2::rxSolve(mod, events = ev_check, atol = 1e-12, rtol = 1e-10,
+                             returnType = "data.frame")
+sim_matrix <- as.matrix(sim_check[sim_check$time %in% c(7, 100, 1000), colnames(p_matrix)])
+
+max_abs_diff <- max(abs(sim_matrix - p_matrix))
+total_prob <- rowSums(sim_check[, c(state_names, "s_death")])
+c(max_abs_diff = max_abs_diff, max_mass_error = max(abs(total_prob - 1)))
+stopifnot(!anyNA(sim_matrix), max_abs_diff < 1e-7, max(abs(total_prob - 1)) < 1e-8)
+```
+
+# Simulation helpers
+
+All strategies start from the treatment-naive state with a high wild-type
+load (`s_h000 = 1`). Strategies are encoded by switching the two treatment
+indicators in the event table. The cost integrals are discounted, so the
+paper's infinite horizon is approximated by solving to 100,000 days, where the
+discount factor `exp(-lambda t)` is below 5e-7.
+
+```{r helpers}
+strategy_events <- function(strategy, times) {
+  ev <- data.frame(id = 1, time = sort(unique(c(0, times))), evid = 0, amt = 0)
+  switch(strategy,
+    none = {
+      ev$TRT_EFV_HAART <- 0L
+      ev$TRT_LPVR_HAART <- 0L
+    },
+    first_line = {
+      ev$TRT_EFV_HAART <- 1L
+      ev$TRT_LPVR_HAART <- 0L
+    },
+    second_line = {
+      ev$TRT_EFV_HAART <- 0L
+      ev$TRT_LPVR_HAART <- 1L
+    },
+    pro_active = {
+      ev <- data.frame(id = 1, time = sort(unique(c(0, 14, times))), evid = 0, amt = 0)
+      ev$TRT_EFV_HAART <- as.integer(ev$time < 14)
+      ev$TRT_LPVR_HAART <- 1L - ev$TRT_EFV_HAART
+    }
+  )
+  ev
+}
+
+solve_strategy <- function(strategy, times, ...) {
+  out <- rxode2::rxSolve(mod, events = strategy_events(strategy, times),
+                         atol = 1e-12, rtol = 1e-10, maxsteps = 1e6,
+                         returnType = "data.frame", ...)
+  stopifnot(!anyNA(out$prob_hivrna_lt50), !anyNA(out$cum_ploss_disc))
+  out$strategy <- strategy
+  out
+}
+
+grid_times <- sort(unique(c(seq(0, 100, by = 1), seq(100, 5000, by = 10), seq(200, 330, by = 1),
+                            round(c(1, 2, 3.5, 5, 8, 12, 13.7) * 365), 1e5)))
+sims <- bind_rows(lapply(c("none", "first_line", "second_line", "pro_active"),
+                         solve_strategy, times = grid_times))
+# uninfected reference: start in the virus-free state s_0000
+no_disease <- solve_strategy("none", grid_times, inits = c(s_h000 = 0, s_0000 = 1))
+no_disease$strategy <- "no_disease"
+```
+
+# Short-term viral dynamics (Figure 2)
+
+Figure 2B fits the decay propensities assuming a 100% effective treatment
+(`eta = 1`), which blocks all growth and all mutation from the wild type, with
+a three-state model (h, m, l) that has no death. Setting `eff_line1 = 1` on
+first-line therapy and the three death propensities to 0 reduces the packaged
+model to exactly that model, whose solution has a closed form. Figure 2E fits
+the growth propensities without treatment, starting from a low wild-type load,
+with a three-state model that has neither death nor resistant strains; setting
+the mutation and death propensities to 0 reduces the packaged model to it.
+
+```{r figure2}
+decay <- rxode2::rxSolve(mod, events = strategy_events("first_line", 0:150),
+                         params = c(eff_line1 = 1, kmort_low = 0, kmort_med = 0, kmort_high = 0),
+                         atol = 1e-12, rtol = 1e-10,
+                         returnType = "data.frame")
+growth <- rxode2::rxSolve(mod, events = strategy_events("none", seq(0, 15, by = 0.25)),
+                          inits = c(s_h000 = 0, s_l000 = 1),
+                          params = c(kmut_r1 = 0, kmut_r2 = 0, kmort_low = 0, kmort_med = 0,
+                                     kmort_high = 0),
+                          atol = 1e-12, rtol = 1e-10, returnType = "data.frame")
+growth_full <- rxode2::rxSolve(mod, events = strategy_events("none", c(0, 15)),
+                               inits = c(s_h000 = 0, s_l000 = 1), atol = 1e-12, rtol = 1e-10,
+                               returnType = "data.frame")
+fig2 <- bind_rows(
+  decay |> transmute(panel = "C: viral decay, eta = 1", time,
+                     `P(H)` = prob_hivrna_gt4000, `P(L)` = prob_hivrna_lt50),
+  growth |> transmute(panel = "F: viral growth, no treatment", time,
+                      `P(H)` = prob_hivrna_gt4000, `P(L)` = prob_hivrna_lt50)
+) |>
+  pivot_longer(c(`P(H)`, `P(L)`), names_to = "set", values_to = "probability")
+
+ggplot(fig2, aes(time, probability, colour = set)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_colour_manual(values = c(`P(H)` = "red", `P(L)` = "blue")) +
+  labs(x = "days after treatment initiation / interruption", y = "probability of state",
+       colour = NULL)
+```
+
+Replicates the model lines of Figure 2C and 2F of Duwal 2015. Under
+`eta = 1` the high state empties with rate `delta_h` (P(H) =
+`r signif(decay$prob_hivrna_gt4000[decay$time == 30], 3)` at 30 days) and the
+probability of an undetectable load reaches
+`r signif(decay$prob_hivrna_lt50[decay$time == 150], 3)` at 150 days, the
+level of the solid blue line in Figure 2C. After treatment interruption the
+probability of a high load reaches
+`r signif(growth$prob_hivrna_gt4000[growth$time == 15], 2)` by day 15 and the
+probability of an undetectable load falls to
+`r signif(growth$prob_hivrna_lt50[growth$time == 15], 2)`, the levels of the
+solid lines in Figure 2F. In the full model, where the replicating wild type
+also seeds resistant strains that grow, the probability of a high total load
+at day 15 is higher,
+`r signif(growth_full$prob_hivrna_gt4000[growth_full$time == 15], 2)`.
+
+The reduced decay model is a chain h -> m -> l with rates `delta_h` and
+`delta_m`, so P(H) = exp(-delta_h t) and P(L) is the hypoexponential
+distribution function; the packaged model matches both to solver tolerance.
+
+```{r figure2-check}
+closed_h <- exp(-0.0662 * decay$time)
+closed_l <- 1 - (1.13e-2 * exp(-0.0662 * decay$time) - 0.0662 * exp(-1.13e-2 * decay$time)) /
+  (1.13e-2 - 0.0662)
+c(max_diff_h = max(abs(decay$prob_hivrna_gt4000 - closed_h)),
+  max_diff_l = max(abs(decay$prob_hivrna_lt50 - closed_l)))
+stopifnot(
+  max(abs(decay$prob_hivrna_gt4000 - closed_h)) < 1e-7,
+  max(abs(decay$prob_hivrna_lt50 - closed_l)) < 1e-7
+)
+```
+
+# Long-term suppression on constant treatment (Figure 3)
+
+```{r figure3}
+fig3 <- sims |>
+  filter(strategy %in% c("first_line", "second_line"), time <= 3000) |>
+  transmute(strategy, time,
+            `P(L)` = prob_hivrna_lt50,
+            `P(L | alive)` = prob_hivrna_lt50 / prob_alive) |>
+  pivot_longer(c(`P(L)`, `P(L | alive)`), names_to = "measure", values_to = "probability")
+
+ggplot(fig3, aes(time, 100 * probability, linetype = measure)) +
+  geom_line() +
+  facet_wrap(~strategy, labeller = as_labeller(c(first_line = "A: first line (a1)",
+                                                 second_line = "C: second line (a2)"))) +
+  labs(x = "days after treatment initiation", y = "% probability of state L", linetype = NULL)
+```
+
+Compare with the model lines of Figure 3A and 3C of Duwal 2015. On constant
+first-line therapy from the treatment-naive state, the probability of an
+undetectable load peaks near 64% (68% among survivors) at about 260 days and
+then declines as R1 virus emerges, the shape of Figure 3A. Figure 3 is a
+fitting figure whose late-time model line (about 35% at 3000 days in panel A)
+lies between the two curves here; the paper does not say whether death was
+included when it compared the model with the clinical suppression rates. The
+paper does not state the initial viral state used for the second-line
+studies of Figure 3C (patients who failed first-line therapy), so panel C is
+shown for the treatment-naive start only and is not compared numerically.
+
+# Viral state probabilities (Figure 4B and S4 Text)
+
+The Results text gives the probabilities at the peak of P(L) "after
+approximately 260 days" as 64.19% (L), 15.57% (M), 14.40% (H) and 5.84%
+(death), and attributes them to the pro-active strategy.
+
+```{r figure4-numbers}
+peak_of <- function(d) {
+  d <- d[d$time <= 5000, ]
+  d[which.max(d$prob_hivrna_lt50), c("strategy", "time", "prob_hivrna_lt50",
+                                       "prob_hivrna_50to4000", "prob_hivrna_gt4000",
+                                       "prob_death")]
+}
+peaks <- bind_rows(peak_of(filter(sims, strategy == "first_line")),
+                   peak_of(filter(sims, strategy == "pro_active")))
+published <- c(64.19, 15.57, 14.40, 5.84)
+peaks |>
+  mutate(across(starts_with("prob"), ~ round(100 * .x, 2))) |>
+  bind_rows(data.frame(strategy = "Duwal 2015 Results text", time = 260,
+                       prob_hivrna_lt50 = published[1], prob_hivrna_50to4000 = published[2],
+                       prob_hivrna_gt4000 = published[3], prob_death = published[4])) |>
+  dplyr::rename(Strategy = strategy, `Day of peak P(L)` = time, `L (%)` = prob_hivrna_lt50,
+                `M (%)` = prob_hivrna_50to4000, `H (%)` = prob_hivrna_gt4000,
+                `Death (%)` = prob_death) |>
+  knitr::kable()
+
+first_peak <- peak_of(filter(sims, strategy == "first_line"))
+stopifnot(
+  first_peak$time >= 250, first_peak$time <= 270,
+  max(abs(100 * unlist(first_peak[, 3:6]) - published)) < 0.1
+)
+```
+
+The published numbers are reproduced to within 0.05 percentage points by
+**constant first-line therapy**, not by the pro-active strategy, which at its
+own peak of P(L) has far fewer patients in the high set (about 5%). The model
+line of Figure 4B also follows constant first-line therapy at late times (P(M)
+near 0.1 and P(H) near 0.2 at 1000-2000 days). Everything else the paper
+reports for the pro-active strategy agrees with the switch at day 14: S4 Text
+(checked next), Tables 3-5 and Figure 7. The maintainers therefore take Figure
+4B and its quoted probabilities to show constant first-line therapy, and
+validate the pro-active strategy against the other results.
+
+S4 Text Figure S1 compares constant treatment with the pro-active strategy:
+on constant first-line therapy the probability of a high load is about 2.7
+times that of the pro-active strategy after roughly 200 days, the death
+probability ratio peaks near 1.11 at about 1000-1200 days, and constant
+second-line therapy differs from the pro-active strategy by less than 0.3%.
+
+```{r s4}
+s4 <- sims |>
+  filter(time > 0, time <= 5000, strategy %in% c("first_line", "second_line", "pro_active")) |>
+  select(strategy, time, prob_hivrna_gt4000, prob_hivrna_lt50, prob_death) |>
+  pivot_wider(names_from = strategy, values_from = c(prob_hivrna_gt4000, prob_hivrna_lt50, prob_death)) |>
+  mutate(
+    h_ratio_a1 = prob_hivrna_gt4000_first_line / prob_hivrna_gt4000_pro_active,
+    death_ratio_a1 = prob_death_first_line / prob_death_pro_active,
+    death_ratio_a2 = prob_death_second_line / prob_death_pro_active,
+    l_ratio_a2 = prob_hivrna_lt50_second_line / prob_hivrna_lt50_pro_active
+  )
+s4_long <- s4 |>
+  select(time, h_ratio_a1, death_ratio_a1, death_ratio_a2) |>
+  pivot_longer(-time, names_to = "ratio", values_to = "value")
+ggplot(s4_long, aes(time, value)) +
+  geom_line() +
+  geom_hline(yintercept = 1, linetype = 2) +
+  facet_wrap(~ratio, scales = "free_y",
+             labeller = as_labeller(c(h_ratio_a1 = "S1A: P(H | a1) / P(H | pro-active)",
+                                      death_ratio_a1 = "S1B: P(death | a1) / P(death | pro-active)",
+                                      death_ratio_a2 = "S1D: P(death | a2) / P(death | pro-active)"))) +
+  labs(x = "days after treatment initiation", y = "ratio")
+
+s4_summary <- c(
+  h_ratio_a1_day200 = s4$h_ratio_a1[s4$time == 200],
+  death_ratio_a1_max = max(s4$death_ratio_a1),
+  death_ratio_a1_tmax = s4$time[which.max(s4$death_ratio_a1)],
+  death_ratio_a2_max = max(s4$death_ratio_a2),
+  l_ratio_a2_maxdev = max(abs(s4$l_ratio_a2[s4$time >= 100] - 1))
+)
+round(s4_summary, 4)
+stopifnot(
+  abs(s4_summary[["h_ratio_a1_day200"]] - 2.7) < 0.15,
+  abs(s4_summary[["death_ratio_a1_max"]] - 1.11) < 0.01,
+  s4_summary[["death_ratio_a1_tmax"]] > 900, s4_summary[["death_ratio_a1_tmax"]] < 1500,
+  s4_summary[["death_ratio_a2_max"]] > 1.001, s4_summary[["death_ratio_a2_max"]] < 1.003,
+  s4_summary[["l_ratio_a2_maxdev"]] < 0.005
+)
+```
+
+Replicates Figure S1A, S1B and S1D of Duwal 2015 (S4 Text).
+
+```{r figure4b}
+fig4 <- sims |>
+  filter(strategy %in% c("pro_active", "first_line"), time > 0, time <= 5000) |>
+  transmute(strategy, time, `P(H)` = prob_hivrna_gt4000, `P(M)` = prob_hivrna_50to4000,
+            `P(L)` = prob_hivrna_lt50, `P(death)` = prob_death) |>
+  pivot_longer(-c(strategy, time), names_to = "set", values_to = "probability")
+ggplot(fig4, aes(time, probability, colour = set)) +
+  geom_line(linewidth = 0.9) +
+  scale_x_log10() +
+  facet_wrap(~strategy, labeller = as_labeller(c(first_line = "constant first line (a1)",
+                                                 pro_active = "pro-active: a1 for 14 days, then a2"))) +
+  scale_colour_manual(values = c(`P(H)` = "red", `P(M)` = "purple", `P(L)` = "blue",
+                                 `P(death)` = "black")) +
+  labs(x = "days after treatment initiation", y = "probabilities", colour = NULL)
+```
+
+Compare with Figure 4B of Duwal 2015 (left panel here is the trajectory the
+figure appears to show; right panel is the pro-active strategy).
+
+# Life-time gained (Table 4)
+
+The expected life-time gained by strategy `stg` over a reference strategy is
+`integral of P(death | ref) - P(death | stg)` (Eq 32), the difference of the
+`cum_prob_death` integrals. The uninfected reference ("No disease") starts in
+the virus-free state `s_0000`, whose death propensity is the natural death
+propensity `d_l`.
+
+```{r table4}
+all_runs <- bind_rows(sims, no_disease)
+years4 <- c(1, 2, 5, 8, 12, 13.7)
+cum_death <- function(stg) {
+  d <- filter(all_runs, strategy == stg)
+  d$cum_prob_death[match(round(years4 * 365), d$time)]
+}
+gain <- function(ref, stg) (cum_death(ref) - cum_death(stg)) / 365
+table4 <- bind_rows(
+  data.frame(comparison = "No disease vs no treatment", source = "simulated", t(gain("no_disease", "none"))),
+  data.frame(comparison = "No disease vs no treatment", source = "Duwal 2015", t(c(-0.070, -0.280, -1.420, -2.980, -5.260, -6.220))),
+  data.frame(comparison = "No disease vs pro-active", source = "simulated", t(gain("no_disease", "pro_active"))),
+  data.frame(comparison = "No disease vs pro-active", source = "Duwal 2015", t(c(-0.020, -0.070, -0.400, -0.990, -2.110, -2.660))),
+  data.frame(comparison = "No treatment vs pro-active", source = "simulated", t(gain("none", "pro_active"))),
+  data.frame(comparison = "No treatment vs pro-active", source = "Duwal 2015", t(c(0.051, 0.206, 1.020, 1.993, 3.150, 3.554)))
+)
+names(table4)[3:8] <- paste(years4, "yr")
+table4 |>
+  mutate(across(ends_with("yr"), ~ round(.x, 3))) |>
+  dplyr::rename(`Reference vs test strategy` = comparison, Source = source) |>
+  knitr::kable()
+
+sim4 <- as.matrix(table4[table4$source == "simulated", 3:8])
+pub4 <- as.matrix(table4[table4$source == "Duwal 2015", 3:8])
+stopifnot(all(abs(sim4 - pub4) <= pmax(0.01, 0.015 * abs(pub4))))
+```
+
+Every entry agrees within 0.01 years or 1.5% (the largest relative gap,
+0.8%, is the pro-active gain over no treatment). Rows for the standard of
+care, the HPTN052 protocol and the diagnostic-guided strategy are not
+reproduced: they switch treatment on observed viral loads or resistance tests,
+which is a control policy applied to sampled trajectories, not an event
+schedule of the model.
+
+# Reduction of secondary cases (Table 5)
+
+The expected number of transmissions per survivor (Eq 33) is the integral of
+the expected incidence rate among survivors, `cum_ir_alive`; the relative
+reduction is `100 (1 - E(stg) / E(ref))` (Eq 34).
+
+```{r table5}
+years5 <- c(1, 2, 3.5, 5, 8, 13.7)
+cum_ir <- function(stg) {
+  d <- filter(sims, strategy == stg)
+  d$cum_ir_alive[match(round(years5 * 365), d$time)]
+}
+table5 <- data.frame(
+  `Treatment duration (years)` = years5,
+  simulated = 100 * (1 - cum_ir("pro_active") / cum_ir("none")),
+  `Duwal 2015` = c(84.72, 85.72, 84.34, 82.41, 78.54, 72.35),
+  check.names = FALSE
+)
+table5 |>
+  mutate(simulated = round(simulated, 2)) |>
+  dplyr::rename(`Pro-active vs no treatment, simulated (%)` = simulated,
+                `Pro-active vs no treatment, Duwal 2015 (%)` = `Duwal 2015`) |>
+  knitr::kable()
+stopifnot(max(abs(table5$simulated - table5$`Duwal 2015`)) < 0.1)
+```
+
+# Expected discounted costs (Table 3) and switching time (Figure 7)
+
+The running cost is `c(x, a) = pL(x) GDP + cA(a)` (Eq 14). The model returns
+the discounted integrals `cum_ploss_disc` (productivity-loss days),
+`cum_line1_disc` and `cum_line2_disc` (person-days alive on each regimen); the
+Table 2 prices turn them into costs.
+
+```{r table3}
+gdp_per_day <- 6620 / 365
+price_a1 <- 0.3
+price_a2 <- 1.08
+pro_end <- filter(sims, strategy == "pro_active", time == 1e5)
+table3 <- data.frame(
+  `Cost (US$)` = c("Treatment costs", "State costs", "Total cost"),
+  simulated = c(price_a1 * pro_end$cum_line1_disc + price_a2 * pro_end$cum_line2_disc,
+                gdp_per_day * pro_end$cum_ploss_disc, NA),
+  `Duwal 2015` = c(2772, 81047, 83819),
+  check.names = FALSE
+)
+table3$simulated[3] <- sum(table3$simulated[1:2])
+table3$`difference (%)` <- round(100 * (table3$simulated / table3$`Duwal 2015` - 1), 2)
+table3 |>
+  mutate(simulated = round(simulated)) |>
+  dplyr::rename(`Pro-active strategy, simulated` = simulated,
+                `Pro-active strategy, Duwal 2015` = `Duwal 2015`) |>
+  knitr::kable()
+stopifnot(all(abs(table3$`difference (%)`) < 1.5))
+```
+
+The simulated costs are 0.4-0.8% above Table 3. The gap is of the size the
+rounding of the discount rate in Table 2 produces (1.47e-4/day; 5.4% annual
+inflation is 1.44e-4/day as a continuous rate and 1.48e-4/day as a simple
+one) together with the paper's two-day control grid; it is not tuned away.
+
+Figure 7 plots the total expected discounted cost of the pro-active strategy
+against the day of the switch from first- to second-line therapy, with the
+optimum at 14 days. The paper restricts switches to the two-day grid of its
+control problem.
+
+```{r figure7}
+switch_days <- seq(2, 40, by = 2)
+ev7 <- bind_rows(lapply(seq_along(switch_days), function(i) {
+  tt <- sort(unique(c(0, switch_days[i], 1e5)))
+  data.frame(id = i, time = tt, evid = 0, amt = 0,
+             TRT_EFV_HAART = as.integer(tt < switch_days[i]),
+             TRT_LPVR_HAART = as.integer(tt >= switch_days[i]))
+}))
+sim7 <- rxode2::rxSolve(mod, events = ev7, atol = 1e-12, rtol = 1e-10, maxsteps = 1e6,
+                        returnType = "data.frame")
+stopifnot(!anyNA(sim7$cum_ploss_disc))
+fig7 <- sim7 |>
+  filter(time == 1e5) |>
+  mutate(switch_day = switch_days[id],
+         total_cost = gdp_per_day * cum_ploss_disc + price_a1 * cum_line1_disc +
+           price_a2 * cum_line2_disc)
+ggplot(fig7, aes(switch_day, total_cost)) +
+  geom_line(colour = "purple") +
+  geom_point(colour = "purple") +
+  labs(x = "day of switch from first- to second-line therapy",
+       y = "total expected discounted cost (US$)")
+best_switch <- fig7$switch_day[which.min(fig7$total_cost)]
+best_switch
+stopifnot(best_switch == 14)
+```
+
+Replicates the pro-active curve of Figure 7 (inset) of Duwal 2015: the
+optimal switch is at day 14, and costs change by only a few tens of US$ for
+switches within the first month.
+
+# Assumptions and deviations
+
+* **Figure 4B and its quoted probabilities.** The Results text attributes the
+  probabilities at the peak of P(L) (64.19% L, 15.57% M, 14.40% H, 5.84% death
+  near day 260) to the pro-active strategy, but the packaged model reproduces
+  them, to within 0.05 percentage points, only under constant first-line
+  therapy. The pro-active strategy as described (first-line for 14 days, then
+  second-line) reproduces S4 Text, Tables 3-5 and Figure 7 instead. No
+  erratum was found (EuropePMC search, 2026-12-30).
+* **Death propensity of a multi-strain state.** Eq 5 gives the death
+  propensities per copy-number level, exemplified for one strain. The model
+  uses the propensity of the highest level present (the total viral load),
+  as the paper does for the productivity loss and the incidence rate. Summing
+  over strains instead raises the day-260 death probability under constant
+  first-line therapy from 5.81% to 7.3%, against the published 5.84%.
+* **Virus-free state.** Figure 1A shows a death propensity `d_0` for a patient
+  with no virus, which Table 1 does not list. The all-absent state `s_0000` is
+  unreachable from any state carrying virus (a strain at `l` never returns to
+  0); the model gives it the natural death propensity `d_l` and no
+  transmission, and the article uses it as the uninfected reference of
+  Table 4.
+* **Cost layer.** Monetary prices are not part of the model file: the model
+  returns discounted productivity-loss days and person-days on each regimen,
+  and the article multiplies them by the Table 2 prices (GDP 6,620 US$ per
+  person per year taken as 6620/365 US$ per day). The regimen cost accrues
+  only while the patient is alive; charging it after death would put the
+  pro-active treatment cost near 7,300 US$ against the published 2,772 US$.
+  The diagnostic-test cost `k_dia` (200 US$) belongs to the diagnostic-guided
+  strategy and is not used here.
+* **Strategies not reproduced.** The diagnostic-guided strategy, the standard
+  of care and the HPTN052 protocol switch treatment on observed states (S1
+  Table policy, viral-load rules); they are control policies, not event
+  schedules, and are not simulated.
+* **Figure 3.** The paper does not state how death entered the comparison with
+  clinical suppression rates, nor the initial state for the second-line
+  studies; Figure 3 is therefore shown without numerical assertions.
+* **Parameter status.** The viral-dynamics parameters, efficacies, mutation
+  propensities and incidence rates were estimated (Table 1); the death
+  propensities were computed from life-expectancy data and the cost
+  parameters taken from the literature, so they are marked `fixed()`.

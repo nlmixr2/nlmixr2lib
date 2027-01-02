@@ -361,7 +361,7 @@ tamoxifen in adult breast-cancer patients.
   publication's reporting convention.
 
 - **CYP2D6 / CYP3A4 covariate columns added to the
-  `inst/references/covariate-columns.md` register.** These were not in
+  `data-raw/registers/covariates/` register.** These were not in
   the canonical register before this extraction; both have been added
   with general scope and a TODO note to consolidate the various
   CYP-phenotype encodings (continuous probe-derived activity,

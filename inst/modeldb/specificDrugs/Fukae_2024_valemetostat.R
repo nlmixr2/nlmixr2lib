@@ -212,6 +212,8 @@ Fukae_2024_valemetostat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("fprol2")
+
   ini({
     # ==================================================================
     # POPULATION PK LAYER -- Fukae 2024 Table 2 'Structural model
@@ -281,7 +283,7 @@ Fukae_2024_valemetostat <- function() {
     # study-specific nuisance terms and are NOT carried into this
     # forward-simulation model (see the vignette Errata).
     expSd    <- sqrt(0.328) ; label("Residual SD on the log scale, total valemetostat (unitless)")                         # Table 2, 'Log-additive - Total', Sigma(1,1) = 0.328 [CV% = 57.3], RSE 1.96%
-    expSd_Cu <- sqrt(0.341) ; label("Residual SD on the log scale, unbound valemetostat, standard assay (unitless)")       # Table 2, 'Log-additive - Unbound/non-J101', Sigma(2,2) = 0.341 [CV% = 58.4], RSE 2.89%
+    expSd_Cc_unbound <- sqrt(0.341) ; label("Residual SD on the log scale, unbound valemetostat, standard assay (unitless)")       # Table 2, 'Log-additive - Unbound/non-J101', Sigma(2,2) = 0.341 [CV% = 58.4], RSE 2.89%
 
     # ==================================================================
     # PLATELET (PKPD) LAYER -- Fukae 2024 Table 2 'Structural model
@@ -291,7 +293,7 @@ Fukae_2024_valemetostat <- function() {
     # ==================================================================
     lrbase <- log(197)   ; label("Baseline circulating platelet count BASE (10^9/L)")                 # Table 2, 'BASE' = 197, RSE 7.61%
     lmtt   <- log(134)   ; label("Mean maturation time TMMTP = (NT+1)/KTR with NT = 3 (h)")           # Table 2, 'TMMTP' = 134, RSE 4.23%
-    lgamma <- log(0.144) ; label("Rebound-feedback exponent GAMP on (BASE/circ) (unitless)")          # Table 2, 'GAMP' = 0.144, RSE 12.8%
+    lpow_feedback <- log(0.144) ; label("Rebound-feedback exponent GAMP on (BASE/circ) (unitless)")          # Table 2, 'GAMP' = 0.144, RSE 12.8%
 
     # Two distinct sigmoidal inhibition functions (Emax implicitly 1).
     lec50_effect  <- log(81.5) ; label("Unbound effect-compartment concentration for 50% inhibition of prol1, EC50effect (ng/mL)") # Table 2, 'EC50effect' = 81.5, RSE 23.4%
@@ -318,7 +320,7 @@ Fukae_2024_valemetostat <- function() {
     # 44.8%, 0.863 -> 117%, 0.334 -> 63.0%) and the printed correlations
     # Corr = cov/sqrt(var1*var2) (0.0664 -> 0.167, -0.0651 -> -0.264,
     # -0.332 -> -0.619). Block order: BASE, EC50central, GAMP.
-    etalrbase + etalec50_central + etalgamma ~ c(
+    etalrbase + etalec50_central + etalpow_feedback ~ c(
       0.183,
       0.0664, 0.863,
       -0.0651, -0.332, 0.334
@@ -369,8 +371,8 @@ Fukae_2024_valemetostat <- function() {
     # binding equilibrium gives the unbound concentration from the total.
     S2    <- vc / 1000
     cp    <- central / S2
-    cfree <- 0.5 * (cp - bmax - kd) + 0.5 * sqrt((cp - bmax - kd)^2 + 4 * kd * cp)
-    ac    <- cfree * S2
+    c_central_unbound <- 0.5 * (cp - bmax - kd) + 0.5 * sqrt((cp - bmax - kd)^2 + 4 * kd * cp)
+    ac    <- c_central_unbound * S2
 
     # ---- 4. PK ODE system (micro-rate form, exactly as Data S1 $DES) ----
     # Elimination and both distributions act on the UNBOUND amount ac;
@@ -397,7 +399,7 @@ Fukae_2024_valemetostat <- function() {
       (1 + (cov_nonasian_rbase - 1) * (1 - RACE_ASIAN)) *
       (1 + (cov_ecog_ge1_rbase - 1) * ECOG_GE1)
     mtt         <- exp(lmtt)
-    gamma       <- exp(lgamma + etalgamma)
+    pow_feedback       <- exp(lpow_feedback + etalpow_feedback)
     ec50_effect  <- exp(lec50_effect)
     ec50_central <- exp(lec50_central + etalec50_central)
     ke0         <- exp(lke0)
@@ -414,12 +416,12 @@ Fukae_2024_valemetostat <- function() {
       e1 <- effect^hill_effect / (ec50_effect^hill_effect + effect^hill_effect)
     }
     e2 <- 0
-    if (cfree > 0) {
-      e2 <- cfree^hill_central / (ec50_central^hill_central + cfree^hill_central)
+    if (c_central_unbound > 0) {
+      e2 <- c_central_unbound^hill_central / (ec50_central^hill_central + c_central_unbound^hill_central)
     }
 
     # Rebound feedback on both proliferating pools.
-    fbpp <- (rbase / circ)^gamma
+    fbpp <- (rbase / circ)^pow_feedback
 
     # ---- 8. Platelet ODE system (Data S1 $DES, NCOMP=11) ----------------
     d/dt(prol1)    <- ktr * prol1 * (1 - e1) * fbpp - ktr * prol1
@@ -428,7 +430,7 @@ Fukae_2024_valemetostat <- function() {
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
     d/dt(transit3) <- ktr * transit2 - ktr * transit3
     d/dt(circ)     <- ktr * transit3 - ktr * circ
-    d/dt(effect)   <- ke0 * cfree - ke0 * effect
+    d/dt(effect)   <- ke0 * c_central_unbound - ke0 * effect
 
     # Steady-state initial conditions (KEL = KTR, so A_0 reduce to BASE and
     # the pool split by fprol2; Data S1 $PK A_0 block).
@@ -444,10 +446,10 @@ Fukae_2024_valemetostat <- function() {
     # (10^9/L). The unbound output uses the standard equilibrium-dialysis
     # assay (the J101 ultracentrifugation assay factor is in the Errata).
     Cc <- cp
-    Cu <- cfree
+    Cc_unbound <- c_central_unbound
 
     Cc ~ lnorm(expSd)
-    Cu ~ lnorm(expSd_Cu)
+    Cc_unbound ~ lnorm(expSd_Cc_unbound)
     circ ~ prop(propSd_circ)
   })
 }

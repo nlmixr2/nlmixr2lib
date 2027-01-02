@@ -1,0 +1,20 @@
+names:
+- hepatocellularity
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  hepatocellularity: 'Hepatocytes per gram of liver (10^6 cells/g), for in vitro to in vivo scaling.'
+example_models:
+- Suparmi_2020_bixin_pbpk.R
+- Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk.R
+- Takita_2021_coproporphyrin_I_liverSynthesis_pbpk.R
+- Takita_2022_coproporphyrin_I_rifampicin_pbpk.R
+- Takita_2022_pitavastatin_pbpk.R
+- Wegler_2021_rosuvastatin_pbpk.R
+former_names:
+- name: hep
+  now: hepatocellularity
+  models: 3
+  step: short-names
+gloss: hepatocytes per gram liver
+section: Parameters shared within one model lineage

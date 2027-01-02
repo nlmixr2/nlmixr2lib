@@ -12,7 +12,7 @@ Snelder_2020_ASP8232 <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lsl")
+  paper_specific_parameters <- c("lsvap1c", "f_mvap1c", "f_mvap1p1", "f_mvap1p2", "pow_act", "factor_res_phase2")
 
   compartmentData <- list(
     depot = list(analyte = "ASP8232", units = "nmol", specimen = "administration site", verified = FALSE),
@@ -103,7 +103,7 @@ Snelder_2020_ASP8232 <- function() {
     # ------------------------------------------------------------------
     # VAP-1 activity model -- power function on free (unbound) sVAP-1c.
     # ------------------------------------------------------------------
-    lsl     <- log(851);   label("Slope for VAP-1 plasma activity power model SL (1/h)")       # Snelder 2020 Table 4 (SL = 851 1/h, RSE 2.99%)
+    lslope_vap1_activity     <- log(851);   label("Slope for VAP-1 plasma activity power model SL (1/h)")       # Snelder 2020 Table 4 (SL = 851 1/h, RSE 2.99%)
     pow_act <- 0.851;                label("Power exponent for VAP-1 plasma activity power model (unitless)")   # Snelder 2020 Table 4 (POW = 0.851, RSE 1.76%)
 
     # ------------------------------------------------------------------
@@ -136,7 +136,7 @@ Snelder_2020_ASP8232 <- function() {
     # Encoded on the log parameters as etalcl, etalsvap1c, etalsl per
     # the log-normal transform convention.
     # ------------------------------------------------------------------
-    etalcl + etalsvap1c + etalsl ~ c(0.128,
+    etalcl + etalsvap1c + etalslope_vap1_activity ~ c(0.128,
                                      0.0213, 0.0735,
                                      -0.0301, -0.0222, 0.0574)
 
@@ -272,7 +272,7 @@ Snelder_2020_ASP8232 <- function() {
     # VAP1_activity   (arb.  ) : Eq 12 -- power function of free
     #                                     sVAP-1 concentration.
     # ------------------------------------------------------------------
-    sl_i         <- exp(lsl + etalsl)
+    sl_i         <- exp(lslope_vap1_activity + etalslope_vap1_activity)
     Cc           <- phi_drug_c * asp_c + (1 - phi_drug_c) * asp_c * svap1c / tvap1c
     svap1        <- svap1c
     vap1activity <- sl_i * (phi_tvap1_c * svap1c)^pow_act

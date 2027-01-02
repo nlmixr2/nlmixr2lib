@@ -92,6 +92,8 @@ Yang_2024_axatilimab <- function() {
     notes = "Baseline demographics from Yang 2024 Tables S3 and S4. ADA prevalence (ever-positive) 40% overall. Plasma axatilimab measured by ELISA with LLOQ 157 ng/mL (phase 1 studies) or 150 ng/mL (phase 1/2 + phase 2 cGVHD studies); CSF-1 measured by R&D Systems Quantikine human M-CSF ELISA; NCMC measured by qualified flow-cytometry assay. Below-quantification PK samples (35.5% of all PK observations, almost all post-first-dose tail) handled by the M4 method (Beal 2001); the structural / statistical model carries all BLOQ data."
   )
 
+  paper_specific_compartments <- c("ncmc")
+
   ini({
     # === Structural PK parameters (all on log scale) ===
     # Yang 2024 Table 1 - reference covariate values: WT 73.6 kg, baseline CSF-1 549 pg/mL,
@@ -104,7 +106,7 @@ Yang_2024_axatilimab <- function() {
     # === Target-mediated elimination (CSF-1R-driven, Hill cooperativity) ===
     lvmax     <- log(0.37);   label("Maximum rate of CSF-1R-mediated elimination of axatilimab/CSF-1 complexes vmax (nM/h)")                                    # Yang 2024 Table 1 row 'Elimination rates of the CSF-1 and axatilimab complexes with CSF-1R (vmax)' = 0.37 nM/h
     lkd_pk    <- log(1.11);   label("Dissociation constant of axatilimab/CSF-1R complex Kd_PK (nM)")                                                            # Yang 2024 Table 1 row 'Dissociation constant of axatilimab/CSF-1R complex (KdPK)' = 1.11 nM
-    lnh       <- log(2.5);    label("Hill coefficient for axatilimab cooperativity binding to CSF-1R (unitless)")                                           # Yang 2024 Table 1 row 'Hill coefficient (Nh)' = 2.5
+    lhill       <- log(2.5);    label("Hill coefficient for axatilimab cooperativity binding to CSF-1R (unitless)")                                           # Yang 2024 Table 1 row 'Hill coefficient (Nh)' = 2.5
 
     # === CSF-1 turnover ===
     lrbase_csf1  <- log(0.01);   label("Baseline CSF-1 plasma concentration BL_CSF1 for typical median-CSF-1 patient (nM)")                                        # Yang 2024 Table 1 row 'Baseline CSF-1 concentration (BLCSF1)' = 0.01 nM
@@ -182,7 +184,7 @@ Yang_2024_axatilimab <- function() {
     vp          <- exp(lvp)
     vmax        <- exp(lvmax     + etalvmax)
     Kd_PK       <- exp(lkd_pk)
-    Nh          <- exp(lnh)
+    Nh          <- exp(lhill)
     BL_CSF1     <- exp(lrbase_csf1  + etalrbase_csf1) * (CSF1 / 549)^cov_csf1_blcsf1
     BL_NCMC     <- exp(lrbase_ncmc  + etalrbase_ncmc) *
                      exp(cov_cancer_blncmc * DIS_CANCER + cov_healthy_blncmc * DIS_HEALTHY) *

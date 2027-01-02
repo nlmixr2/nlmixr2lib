@@ -20,5 +20,14 @@ notes: Registered 2026-12-24; the name had been in live use in the two propofol-
   models without a register entry. Distinct from the `ddi_*` drug-drug-interaction
   clearance multipliers, which scale a specific PK rate constant rather than a pharmacodynamic
   response-surface cross-term.
+former_names:
+- name: alphad1r
+  now: greco_int_resistant
+  models: 1
+  step: greek-fused
+- name: alphas
+  now: greco_int_susceptible
+  models: 1
+  step: greek-fused
 gloss: canonical Greco interaction (synergy / antagonism) term
 section: Paper-named mechanistic parameters

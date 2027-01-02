@@ -350,7 +350,7 @@ The following implementation choices warrant explicit documentation.
   subpopulations (two binary indicators per biomarker per cycle) was
   re-cast as two binary cycle-level covariates `MIX_ELEV_IL6` and
   `MIX_ELEV_CRP`, registered as canonical names in
-  `inst/references/covariate-columns.md`. The marginal probabilities
+  `data-raw/registers/covariates/`. The marginal probabilities
   Pelevation,IL-6 = 0.634 and Pelevation,CRP = 0.443 are recorded in
   the model files' covariate notes (rather than as estimated NONMEM
   `MIXPF` parameters) so a user simulating multiple cycles can draw
@@ -361,7 +361,7 @@ The following implementation choices warrant explicit documentation.
   LN_IL-6 time course rather than each subject's own LN_IL-6. The TTE
   preFN submodel here routes the *individual* LN_IL-6 through the effect
   compartment so each subject is self-contained at simulation time. The
-  point estimates of `ke0`, `beta2`, and `beta3` are unchanged from the
+  point estimates of `ke0`, `slope_il6_haz`, and `slope_neut_haz` are unchanged from the
   paper; the deviation only affects how between-subject variability
   propagates through the effect compartment (which is typically the
   desired behaviour for forward simulation).

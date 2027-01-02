@@ -1,0 +1,640 @@
+---
+title: "Nirmatrelvir/ritonavir in severe renal impairment (Gerhart 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nirmatrelvir/ritonavir in severe renal impairment (Gerhart 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gerhart_2026_nirmatrelvir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gerhart_2026_nirmatrelvir"))$description`
+* Article: <https://doi.org/10.1002/cpt.70252> (open access, PMC13156341)
+* Supplement: Appendix S1 (supplementary methods; Table S1 parameter estimates,
+  Table S2 predicted Day-5 exposure).
+
+Nirmatrelvir is a SARS-CoV-2 main-protease inhibitor coadministered with
+ritonavir 100 mg (PAXLOVID) and is eliminated mainly by renal excretion.
+The phase I EPIC-SRI study (NCT05487040) gave nirmatrelvir/ritonavir 300/100 mg
+on Day 1 and 150/100 mg once daily on Days 2-5 to adults with COVID-19 and
+severe renal impairment, most of them on intermittent hemodialysis. Its plasma
+data were added to the integrated population PK model of Chan 2023 (already in
+this package as `Chan_2023_nirmatrelvir`), which had first been extended with
+four further phase I-III studies. The structure is unchanged except for one new
+parameter: a clearance added while a hemodialysis session is running. Gerhart
+2026 used the re-estimated model to recommend the studied regimen for patients
+with severe renal impairment whether or not they are on hemodialysis.
+
+# Population
+
+The model was refitted to 12 pooled phase I-III studies (healthy participants,
+renal- and hepatic-impairment cohorts, drug-interaction studies and adults with
+COVID-19 in EPIC-HR, EPIC-SR and EPIC-PEP) together with the 15 EPIC-SRI
+participants. The pooled subject count is not reported. EPIC-SRI (Table 1)
+enrolled 12 participants on stable intermittent hemodialysis 3 times weekly and
+3 not on dialysis. Their median age was 54 years (29-84), median weight 79.8 kg
+(48.2-114.1), 53.3% were women, 73.3% White and 26.7% Black, and 40% Hispanic
+or Latino. One participant in the no-dialysis cohort had normal eGFR. Dialysis
+participants were asked to take each dose after their session.
+
+The same information is available programmatically via the model's `population`
+metadata.
+
+# Source trace
+
+Every value comes from Table S1 ("Updated Model" estimate column) or from the
+methods text of Appendix S1. The covariate reference values (70 kg, 45 years,
+300 mg) are not printed in Gerhart 2026. They are those of the Chan 2023 model
+that the analysis updates; every Table S1 row matches a Chan 2023 Table 3 row,
+except the added CLd.
+
+| Model element | Value | Source |
+|---|---|---|
+| `lcl` | log(7.08) | Table S1, `CL, L/h` |
+| `lvc` | log(73.6) | Table S1, `V2, L` |
+| `lq` | log(0.547) | Table S1, `Q, L/H` |
+| `lvp` | log(9.94) | Table S1, `V3, L` |
+| `lka` | log(1.94) | Table S1, `ka, 1/h` |
+| `lfdepot` | log(1), fixed | Table S1 Note, `fixed parameters F1 = 1` |
+| `lcl_hemodialysis` | log(3.08) | Table S1, `CLd, L/h`; footnote `CLd, CL during dialysis` |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Appendix S1 Methods, allometric scaling with fixed exponents |
+| `cov_crcl_bp_cl` | 70.1 | Table S1, `nCLCRbreakpoint` |
+| `cov_crcl_cl` | 0.905 | Table S1, `nCLCRpower < nCLCRbreakpoint` |
+| `cov_dose_fdepot` | -0.468 | Table S1, `F1power` (dose normalized to 300 mg) |
+| `cov_cbz_cl` | 0.734 | Table S1, `Effect of carbamazepine on CL` |
+| `cov_itraconazole_cl` | -0.307 | Table S1, `Effect of itraconazole on CL` |
+| `cov_dis_covid19_cl` | -0.257 | Table S1, `Effect of COVID-19 on CL` |
+| `cov_form_nmv_tab150_fdepot` | -0.440 | Table S1, `Effect of 150-mg tablet on F1` |
+| `cov_age_vc` | -0.329 | Table S1, `Power of age effect on V2` |
+| `etalcl`, `etalvc`, `etalka`, `etalvp` | 0.807^2, 0.373^2, 1.75^2, 0.958^2 | Table S1, IIV %CV (footnote: %CV computed as sqrt(omega^2) x 100%) |
+| `propSd_Cc_phase1`, `propSd_Cc_phase23` | 0.343, 0.778 | Table S1, proportional error phase 1 and phase 2/3 plasma |
+| `addSd` | 10 ng/mL, fixed | Table S1 Note, `additive error = 10 ng/mL for plasma` |
+| Two-compartment, first-order absorption | n/a | Appendix S1 Methods |
+| Breakpoint nCLCR model on CL | n/a | Appendix S1 Methods (CL increases with nCLCR up to the breakpoint, flat above) |
+| Dialysis clearance added during a session | n/a | Table S1 `CLd`; composition rule checked against Table 4 (see Assumptions) |
+
+# Virtual cohort
+
+The cohorts follow the dose-recommendation simulations of Appendix S1 and
+Table S2 / Table 4: adults with COVID-19 taking the 150-mg tablet, no
+interacting comedication, 200 subjects per arm (5000 in the paper).
+
+* Normal renal function: 300 mg twice daily for 5 days, nCLCR sampled from a
+  log-normal distribution truncated to >= 90 mL/min/1.73 m^2.
+* Mild impairment: 300 mg twice daily, nCLCR uniform on 60-90.
+* Moderate impairment: 150 mg twice daily, nCLCR uniform on 30-60.
+* Severe impairment, no dialysis: 300 mg on Day 1 then 150 mg once daily on
+  Days 2-5, nCLCR uniform on 15-30.
+* Severe impairment on hemodialysis: the same regimen, nCLCR uniform on 8-15,
+  and a 4-hour session on Days 1, 3 and 5 starting 4 h after the dose
+  (Table 4 footnote c).
+
+Every arm uses the same 200 subjects: the same weight, age and random-effect
+draws, with only renal function, regimen and dialysis differing. These common
+random numbers keep the comparison between groups free of sampling noise,
+which matters here because the between-subject variability is large (81% CV on
+CL, 175% on ka). The random effects are drawn in base R from the model's own
+omega matrix and passed to the typical-value model as data columns, so the
+cohort is the same on every machine.
+
+```{r cohort}
+set.seed(20260325)
+nPerArm <- 200L
+
+mod <- readModelDb("Gerhart_2026_nirmatrelvir")
+modTypical <- mod |> rxode2::zeroRe()
+omegaSd <- sqrt(diag(rxode2::rxode(mod)$omega))
+stopifnot(setequal(names(omegaSd), c("etalcl", "etalvc", "etalka", "etalvp")))
+
+# Solves of the typical-value model with no omega matrix. rxode2 warns that a
+# multi-subject simulation has no omega; only that warning is muffled.
+solveNoOmega <- function(...) {
+  withCallingHandlers(
+    rxode2::rxSolve(..., omega = NA),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+}
+
+# Draws from a truncated distribution by redrawing out-of-range values. A band
+# limit defines the population, so values are never clamped onto it.
+rtrunc <- function(n, rfun, lo, hi, ...) {
+  x <- rfun(n, ...)
+  bad <- which(x < lo | x > hi)
+  iter <- 0L
+  while (length(bad) > 0L) {
+    iter <- iter + 1L
+    if (iter > 1000L) stop("rtrunc: truncation band is too narrow")
+    x[bad] <- rfun(length(bad), ...)
+    bad <- which(x < lo | x > hi)
+  }
+  x
+}
+
+baseSubjects <- tibble(
+  WT = rtrunc(nPerArm, rlnorm, 42, 158, meanlog = log(79.8), sdlog = 0.22),
+  AGE = rtrunc(nPerArm, rnorm, 18, 86, mean = 46, sd = 15),
+  etalcl = rnorm(nPerArm, 0, omegaSd[["etalcl"]]),
+  etalvc = rnorm(nPerArm, 0, omegaSd[["etalvc"]]),
+  etalka = rnorm(nPerArm, 0, omegaSd[["etalka"]]),
+  etalvp = rnorm(nPerArm, 0, omegaSd[["etalvp"]])
+)
+
+adultCovariates <- function(crclLower = NA, crclUpper = NA, normalRenal = FALSE) {
+  baseSubjects |>
+    mutate(CRCL = if (normalRenal) {
+      rtrunc(nPerArm, rlnorm, 90, 318, meanlog = log(124), sdlog = 0.28)
+    } else {
+      runif(nPerArm, crclLower, crclUpper)
+    })
+}
+
+obsTimes <- seq(0, 120, by = 0.25)
+
+# One arm as an event table. Every record carries the dose level of the dose
+# that opened its interval and the dialysis flag in force from that record on
+# (rxode2's default last-observation-carried-forward covariate rule). The
+# 0.25 h observation grid places a record exactly at each session start and end.
+makeArm <- function(covariates, regimen, label, idOffset, hdStarts = numeric(0)) {
+  doseTimes <- if (regimen == "BID300" || regimen == "BID150") {
+    seq(0, 108, by = 12)
+  } else {
+    seq(0, 96, by = 24)
+  }
+  doseAmt <- function(t) {
+    switch(regimen,
+      BID300 = rep(300, length(t)),
+      BID150 = rep(150, length(t)),
+      QD = ifelse(t < 24, 300, 150)
+    )
+  }
+  subjects <- covariates |>
+    mutate(
+      id = idOffset + row_number(),
+      treatment = label,
+      CONMED_CBZ = 0,
+      CONMED_ITRACONAZOLE = 0,
+      DIS_COVID19 = 1,
+      FORM_NMV_TAB150 = 1,
+      STUDY_NMV_PHASE23 = 1
+    )
+  doses <- subjects |>
+    crossing(time = doseTimes) |>
+    mutate(evid = 1L, amt = doseAmt(time), cmt = "depot")
+  observations <- subjects |>
+    crossing(time = obsTimes) |>
+    mutate(evid = 0L, amt = NA_real_, cmt = "central")
+  bind_rows(doses, observations) |>
+    mutate(
+      DOSE_NMV_MG = doseAmt(time),
+      RRT_HEMODIAL_ACTIVE = as.numeric(vapply(
+        time, function(t) any(t >= hdStarts & t < hdStarts + 4), logical(1)
+      ))
+    ) |>
+    arrange(id, time, desc(evid))
+}
+
+armLevels <- c(
+  "Normal, 300 mg BID", "Mild, 300 mg BID", "Moderate, 150 mg BID",
+  "Severe, 300/150 mg QD", "Severe HD, 300/150 mg QD"
+)
+
+events <- bind_rows(
+  makeArm(adultCovariates(normalRenal = TRUE), "BID300", armLevels[1], 0L),
+  makeArm(adultCovariates(60, 90), "BID300", armLevels[2], 200L),
+  makeArm(adultCovariates(30, 60), "BID150", armLevels[3], 400L),
+  makeArm(adultCovariates(15, 30), "QD", armLevels[4], 600L),
+  makeArm(adultCovariates(8, 15), "QD", armLevels[5], 800L,
+          hdStarts = c(4, 52, 100))
+)
+
+stopifnot(
+  !anyDuplicated(unique(events[, c("id", "time", "evid")])),
+  # Each hemodialysis subject carries three 4-h sessions on the 0.25 h grid.
+  all(tapply(events$RRT_HEMODIAL_ACTIVE[events$evid == 0],
+             events$id[events$evid == 0], sum)[801:1000] == 3 * 16)
+)
+```
+
+# Simulation
+
+The published simulations include between-subject variability but no
+residual error, which is what `rxSolve()` returns in the `Cc` column.
+
+```{r simulate}
+# The random effects arrive as data columns of the event table.
+sim <- solveNoOmega(
+  modTypical,
+  events = as.data.frame(events),
+  keep = c("treatment", "CRCL")
+) |>
+  as.data.frame() |>
+  mutate(treatment = factor(treatment, levels = armLevels))
+
+clByArm <- sim |> distinct(id, treatment, cl)
+stopifnot(
+  length(unique(sim$id)) == 5L * nPerArm,
+  # The data-column etas were applied: clearance varies within every arm.
+  all(tapply(clByArm$cl, clByArm$treatment, function(x) sd(log(x))) > 0.5),
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+```
+
+## Typical-value clearance and the dialysis arm
+
+With the random effects removed, the model reproduces the Table S1 typical
+clearance at the reference subject, and the dialysis arm adds exactly CLd
+while a session runs. Both sides come from the same parameters, so the check
+is exact.
+
+```{r typical-cl}
+clGrid <- tibble(
+  id = seq_len(62),
+  CRCL = rep(seq(5, 125, length.out = 31), 2),
+  RRT_HEMODIAL_ACTIVE = rep(c(0, 1), each = 31),
+  WT = 70, AGE = 45, DOSE_NMV_MG = 300,
+  CONMED_CBZ = 0, CONMED_ITRACONAZOLE = 0, DIS_COVID19 = 0,
+  FORM_NMV_TAB150 = 0, STUDY_NMV_PHASE23 = 0
+)
+clEvents <- bind_rows(
+  clGrid |> mutate(time = 0, evid = 1L, amt = 300, cmt = "depot"),
+  clGrid |> mutate(time = 1, evid = 0L, amt = NA_real_, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+simCl <- solveNoOmega(modTypical, events = as.data.frame(clEvents),
+                      keep = c("CRCL", "RRT_HEMODIAL_ACTIVE")) |>
+  as.data.frame() |>
+  distinct(id, CRCL, RRT_HEMODIAL_ACTIVE, cl)
+
+clOff <- simCl$cl[simCl$RRT_HEMODIAL_ACTIVE == 0]
+clOn <- simCl$cl[simCl$RRT_HEMODIAL_ACTIVE == 1]
+stopifnot(
+  abs(clOff[simCl$CRCL[simCl$RRT_HEMODIAL_ACTIVE == 0] >= 70.1][1] - 7.08) < 1e-8,
+  all(abs(clOn - clOff - 3.08) < 1e-8)
+)
+
+simCl |>
+  mutate(session = ifelse(RRT_HEMODIAL_ACTIVE == 1, "During a dialysis session",
+                          "No dialysis running")) |>
+  ggplot(aes(CRCL, cl, colour = session)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = 70.1, linetype = "dashed") +
+  labs(
+    x = "Baseline nCLCR (mL/min/1.73 m^2)", y = "Typical CL (L/h)", colour = NULL,
+    title = "Typical-value nirmatrelvir clearance",
+    caption = paste(
+      "Reference subject: 70 kg, 45 years, no COVID-19. The dashed line is the",
+      "70.1 mL/min/1.73 m^2 breakpoint (Table S1)."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## How the dialysis clearance combines with body clearance
+
+Table S1 labels CLd "CL during dialysis". That could be a clearance added to
+body clearance while a session runs (the packaged model) or the total clearance
+during a session (a replacement). The chunk below solves a typical
+hemodialysis patient (80 kg, 50 years, nCLCR 11.5 mL/min/1.73 m^2, the
+midpoint of the 8-15 range in Table 4 footnote c) under both readings, with
+the Table 4 session schedule, and compares the Day-1 and Day-5 troughs with
+the published medians of 1132 and 2313 ng/mL.
+
+```{r dialysis-composition}
+modReplace <- modTypical |>
+  rxode2::model(
+    cl <- (1 - RRT_HEMODIAL_ACTIVE) * exp(lcl + etalcl) * clCov * crclCl * wtCl +
+      RRT_HEMODIAL_ACTIVE * cl_hemodialysis
+  )
+
+hdTypical <- makeArm(tibble(WT = 80, AGE = 50, CRCL = 11.5), "QD",
+                     "typical", 0L, hdStarts = c(4, 52, 100))
+
+troughUnder <- function(m) {
+  s <- solveNoOmega(m, events = as.data.frame(hdTypical)) |> as.data.frame()
+  c(day1 = s$Cc[s$time == 24], day5 = s$Cc[s$time == 120])
+}
+composition <- rbind(
+  additive = troughUnder(modTypical),
+  replacement = troughUnder(modReplace)
+)
+pctOff <- 100 * sweep(composition, 2, c(1132, 2313), "/") - 100
+
+knitr::kable(
+  data.frame(reading = rownames(composition), round(composition),
+             round(pctOff, 1), row.names = NULL) |>
+    rename("Reading" = reading, "Day-1 trough" = day1, "Day-5 trough" = day5,
+           "Day-1 difference (%)" = day1.1, "Day-5 difference (%)" = day5.1),
+  caption = "Typical hemodialysis patient: trough (ng/mL) under the two readings."
+)
+
+# The additive reading is closer to the published medians on both days.
+stopifnot(all(abs(pctOff["additive", ]) < abs(pctOff["replacement", ])))
+```
+
+# Replicate published figures
+
+```{r figure-3, fig.height = 4.5}
+# Replicates Figure 3 of Gerhart 2026: predicted Day-5 Cmax, Ctrough and
+# AUC0-24 by renal-function group (simulated adults only).
+day5 <- sim |>
+  mutate(start5 = ifelse(grepl("BID", treatment), 108, 96)) |>
+  filter(time >= start5)
+
+day5Summary <- day5 |>
+  group_by(treatment, id) |>
+  summarise(
+    Cmax = max(Cc),
+    Ctrough = Cc[time == 120],
+    # Daily exposure: twice the tenth-dose AUC for BID, the fifth-dose AUC for QD.
+    AUC0_24 = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) *
+      ifelse(grepl("BID", first(treatment)), 2, 1),
+    .groups = "drop"
+  )
+
+day5Summary |>
+  pivot_longer(c(Cmax, Ctrough, AUC0_24), names_to = "metric") |>
+  mutate(metric = factor(metric, c("Cmax", "Ctrough", "AUC0_24"),
+                         c("Cmax (ng/mL)", "Ctrough (ng/mL)", "AUC0-24 (ng*h/mL)"))) |>
+  ggplot(aes(treatment, value)) +
+  geom_boxplot(outlier.size = 0.5, fill = "grey90") +
+  facet_wrap(~metric, scales = "free_y") +
+  scale_y_log10() +
+  scale_x_discrete(labels = function(x) gsub(", ", ",\n", x, fixed = TRUE)) +
+  labs(x = NULL, y = NULL,
+       title = "Predicted Day-5 nirmatrelvir exposure by group",
+       caption = "Replicates Figure 3 of Gerhart 2026 (simulated groups).") +
+  theme_bw() +
+  theme(axis.text.x = element_text(size = 6, angle = 45, hjust = 1))
+```
+
+```{r figure-2, fig.height = 4.5}
+# Companion to Figure 2 of Gerhart 2026: median and 90% prediction interval for
+# the studied regimen in severe renal impairment. The observed EPIC-SRI data
+# are not public, so only the simulated band is shown.
+# The pre-dose point (Cc = 0) cannot be drawn on the log axis; 0.25 h is the
+# first grid time after it.
+sim |>
+  filter(treatment %in% armLevels[4:5], time >= 0.25) |>
+  group_by(treatment, time) |>
+  summarise(Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+            .groups = "drop") |>
+  ggplot(aes(time / 24 + 1, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 292, linetype = "dashed", colour = "firebrick") +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(x = "Study day", y = "Nirmatrelvir (ng/mL)",
+       title = "Studied regimen in severe renal impairment",
+       caption = paste("Median and 5th-95th percentiles. Dashed line: EC90",
+                       "292 ng/mL. Companion to Figure 2 of Gerhart 2026.")) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+NCA covers the last dosing interval on Day 5: the tenth dose (108-120 h) for
+twice-daily dosing and the fifth dose (96-120 h) for once-daily dosing.
+
+```{r pknca}
+simNca <- sim |>
+  select(id, time, Cc, treatment)
+
+doseDf <- events |>
+  filter(evid == 1L) |>
+  select(id, time, amt, treatment) |>
+  mutate(treatment = factor(treatment, levels = armLevels))
+
+concObj <- PKNCA::PKNCAconc(as.data.frame(simNca), Cc ~ time | treatment + id,
+                            concu = "ng/mL", timeu = "h")
+doseObj <- PKNCA::PKNCAdose(as.data.frame(doseDf), amt ~ time | treatment + id,
+                            doseu = "mg")
+
+intervals <- data.frame(
+  treatment = factor(armLevels, levels = armLevels),
+  start = c(108, 108, 108, 96, 96),
+  end = 120,
+  cmax = TRUE, cmin = TRUE, auclast = TRUE
+)
+
+ncaRes <- PKNCA::pk.nca(PKNCA::PKNCAdata(concObj, doseObj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+Table S2 reports geometric means of the Day-5 AUC over the dosing interval
+(0-12 h for BID, 0-24 h for QD), Cmax and Ctrough. `ncaComparisonTable()`
+summarises the simulated values by their median, which for these log-normal
+exposures is close to the geometric mean. Ctrough is compared through
+`cmin`, which here is the concentration at the end of the interval.
+
+```{r nca-compare}
+publishedS2 <- tibble::tribble(
+  ~treatment,                  ~auclast, ~cmax, ~cmin,
+  "Normal, 300 mg BID",          27427,  3178,  1344,
+  "Mild, 300 mg BID",            27993,  3234,  1387,
+  "Moderate, 150 mg BID",        27871,  2934,  1626,
+  "Severe, 300/150 mg QD",       53354,  2879,  1472,
+  "Severe HD, 300/150 mg QD",    63859,  3332,  2029
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = ncaRes,
+  reference = publishedS2,
+  by = "treatment",
+  units = c(auclast = "ng*h/mL", cmax = "ng/mL", cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated versus published Day-5 nirmatrelvir exposure",
+    "(Gerhart 2026 Table S2). * differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-footnote, echo = FALSE, results = "asis"}
+cat(attr(cmp, "footnote"), "\n")
+```
+
+The assertion below checks the geometric means against Table S2 at the centre
+of their differences and at a robust envelope, not at the worst row. A
+transcription error in a clearance, the breakpoint power or the
+bioavailability terms moves every arm by tens of percent. The tolerances
+allow for the Monte-Carlo error of one 200-subject cohort with an 81% CV on CL
+and a 175% CV on ka: because every arm shares the same draws, the whole cohort
+sits above or below the 5000-subject published values together. Across six
+cohort seeds the median difference ranged from -13% to +3% and the 90th
+percentile of the absolute differences reached 20%.
+
+```{r nca-assert}
+simGeo <- as.data.frame(ncaRes$result) |>
+  filter(PPTESTCD %in% c("auclast", "cmax", "cmin")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(sim = exp(mean(log(PPORRES))), .groups = "drop") |>
+  mutate(treatment = as.character(treatment)) |>
+  left_join(
+    publishedS2 |> pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  mutate(pct_diff = 100 * (sim - ref) / ref)
+
+stopifnot(nrow(simGeo) == 15L, !anyNA(simGeo$pct_diff))
+stopifnot(
+  abs(median(simGeo$pct_diff)) < 15,
+  quantile(abs(simGeo$pct_diff), 0.9) < 25
+)
+```
+
+## Day-1 and Day-5 trough and target attainment (Table 4)
+
+Table 4 reports the median and 10th/90th percentiles of the Day-1 and Day-5
+trough and the percentage of subjects at or above the in vitro EC90 of
+292 ng/mL. The Day-1 trough is at 12 h for BID dosing and 24 h for QD dosing.
+
+```{r table4-compare}
+publishedT4 <- tibble::tribble(
+  ~treatment,                 ~day, ~refMedian, ~refP10, ~refP90, ~refPct,
+  "Normal, 300 mg BID",           1,   796,  219, 1536,  86.0,
+  "Normal, 300 mg BID",           5,  1708,  267, 5206,  89.2,
+  "Mild, 300 mg BID",             1,   812,  215, 1539,  86.3,
+  "Mild, 300 mg BID",             5,  1722,  273, 5319,  89.5,
+  "Moderate, 150 mg BID",         1,   693,  282, 1251,  89.4,
+  "Moderate, 150 mg BID",         5,  1941,  431, 5006,  93.7,
+  "Severe, 300/150 mg QD",        1,  1044,  413, 1841,  94.0,
+  "Severe, 300/150 mg QD",        5,  1834,  423, 3836,  93.1,
+  "Severe HD, 300/150 mg QD",     1,  1132,  658, 1739,  98.5,
+  "Severe HD, 300/150 mg QD",     5,  2313,  949, 3978,  98.3
+)
+
+troughs <- sim |>
+  mutate(t1 = ifelse(grepl("BID", treatment), 12, 24)) |>
+  filter(time == t1 | time == 120) |>
+  mutate(day = ifelse(time == 120, 5, 1), treatment = as.character(treatment)) |>
+  group_by(treatment, day) |>
+  summarise(
+    simMedian = median(Cc),
+    simP10 = quantile(Cc, 0.10),
+    simP90 = quantile(Cc, 0.90),
+    simPct = 100 * mean(Cc >= 292),
+    .groups = "drop"
+  )
+
+t4 <- publishedT4 |>
+  left_join(troughs, by = c("treatment", "day")) |>
+  mutate(pct_diff = 100 * (simMedian - refMedian) / refMedian)
+
+stopifnot(nrow(t4) == 10L, !anyNA(t4$simMedian))
+# Same centre-and-envelope gate as for Table S2.
+stopifnot(
+  abs(median(t4$pct_diff)) < 15,
+  quantile(abs(t4$pct_diff), 0.9) < 25
+)
+
+t4 |>
+  mutate(across(c(refMedian, simMedian, refP10, simP10, refP90, simP90), round),
+         across(c(refPct, simPct, pct_diff), ~ round(.x, 1))) |>
+  select(treatment, day, refMedian, simMedian, pct_diff, refP10, simP10,
+         refP90, simP90, refPct, simPct) |>
+  rename(
+    "Group" = treatment, "Day" = day,
+    "Median, published" = refMedian, "Median, simulated" = simMedian,
+    "Median difference (%)" = pct_diff,
+    "10th pctile, published" = refP10, "10th pctile, simulated" = simP10,
+    "90th pctile, published" = refP90, "90th pctile, simulated" = simP90,
+    "% >= EC90, published" = refPct, "% >= EC90, simulated" = simPct
+  ) |>
+  knitr::kable(caption = paste(
+    "Predicted nirmatrelvir trough (ng/mL) and EC90 attainment:",
+    "simulated versus Gerhart 2026 Table 4."
+  ))
+```
+
+## EPIC-SRI observed exposure
+
+Table 3 reports observed NCA in the 12 hemodialysis participants (geometric
+means): AUC0-24 65,740 ng*h/mL, Cmax 3280 ng/mL, Ctrough 2188 ng/mL and CL/F
+1.3 L/h. These participants mostly dosed after dialysis, whereas the simulated
+arm assumes a session 4-8 h after the dose, so the comparison is indicative
+only.
+
+```{r epic-sri}
+day5Summary |>
+  filter(treatment == "Severe HD, 300/150 mg QD") |>
+  summarise(
+    `AUC0-24 (ng*h/mL)` = round(exp(mean(log(AUC0_24)))),
+    `Cmax (ng/mL)` = round(exp(mean(log(Cmax)))),
+    `Ctrough (ng/mL)` = round(exp(mean(log(Ctrough))))
+  ) |>
+  mutate(Source = "Simulated, severe HD arm (geometric mean)", .before = 1) |>
+  bind_rows(tibble(
+    Source = "EPIC-SRI hemodialysis cohort, observed (Table 3)",
+    `AUC0-24 (ng*h/mL)` = 65740, `Cmax (ng/mL)` = 3280, `Ctrough (ng/mL)` = 2188
+  )) |>
+  knitr::kable(caption = "Day-5 exposure in severe renal impairment on hemodialysis.")
+```
+
+# Assumptions and deviations
+
+* **Dialysis clearance is additive.** Table S1 gives CLd = 3.08 L/h with the
+  footnote "CL during dialysis", which could mean either a clearance added to
+  body clearance during a session or the total clearance during a session. The
+  additive reading is used because it matches the published Table 4 troughs
+  better for a typical hemodialysis patient (see "How the dialysis clearance
+  combines with body clearance" above, which asserts it). The observed dialyzer
+  clearance in Table 3 (1.83 L/h, measured across the dialyzer) is also an
+  increment on top of body clearance. CLd carries no IIV and no covariate
+  effect, as Table S1 lists none.
+* **Covariate references carried from Chan 2023.** The 70 kg weight, 45-year
+  age and 300 mg dose normalizations are not printed in Gerhart 2026. They are
+  those of the Chan 2023 control stream, and every Gerhart Table S1 row has a
+  Chan 2023 counterpart.
+* **Severe no-dialysis nCLCR band.** Appendix S1 says only that nCLCR was
+  sampled uniformly within the category (< 30 mL/min/1.73 m^2). The lower
+  bound is taken as 15, the usual boundary between severe impairment and
+  end-stage disease, because the dialysis group was simulated at 8-15.
+* **Dialysis schedule.** Table 4 footnote c places sessions on Days 1, 3 and 5
+  "within 4-8 hours after the dose". This is read as a 4-hour session from 4 to
+  8 h after the dose, the session length used in EPIC-SRI sampling (0-4 h after
+  the start of dialysis, Appendix S1).
+* **Covariate distributions.** The paper sampled age, weight and nCLCR from a
+  multivariate normal fitted to the pooled data, which is not published. They
+  are sampled independently here from the marginal distributions used for the
+  Chan 2023 article in this package (weight log-normal around 79.8 kg, age
+  normal 46 +/- 15 years, normal-function nCLCR log-normal around
+  124 mL/min/1.73 m^2).
+* **Formulation and disease state.** All simulated subjects take the 150-mg
+  tablet and have COVID-19 (`FORM_NMV_TAB150 = 1`, `DIS_COVID19 = 1`), as in
+  the published dose-recommendation simulations. EPIC-SRI participants also
+  had COVID-19 and contribute phase I residual error
+  (`STUDY_NMV_PHASE23 = 0`).
+* **Cohort size.** 200 subjects per arm against 5000 in the paper; tail
+  percentiles and EC90 attainment carry more Monte-Carlo noise than the
+  published values.
+* **Residual error.** As in Chan 2023, the fit used log-transformed data with a
+  combined additive (fixed 10 ng/mL) and proportional error; on the linear
+  scale this is `add(addSd) + prop(propSd)`. It is not applied in the
+  simulations above.
+* **The EPIC-SRI post hoc row of Table 4 / Table S2** ("Severe d") uses the
+  individual empirical Bayes estimates of the 14 participants, which are not
+  public, and is not reproduced.

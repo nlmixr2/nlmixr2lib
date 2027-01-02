@@ -74,6 +74,8 @@ Storset_2014_tacrolimus <- function() {
     notes = "Pooled analysis of two cohorts previously analysed independently (Bergmann 2014 Brisbane / Asberg-Storset 2014 Oslo). External evaluation cohort: 72 additional Oslo subjects with 837 trough samples in the first 3 weeks post-transplant. Brisbane assays: LC-MS/MS (LLOQ 0.5 ug/L). Oslo assays: chemiluminescent microparticle immunoassay (80%) / LC-MS/MS (11%) / microparticle enzyme immunoassay (9%); immunoassay values converted to LC-MS/MS equivalents via C_LC-MS/MS = 0.80 * C_immunoassay + 0.19 (Storset 2014 Equation 1). Baseline demographics from Storset 2014 Table 1."
   )
 
+  paper_specific_parameters <- c("pred_max", "pred_50", "lfday1")
+
   ini({
     # ----- Structural plasma-based PK parameters -----
     # Disposition is parameterized in plasma terms (Storset 2014 Methods: 'whole

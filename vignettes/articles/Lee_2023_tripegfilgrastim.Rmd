@@ -135,8 +135,8 @@ below is computed from the model file's own `ini()` values.
 ```{r covariate-check}
 th <- mod$theta
 
-ksc_rel <- function(age) (age / 18) ^ th[["cov_age_ksc"]]
-kp_at   <- function(neut) exp(th[["lkp"]]) * exp(th[["cov_neut_kp"]] * neut / 2106)
+ksc_rel <- function(age) (age / 18) ^ th[["cov_age_ka"]]
+kp_at   <- function(neut) exp(th[["lkin_precursor1"]]) * exp(th[["cov_neut_kin_precursor1"]] * neut / 2106)
 
 covariate_check <- tibble::tibble(
   `Paper claim` = c(
@@ -346,7 +346,7 @@ sim_ped <- rxode2::rxSolve(
 # being re-sampled these would differ.
 stopifnot(
   dplyr::n_distinct(round(sim_hv$vd, 8))   == 1L,
-  dplyr::n_distinct(round(sim_hv$cld, 8))  == 1L,
+  dplyr::n_distinct(round(sim_hv$cl_linear, 8))  == 1L,
   dplyr::n_distinct(round(sim_hv$kint, 8)) == 1L
 )
 ```

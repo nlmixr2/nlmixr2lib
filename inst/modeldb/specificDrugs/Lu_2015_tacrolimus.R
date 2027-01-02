@@ -61,7 +61,7 @@ Lu_2015_tacrolimus <- function() {
     # Lu 2015 Eq. 10 writes CL/F = theta1 * theta7^SubPop * Exp(ALT/40 * theta8)^SubPop * eta
     # with theta1 = 32.8 (healthy reference), theta7 = 0.562, theta8 = -0.0237,
     # and SubPop = 1 for liver-transplant patient, 0 for healthy volunteer.
-    # The canonical covariate-columns register orients DIS_HEALTHY = 1 for
+    # The canonical covariate register orients DIS_HEALTHY = 1 for
     # healthy and 0 for patient, with DIS_HEALTHY = 0 as the reference category.
     # The encoding below holds the patient cohort as the structural typical:
     #   lcl              = log(theta1 * theta7) = log(18.4); patient CL/F at ALT = 0.

@@ -75,10 +75,10 @@ str(readModelDb("Hoch_2014_etirinotecanPegol_ht29_mouse")()$population)
 | `lkgrow` HT29 / H460 | log(0.033) / log(0.033) | Results: 'kgr ... 0.033 (day-1) ... for HT29; and 0.033 (day-1) ... for NCI-H460' |
 | `ltsmax` HT29 / H460 | log(52) / log(150) | Results: 'Limit ... 52 ... for HT29; ... 150 ... for NCI-H460' |
 | `lec50` HT29 / H460 | log(0.20) / log(1.2) ug/g | Results: 'EC50 ... 0.20 ug/g for HT29; ... 1.2 ug/g for NCI-H460' |
-| HT29 `lka`, `lkel_sn38`, `lv_tumor_sn38` | log(0.0457), log(0.235), log(15.3) | Back-solved from Figure 3c dashed curve (maintainers) |
+| HT29 `lkrel_sn38`, `lkel_sn38`, `lv_tumor_sn38` | log(0.0457), log(0.235), log(15.3) | Back-solved from Figure 3c dashed curve (maintainers) |
 | HT29 `lv_tumor_sn38_irinotecan` | log(286) | 40 mg/kg / 0.140 ug/g spike height digitised from Figure 3a (maintainers) |
 | HT29 `lkel_sn38_irinotecan` | log(4.2) | 3 x 0.140 ug/g / 0.100 ug day/g (Results text AUC of the irinotecan arm) |
-| H460 `lka_fast`, `lka_slow`, `logitfrel`, `lkel_sn38`, `lv_tumor_sn38` | log(4.60), log(0.120), logit(0.0893), log(0.120), log(32.5) | Back-solved from Figure 3d dashed curve (maintainers) |
+| H460 `lkrel_sn38_fast`, `lkrel_sn38_slow`, `logitfrel`, `lkel_sn38`, `lv_tumor_sn38` | log(4.60), log(0.120), logit(0.0893), log(0.120), log(32.5) | Back-solved from Figure 3d dashed curve (maintainers) |
 | H460 `lkel_sn38_irinotecan`, `lv_tumor_sn38_irinotecan` | log(0.377), log(566) | Back-solved from Figure 3b dashed curve (maintainers) |
 | Tumor EP `lkel`, `lk12`, `lk21`, `lv_tumor_ep` | log(0.105), log(0.899), log(0.758), log(1.19) | Back-solved from Figure 2d solid curve (maintainers) |
 | Residual errors | fixed(0) | Not reported (fits to group means) |

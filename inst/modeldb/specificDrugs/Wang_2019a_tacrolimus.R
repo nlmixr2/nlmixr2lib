@@ -139,7 +139,7 @@ Wang_2019a_tacrolimus <- function() {
   # references. Globulin, albumin/globulin ratio, gamma-glutamyl
   # transpeptidase, uric acid, mean corpuscular haemoglobin, mean corpuscular
   # haemoglobin concentration and the 21 screened concomitant medications
-  # have no canonical entry in inst/references/covariate-columns.md and are
+  # have no canonical entry in data-raw/registers/covariates/ and are
   # recorded in population$notes instead.
   covariatesDataExcluded <- list(
     WT = list(
@@ -253,7 +253,7 @@ Wang_2019a_tacrolimus <- function() {
       "successfully with an acceptable covariance step. No external ",
       "validation and no visual predictive check were performed. ",
       "Additional covariates screened but not retained, and having no ",
-      "canonical entry in inst/references/covariate-columns.md, were: ",
+      "canonical entry in data-raw/registers/covariates/, were: ",
       "globulin (Table I 22.16 +/- 3.32 g/L), the albumin/globulin ratio ",
       "(1.16 +/- 0.44), gamma-glutamyl transpeptidase (32.85 +/- 54.52 ",
       "IU/L, range 9.0-446.0), uric acid (343.42 +/- 117.00 umol/L), mean ",

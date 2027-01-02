@@ -52,5 +52,10 @@ notes: 'Keep the bare lower-case name -- do NOT log-transform (an `lmic` would i
   method actually reports, since the free-drug index `fu * Cc` against `mic` is equivalent
   to total `Cc` against `mic / fu`. For models that carry more than one pathogen or
   isolate, suffix per analyte in the usual way (`mic_<organism>`).'
+former_names:
+- name: mics
+  now: mic_susceptible
+  models: 1
+  step: short-names
 gloss: canonical minimum inhibitory concentration
 section: Paper-named mechanistic parameters

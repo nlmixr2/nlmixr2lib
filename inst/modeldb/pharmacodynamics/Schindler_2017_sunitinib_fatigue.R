@@ -21,8 +21,6 @@ Schindler_2017_sunitinib_fatigue <- function() {
   )
   vignette <- "Schindler_2017_mCTMM"
   paper_specific_compartments <- c("svegfr3", "pscore0", "pscore1", "pscore2", "pscore3")
-  paper_specific_parameters <- c("lmet")
-
   units <- list(
     time = "h",
     dosing = "mg",
@@ -110,11 +108,11 @@ Schindler_2017_sunitinib_fatigue <- function() {
     # mCTMM structural parameters (Schindler 2017 Table II, Fatigue column).
     # Final estimates with %RSE parenthesised; source-trace per parameter.
     # ---------------------------------------------------------------------
-    alpha1     <- -1.85;   label("Baseline cumulative logit for score >= 1 (unitless)")                            # Table II Fatigue: alpha_1 = -1.85 (RSE 7.5%)
-    b2         <- -1.08;   label("Increment b_2 such that alpha_2 = alpha_1 + b_2; constrained negative (unitless)")                     # Table II Fatigue: b_2 = -1.08 (RSE 7.9%)
-    b3         <- -1.92;   label("Increment b_3 such that alpha_3 = alpha_2 + b_3; constrained negative (unitless)")                     # Table II Fatigue: b_3 = -1.92 (RSE 10%)
-    lmet       <- log(909);  label("Log mean equilibration time between two consecutive states; Eq. 7 (h)")                    # Table II Fatigue: MET = 909 h (= 37.9 days; RSE 11%)
-    theta_svegfr3 <- -1.87;  label("Slope of the linear effect of sVEGFR-3 relative change on the cumulative logits; Eq. 12 (unitless)") # Table II Fatigue: theta_sVEGFR3 = -1.87 (RSE 15%)
+    logit_grade_ge1     <- -1.85;   label("Baseline cumulative logit for score >= 1 (unitless)")                            # Table II Fatigue: alpha_1 = -1.85 (RSE 7.5%)
+    dlogit_grade_ge2         <- -1.08;   label("Increment b_2 such that alpha_2 = alpha_1 + b_2; constrained negative (unitless)")                     # Table II Fatigue: b_2 = -1.08 (RSE 7.9%)
+    dlogit_grade_ge3         <- -1.92;   label("Increment b_3 such that alpha_3 = alpha_2 + b_3; constrained negative (unitless)")                     # Table II Fatigue: b_3 = -1.92 (RSE 10%)
+    ltime_constant_equilibration       <- log(909);  label("Log mean equilibration time between two consecutive states; Eq. 7 (h)")                    # Table II Fatigue: MET = 909 h (= 37.9 days; RSE 11%)
+    slope_svegfr3 <- -1.87;  label("Slope of the linear effect of sVEGFR-3 relative change on the cumulative logits; Eq. 12 (unitless)") # Table II Fatigue: theta_sVEGFR3 = -1.87 (RSE 15%)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (Table II footnote a: additive;
@@ -127,8 +125,8 @@ Schindler_2017_sunitinib_fatigue <- function() {
     # bare `alpha_1 + b_2` in an mu-referenced context, but accepts
     # `alpha_1 + (b_2)`).
     # ---------------------------------------------------------------------
-    etaalpha1        ~ 0.593   # SD 0.770 -> var 0.593; additive BSV on alpha_1  (Table II Fatigue omega_alpha1 = 0.770, RSE 19%)
-    etatheta_svegfr3 ~ 1.1449  # SD 1.07  -> var 1.145; exponential BSV on theta_sVEGFR3 (Table II Fatigue omega_theta_sVEGFR3 = 1.07, RSE 7.7%)
+    etalogit_grade_ge1        ~ 0.593   # SD 0.770 -> var 0.593; additive BSV on alpha_1  (Table II Fatigue omega_alpha1 = 0.770, RSE 19%)
+    etaslope_svegfr3 ~ 1.1449  # SD 1.07  -> var 1.145; exponential BSV on theta_sVEGFR3 (Table II Fatigue omega_theta_sVEGFR3 = 1.07, RSE 7.7%)
 
     # ---------------------------------------------------------------------
     # Residual-error placeholder on the derived expected-grade output.
@@ -182,8 +180,8 @@ Schindler_2017_sunitinib_fatigue <- function() {
     #    is respected"). Exponential BSV on theta_sVEGFR3 keeps the
     #    sign of the negative pop estimate.
     # ------------------------------------------------------------
-    alpha1_ind <- alpha1 + etaalpha1
-    theta_sv   <- theta_svegfr3 * exp(etatheta_svegfr3)
+    logit_grade_ge1_ind <- logit_grade_ge1 + etalogit_grade_ge1
+    theta_sv   <- slope_svegfr3 * exp(etaslope_svegfr3)
 
     # ------------------------------------------------------------
     # 6. Steady-state cumulative probabilities (Eq. 12).
@@ -194,9 +192,9 @@ Schindler_2017_sunitinib_fatigue <- function() {
     #    comment above).
     # ------------------------------------------------------------
     linpred_svr <- theta_sv * sVEGFR3rel
-    pge1_ss <- expit(alpha1_ind                     + linpred_svr)
-    pge2_ss <- expit(alpha1_ind + (b2)              + linpred_svr)
-    pge3_ss <- expit(alpha1_ind + (b2) + (b3)       + linpred_svr)
+    pge1_ss <- expit(logit_grade_ge1_ind                     + linpred_svr)
+    pge2_ss <- expit(logit_grade_ge1_ind + (dlogit_grade_ge2)              + linpred_svr)
+    pge3_ss <- expit(logit_grade_ge1_ind + (dlogit_grade_ge2) + (dlogit_grade_ge3)       + linpred_svr)
 
     # ------------------------------------------------------------
     # 7. Steady-state score probabilities Pss,k (Eq. 11).
@@ -215,14 +213,14 @@ Schindler_2017_sunitinib_fatigue <- function() {
     #    A small floor eps prevents division by zero at extreme
     #    covariate values that could collapse a Pss,k pair to 0.
     # ------------------------------------------------------------
-    met  <- exp(lmet)
+    time_constant_equilibration  <- exp(ltime_constant_equilibration)
     eps  <- 1e-12
-    lam01 <- pss1 / (met * (pss0 + pss1 + eps))
-    lam10 <- pss0 / (met * (pss0 + pss1 + eps))
-    lam12 <- pss2 / (met * (pss1 + pss2 + eps))
-    lam21 <- pss1 / (met * (pss1 + pss2 + eps))
-    lam23 <- pss3 / (met * (pss2 + pss3 + eps))
-    lam32 <- pss2 / (met * (pss2 + pss3 + eps))
+    lam01 <- pss1 / (time_constant_equilibration * (pss0 + pss1 + eps))
+    lam10 <- pss0 / (time_constant_equilibration * (pss0 + pss1 + eps))
+    lam12 <- pss2 / (time_constant_equilibration * (pss1 + pss2 + eps))
+    lam21 <- pss1 / (time_constant_equilibration * (pss1 + pss2 + eps))
+    lam23 <- pss3 / (time_constant_equilibration * (pss2 + pss3 + eps))
+    lam32 <- pss2 / (time_constant_equilibration * (pss2 + pss3 + eps))
 
     # ------------------------------------------------------------
     # 9. Probability-compartment ODEs (Eq. 6). Boundary cases at

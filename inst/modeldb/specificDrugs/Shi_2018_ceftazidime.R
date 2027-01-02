@@ -32,7 +32,7 @@ Shi_2018_ceftazidime <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CRCL in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form -- same convention as Delattre_2010_amikacin). Reference value 124 mL/min (population median, Shi 2018 Table 1 / Table 2 footnote a). Effect on CL is a power form: (CRCL / 124)^theta_CRCL.",
+      notes = "Source column CRCL in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form -- same convention as Delattre_2010_amikacin). Reference value 124 mL/min (population median, Shi 2018 Table 1 / Table 2 footnote a). Effect on CL is a power form: (CRCL / 124)^theta_CRCL.",
       source_name = "CRCL"
     )
   )

@@ -127,7 +127,7 @@ simulate_arm <- function(model, dose, times, params = NULL,
 
 ## Parameter sets exactly as printed in the figure captions.
 pars_fig2 <- c(lcl = log(0.01), lvc = log(1), lrbase = log(1),
-               lp = log(0.005), lemax = log(0.01), lec50 = log(1),
+               lkgrow = log(0.005), lemax = log(0.01), lec50 = log(1),
                lhill = log(1))
 pars_fig1 <- replace(pars_fig2, "lemax", log(0.0025))
 ```
@@ -141,13 +141,13 @@ The paper's solution (p. 1595, Appendix S1 Eq. 2-3) is
 `V(t) = V0 * exp(k*t) * ((EC50 + (D/Vd)*exp(-a*t)) / (EC50 + D/Vd))^(Emax/a)`
 
 ```{r expo-analytic}
-a_of <- function(p) exp(p[["lcl"]]) / exp(p[["lvc"]])
+a_of <- function(kgrow) exp(kgrow[["lcl"]]) / exp(kgrow[["lvc"]])
 
-expo_closed_form <- function(p, D, t) {
-  a <- a_of(p)
-  exp(p[["lrbase"]]) * exp(exp(p[["lp"]]) * t) *
-    ((exp(p[["lec50"]]) + D / exp(p[["lvc"]]) * exp(-a * t)) /
-       (exp(p[["lec50"]]) + D / exp(p[["lvc"]])))^(exp(p[["lemax"]]) / a)
+expo_closed_form <- function(kgrow, D, t) {
+  a <- a_of(kgrow)
+  exp(kgrow[["lrbase"]]) * exp(exp(kgrow[["lkgrow"]]) * t) *
+    ((exp(kgrow[["lec50"]]) + D / exp(kgrow[["lvc"]]) * exp(-a * t)) /
+       (exp(kgrow[["lec50"]]) + D / exp(kgrow[["lvc"]])))^(exp(kgrow[["lemax"]]) / a)
 }
 
 tt <- seq(0, 60, by = 0.5)
@@ -170,13 +170,13 @@ For a steep PK/PD relationship with Hill coefficient `n` the paper gives
 
 ```{r expo-hill}
 hill_check <- lapply(c(2, 3), function(n) {
-  p <- replace(pars_fig2, "lhill", log(n))
+  kgrow <- replace(pars_fig2, "lhill", log(n))
   D <- 2
-  s <- simulate_arm(mod_expo, D, tt, p)
-  a <- a_of(p)
-  ana <- exp(p[["lrbase"]]) * exp(exp(p[["lp"]]) * s$time) *
-    ((exp(p[["lec50"]])^n + (D / exp(p[["lvc"]]))^n * exp(-a * n * s$time)) /
-       (exp(p[["lec50"]])^n + (D / exp(p[["lvc"]]))^n))^(exp(p[["lemax"]]) / (a * n))
+  s <- simulate_arm(mod_expo, D, tt, kgrow)
+  a <- a_of(kgrow)
+  ana <- exp(kgrow[["lrbase"]]) * exp(exp(kgrow[["lkgrow"]]) * s$time) *
+    ((exp(kgrow[["lec50"]])^n + (D / exp(kgrow[["lvc"]]))^n * exp(-a * n * s$time)) /
+       (exp(kgrow[["lec50"]])^n + (D / exp(kgrow[["lvc"]]))^n))^(exp(kgrow[["lemax"]]) / (a * n))
   tibble(check = sprintf("Exponential, Hill n = %d", n),
          max_rel_err = max(abs(s$tumor_vol - ana) / ana))
 }) |> bind_rows()
@@ -218,7 +218,7 @@ acc <- (1 - exp(-a * ii_seq * tau)) / (1 - exp(-a * tau))
 eff <- cumsum(log((1 + D * acc) / (1 + D * exp(-a * tau) * acc)))
 tN <- ii_seq * tau
 ana <- exp(pars_fig2[["lrbase"]]) *
-  exp(exp(pars_fig2[["lp"]]) * tN - exp(pars_fig2[["lemax"]]) / a * eff)
+  exp(exp(pars_fig2[["lkgrow"]]) * tN - exp(pars_fig2[["lemax"]]) / a * eff)
 
 repeat_check <- tibble(
   check = sprintf("Exponential, repeat dose (tau = %g, N = %d)", tau, N),
@@ -242,11 +242,11 @@ dose_response <- expand_grid(cl = cl_grid, dose = doses,
   rowwise() |>
   mutate(
     tumor_vol = {
-      p <- replace(pars_fig1, "lcl", log(cl))
+      kgrow <- replace(pars_fig1, "lcl", log(cl))
       s <- if (regimen == "Single dose") {
-        simulate_arm(mod_expo, dose, c(0, 14), p)
+        simulate_arm(mod_expo, dose, c(0, 14), kgrow)
       } else {
-        simulate_arm(mod_expo, dose, c(0, 14), p, ii = 1, addl = 13)
+        simulate_arm(mod_expo, dose, c(0, 14), kgrow, ii = 1, addl = 13)
       }
       s$tumor_vol[s$time == 14]
     }
@@ -285,13 +285,13 @@ frac <- expand_grid(cl = cl_grid, daily_dose = doses) |>
   rowwise() |>
   mutate(
     qd = {
-      p <- replace(pars_fig1, "lcl", log(cl))
-      simulate_arm(mod_expo, daily_dose, c(0, 14), p, ii = 1, addl = 13) |>
+      kgrow <- replace(pars_fig1, "lcl", log(cl))
+      simulate_arm(mod_expo, daily_dose, c(0, 14), kgrow, ii = 1, addl = 13) |>
         (\(s) s$tumor_vol[s$time == 14])()
     },
     bd = {
-      p <- replace(pars_fig1, "lcl", log(cl))
-      simulate_arm(mod_expo, daily_dose / 2, c(0, 14), p, ii = 0.5, addl = 27) |>
+      kgrow <- replace(pars_fig1, "lcl", log(cl))
+      simulate_arm(mod_expo, daily_dose / 2, c(0, 14), kgrow, ii = 0.5, addl = 27) |>
         (\(s) s$tumor_vol[s$time == 14])()
     }
   ) |>
@@ -317,13 +317,13 @@ per dose, in which the accumulation factor has reached steady state
 and `AFbd = 1/(1 - exp(-a*tau/2))`.
 
 ```{r fractionation-asymptotic}
-asymptotic_effect <- function(p, D, tau, n_doses) {
-  a <- a_of(p); vd <- exp(p[["lvc"]]); ec50 <- exp(p[["lec50"]])
-  em <- exp(p[["lemax"]])
+asymptotic_effect <- function(kgrow, D, tau, n_doses) {
+  a <- a_of(kgrow); vd <- exp(kgrow[["lvc"]]); ec50 <- exp(kgrow[["lec50"]])
+  em <- exp(kgrow[["lemax"]])
   af_qd <- 1 / (1 - exp(-a * tau))
   af_bd <- 1 / (1 - exp(-a * tau / 2))
   tibble(
-    `CL (L/day)` = exp(p[["lcl"]]),
+    `CL (L/day)` = exp(kgrow[["lcl"]]),
     Dose = D,
     Eqd = (ec50 / (ec50 + D / vd * af_qd))^(em * n_doses / a),
     Ebd = (ec50 / (ec50 + D / (2 * vd) * af_bd))^(em * 2 * n_doses / a),
@@ -387,15 +387,15 @@ For a single dose with `Emax > k` the paper gives the nadir time
 `D > EC50*Vd / (Emax/k - 1)`, and a closed form for `Vnadir/V0`.
 
 ```{r nadir}
-p <- pars_fig2
-a <- a_of(p)
-k <- exp(p[["lp"]]); Em <- exp(p[["lemax"]])
-ec50 <- exp(p[["lec50"]]); vd <- exp(p[["lvc"]])
+kgrow <- pars_fig2
+a <- a_of(kgrow)
+k <- exp(kgrow[["lkgrow"]]); Em <- exp(kgrow[["lemax"]])
+ec50 <- exp(kgrow[["lec50"]]); vd <- exp(kgrow[["lvc"]])
 d_min <- ec50 * vd / (Em / k - 1)
 
 nadir <- lapply(c(2, 10), function(D) {
   t_ana <- -1 / a * log(k * ec50 * vd / (D * (Em - k)))
-  s <- simulate_arm(mod_expo, D, seq(0, 400, by = 0.05), p)
+  s <- simulate_arm(mod_expo, D, seq(0, 400, by = 0.05), kgrow)
   A <- D / (ec50 * vd)
   v_ana <- ((Em / k - 1)^k * (Em / (Em - k))^Em *
               (A^(k / Em) / (1 + A))^Em)^(1 / a)
@@ -403,7 +403,7 @@ nadir <- lapply(c(2, 10), function(D) {
          `t nadir (analytic, day)` = t_ana,
          `t nadir (numeric, day)` = s$time[which.min(s$tumor_vol)],
          `Vnadir/V0 (analytic)` = v_ana,
-         `Vnadir/V0 (numeric)` = min(s$tumor_vol) / exp(p[["lrbase"]]))
+         `Vnadir/V0 (numeric)` = min(s$tumor_vol) / exp(kgrow[["lrbase"]]))
 }) |> bind_rows()
 
 stopifnot(all(abs(nadir$`Vnadir/V0 (analytic)` - nadir$`Vnadir/V0 (numeric)`) /
@@ -479,12 +479,12 @@ Appendix S1 gives
 
 ```{r mayneord-analytic}
 pars_fig5 <- c(lcl = log(0.01), lvc = log(1), lrbase = log(1),
-               lp = log(0.005), lemax = log(0.01), lec50 = log(1))
+               lkgrow = log(0.005), lemax = log(0.01), lec50 = log(1))
 
 mayn_check <- lapply(c(0.5, 2, 20), function(D) {
   s <- simulate_arm(mod_mayn, D, tt, pars_fig5)
   a <- a_of(pars_fig5)
-  ana <- (exp(pars_fig5[["lp"]]) / 3 * s$time + exp(pars_fig5[["lrbase"]])^(1 / 3) -
+  ana <- (exp(pars_fig5[["lkgrow"]]) / 3 * s$time + exp(pars_fig5[["lrbase"]])^(1 / 3) -
             exp(pars_fig5[["lemax"]]) / (3 * a) *
             log((1 + D) / (1 + D * exp(-a * s$time))))^3
   tibble(check = sprintf("Mayneord, single dose D = %g", D),
@@ -500,7 +500,7 @@ ii_seq <- seq_len(N)
 acc <- (1 - exp(-a * ii_seq * tau)) / (1 - exp(-a * tau))
 eff <- cumsum(log((1 + D * acc) / (1 + D * exp(-a * tau) * acc)))
 tN <- ii_seq * tau
-ana <- (exp(pars_fig5[["lp"]]) / 3 * tN + 1 -
+ana <- (exp(pars_fig5[["lkgrow"]]) / 3 * tN + 1 -
           exp(pars_fig5[["lemax"]]) / (3 * a) * eff)^3
 
 mayn_check <- bind_rows(
@@ -536,11 +536,11 @@ fig6 <- expand_grid(cl = cl_grid, dose = doses,
                     regimen = c("Single dose", "Daily x 14")) |>
   rowwise() |>
   mutate(tumor_vol = {
-    p <- replace(pars_fig6, "lcl", log(cl))
+    kgrow <- replace(pars_fig6, "lcl", log(cl))
     s <- if (regimen == "Single dose") {
-      simulate_arm(mod_mayn, dose, c(0, 14), p)
+      simulate_arm(mod_mayn, dose, c(0, 14), kgrow)
     } else {
-      simulate_arm(mod_mayn, dose, c(0, 14), p, ii = 1, addl = 13)
+      simulate_arm(mod_mayn, dose, c(0, 14), kgrow, ii = 1, addl = 13)
     }
     s$tumor_vol[s$time == 14]
   }) |>
@@ -561,10 +561,10 @@ The untreated model has the closed form
 
 ```{r bert-nodrug}
 pars_fig7 <- c(lcl = log(0.01), lvc = log(1), lrbase = log(1),
-               lp = log(0.005), lkdeath = log(0.004),
+               lkgrow = log(0.005), lkdeath = log(0.004),
                lemax = log(0.01), lec50 = log(1))
 
-kk <- exp(pars_fig7[["lp"]]) / exp(pars_fig7[["lkdeath"]])
+kk <- exp(pars_fig7[["lkgrow"]]) / exp(pars_fig7[["lkdeath"]])
 s0 <- simulate_arm(mod_bert, 0, tt, pars_fig7)
 ana0 <- (kk + (1 - kk) * exp(-exp(pars_fig7[["lkdeath"]]) / 3 * s0$time))^3
 
@@ -697,17 +697,17 @@ all_checks |>
   and `a/Emax = 1` there, which is why the discrepancy is easy to miss.
 
 ```{r ed50}
-ed50_compare <- function(p) {
-  a <- a_of(p); ec50 <- exp(p[["lec50"]]); vd <- exp(p[["lvc"]])
-  Ef <- function(D) (ec50 / (ec50 + D / vd))^(exp(p[["lemax"]]) / a)
+ed50_compare <- function(kgrow) {
+  a <- a_of(kgrow); ec50 <- exp(kgrow[["lec50"]]); vd <- exp(kgrow[["lvc"]])
+  Ef <- function(D) (ec50 / (ec50 + D / vd))^(exp(kgrow[["lemax"]]) / a)
   tibble(
-    `a/Emax` = a / exp(p[["lemax"]]),
+    `a/Emax` = a / exp(kgrow[["lemax"]]),
     `Appendix S1: EC50*Vd` = ec50 * vd,
     `E at that dose` = Ef(ec50 * vd),
-    `Exact half-effect dose` = vd * ec50 * (2^(a / exp(p[["lemax"]])) - 1),
-    `E at that dose ` = Ef(vd * ec50 * (2^(a / exp(p[["lemax"]])) - 1)),
-    `Main text: (EC50*Vd)^(a/Emax)` = (ec50 * vd)^(a / exp(p[["lemax"]])),
-    `E at that dose  ` = Ef((ec50 * vd)^(a / exp(p[["lemax"]])))
+    `Exact half-effect dose` = vd * ec50 * (2^(a / exp(kgrow[["lemax"]])) - 1),
+    `E at that dose ` = Ef(vd * ec50 * (2^(a / exp(kgrow[["lemax"]])) - 1)),
+    `Main text: (EC50*Vd)^(a/Emax)` = (ec50 * vd)^(a / exp(kgrow[["lemax"]])),
+    `E at that dose  ` = Ef((ec50 * vd)^(a / exp(kgrow[["lemax"]])))
   )
 }
 

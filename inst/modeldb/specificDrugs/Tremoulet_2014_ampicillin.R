@@ -25,7 +25,7 @@ Tremoulet_2014_ampicillin <- function() {
       units = "weeks",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Drives the PMA power factor (PAGE/37)^cov_page_cl on CL. The canonical PAGE convention in covariate-columns.md is months; this model declares weeks to match the Tremoulet 2014 published equation directly (reference 37 weeks). Same units precedent as Germovsek_2018_meropenem. Source column PMA.",
+      notes = "Time-varying. Drives the PMA power factor (PAGE/37)^cov_page_cl on CL. The canonical PAGE convention in data-raw/registers/covariates/ is months; this model declares weeks to match the Tremoulet 2014 published equation directly (reference 37 weeks). Same units precedent as Germovsek_2018_meropenem. Source column PMA.",
       source_name = "PMA"
     ),
     CREAT = list(

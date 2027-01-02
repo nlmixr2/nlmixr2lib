@@ -73,6 +73,8 @@ Sathe_2025b_sacituzumab_diarrhea <- function() {
     notes = "Observed worst diarrhea grade (Sathe 2025b Table S13): none 96 (34.7%), grade >= 1 181 (65.3%), grade >= 3 30 (10.8%), grade 4 none. Diarrhea grades follow CTCAE as reported in the source trials."
   )
 
+  paper_specific_parameters <- c("diarrhea_intercept", "diarrhea_grade3_intercept")
+
   ini({
     # Sathe 2025b Table 3 prints only the grade-specific odds ratios per
     # 1 ug/mL CAVG_SG; Supplementary Eq. 4 defines the nonproportional-odds

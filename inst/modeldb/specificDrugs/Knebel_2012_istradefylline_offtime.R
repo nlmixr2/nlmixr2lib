@@ -182,6 +182,8 @@ Knebel_2012_istradefylline_offtime <- function() {
     notes = "Percentage OFF time database: 1760 patients contributing 9108 measurements, of whom 1181 received istradefylline and 579 received placebo (Knebel 2012 Results). Concomitant anti-Parkinson medications: dopamine agonists 63 percent, COMT inhibitors 36 percent, amantadine 26 percent, selegiline 13 percent. Approximately 90 percent of patients were receiving a concomitant dopaminergic therapy in addition to levodopa (Knebel 2012 Discussion). The safety/tolerability database is a slightly different, larger cohort (1198 istradefylline plus 591 placebo patients) and is described in the three companion adverse-event model files. Model fit in NONMEM VI level 1.1 with FOCE-INT; a full covariate model was estimated without stepwise hypothesis testing, and precision was assessed by a stratified nonparametric bootstrap of 1000 replicates."
   )
 
+  paper_specific_compartments <- c("pctofftime")
+
   ini({
     # ================================================================
     # All values are Knebel 2012 Table II, "Final Model / Fixed effect

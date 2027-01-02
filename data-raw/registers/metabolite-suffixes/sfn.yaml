@@ -1,9 +1,14 @@
 names:
 - sfn
 role: Omeprazole sulfone metabolite suffix.
-example_models: Zhao_2018_omeprazole.R
+example_models:
+- Zhao_2018_omeprazole.R
+- FDA_2011_esomeprazole_iv.R
+- FDA_2011_esomeprazole_iv_oral.R
 notes: 'Scoped to omeprazole sulfone only, although the token itself carries no drug
   identity. A sulfone metabolite of another parent takes its own drug-specific token:
-  oxfendazole sulfone is `oxfsfn` (below).'
+  oxfendazole sulfone is `oxfsfn` (below). Oxidising the sulfoxide sulphur removes
+  omeprazole''s only stereocentre, so esomeprazole sulfone is the same molecule and
+  takes `sfn` too.'
 gloss: canonical omeprazole sulfone suffix
 section: Per-paper additions (2026-05-28 naming audit)

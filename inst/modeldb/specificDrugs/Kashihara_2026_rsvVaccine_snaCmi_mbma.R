@@ -174,6 +174,8 @@ Kashihara_2026_rsvVaccine_snaCmi_mbma <- function() {
   # Scale: every parameter below lives on the paper's negative-effect-size
   # scale, -log(1 - VE/100), and NONE is log-transformed.
   # ==========================================================================
+  paper_specific_parameters <- c("tve_ref_ari", "tve_ref_lrtd2", "tve_ref_lrtd3")
+
   ini({
     # ----- Severity-specific intercepts -------------------------------------
     tve_ref_ari <- 0.051

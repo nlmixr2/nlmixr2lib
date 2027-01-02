@@ -74,7 +74,7 @@ Luo_2021_daratumumab <- function() {
     # Saturable (target-mediated) elimination from the central compartment;
     # Vmax decays mono-exponentially from its baseline at first-order rate KDES.
     lvmax <- log(1.15); label("Baseline maximum velocity of the saturable clearance Vmax (mg/h)") # Luo 2021 Table S1: Vmax 1.15 mg/h, RSE 9.7%
-    lkdes <- log(0.0000783); label("First-order rate of decrease of Vmax, KDES (1/h)") # Luo 2021 Table S1: KDES 0.0000783 1/h, RSE 33.3%
+    lkdecay_vmax <- log(0.0000783); label("First-order rate of decrease of Vmax, KDES (1/h)") # Luo 2021 Table S1: KDES 0.0000783 1/h, RSE 33.3%
     lkm <- log(2.56); label("Michaelis-Menten constant Km (ug/mL)") # Luo 2021 Table S1: Km 2.56 ug/mL, RSE 16.0%
 
     # Subcutaneous absorption
@@ -93,7 +93,7 @@ Luo_2021_daratumumab <- function() {
     etalcl ~ 0.29607 # Luo 2021 Table S1: IIV CL 58.7% CV -> log(0.587^2 + 1)
     etalvc ~ 0.12766 # Luo 2021 Table S1: IIV V1 36.9% CV -> log(0.369^2 + 1)
     etalvmax ~ 0.37451 # Luo 2021 Table S1: IIV Vmax 67.4% CV -> log(0.674^2 + 1)
-    etalkdes ~ 1.1406 # Luo 2021 Table S1: IIV KDES 145.9% CV -> log(1.459^2 + 1)
+    etalkdecay_vmax ~ 1.1406 # Luo 2021 Table S1: IIV KDES 145.9% CV -> log(1.459^2 + 1)
     etalka ~ 0.1225 # Luo 2021 Table S1: IIV Ka 36.1% CV -> log(0.361^2 + 1)
 
     # Residual error: additive on the log scale (Table S1 'ADD ERR (%CV)' 34.8,
@@ -116,14 +116,14 @@ Luo_2021_daratumumab <- function() {
     vp <- exp(lvp)
     q <- exp(lq)
     vmax <- exp(lvmax + etalvmax)
-    kdes <- exp(lkdes + etalkdes)
+    kdecay_vmax <- exp(lkdecay_vmax + etalkdecay_vmax)
     km <- exp(lkm)
     ka <- exp(lka + etalka)
     fdepot <- exp(lfdepot)
 
     # Time-varying Vmax: first-order decay from the baseline at rate KDES
     # (time since the first dose), representing CD38 target depletion.
-    vmax_t <- vmax * exp(-kdes * t)
+    vmax_t <- vmax * exp(-kdecay_vmax * t)
 
     Cc <- central / vc
 

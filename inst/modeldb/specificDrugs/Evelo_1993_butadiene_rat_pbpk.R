@@ -239,7 +239,7 @@ Evelo_1993_butadiene_rat_pbpk <- function() {
     qvr <- q_vessel_rich_group * 0.06
     qbr <- q_bronchial * 0.06
     qpu <- qli + qf + qm + qvr
-    qtot <- qpu + qbr
+    q_total <- qpu + qbr
 
     vli <- v_liver_ml * 0.001
     vf <- v_fat_ml * 0.001
@@ -268,10 +268,10 @@ Evelo_1993_butadiene_rat_pbpk <- function() {
     # 3. Mixed venous (Eq 11), gas-exchange intermediate (Eq 3), exhaled
     #    (Eq 2) and arterial (Eq 6) concentrations.
     # -------------------------------------------------------------------
-    cv_tot <- (qli * cv_li + qf * cv_f + qvr * cv_vr + qm * cv_m) / qpu
-    cvi_pu <- (qalv * c_air + qpu * cv_tot) / (qalv / pbl_air + qpu)
+    cv_total <- (qli * cv_li + qf * cv_f + qvr * cv_vr + qm * cv_m) / qpu
+    cvi_pu <- (qalv * c_air + qpu * cv_total) / (qalv / pbl_air + qpu)
     cexh <- cvi_pu / pbl_air
-    cart <- (qpu * cv_pu + qbr * cv_br) / qtot
+    cart <- (qpu * cv_pu + qbr * cv_br) / q_total
 
     rmet_pu <- vmax_pu * cv_pu / (km + cv_pu)
     rmet_br <- vmax_br * cv_br / (km + cv_br)
@@ -305,7 +305,7 @@ Evelo_1993_butadiene_rat_pbpk <- function() {
     # -------------------------------------------------------------------
     # 7. Outputs.
     # -------------------------------------------------------------------
-    Cc <- cv_tot
+    Cc <- cv_total
     Cair_ppm <- c_air * molar_vol
     Cexhaled_ppm <- cexh * molar_vol
     Cart <- cart

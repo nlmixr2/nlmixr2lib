@@ -30,8 +30,6 @@ Wiczling_2016_dexmedetomidine <- function() {
 
   dosing <- "central"
 
-  paper_specific_parameters <- c("nu")
-
   compartmentData <- list(
     central = list(analyte = "dexmedetomidine", units = "ug", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "dexmedetomidine", units = "ug", specimen = "plasma", verified = TRUE)
@@ -164,7 +162,7 @@ Wiczling_2016_dexmedetomidine <- function() {
     # scale parameterisation.
     # ------------------------------------------------------------------
     expSd <- 0.275; label("Residual scale on the log concentration; Student-t (unitless)") # Table 2S: sigma C mean = 0.275 (90% HDI 0.233-0.317)
-    nu <- 1.75; label("Degrees of freedom of the Student-t residual error (unitless)")      # Table 2S: nu mean = 1.75 (90% HDI 1.42-2.14)
+    dof_resid <- 1.75; label("Degrees of freedom of the Student-t residual error (unitless)")      # Table 2S: nu mean = 1.75 (90% HDI 1.42-2.14)
   })
   model({
     # 1. Covariates. Postmenstrual age in weeks as in the authors' WinBUGS
@@ -206,6 +204,6 @@ Wiczling_2016_dexmedetomidine <- function() {
 
     # 5. Observation: ug / L = ng/mL.
     Cc <- central / vc
-    Cc ~ lnorm(expSd) + dt(nu)
+    Cc ~ lnorm(expSd) + dt(dof_resid)
   })
 }

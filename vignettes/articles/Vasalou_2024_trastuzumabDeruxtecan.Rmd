@@ -80,7 +80,7 @@ equations map as follows.
 | Model element | Source location |
 |---|---|
 | In-vitro medium ADC (`media_adc`) | Appendix S1 Eq 2, multiplied through by MV so the state is an amount |
-| Bound, endosomal ADC per cell (`cell_bound_adc`, `cell_endo_adc`) | Eqs 3-4 |
+| Bound, endosomal ADC per cell (`cell_adc_bound`, `cell_endo_adc`) | Eqs 3-4 |
 | Intracellular and medium DXd (`cell_dxd`, `media_dxd`) | Eqs 5-6 |
 | DAR decay | Eqs 7 and 11 |
 | `Cmedia_dxd`, `Ccell_dxd` | Eqs 8-9 |
@@ -164,9 +164,9 @@ dxd_nmol <- 50e-9 * 1.5 / mw_dxd * 1e9 # 50 ng/mL
 n87 <- c(ncell = 1.2e6, lkdec = log(5.9e-5))
 h322 <- c(ncell = 2e6, lkdec = log(4e-4))
 dato <- function(ag, kint) {
-  c(kd = 0.74, lkoff = log(0.26), ag_cell = ag, lkint = log(kint), dar0 = 4)
+  c(kd = 0.74, lkoff = log(0.26), ag_cell = ag, lkint = log(kint), mdar = 4)
 }
-iso <- function(dar) c(ag_cell = 0, dar0 = dar)
+iso <- function(dar) c(ag_cell = 0, mdar = dar)
 
 iv_scen <- list(
   list(line = "N87", agent = "DAR4 isotype", p = c(n87, iso(4)), mw = mw_mab, cmt = "media_adc"),

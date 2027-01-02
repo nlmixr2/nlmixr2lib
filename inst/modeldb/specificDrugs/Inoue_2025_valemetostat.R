@@ -294,7 +294,7 @@ Inoue_2025_valemetostat <- function() {
     lbmax <- log(8280) ; label("Total binding capacity at the reference AAG of 100 mg/dL (nmol/L)")       # Table 2, 'RMAX, nmol/L' = 8280, RSE 10.3%
 
     # ----- Study-specific unbound assay adjustment -----
-    cov_study_j101_cu <- 0.638 ; label("Multiplicative adjustment applied to UNBOUND concentrations measured by the DS3201-A-J101 assay (unitless)") # Table 2, 'ASSAY, DS3201-A-J101 unbound adjustment factor' = 0.638, RSE 6.76%
+    cov_study_j101_cc_unbound <- 0.638 ; label("Multiplicative adjustment applied to UNBOUND concentrations measured by the DS3201-A-J101 assay (unitless)") # Table 2, 'ASSAY, DS3201-A-J101 unbound adjustment factor' = 0.638, RSE 6.76%
 
     # ----- Allometric body-weight exponents, both FIXED -----
     cov_wt_cl <- fixed(0.750) ; label("Allometric exponent on CL, Q2 and Q3 (unitless)")  # Table 2, 'CL ~ WT' = 0.750, marked FIXED
@@ -347,8 +347,8 @@ Inoue_2025_valemetostat <- function() {
     # (0.388 -> 62.3%, 0.404 -> 63.6%, 0.327 -> 57.2%), not
     # sqrt(exp(var) - 1), which would give 68.9%, 70.4% and 62.2%.
     expSd      <- sqrt(0.388) ; label("Residual SD on the log scale, total valemetostat (unitless)")                       # Table 2, 'Log-additive - Total', Sigma(1,1) = 0.388 [CV% = 62.3], RSE 1.69%
-    expSd_Cu      <- sqrt(0.404) ; label("Residual SD on the log scale, unbound valemetostat outside DS3201-A-J101 (unitless)") # Table 2, 'Log-additive - Unbound/non-DS3201-A-J101', Sigma(2,2) = 0.404 [CV% = 63.6], RSE 2.20%
-    expSd_Cu_j101 <- sqrt(0.327) ; label("Residual SD on the log scale, unbound valemetostat within DS3201-A-J101 (unitless)")  # Table 2, 'Log-additive - Unbound/DS3201-A-J101', Sigma(3,3) = 0.327 [CV% = 57.2], RSE 14.7%
+    expSd_Cc_unbound      <- sqrt(0.404) ; label("Residual SD on the log scale, unbound valemetostat outside DS3201-A-J101 (unitless)") # Table 2, 'Log-additive - Unbound/non-DS3201-A-J101', Sigma(2,2) = 0.404 [CV% = 63.6], RSE 2.20%
+    expSd_Cc_unbound_j101 <- sqrt(0.327) ; label("Residual SD on the log scale, unbound valemetostat within DS3201-A-J101 (unitless)")  # Table 2, 'Log-additive - Unbound/DS3201-A-J101', Sigma(3,3) = 0.327 [CV% = 57.2], RSE 14.7%
   })
 
   model({
@@ -402,9 +402,9 @@ Inoue_2025_valemetostat <- function() {
     # taken below. At Cu << kd this collapses to Cu = Ctot / (1 + bmax/kd),
     # i.e. an unbound fraction of 1/(1 + 8280/221) = 2.60% at the reference
     # AAG -- the low-concentration free fraction implied by Table 2.
-    ctot   <- central / vc
-    bqterm <- kd + bmax - ctot
-    cufree <- (-bqterm + sqrt(bqterm * bqterm + 4 * kd * ctot)) / 2
+    Cc_total   <- central / vc
+    bqterm <- kd + bmax - Cc_total
+    c_central_unbound <- (-bqterm + sqrt(bqterm * bqterm + 4 * kd * Cc_total)) / 2
 
     # ---- 4. ODE system --------------------------------------------------
     # Elimination and BOTH distribution processes are driven by the unbound
@@ -414,11 +414,11 @@ Inoue_2025_valemetostat <- function() {
     # concentration instead would give roughly 14 days and could not reach
     # steady state under once-daily dosing.
     d/dt(depot)       <- -ka * depot
-    d/dt(central)     <-  ka * depot - cl * cufree -
-                          q * (cufree - peripheral1 / vp) -
-                          q2 * (cufree - peripheral2 / vp2)
-    d/dt(peripheral1) <-  q * (cufree - peripheral1 / vp)
-    d/dt(peripheral2) <-  q2 * (cufree - peripheral2 / vp2)
+    d/dt(central)     <-  ka * depot - cl * c_central_unbound -
+                          q * (c_central_unbound - peripheral1 / vp) -
+                          q2 * (c_central_unbound - peripheral2 / vp2)
+    d/dt(peripheral1) <-  q * (c_central_unbound - peripheral1 / vp)
+    d/dt(peripheral2) <-  q2 * (c_central_unbound - peripheral2 / vp2)
 
     # ---- 5. Dose input: zero-order release, then first-order absorption --
     # Requires rate = -2 in the event table so rxode2 applies dur().
@@ -429,12 +429,12 @@ Inoue_2025_valemetostat <- function() {
     # Unbound concentrations measured by the J101 assay are rescaled by the
     # estimated assay factor and carry their own residual error; total
     # concentrations are unaffected by study.
-    Cc <- ctot
-    Cu <- cufree * (1 - STUDY_J101 + cov_study_j101_cu * STUDY_J101)
+    Cc <- Cc_total
+    Cc_unbound <- c_central_unbound * (1 - STUDY_J101 + cov_study_j101_cc_unbound * STUDY_J101)
 
-    sdCu <- expSd_Cu * (1 - STUDY_J101) + expSd_Cu_j101 * STUDY_J101
+    sdCc_unbound <- expSd_Cc_unbound * (1 - STUDY_J101) + expSd_Cc_unbound_j101 * STUDY_J101
 
     Cc ~ lnorm(expSd)
-    Cu ~ lnorm(sdCu)
+    Cc_unbound ~ lnorm(sdCc_unbound)
   })
 }

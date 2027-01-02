@@ -43,7 +43,7 @@ Liu_2025_voriconazole <- function() {
         "The paper writes this covariate as PCT throughout; the canonical column spells the analyte out",
         "because a bare PCT collides with the established _PCT percent suffix (BODYFAT_PCT, RACE_ASIAN_PCT,",
         "CUM_FLUID_BAL_PCT and others) and with PCT = proximal convoluted tubule in Lu_2014_sglt_qsp.R.",
-        "See inst/references/covariate-columns.md, PROCALCITONIN."
+        "See data-raw/registers/covariates/, PROCALCITONIN."
       ),
       source_name = "PCT"
     ),

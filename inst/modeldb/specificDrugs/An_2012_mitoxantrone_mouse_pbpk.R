@@ -104,6 +104,19 @@ An_2012_mitoxantrone_mouse_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lt_dna_lung",
+    "lt_dna_spleen",
+    "lt_dna_brain",
+    "lt_dna_rem",
+    "lt_macro_lung",
+    "lt_macro_spleen",
+    "lt_macro_liver",
+    "lt_macro_rem",
+    "lk_dna",
+    "lk_macro"
+  )
+
   ini({
     # Estimated parameters of An and Morris 2012 Model 3 (Table II).
     # The paper reports T_DNA and T_macro as concentrations in nmol/g

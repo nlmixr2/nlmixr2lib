@@ -259,6 +259,8 @@ Willmann_2021_rivaroxaban <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f1max", "f1min")
+
   ini({
     # Structural PK parameters - reference subject body weight 82.48 kg
     # (median of the integrated adult popPK analysis in Willmann 2021

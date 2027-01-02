@@ -120,11 +120,11 @@ Supplementary Information.
 | `logitfdepot` (Fi.m.fast) | logit(0.276) | Table 2 row `F i.m.fast (%)` = 27.6, RSE 9%; control stream `$THETA(6)` |
 | `ld1_oral` (Doral) | 4 h, fixed | Table 2 row `D oral (h) 4 FIX`; control stream `$THETA(7) 4 FIX`; Methods paragraph 2 of "Model building and selection" |
 | `lka` (kafast) | 0.00214 1/h | Table 2 row `k a fast (h-1)`, RSE 11%; control stream `$THETA(8)` |
-| `lka2` (kaslow) | 0.000229 1/h | Table 2 row `k a slow (h-1)`, RSE 11%; control stream `$THETA(9)` |
+| `lka_depot2` (kaslow) | 0.000229 1/h | Table 2 row `k a slow (h-1)`, RSE 11%; control stream `$THETA(9)` |
 | `etalcl` | 0.0649 | control stream `$OMEGA` `IIV CL`; equals Table 2 `omega CL (CV%) 25.9` |
 | `etalfdepot_oral` | 0.129 | control stream `$OMEGA` `IIV F3`; equals Table 2 `omega F oral (CV%) 37.1` |
 | `etalogitfdepot` | 0.708 | control stream `$OMEGA` `IIV F1`; equals Table 2 `omega F i.m.fast (CV%) 16.8` under the Table 2 footnote-c approximation |
-| `etalka2` | 0.521 | control stream `$OMEGA` `IIV KA2 LAI`; equals Table 2 `omega k a slow (CV%) 82.7` |
+| `etalka_depot2` | 0.521 | control stream `$OMEGA` `IIV KA2 LAI`; equals Table 2 `omega k a slow (CV%) 82.7` |
 | `etaiov_cl_1` .. `etaiov_cl_6` | 0.0167 | control stream `$OMEGA BLOCK(1) 0.0167` + five `SAME`; equals Table 2 `omega IOV (CV%) 13.0` |
 | `addSd_Cc_oral` | sqrt(317) = 17.80 ng/mL | control stream `$SIGMA 317 ; Add PO`; Table 2 `sigma add-oral (ng/mL) 18` |
 | `propSd_Cc_im` | sqrt(0.031) = 0.1761 | control stream `$SIGMA 0.031 ; Prop LAI`; Table 2 `sigma prop-LA (CV%) 18` |
@@ -153,9 +153,9 @@ logit_cv <- function(v) theta_fast * (1 - theta_fast) * sqrt(v) * 100
 omega_check <- tibble::tibble(
   Parameter = c("CL", "Foral", "Fi.m.fast", "kaslow", "IOV on CL"),
   `Encoded variance` = c(om("etalcl"), om("etalfdepot_oral"),
-                         om("etalogitfdepot"), om("etalka2"), om("etaiov_cl_1")),
+                         om("etalogitfdepot"), om("etalka_depot2"), om("etaiov_cl_1")),
   `Derived CV%` = c(logn_cv(om("etalcl")), logn_cv(om("etalfdepot_oral")),
-                    logit_cv(om("etalogitfdepot")), logn_cv(om("etalka2")),
+                    logit_cv(om("etalogitfdepot")), logn_cv(om("etalka_depot2")),
                     logn_cv(om("etaiov_cl_1"))),
   `Table 2 CV%` = c(25.9, 37.1, 16.8, 82.7, 13.0)
 )
@@ -183,7 +183,7 @@ percent.
 th <- function(nm) ini_df$est[!is.na(ini_df$name) & ini_df$name == nm]
 cl <- exp(th("lcl")); vc <- exp(th("lvc"))
 q  <- exp(th("lq"));  vp <- exp(th("lvp"))
-ka_fast <- exp(th("lka")); ka_slow <- exp(th("lka2"))
+ka_fast <- exp(th("lka")); ka_slow <- exp(th("lka_depot2"))
 
 kel <- cl / vc; k12 <- q / vc; k21 <- q / vp
 sum_k <- kel + k12 + k21

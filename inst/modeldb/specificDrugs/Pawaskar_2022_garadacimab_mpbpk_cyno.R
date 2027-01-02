@@ -19,12 +19,7 @@ Pawaskar_2022_garadacimab_mpbpk_cyno <- function() {
   # `depot` / `central`.
   dosing <- c("plasma", "depot")
 
-  paper_specific_parameters <- c(
-    "alpha_kal",
-    "aptt_int",
-    "aptt_slope",
-    "ltot"
-  )
+  paper_specific_parameters <- c("pow_kal_frac", "aptt_int", "aptt_slope", "vlymph")
 
   compartmentData <- list(
     plasma = list(
@@ -36,7 +31,7 @@ Pawaskar_2022_garadacimab_mpbpk_cyno <- function() {
     tight = list(analyte = "free garadacimab", units = "nmol/kg", specimen = "tissue", verified = TRUE),
     leaky = list(analyte = "free garadacimab", units = "nmol/kg", specimen = "tissue", verified = TRUE),
     lymph = list(analyte = "free garadacimab", units = "nmol/kg", specimen = "lymph", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "total FXII(a) (free + garadacimab-bound)",
       units = "nmol/mL",
       specimen = "plasma",
@@ -74,8 +69,8 @@ Pawaskar_2022_garadacimab_mpbpk_cyno <- function() {
     # ---- Step I: garadacimab PK (Table 1) ----
     lfdepot     <- log(0.529);   label("SC bioavailability (fraction)")                         # Table 1 Step I: F = 0.529 (RSE 17%); control stream BIO = 0.529
     lka         <- log(0.0227);  label("First-order SC absorption rate constant (1/h)")         # Table 1 Step I: ka = 0.0227 1/h (RSE 23%); control stream KABS = 0.0227
-    sigma_tight <- fixed(0.98);  label("Vascular reflection coefficient, tight tissues (unitless)") # Table 1 Step I: sigma1 = 0.98 (Fixed)
-    sigma_leaky <- 0.426;        label("Vascular reflection coefficient, leaky tissues (unitless)") # Table 1 Step I: sigma2 = 0.426 (RSE 14%)
+    reflection_vascular_tight <- fixed(0.98);  label("Vascular reflection coefficient, tight tissues (unitless)") # Table 1 Step I: sigma1 = 0.98 (Fixed)
+    reflection_vascular_leaky <- 0.426;        label("Vascular reflection coefficient, leaky tissues (unitless)") # Table 1 Step I: sigma2 = 0.426 (RSE 14%)
     lcl         <- log(0.215);   label("Linear plasma clearance of free garadacimab (mL/h/kg)") # Table 1 Step I: CLp = 0.215 mL/h/kg (RSE 14%)
 
     # ---- Step II: FXII(a) turnover, binding and kallikrein-activity assay (Table 1) ----
@@ -84,7 +79,7 @@ Pawaskar_2022_garadacimab_mpbpk_cyno <- function() {
     kint    <- 0.004;            label("Elimination rate constant of the garadacimab-FXII(a) complex (1/h)") # Table 1 Step II: kint = 0.004 1/h (RSE 17%)
     kon     <- fixed(140.4);     label("Second-order binding association rate constant (mL/nmol/h)") # Supplementary control stream $DES: KON = 140.4 (not tabulated in the article)
     koff    <- fixed(20.88);     label("Binding dissociation rate constant (1/h)")               # Supplementary control stream $DES: KOFF = 20.88 (not tabulated in the article)
-    alpha_kal <- 1.59;           label("Exponent of the FXIIa-mediated kallikrein activity assay on the free-FXII(a) fraction (unitless)") # Table 1 Step II: alpha = 1.59 (RSE 11%); control stream GAMMA
+    pow_kal_frac <- 1.59;           label("Exponent of the FXIIa-mediated kallikrein activity assay on the free-FXII(a) fraction (unitless)") # Table 1 Step II: alpha = 1.59 (RSE 11%); control stream GAMMA
 
     # ---- Step III: aPTT vs FXIIa-mediated kallikrein activity (Table 1, Eq 15) ----
     aptt_slope <- -0.259;        label("Power (log-log slope) of aPTT on fractional kallikrein activity (unitless)") # Table 1 Step III: AAT = -0.259 (RSE 8%)
@@ -92,11 +87,11 @@ Pawaskar_2022_garadacimab_mpbpk_cyno <- function() {
 
     # ---- Physiological parameters, 3.5 kg monkey (Table 1, control stream $DES) ----
     visf    <- fixed(210);       label("Total tissue interstitial fluid volume (mL/kg)")          # Table 1: ISF = 210 mL/kg
-    kp      <- fixed(0.4);       label("Fraction of interstitial fluid available to the antibody (unitless)") # Table 1: Kp = 0.4
+    f_isf_available      <- fixed(0.4);       label("Fraction of interstitial fluid available to the antibody (unitless)") # Table 1: Kp = 0.4
     v_plasma <- fixed(44.9);      label("Plasma volume (mL/kg)")                                   # Table 1: VP = 44.9 mL/kg
     vlymph  <- fixed(89.7);      label("Lymph volume, set equal to blood volume (mL/kg)")         # Table 1: VL = 89.7 mL/kg
-    ltot    <- fixed(3.51);      label("Total lymph flow rate (mL/h/kg)")                         # Table 1: L = 3.51 mL/h/kg
-    sigma_l  <- fixed(0.2);       label("Lymphatic capillary reflection coefficient (unitless)")   # Methods Step I: sigmaL assumed 0.2; control stream SIGMAL = 0.2
+    q_lymph_total    <- fixed(3.51);      label("Total lymph flow rate (mL/h/kg)")                         # Table 1: L = 3.51 mL/h/kg
+    reflection_lymph  <- fixed(0.2);       label("Lymphatic capillary reflection coefficient (unitless)")   # Methods Step I: sigmaL assumed 0.2; control stream SIGMAL = 0.2
   })
 
   model({
@@ -107,46 +102,46 @@ Pawaskar_2022_garadacimab_mpbpk_cyno <- function() {
     # Cao 2013 tissue partition, as written in the control stream: the tight
     # group holds 65% of the available ISF and receives 33% of lymph flow; the
     # leaky group holds 35% and receives 67%.
-    vtight <- 0.65 * visf * kp
-    vleaky <- 0.35 * visf * kp
-    l1 <- 0.33 * ltot
-    l2 <- 0.67 * ltot
+    vtight <- 0.65 * visf * f_isf_available
+    vleaky <- 0.35 * visf * f_isf_available
+    l1 <- 0.33 * q_lymph_total
+    l2 <- 0.67 * q_lymph_total
 
     # Quasi-steady-state binding (Eqs 10-12, 14). `plasma` holds total
     # garadacimab; `total_target` holds total FXII(a) as a concentration.
     kss <- (koff + kint) / kon
-    ctot <- plasma / v_plasma
-    cfree <- 0.5 * ((ctot - kss - total_target) +
-      sqrt((ctot - kss - total_target)^2 + 4 * ctot * kss))
-    complex_conc <- total_target * cfree / (kss + cfree)
-    rfree <- total_target * kss / (kss + cfree)
+    Cc_total <- plasma / v_plasma
+    Cc_unbound <- 0.5 * ((Cc_total - kss - target_total) +
+      sqrt((Cc_total - kss - target_total)^2 + 4 * Cc_total * kss))
+    complex_conc <- target_total * Cc_unbound / (kss + Cc_unbound)
+    target_unbound <- target_total * kss / (kss + Cc_unbound)
 
     ksyn <- kdeg * rbase
-    total_target(0) <- rbase
+    target_total(0) <- rbase
 
     # Only free drug distributes and is cleared by CLp; the complex stays in
     # plasma and is eliminated at kint (control stream DADT(1)-DADT(5)).
     d/dt(depot) <- -ka * depot
     d/dt(plasma) <- ka * depot -
-      cfree * (cl + l1 * (1 - sigma_tight) + l2 * (1 - sigma_leaky)) +
-      lymph * ltot / vlymph -
+      Cc_unbound * (cl + l1 * (1 - reflection_vascular_tight) + l2 * (1 - reflection_vascular_leaky)) +
+      lymph * q_lymph_total / vlymph -
       kint * complex_conc * v_plasma
-    d/dt(tight) <- cfree * l1 * (1 - sigma_tight) -
-      tight / vtight * l1 * (1 - sigma_l)
-    d/dt(leaky) <- cfree * l2 * (1 - sigma_leaky) -
-      leaky / vleaky * l2 * (1 - sigma_l)
-    d/dt(lymph) <- tight / vtight * l1 * (1 - sigma_l) +
-      leaky / vleaky * l2 * (1 - sigma_l) -
-      lymph * ltot / vlymph
-    d/dt(total_target) <- ksyn - kdeg * (total_target - complex_conc) -
+    d/dt(tight) <- Cc_unbound * l1 * (1 - reflection_vascular_tight) -
+      tight / vtight * l1 * (1 - reflection_lymph)
+    d/dt(leaky) <- Cc_unbound * l2 * (1 - reflection_vascular_leaky) -
+      leaky / vleaky * l2 * (1 - reflection_lymph)
+    d/dt(lymph) <- tight / vtight * l1 * (1 - reflection_lymph) +
+      leaky / vleaky * l2 * (1 - reflection_lymph) -
+      lymph * q_lymph_total / vlymph
+    d/dt(target_total) <- ksyn - kdeg * (target_total - complex_conc) -
       kint * complex_conc
 
     f(depot) <- fdepot
 
     # Outputs: total plasma garadacimab (nmol/mL), FXIIa-mediated kallikrein
     # activity (% of baseline, Eq 13) and aPTT (s, Eq 15).
-    Cc <- ctot
-    kal_frac <- (rfree / rbase)^alpha_kal
+    Cc <- Cc_total
+    kal_frac <- (target_unbound / rbase)^pow_kal_frac
     kallikrein_pct <- 100 * kal_frac
     aPTT <- aptt_int * kal_frac^aptt_slope
   })

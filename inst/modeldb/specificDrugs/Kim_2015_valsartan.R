@@ -31,7 +31,7 @@ Kim_2015_valsartan <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR in raw mL/min (NOT BSA-normalized). Stored under canonical CRCL per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 125.5 mL/min (Kim 2015 cohort mean; Table 1). Power-law effect on CL: (CRCL / 125.5)^cov_crcl_cl.",
+      notes = "Source column CLCR in raw mL/min (NOT BSA-normalized). Stored under canonical CRCL per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 125.5 mL/min (Kim 2015 cohort mean; Table 1). Power-law effect on CL: (CRCL / 125.5)^cov_crcl_cl.",
       source_name = "CLCR"
     )
   )

@@ -244,7 +244,7 @@ Fudio_2023_lurbinectedin <- function() {
     kd_aag_mass <- kd_aag * 0.784881
     kd_alb_mass <- kd_alb * 0.784881
     fu <- 1 / (1 + 0.01869 * AAG * 1e6 / kd_aag_mass + 0.01154 * ALB * 1e6 / kd_alb_mass)
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     propSdInd <- propSd * exp(etapropSd)
     Cc ~ prop(propSdInd)

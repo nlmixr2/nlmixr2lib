@@ -1,0 +1,890 @@
+---
+title: "Heterogeneous adipose blood flow PBPK for volatile anesthetics and cannabinoids (Levitt 2007)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Heterogeneous adipose blood flow PBPK for volatile anesthetics and cannabinoids (Levitt 2007)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Levitt (2007) quantified human adipose tissue blood-flow heterogeneity by
+extending the whole-body PKQuest physiologically based pharmacokinetic (PBPK)
+framework to split adipose tissue into `N = 1`, `2`, or `3` equal-mass
+compartments with distinct perfusion rates. The heterogeneity was first
+calibrated against 6-day uptake and washout data for three volatile anesthetics
+(isoflurane, sevoflurane, and desflurane; Yasuda et al. 1991), incorporating a
+16-compartment pulmonary perfusion-ventilation (V/Q) mismatch model, a
+venous-arterial shunt, and three time-varying physiological periods
+(anesthetized, recovering, and ambulatory). The resulting `N = 3` heterogeneous
+adipose blood-flow model (`0.095`, `0.031`, and `0.0059 L/min/kg`) was then
+tested unchanged against 3-day intravenous pharmacokinetic data for two
+highly lipid-soluble cannabinoids -- cannabinol (Johansson et al. 1987) and
+cannabidiol (Ohlsson et al. 1986) -- with only hepatic clearance and blood
+lipid fraction (`fl_blood = 0.0075`) adjusted.
+
+Five self-contained whole-body PBPK model files are packaged from this study,
+sharing the identical Table 3 standard-human physiology and `N = 3`
+heterogeneous adipose structure:
+
+* `Levitt_2007_cannabinol_pbpk` -- IV whole-body PBPK for cannabinol
+  (`lcl = log(1.0)` L/min, `koil_water = 257000`, `fl_blood = 0.0075`).
+* `Levitt_2007_cannabidiol_pbpk` -- IV whole-body PBPK for cannabidiol
+  (`lcl = log(1.3)` L/min, `koil_water = 24000`, `fl_blood = 0.0075`).
+* `Levitt_2007_isoflurane_pbpk` -- inhalation whole-body PBPK with 16-compartment
+  lung V/Q mismatch, shunt, and 3-period ventilation for isoflurane
+  (`pc_blood_air = 1.33`, `pc_water_air = 0.544`, `pc_oil_air = 88.2`).
+* `Levitt_2007_sevoflurane_pbpk` -- inhalation whole-body PBPK for sevoflurane
+  (`pc_blood_air = 0.62`, `pc_water_air = 0.37`, `pc_oil_air = 47.0`).
+* `Levitt_2007_desflurane_pbpk` -- inhalation whole-body PBPK for desflurane
+  (`pc_blood_air = 0.52`, `pc_water_air = 0.225`, `pc_oil_air = 17.9`).
+
+* Citation: `r rxode2::rxode(readModelDb("Levitt_2007_cannabinol_pbpk"))$reference`
+* Article: <https://doi.org/10.1186/1472-6904-7-1> (open access, BMC Clin Pharmacol 2007;7:1, PMCID PMC1797001)
+* Additional file 1 (Yasuda et al. average experimental anesthetic time-course data): <https://doi.org/10.1186/1472-6904-7-1> (`1472-6904-7-1-S1.xls`)
+* Additional file 2 (diffusion limitation and octanol/oil partition derivation): <https://doi.org/10.1186/1472-6904-7-1> (`1472-6904-7-1-S2.doc`)
+
+**Relationship to existing library models.** This paper extends the same
+PKQuest whole-body engine already packaged in `Levitt_2002_propranolol_pbpk`,
+`Levitt_2005_propofol_pbpk`, and `Levitt_2006_ramipril_pbpk`. Separately,
+`nlmixr2lib` also includes simpler empirical/compartmental models for
+isoflurane (`Hsu_2026_isoflurane_arterial`, `Hsu_2026_isoflurane_endtidal`,
+`Hsu_2026_isoflurane_mixedvenous`, two-compartment piglet models),
+sevoflurane (`Shin_2014_sevoflurane`, pediatric emergence PD model), and
+desflurane (`Lu_2024_desflurane_pig_*`, two-compartment porcine models), as
+well as population PK models for cannabidiol (`Hansen_2024_cannabidiol` and
+preclinical species models). The Levitt (2007) models are mechanistically
+distinct human whole-body PBPKs capturing multi-day adipose washout and
+pulmonary V/Q mismatch rather than duplicates of those empirical fits.
+
+# Population
+
+Four healthy young adult male volunteer cohorts informed the modeling in
+Levitt (2007, Methods):
+
+1. **Sevoflurane / Isoflurane_S study** (Yasuda et al. 1991, Anesth Analg):
+   `n = 7` healthy young male volunteers, mean age 23 years, weight 72 kg,
+   height 182 cm, Gallagher-calculated body fat 13.4%, mean anesthetized
+   alveolar ventilation `3.65 L/min`.
+2. **Desflurane / Isoflurane_D study** (Yasuda et al. 1991, Anesthesiology):
+   `n = 8` healthy young male volunteers, mean age 25 years, weight 76 kg,
+   height 182 cm, Gallagher-calculated body fat 15.4%, mean anesthetized
+   alveolar ventilation `3.9 L/min`. In both anesthetic studies, agents were
+   inhaled at constant inspired concentration for 30 min with 65% N2O (no
+   surgical intervention), followed by 150 min intubated washout, extubation
+   at 180 min, and 6-7 days of end-tidal gas sampling.
+3. **Cannabinol study** (Johansson et al. 1987): `n = 6` normal young male
+   volunteers, mean age 25 years, weight 72.17 kg, height 178.8 cm,
+   calculated body fat 15.1%, receiving a 2-min 20 mg IV infusion of
+   deuterium-labelled cannabinol with plasma GC/MS sampling for 3 days.
+4. **Cannabidiol study** (Ohlsson et al. 1986): `n = 5` normal young male
+   volunteers, mean age 26.4 years, weight 78.6 kg, height 183 cm, calculated
+   body fat 16.1%, receiving a 2-min 20 mg IV infusion of deuterium-labelled
+   cannabidiol with plasma GC/MS sampling for 3 days.
+
+The same metadata are stored programmatically in each model's `$population`
+list:
+
+```{r population}
+mods <- list(
+  cannabinol  = rxode2::rxode(readModelDb("Levitt_2007_cannabinol_pbpk")),
+  cannabidiol = rxode2::rxode(readModelDb("Levitt_2007_cannabidiol_pbpk")),
+  isoflurane  = rxode2::rxode(readModelDb("Levitt_2007_isoflurane_pbpk")),
+  sevoflurane = rxode2::rxode(readModelDb("Levitt_2007_sevoflurane_pbpk")),
+  desflurane  = rxode2::rxode(readModelDb("Levitt_2007_desflurane_pbpk"))
+)
+
+pop_tbl <- dplyr::bind_rows(lapply(names(mods), function(nm) {
+  p <- mods[[nm]]$population
+  tibble::tibble(
+    model = paste0("Levitt_2007_", nm, "_pbpk"),
+    species = p$species,
+    n_subjects = p$n_subjects,
+    weight = if (!is.null(p$weight_median)) p$weight_median else p$weight_range,
+    body_fat = p$body_fat_pct
+  )
+}))
+
+pop_tbl |>
+  dplyr::rename(
+    "Model" = model,
+    "Species" = species,
+    "Subjects (n)" = n_subjects,
+    "Body weight" = weight,
+    "Body fat (%)" = body_fat
+  ) |>
+  knitr::kable(caption = "Study cohort demographics stored in model population metadata.")
+```
+
+# Source trace
+
+Every `ini()` value carries an inline provenance comment in its model file
+under `inst/modeldb/specificDrugs/Levitt_2007_*_pbpk.R`. The table below
+collects all equations and parameters across the five models.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Standard-human organ weights, perfusions, and fat fractions (`Table 3`) | 70 kg, 20% fat; 15 tissue rows (`CO = 5.66 L/min`) | Levitt 2007 Table 3 & Figure 1 |
+| Organ water fractions `fW_i` (`blood 0.82`, `liver 0.70`, `portal 0.78`, `muscle 0.78`, `kidney/brain/heart/lung 0.80`, `skin 0.70`, `tendon/other 0.85`, `adipose 0.20`) | Organ-specific fractions | Levitt 2003 (PMC194216) Table 6, cited as ref [12] |
+| Venous / arterial blood volume split (`80%` / `20%`) | `0.8 * v_blood` / `0.2 * v_blood` | Levitt 2002 (PMC126244) Table 1 (`4.4` / `1.1 kg`), cited as ref [10] |
+| Partition equation `Tissue/Water = fW_i + fL_i * K_oil-wat` | Equations (2)-(4) | Levitt 2007 Methods eqs. (2)-(4) |
+| Heterogeneous `N = 3` adipose perfusions (`fperkg_adipose1..3`) | `0.095`, `0.031`, `0.0059 L/min/kg` (equal mass 1/3 each; mean `0.044`) | Levitt 2007 Table 1 & Table 3 |
+| Heterogeneous `N = 2` adipose perfusions (comparison) | `0.0739`, `0.0141 L/min/kg` (equal mass 1/2 each) | Levitt 2007 Table 1 & Figure 6 caption |
+| Homogeneous `N = 1` adipose perfusion (comparison) | `0.044 L/min/kg` | Levitt 2007 Results & Figure 3-5 captions |
+| Cannabinol hepatic clearance (`lcl`) | `1.0 L/min` (at study `Q_H = 1.78 L/min`) | Levitt 2007 Results ('PBPK model for cannabinol and cannabidiol') |
+| Cannabidiol hepatic clearance (`lcl`) | `1.3 L/min` (at study `Q_H = 1.91 L/min`) | Levitt 2007 Results ('PBPK model for cannabinol and cannabidiol') |
+| Cannabinoid blood lipid fraction (`fl_blood`) | `0.0075` | Levitt 2007 Table 3, Methods & Results |
+| Cannabinol / cannabidiol `koil_water` | `257,000` / `24,000` | Levitt 2007 Table 4 (gives `B/W = 1928`, `181`; `Adip/B = 106.6`, `106.1`) |
+| Cannabinol / cannabidiol `propSd` (WRE placeholder) | `0.18` / `0.45` | Levitt 2007 Results ('The WRE was 0.18 for cannabinol and 0.45 for cannabidiol') |
+| Isoflurane `pc_blood_air`, `pc_water_air`, `pc_oil_air` | `1.33`, `0.544`, `88.2` (`Adip/B = 53.2`) | Levitt 2007 Table 2 |
+| Sevoflurane `pc_blood_air`, `pc_water_air`, `pc_oil_air` | `0.62`, `0.37`, `47.0` (`Adip/B = 60.8`) | Levitt 2007 Table 2 |
+| Desflurane `pc_blood_air`, `pc_water_air`, `pc_oil_air` | `0.52`, `0.225`, `17.9` (`Adip/B = 27.7`) | Levitt 2007 Table 2 |
+| Standard alveolar gas volume (`v_alveolar_ref`) | `3.0 L` (at 70 kg, 20% fat) | PKQuest Manual Section 7.2 (p. 78), cited as ref [6] |
+| 16-compartment lung V/Q mismatch (`4 x 4` uncorrelated lognormal quantiles, base `sigma = 0.4 / sqrt(2)`) | `N1dim = 2`, `(2*N1dim)^2 = 16` | Levitt 2002 (PMC126244) Appendix V eqs. (24)-(28), cited as ref [10] |
+| Anesthetized alveolar ventilation (`q_alveolar_p1`) | `3.65 L/min` (sevoflurane / Isoflurane_S), `3.9 L/min` (desflurane / Isoflurane_D) | Levitt 2007 Results ('Early time volatile anesthetic...') & Figure 2 |
+| Period 3 ambulatory ventilation ratio (`q_alveolar_p3_ratio`) | `1.35` (`V3 = 1.35 * V1`) | Levitt 2007 Results ('Long time volatile anesthetic...') |
+| Period 1 V/Q mismatch multiplier (`sf_sd_ventilation_perfusion_anesthetized`) | `3.0` (`1.5` in Period 2, `1.0` in Period 3) | Levitt 2007 Methods & Results ('optimal fit ... sigma = 3') |
+| Venous-arterial shunt (`fshunt_p1`, `fshunt_p23`) | `0.08` (Period 1), `0.02` (Periods 2-3) | Levitt 2007 Methods ('8% during the first ... 2% during the second two periods') |
+| Protocol timing (`t_inhale`, `t_period1`, `t_period2`) | `30`, `180`, `430 min` | Levitt 2007 Methods ('Volatile anesthetic data and PBPK model') |
+| Anesthetic `propSd` placeholders | `0.0575` (isoflurane), `0.0648` (sevoflurane), `0.0477` (desflurane) | Levitt 2007 Table 5 Period 1 `N = 3` WRE |
+
+# Virtual cohort and experimental benchmark data
+
+All five PBPK models in Levitt (2007) are deterministic typical-subject models
+fitted to cohort-mean data (no between-subject variability was estimated). The
+average experimental volatile-anesthetic end-tidal partial-pressure ratios
+(`P_end_tidal / P_insp`) from Yasuda et al. (1991) are published in full in
+Levitt (2007) Additional file 1 and are embedded below to validate the
+inhalation models directly against the paper's Table 5 goodness-of-fit metrics.
+
+```{r benchmark-data}
+# Yasuda et al. (1991) cohort-mean end-tidal / inspired ratios from Levitt 2007
+# Additional file 1 (1472-6904-7-1-S1.xls).
+yasuda_sev <- tibble::tibble(
+  time = c(
+    0.1, 0.2, 0.3, 0.4, 0.55, 0.75, 1, 1.5, 2, 3, 5, 7.5, 10, 12.5, 15, 20, 25, 30,
+    30.1, 30.2, 30.3, 30.4, 30.5, 30.75, 31, 31.5, 32, 33, 35, 37.5, 40, 42.5, 45,
+    50, 55, 60, 70, 80, 90, 105, 120, 135, 150, 165, 180, 240, 270, 330, 430, 530,
+    640, 835, 1390, 2830, 4230, 5660, 7130, 8630
+  ),
+  Sevoflurane = c(
+    0.1762, 0.2814, 0.3555, 0.4066, 0.4631, 0.5216, 0.5631, 0.6139, 0.6416,
+    0.6819, 0.7266, 0.7612, 0.7893, 0.802, 0.8112, 0.8296, 0.8405, 0.8455,
+    0.6577, 0.5401, 0.4662, 0.4211, 0.3818, 0.3107, 0.2705, 0.2275, 0.1983,
+    0.1606, 0.1322, 0.1015, 0.08198, 0.07, 0.06144, 0.04822, 0.04098, 0.0345,
+    0.02721, 0.02084, 0.01845, 0.01396, 0.01207, 0.01037, 0.009189, 0.008112,
+    0.007412, 0.005843, 0.00475, 0.003209, 0.001926, 0.001391, 0.001016,
+    0.0006151, 0.0002868, 7.838e-05, 3.331e-05, 1.726e-05, 9.263e-06, 5.183e-06
+  ),
+  Isoflurane_S = c(
+    0.1563, 0.2349, 0.2883, 0.3347, 0.369, 0.4182, 0.4338, 0.4738, 0.4956,
+    0.5292, 0.5769, 0.6151, 0.6503, 0.665, 0.6765, 0.7016, 0.7162, 0.7254,
+    0.5565, 0.4672, 0.406, 0.3801, 0.3536, 0.3074, 0.2697, 0.2485, 0.2238,
+    0.1916, 0.1615, 0.1286, 0.108, 0.09385, 0.2126, 0.06703, 0.05838, 0.05045,
+    0.04332, 0.03125, 0.02848, 0.02218, 0.01923, 0.01699, 0.01503, 0.0135,
+    0.01226, 0.009715, 0.01885, 0.00588, 0.003658, 0.002714, 0.001927,
+    0.001319, 0.0006488, 0.0001806, 7.344e-05, 3.942e-05, 2.125e-05, 1.224e-05
+  )
+)
+
+yasuda_des <- tibble::tibble(
+  time = c(
+    0.1, 0.2, 0.3, 0.4, 0.5, 0.75, 1, 1.5, 2, 3, 5, 7.5, 10, 12.5, 15, 20, 25, 30,
+    30.1, 30.2, 30.3, 30.4, 30.5, 30.75, 31, 31.5, 32, 33, 35, 37.5, 40, 42.5, 45,
+    50, 55, 60, 70, 80, 90, 105, 120, 135, 150, 165, 180, 210, 240, 270, 330, 430,
+    530, 640, 835, 1390, 2830, 4230, 5660, 7130
+  ),
+  Desflurane = c(
+    0.1738, 0.2762, 0.3534, 0.4089, 0.4546, 0.5461, 0.5859, 0.6467, 0.6863,
+    0.7308, 0.7809, 0.8245, 0.8489, 0.8666, 0.8758, 0.8919, 0.9035, 0.9103,
+    0.688, 0.5955, 0.5153, 0.4622, 0.42, 0.3423, 0.2931, 0.2356, 0.2025,
+    0.1639, 0.1246, 0.09467, 0.0725, 0.05993, 0.05218, 0.04004, 0.03411, 0.0289,
+    0.02333, 0.01833, 0.01528, 0.01171, 0.01001, 0.008627, 0.007153, 0.006768,
+    0.005712, 0.004862, 0.004121, 0.003528, 0.002663, 0.001656, 0.001099,
+    0.0007514, 0.0004731, 0.0001685, 3.486e-05, 1.029e-05, 3.846e-06, 2.23e-06
+  ),
+  Isoflurane_D = c(
+    0.1414, 0.2145, 0.2636, 0.3024, 0.3439, 0.3913, 0.4155, 0.4559, 0.4805,
+    0.5181, 0.5625, 0.6064, 0.637, 0.6601, 0.6777, 0.7059, 0.7244, 0.734,
+    0.5481, 0.4799, 0.4219, 0.3867, 0.3579, 0.3126, 0.2832, 0.2476, 0.2174,
+    0.1906, 0.1577, 0.1301, 0.1061, 0.09052, 0.07894, 0.06213, 0.05267, 0.0444,
+    0.03729, 0.03042, 0.02566, 0.02047, 0.01843, 0.0165, 0.01417, 0.01361,
+    0.01127, 0.009738, 0.008903, 0.007698, 0.006122, 0.004111, 0.002999,
+    0.002248, 0.001606, 0.000785, 0.0002074, 8.114e-05, 4.132e-05, 2.17e-05
+  )
+)
+
+obs_all <- dplyr::bind_rows(
+  yasuda_sev |>
+    tidyr::pivot_longer(c(Sevoflurane, Isoflurane_S),
+                        names_to = "arm", values_to = "obs"),
+  yasuda_des |>
+    tidyr::pivot_longer(c(Desflurane, Isoflurane_D),
+                        names_to = "arm", values_to = "obs")
+) |>
+  dplyr::mutate(
+    # Two rows in Additional file 1 for Isoflurane_S (t = 45 min, 0.2126;
+    # t = 270 min, 0.01885) are >3x above adjacent smooth points and appear
+    # to be spreadsheet transcription outliers (excluded from WRE summary).
+    outlier = (arm == "Isoflurane_S" & time %in% c(45, 270))
+  )
+```
+
+# Simulation
+
+We solve all four volatile-anesthetic study arms under the `N = 3` (optimal
+heterogeneous), `N = 2` (two-compartment heterogeneous), and `N = 1`
+(homogeneous `0.044 L/min/kg`) adipose parameterizations, and both cannabinoid
+cohorts (`Levitt_2007_cannabinol_pbpk` and `Levitt_2007_cannabidiol_pbpk`)
+following a 20 mg 2-min IV infusion into `venous`.
+
+```{r simulate-anesthetics}
+solve_anesthetic <- function(mod, wt, bf, times, q_p1 = NULL,
+                             adip_perfs = NULL, sigma_p1 = NULL,
+                             v3_ratio = NULL, muscle_p3 = NULL) {
+  m <- rxode2::zeroRe(mod, which = "sigma")
+  if (!is.null(q_p1))      m <- m |> rxode2::ini(q_alveolar_p1 = q_p1)
+  if (!is.null(adip_perfs)) {
+    m <- m |> rxode2::ini(
+      fperkg_adipose1 = adip_perfs[1],
+      fperkg_adipose2 = adip_perfs[2],
+      fperkg_adipose3 = adip_perfs[3]
+    )
+  }
+  if (!is.null(sigma_p1))  m <- m |> rxode2::ini(sf_sd_ventilation_perfusion_anesthetized = sigma_p1)
+  if (!is.null(v3_ratio))  m <- m |> rxode2::ini(q_alveolar_p3_ratio = v3_ratio)
+  if (!is.null(muscle_p3)) m <- m |> rxode2::ini(fperkg_muscle_p3 = muscle_p3)
+
+  t_grid <- sort(unique(c(0, 30, 180, 430, times)))
+  ev <- rxode2::et(time = t_grid)
+  ev$WT <- wt
+  ev$BODYFAT_PCT <- bf
+
+  sol <- rxode2::rxSolve(m, events = ev, rtol = 1e-8, atol = 1e-11, maxsteps = 50000) |>
+    as.data.frame()
+  stopifnot(!anyNA(sol$Cc), all(sol$Cc >= -1e-6 * max(sol$Cc)))
+  sol
+}
+
+va_grid <- sort(unique(c(
+  0, seq(0.1, 1, by = 0.1), seq(1.5, 30, by = 0.5),
+  seq(30.1, 32, by = 0.1), seq(33, 60, by = 1),
+  seq(65, 180, by = 5), seq(190, 430, by = 10),
+  seq(450, 1440, by = 30), seq(1500, 8640, by = 120),
+  yasuda_sev$time, yasuda_des$time
+)))
+
+arm_specs <- tibble::tribble(
+  ~arm,           ~model_key,    ~wt, ~bf,  ~q_p1,
+  "Isoflurane_S", "isoflurane",  72,  13.4, 3.65,
+  "Isoflurane_D", "isoflurane",  76,  15.4, 3.90,
+  "Sevoflurane",  "sevoflurane", 72,  13.4, 3.65,
+  "Desflurane",   "desflurane",  76,  15.4, 3.90
+)
+
+# For N = 2 (two equal-mass adipose compartments at 0.0739 and 0.0141 L/min/kg),
+# we test the N = 3 optimal (0.095, 0.031, 0.0059) vs N = 1 homogeneous (0.044).
+sim_va_n3 <- dplyr::bind_rows(lapply(seq_len(nrow(arm_specs)), function(i) {
+  r <- arm_specs[i, ]
+  solve_anesthetic(mods[[r$model_key]], r$wt, r$bf, va_grid, q_p1 = r$q_p1) |>
+    dplyr::mutate(arm = r$arm, adipose_model = "N = 3 (heterogeneous)")
+}))
+
+sim_va_n1 <- dplyr::bind_rows(lapply(seq_len(nrow(arm_specs)), function(i) {
+  r <- arm_specs[i, ]
+  solve_anesthetic(mods[[r$model_key]], r$wt, r$bf, va_grid, q_p1 = r$q_p1,
+                   adip_perfs = c(0.044, 0.044, 0.044)) |>
+    dplyr::mutate(arm = r$arm, adipose_model = "N = 1 (homogeneous)")
+}))
+
+sim_va_all <- dplyr::bind_rows(sim_va_n3, sim_va_n1)
+```
+
+```{r simulate-cannabinoids}
+solve_cannabinoid <- function(mod, wt, bf, t_max = 4320, adip_perfs = NULL, cl_val = NULL) {
+  m <- rxode2::zeroRe(mod, which = "sigma")
+  if (!is.null(adip_perfs)) {
+    m <- m |> rxode2::ini(
+      fperkg_adipose1 = adip_perfs[1],
+      fperkg_adipose2 = adip_perfs[2],
+      fperkg_adipose3 = adip_perfs[3]
+    )
+  }
+  if (!is.null(cl_val)) m <- m |> rxode2::ini(lcl = log(cl_val))
+
+  t_grid <- sort(unique(c(
+    seq(0, 10, by = 0.5),
+    seq(12, 60, by = 2),
+    seq(65, 500, by = 5),
+    seq(520, min(4320, t_max), by = 20),
+    if (t_max > 4320) seq(4320, t_max, by = 60) else numeric(0)
+  )))
+  ev <- rxode2::et(amt = 20, dur = 2, cmt = "venous", time = 0) |>
+    rxode2::et(t_grid)
+  ev$WT <- wt
+  ev$BODYFAT_PCT <- bf
+
+  sol <- rxode2::rxSolve(m, events = ev, rtol = 1e-8, atol = 1e-11, maxsteps = 50000) |>
+    as.data.frame()
+  stopifnot(!anyNA(sol$Cc), all(sol$Cc >= -1e-6 * max(sol$Cc)))
+  sol
+}
+
+sim_cbn_n3 <- solve_cannabinoid(mods$cannabinol,  72.17, 15.1) |>
+  dplyr::mutate(drug = "Cannabinol", adipose_model = "N = 3 (heterogeneous)")
+sim_cbn_n1 <- solve_cannabinoid(mods$cannabinol,  72.17, 15.1,
+                                adip_perfs = c(0.044, 0.044, 0.044)) |>
+  dplyr::mutate(drug = "Cannabinol", adipose_model = "N = 1 (homogeneous)")
+sim_cbd_n3 <- solve_cannabinoid(mods$cannabidiol, 78.6, 16.1) |>
+  dplyr::mutate(drug = "Cannabidiol", adipose_model = "N = 3 (heterogeneous)")
+sim_cbd_n1 <- solve_cannabinoid(mods$cannabidiol, 78.6, 16.1,
+                                adip_perfs = c(0.044, 0.044, 0.044)) |>
+  dplyr::mutate(drug = "Cannabidiol", adipose_model = "N = 1 (homogeneous)")
+
+sim_cannab <- dplyr::bind_rows(sim_cbn_n3, sim_cbn_n1, sim_cbd_n3, sim_cbd_n1)
+```
+
+# Replicate published figures
+
+## Figures 3 and 4: Early-time Isoflurane_S uptake, adipose perfusion, and V/Q mismatch
+
+During the first 180 min (anesthetized Period 1), adipose tissue behaves like an
+infinite sink, so early-time kinetics depend on total adipose blood flow (`FT`)
+and pulmonary V/Q mismatch (`sigma`). At `sigma = 3`, end-tidal partial
+pressure exceeds arterial partial pressure by roughly 20% at the end of the
+30-min uptake phase (paper text reports ~17%).
+
+```{r figure-4, fig.cap = "Replicates Figure 4 of Levitt (2007): Isoflurane_S end-tidal (black) vs arterial (red) P/P_insp for V/Q mismatch sigma = 1 (normal) and sigma = 3 (anesthetized optimal), overlaid with Yasuda et al. experimental end-tidal data (squares)."}
+sim_sig <- dplyr::bind_rows(
+  solve_anesthetic(mods$isoflurane, 72, 13.4, va_grid[va_grid <= 180],
+                   q_p1 = 3.65, sigma_p1 = 1.0) |>
+    dplyr::mutate(sigma_label = "sigma = 1 (normal)"),
+  solve_anesthetic(mods$isoflurane, 72, 13.4, va_grid[va_grid <= 180],
+                   q_p1 = 3.65, sigma_p1 = 3.0) |>
+    dplyr::mutate(sigma_label = "sigma = 3 (anesthetized optimal)")
+)
+
+# Verify end-tidal > arterial at t = 30 min under sigma = 3
+t30_sig3 <- sim_sig |>
+  dplyr::filter(sigma_label == "sigma = 3 (anesthetized optimal)", time == 30)
+et_art_ratio <- t30_sig3$Cc / t30_sig3$C_arterial_gas
+stopifnot(et_art_ratio > 1.12, et_art_ratio < 1.30)
+
+sim_sig_long <- sim_sig |>
+  dplyr::select(time, sigma_label, End_tidal = Cc, Arterial = C_arterial_gas) |>
+  tidyr::pivot_longer(c(End_tidal, Arterial), names_to = "site", values_to = "ratio")
+
+obs_isoS_early <- obs_all |>
+  dplyr::filter(arm == "Isoflurane_S", time <= 180, !outlier)
+
+ggplot(sim_sig_long, aes(time, ratio, colour = site)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(
+    data = obs_isoS_early,
+    aes(x = time, y = obs),
+    inherit.aes = FALSE, shape = 0, size = 1.6, alpha = 0.75
+  ) +
+  facet_wrap(~sigma_label) +
+  scale_colour_manual(values = c(End_tidal = "black", Arterial = "firebrick")) +
+  labs(
+    x = "Time (min)",
+    y = "Partial pressure ratio (P / P_insp)",
+    colour = "Site",
+    title = "Figure 4: Early-time Isoflurane_S end-tidal vs arterial P/P_insp",
+    caption = "Replicates Figure 4 of Levitt (2007). Squares: Yasuda et al. Additional file 1 data."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figures 5, 7, and 8: Long-time 6-day washout (N = 1 homogeneous vs N = 3 heterogeneous)
+
+At times beyond 430 min (ambulatory Period 3), the homogeneous `N = 1` adipose
+model (`0.044 L/min/kg`) severely underpredicts the multi-day washout tail for
+all four anesthetic datasets, whereas the `N = 3` heterogeneous model (`0.095`,
+`0.031`, `0.0059 L/min/kg`) matches the 6-day washout across all three agents.
+
+```{r figures-5-7, fig.cap = "Replicates Figures 5 and 7 of Levitt (2007): 6-day semi-log washout for N = 3 heterogeneous (black) vs N = 1 homogeneous (red dashed) adipose perfusion across all four Yasuda datasets (squares)."}
+sim_va_plot <- sim_va_all |>
+  dplyr::filter(time >= 30, Cc > 1e-7)
+
+obs_long <- obs_all |>
+  dplyr::filter(time >= 30, !outlier)
+
+ggplot(sim_va_plot, aes(time, Cc, colour = adipose_model, linetype = adipose_model)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(
+    data = obs_long,
+    aes(x = time, y = obs),
+    inherit.aes = FALSE, shape = 0, size = 1.5, alpha = 0.8
+  ) +
+  facet_wrap(~arm, scales = "free_y") +
+  scale_y_log10() +
+  scale_colour_manual(values = c("N = 3 (heterogeneous)" = "black",
+                                 "N = 1 (homogeneous)" = "firebrick")) +
+  scale_linetype_manual(values = c("N = 3 (heterogeneous)" = "solid",
+                                   "N = 1 (homogeneous)" = "dashed")) +
+  labs(
+    x = "Time (min)",
+    y = "End-tidal / inspired ratio (P / P_insp)",
+    colour = "Adipose model",
+    linetype = "Adipose model",
+    title = "Figures 5 & 7: 6-day anesthetic washout (N = 3 vs N = 1 adipose)",
+    caption = "Replicates Figures 5 and 7 of Levitt (2007). Squares: Yasuda et al. Additional file 1 data."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+### Quantitative comparison against Table 5 (WRE across all 3 time periods)
+
+```{r table-5-check}
+wre_check <- obs_all |>
+  dplyr::filter(!outlier) |>
+  dplyr::mutate(
+    period = dplyr::case_when(
+      time <= 180 ~ "Period 1 (0-180 min)",
+      time <= 430 ~ "Period 2 (180-430 min)",
+      TRUE        ~ "Period 3 (>430 min)"
+    )
+  ) |>
+  dplyr::inner_join(
+    sim_va_n3 |> dplyr::select(arm, time, pred_n3 = Cc),
+    by = c("arm", "time")
+  ) |>
+  dplyr::inner_join(
+    sim_va_n1 |> dplyr::select(arm, time, pred_n1 = Cc),
+    by = c("arm", "time")
+  ) |>
+  dplyr::group_by(arm, period) |>
+  dplyr::summarise(
+    n_pts = dplyr::n(),
+    wre_n1 = mean(abs(pred_n1 - obs) / pred_n1),
+    wre_n3 = mean(abs(pred_n3 - obs) / pred_n3),
+    .groups = "drop"
+  )
+
+paper_t5 <- tibble::tribble(
+  ~arm,           ~period,                  ~paper_wre_n1, ~paper_wre_n3,
+  "Isoflurane_S", "Period 1 (0-180 min)",   0.062,         0.0575,
+  "Isoflurane_S", "Period 2 (180-430 min)", 0.410,         0.169,
+  "Isoflurane_S", "Period 3 (>430 min)",    0.440,         0.125,
+  "Isoflurane_D", "Period 1 (0-180 min)",   0.047,         0.0375,
+  "Isoflurane_D", "Period 2 (180-430 min)", 0.370,         0.131,
+  "Isoflurane_D", "Period 3 (>430 min)",    0.320,         0.119,
+  "Sevoflurane",  "Period 1 (0-180 min)",   0.0729,        0.0648,
+  "Sevoflurane",  "Period 2 (180-430 min)", 0.390,         0.192,
+  "Sevoflurane",  "Period 3 (>430 min)",    0.360,         0.103,
+  "Desflurane",   "Period 1 (0-180 min)",   0.0869,        0.0477,
+  "Desflurane",   "Period 2 (180-430 min)", 0.323,         0.119,
+  "Desflurane",   "Period 3 (>430 min)",    5.080,         0.139
+)
+
+wre_cmp <- wre_check |>
+  dplyr::left_join(paper_t5, by = c("arm", "period"))
+
+# Assert N = 3 dramatically beats N = 1 in Period 3 for every dataset
+p3_rows <- wre_cmp |> dplyr::filter(period == "Period 3 (>430 min)")
+stopifnot(nrow(p3_rows) == 4L, all(p3_rows$wre_n3 < 0.16), all(p3_rows$wre_n1 > 2 * p3_rows$wre_n3))
+
+wre_cmp |>
+  dplyr::select(arm, period, n_pts, paper_wre_n1, wre_n1, paper_wre_n3, wre_n3) |>
+  dplyr::rename(
+    "Dataset" = arm,
+    "Time period" = period,
+    "Points (n)" = n_pts,
+    "Paper N=1 WRE" = paper_wre_n1,
+    "Model N=1 WRE" = wre_n1,
+    "Paper N=3 WRE" = paper_wre_n3,
+    "Model N=3 WRE" = wre_n3
+  ) |>
+  knitr::kable(
+    digits = 4,
+    caption = "Goodness-of-fit comparison (average weighted residual error, WRE) against Levitt (2007) Table 5 across all four datasets and three time periods."
+  )
+```
+
+## Figures 9 and 10: Sensitivity to Period 3 ventilation and muscle blood flow
+
+Levitt (2007) showed that Period 3 washout has only modest sensitivity to
+ambulatory alveolar ventilation (`V3/V1` from `1.0` to `1.7`, Figure 9) and is
+virtually invariant to a 10-fold increase in Period 3 muscle blood flow
+(`0.0225` to `0.225 L/min/kg`, Figure 10).
+
+```{r figure-10, fig.cap = "Replicates Figure 10 of Levitt (2007): 10-fold increase in Period 3 muscle perfusion (0.0225 vs 0.225 L/min/kg) produces nearly superimposed 6-day Isoflurane_S curves."}
+sim_f10 <- dplyr::bind_rows(
+  solve_anesthetic(mods$isoflurane, 72, 13.4, va_grid, q_p1 = 3.65, muscle_p3 = 0.0225) |>
+    dplyr::mutate(muscle_flow = "Resting (0.0225 L/min/kg)"),
+  solve_anesthetic(mods$isoflurane, 72, 13.4, va_grid, q_p1 = 3.65, muscle_p3 = 0.225) |>
+    dplyr::mutate(muscle_flow = "10x ambulatory (0.225 L/min/kg)")
+)
+
+# Confirm curves stay within 5% throughout Period 3 (> 500 min)
+f10_wide <- sim_f10 |>
+  dplyr::filter(time >= 500) |>
+  dplyr::select(time, muscle_flow, Cc) |>
+  tidyr::pivot_wider(names_from = muscle_flow, values_from = Cc)
+max_muscle_diff <- max(abs(f10_wide[[2]] - f10_wide[[3]]) / f10_wide[[2]])
+stopifnot(max_muscle_diff < 0.05)
+
+sim_f10 |>
+  dplyr::filter(time >= 30, Cc > 1e-6) |>
+  ggplot(aes(time, Cc, colour = muscle_flow, linetype = muscle_flow)) +
+  geom_line(linewidth = 0.85) +
+  scale_y_log10() +
+  scale_colour_manual(values = c("Resting (0.0225 L/min/kg)" = "black",
+                                 "10x ambulatory (0.225 L/min/kg)" = "firebrick")) +
+  labs(
+    x = "Time (min)",
+    y = "End-tidal / inspired ratio (P / P_insp)",
+    colour = "Period 3 muscle perfusion",
+    linetype = "Period 3 muscle perfusion",
+    title = "Figure 10: Insensitivity of multi-day Isoflurane_S washout to muscle flow",
+    caption = "Replicates Figure 10 of Levitt (2007). Curves superimpose within <5% after 500 min."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figures 12 and 13: Cannabinol and cannabidiol 3-day washout (N = 3 vs N = 1)
+
+Applying the identical `N = 3` heterogeneous adipose perfusion rates unchanged
+to a 20 mg 2-min IV infusion of cannabinol (`CL = 1.0 L/min`) and cannabidiol
+(`CL = 1.3 L/min`) sustains the 3-day plasma tail well above the homogeneous
+`N = 1` curve.
+
+```{r figures-12-13, fig.cap = "Replicates Figures 12 and 13 of Levitt (2007): 3-day venous concentration profiles after a 20 mg 2-min IV infusion of cannabinol and cannabidiol under N = 3 heterogeneous (black) vs N = 1 homogeneous (red dashed) adipose perfusion."}
+sim_cannab |>
+  dplyr::filter(time >= 2) |>
+  ggplot(aes(time, Cc, colour = adipose_model, linetype = adipose_model)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~drug, scales = "free_y") +
+  scale_y_log10() +
+  scale_colour_manual(values = c("N = 3 (heterogeneous)" = "black",
+                                 "N = 1 (homogeneous)" = "firebrick")) +
+  scale_linetype_manual(values = c("N = 3 (heterogeneous)" = "solid",
+                                   "N = 1 (homogeneous)" = "dashed")) +
+  labs(
+    x = "Time (min)",
+    y = "Plasma concentration (ug/L)",
+    colour = "Adipose model",
+    linetype = "Adipose model",
+    title = "Figures 12 & 13: Cannabinol and cannabidiol 3-day IV washout",
+    caption = "Replicates Figures 12 and 13 of Levitt (2007) for a 20 mg 2-min IV infusion."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 14: Persistent lipophilic compounds limit (CL = 1.0 vs 0.01 L/min)
+
+When hepatic clearance is high (`1.0 L/min`, cannabinol), the 20-day residual
+concentration under `N = 3` exceeds `N = 1` by roughly an order of magnitude
+and exceeds the well-stirred 1-compartment limit `C(t) = (Dose / Veq) * exp(-t * CL / Veq)`
+by two orders of magnitude. When hepatic clearance drops 100-fold to
+`0.01 L/min` (approaching persistent organic pollutants such as dioxins and
+PCBs), clearance becomes rate-limiting and all three curves converge after ~10
+days.
+
+```{r figure-14, fig.cap = "Replicates Figure 14 of Levitt (2007): 20-day cannabinol washout comparing N = 3 (black), N = 1 (red), and the well-stirred 1-compartment limit (green) at CL = 1.0 vs 0.01 L/min."}
+t_20d <- 20 * 1440 # 28,800 min
+
+# Equilibrium volume of distribution Veq = sum(v_i * pc_i) for cannabinol cohort
+# (WT = 72.17 kg, BODYFAT_PCT = 15.1%, fLB = 0.0075, Koil_wat = 257,000):
+veq_cbn <- 72.17 * 0.151 / 0.0075 # approx 1453 L (sum of lipid / fLB)
+
+sim_f14 <- dplyr::bind_rows(lapply(c(1.0, 0.01), function(cl_v) {
+  s3 <- solve_cannabinoid(mods$cannabinol, 72.17, 15.1, t_max = t_20d, cl_val = cl_v) |>
+    dplyr::mutate(model_type = "PBPK N = 3", cl_label = paste0("CL = ", cl_v, " L/min"))
+  s1 <- solve_cannabinoid(mods$cannabinol, 72.17, 15.1, t_max = t_20d,
+                          adip_perfs = c(0.044, 0.044, 0.044), cl_val = cl_v) |>
+    dplyr::mutate(model_type = "PBPK N = 1", cl_label = paste0("CL = ", cl_v, " L/min"))
+  s0 <- tibble::tibble(
+    time = s3$time,
+    Cc = (20000 / veq_cbn) * exp(-s3$time * cl_v / veq_cbn),
+    model_type = "1-cmt well-mixed",
+    cl_label = paste0("CL = ", cl_v, " L/min")
+  )
+  dplyr::bind_rows(s3, s1, s0)
+}))
+
+# Verify Figure 14 qualitative claim: at t = 20 days and CL = 1.0, N=3 >> N=1;
+# at CL = 0.01, N=3 and N=1 agree within 5%.
+d20_hi <- sim_f14 |> dplyr::filter(cl_label == "CL = 1 L/min", time == t_20d)
+d20_lo <- sim_f14 |> dplyr::filter(cl_label == "CL = 0.01 L/min", time == t_20d)
+ratio_hi <- d20_hi$Cc[d20_hi$model_type == "PBPK N = 3"] /
+  d20_hi$Cc[d20_hi$model_type == "PBPK N = 1"]
+ratio_lo <- d20_lo$Cc[d20_lo$model_type == "PBPK N = 3"] /
+  d20_lo$Cc[d20_lo$model_type == "PBPK N = 1"]
+stopifnot(ratio_hi > 5, abs(ratio_lo - 1) < 0.05)
+
+sim_f14 |>
+  dplyr::filter(time >= 60, Cc > 1e-6) |>
+  ggplot(aes(time / 1440, Cc, colour = model_type)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~cl_label, scales = "free_y") +
+  scale_y_log10() +
+  scale_colour_manual(values = c("PBPK N = 3" = "black",
+                                 "PBPK N = 1" = "firebrick",
+                                 "1-cmt well-mixed" = "forestgreen")) +
+  labs(
+    x = "Time (days)",
+    y = "Plasma concentration (ug/L)",
+    colour = "Model",
+    title = "Figure 14: Adipose-flow sensitivity vanishes at low hepatic clearance",
+    caption = "Replicates Figure 14 of Levitt (2007) for 20 mg IV cannabinol over 20 days."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+## Cannabinoids (20 mg 2-min IV infusion)
+
+We compute noncompartmental metrics (`Cmax`, `Tmax`, `AUC0-inf`, `CL`, `Vss`,
+and terminal `half-life`) using `PKNCA` over a long washout horizon (up to 40
+days so `AUC_%extrap` is small despite the slow `0.0059 L/min/kg` adipose
+compartment) and verify simulated `AUC0-inf` and `CL` against the exact
+theoretical values implied by the paper's hepatic blood clearances (`1.0 L/min`
+for cannabinol -> `AUC0-inf = 20,000 ug*min/L`; `1.3 L/min` for cannabidiol ->
+`AUC0-inf = 15,384.6 ug*min/L`).
+
+```{r pknca-cannabinoids}
+t_long_cb <- sort(unique(c(
+  seq(0, 10, by = 0.25),
+  seq(12, 60, by = 2),
+  seq(65, 1440, by = 10),
+  seq(1500, 60000, by = 120)
+)))
+
+make_cb_nca_sim <- function(mod, wt, bf, trt, subj_id) {
+  ev <- rxode2::et(amt = 20, dur = 2, cmt = "venous", time = 0) |>
+    rxode2::et(t_long_cb)
+  ev$WT <- wt
+  ev$BODYFAT_PCT <- bf
+  sol <- rxode2::rxSolve(rxode2::zeroRe(mod, which = "sigma"), events = ev,
+                         rtol = 1e-8, atol = 1e-11, maxsteps = 100000) |>
+    as.data.frame()
+  stopifnot(!anyNA(sol$Cc), all(sol$Cc >= -1e-6 * max(sol$Cc)))
+  sol |>
+    dplyr::transmute(id = subj_id, time = time, Cc = pmax(Cc, 0), treatment = trt)
+}
+
+cb_nca_df <- dplyr::bind_rows(
+  make_cb_nca_sim(mods$cannabinol,  72.17, 15.1, "Cannabinol 20 mg IV",  1L),
+  make_cb_nca_sim(mods$cannabidiol, 78.60, 16.1, "Cannabidiol 20 mg IV", 2L)
+) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee time = 0 anchor per (id, treatment).
+cb_nca_df <- dplyr::bind_rows(
+  cb_nca_df,
+  cb_nca_df |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+# Dose in ug (20 mg = 20,000 ug) so ug / (ug/L * min) = L/min directly.
+cb_dose_df <- tibble::tibble(
+  id = c(1L, 2L),
+  time = c(0, 0),
+  amt = c(20000, 20000),
+  treatment = c("Cannabinol 20 mg IV", "Cannabidiol 20 mg IV")
+)
+
+cb_conc_obj <- PKNCA::PKNCAconc(cb_nca_df, Cc ~ time | treatment + id,
+                                concu = "ug/L", timeu = "min")
+cb_dose_obj <- PKNCA::PKNCAdose(cb_dose_df, amt ~ time | treatment + id,
+                                doseu = "ug")
+cb_intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  cl.obs = TRUE,
+  vss.obs = TRUE,
+  half.life = TRUE
+)
+cb_nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(cb_conc_obj, cb_dose_obj,
+                                             intervals = cb_intervals))
+
+cb_ref <- tibble::tribble(
+  ~treatment,             ~aucinf.obs, ~cl.obs,
+  "Cannabinol 20 mg IV",  20000.0,     1.00,
+  "Cannabidiol 20 mg IV", 15384.6,     1.30
+)
+
+cb_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = cb_nca_res,
+  reference = cb_ref,
+  by = "treatment",
+  units = c(aucinf.obs = "ug*min/L", cl.obs = "L/min"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cb_cmp,
+  caption = "Simulated vs theoretical mass-balance NCA for cannabinoids (20 mg 2-min IV infusion). * differs by >5%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Full NCA summary for cannabinoids (renamed by column name, never positional col.names)
+cb_summary <- as.data.frame(cb_nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, cl.obs, vss.obs, half.life)
+
+cb_summary |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax (ug/L)" = cmax,
+    "Tmax (min)" = tmax,
+    "AUClast (ug*min/L)" = auclast,
+    "AUC0-inf (ug*min/L)" = aucinf.obs,
+    "CL (L/min)" = cl.obs,
+    "Vss (L)" = vss.obs,
+    "Terminal t1/2 (min)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Full PKNCA summary for cannabinol and cannabidiol (N = 3 heterogeneous adipose PBPK)."
+  )
+```
+
+## Volatile anesthetics (30-min constant inspired exposure)
+
+We also run `PKNCA` on the four volatile-anesthetic end-tidal `P / P_insp`
+profiles (0 to 6 days) and compare the simulated peak end-tidal ratio (`Cmax`
+at `t = 30 min`) directly against the observed 30-min values in Levitt (2007)
+Additional file 1.
+
+```{r pknca-anesthetics}
+va_nca_df <- sim_va_n3 |>
+  dplyr::mutate(
+    id = match(arm, arm_specs$arm),
+    treatment = arm,
+    Cc = pmax(Cc, 0)
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+
+va_nca_df <- dplyr::bind_rows(
+  va_nca_df,
+  va_nca_df |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+va_dose_df <- tibble::tibble(
+  id = seq_len(nrow(arm_specs)),
+  time = 0,
+  amt = 1,
+  treatment = arm_specs$arm
+)
+
+va_conc_obj <- PKNCA::PKNCAconc(va_nca_df, Cc ~ time | treatment + id,
+                                concu = "fraction", timeu = "min")
+va_dose_obj <- PKNCA::PKNCAdose(va_dose_df, amt ~ time | treatment + id,
+                                doseu = "fraction")
+va_intervals <- data.frame(
+  start = 0,
+  end = max(va_nca_df$time),
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+va_nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(va_conc_obj, va_dose_obj,
+                                             intervals = va_intervals))
+
+va_ref <- obs_all |>
+  dplyr::filter(time == 30) |>
+  dplyr::transmute(treatment = arm, cmax = obs, tmax = 30)
+
+va_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = va_nca_res,
+  reference = va_ref,
+  by = "treatment",
+  units = c(cmax = "P/P_insp", tmax = "min"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  va_cmp,
+  caption = "Simulated vs observed (Additional file 1) peak end-tidal ratio at 30 min across all four volatile anesthetic arms. * differs by >5%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+# Assumptions and deviations
+
+* **Organ water fractions (`fW_i`) and vascular split from cited PKQuest papers.**
+  Levitt (2007) eq. (2) writes `Tissue/Water = fW_i + fL_i * K_oil-wat` and
+  tabulates `fL_i` in Table 3 while referencing the standard PKQuest tissue set
+  (`Levitt 2002`, PMC126244; `Levitt 2003`, PMC194216). Organ water fractions
+  `fW_i` are taken from Levitt (2003) Table 6 (`blood 0.82`, `liver/skin 0.70`,
+  `portal/muscle 0.78`, `kidney/brain/heart/lung 0.80`, `tendon/other 0.85`,
+  `adipose 0.20`), and the blood pool is split `80%` venous / `20%` arterial as
+  in Levitt (2002) Table 1 (`4.4` / `1.1 kg`) and `Levitt_2005_propofol_pbpk`.
+  Standard alveolar gas volume (`v_alveolar_ref = 3.0 L` at 70 kg, 20% fat) is
+  taken from the PKQuest Manual Section 7.2 (p. 78).
+* **16-compartment pulmonary V/Q mismatch implementation.** Following Levitt
+  (2002, PMC126244, Appendix V eqs. 24-28), the lung is divided into `(2*2)^2 = 16`
+  equal-volume regions formed by the `4 x 4` outer product of uncorrelated
+  lognormal ventilation and perfusion quartile bins, with base normal-human log
+  SD `0.4 / sqrt(2)` multiplied by `sigma_vq` (`3` in Period 1, `1.5` in Period
+  2, `1` in Period 3) and combined with the `8% -> 2%` venous-arterial shunt.
+  The exact analytical quartile integral `Phi(z_j - sigma) - Phi(z_{j-1} - sigma)`
+  is evaluated dynamically inside `model()` via `pnorm()`.
+* **Exact mass- and fat-conserving body-composition scaling.** Scaling Table 3
+  to arbitrary `(WT, BODYFAT_PCT)` solves the 2 x 2 linear conservation system
+  for `lean_scale` and `v_adipose_total` so that total mass equals `WT` and
+  total body fat (adipose plus lean-organ lipid) equals `WT * BODYFAT_PCT / 100`.
+  This reproduces the paper's exact total hepatic blood flows to three
+  significant digits (`1.784 L/min` vs `1.78 L/min` for cannabinol; `1.913 L/min`
+  vs `1.91 L/min` for cannabidiol). Inert bone mass (`4.0617 kg`, zero flow,
+  zero lipid) is included in `ref_non_adip_wt` without a dead `d/dt(bone) = 0`
+  state.
+* **Well-stirred hepatic clearance calibration for cannabinoids.** Levitt (2007)
+  reports hepatic blood clearances of `1.0 L/min` (cannabinol, at `Q_H = 1.78 L/min`)
+  and `1.3 L/min` (cannabidiol, at `Q_H = 1.91 L/min`). In a well-stirred liver
+  compartment, exact organ blood clearance `CL_H` corresponds to intrinsic
+  effluent-blood clearance `cl_int = Q_H * CL_H / (Q_H - CL_H)`. Scaling `CL_H`
+  proportionally with `q_hepatic` preserves the hepatic extraction ratio across
+  body weights and reproduces `CL = 1.000` and `1.300 L/min` identically at the
+  study means.
+* **Residual error placeholders (`propSd`).** All five models are deterministic
+  fits to mean data with no IIV or formal residual variance estimated. `propSd`
+  is fixed at each agent's published average weighted residual error (WRE) as a
+  placeholder for stochastic simulation workflows.
+* **Additional file 1 outliers.** Two isolated rows in the published
+  `Isoflurane_S` spreadsheet (`t = 45 min: 0.2126` and `t = 270 min: 0.01885`)
+  sit more than 3-fold above neighboring washout points and appear to be
+  transcription errors in the supplementary workbook; they are excluded from the
+  Table 5 WRE check above (their exclusion recovers the paper's printed Table 5
+  WRE values closely across all three periods).
+* **Equilibrium volume of distribution note (Figure 14).** In the Discussion,
+  Levitt (2007) cites `Veq = 1237 L` for the cannabinol 1-compartment limit;
+  computing `sum(v_i * pc_i)` directly from Table 3 at `72.17 kg`, `15.1%` fat,
+  and `fLB = 0.0075` yields `~1453 L` (within ~15%, likely reflecting slightly
+  lower effective body fat or a rounded adipose mass in the authors' 1-cmt
+  calculation). Both values confirm the identical qualitative convergence at
+  `CL = 0.01 L/min`.
+* **Correction / erratum status.** No published erratum or corrigendum for
+  Levitt (2007, BMC Clin Pharmacol 7:1) was present in the PMC full-text record
+  as of 2026-12-30.

@@ -1,0 +1,335 @@
+---
+title: "GalNAc-siRNA cross-species biophase K-PD framework (Boianelli 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{GalNAc-siRNA cross-species biophase K-PD framework (Boianelli 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Boianelli_2022_olpasiran_human"))$reference`
+* Article: [Nucleic Acid Ther. 2022;32(6):446-452](https://doi.org/10.1089/nat.2022.0010) (open access)
+* Supplement: per-compound/species parameter tables (point estimates with 5th
+  and 95th percentiles) accompany the open-access article.
+
+Boianelli 2022 collected and digitized baseline- and control-corrected
+pharmacodynamic (PD) time-course data for **11 GalNAc-conjugated siRNA
+compounds** in mouse, monkey and human, and fit a single kinetic-pharmacodynamic
+(K-PD) framework to each compound-species profile, yielding **26 compound-species
+fits**. Each fit is packaged here as its own model file
+`Boianelli_2022_<drug>_<species>`.
+
+The GalNAc-siRNAs are liver-targeted gene-silencing therapeutics. Because their
+plasma pharmacokinetics are largely dissociated from their long-lived
+intracellular (RISC-loaded) activity, and liver exposure is seldom measured, a
+K-PD structure -- a virtual biophase (liver) compartment driving an
+indirect-response (IDR) turnover model, identified from the biomarker data alone
+-- is used in place of a measured-concentration PK/PD model.
+
+## Model structure (identical for every fit)
+
+With `A` the amount in the virtual biophase and `R` the baseline-normalized
+response (the `response_norm` state), the published equations (Boianelli 2022,
+eqs 1--5) are:
+
+```
+d/dt(A) = -kelim * A,          A(0) = Dose         (eq 1, biophase)
+IR      = kelim * A                                (eq 2, virtual infusion rate)
+kS      = kin * (1 - IR^g / (IDK50^g + IR^g))      (eq 3, inhibited synthesis)
+d/dt(R) = kS - kout * R                            (eq 4, inhibitory IDR)
+R(0) = kin / kout                                  (eq 5, baseline)
+```
+
+Because the baseline `R(0)` is fixed to 1 (R0 relative = 1 for every fit),
+eq 5 forces `kin = kout`. In the packaged models these map to the canonical
+K-PD names: the biophase is `depot_kpd` with elimination `kel` (= `kelim`); the
+half-maximal inhibitory drug-input dose rate `IDK50` is `edk50` (`ledk50` in
+`ini()`); the Hill coefficient `g` is `hill`; the turnover rate is `kout`
+(with `kin = kout`); and the dimensionless baseline-normalized response `R` is
+the `response_norm` state, which is also the observation.
+
+# Population and data
+
+The PD data were digitized as **group-mean** values from published summary
+figures and other public sources (MATLAB R2020a / WebPlotDigitizer 4.5), then
+baseline- and control-corrected. Model fitting was performed **deterministically
+on the aggregated mean profiles** by a naive-pooled maximum-likelihood approach
+with an additive error model (MATLAB `fminsearch`). The reported uncertainties
+are the 5th and 95th percentiles of the fixed-effect estimates and **do not
+represent between-subject variability**; accordingly the packaged models are
+typical-value (no IIV) and carry a single additive residual SD per fit.
+
+`IDK50` is reported in mg/(kg&middot;day), so the dose entering `depot_kpd` is
+in mg/kg; where absolute (mg) human doses are used, a standard 70 kg body weight
+is assumed (Table 1 footnote).
+
+The 11 compounds span three chemistries (Alnylam STC / ESC / ESC+, and Arrowhead
+chemistry) and a range of circulating biomarkers (TTR, complement C5, ALAS1,
+glycolate oxidase, antithrombin, PCSK9, hepatitis B virus, APOC3, ANGPTL3,
+Lp(a)). The per-model `population` and `description` metadata record each
+compound's target mRNA, PD biomarker and chemistry.
+
+```{r roster}
+bo_models <- nlmixr2lib::modeldb$name[
+  which(nlmixr2lib::modeldb$vignette == "Boianelli_2022_galnac_sirna_kpd")
+]
+spc <- sub("^Boianelli_2022_.*_(mouse|monkey|human)$", "\\1", bo_models)
+stopifnot(length(bo_models) == 26L)
+table(factor(spc, c("mouse", "monkey", "human")))
+```
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments beside each `ini()` entry
+of every `Boianelli_2022_<drug>_<species>.R` file. Every structural parameter
+comes from the **supplement per-compound tables** (point estimates); the model
+equations are Boianelli 2022 eqs 1--5 (Methods / Figure of the equation set).
+
+| Equation / parameter | Symbol in paper | Source location |
+|----------------------|-----------------|-----------------|
+| `d/dt(depot_kpd) <- -kel * depot_kpd` | eq 1 | Methods, eq 1 |
+| `dr <- kel * depot_kpd`               | IR, eq 2 | Methods, eq 2 |
+| `E <- dr^hill / (edk50^hill + dr^hill)` | eq 3 | Methods, eq 3 |
+| `d/dt(response_norm) <- kin*(1-E) - kout*response_norm` | eq 4 | Methods, eq 4 |
+| `kin <- kout`, `response_norm(0) <- 1` | eq 5 (R0 = 1) | Methods, eq 5 |
+| `lkel` (= log `kelim`) | kelim (1/day) | Supplement, per compound-species |
+| `hill` | hill (g) | Supplement |
+| `ledk50` (= log `IDK50`) | IDK50 (mg/kg/day) | Supplement; Table 1 |
+| `lkout` (= log `kout`) | kout (1/day) | Supplement |
+| `addSd` | SIGMA_R | Supplement |
+
+# Validation 1 -- half-life identities against the printed table (known-answer gate)
+
+Boianelli 2022 reports, for every fit, the derived PK (biophase) and PD
+half-lives in **days** (Table 1 and the supplement). These are exact functions
+of the fitted rate constants (`PK t1/2 = ln(2)/kelim`, `PD t1/2 = ln(2)/kout`).
+Recomputing them from the packaged models and comparing against the
+independently printed values is a strict known-answer check that the rate
+constants were transcribed correctly. This check is pure arithmetic on the
+model estimates and is identical on every machine.
+
+```{r halflife-gate}
+# Printed half-lives (days), transcribed across all 26 fits from the supplement
+# per-compound tables (PK thalf = biophase, PD thalf = response turnover).
+s1 <- tibble::tribble(
+  ~name,                               ~pk_d,  ~pd_d,
+  "Boianelli_2022_revusiran_monkey",     7.36,  4.91,
+  "Boianelli_2022_revusiran_human",     12.3,   4.82,
+  "Boianelli_2022_vutrisiran_human",   121.0,   8.16,
+  "Boianelli_2022_cemdisiran_mouse",    15.7,   2.11,
+  "Boianelli_2022_cemdisiran_monkey",   42.8,   5.26,
+  "Boianelli_2022_cemdisiran_human",   112.0,   4.98,
+  "Boianelli_2022_givosiran_monkey",     1.81,  7.08,
+  "Boianelli_2022_givosiran_human",     50.9,   5.25,
+  "Boianelli_2022_lumasiran_mouse",      6.26, 12.6,
+  "Boianelli_2022_lumasiran_human",      9.99, 15.9,
+  "Boianelli_2022_fitusiran_mouse",     11.3,   1.19,
+  "Boianelli_2022_fitusiran_monkey",     6.02,  6.01,
+  "Boianelli_2022_fitusiran_human",     19.9,  12.3,
+  "Boianelli_2022_inclisiran_monkey",   52.5,   3.70,
+  "Boianelli_2022_inclisiran_human",    82.4,   4.07,
+  "Boianelli_2022_alnhbv02_mouse",      21.4,   1.54,
+  "Boianelli_2022_alnhbv02_human",      98.4,   9.49,
+  "Boianelli_2022_aroapoc3_mouse",      10.2,   1.82,
+  "Boianelli_2022_aroapoc3_monkey",     45.4,   3.46,
+  "Boianelli_2022_aroapoc3_human",      62.8,   3.79,
+  "Boianelli_2022_aroang3_mouse",       16.7,   1.17,
+  "Boianelli_2022_aroang3_monkey",      53.8,   2.37,
+  "Boianelli_2022_aroang3_human",       53.0,   4.43,
+  "Boianelli_2022_olpasiran_mouse",      4.48,  1.64,
+  "Boianelli_2022_olpasiran_monkey",    14.3,   4.56,
+  "Boianelli_2022_olpasiran_human",     33.8,   8.41
+)
+
+rate_of <- function(nm) {
+  ui <- rxode2::rxode(readModelDb(nm))
+  est <- stats::setNames(ui$iniDf$est, ui$iniDf$name)
+  c(kel = exp(est[["lkel"]]), kout = exp(est[["lkout"]]))
+}
+
+chk <- s1 |>
+  rowwise() |>
+  mutate(
+    kel = rate_of(name)[["kel"]],
+    kout = rate_of(name)[["kout"]],
+    pk_d_model = log(2) / kel,
+    pd_d_model = log(2) / kout
+  ) |>
+  ungroup() |>
+  mutate(
+    pk_pct = 100 * abs(pk_d_model - pk_d) / pk_d,
+    pd_pct = 100 * abs(pd_d_model - pd_d) / pd_d
+  )
+
+# Each half-life is an exact function of the fitted rate constant; model and
+# printed value agree to rounding. A 6% bound absorbs the coarser (2-3 sig-fig)
+# rounding of a few low-precision rate constants (e.g. fitusiran monkey kelim =
+# 0.11); a mis-transcribed rate constant would move a row by tens of percent.
+stopifnot(all(chk$pk_pct < 6), all(chk$pd_pct < 6))
+cat(sprintf(
+  "max PK deviation %.2f%%, max PD deviation %.2f%% (n = %d fits)\n",
+  max(chk$pk_pct), max(chk$pd_pct), nrow(chk)
+))
+```
+
+```{r halflife-table}
+chk |>
+  mutate(
+    pk = sprintf("%.3g / %.3g", pk_d_model, pk_d),
+    pd = sprintf("%.3g / %.3g", pd_d_model, pd_d)
+  ) |>
+  select(name, pk, pd) |>
+  dplyr::rename(
+    "Model" = name,
+    "PK (biophase) t1/2, d (model / paper)" = pk,
+    "PD t1/2, d (model / paper)" = pd
+  ) |>
+  knitr::kable(caption = "Model-derived vs. printed half-lives (Boianelli 2022).")
+```
+
+# Validation 2 -- baseline steady state and perturbation recovery
+
+With no dose, the baseline-normalized response must sit at exactly 1
+(`kin = kout`, `R(0) = 1`): the drug-free steady state. Displaced, it must
+return to 1, confirming the turnover signs are correct.
+
+```{r steady-state}
+mod <- readModelDb("Boianelli_2022_olpasiran_human")
+ev <- rxode2::et(seq(0, 365, by = 1))
+ss <- rxode2::rxSolve(mod, ev)
+stopifnot(all(abs(ss$response_norm - 1) < 1e-6))
+
+# Perturbation: start displaced, run forward with no drug -> return to 1.
+lo <- rxode2::rxSolve(mod, ev, inits = c(depot_kpd = 0, response_norm = 0.3))
+hi <- rxode2::rxSolve(mod, ev, inits = c(depot_kpd = 0, response_norm = 1.8))
+stopifnot(
+  abs(tail(lo$response_norm, 1) - 1) < 1e-3,
+  abs(tail(hi$response_norm, 1) - 1) < 1e-3,
+  all(diff(lo$response_norm) >= -1e-9), # monotone up from below
+  all(diff(hi$response_norm) <= 1e-9)   # monotone down from above
+)
+cat("steady state holds at 1; perturbations recover to baseline\n")
+```
+
+# Validation 3 -- replicate Figure 1B (Olpasiran across species)
+
+Boianelli 2022 Figure 1B shows the Olpasiran (anti-Lp(a)) K-PD fits in mouse,
+monkey and human at several single-dose levels. The deterministic solves below
+reproduce the characteristic decline, nadir and recovery of the
+baseline-normalized response at the published dose levels. Observed points are
+not publicly tabulated, so these are the model-predicted curves only.
+
+```{r figure1-solve}
+solve_sd <- function(name, dose_mgkg, tmax, label) {
+  m <- readModelDb(name)
+  ev <- rxode2::et(amt = dose_mgkg, cmt = "depot_kpd") |>
+    rxode2::et(seq(0, tmax, length.out = 400))
+  rxode2::rxSolve(m, ev) |>
+    as.data.frame() |>
+    transform(dose = label)
+}
+
+# (A) Mouse: 0.5 / 1 / 3 mg/kg single dose over 45 days.
+mouse <- dplyr::bind_rows(
+  solve_sd("Boianelli_2022_olpasiran_mouse", 0.5, 45, "0.5 mg/kg"),
+  solve_sd("Boianelli_2022_olpasiran_mouse", 1.0, 45, "1 mg/kg"),
+  solve_sd("Boianelli_2022_olpasiran_mouse", 3.0, 45, "3 mg/kg")
+) |> transform(species = "Mouse (SD)")
+
+# (B) Monkey: 0.1 / 1 / 3 / 10 mg/kg single dose over 85 days.
+monkey <- dplyr::bind_rows(
+  solve_sd("Boianelli_2022_olpasiran_monkey", 0.1, 85, "0.1 mg/kg"),
+  solve_sd("Boianelli_2022_olpasiran_monkey", 1.0, 85, "1 mg/kg"),
+  solve_sd("Boianelli_2022_olpasiran_monkey", 3.0, 85, "3 mg/kg"),
+  solve_sd("Boianelli_2022_olpasiran_monkey", 10.0, 85, "10 mg/kg")
+) |> transform(species = "Monkey (SD)")
+
+# (C) Human SAD: 9 / 30 / 75 / 225 mg single dose, normalized by 70 kg, 230 days.
+human <- dplyr::bind_rows(
+  solve_sd("Boianelli_2022_olpasiran_human", 9 / 70, 230, "9 mg"),
+  solve_sd("Boianelli_2022_olpasiran_human", 30 / 70, 230, "30 mg"),
+  solve_sd("Boianelli_2022_olpasiran_human", 75 / 70, 230, "75 mg"),
+  solve_sd("Boianelli_2022_olpasiran_human", 225 / 70, 230, "225 mg")
+) |> transform(species = "Human (SAD)")
+
+olpa <- dplyr::bind_rows(mouse, monkey, human)
+# Sanity: every curve starts at baseline 1, is suppressed below it, and no
+# subject failed to solve.
+stopifnot(
+  !anyNA(olpa$response_norm),
+  all(olpa$response_norm >= -1e-6 * max(olpa$response_norm)),
+  all(abs(olpa$response_norm[olpa$time == 0] - 1) < 1e-8),
+  min(olpa$response_norm) < 0.6
+)
+```
+
+```{r figure1-plot}
+olpa$species <- factor(olpa$species, c("Mouse (SD)", "Monkey (SD)", "Human (SAD)"))
+ggplot(olpa, aes(time, response_norm, colour = dose)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~species, scales = "free_x") +
+  ylim(0, 1.05) +
+  labs(
+    x = "Time (days)", y = "Baseline- and control-corrected response",
+    colour = "Dose level",
+    title = "Olpasiran (anti-Lp(a)) K-PD predictions",
+    caption = "Replicates the model curves of Figure 1B of Boianelli 2022."
+  )
+```
+
+# Assumptions and deviations
+
+- **Response-state naming.** The baseline-normalized PD response `R(t)`
+  (dimensionless, `R(0) = 1`) is encoded as the single canonical compartment
+  `response_norm` for all 26 fits, with the actual biomarker identity carried in
+  each model's `compartmentData$analyte` and `description`. This is the same
+  convention used by the related Wu 2026 cross-species GalNAc-siRNA K-PD models.
+- **Residual-error scale.** Boianelli 2022 states explicitly that fitting used a
+  **naive-pooled maximum-likelihood approach with an additive error model**, so
+  the per-fit `SIGMA_R` is encoded as an additive residual SD on the
+  baseline-normalized response (`response_norm ~ add(addSd)`). (The related
+  Wu 2026 models use a log-scale residual because that paper states only that a
+  negative log-likelihood was minimized; here the additive form is stated
+  outright and is followed.) The residual term does not affect the deterministic
+  typical-value curves this vignette validates; it only scales simulated noise.
+- **Baseline fixed to 1.** Every fit reports `R0 (relative) = 1 (fixed)`, which
+  via eq 5 forces `kin = kout`. The packaged models encode `kin <- kout` and
+  `response_norm(0) <- 1` rather than estimating a baseline.
+- **No between-subject variability.** The fits are deterministic on aggregated
+  mean profiles, so the packaged models carry no `eta` terms. This is faithful
+  to the source (the 5th/95th percentiles are fixed-effect uncertainty, not
+  BSV), not an omission.
+- **Hill coefficient scale.** `hill` is carried on the natural scale (bare
+  `hill`, not `lhill`): the paper reports it as a dimensionless coefficient and
+  does not state an estimation scale, and the bare natural-scale form is the
+  convention default for an unstated Hill coefficient.
+- **Dose normalization.** `IDK50` is reported in mg/kg/day, so the dose entering
+  the biophase is in mg/kg. Absolute (mg) human doses are normalized by a
+  standard 70 kg (Table 1 footnote); the Figure 1B human panel uses 70 kg.
+- **Development-code compound names.** Three compounds are named by development
+  code in the source (ALN-HBV02, ARO-APOC3, ARO-ANG3); the packaged file stems
+  (`alnhbv02`, `aroapoc3`, `aroang3`) follow the paper's identifiers rather than
+  assigning a later INN. The remaining eight use the compound's established name
+  (revusiran, vutrisiran, cemdisiran, givosiran, lumasiran, fitusiran,
+  inclisiran, olpasiran).
+- **Species subsets.** Not every compound was fit in all three species (data
+  availability differed); the 26 packaged files cover exactly the fits reported.
+  Two preclinical cohorts are specialized: lumasiran mouse is an AGXT-knockout
+  mouse and ARO-APOC3 mouse is a transgenic human-APOC3 mouse (recorded in each
+  model's `population`/`description`).
+- **Representative figure.** Figure 1B (Olpasiran) is reproduced as the
+  across-species illustration; the remaining 23 fits follow the identical
+  structure and are each validated against the printed half-lives above.
+- As of the 2026-12 literature check, no correction notice was associated with
+  the article.

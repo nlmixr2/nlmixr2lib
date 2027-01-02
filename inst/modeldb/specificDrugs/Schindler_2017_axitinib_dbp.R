@@ -48,6 +48,8 @@ Schindler_2017_axitinib_dbp <- function() {
     notes = "Phase II study NCT00569946 (Tomita et al. Eur J Cancer 2011;47:2592-2602). Only first-cycle data were modelled because protocol-mandated antihypertensive treatment followed dBP elevation (Schindler 2017 Methods 'Diastolic blood pressure model'; Table 1 footnote c)."
   )
 
+  paper_specific_parameters <- c("lmrt_dbp")
+
   ini({
     # Schindler 2017 Table 3 'Diastolic blood pressure model'. The
     # Supplement 2 dBP control stream carries the same values in $THETA.

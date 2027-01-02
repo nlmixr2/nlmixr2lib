@@ -83,7 +83,7 @@ them in one place.
 | `lka_bibf` (BIBF 1202 ka2 at reference) | log(0.0553)                | Online Resource Table S5, theta_ka2ka = 1.47 (RSE 8.16%); ka2 = 0.0376 * 1.47 |
 | `ltlag_bibf` (BIBF 1202 ALAG2)        | fixed(log(0.417))            | Online Resource Table S5, theta_ALAG2ALAG = 1.00 (FIXED) |
 | `lfdepot_bibf` (BIBF 1202 F2 / F1)    | log(0.0110)                  | Online Resource Table S5, theta_F2F1 = 0.0110 (RSE 11.3%) |
-| `lffm` (fraction of nintedanib CL forming BIBF 1202 systemically) | fixed(log(0.000931)) | Online Resource Table S5, theta_ffM = 0.000931 (FIXED, from healthy-volunteer IV nintedanib PK in Online Resource Table S4) |
+| `lfm_bibf1202` (fraction of nintedanib CL forming BIBF 1202 systemically) | fixed(log(0.000931)) | Online Resource Table S5, theta_ffM = 0.000931 (FIXED, from healthy-volunteer IV nintedanib PK in Online Resource Table S4) |
 | `cov_wt_fdepot_bibf`                    | -0.848                       | Online Resource Table S5, theta_WT (F2) = -0.848 (RSE 12.2%) |
 | `cov_indian_fdepot_bibf`                | 1.90                         | Online Resource Table S5, theta_Ethnicity Indian (F2) = 1.90 |
 | `cov_asiannonind_fdepot_bibf`           | 1.20                         | Online Resource Table S5, theta_Ethnicity Asian-except-Indian (F2) = 1.20 |
@@ -549,7 +549,7 @@ in this block).
   [doi:10.1002/jcph.752]).** The current paper used this value as a fixed
   input to the BIBF 1202 model and did not re-estimate it. Following the
   package's convention of recording a carried-over value's provenance
-  inline, the in-file `ini()` comment for `lffm` explicitly cites Online
+  inline, the in-file `ini()` comment for `lfm_bibf1202` explicitly cites Online
   Resource Table S4 as the source.
 - **`V3/V2 = 0.0185` is fixed from rat IV data (Schmid 2017 ref [14]).**
   The paper notes "the ratio of V3/F-V2/F was fixed based on information
@@ -578,4 +578,4 @@ in this block).
   covariate-search procedure. They are encoded faithfully here so that any
   reanalysis can interrogate or refine the groupings -- see the canonical
   register entries `RACE_IND_CHI_TWN`, `RACE_KOREAN`, and `RACE_INDIAN` in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.

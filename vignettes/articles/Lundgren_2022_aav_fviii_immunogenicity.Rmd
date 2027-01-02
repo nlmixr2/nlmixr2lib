@@ -1,0 +1,396 @@
+---
+title: "FVIII immunogenicity threshold after AAV gene therapy (Lundgren 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{FVIII immunogenicity threshold after AAV gene therapy (Lundgren 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, error = FALSE
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+Lundgren 2022 asked which property of a liver-directed AAV-FVIII gene therapy
+governs the risk that the host develops a neutralizing anti-FVIII antibody
+(an *inhibitor*). In FVIII-naive male exon-16-disrupted hemophilia A mice,
+four AAV2/8 vectors -- two liver-directed promoters (E06.TTR, HCB) crossed
+with two B-domain-deleted FVIII transgenes (ET3, HSQ) -- were each delivered
+across six threefold-spaced doses (2.46E11 to 6E13 vg/kg), and plasma FVIII
+activity was followed densely over the first weeks and then out to roughly a
+year. Of 66 analysed animals, 20 developed inhibitors and 46 did not.
+
+The paper's central result is a **pharmacokinetic reframing of an
+immunogenicity outcome**. Plasma FVIII activity `C` (IU/mL) is read as the
+output of a constant-rate intravenous infusion into a single circulation
+compartment with first-order elimination, so the *apparent FVIII
+production/exposure rate* `kFVIII` (IU/day) and the *cumulative FVIII
+exposure* `AUCFVIII` (IU) can be back-calculated for each animal from its
+measured activity. Four **simple logistic regressions** then relate the
+day-5 and day-10 values of these two metrics to inhibitor incidence
+(Figure 4B). The day-5 `kFVIII` is the strongest single predictor.
+
+* Article: <https://doi.org/10.1182/bloodadvances.2021006359> (PMC9043920)
+
+This library packages **four model files**, one per Figure 4B panel. Each is
+a *static landmark* regression: one binary outcome per animal, with a single
+scalar exposure metric entering the logit linearly and uncentred. There is no
+ODE, no compartment and no time dimension inside any of the four files. The
+exposure metrics themselves are not solved from a PK model here -- the
+original per-animal FVIII activity data are not published -- but the
+back-calculation that produces them is literature-fixed arithmetic, and this
+vignette reproduces it from the paper's own constants.
+
+```{r models}
+endpoints <- tibble::tribble(
+  ~model,                             ~panel,       ~metric,                       ~cov,            ~units, ~id50,
+  "Lundgren_2022_aavFviii_kfviii_d5", "Fig. 4Bi",   "Day-5 FVIII exposure rate",   "KFVIII_D5",     "IU/day", 4.49,
+  "Lundgren_2022_aavFviii_kfviii_d10","Fig. 4Bii",  "Day-10 FVIII exposure rate",  "KFVIII_D10",    "IU/day", 11.12,
+  "Lundgren_2022_aavFviii_auc_d5",    "Fig. 4Biii", "Day-5 cumulative exposure",   "AUC_FVIII_D5",  "IU",     11.22,
+  "Lundgren_2022_aavFviii_auc_d10",   "Fig. 4Biv",  "Day-10 cumulative exposure",  "AUC_FVIII_D10", "IU",     50.22
+)
+
+# Resolve each model function to an rxUi exactly once.
+mods <- lapply(stats::setNames(endpoints$model, endpoints$model),
+               function(m) rxode2::rxode(readModelDb(m)))
+
+endpoints |>
+  dplyr::select(`Figure panel` = panel, `Exposure metric` = metric,
+                Covariate = cov, Units = units,
+                `ID50 (published)` = id50, `Model file` = model) |>
+  knitr::kable(caption = "The four logistic exposure-response models packaged from Lundgren 2022 Figure 4B.")
+```
+
+# Population
+
+All animals are FVIII-naive male exon-16-disrupted (F8-null) hemophilia A
+mice back-crossed onto C57BL/6, 8-12 weeks old at AAV delivery, with an
+average weight of 0.025 kg that sets the reference mouse for the PK constants
+below (Lundgren 2022 Materials). The binary inhibitor outcome was read from
+anti-FVIII IgG ELISA and Bethesda assays; FVIII activity was measured by a
+chromogenic assay. One animal (1457B) was excluded from the PK/PD analysis
+for losing FVIII activity with no detectable antibody response.
+
+```{r population}
+tibble::as_tibble(
+  readModelDb("Lundgren_2022_aavFviii_kfviii_d5")()$population[
+    c("species", "n_subjects", "age_range", "dose_range")]) |>
+  dplyr::rename(Species = species, N = n_subjects, Age = age_range,
+                `AAV dose range` = dose_range) |>
+  knitr::kable(caption = "Study population, read from the packaged `population` metadata.")
+```
+
+# The PK constants that produce the exposure metrics
+
+The exposure predictors are back-calculated with four literature-fixed
+constants (Lundgren 2022 supplemental Table 2; the half-life and volume of
+distribution of recombinant BDD-FVIII are taken from refs 57-60, and the
+clearance and elimination rate are derived from them by Equations 1-2).
+
+```{r pk-constants}
+T_half <- 7 / 24      # half-life, 7 h -> days (supplemental Table 2)
+Vd     <- 1.625       # volume of distribution, mL in a 0.025 kg mouse (65 mL/kg)
+CL     <- 0.693 * (Vd / T_half)   # Equation 1
+ke     <- CL / Vd                 # Equation 2
+
+tibble::tibble(
+  Constant = c("Half-life T1/2 (days)", "Volume of distribution Vd (mL)",
+               "Clearance CL (mL/day)", "Elimination rate ke (1/day)"),
+  `Derived here` = round(c(T_half, Vd, CL, ke), 3),
+  `Supplemental Table 2` = c(0.292, 1.625, 3.857, 2.373)
+) |>
+  knitr::kable(caption = "The single-compartment PK constants, reproduced from Lundgren 2022 Equations 1-2 and supplemental Table 2.")
+
+# Equations 1-2 are exact arithmetic on the published inputs, so an exact
+# tolerance is correct here -- there is no cohort and no solver.
+stopifnot(
+  abs(CL - 3.857) < 0.01,
+  abs(ke - 2.373) < 0.01
+)
+```
+
+From these, the two exposure metrics follow directly from the paper's
+Equations 3-4. For plasma FVIII activity `C` (IU/mL) at time `t` (days):
+
+* `kFVIII(t) = C(t) * CL / (1 - exp(-ke * t))` (IU/day), the rearrangement of
+  the constant-rate-infusion relation `C = kFVIII / CL * (1 - exp(-ke * t))`;
+* `AUCFVIII(t) = integral_0^t C(s) * CL * (1 - exp(-ke * s)) ds` (IU), the
+  cumulative amount of FVIII produced/exposed through day `t`.
+
+```{r exposure-functions}
+# kFVIII at a single landmark time from the activity measured at that time.
+kfviii <- function(C, t) C * CL / (1 - exp(-ke * t))
+
+# AUCFVIII through landmark day t. The paper integrates the kFVIII-over-time
+# curve; with a single early activity reading the simplest faithful
+# reconstruction treats production as having built up to the landmark, which
+# is what the trapezoidal AUC of C*CL*(1-exp(-ke s)) from 0 to t gives.
+auc_fviii <- function(C_t, t, n = 2000L) {
+  s <- seq(0, t, length.out = n)
+  # A linear rise of activity from 0 at delivery to C_t at the landmark is the
+  # minimal assumption consistent with a single measured point; it is used
+  # here only to DEMONSTRATE the integral's shape, not to reproduce a
+  # per-animal value (see Assumptions and deviations).
+  Cs <- C_t * s / t
+  integrand <- Cs * CL * (1 - exp(-ke * s))
+  sum((integrand[-1] + integrand[-n]) / 2 * diff(s))
+}
+```
+
+As a worked example, an animal with a supraphysiologic day-5 FVIII activity
+of 6 IU/mL (the 6E13 vg/kg AAV-E06.TTR-ET3 range was 5.4-7.2 IU/mL, Lundgren
+2022 Results) has a day-5 exposure rate far above the 4.49 IU/day ID50:
+
+```{r worked-example}
+k5_example <- kfviii(C = 6, t = 5)
+tibble::tibble(
+  Quantity = c("Day-5 FVIII activity C (IU/mL)", "Day-5 kFVIII (IU/day)",
+               "Day-5 kFVIII ID50 (IU/day)"),
+  Value = round(c(6, k5_example, 4.49), 2)
+) |>
+  knitr::kable(caption = "Worked back-calculation of day-5 kFVIII for a high-expressing animal.")
+
+# A 6 IU/mL day-5 activity must land well above the ID50: this is the
+# qualitative claim the paper makes for the high-dose ET3 vectors (100%
+# inhibitor incidence). Deterministic arithmetic, so a hard bound is correct.
+stopifnot(k5_example > 4.49)
+```
+
+# Structural verification: the models reproduce Figure 4B
+
+These are static regressions with no ODE, no random effects and no residual
+error, so the packaged encoding can be checked against the source **exactly**.
+Each model is driven by setting its one exposure covariate on an observation
+record and reading the predicted probability back.
+
+```{r solver}
+solve_prob <- function(model, cov_name, cov_value) {
+  ev <- data.frame(id = 1L, time = 0, amt = 0, evid = 0L)
+  ev[[cov_name]] <- cov_value
+  as.data.frame(
+    rxode2::rxSolve(model, events = ev, returnType = "data.frame")
+  )[["prob_fviii_inhibitor"]][1]
+}
+odds  <- function(p) p / (1 - p)
+```
+
+## Check 1 -- the baseline odds (beta0) of every panel
+
+With the exposure covariate at 0, the linear predictor collapses to the
+intercept, so the predicted odds must equal the published `beta0 Odds`.
+
+```{r check-beta0}
+published <- tibble::tribble(
+  ~model,                             ~cov,           ~beta0,   ~beta1,
+  "Lundgren_2022_aavFviii_kfviii_d5", "KFVIII_D5",    0.0054,   3.2,
+  "Lundgren_2022_aavFviii_kfviii_d10","KFVIII_D10",   0.0027,   1.704,
+  "Lundgren_2022_aavFviii_auc_d5",    "AUC_FVIII_D5", 0.0054,   1.593,
+  "Lundgren_2022_aavFviii_auc_d10",   "AUC_FVIII_D10",0.0024,   1.127
+)
+
+beta0_check <- published |>
+  dplyr::rowwise() |>
+  dplyr::mutate(beta0_sim = odds(solve_prob(mods[[model]], cov, 0))) |>
+  dplyr::ungroup()
+
+# Algebraic identity between the published odds and the encoded log(beta0),
+# so an exact tolerance is correct -- no cohort, no solver noise.
+stopifnot(max(abs(beta0_check$beta0_sim - beta0_check$beta0)) < 1e-9)
+
+beta0_check |>
+  dplyr::left_join(endpoints, by = "model") |>
+  dplyr::transmute(
+    Panel = panel,
+    `beta0 Odds, published` = beta0,
+    `beta0 Odds, simulated` = signif(beta0_sim, 4)
+  ) |>
+  knitr::kable(caption = "Reproduces the baseline odds (beta0 Odds) of each Lundgren 2022 Figure 4B panel.")
+```
+
+## Check 2 -- the per-unit odds ratio (beta1) of every panel
+
+Moving the exposure covariate up by exactly one reported unit (1 IU/day or
+1 IU) must multiply the odds by the published `beta1 Odds`.
+
+```{r check-beta1}
+beta1_check <- published |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    p0     = solve_prob(mods[[model]], cov, 0),
+    p1     = solve_prob(mods[[model]], cov, 1),
+    beta1_sim = odds(p1) / odds(p0)
+  ) |>
+  dplyr::ungroup()
+
+# HARD GATE: the encoded odds ratio per reported unit equals the Figure 4B
+# beta1 Odds to machine precision. Goes red on any transcription slip or
+# unit mix-up.
+stopifnot(max(abs(beta1_check$beta1_sim - beta1_check$beta1)) < 1e-9)
+
+beta1_check |>
+  dplyr::left_join(endpoints, by = "model") |>
+  dplyr::transmute(
+    Panel = panel,
+    `Per` = paste("1", units),
+    `beta1 Odds, published` = beta1,
+    `beta1 Odds, simulated` = round(beta1_sim, 4)
+  ) |>
+  knitr::kable(caption = "Reproduces the per-unit odds ratio (beta1 Odds) of each Lundgren 2022 Figure 4B panel.")
+```
+
+## Check 3 -- every published ID50
+
+The ID50 is the exposure at which the predicted probability is 0.5, i.e.
+`-log(beta0 Odds) / log(beta1 Odds)`. It is printed independently in the
+paper, so reproducing it cross-checks the two odds against the figure.
+
+```{r check-id50}
+id50_check <- endpoints |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    # Numerically locate where the packaged model crosses p = 0.5.
+    id50_sim = stats::uniroot(
+      function(x) solve_prob(mods[[model]], cov, x) - 0.5,
+      interval = c(0, 1000)
+    )$root
+  ) |>
+  dplyr::ungroup()
+
+id50_check |>
+  dplyr::transmute(
+    Panel = panel,
+    Metric = metric,
+    `ID50 published` = id50,
+    `ID50 simulated` = round(id50_sim, 2),
+    Units = units
+  ) |>
+  knitr::kable(caption = "Reproduces the 50% inhibitor-development exposure (ID50) of each Lundgren 2022 Figure 4B panel.")
+
+# The packaged ID50 is a deterministic function of the two encoded odds. It
+# matches the paper's independently printed ID50 to within the rounding of
+# those odds (the day-10 AUCFVIII panel is the loosest, 50.45 vs 50.22,
+# entirely explained by the 4-significant-figure beta0/beta1). A 2% band is
+# comfortably inside that rounding and far below any transcription-error
+# scale.
+stopifnot(all(abs(id50_check$id50_sim / id50_check$id50 - 1) < 0.02))
+```
+
+# Replicating the published exposure-response curves (Figure 4B)
+
+Each panel of Figure 4B is a logistic curve of inhibitor probability against
+its exposure metric. The packaged models reproduce all four, with the
+published ID50 marked.
+
+```{r er-curves, fig.height = 5.5}
+curve_one <- function(row) {
+  grid <- seq(0, row$id50 * 2.5, length.out = 200)
+  tibble::tibble(
+    exposure = grid,
+    prob = vapply(grid, function(x) solve_prob(mods[[row$model]], row$cov, x), numeric(1)),
+    panel = paste0(row$panel, ": ", row$metric, "\n(", row$units, ")"),
+    id50 = row$id50
+  )
+}
+
+curves <- dplyr::bind_rows(lapply(seq_len(nrow(endpoints)),
+                                  function(i) curve_one(endpoints[i, ])))
+
+ggplot(curves, aes(exposure, prob)) +
+  geom_line(colour = "firebrick", linewidth = 0.8) +
+  geom_vline(aes(xintercept = id50), linetype = 2, colour = "grey35") +
+  geom_hline(yintercept = 0.5, linetype = 3, colour = "grey60") +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_y_continuous(labels = function(x) paste0(round(100 * x), "%"),
+                     limits = c(0, 1)) +
+  labs(
+    x = "FVIII exposure metric",
+    y = "Predicted probability of inhibitor development",
+    title = "Replicates the four logistic fits of Lundgren 2022 Figure 4B",
+    caption = paste(
+      "Point-estimate curves. Dashed vertical line = published ID50 (the",
+      "exposure at which 50% of animals are predicted to develop",
+      "inhibitors); dotted horizontal line = 50%."
+    )
+  )
+```
+
+# Assumptions and deviations
+
+* **No between-subject variability and no residual error.** Lundgren 2022
+  fits simple (Bernoulli) logistic regressions in GraphPad Prism, which have
+  no sigma and estimate no random effects. Each model file carries a
+  `fixed(0.001)` additive residual purely so rxode2 has an error model to
+  attach to the typical-value probability. It is **not** a published quantity
+  and must not be interpreted as one.
+* **The fits are reported in odds form and encoded on the logit scale.** The
+  paper prints a baseline odds (`beta0 Odds`) and a per-unit odds multiplier
+  (`beta1 Odds`) per panel. The packaged models store `log(beta0 Odds)` as
+  the intercept and `log(beta1 Odds)` as the slope, so the printed odds appear
+  literally in each `ini()`. This is a back-transform, not a re-fit; Check 3
+  confirms it reproduces the paper's independently printed ID50 values.
+* **The four (beta0, beta1) pairs are read from Figure 4B.** The day-5 kFVIII
+  slope (`beta1 = 3.2`, 95% CI 1.860-8.818) is also stated in the Results
+  text, and all four ID50 values are printed in the text. The baseline odds
+  and the remaining slopes are the Figure 4B annotations; the maintainers
+  corroborated each (beta0, beta1) pair against the printed ID50 (Check 3),
+  which a transcription error in either odds would break.
+* **The exposure metrics are covariates, not a packaged PK model.** The
+  original per-animal FVIII activity time courses are not published, so the
+  day-5/day-10 `kFVIII` and `AUCFVIII` values that drive the four models
+  cannot be simulated from a packaged PK layer the way a popPK-linked
+  exposure-response model could. The vignette instead reproduces the
+  back-calculation arithmetic (Equations 1-4) from the literature-fixed
+  constants and demonstrates it on a worked example; the structural checks
+  above verify the logistic encoding itself exactly.
+* **The AUCFVIII demonstration uses a minimal activity trajectory.** Equation
+  4 integrates the `kFVIII`-over-time curve, which needs the full activity
+  time course. With only landmark activity readings published, the vignette's
+  `auc_fviii()` helper assumes a linear rise of activity to the landmark value
+  purely to illustrate the integral's construction; it is **not** used to
+  reproduce any per-animal `AUCFVIII` and no model consumes its output. The
+  logistic models consume `AUC_FVIII_D5` / `AUC_FVIII_D10` as given covariate
+  inputs.
+* **PKNCA is not applicable.** These are static landmark logistic regressions
+  with no simulated plasma concentration profile, so there is no
+  concentration-time curve to submit to NCA. The structural reproduction of
+  the published odds and ID50 (Checks 1-3) is the exact validation for this
+  model class.
+* **Four new canonical covariate columns and one new output state.**
+  `KFVIII_D5`, `KFVIII_D10`, `AUC_FVIII_D5` and `AUC_FVIII_D10` are registered
+  as landmark-specific exposure metrics (the maintainers kept the day-5 and
+  day-10 landmarks as separate columns because the four logistic fits differ
+  precisely in that landmark, and pooling them would silently cross a day-5
+  value into a day-10 model whose ID50 is 2.5-4.5x larger). `FVIII` is kept as
+  the factor designation by standard nomenclature. The output state
+  `prob_fviii_inhibitor` is a member of the regex-validated `prob_<endpoint>`
+  family.
+
+# Errata and source defects
+
+1. **No parameter is reported as an estimate with uncertainty on the logit
+   scale.** Lundgren 2022 reports the logistic fits only in odds form with
+   95% CIs on the odds. The packaged models carry the point estimates; the
+   odds CIs are preserved in the in-file comments but are not encoded as a
+   coefficient covariance, so prediction intervals on the curves above cannot
+   be reconstructed.
+2. **The day-10 risk assessment substitutes day-5 values for five animals.**
+   For the 5 animals whose FVIII activity had already decreased by day 10
+   (preceding an inhibitor titer), the paper used the day-5 `kFVIII` in the
+   day-10 analysis so that declining-but-pre-inhibitor animals were not
+   mis-scored (Lundgren 2022 Results). This is a property of how the published
+   covariate column was built, not of the packaged model, which consumes
+   `KFVIII_D10` as given.
+3. **No erratum found.** No correction or erratum to this article was located
+   on the journal landing page or in PubMed as of the dated literature check
+   (2026-12-29).
+```

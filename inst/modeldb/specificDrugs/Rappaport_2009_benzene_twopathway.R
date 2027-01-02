@@ -52,7 +52,7 @@ Rappaport_2009_benzene_twopathway <- function() {
         "and emax_highaff * CONC_BENZENE_PPM / (ec50_highaff +",
         "CONC_BENZENE_PPM); CONC_BENZENE_PPM = 0 yields totalMetabolites =",
         "rbase (background level only). Registered as the canonical",
-        "CONC_BENZENE_PPM in inst/references/covariate-columns.md."
+        "CONC_BENZENE_PPM in data-raw/registers/covariates/."
       ),
       source_name = "(Rappaport 2009 Methods, 'Study population and air and biological monitoring'; the variable X (ppm) in Equations 1 and 2)"
     )

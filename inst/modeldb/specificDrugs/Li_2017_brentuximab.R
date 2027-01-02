@@ -89,6 +89,8 @@ Li_2017_brentuximab <- function() {
     notes = "Baseline characteristics reported in Li 2017 Table 2; data collected November 2006 - June 2011. Renal function (creatinine clearance 22-150 mL/min, median 122), hepatic function (ALT, AST, bilirubin, albumin), tumor size, age, race, and manufacturing process were evaluated as candidate covariates and were not statistically significant (only body weight on ADC CL/V1/V2/V3/Q2/Q3 and sex on ADC V1 were retained)."
   )
 
+  paper_specific_parameters <- c("lpow_cycle")
+
   ini({
     # ADC structural parameters -- reference: 75 kg male (Li 2017 Table 3).
     # Modeled in molar units: amount in nmol, volume in L, clearance in L/day
@@ -108,13 +110,13 @@ Li_2017_brentuximab <- function() {
     lvc_mmae  <- log(79.8);   label("MMAE apparent central volume (L)")            # Li 2017 Table 4: V4 79.8 L
     lq_mmae   <- log(65.0);   label("MMAE apparent intercompartmental clearance (L/day)") # Li 2017 Table 4: Q5 65.0 L/d
     lvp_mmae  <- log(28.1);   label("MMAE apparent peripheral volume (L)")         # Li 2017 Table 4: V5 28.1 L
-    lbeta <- log(0.0785); label("Macro rate constant of DAR decline (1/day)") # Li 2017 Table 4: beta 0.0785 /d
+    lkdecay_dar <- log(0.0785); label("Macro rate constant of DAR decline (1/day)") # Li 2017 Table 4: beta 0.0785 /d
 
     # Fm (exponent on Cycle for the MMAE formation fraction Fmc = Cycle^Fm).
     # Paper reports Fm = -0.261 with BSV 130 %CV (Li 2017 Table 4). Stored as
     # fm = -exp(lfm + etalfm) so the magnitude is log-normally distributed and
     # the sign is held negative.
-    lfm <- log(0.261);    label("Log magnitude of Fm, where Fm = -exp(lfm) is the exponent in Fmc = CYCLE^Fm (unitless)") # Li 2017 Table 4: Fm = -0.261
+    lpow_cycle <- log(0.261);    label("Log magnitude of Fm, where Fm = -exp(lfm) is the exponent in Fmc = CYCLE^Fm (unitless)") # Li 2017 Table 4: Fm = -0.261
 
     # Covariate effects on ADC -- Li 2017 Table 3.
     cov_wt_cl <- 0.698; label("Power exponent of WT on ADC CL, Q2, Q3 (unitless)") # Li 2017 Table 3: Theta_BW,CL,Q2,Q3 = 0.698
@@ -144,8 +146,8 @@ Li_2017_brentuximab <- function() {
     # cov         = 0.634 * sqrt(0.3137 * 0.4772) = 0.2453
     etalcl_mmae + etalvc_mmae ~ c(0.3137,
                                   0.634 * sqrt(0.3137 * log(1 + 0.782^2)), log(1 + 0.782^2))     # Li 2017 Table 4: CLM 60.7%, V4 78.2%, Corr 0.634
-    etalbeta ~ 0.6741                         # Li 2017 Table 4: beta 98.1% CV; omega^2 = log(1.9624) = 0.6741
-    etalfm   ~ 0.9895                         # Li 2017 Table 4: Fm 130% CV; omega^2 = log(2.69) = 0.9895
+    etalkdecay_dar ~ 0.6741                         # Li 2017 Table 4: beta 98.1% CV; omega^2 = log(1.9624) = 0.6741
+    etalpow_cycle   ~ 0.9895                         # Li 2017 Table 4: Fm 130% CV; omega^2 = log(2.69) = 0.9895
     # Q5 and V5 have BSV fixed to 0 in Li 2017 Table 4 -- no IIV terms.
 
     # Residual error -- converted from the paper's mixed units (ADC sigma1 in
@@ -180,8 +182,8 @@ Li_2017_brentuximab <- function() {
     q5      <- exp(lq_mmae)                * (WT / 75)^cov_wt_cl_mmae
     v5      <- exp(lvp_mmae)               * (WT / 75)^cov_wt_vc_mmae
 
-    beta <- exp(lbeta + etalbeta)
-    fm   <- -exp(lfm + etalfm)   # Enforce sign negative (paper point estimate Fm = -0.261)
+    kdecay_dar <- exp(lkdecay_dar + etalkdecay_dar)
+    pow_cycle   <- -exp(lpow_cycle + etalpow_cycle)   # Enforce sign negative (paper point estimate Fm = -0.261)
 
     # Micro-constants (Li 2017 supplement M1)
     k10 <- cl_adc  / v1
@@ -198,11 +200,11 @@ Li_2017_brentuximab <- function() {
     # toward DAR0 * alpha = 1 (alpha = 0.25 fixed because the ELISA
     # quantifies ADC with at least one drug). tad() returns time since the
     # most recent dose (days).
-    dar <- 4 * (0.25 + 0.75 * exp(-beta * tad()))   # Li 2017 Eq. 5 and supplement M1
+    dar <- 4 * (0.25 + 0.75 * exp(-kdecay_dar * tad()))   # Li 2017 Eq. 5 and supplement M1
 
     # Cycle-dependent proteolytic fraction (Li 2017 Eq. 6). CYCLE = 1 for the
     # first treatment cycle, incremented at each subsequent cycle.
-    fmc <- CYCLE^fm
+    fmc <- CYCLE^pow_cycle
 
     # ODE system: 5 PK compartments + 2 bookkeeping compartments for the two
     # MMAE-formation pathways (Li 2017 supplement M1). Molar balance: A(1)-A(5)
@@ -216,7 +218,7 @@ Li_2017_brentuximab <- function() {
     # The deconjugation term uses (DAR - DAR0 * alpha) so that at DAR = 1
     # (long after a dose) the deconjugation flux reaches zero.
     d/dt(central_mmae)     <-  k10 * central * dar * fmc +
-                               central * (dar - 4 * 0.25) * beta -
+                               central * (dar - 4 * 0.25) * kdecay_dar -
                                (k40 + k45) * central_mmae + k54 * peripheral1_mmae
     d/dt(peripheral1_mmae) <-  k45 * central_mmae - k54 * peripheral1_mmae
 
@@ -226,7 +228,7 @@ Li_2017_brentuximab <- function() {
     # deconjugation at steady state" derivation by computing
     # deconjugation_pct = pathway_deconjugation / (pathway_proteolytic + pathway_deconjugation) * 100.
     d/dt(pathway_proteolytic)   <- k10 * central * dar
-    d/dt(pathway_deconjugation) <- central * (dar - 4 * 0.25) * beta
+    d/dt(pathway_deconjugation) <- central * (dar - 4 * 0.25) * kdecay_dar
 
     # Observations -- concentrations in pmol/mL (= nmol/L = nM).
     Cc      <- central      / v1

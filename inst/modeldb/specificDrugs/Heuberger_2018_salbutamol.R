@@ -23,7 +23,7 @@ Heuberger_2018_salbutamol <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("ratio_cl_renal_hepatic")
+  paper_specific_parameters <- c("ratio_cl_renal_hepatic", "lco_coef", "f_filtration_glomerular", "f_filtrate_urine")
 
   compartmentData <- list(
     depot = list(analyte = "salbutamol", units = "ug", specimen = "administration site", verified = FALSE),
@@ -109,9 +109,9 @@ Heuberger_2018_salbutamol <- function() {
     # --- Fixed physiological constants (Methods equation 1, supplement
     # "Parameter definitions"). Not estimated. Kept inline in ini() so a
     # downstream user can refit by relaxing fixed().
-    fr_kid    <- fixed(0.21);   label("Fraction of cardiac output to kidneys (unitless)")          # Methods: 21 % of CO flows through the kidneys.
-    fr_bow    <- fixed(0.19);   label("Fraction of plasma entering Bowman's capsule (unitless)")   # Methods: 19 % of plasma enters renal capsule.
-    fr_elim   <- fixed(0.008);  label("Fraction of glomerular filtrate becoming urine (unitless)") # Methods: 99.2 % is reabsorbed, 0.8 % leaves as urine.
+    fq_kidney    <- fixed(0.21);   label("Fraction of cardiac output to kidneys (unitless)")          # Methods: 21 % of CO flows through the kidneys.
+    f_filtration_glomerular    <- fixed(0.19);   label("Fraction of plasma entering Bowman's capsule (unitless)")   # Methods: 19 % of plasma enters renal capsule.
+    f_filtrate_urine   <- fixed(0.008);  label("Fraction of glomerular filtrate becoming urine (unitless)") # Methods: 99.2 % is reabsorbed, 0.8 % leaves as urine.
     ratio_cl_renal_hepatic  <- fixed(5.35);   label("Ratio CL_renal_salbutamol / CL_hepatic_salbutamol (unitless)") # Supplement: CL_HEP_SA = CL_REN_SA / 5.35, where 5.35 = 64.2 / 12 is the ratio of total exposure (SAL / S-SAL) after IV admin per Morgan 1986.
 
     # --- Allometric exponents (canonical, fixed).
@@ -156,7 +156,7 @@ Heuberger_2018_salbutamol <- function() {
     co_coef <- exp(lco_coef + etalco_coef)
     co      <- co_coef * WT^cov_wt_co                                # L/min
     ht      <- hct * exp(etahct)
-    ur_prod_h <- co * fr_kid * (1 - ht) * fr_bow * fr_elim * 60    # L/h
+    ur_prod_h <- co * fq_kidney * (1 - ht) * f_filtration_glomerular * f_filtrate_urine * 60    # L/h
 
     # Individual PK parameters with allometric scaling (reference 70 kg).
     ka       <- exp(lka      + etalka)

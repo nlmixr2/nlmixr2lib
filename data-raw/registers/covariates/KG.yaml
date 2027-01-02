@@ -1,16 +1,16 @@
 names:
 - KG
 type: continuous
-scope: specific
+scope: general
 units: 10^-3/day
 description: 'Empirical-Bayes posterior estimate of the subject-specific tumour-size
   first-order growth rate constant carried over from an upstream tumour-size-dynamics
   population model. Supplied per subject in the dataset and used directly inside a
   downstream model (e.g., overall-survival hazard) that integrates the tumour-size
-  ODE inline conditional on each subject''s growth/death rates. Units: internal scaled
-  rate; the Zecchin 2016 OS model carries the source convention `KG / 1000 * tumorSize`
-  in the SLD ODE so the column units are `(1/day) * 1000` as published in the source
-  NONMEM run. Document per-model via `covariateData[[KG]]$units`.'
+  ODE inline conditional on each subject''s growth/death rates or enters an accelerated
+  failure-time survival regression as `log(KG)`. Document per-model units via
+  `covariateData[[KG]]$units` (e.g. `10^-3/day` in Zecchin 2016 vs. `1/week` in
+  Morrissey 2019 and Kassir 2023).'
 source_aliases:
 - alias: KG
   note: '`KG` (NONMEM `$INPUT` column in DDMODEL00000218; identical column shipped
@@ -19,13 +19,13 @@ source_aliases:
 example_models:
 - Zecchin_2016_survival.R
 - Morrissey_2019_atezolizumab_os.R
-notes: 'Reference: used directly inside the SLD ODE (see `Zecchin_2016_survival.R`).
-  Specific scope because the column is the empirical-Bayes output of a particular
-  upstream fit (`modellib(''Zecchin_2016_tumorovarian'')` / DDMODEL00000217). When
-  this OS model is used standalone, the user must supply `KG` per subject -- typically
-  by first fitting the SLD model and extracting the per-subject empirical-Bayes posterior.
-  The internal `/1000` scaling is preserved verbatim from the source `$DES` block
-  to maintain numerical equivalence with the published estimates.'
+- Kassir_2023_atezolizumab_os.R
+notes: 'Reference: used directly inside the SLD ODE (see `Zecchin_2016_survival.R`)
+  or on the log scale in parametric AFT TGI-OS models (`Morrissey_2019_atezolizumab_os.R`,
+  `Kassir_2023_atezolizumab_os.R`). Promoted to general scope across multiple
+  independent TGI-OS models. When an OS model is used standalone, the user must
+  supply `KG` per subject -- typically from an upstream bi-exponential or ODE TGI
+  model fit.'
 gloss: canonical for subject-specific tumour-growth rate constant from a prior IPP
   fit
 section: Oncology

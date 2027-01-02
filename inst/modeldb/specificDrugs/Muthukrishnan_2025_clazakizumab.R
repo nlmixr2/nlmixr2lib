@@ -134,6 +134,8 @@ Muthukrishnan_2025_clazakizumab <- function() {
     )
   )
 
+  paper_specific_parameters <- c("manly_ic50")
+
   ini({
     # =====================================================================
     # PK structural parameters. Muthukrishnan 2025 Table 1 final serum
@@ -274,7 +276,8 @@ Muthukrishnan_2025_clazakizumab <- function() {
     # Indirect-response hs-CRP ODE (paper Equation for E in Results 3.2)
     # with steady-state pre-dose initial condition E(0) = kin/kout.
     # =====================================================================
-    inh <- imax * Cc^hill / (ic50^hill + Cc^hill)
+    # Cc can dip just below zero in the solve, and a fractional hill then gives NaN.
+    inh <- imax * max(Cc, 0)^hill / (ic50^hill + max(Cc, 0)^hill)
 
     d/dt(effect) <- kin * (1 - inh) - kout * effect
     effect(0)    <- kin / kout

@@ -3,7 +3,7 @@ Suri_2018_brentuximab <- function() {
   reference <- "Suri A, Mould DR, Liu Y, Jang G, Venkatakrishnan K. Population PK and Exposure-Response Relationships for the Antibody-Drug Conjugate Brentuximab Vedotin in CTCL Patients in the Phase III ALCANZA Study. Clin Pharmacol Ther. 2018;104(5):989-999. doi:10.1002/cpt.1037. PMID 29377077."
   vignette <- "Suri_2018_brentuximab"
   paper_specific_compartments <- c("lag")
-  paper_specific_parameters <- c("lklag_mmae")
+  paper_specific_parameters <- c("lk_lag_central_mmae")
 
   units <- list(
     time = "h",
@@ -142,7 +142,7 @@ Suri_2018_brentuximab <- function() {
     lvp_mmae  <- log(14.2);    label("MMAE peripheral volume (L)")                                         # Suri 2018 Table S3 (sup 8): 14.2 (1.1% RSE)
     lkd_mmae   <- log(0.00069); label("MMAE binding rate constant (1/h)")                                  # Suri 2018 Table S3 (sup 8): 0.00069 (1.6% RSE) — supplement table column header reads "Kd 1/h"; main paper page 994 mistakenly prints the unit as "L/h" (see vignette Errata section)
     lalfm_mmae <- log(2.64);    label("Decay rate of ADC->MMAE proteolytic-conversion fraction (1/h)")   # Suri 2018 Table S3 (sup 8): 2.64 (1.0% RSE) — main paper page 994 mistakenly prints the unit as "L/h" (see vignette Errata section)
-    lklag_mmae <- log(15.7);    label("Lag-compartment empty rate constant (1/h)")                       # Suri 2018 Table S3 (sup 8): 15.7 (1.0% RSE) — main paper page 994 mistakenly prints the unit as "L/h" (see vignette Errata section)
+    lk_lag_central_mmae <- log(15.7);    label("Lag-compartment empty rate constant (1/h)")                       # Suri 2018 Table S3 (sup 8): 15.7 (1.0% RSE) — main paper page 994 mistakenly prints the unit as "L/h" (see vignette Errata section)
     # FM (fraction metabolized) is fixed to 1 in Suri 2018 Table S3 — encoded
     # as a literal constant in model() rather than an estimated parameter.
 
@@ -204,7 +204,7 @@ Suri_2018_brentuximab <- function() {
     vp_mmae <- exp(lvp_mmae)
     kd      <- exp(lkd_mmae)
     alfm    <- exp(lalfm_mmae)
-    klag    <- exp(lklag_mmae)
+    k_lag_central_mmae    <- exp(lk_lag_central_mmae)
 
     # 3. Micro-constants
     k10 <- cl_adc  / v1_adc
@@ -237,8 +237,8 @@ Suri_2018_brentuximab <- function() {
     d/dt(peripheral1)      <-  k12 * central - k21 * peripheral1
     d/dt(peripheral2)      <-  k13 * central - k31 * peripheral2
     d/dt(target)           <- -kd * target * central
-    d/dt(lag)              <-  kd * target * central + fmt * k10 * central - klag * lag
-    d/dt(central_mmae)     <-  klag * lag - (k40 + k47) * central_mmae + k74 * peripheral1_mmae
+    d/dt(lag)              <-  kd * target * central + fmt * k10 * central - k_lag_central_mmae * lag
+    d/dt(central_mmae)     <-  k_lag_central_mmae * lag - (k40 + k47) * central_mmae + k74 * peripheral1_mmae
     d/dt(peripheral1_mmae) <-  k47 * central_mmae - k74 * peripheral1_mmae
 
     # 6. Observations and residual error. Concentrations are in umol/L

@@ -79,6 +79,8 @@ Hopkins_2017_doxycycline <- function() {
     notes = "Pooled eight phase 1 trials conducted by Mayne Pharma International (study IDs 10, 20, 30, 40, 50, 60, 70, 80). 651 oral doses; 7,093 plasma observations; 12.7% BLOQ (handled via M1 method). Hopkins 2017 Table 1 (demographics) and Table 6 (study designs / LLOQs). Age mean 28 yr; FFM mean 56.3 kg (range 32.3-80.1)."
   )
 
+  paper_specific_parameters <- c("lf1mpc", "lf1cap")
+
   ini({
     # =========================================================================
     # Structural parameters from Hopkins 2017 Table 3 'Final model', referenced

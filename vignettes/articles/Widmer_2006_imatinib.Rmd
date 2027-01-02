@@ -171,7 +171,7 @@ s_renal_ref <- rxode2::rxSolve(
 )
 
 max_diff_renal <- max(abs(s_agp_ref$Cc - s_renal_ref$Cc))
-max_diff_renal_u <- max(abs(s_agp_ref$CcUnbound - s_renal_ref$CcUnbound))
+max_diff_renal_u <- max(abs(s_agp_ref$Cc_unbound - s_renal_ref$Cc_unbound))
 stopifnot(max_diff_renal < 1e-6, max_diff_renal_u < 1e-8)
 
 strata_demo <- tidyr::crossing(SEXF = c(0, 1), TUMTP_GIST = c(0, 1)) |>
@@ -277,7 +277,7 @@ sim_agp_vpc <- rxode2::rxSolve(
 stopifnot(
   all(sim_demo_vpc$Cc >= -1e-6 * max(sim_demo_vpc$Cc, na.rm = TRUE), na.rm = TRUE),
   all(sim_agp_vpc$Cc >= -1e-6 * max(sim_agp_vpc$Cc, na.rm = TRUE), na.rm = TRUE),
-  all(sim_agp_vpc$CcUnbound >= -1e-6 * max(sim_agp_vpc$CcUnbound, na.rm = TRUE), na.rm = TRUE)
+  all(sim_agp_vpc$Cc_unbound >= -1e-6 * max(sim_agp_vpc$Cc_unbound, na.rm = TRUE), na.rm = TRUE)
 )
 ```
 
@@ -311,13 +311,13 @@ fig1_demo <- sim_demo_vpc |>
 
 fig1_agp <- sim_agp_vpc |>
   dplyr::mutate(
-    conc_obs = pmax(CcUnbound * (1 + rnorm(dplyr::n(), 0, 0.23)), 0.1),
+    conc_obs = pmax(Cc_unbound * (1 + rnorm(dplyr::n(), 0, 0.23)), 0.1),
     panel = "AGP model: Unbound imatinib (ng/mL)"
   ) |>
   dplyr::group_by(regimen, panel, time_rel) |>
   dplyr::summarise(
     p05 = quantile(conc_obs, 0.05),
-    p50 = median(CcUnbound),
+    p50 = median(Cc_unbound),
     p95 = quantile(conc_obs, 0.95),
     .groups = "drop"
   )
@@ -389,7 +389,7 @@ sim_agp_sens <- lapply(agp_levels, function(aag) {
   dplyr::bind_rows()
 
 agp_plot_df <- sim_agp_sens |>
-  dplyr::select(time_rel, AAG_label, `Total imatinib (ng/mL)` = Cc, `Unbound imatinib (ng/mL)` = CcUnbound) |>
+  dplyr::select(time_rel, AAG_label, `Total imatinib (ng/mL)` = Cc, `Unbound imatinib (ng/mL)` = Cc_unbound) |>
   tidyr::pivot_longer(
     c(`Total imatinib (ng/mL)`, `Unbound imatinib (ng/mL)`),
     names_to = "Analyte", values_to = "conc"
@@ -412,8 +412,8 @@ agp_summary <- sim_agp_sens |>
   dplyr::summarise(
     ctot_trough = round(tail(Cc, 1), 0),
     ctot_peak = round(max(Cc), 0),
-    cu_trough = round(tail(CcUnbound, 1), 1),
-    cu_peak = round(max(CcUnbound), 1),
+    cu_trough = round(tail(Cc_unbound, 1), 1),
+    cu_peak = round(max(Cc_unbound), 1),
     fu_min_pct = round(100 * min(fu), 2),
     fu_max_pct = round(100 * max(fu), 2),
     .groups = "drop"
@@ -465,7 +465,7 @@ sim_renal_sens <- lapply(crcl_levels, function(cr) {
 renal_plot_df <- sim_renal_sens |>
   dplyr::select(time_rel, CRCL_label, CRCL_val,
                 `Total imatinib (ng/mL)` = Cc,
-                `Unbound imatinib (ng/mL)` = CcUnbound) |>
+                `Unbound imatinib (ng/mL)` = Cc_unbound) |>
   tidyr::pivot_longer(
     c(`Total imatinib (ng/mL)`, `Unbound imatinib (ng/mL)`),
     names_to = "Analyte", values_to = "conc"
@@ -491,8 +491,8 @@ renal_tbl <- sim_renal_sens |>
     vd = round(vc[1], 1),
     ctot_cmax = round(max(Cc), 0),
     ctot_ctrough = round(tail(Cc, 1), 0),
-    cu_cmax = round(max(CcUnbound), 2),
-    cu_ctrough = round(tail(CcUnbound, 1), 2),
+    cu_cmax = round(max(Cc_unbound), 2),
+    cu_ctrough = round(tail(Cc_unbound, 1), 2),
     .groups = "drop"
   )
 
@@ -585,10 +585,10 @@ agp_ss_df <- dplyr::bind_rows(
       id = 10L + match(CRCL_val, c(30, 75, 150))
     )
 ) |>
-  dplyr::filter(!is.na(CcUnbound))
+  dplyr::filter(!is.na(Cc_unbound))
 
 conc_agp_u <- PKNCA::PKNCAconc(
-  agp_ss_df |> dplyr::select(id, treatment, time = time_rel, Cc = CcUnbound),
+  agp_ss_df |> dplyr::select(id, treatment, time = time_rel, Cc = Cc_unbound),
   Cc ~ time | treatment + id,
   concu = "ng/mL", timeu = "h"
 )
@@ -719,7 +719,7 @@ stopifnot(abs(hl_sim - 17.0) / 17.0 < 0.02)
    `mg/L` for Equation 11 (and corrected Figure 4's upper-left label from
    `L*AGP_b` to `L*AGP_u`). Both `Widmer_2006_imatinib.R` and
    `Widmer_2006_imatinib_agp_renal.R` evaluate Equation 11 in `mg/L` per the
-   erratum and convert `Cc` and `CcUnbound` to `ng/mL` (`ug/L`) on output.
+   erratum and convert `Cc` and `Cc_unbound` to `ng/mL` (`ug/L`) on output.
 2. **Creatinine clearance (`CRCL`) split across `Widmer_2006_imatinib.R` and
    `Widmer_2006_imatinib_agp_renal.R`**: Widmer 2006 reports statistically
    significant linear effects of Cockcroft-Gault `CLCRT` (Equation 5, centered

@@ -55,7 +55,7 @@ Wang_2020_vancomycin <- function() {
         "Calculated via the Schwartz formula (Eq. 1, p. 1203): eGFR = k * height (cm) / SCr (umol/L),",
         "with k = 40 (term infant < 1 year), 49 (boys 1-12 years and girls >= 1 year), and 62",
         "(boys >= 12 years). Enters CL as (CRCL / 145)^0.741 (Eq. 13, Table 2). Stored under",
-        "canonical CRCL per inst/references/covariate-columns.md (BSA-normalized eGFR).",
+        "canonical CRCL per data-raw/registers/covariates/ (BSA-normalized eGFR).",
         sep = " "
       ),
       source_name = "eGFR"

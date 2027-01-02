@@ -51,6 +51,15 @@ Grimm_2023_gantenerumab <- function() {
     notes = "Model is the reference gantenerumab (non-Brainshuttle) arm of Grimm 2023, used for comparison against trontinemab. Structural parameters from Table 1; brain-region parameters from Supplementary Table 1."
   )
 
+  paper_specific_parameters <- c(
+    "lfpla_cerebellum",
+    "lfpla_hippocampus",
+    "lfpla_striatum",
+    "lfpla_cortex",
+    "lfpla_choroid_plexus",
+    "fpla_csf"
+  )
+
   ini({
     # Structural plasma PK parameters — Table 1 (reference WT = 5 kg cynomolgus monkey)
     lvc <- log(50.8); label("Central volume of distribution (mL/kg)")                          # Table 1

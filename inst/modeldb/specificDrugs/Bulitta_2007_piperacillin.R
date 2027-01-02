@@ -79,6 +79,8 @@ Bulitta_2007_piperacillin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("fcyf_cl", "lbm_std")
+
   ini({
     # ===== Structural PK (Bulitta 2007 Table 3, LBM-allometric final model) =====
     # Typical-value reference subject: healthy adult with LBM = LBM_STD = 53 kg.

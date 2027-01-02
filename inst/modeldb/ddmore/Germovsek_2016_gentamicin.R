@@ -119,6 +119,8 @@ Germovsek_2016_gentamicin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("t50_pma", "p50_pna")
+
   ini({
     # Structural typical values: from FINAL PARAMETER ESTIMATE block of
     # Output_real_run35b.lst (DDMODEL00000238), THETA vector. Reference subject:

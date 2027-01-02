@@ -214,6 +214,8 @@ Agergaard_2025_tacrolimus <- function() {
     notes = "Agergaard 2025 Methods 2.1, Results 3.1 and Table 1. Tacrolimus measured by LC-MS/MS in both matrices (LOQ 0.20 ng/mL)."
   )
 
+  paper_specific_parameters <- c("lratio_pbmc_central")
+
   ini({
     # Whole-blood disposition -- Table 2, 'Final model with covariates'. Apparent
     # parameters: F is fixed to 1 for a 59-year-old (footnotes c, d) so CL, Vc, Q

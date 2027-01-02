@@ -21,7 +21,18 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     "dgt",
     "bil_surge"
   )
-  paper_specific_parameters <- c("lkl")
+  paper_specific_parameters <- c(
+    "lk_lnp_endosome_mrna_cyto",
+    "lk_lnp_attached_lnp_endosome",
+    "ldmrna",
+    "lkclearbil",
+    "lkclearmgt",
+    "lkcleardgt",
+    "ksynhigh",
+    "kelsurge",
+    "dose_scale",
+    "lkattachment_hepatocyte"
+  )
 
   units <- list(time = "h", dosing = "mg/kg", concentration = "nM")
   dosing <- "lnp_central"
@@ -129,20 +140,20 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     # =====================================================================
 
     # ---- Lipid-nanoparticle plasma disposition -------------------------
-    lkw <- log(2.41e-05 * 3600); label("First-order elimination of LNP from plasma, kw (1/h)") # Table 1, kw = 2.41E-05 1/s (Estimated in the rat, assumed identical in human)
+    lkel_lnp <- log(2.41e-05 * 3600); label("First-order elimination of LNP from plasma, kw (1/h)") # Table 1, kw = 2.41E-05 1/s (Estimated in the rat, assumed identical in human)
     lk12 <- log(4.79e-05 * 3600); label("LNP distribution central to peripheral, k12 (1/h)") # Table 1, k12 = 4.79E-05 1/s
     lk21 <- log(2.65e-07 * 3600); label("LNP distribution peripheral to central, k21 (1/h)") # Table 1, k21 = 2.65E-07 1/s
 
     # ---- Hepatocyte uptake and endosomal escape ------------------------
-    lka <- log(1.17e-05 * 3600); label("LNP attachment to hepatocyte, ka (1/h)") # Table 1, ka = 1.17E-05 1/s
-    lke <- log(7.70e-05 * 3600); label("LNP endocytosis, ke (1/h)") # Table 1, ke = 7.70E-05 1/s
-    lde <- log(9.32e-05 * 3600); label("Endosomal degradation, de (1/h)") # Table 1, de = 9.32E-05 1/s
-    lkl <- log(1.93e-05 * 3600); label("Escape from endosome to cytoplasm, kl (1/h)") # Table 1, kl = 1.93E-05 1/s
+    lkattachment_hepatocyte <- log(1.17e-05 * 3600); label("LNP attachment to hepatocyte, ka (1/h)") # Table 1, ka = 1.17E-05 1/s
+    lk_lnp_attached_lnp_endosome <- log(7.70e-05 * 3600); label("LNP endocytosis, ke (1/h)") # Table 1, ke = 7.70E-05 1/s
+    lkdeg_lnp_endosome <- log(9.32e-05 * 3600); label("Endosomal degradation, de (1/h)") # Table 1, de = 9.32E-05 1/s
+    lk_lnp_endosome_mrna_cyto <- log(1.93e-05 * 3600); label("Escape from endosome to cytoplasm, kl (1/h)") # Table 1, kl = 1.93E-05 1/s
 
     # ---- mRNA and UGT1A1 protein turnover ------------------------------
     ldmrna <- log(1.07e-05 * 3600); label("Cytoplasmic mRNA degradation, dmRNA (1/h)") # Table 1, dmRNA = 1.07E-05 1/s
-    lkt <- log(17.73 * 3600); label("Translation rate of UGT1A1 from mRNA, kt (1/h)") # Table 1, kt = 17.73 1/s
-    ldugt <- log(6.76e-06 * 3600); label("Cytoplasmic UGT1A1 protein degradation, dUGTc (1/h)") # Table 1, dUGTc = 6.76E-06 1/s
+    lksyn_ugt1a1 <- log(17.73 * 3600); label("Translation rate of UGT1A1 from mRNA, kt (1/h)") # Table 1, kt = 17.73 1/s
+    lkdeg_ugt1a1 <- log(6.76e-06 * 3600); label("Cytoplasmic UGT1A1 protein degradation, dUGTc (1/h)") # Table 1, dUGTc = 6.76E-06 1/s
 
     # Endogenous (drug-independent) UGT1A1 translation. Reaction (8) of
     # Supplemental Model 2 carries a zero-order background translation
@@ -151,7 +162,7 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     # of UGT1A1 activity, and a non-zero ktbg would conjugate bilirubin
     # before dosing and so contradict Table 1's own rule that kprod is set to
     # reproduce a steady-state total bilirubin governed by kclearBil alone.
-    ktbg <- fixed(0); label("Endogenous background UGT1A1 translation (nmol/L/h)") # Supplemental Model 2 reaction (8); value not reported - see vignette Errata
+    ksyn_ugt1a1_endogenous <- fixed(0); label("Endogenous background UGT1A1 translation (nmol/L/h)") # Supplemental Model 2 reaction (8); value not reported - see vignette Errata
 
     # ---- Bilirubin conjugation kinetics --------------------------------
     lkon <- log(0.001 * 3600); label("Enzyme-substrate association rate, kon (1/nM/h)") # Table 1, kon = 0.001 1/nM/s (Fixed); typical protein-protein on-rate
@@ -201,16 +212,16 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     # =====================================================================
     # 1. Parameters on the natural scale
     # =====================================================================
-    kw <- exp(lkw)
+    kel_lnp <- exp(lkel_lnp)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
-    ka <- exp(lka)
-    ke <- exp(lke)
-    de <- exp(lde)
-    kl <- exp(lkl)
+    kattachment_hepatocyte <- exp(lkattachment_hepatocyte)
+    k_lnp_attached_lnp_endosome <- exp(lk_lnp_attached_lnp_endosome)
+    kdeg_lnp_endosome <- exp(lkdeg_lnp_endosome)
+    k_lnp_endosome_mrna_cyto <- exp(lk_lnp_endosome_mrna_cyto)
     dmrna <- exp(ldmrna)
-    kt <- exp(lkt)
-    dugt <- exp(ldugt)
+    ksyn_ugt1a1 <- exp(lksyn_ugt1a1)
+    kdeg_ugt1a1 <- exp(lkdeg_ugt1a1)
     kon <- exp(lkon)
     koff <- exp(lkoff)
     kcat <- exp(lkcat)
@@ -233,19 +244,19 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     #    (nmol/L = nM), hence the division by vc.
     #    Numbering follows Supplemental Model 2, % Reactions Plasma.
     # =====================================================================
-    v01_elim_c <- kw * lnp_central # (1) first-order elimination of plasma LNP
+    v01_elim_c <- kel_lnp * lnp_central # (1) first-order elimination of plasma LNP
     v01_c2p <- k12 * lnp_central # (1) distribution, central to peripheral
     v01_p2c <- k21 * lnp_peripheral # (1) distribution, peripheral to central
-    v01_elim_p <- kw * lnp_peripheral # (1) first-order elimination of peripheral LNP
-    v02_attach <- ka * lnp_central # (2) attachment to hepatocyte
-    v03_endo <- ke * lnp_attached # (3) endocytosis
-    v04_edeg <- de * lnp_endosome # (4) fails to escape from endosome
-    v05_escape <- kl * lnp_endosome # (5) escape from endosome
+    v01_elim_p <- kel_lnp * lnp_peripheral # (1) first-order elimination of peripheral LNP
+    v02_attach <- kattachment_hepatocyte * lnp_central # (2) attachment to hepatocyte
+    v03_endo <- k_lnp_attached_lnp_endosome * lnp_attached # (3) endocytosis
+    v04_edeg <- kdeg_lnp_endosome * lnp_endosome # (4) fails to escape from endosome
+    v05_escape <- k_lnp_endosome_mrna_cyto * lnp_endosome # (5) escape from endosome
     v07_mdeg <- dmrna * mrna_cyto # (7) mRNA degrades
-    v08_bgtrans <- ktbg * vc # (8) endogenous translation (zero order)
-    v09_trans <- kt * mrna_cyto # (9) translation
-    v10_udeg <- dugt * ugt_cyto # (10) cytoplasmic protein degrades
-    v10_cdeg <- dugt * bil_ugt # (10) complexed protein degrades, releasing bilirubin
+    v08_bgtrans <- ksyn_ugt1a1_endogenous * vc # (8) endogenous translation (zero order)
+    v09_trans <- ksyn_ugt1a1 * mrna_cyto # (9) translation
+    v10_udeg <- kdeg_ugt1a1 * ugt_cyto # (10) cytoplasmic protein degrades
+    v10_cdeg <- kdeg_ugt1a1 * bil_ugt # (10) complexed protein degrades, releasing bilirubin
     v11_bind <- kon * ugt_cyto * bil / vc # (11) glucuronidation, bilirubin binding
     v11_unbind <- koff * bil_ugt # (11) glucuronidation, bilirubin unbinding
     v12_cat <- kcat * bil_ugt # (12) glucuronidation, bilirubin to monoglucuronide

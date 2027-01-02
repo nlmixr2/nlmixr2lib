@@ -1,0 +1,320 @@
+---
+title: "Lefamulin against Neisseria gonorrhoeae (Jacobsson 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lefamulin against Neisseria gonorrhoeae (Jacobsson 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jacobsson_2022_lefamulin_whoF_qsp"))$reference`
+* Article: [Front Pharmacol. 2022;13:1035841](https://doi.org/10.3389/fphar.2022.1035841)
+
+Jacobsson et al. used a dynamic *in vitro* hollow fiber infection model (HFIM)
+to evaluate the pleuromutilin antibiotic **lefamulin** against *Neisseria
+gonorrhoeae*. Lefamulin was delivered to the cartridge to reproduce the free
+(12% protein-unbound) human plasma concentration-time profile of an oral dose,
+and the total gonococcal burden (and, where it emerged, a lefamulin-resistant
+subpopulation) was followed for 7 days. A population PK/PD growth-and-kill
+model was fitted with the non-parametric adaptive grid (NPAG) program,
+simultaneously describing three outputs: the lefamulin concentration, the total
+burden, and the resistant burden.
+
+This article packages the two strains for which the three-output model was fit
+(Table 2 of the paper):
+
+* `Jacobsson_2022_lefamulin_whoF_qsp` -- reference strain **WHO F**
+  (susceptible to all relevant antimicrobials; lefamulin MIC 0.125 mg/L). No
+  lefamulin-resistant subpopulation emerged, so this is a single-population
+  growth-kill model.
+* `Jacobsson_2022_lefamulin_whoX_qsp` -- reference strain **WHO X**
+  (extensively drug-resistant; lefamulin MIC 0.5 mg/L). A C395T *rplC* / A132V
+  ribosomal-protein-L3 mutant (MIC 2 mg/L) was selected during failing
+  treatments, so this model carries a susceptible **and** a resistant
+  subpopulation competing for one carrying capacity.
+
+The third reference strain examined experimentally, WHO V (highest gonococcal
+lefamulin MIC, 2 mg/L), was not included in the PK/PD model (Table 2 reports
+only WHO F and WHO X), so it is not packaged here.
+
+```{r load-models}
+modF <- readModelDb("Jacobsson_2022_lefamulin_whoF_qsp")
+modX <- readModelDb("Jacobsson_2022_lefamulin_whoX_qsp")
+```
+
+# Model structure
+
+The paper does not print the model equations; it states that the three-output
+model was fitted with NPAG using the modeling choices of Brown et al. (2015),
+and defines every parameter in the Table 2 glossary. The equations below are the
+standard Drusano/Brown NPAG growth-kill structure those definitions determine.
+
+Lefamulin disposition (one compartment, apparent `Vc` and `CL`):
+
+$$ \frac{dA_c}{dt} = -\frac{CL}{V_c}\,A_c, \qquad C_c = \frac{A_c}{V_c} $$
+
+Bacterial dynamics -- each subpopulation grows logistically toward the shared
+carrying capacity `POPMAX` and is killed by a sigmoidal (Hill) concentration
+effect. For WHO X (susceptible `S` and resistant `R`; for WHO F only the `S`
+term, with `N = S`):
+
+$$ \frac{dS}{dt} = K_{g,s}\Bigl(1 - \frac{N}{\text{POPMAX}}\Bigr) S - K_{k,s}\frac{C_c^{H_s}}{C_{50k,s}^{H_s} + C_c^{H_s}} S $$
+$$ \frac{dR}{dt} = K_{g,r}\Bigl(1 - \frac{N}{\text{POPMAX}}\Bigr) R - K_{k,r}\frac{C_c^{H_r}}{C_{50k,r}^{H_r} + C_c^{H_r}} R, \qquad N = S + R $$
+
+The simulated oral lefamulin dose (in mg) is entered into the central
+compartment as a 2 h infusion; the apparent `Vc` (fitted to the free plasma
+concentrations) converts it to the free concentration `Cc`, so `Vc` already
+incorporates the 12% free-fraction and bioavailability scaling.
+
+# Source trace
+
+All values are the NPAG posterior **means** from Table 2 (posterior medians are
+recorded in the model-file comments). `IC2` is the total burden and `IC3` the
+resistant burden at therapy initiation.
+
+| Parameter | WHO F | WHO X | Source |
+|-----------|-------|-------|--------|
+| `Vc` (L) | 4764 | 4597 | Table 2, row Vc |
+| `CL` (L/h) | 366.9 | 289.1 | Table 2, row CL |
+| `Kg-s` (1/h) | 1.307 | 2.335 | Table 2, row Kg-s |
+| `Kg-r` (1/h) | -- | 0.492 | Table 2, row Kg-r |
+| `Kk-s` (1/h) | 2.273 | 2.450 | Table 2, row Kk-s |
+| `Kk-r` (1/h) | -- | 1.260 | Table 2, row Kk-r |
+| `C50k-s` (mg/L) | 0.066 | 0.261 | Table 2, row C50k-s |
+| `C50k-r` (mg/L) | -- | 1.210 | Table 2, row C50k-r |
+| `Hk-s` (unitless) | 4.481 | 8.871 | Table 2, row Hk-s |
+| `Hk-r` (unitless) | -- | 10.95 | Table 2, row Hk-r |
+| `POPMAX` (CFU/mL) | 3.204e9 | 5.149e10 | Table 2, row POPMAX |
+| `IC2` (CFU/mL) | 1.920e6 | 3.239e5 | Table 2, row IC2 |
+| `IC3` (CFU/mL) | -- | 2.770 | Table 2, row IC3 |
+
+# PK sanity check
+
+A single 2 h infusion into the central compartment, then free decay. The
+terminal half-life must equal `ln(2) * Vc / CL`. The paper simulated a 9 h
+plasma half-life, and WHO F reproduces it exactly.
+
+```{r pk-check}
+tgrid <- seq(0, 168, by = 0.25)
+ev_pk <- rxode2::et(amt = 1200, cmt = "central", dur = 2, time = 0) |>
+  rxode2::et(tgrid)
+pk <- rxode2::rxSolve(rxode2::zeroRe(modF), ev_pk, returnType = "data.frame")
+stopifnot(!anyNA(pk$Cc), all(pk$Cc >= -1e-6 * max(pk$Cc)))
+
+i1 <- which.min(abs(pk$time - 100))
+i2 <- which.min(abs(pk$time - 150))
+thalf <- (pk$time[i2] - pk$time[i1]) * log(2) / log(pk$Cc[i1] / pk$Cc[i2])
+thalf_expected <- log(2) * 4764 / 366.9
+stopifnot(abs(thalf - thalf_expected) < 0.05)
+cat(sprintf("WHO F terminal t1/2 = %.2f h (expected %.2f h, paper simulated 9 h)\n",
+            thalf, thalf_expected))
+```
+
+# Parameter relationships reproduce the paper's Discussion
+
+The Discussion makes several exact numeric statements about the fitted mean
+growth and kill constants. The packaged parameters reproduce all of them -- a
+deterministic known-answer check on the transcription.
+
+```{r ratios}
+thF <- rxode2::rxode(modF)$theta
+thX <- rxode2::rxode(modX)$theta
+F_kgs <- exp(thF[["lkgrow_s"]]); F_kks <- exp(thF[["lkkill_s"]])
+X_kgs <- exp(thX[["lkgrow_s"]]); X_kks <- exp(thX[["lkkill_s"]])
+X_kgr <- exp(thX[["lkgrow_r"]]); X_kkr <- exp(thX[["lkkill_r"]])
+
+stopifnot(
+  abs(F_kks / F_kgs - 1.7) < 0.1,        # "kill ... 1.7 times higher than growth" (WHO F)
+  abs(X_kks / X_kgs - 1.0) < 0.1,        # "similar" kill and growth (WHO X)
+  abs((F_kgs / X_kgs) - 0.56) < 0.02,    # WHO F growth "only 56%" of WHO X
+  abs(X_kgs / X_kgr - 4.8) < 0.2,        # susceptible growth "about 4.8 times" resistant (WHO X)
+  abs(X_kkr / X_kgr - 2.6) < 0.1,        # resistant kill "approximately 2.6 times" resistant growth
+  abs(X_kks / X_kkr - 2.0) < 0.1         # susceptible kill "about twice" resistant kill
+)
+cat(sprintf("WHO F Kk-s/Kg-s = %.2f (paper 1.7x); WHO X Kk-s/Kg-s = %.2f (similar)\n",
+            F_kks / F_kgs, X_kks / X_kgs))
+cat(sprintf("WHO X Kg-s/Kg-r = %.2f (4.8x); Kk-r/Kg-r = %.2f (2.6x); Kk-s/Kk-r = %.2f (~2x)\n",
+            X_kgs / X_kgr, X_kkr / X_kgr, X_kks / X_kkr))
+```
+
+The near-equality of the WHO X susceptible kill and growth constants
+(`Kk-s / Kg-s` ~ 1.05) is the key pharmacodynamic feature of that strain: its
+net maximal kill rate is only about `r sprintf("%.2f", X_kks - X_kgs)`
+1/h, against WHO F's `r sprintf("%.2f", F_kks - F_kgs)`
+1/h. WHO X therefore needs much higher lefamulin exposures than WHO F, which the
+HFIM experiments confirmed (single-dose eradication thresholds 2.8 g for WHO X
+vs 1.2 g for WHO F).
+
+# Untreated growth control reaches POPMAX
+
+With no drug, each strain grows logistically and plateaus at its carrying
+capacity POPMAX (paper Figures 1-4, black control curves plateau around
+1e10-1e11 CFU/mL). This is a deterministic known-answer check against the fitted
+POPMAX.
+
+```{r control, fig.cap = "Untreated growth controls plateau at the fitted POPMAX (dashed)."}
+solve_arm <- function(mod, dose_g, tmax = 168) {
+  tg <- seq(0, tmax, by = 0.25)
+  if (dose_g > 0) {
+    ev <- rxode2::et(amt = dose_g * 1000, cmt = "central", dur = 2, time = 0) |>
+      rxode2::et(tg)
+  } else {
+    ev <- rxode2::et(tg) |> rxode2::et(amt = 0, cmt = "central", time = 0)
+  }
+  out <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")
+  out$dose_g <- dose_g
+  out
+}
+
+ctlF <- solve_arm(modF, 0)
+ctlX <- solve_arm(modX, 0)
+stopifnot(!anyNA(ctlF$log_cfu), !anyNA(ctlX$log_cfu))
+stopifnot(
+  abs(tail(ctlF$log_cfu, 1) - log10(3.204e9)) < 0.05,
+  abs(tail(ctlX$log_cfu, 1) - log10(5.149e10)) < 0.05
+)
+
+bind_rows(
+  transform(ctlF, strain = "WHO F", popmax = log10(3.204e9)),
+  transform(ctlX, strain = "WHO X", popmax = log10(5.149e10))
+) |>
+  ggplot(aes(time, log_cfu)) +
+  geom_line() +
+  geom_hline(aes(yintercept = popmax), linetype = "dashed", colour = "red") +
+  facet_wrap(~strain) +
+  labs(x = "Time (h)", y = "Total burden (log10 CFU/mL)",
+       title = "Untreated growth controls",
+       caption = "Dashed = fitted POPMAX. Compare the black control curves of Figures 1-4 of Jacobsson 2022.")
+```
+
+# WHO F dose-range: single oral dose >= 1.2 g drives the burden below detection (Figure 1A)
+
+For WHO F the paper reports that a single oral lefamulin dose of >= 1.2 g
+eradicated the strain, while doses below 1.2 g regrew to near the untreated
+control (Figure 1A). Detection limit was ~100 CFU/mL (2 log10 CFU/mL). The
+deterministic model reproduces this threshold on the **nadir** of the total
+burden.
+
+Because the packaged model has no stochastic extinction floor, every treated arm
+eventually regrows deterministically once the drug has washed out (the real
+cultures that crossed the detection limit were sterilized and did not regrow).
+Eradication is therefore assessed by the nadir crossing the detection limit, not
+by the 7-day endpoint.
+
+```{r whoF-doserange, fig.cap = "WHO F single-dose kill curves; the nadir crosses detection at >= 1.2 g."}
+dosesF <- c(0, 0.4, 0.8, 1.0, 1.2, 1.4, 1.6)
+simF <- bind_rows(lapply(dosesF, function(g) solve_arm(modF, g)))
+simF$arm <- ifelse(simF$dose_g == 0, "control", sprintf("%.1f g", simF$dose_g))
+stopifnot(!anyNA(simF$log_cfu))
+
+nadir <- function(g) min(simF$log_cfu[simF$dose_g == g])
+final <- function(g) tail(simF$log_cfu[simF$dose_g == g], 1)
+stopifnot(
+  nadir(1.2) < 2, nadir(1.4) < 2, nadir(1.6) < 2,   # >= 1.2 g crosses detection
+  nadir(0.8) > 2, nadir(0.4) > 2,                   # < 1.2 g does not
+  final(0.8) > 6, final(0.4) > 6                    # low doses regrow toward control
+)
+cat(sprintf("WHO F nadir log10 CFU/mL: 0.8 g = %.1f, 1.0 g = %.1f, 1.2 g = %.1f, 1.6 g = %.1f\n",
+            nadir(0.8), nadir(1.0), nadir(1.2), nadir(1.6)))
+
+ggplot(simF, aes(time, log_cfu, colour = arm)) +
+  geom_line() +
+  geom_hline(yintercept = 2, linetype = "dotted") +
+  labs(x = "Time (h)", y = "Total burden (log10 CFU/mL)", colour = "Single dose",
+       title = "WHO F single oral lefamulin dose-range",
+       caption = "Dotted = ~100 CFU/mL detection limit. Replicates Figure 1A of Jacobsson 2022.")
+```
+
+# WHO X dose-range and resistance amplification (Figures 1B, 2)
+
+For WHO X the near-balanced susceptible growth and kill constants mean a single
+dose only transiently suppresses the susceptible population on the deterministic
+typical-value trajectory (see Assumptions and deviations). The feature the model
+*does* reproduce is **resistance amplification**: the resistant subpopulation,
+which starts from just `IC3 = 2.77 CFU/mL`, grows once the susceptible
+population is suppressed, and more so at higher doses (paper Figure 1B and the
+2.4-3.2 g q8h arms of Figure 2C, which showed substantial amplification).
+
+```{r whoX-resistance, fig.cap = "WHO X resistant subpopulation amplifies more at higher single doses."}
+dosesX <- c(1.6, 2.2, 2.8, 3.2, 3.6)
+simX <- bind_rows(lapply(dosesX, function(g) solve_arm(modX, g)))
+simX$arm <- sprintf("%.1f g", simX$dose_g)
+stopifnot(!anyNA(simX$log_cfu), !anyNA(simX$log_cfu_r))
+
+# The resistant subpopulation amplifies from its tiny inoculum, monotonically
+# more at higher dose (greater suppression of the competing susceptibles).
+r_end <- sapply(dosesX, function(g) tail(simX$log_cfu_r[simX$dose_g == g], 1))
+stopifnot(
+  all(r_end > log10(2.770)),   # resistant amplifies above its IC3 inoculum in every failing arm
+  all(diff(r_end) > 0)         # monotonically more amplification at higher dose
+)
+cat(sprintf("WHO X resistant log10 CFU/mL at 168 h: %s\n",
+            paste(sprintf("%.1f g = %.2f", dosesX, r_end), collapse = "; ")))
+
+simX |>
+  ggplot(aes(time, colour = arm)) +
+  geom_line(aes(y = log_cfu)) +
+  geom_line(aes(y = log_cfu_r), linetype = "dashed") +
+  labs(x = "Time (h)", y = "Burden (log10 CFU/mL)", colour = "Single dose",
+       title = "WHO X single oral lefamulin dose-range",
+       caption = "Solid = total burden, dashed = resistant subpopulation. Compare Figure 1B of Jacobsson 2022.")
+```
+
+# Assumptions and deviations
+
+- **Model equations reconstructed from the parameter glossary.** The paper does
+  not print the ODEs; it fits a three-output model with NPAG using the modeling
+  choices of Brown et al. (2015) and defines each parameter in Table 2. The
+  maintainers encoded the standard Drusano/Brown growth-kill structure those
+  definitions determine: one-compartment lefamulin disposition (`Vc`, `CL`),
+  logistic bacterial growth toward the shared `POPMAX`, and a sigmoidal (Hill)
+  concentration-dependent kill for each subpopulation. The fitted parameter
+  values are taken verbatim from Table 2.
+- **Posterior means used as defaults.** Table 2 reports the NPAG posterior mean,
+  median, and standard deviation; the `ini()` defaults are the means (medians
+  are in the model-file comments). The Hill coefficients are strongly
+  right-skewed (`Hk-s` for WHO F: mean 4.481 vs median 2.383); the nadir-based
+  WHO F eradication threshold reproduced here is insensitive to that choice.
+- **WHO X single-dose eradication is not reproduced by the deterministic
+  typical-value trajectory, and is not tuned to match.** The paper's own
+  Discussion notes that for WHO X the mean susceptible kill and growth constants
+  are *similar* (`Kk-s / Kg-s` ~ 1.05 here), against `Kk-s / Kg-s` ~ 1.7 for
+  WHO F. The WHO X susceptible net maximal kill is therefore only ~0.12 1/h, so
+  a single lefamulin dose does not drive the total burden below the 100 CFU/mL
+  detection limit on the typical-value solve, even though the HFIM *data* showed
+  eradication at >= 2.8 g. This reflects that the Table 2 values are summary
+  statistics (means) of a nonparametric NPAG posterior, which need not
+  individually reproduce the observed trajectories, together with the absence of
+  a stochastic extinction floor. The parameters are left exactly as published;
+  the model faithfully reproduces the paper's stated kill/growth ratios and the
+  resistance-amplification behaviour instead.
+- **No stochastic extinction floor.** The deterministic ODE regrows from any
+  non-zero burden once the drug washes out, so every treated arm rebounds toward
+  the control by 168 h. Real cultures below the ~100 CFU/mL detection limit were
+  sterilized and did not regrow; eradication is therefore assessed on the nadir,
+  not the endpoint.
+- **The simulated dose is the oral lefamulin dose in mg.** It is entered into
+  the central compartment as a 2 h infusion; the apparent `Vc`, fitted to the
+  free (12% protein-unbound) plasma concentrations, converts it to the free
+  concentration, so `Vc` already folds in the free fraction and bioavailability.
+  The `CL/Vc` elimination half-life equals the 9 h human plasma half-life the
+  HFIM reproduced, confirming the encoding.
+- **WHO V not packaged.** The three-output PK/PD model (Table 2) was fit only to
+  WHO F and WHO X; the WHO V experiments are reported descriptively, so no WHO V
+  model is included.
+- **No residual-error magnitude reported.** The NPAG fit used the weighting of
+  Brown et al. (2015); the residual-error variances are not tabulated, so the
+  additive-error term is fixed at 0 and the model is used as a deterministic
+  typical-value simulator.
+- **No correction notice** for this article was found as of 2026-12-28.
+```

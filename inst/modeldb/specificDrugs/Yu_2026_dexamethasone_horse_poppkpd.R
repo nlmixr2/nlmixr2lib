@@ -172,6 +172,15 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lfconv_iso",
+    "lfconv_pho",
+    "ldur_stress",
+    "lk_blood_iso_a_blood",
+    "lk_blood_pho_a_blood",
+    "lk_joint_pho_joint"
+  )
+
   ini({
     # Structure: Yu 2026 Eqs. 1-14 and the NONMEM control streams in the
     # Supplementary Materials (DEXPKC3 for PK, DEXPDC8 for PD). Values:
@@ -200,9 +209,9 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     bpr <- 0.852; label("Blood-to-plasma concentration ratio Rb (unitless)") # Table 2: 0.852 (RSE 1.3%)
 
     # ---- Prodrug conversion in blood (Table 2) ----
-    lkf_iso <- log(22.8); label("Formation rate constant of DEX from DEX isonicotinate in blood kf,b_ISO (1/h)") # Table 2: 22.8 (RSE 16.8%)
+    lk_blood_iso_a_blood <- log(22.8); label("Formation rate constant of DEX from DEX isonicotinate in blood kf,b_ISO (1/h)") # Table 2: 22.8 (RSE 16.8%)
     lfconv_iso <- log(0.812); label("Conversion bioavailability of DEX isonicotinate in blood Ff,b_ISO (fraction)") # Table 2: 81.2% (RSE 10.3%)
-    lkf_pho <- fixed(log(16.7)); label("Formation rate constant of DEX from DEX sodium phosphate in blood kf,b_PHO (1/h)") # Table 2: 16.7 FIX
+    lk_blood_pho_a_blood <- fixed(log(16.7)); label("Formation rate constant of DEX from DEX sodium phosphate in blood kf,b_PHO (1/h)") # Table 2: 16.7 FIX
     lfconv_pho <- fixed(log(1)); label("Conversion bioavailability of DEX sodium phosphate in blood Ff,b_PHO (fraction)") # Table 2: 100% FIX
 
     # ---- IM absorption (Table 2) ----
@@ -210,9 +219,9 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     lka_im <- log(0.131); label("IM absorption rate constant of DEX alcohol ka,m_DEX (1/h)") # Table 2: 0.131 (RSE 19%)
 
     # ---- Intra-articular dosing (Table 2) ----
-    lkf_ia_pho <- fixed(log(30)); label("Formation rate constant of DEX from DEX sodium phosphate in the joint kf,j_PHO (1/h)") # Table 2: 30 FIX
+    lk_joint_pho_joint <- fixed(log(30)); label("Formation rate constant of DEX from DEX sodium phosphate in the joint kf,j_PHO (1/h)") # Table 2: 30 FIX
     lka_ia <- log(4.94); label("Absorption rate constant of DEX from the joint ka,j_DEX (1/h)") # Table 2: 4.94 (RSE 6.9%)
-    lfia <- fixed(log(1)); label("Bioavailability of DEX from the joint Fj_DEX (fraction)") # Table 2: 100% FIX
+    lfdepot_intraarticular <- fixed(log(1)); label("Bioavailability of DEX from the joint Fj_DEX (fraction)") # Table 2: 100% FIX
 
     # ---- Cortisol: circadian baseline and adrenal suppression (Table 3) ----
     lrbase_cortisol <- log(47); label("Cortisol mesor Rm2, studies other than Ekstrand 2015 (ng/mL)") # Table 3: Rm2 = 47 ng/mL (RSE 1.7%)
@@ -224,7 +233,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     imax_cortisol <- fixed(1); label("Maximal inhibition of cortisol production Imax (fraction)") # Table 3: 1 FIX
     hill_cortisol <- 1.19; label("Hill coefficient of cortisol inhibition gamma (unitless)") # Table 3 and Table S3: 1.19 (RSE 5%)
     lrmax_stress <- log(24.7); label("Stress-induced maximal cortisol surge after dosing Rmax,stress (ng/mL)") # Table 3: 24.7 ng/mL (RSE 5.7%)
-    ltau_stress <- fixed(log(0.34)); label("Duration of the stress-induced cortisol surge tau (h)") # Table 3: 0.34 FIX
+    ldur_stress <- fixed(log(0.34)); label("Duration of the stress-induced cortisol surge tau (h)") # Table 3: 0.34 FIX
 
     # ---- Between-subject variability ----
     # The PK control stream applies ETA(1) to both CLh and Kd
@@ -262,15 +271,15 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     kd_liver <- exp(lkd_liver + etalclint)
     kp_remainder <- exp(lkp_remainder)
 
-    kf_iso <- exp(lkf_iso)
+    k_blood_iso_a_blood <- exp(lk_blood_iso_a_blood)
     fconv_iso <- exp(lfconv_iso)
-    kf_pho <- exp(lkf_pho)
+    k_blood_pho_a_blood <- exp(lk_blood_pho_a_blood)
     fconv_pho <- exp(lfconv_pho)
     ka_im_iso <- exp(lka_im_iso)
     ka_im <- exp(lka_im)
-    kf_ia_pho <- exp(lkf_ia_pho)
+    k_joint_pho_joint <- exp(lk_joint_pho_joint)
     ka_ia <- exp(lka_ia)
-    fia <- exp(lfia)
+    fdepot_intraarticular <- exp(lfdepot_intraarticular)
 
     # Plasma DEX concentration (ng/mL = ug/L). The NONMEM code integrates the
     # plasma concentration with the blood equation divided by Vp * Rb, so the
@@ -287,32 +296,32 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     a_bind <- cliver - kd_liver - bmax_liver
     sq_bind <- sqrt(a_bind * a_bind + 4 * kd_liver * cliver)
     if (a_bind >= 0) {
-      fut <- 0.5 * (a_bind + sq_bind) / cliver
+      fu_liver <- 0.5 * (a_bind + sq_bind) / cliver
     } else {
-      fut <- 2 * kd_liver / (sq_bind - a_bind)
+      fu_liver <- 2 * kd_liver / (sq_bind - a_bind)
     }
 
     # Inputs to blood (Eq. 6 input terms)
-    input_iv_im <- kf_iso * fconv_iso * blood_iso * mw_dex / mw_iso +
-      kf_pho * fconv_pho * blood_pho * mw_dex / mw_pho +
+    input_iv_im <- k_blood_iso_a_blood * fconv_iso * blood_iso * mw_dex / mw_iso +
+      k_blood_pho_a_blood * fconv_pho * blood_pho * mw_dex / mw_pho +
       ka_im * depot_im
-    input_ia <- fia * ka_ia * joint
+    input_ia <- fdepot_intraarticular * ka_ia * joint
 
     # Prodrugs in blood after IV or IM dosing (Eqs. 1 and 3)
-    d/dt(blood_iso) <- ka_im_iso * depot_im_iso - kf_iso * blood_iso
-    d/dt(blood_pho) <- -kf_pho * blood_pho
+    d/dt(blood_iso) <- ka_im_iso * depot_im_iso - k_blood_iso_a_blood * blood_iso
+    d/dt(blood_pho) <- -k_blood_pho_a_blood * blood_pho
     # IM depots (Eq. 2); DEX alcohol is absorbed straight into blood ($PK DOSE 4)
     d/dt(depot_im_iso) <- -ka_im_iso * depot_im_iso
     d/dt(depot_im) <- -ka_im * depot_im
     # Joint: prodrug conversion then DEX absorption (Eqs. 4-5)
-    d/dt(joint_pho) <- -kf_ia_pho * joint_pho
-    d/dt(joint) <- kf_ia_pho * joint_pho * mw_dex / mw_pho - ka_ia * joint
+    d/dt(joint_pho) <- -k_joint_pho_joint * joint_pho
+    d/dt(joint) <- k_joint_pho_joint * joint_pho * mw_dex / mw_pho - ka_ia * joint
 
     # Blood, liver and remainder tissue (Eqs. 6-8 as coded in $DES)
     d/dt(a_blood) <- input_iv_im + input_ia +
-      q_liver * cliver * fut + q_remainder * cremainder / kp_remainder -
+      q_liver * cliver * fu_liver + q_remainder * cremainder / kp_remainder -
       qc * Cc - cl_renal * Cc
-    d/dt(a_liver) <- q_liver * (Cc - cliver * fut) - clint * cliver * fut
+    d/dt(a_liver) <- q_liver * (Cc - cliver * fu_liver) - clint * cliver * fu_liver
     d/dt(a_remainder) <- q_remainder * (Cc - cremainder / kp_remainder)
 
     # Bladder as a well-stirred compartment of constant volume (Eq. 10)
@@ -326,7 +335,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     kout_cortisol <- exp(lkout_cortisol)
     ic50_cortisol <- exp(lic50_cortisol)
     rmax_stress <- exp(lrmax_stress)
-    tau_stress <- exp(ltau_stress)
+    dur_stress <- exp(ldur_stress)
     omega_circ <- 2 * pi / 24
     # Circadian baseline (Eq. 11) and the production rate that sustains it (Eq. 13)
     cortisol_bl <- rbase_cortisol + amp_cortisol * cos(omega_circ * (t - tacro_cortisol))
@@ -338,8 +347,8 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     # tad() is NA before the first dose, so the surge is off until then.
     tad_dose <- tad()
     stress <- 0
-    if (STUDY_TOUTAIN1984 == 1 && tad_dose >= 0 && tad_dose < tau_stress) {
-      stress <- rmax_stress / tau_stress
+    if (STUDY_TOUTAIN1984 == 1 && tad_dose >= 0 && tad_dose < dur_stress) {
+      stress <- rmax_stress / dur_stress
     }
     cc_pos <- max(Cc, 0)
     inh_cortisol <- imax_cortisol * cc_pos^hill_cortisol /

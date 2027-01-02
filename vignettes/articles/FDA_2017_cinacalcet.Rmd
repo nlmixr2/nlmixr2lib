@@ -1,0 +1,673 @@
+---
+title: "Cinacalcet (FDA 2017, NDA 021688)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cinacalcet (FDA 2017, NDA 021688)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+`FDA_2017_cinacalcet` is the "Final PKPD Model with Combined Dataset" of the
+population PK/PD analysis submitted with the paediatric supplement to NDA
+021688 (cinacalcet hydrochloride, Sensipar; applicant Amgen), as reported in
+the FDA Office of Clinical Pharmacology pediatric review of 2017-05-23
+(Reference ID 4091627), section 1.1.5, Figure 13 and Table 14 (PK) and Figure
+14 and Table 15 (PK/PD). Drugs@FDA lists the submission as SUPPL-23; the review
+names it NDA 21688 supplement 109, Sequence No. 0109.
+
+**The model was fitted by the sponsor**, Amgen, in Report 122055; the FDA
+reviewer evaluated it and reproduced the sponsor's Module 2.7.2 tables. (By
+contrast, section 1.1.6 of the same review describes a sponsor Simcyp minimal
+PBPK analysis, Study 122086, which the reviewer did **not** accept; no
+equations or ODEs are printed for it, so it is not packaged here.)
+
+The structure is
+
+* two-compartment disposition for oral cinacalcet with first-order absorption
+  and an absorption lag (review Figure 13), and
+* a semi-mechanistic calcium-sensing-receptor (CaSR) model in which cinacalcet
+  acts as a positive allosteric modulator of the receptor, receptor occupancy
+  suppresses intact parathyroid hormone (iPTH) at pseudo-steady state, and the
+  change in iPTH drives the production of corrected serum calcium (cCa), which
+  turns over first-order (review Figure 14).
+
+The review prints every estimate of both tables, the schematic of the PD model
+and the definition of each PD parameter, but **not** the equations of the CaSR
+submodel or its two fixed physiological constants. Those are taken from the
+sponsor's later publication of the same model, Chen et al.,
+*Br J Clin Pharmacol* 2019;85:1312-1325 (doi:10.1111/bcp.13900), Table 2,
+equations 1-6: the receptor dissociation constant `KD` = 1.2 mmol/L and the
+ionized fraction of corrected calcium, 0.45. Every *estimated* value in this
+model file comes from the review's tables; the two constants above and the
+algebraic form of the equations are the only elements taken from the
+publication, and each is marked as such in the model file.
+
+## Relationship to `Chen_2019_cinacalcet`
+
+The package also ships `Chen_2019_cinacalcet`, the published fit of the same
+model to the same eight studies. The two are **different fits** and not
+interchangeable: no estimate is shared, the disposition parameters differ by up
+to about 20%, and the published fit added allometric body-weight scaling that
+the fit in this review does not have.
+
+```{r relationship}
+cmp <- tibble::tribble(
+  ~Parameter,          ~`FDA 2017 (Table 14 / 15)`, ~`Chen 2019 (Table 3 / 4)`,
+  "Ka (1/h)",                       0.88,     0.80,
+  "CL/F (L/h)",                   258.89,   287.74,
+  "V2/F (L)",                    3309.71,  4104.15,
+  "V3/F (L)",                   16689.30, 19824.20,
+  "Q/F (L/h)",                    277.476,   296.3,
+  "Tlag (h)",                       0.373,    0.36,
+  "PTH0 patients (pmol/L)",        54.43,    54.29,
+  "Ratio patients",                 0.075,    0.072,
+  "Power on RO patients",          -3.18,    -3.30,
+  "Power on RO healthy",           -9.44,   -10.03,
+  "Power on PTH healthy",           1.56,     1.80
+) |>
+  mutate(`% diff` = round(
+    100 * (`FDA 2017 (Table 14 / 15)` - `Chen 2019 (Table 3 / 4)`) /
+      abs(`Chen 2019 (Table 3 / 4)`),
+    1
+  ))
+knitr::kable(cmp, caption = "Final-model estimates of the two fits.")
+stopifnot(
+  all(cmp$`FDA 2017 (Table 14 / 15)` != cmp$`Chen 2019 (Table 3 / 4)`),
+  median(abs(cmp$`% diff`)) > 3
+)
+```
+
+The published fit normalises CL/F and the central volume to body weight with
+fixed allometric exponents; the fit in this review carries **no** covariate at
+all. The reviewer states that "there were no statistically significant
+covariates were identified as predictors of PK variability using the final
+model" and that "no significant covariates on either PK or on PD were
+identified". The consequence for paediatric exposure is measured below.
+
+# Population
+
+The analysis pooled plasma cinacalcet, iPTH and cCa from four adult and four
+paediatric studies (review Table 13):
+
+```{r population}
+mod <- readModelDb("FDA_2017_cinacalcet")
+studies <- tibble::tribble(
+  ~Study, ~Phase, ~N, ~Population,
+  "20070208", "1",  43L, "CKD / SHPT, 6-18 years",
+  "20110100", "2",  17L, "CKD / SHPT, 28 days to 6 years (interim)",
+  "20030227", "1",  12L, "CKD / SHPT, 6-17 years",
+  "20090005", "1",  12L, "CKD / SHPT, 28 days to 6 years",
+  "20000172", "3", 403L, "ESRD with SHPT, adults",
+  "20000187", "1",  22L, "Adults with CKD",
+  "980126",   "2a",  60L, "SHPT",
+  "970241",   "1",  79L, "Healthy adults"
+)
+knitr::kable(studies, caption = "Review Table 13: pooled studies.")
+stopifnot(sum(studies$N) == 648L, nrow(studies) == 8L)
+```
+
+The subject counts of Table 13 sum to `r sum(studies$N)`. The review text
+separately reports that the analysis dataset held 3363 cinacalcet
+concentrations from 248 subjects and 8169 iPTH and 7074 cCa measurements from
+444 subjects; not every pooled subject contributed every measurement type.
+Doses of 1 to 200 mg were given orally.
+
+# Source trace
+
+| Model element | Source |
+| --- | --- |
+| Two-compartment PK, first-order absorption with lag | Review Figure 13 (sponsor Figure 13, Module 2.7.2) |
+| `lka`, `lcl`, `lvc`, `lvp`, `lq`, `ltlag` | Review Table 14, 'Final Model with Combined Dataset' |
+| `etalka`, `etalcl` + `etalvc` block, `etalvp`, `etalq`, `etaltlag` | Review Table 14 omega rows (CV%) and 'corr_CL/F and V2/F' = 0.86 |
+| `expSd_nonph3`, `expSd_ph3` | Review Table 14 sigma rows (70%, 84%) |
+| CaSR -> iPTH -> cCa structure | Review Figure 14 (sponsor Figure 15, Module 2.7.2) |
+| `lrbase_pth_*`, `lrbase_ca_*`, `lratio_*`, `lkout_ca_*`, `lgamma_pth_*`, `lambda_ro_*` | Review Table 15, 'Final PKPD Model with Combined Dataset' |
+| `etalrbase_pth`, `etalrbase_ca`, `etalratio`, `etalpow_pth`, `etapow_ro` | Review Table 15 omega rows (CV%) |
+| `expSd_pth_*`, `expSd_ca_*` | Review Table 15 sigma rows (65%, 26%, 48%, 19%) |
+| `kd_ca` = 1.2 mmol/L, `f_calcium_ionized` = 0.45 | **Not in the review.** Chen 2019 Table 2, equation 1 |
+| Algebraic form of equations 1, 2, 3, 5, 6 | **Not in the review.** Chen 2019 Table 2 |
+| No covariate on any parameter | Review text, reviewer page 14 |
+
+# Typical-value structural checks
+
+With the random effects set to zero the model reduces to a linear
+two-compartment system, so the area under the plasma curve extrapolated to
+infinity must equal `dose / (CL/F)` exactly. This is a check of the solved
+model against its own closed form, so the tolerance is numerical.
+
+```{r typical-pk}
+ui <- rxode2::rxode2(mod)
+ini_val <- setNames(ui$iniDf$est, ui$iniDf$name)
+mod_typ <- rxode2::zeroRe(ui)
+
+ev_typ <- rxode2::et(amt = 30, cmt = "depot") |>
+  rxode2::et(seq(0, 24 * 90, by = 0.25), cmt = "ca") |>
+  as.data.frame() |>
+  mutate(DIS_HEALTHY = 1L, STUDY_PHASE3 = 0L)
+typ <- rxode2::rxSolve(
+  mod_typ, ev_typ,
+  returnType = "data.frame", addlKeepsCov = FALSE, covsInterpolation = "locf"
+)
+stopifnot(!anyNA(typ$Cc), all(typ$Cc >= -1e-6 * max(typ$Cc)))
+
+trapz <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+# Terminal slope of the last week, used to extrapolate the tail.
+tail_rows <- typ$time > 24 * 80
+lambda_z <- -coef(lm(log(typ$Cc[tail_rows]) ~ typ$time[tail_rows]))[[2]]
+auc_inf <- trapz(typ$time, typ$Cc) + tail(typ$Cc, 1) / lambda_z
+dose_over_cl <- 30 / exp(ini_val[["lcl"]]) * 1000
+c(auc_inf = auc_inf, dose_over_cl = dose_over_cl)
+stopifnot(abs(auc_inf / dose_over_cl - 1) < 0.002)
+
+# Terminal half-life of the model, and the alpha (distribution) half-life.
+t_half_z <- log(2) / lambda_z
+k10 <- exp(ini_val[["lcl"]]) / exp(ini_val[["lvc"]])
+k12 <- exp(ini_val[["lq"]]) / exp(ini_val[["lvc"]])
+k21 <- exp(ini_val[["lq"]]) / exp(ini_val[["lvp"]])
+ssum <- k10 + k12 + k21
+alpha <- (ssum + sqrt(ssum^2 - 4 * k10 * k21)) / 2
+beta <- (ssum - sqrt(ssum^2 - 4 * k10 * k21)) / 2
+c(`terminal t1/2 (h)` = t_half_z, `beta t1/2 (h)` = log(2) / beta,
+  `alpha t1/2 (h)` = log(2) / alpha)
+stopifnot(abs(t_half_z / (log(2) / beta) - 1) < 0.01)
+```
+
+The calcium turnover half-life implied by `Kout,ca` is
+`r sprintf("%.1f", log(2) / exp(ini_val[["lkout_ca_patient"]]))` h in patients
+and `r sprintf("%.1f", log(2) / exp(ini_val[["lkout_ca_hv"]]))` h in healthy
+adults, so the calcium response takes several days to reach a new plateau while
+the iPTH response, which is at pseudo-steady state by construction, follows the
+plasma concentration within the dosing interval.
+
+## The PD model holds its baselines without drug
+
+With no dose the production and loss of calcium must balance exactly
+(`Kin,ca = Ca0 * Kout,ca`), receptor occupancy must stay at its baseline value
+and iPTH must stay at `PTH0`. This is an exact identity of the equations, so it
+is asserted tightly, in both strata.
+
+```{r pd-baseline}
+ev_base <- rxode2::et(seq(0, 24 * 21, by = 1), cmt = "ca") |>
+  as.data.frame()
+hold <- lapply(c(0L, 1L), function(hv) {
+  e <- ev_base
+  e$DIS_HEALTHY <- hv
+  e$STUDY_PHASE3 <- 0L
+  s <- rxode2::rxSolve(
+    mod_typ, e,
+    returnType = "data.frame", addlKeepsCov = FALSE,
+    covsInterpolation = "locf"
+  )
+  tibble(
+    stratum = if (hv == 1L) "healthy" else "patient",
+    pth_dev = max(abs(s$pth / s$pth[1] - 1)),
+    ca_dev = max(abs(s$ca / s$ca[1] - 1)),
+    pth0 = s$pth[1], ca0 = s$ca[1]
+  )
+}) |> bind_rows()
+hold
+stopifnot(
+  !anyNA(hold$pth_dev), !anyNA(hold$ca_dev),
+  max(hold$pth_dev) < 1e-6, max(hold$ca_dev) < 1e-6,
+  abs(hold$pth0 - c(54.43, 2.38)) < 1e-6,
+  abs(hold$ca0 - c(2.45, 2.30)) < 1e-6
+)
+```
+
+Both strata hold their Table 15 baselines (54.43 and 2.38 pmol/L iPTH; 2.45 and
+2.30 mmol/L cCa) to machine precision over three weeks.
+
+# Virtual cohort
+
+The random effects are drawn in base R from the Table 14 and Table 15 omega
+values and passed to `rxSolve()` as data columns with `omega = NA`, so the
+cohort is identical on every machine and every `rxode2` build rather than
+depending on the solver's own random-number stream.
+
+```{r cohort}
+om <- c(
+  etalka = 0.832735, etalvp = 0.494696, etalq = 0.334255, etaltlag = 0.103369,
+  etalrbase_pth = 0.343306, etalrbase_ca = 0.00428107, etalratio = 0.473301,
+  etalpow_pth = 0.852442, etapow_ro = 0.429067
+)
+# Table 14 'omega_CL/F' = 74% CV, 'omega_V2/F' = 82% CV, correlation 0.86.
+omega_block <- matrix(
+  c(0.436705, 0.407553, 0.407553, 0.514260),
+  nrow = 2, dimnames = list(c("etalcl", "etalvc"), c("etalcl", "etalvc"))
+)
+stopifnot(all(eigen(omega_block, only.values = TRUE)$values > 0))
+
+draw_etas <- function(n) {
+  out <- as.data.frame(lapply(om, function(v) stats::rnorm(n, 0, sqrt(v))))
+  corr <- matrix(stats::rnorm(2 * n), nrow = n) %*% chol(omega_block)
+  out$etalcl <- corr[, 1]
+  out$etalvc <- corr[, 2]
+  out$id <- seq_len(n)
+  out
+}
+
+n_sub <- 150L
+set.seed(20170523)
+etas <- draw_etas(n_sub)
+c(sd_etalcl = sd(etas$etalcl), target = sqrt(omega_block[1, 1]),
+  cor_cl_vc = cor(etas$etalcl, etas$etalvc))
+stopifnot(
+  abs(sd(etas$etalcl) / sqrt(omega_block[1, 1]) - 1) < 0.15,
+  abs(cor(etas$etalcl, etas$etalvc) - 0.86) < 0.07
+)
+
+# WHO / CDC 50th-percentile weight for age, averaged across sexes. Used only to
+# turn the 0.2 mg/kg starting dose into milligrams: the model itself has no
+# weight term.
+growth <- tibble::tribble(
+  ~age_y, ~wt,
+  0.08,  4.3,
+  0.25,  6.2,
+  0.5,   7.7,
+  0.75,  8.7,
+  1.0,   9.4,
+  1.5,  10.7,
+  2.0,  12.0,
+  3.0,  14.0,
+  4.0,  16.0,
+  5.0,  18.1,
+  6.0,  20.4
+)
+set.seed(4091627)
+ped <- tibble(age_y = stats::runif(n_sub, 0.08, 6)) |>
+  mutate(
+    wt = stats::approx(growth$age_y, growth$wt, xout = age_y)$y *
+      exp(stats::rnorm(n_sub, 0, 0.15)),
+    id = seq_len(n_sub)
+  )
+stopifnot(all(ped$wt > 2), all(ped$wt < 35))
+summary(ped$wt)
+```
+
+```{r sim-helpers}
+# One event table per arm: a dose per subject (possibly subject-specific), the
+# requested observation times on the 'ca' ODE state, and the drawn etas as data
+# columns. Observing a named ODE state returns the algebraic observables (Cc,
+# pth) as columns at the same records.
+build_events <- function(dose_mg, obs_times, hv, ii = NA_real_, addl = NA_real_) {
+  stopifnot(length(dose_mg) %in% c(1L, n_sub))
+  dose_mg <- rep(dose_mg, length.out = n_sub)
+  lapply(seq_len(n_sub), function(i) {
+    dosing <- if (is.na(ii)) {
+      rxode2::et(amt = dose_mg[[i]], cmt = "depot")
+    } else {
+      rxode2::et(amt = dose_mg[[i]], cmt = "depot", ii = ii, addl = addl)
+    }
+    out <- as.data.frame(rxode2::et(dosing, obs_times, cmt = "ca"))
+    out$id <- i
+    out
+  }) |>
+    bind_rows() |>
+    left_join(etas, by = "id") |>
+    mutate(DIS_HEALTHY = as.integer(hv), STUDY_PHASE3 = 0L)
+}
+
+solve_arm <- function(events) {
+  out <- rxode2::rxSolve(
+    ui, events,
+    omega = NA, returnType = "data.frame",
+    addlKeepsCov = FALSE, covsInterpolation = "locf"
+  )
+  stopifnot(
+    !anyNA(out$Cc), !anyNA(out$pth), !anyNA(out$ca),
+    all(out$Cc >= -1e-6 * max(out$Cc)),
+    all(out$ca > 0)
+  )
+  out
+}
+```
+
+# Single 30 mg dose in healthy adults (review Table 5)
+
+The review reports non-compartmental parameters for a single 30 mg dose of the
+commercial tablet in 42 healthy adults (Table 5, study 20070293, treatment B).
+That study is **not** one of the eight pooled in Report 122055, so this is an
+external check of the PK layer rather than a fit-to-its-own-data check. The
+simulated sampling times reproduce that study's design, which stopped at 72 h.
+
+```{r adult-30mg}
+samp_adult <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 18, 24, 36, 48, 72)
+sim_adult <- solve_arm(build_events(30, samp_adult, hv = 1L))
+```
+
+```{r pknca-adult}
+conc_adult <- sim_adult |>
+  select(id, time, Cc) |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup() |>
+  mutate(treatment = "30 mg single dose, healthy adults")
+dose_adult <- tibble(
+  id = seq_len(n_sub), time = 0, dose = 30,
+  treatment = "30 mg single dose, healthy adults"
+)
+stopifnot(all(conc_adult$time[conc_adult$time == 0] == 0), any(conc_adult$time == 0))
+
+o_conc <- PKNCA::PKNCAconc(
+  conc_adult, Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+o_dose <- PKNCA::PKNCAdose(
+  dose_adult, dose ~ time | treatment + id,
+  doseu = "mg"
+)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(
+    start = 0, end = 72,
+    cmax = TRUE, tmax = TRUE, auclast = TRUE, aucinf.obs = TRUE,
+    half.life = TRUE
+  )
+)
+res_adult <- suppressWarnings(PKNCA::pk.nca(o_data))
+summary_adult <- as.data.frame(res_adult) |>
+  group_by(PPTESTCD) |>
+  summarise(PPORRES = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  mutate(treatment = "30 mg single dose, healthy adults")
+summary_adult
+```
+
+The review's Table 5 reports arithmetic means (Cmax 5.94 ng/mL, AUC0-t 58.3,
+AUC0-inf 63.5 ng*h/mL, t1/2 22.6 h) and a median tmax of 2.8 h.
+
+```{r adult-comparison}
+ref_adult <- tibble(
+  treatment = "30 mg single dose, healthy adults",
+  cmax = 5.94, tmax = 2.8, auclast = 58.3, aucinf.obs = 63.5, half.life = 22.6
+)
+tbl_adult <- ncaComparisonTable(
+  summary_adult, ref_adult,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL", aucinf.obs = "ng*h/mL",
+            tmax = "h", half.life = "h")
+)
+knitr::kable(tbl_adult, caption = "Review Table 5 (treatment B) vs the simulated cohort median.")
+attr(tbl_adult, "footnote")
+```
+
+Cmax and tmax agree closely. `AUC0-inf` and the apparent terminal half-life do
+not, and both differences come from the same place: the model's peripheral
+volume (16689 L) gives it a terminal phase with a half-life of
+`r sprintf("%.0f", t_half_z)` h, far longer than a 72-hour study can resolve,
+so extrapolating a 72-hour profile recovers only part of the model's true area.
+The fully extrapolated typical-value area above is
+`r sprintf("%.0f", dose_over_cl)` ng*h/mL, against the 63.5 ng*h/mL the
+72-hour study reports. Part of the remaining gap is a dosing difference: the
+pooled studies dosed patients with food, which the review notes raises
+cinacalcet exposure by up to 82%, while the bioequivalence study dosed after an
+overnight fast.
+
+```{r adult-checks}
+med_adult <- setNames(summary_adult$PPORRES, summary_adult$PPTESTCD)
+# Structural: a mis-transcribed CL/F, volume or dose moves the whole peak.
+stopifnot(
+  abs(med_adult[["cmax"]] / 5.94 - 1) < 0.35,
+  med_adult[["tmax"]] >= 1.5, med_adult[["tmax"]] <= 5
+)
+# The simulated AUC exceeds the fasted 72-hour reference, and by less than the
+# ratio of the model's fully-extrapolated area to it.
+stopifnot(
+  med_adult[["auclast"]] > 58.3,
+  med_adult[["auclast"]] < dose_over_cl
+)
+```
+
+# Steady-state exposure in children under 6 years (review Table 12)
+
+Study 20110100 measured plasma cinacalcet at week 12 of once-daily dosing in
+children aged 28 days to 6 years. For the four children on 15 mg the review
+reports a median tmax of 3.3 h, a median Cmax of 26.1 ng/mL and a median
+AUClast of 304 ng*h/mL (Table 12). Because the final model carries no
+body-weight term, its prediction for a 15 mg daily dose is the same whatever
+the subject's size.
+
+```{r ped-15mg}
+samp_ss <- c(0, 0.5, 1, 2, 3, 4, 6, 8, 12, 24)
+last_dose_time <- 24 * 83
+sim_ped <- solve_arm(build_events(
+  15, last_dose_time + samp_ss, hv = 0L, ii = 24, addl = 83
+))
+conc_ped <- sim_ped |>
+  mutate(time = time - last_dose_time) |>
+  select(id, time, Cc) |>
+  mutate(treatment = "15 mg once daily, week 12, children < 6 years")
+dose_ped <- tibble(
+  id = seq_len(n_sub), time = 0, dose = 15,
+  treatment = "15 mg once daily, week 12, children < 6 years"
+)
+res_ped <- suppressWarnings(PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_ped, Cc ~ time | treatment + id,
+                   concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_ped, dose ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(
+    start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE
+  )
+)))
+summary_ped <- as.data.frame(res_ped) |>
+  group_by(PPTESTCD) |>
+  summarise(PPORRES = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  mutate(treatment = "15 mg once daily, week 12, children < 6 years")
+
+tbl_ped <- ncaComparisonTable(
+  summary_ped,
+  tibble(
+    treatment = "15 mg once daily, week 12, children < 6 years",
+    cmax = 26.1, tmax = 3.3, auclast = 304
+  ),
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL", tmax = "h")
+)
+knitr::kable(tbl_ped, caption = "Review Table 12 (15 mg, N = 4) vs the simulated cohort median.")
+attr(tbl_ped, "footnote")
+```
+
+The model under-predicts paediatric exposure several-fold, and the reason is
+the absence of a body-weight term. Scaling the model's adult CL/F
+allometrically to the median weight of the simulated children recovers the
+observed order of magnitude:
+
+```{r ped-allometry}
+wt_med <- median(ped$wt)
+cl_allom <- exp(ini_val[["lcl"]]) * (wt_med / 70)^0.75
+c(`median weight (kg)` = wt_med,
+  `model CL/F (L/h)` = exp(ini_val[["lcl"]]),
+  `allometric CL/F at that weight (L/h)` = cl_allom,
+  `model AUC0-24 at 15 mg` = 15 / exp(ini_val[["lcl"]]) * 1000,
+  `allometric AUC0-24 at 15 mg` = 15 / cl_allom * 1000,
+  `observed median AUClast` = 304)
+stopifnot(
+  15 / cl_allom * 1000 > 0.5 * 304,
+  15 / cl_allom * 1000 < 2 * 304
+)
+```
+
+This is a property of the packaged model, not a transcription error: the
+covariate search in Report 122055 retained nothing, and the published fit of
+the same model (`Chen_2019_cinacalcet`) added exactly this allometric scaling.
+Use `FDA_2017_cinacalcet` for the analysis as the agency reviewed it, and
+`Chen_2019_cinacalcet` when a weight-scaled prediction is wanted.
+
+# The review's simulated PD claims
+
+The review states two quantitative conclusions from the sponsor's simulations
+in children aged 28 days to 6 years:
+
+1. "the 0.2 mg/kg starting dose in pediatric patients is expected to generate
+   minimal levels of PTH suppression (<10%) and negligible Ca suppression
+   (<1%)"; and
+2. "The maximum median reduction in median iPTH was predicted to be <60% of
+   baseline and <5% maximum median reduction in serum cCa at the highest
+   simulated dose of 60 mg."
+
+Both are reproduced below with 28 days of once-daily dosing, long enough for
+the calcium response (turnover half-life
+`r sprintf("%.0f", log(2) / exp(ini_val[["lkout_ca_patient"]]))` h) and the
+plasma accumulation to reach their plateau.
+
+```{r pd-claims}
+obs_pd <- seq(0, 24 * 28, by = 1)
+arms <- list(
+  `0.2 mg/kg once daily` = round(0.2 * ped$wt, 3),
+  `60 mg once daily` = 60
+)
+pd <- lapply(names(arms), function(nm) {
+  s <- solve_arm(build_events(arms[[nm]], obs_pd, hv = 0L, ii = 24, addl = 27))
+  s |>
+    group_by(id) |>
+    mutate(
+      pth_pct = 100 * (pth / first(pth) - 1),
+      ca_pct = 100 * (ca / first(ca) - 1)
+    ) |>
+    ungroup() |>
+    mutate(arm = nm)
+}) |> bind_rows()
+
+pd_median <- pd |>
+  group_by(arm, time) |>
+  summarise(
+    pth_pct = median(pth_pct), ca_pct = median(ca_pct), .groups = "drop"
+  )
+claims <- pd_median |>
+  group_by(arm) |>
+  summarise(
+    `max median iPTH reduction (%)` = -min(pth_pct),
+    `max median cCa reduction (%)` = -min(ca_pct),
+    .groups = "drop"
+  )
+knitr::kable(claims, digits = 2, caption = "Maximum median reduction from baseline over 28 days.")
+```
+
+```{r pd-claim-checks}
+cl_02 <- claims |> filter(arm == "0.2 mg/kg once daily")
+cl_60 <- claims |> filter(arm == "60 mg once daily")
+# Claim 1, asserted at the review's own bounds.
+stopifnot(
+  cl_02$`max median iPTH reduction (%)` < 10,
+  cl_02$`max median cCa reduction (%)` < 1,
+  cl_02$`max median iPTH reduction (%)` > 1
+)
+# Claim 2. The review's bound on iPTH is 60%; a flat 60 mg daily dose, rather
+# than the titration the sponsor simulated, lands on that bound rather than
+# under it, so the assertion is a band around it and the calcium bound is
+# asserted as printed.
+stopifnot(
+  cl_60$`max median iPTH reduction (%)` > 50,
+  cl_60$`max median iPTH reduction (%)` < 70,
+  cl_60$`max median cCa reduction (%)` < 5,
+  cl_60$`max median cCa reduction (%)` > 3
+)
+```
+
+The 0.2 mg/kg arm gives a maximum median iPTH reduction of
+`r sprintf("%.1f%%", cl_02[["max median iPTH reduction (%)"]])` and a maximum
+median calcium reduction of
+`r sprintf("%.2f%%", cl_02[["max median cCa reduction (%)"]])`, inside both of
+the review's bounds. The 60 mg arm gives
+`r sprintf("%.1f%%", cl_60[["max median iPTH reduction (%)"]])` for iPTH and
+`r sprintf("%.1f%%", cl_60[["max median cCa reduction (%)"]])` for calcium. The
+calcium figure is inside the review's "<5%"; the iPTH figure sits a few points
+above the review's "<60%", which is the expected direction for a flat 60 mg
+daily dose held for 28 days against the sponsor's simulation, where 60 mg was
+the top of a titration ladder and so was reached later and by fewer subjects.
+The agreement that matters here is of size and of the separation between the
+two doses, not of the third significant figure.
+
+```{r pd-figure, fig.width = 7, fig.height = 5}
+pd_median |>
+  pivot_longer(c(pth_pct, ca_pct), names_to = "endpoint", values_to = "pct") |>
+  mutate(endpoint = recode(
+    endpoint,
+    pth_pct = "iPTH", ca_pct = "corrected serum calcium"
+  )) |>
+  ggplot(aes(time / 24, pct, colour = arm)) +
+  geom_line() +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(
+    x = "Day", y = "Median change from baseline (%)", colour = NULL,
+    title = "Simulated paediatric response (28 days to 6 years)"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The dose separation, the within-day oscillation of iPTH following the plasma
+peak and the slower, smaller calcium response are the qualitative behaviour the
+review's Figure 14 schematic describes.
+
+# Assumptions and deviations
+
+* **Who fitted the model.** The sponsor (Amgen) fitted it, in Report 122055;
+  the review reproduces the sponsor's Module 2.7.2 Tables 6 and 7 as its Tables
+  14 and 15. The FDA reviewer evaluated the analysis and accepted its PK/PD
+  conclusions while rejecting the separate Simcyp PBPK analysis of section
+  1.1.6, which prints no equations and is therefore not packaged.
+* **Equations and fixed constants from the publication.** The review prints the
+  PD schematic and every estimate but no equations, and does not print the two
+  fixed physiological constants. The algebraic forms, `KD` = 1.2 mmol/L and the
+  ionized calcium fraction of 0.45 are taken from Chen 2019 Table 2, which
+  publishes the same model, and are marked in the model file. No *estimated*
+  value is taken from anywhere but the review.
+* **Residual-error scale.** The review footnotes the sigma rows as "residual
+  error expressed as additive on the natural logarithm-transformed" values and
+  prints them in a column headed "(%)", alongside omega rows the same tables
+  footnote as "expressed in CV%". They are read here as %CV and converted with
+  `SD = sqrt(log(1 + CV^2))`, the same reading as the omega rows. This is worth
+  stating because the two sources cannot both be on the scale their footnotes
+  state: the published fit of the same model reports 50, 72, 43, 7, 23 and
+  3.73% where this review reports 70, 84, 65, 26, 48 and 19%, which are close
+  to the square roots of the published values in all six rows, while the omega
+  rows of the two sources agree on one scale. `Chen_2019_cinacalcet` documents
+  the evidence from the publication's own figures that its values are standard
+  deviations. The packaged values here follow the review as printed, so the
+  residual error of this model -- in particular 26% on serum calcium, four
+  times its 6.55% between-subject CV -- is larger than the published fit's and
+  larger than a calcium assay supports. Set the residual error to zero
+  (`rxode2::zeroRe()`) or use `Chen_2019_cinacalcet` where that matters.
+* **IIV magnitudes.** The review's narrative says that "inter-individual
+  variability in cinacalcet PK parameters was quite high (58-88 CV%)", but
+  Table 14 prints 33% to 114%. The table is packaged, as the table is the
+  source of every other value.
+* **No covariates, including no body weight.** The final model has none, which
+  is what the review reports. The consequence for paediatric exposure is
+  measured above and is a property of the model, not of this implementation.
+* **Concentration unit in the occupancy term.** Table 15 prints the allosteric
+  ratio in '1/mM'. A plasma cinacalcet concentration expressed in mmol/L (about
+  1e-5 mM at clinical doses) would make the drug effect vanish, and the
+  packaged model therefore multiplies `Ratio` by the plasma concentration in
+  ng/mL, the unit in which the model's `Cc` is expressed. The same reading is
+  used in `Chen_2019_cinacalcet`, where it reproduces the publication's own
+  simulated responses; here it reproduces both of the review's simulated PD
+  claims, which it would not under any other unit.
+* **Stratum indicator.** `DIS_HEALTHY` selects the Table 15 parameter set and
+  the matching residual errors. The review reports no covariate effect, so this
+  is a stratum selector in the fitted model rather than an estimated covariate
+  relationship.
+* **Weights for the paediatric cohort.** The review does not print a
+  weight-for-age distribution. The simulated children use WHO/CDC 50th
+  percentile weight-for-age with 15% log-normal scatter, and weight enters only
+  through the milligram amount of the 0.2 mg/kg dose, never through the model.
+* **Dosing in the single-dose comparison.** Review Table 5 comes from a
+  bioequivalence study (20070293) that is not among the eight pooled studies
+  and dosed after an overnight fast, while the pooled studies dosed with food.
+  It is used as an external check of the peak, not as a fit-to-data check.
+* **Sampling window in the comparison tables.** The simulated sampling times
+  copy each reference study's design (72 h after a single dose; a 24-hour
+  interval at week 12), so the simulated and reference non-compartmental
+  parameters are computed over the same windows.

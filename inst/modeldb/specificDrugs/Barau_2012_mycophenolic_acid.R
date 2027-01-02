@@ -113,7 +113,7 @@ Barau_2012_mycophenolic_acid <- function() {
     # Binary post-transplant-period indicator at 6 months (180 days). Paper's
     # covariate equation uses time_post_transplantation = 1 in the immediate
     # post-transplant period (<= 6 months) and 0 thereafter; per the canonical
-    # POD entry in covariate-columns.md, POD is supplied in days and the
+    # POD entry in data-raw/registers/covariates/, POD is supplied in days and the
     # dichotomisation is derived here.
     posttx_early <- (POD <= 180)
 

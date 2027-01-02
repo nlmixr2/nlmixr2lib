@@ -1,0 +1,456 @@
+---
+title: "Silver in gold-core/silver-shell nanorods (Wu 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Silver in gold-core/silver-shell nanorods (Wu 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_ui <- rxode2::rxode(readModelDb("Wu_2018_silver_nanorod_rat"))
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [RSC Adv. 2018;8(22):12260-12268](https://doi.org/10.1039/c8ra00044a) (open-access full text: [PMC9079266](https://pmc.ncbi.nlm.nih.gov/articles/PMC9079266/))
+
+# Population
+
+Wu et al. (2018) evaluated the whole-blood pharmacokinetics and multi-organ biodistribution of silver (Ag) and gold (Au) in specific pathogen-free Sprague-Dawley rats (6-8 weeks old; baseline body weight 143.4 +/- 5.8 g in males and 149.4 +/- 8.2 g in females, no significant sex difference; Section 2.5, Animal experiment) following a single administration of gold-core/silver-shell nanorods (Au@Ag NRs; 73.4 +/- 3.2 nm length, 34.6 +/- 1.9 nm diameter, 7.7 +/- 1.0 nm Ag shell; Section 3.1 and Fig. S1). Thirty-two treated rats were divided equally into an intravenous (IV) arm (n = 16; 8 males, 8 females) and a subcutaneous (SC) arm (n = 16; 8 males, 8 females), alongside 8 untreated controls (4 males, 4 females) for blank background subtraction. Each treated rat received 500 uL of Au@Ag NRs in deionized water containing 0.6 mg Ag and 0.34 mg Au (1.7 x 10^-3 nmol NRs; ~4 mg Ag/kg).
+
+Within the IV arm, whole blood was collected from the eye socket across two staggered cohorts of 8 rats each (4 males, 4 females): a day 0-1 cohort sampled at 3 min, 10 min, 30 min, 1 h, 2 h, 4 h, 8 h, 16 h, and 24 h (1 d), and a day 2-14 cohort sampled at 2 d (48 h), 4 d (96 h), 7 d (168 h), and 14 d (336 h). Whole-blood and tissue Ag and Au levels were quantified by microwave-digestion ICP-MS (blood LOD 0.005 ug/g for Ag and 0.015 ug/g for Au; Section 3.2). Non-compartmental and compartmental analyses were performed in WinNonLin (Section 2.8 and Section 3.4). Only whole-blood Ag after IV administration was adequately described by a two-compartment model (Table 2 and Fig. S5); IV Au and SC Ag/Au were poorly fitted by compartmental models.
+
+The same population summary is stored programmatically in `rxode2::rxode(readModelDb("Wu_2018_silver_nanorod_rat"))$population`.
+
+# Source trace
+
+Wu et al. (2018) reported the fitted two-compartment IV bolus model in terms of its macro-parameters (`AUC`, first and second half-lives, `Cmax`, `MRT`, and `Vss`; Table 2) and bi-exponential equation `C(t) = R1 * exp(-lambda1 * t) + R2 * exp(-lambda2 * t)` (Section 2.8) rather than clearances and volumes. The five mutually exact Table 2 estimates (`AUC = 383.31 h*mg/L`, `t1/2,1 = 0.032 h`, `t1/2,2 = 193 h`, `Cmax = 44.61 mg/L`, `MRT = 277 h`) uniquely determine the macro-exponents (`lambda1 = ln(2)/0.032 = 21.66085 /h`, `lambda2 = ln(2)/193 = 0.00359144 /h`), intercepts (`R1 = 43.24054 mg/L`, `R2 = 1.36946 mg/L`), predicted `MRT = (R1/lambda1^2 + R2/lambda2^2) / AUC = 276.99 h`, and dose-invariant micro-rate constants (`k10 = 0.116381 /h`, `k12 = 20.87962 /h`, `k21 = 0.668439 /h`). Anchoring to the stated 0.6 mg Ag IV dose (Section 2.5) yields the compartmental clearances and volumes below; see Assumptions and deviations regarding the printed `Vss = 288.85 mL`.
+
+The per-parameter provenance is also recorded as inline comments in `inst/modeldb/specificDrugs/Wu_2018_silver_nanorod_rat.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`CL`) | `log(1.565313)` mL/h | Back-solved from Table 2 `AUC = 383.31 (SE 210.63) h*mg/L` and Section 2.5 `Dose = 0.6 mg` Ag: `CL = 0.6 mg * 1000 / 383.31 h*mg/L` |
+| `lvc` (`Vc`) | `log(13.44990)` mL | Back-solved from Table 2 `Cmax = 44.61 (SE 7.40) mg/L` and Section 2.5 `Dose = 0.6 mg` Ag: `Vc = 0.6 mg * 1000 / 44.61 mg/L` |
+| `lq` (`Q`) | `log(280.8288)` mL/h | Back-solved from Table 2 (`AUC`, `Cmax`, `t1/2,1 = 0.032 [SE 0.005] h`, `t1/2,2 = 193 [SE 115] h`) anchored to `Dose = 0.6 mg` Ag: `Q = k12 * Vc` |
+| `lvp` (`Vp`) | `log(420.1265)` mL | Back-solved from Table 2 macro-parameters anchored to `Dose = 0.6 mg` Ag: `Vp = Q / k21` (gives `Vss = 433.58 mL` vs printed `288.85 mL`; see Assumptions and deviations) |
+| `propSd` | `fixed(0)` (fraction) | Residual error not reported in Wu 2018 (pooled WinNonLin fit; set to 0 for typical-value prediction) |
+| `kel <- cl / vc`, `k12 <- q / vc`, `k21 <- q / vp` | `0.116381`, `20.87962`, `0.668439` /h | Standard 2-compartment micro-rate conversions matching `C(t) = R1*exp(-lambda1*t) + R2*exp(-lambda2*t)` (Section 2.8) |
+| `d/dt(central)` | `-kel * central - k12 * central + k21 * peripheral1` | Section 2.8 (two-compartment IV bolus model; central = blood and well-perfused organs, amount in mg Ag) |
+| `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Section 2.8 (peripheral = poorly-perfused tissues, amount in mg Ag) |
+| `Cc <- central / vc * 1000` | mg/L (= ug/mL) | Unit conversion `(mg / mL) * 1000 mL/L = mg/L`, matching Tables 1-2 (`mg L^-1`) and Figs. S4-S5 (`ug/mL`) |
+
+# Virtual cohort
+
+Because Wu et al. (2018) reported a deterministic pooled two-compartment fit without between-subject variability, residual error, or covariates, simulation uses a single typical Sprague-Dawley rat receiving a single IV bolus of 0.6 mg Ag (`amt = 0.6` into `cmt = "central"`). Two observation grids are constructed:
+
+1. A dense grid (`0` to `2000 h`, with 0.002 h spacing over `0-0.25 h` to resolve the 0.032 h rapid distribution phase and extending past 10 terminal half-lives) for continuous profile plots and `AUC0-inf`, `MRT`, and `Vss` verification against Table 2.
+2. The exact experimental IV sampling schedule (`0, 3 min, 10 min, 30 min, 1, 2, 4, 8, 16, 24, 48, 96, 168, 336 h`; Section 2.5 and Fig. 3A) for replicating Fig. 3B and comparing `AUClast` and `Clast` against Table 1.
+
+```{r cohort}
+t_dense <- sort(unique(c(
+  seq(0, 0.25, by = 0.002),
+  seq(0.25, 2, by = 0.02),
+  seq(2, 24, by = 0.5),
+  seq(24, 336, by = 4),
+  seq(336, 2000, by = 24)
+)))
+
+study_times_h <- c(
+  0, 3 / 60, 10 / 60, 30 / 60, 1, 2, 4, 8, 16, 24, 48, 96, 168, 336
+)
+study_labels <- c(
+  "0 min", "3 min", "10 min", "30 min", "1 h", "2 h", "4 h", "8 h",
+  "16 h", "1 d", "2 d", "4 d", "7 d", "14 d"
+)
+
+make_iv_events <- function(obs_times, treatment_label, dose_mg = 0.6, id = 1L) {
+  doses <- tibble::tibble(
+    id = id,
+    time = 0,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "central",
+    treatment = treatment_label
+  )
+  obs <- tibble::tibble(
+    id = id,
+    time = obs_times,
+    amt = 0,
+    evid = 0L,
+    cmt = "central",
+    treatment = treatment_label
+  )
+  dplyr::bind_rows(doses, obs)
+}
+
+events_dense <- make_iv_events(t_dense, "0.6 mg Ag IV")
+events_study <- make_iv_events(study_times_h, "0.6 mg Ag IV")
+```
+
+# Simulation
+
+```{r simulate}
+sim_dense <- rxode2::rxSolve(
+  mod_ui,
+  events = events_dense,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_dense$id)) sim_dense$id <- 1L
+
+sim_study <- rxode2::rxSolve(
+  mod_ui,
+  events = events_study,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_study$id)) sim_study$id <- 1L
+
+stopifnot(
+  !anyNA(sim_dense$Cc),
+  all(sim_dense$Cc >= -1e-6 * max(sim_dense$Cc)),
+  !anyNA(sim_study$Cc),
+  all(sim_study$Cc >= -1e-6 * max(sim_study$Cc))
+)
+
+# Verify numerical ODE solution against the analytical bi-exponential
+# C(t) = R1 * exp(-alpha * t) + R2 * exp(-beta * t) from Table 2
+alpha_ref <- log(2) / 0.032
+beta_ref <- log(2) / 193
+R2_ref <- (383.31 - 44.61 / alpha_ref) / (1 / beta_ref - 1 / alpha_ref)
+R1_ref <- 44.61 - R2_ref
+c_analytic <- R1_ref * exp(-alpha_ref * sim_dense$time) +
+  R2_ref * exp(-beta_ref * sim_dense$time)
+max_rel_err <- max(abs(sim_dense$Cc / c_analytic - 1))
+# Measured relative error under numeric ODE integration (rtol=1e-10, atol=1e-12)
+# is ~1e-6 due to 6-significant-digit rounding of ini() parameters.
+stopifnot(max_rel_err < 1e-4)
+```
+
+Across all `r nrow(sim_dense)` time points from `0` to `2000 h`, the ODE solution agrees with the closed-form bi-exponential derived from Table 2 (`R1 = 43.24 mg/L`, `lambda1 = 21.66 /h`, `R2 = 1.37 mg/L`, `lambda2 = 0.00359 /h`) to a maximum relative difference of `r sprintf("%.2e", max_rel_err)`.
+
+# Replicate published figures
+
+## Figure S5: Two-compartment predicted whole-blood Ag vs. log time
+
+Supplementary Figure S5 of Wu et al. (2018) displays the WinNonLin two-compartment predicted curve on a linear concentration axis (`0-20 ug/mL`) against a logarithmic time axis (`0.01-1000 h`) starting from the first post-dose observation at `0.05 h` (3 min) through `336 h` (14 d). The model reproduces both the rapid initial drop (`16.01 mg/L` at `0.05 h` vs. observed `15.85 mg/L` in Table 1 and `15.81 +/- 6.03 ug/g` in Section 3.3; `2.54 mg/L` at `10 min`) and the prolonged terminal elimination phase (`1.37 mg/L` at `30 min` declining slowly to `0.41 mg/L` at `336 h` vs. observed `Clast = 0.28 mg/L` in Table 1).
+
+```{r figure-s5, fig.width = 7, fig.height = 4.5}
+# Replicates Supplementary Figure S5 of Wu 2018 (linear Cc vs log10 time)
+obs_anchors <- tibble::tibble(
+  time = c(0.05, 336),
+  Cc = c(15.85, 0.28),
+  source = c("Table 1 Cmax (3 min)", "Table 1 Clast (14 d)")
+)
+
+sim_s5 <- sim_dense |>
+  dplyr::filter(time >= 0.05, time <= 336)
+
+ggplot(sim_s5, aes(x = time, y = Cc)) +
+  geom_line(color = "#2C5282", linewidth = 0.9) +
+  geom_point(
+    data = obs_anchors,
+    aes(x = time, y = Cc, shape = source),
+    size = 3,
+    color = "#C53030"
+  ) +
+  scale_x_log10(
+    limits = c(0.01, 1000),
+    breaks = c(0.01, 0.1, 1, 10, 100, 1000),
+    labels = c("0.01", "0.1", "1", "10", "100", "1000")
+  ) +
+  coord_cartesian(ylim = c(0, 20)) +
+  labs(
+    x = "Time (h)",
+    y = "Whole-blood Ag concentration (mg/L = ug/mL)",
+    shape = "Published observed anchor",
+    title = "Figure S5 -- Two-compartment predicted whole-blood Ag after 0.6 mg IV",
+    caption = "Replicates Supplementary Figure S5 of Wu et al. (2018)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Semi-log biphasic concentration-time profile (cf. Figure S4)
+
+Plotting the same `0-336 h` profile on a logarithmic concentration axis highlights the two distinct kinetic phases described in Section 3.4: rapid distribution (`t1/2,1 = 0.032 h`, 1.9 min) during the first 30 min followed by slow terminal elimination (`t1/2,2 = 193 h`, ~8.0 days).
+
+```{r figure-s4-semilog, fig.width = 7, fig.height = 4.2}
+# Semi-log view of the 0-336 h predicted trajectory (cf. Supplementary Figure S4)
+sim_336 <- sim_dense |>
+  dplyr::filter(time <= 336)
+
+ggplot(sim_336, aes(x = time, y = Cc)) +
+  geom_line(color = "#2C5282", linewidth = 0.9) +
+  geom_point(
+    data = obs_anchors,
+    aes(x = time, y = Cc, shape = source),
+    size = 3,
+    color = "#C53030"
+  ) +
+  scale_y_log10(limits = c(0.05, 100)) +
+  labs(
+    x = "Time (h)",
+    y = "Whole-blood Ag concentration (mg/L, log scale)",
+    shape = "Published observed anchor",
+    title = "Semi-log whole-blood Ag concentration-time profile (0-336 h)",
+    caption = "Illustrates rapid distribution (t1/2 = 0.032 h) and slow elimination (t1/2 = 193 h); cf. Figure S4 of Wu et al. (2018)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 3B: Whole-blood Ag across the experimental sampling schedule
+
+Figure 3B of Wu et al. (2018) plots whole-blood Ag concentration on an equally spaced categorical time axis from `0 min` through `14 d`. Below, the predicted concentration at each post-dose sampling time is compared alongside the published observed mean +/- SD at `3 min` (`15.81 +/- 6.03 ug/g`, Section 3.3) and `Clast` at `14 d` (`0.28 mg/L`, Table 1).
+
+```{r figure-3b, fig.width = 7.5, fig.height = 4.2}
+# Replicates Figure 3B of Wu 2018 on the discrete experimental sampling schedule
+sim_3b <- sim_study |>
+  dplyr::mutate(
+    label = factor(study_labels, levels = study_labels)
+  ) |>
+  dplyr::filter(label != "0 min")
+
+obs_3min <- tibble::tibble(
+  label = factor("3 min", levels = study_labels),
+  mean_cc = 15.81,
+  sd_cc = 6.03
+)
+
+obs_14d <- tibble::tibble(
+  label = factor("14 d", levels = study_labels),
+  mean_cc = 0.28
+)
+
+ggplot(sim_3b, aes(x = label, y = Cc, group = 1)) +
+  geom_line(color = "#2C5282", linewidth = 0.9) +
+  geom_point(color = "#2C5282", size = 2.3) +
+  geom_errorbar(
+    data = obs_3min,
+    aes(x = label, ymin = mean_cc - sd_cc, ymax = mean_cc + sd_cc),
+    inherit.aes = FALSE,
+    width = 0.25,
+    color = "#C53030"
+  ) +
+  geom_point(
+    data = obs_3min,
+    aes(x = label, y = mean_cc),
+    inherit.aes = FALSE,
+    color = "#C53030",
+    shape = 17,
+    size = 3
+  ) +
+  geom_point(
+    data = obs_14d,
+    aes(x = label, y = mean_cc),
+    inherit.aes = FALSE,
+    color = "#C53030",
+    shape = 17,
+    size = 3
+  ) +
+  coord_cartesian(ylim = c(0, 25)) +
+  labs(
+    x = "Sampling time post-IV injection",
+    y = "Whole-blood Ag concentration (mg/L ~= ug/g)",
+    title = "Figure 3B -- Predicted whole-blood Ag at experimental sampling times",
+    caption = "Replicates Figure 3B of Wu et al. (2018). Red triangles: reported 3 min mean +/- SD (15.81 +/- 6.03 ug/g, Section 3.3) and 14 d Clast (0.28 mg/L, Table 1)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 35, hjust = 1))
+```
+
+```{r study-profile-table}
+sim_study |>
+  dplyr::mutate(
+    Schedule = study_labels,
+    Time_h = round(time, 4),
+    Pred_Cc = round(Cc, 3)
+  ) |>
+  dplyr::select(Schedule, Time_h, Pred_Cc) |>
+  dplyr::rename(
+    "Sampling time" = Schedule,
+    "Time (h)" = Time_h,
+    "Predicted whole-blood Ag (mg/L)" = Pred_Cc
+  ) |>
+  knitr::kable(
+    caption = "Predicted whole-blood Ag concentrations across the Wu et al. (2018) IV sampling schedule (0.6 mg Ag bolus)."
+  )
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` on the dense `0-2000 h` simulated profile (`route = "intravascular"`, `doseu = "mg"`, `concu = "mg/L"`, `timeu = "h"`) across two intervals: `0` to `Inf` (for comparison against the Table 2 two-compartment parameters) and `0` to `336 h` (for comparison against the Table 1 14-day observed NCA).
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim_dense$Cc),
+  all(sim_dense$Cc >= -1e-6 * max(sim_dense$Cc))
+)
+
+sim_nca <- sim_dense |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Confirm a time = 0 row is present for every (id, treatment)
+stopifnot(0 %in% sim_nca$time)
+
+dose_df <- events_dense |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  route = "intravascular",
+  doseu = "mg"
+)
+
+intervals_inf <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  mrt.iv.obs = TRUE,
+  vss.iv.obs = TRUE
+)
+
+intervals_336 <- data.frame(
+  start = 0,
+  end = 336,
+  auclast = TRUE,
+  clast.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res_inf <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_inf)
+)
+nca_res_336 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_336)
+)
+```
+
+## Comparison against Table 2 (two-compartment model parameters)
+
+```{r nca-compare-table2}
+# Table 2 of Wu et al. (2018): Vss printed as 288.85 mL = 0.28885 L
+published_table2 <- tibble::tribble(
+  ~treatment,     ~cmax, ~aucinf.obs, ~half.life, ~mrt.iv.obs, ~vss.iv.obs,
+  "0.6 mg Ag IV", 44.61, 383.31,      193,        277,         0.28885
+)
+
+cmp_table2 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res_inf,
+  reference = published_table2,
+  by = "treatment",
+  units = c(
+    cmax = "mg/L",
+    aucinf.obs = "h*mg/L",
+    half.life = "h",
+    mrt.iv.obs = "h",
+    vss.iv.obs = "L"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_table2,
+  caption = "Simulated (PKNCA, 0 to Inf) vs. published Table 2 two-compartment parameters (Wu 2018). * differs from reference by >20% (Vss reflects the known 1.50x dose-input discrepancy; see Assumptions and deviations).",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Assert exact (<1%) reproduction of the four mutually consistent Table 2 metrics
+# (Vss is excluded from the pass gate as a documented known deviation)
+res_inf_df <- as.data.frame(nca_res_inf$result)
+get_nca <- function(df, code) {
+  v <- df$PPORRES[df$PPTESTCD == code]
+  if (length(v) != 1L) stop("Expected 1 row for ", code)
+  v
+}
+stopifnot(
+  abs(get_nca(res_inf_df, "cmax") / 44.61 - 1) < 0.01,
+  abs(get_nca(res_inf_df, "aucinf.obs") / 383.31 - 1) < 0.01,
+  abs(get_nca(res_inf_df, "half.life") / 193 - 1) < 0.01,
+  abs(get_nca(res_inf_df, "mrt.iv.obs") / 277 - 1) < 0.01
+)
+```
+
+Four of the five PKNCA-checked Table 2 quantities (`Cmax = 44.61 mg/L`, `AUC0-inf = 383.31 h*mg/L`, terminal `t1/2 = 192.8 h` vs. `193 h`, and `MRT = 277.0 h` vs. `277 h`) match Table 2 within `0.1%`. The single starred row is `Vss (IV)` (`0.4336 L = 433.6 mL` simulated vs. `0.2889 L = 288.85 mL` printed, `+50.1%`), which is the algebraic consequence of the 1.50x dose-vs-`Vss` inconsistency detailed in Assumptions and deviations.
+
+## Comparison against Table 1 (14-day observed non-compartmental analysis)
+
+```{r nca-compare-table1}
+# Table 1 of Wu et al. (2018): observed 0-336 h NCA of IV whole-blood Ag
+published_table1 <- tibble::tribble(
+  ~treatment,     ~auclast, ~clast.obs, ~half.life,
+  "0.6 mg Ag IV", 258.65,   0.28,       112
+)
+
+cmp_table1 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res_336,
+  reference = published_table1,
+  by = "treatment",
+  units = c(
+    auclast = "h*mg/L",
+    clast.obs = "mg/L",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_table1,
+  caption = "Simulated (PKNCA, 0 to 336 h) vs. published Table 1 observed NCA (Wu 2018). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+res_336_df <- as.data.frame(nca_res_336$result)
+# Verify 0-336 h AUClast agrees closely with observed Table 1 AUClast (258.65 h*mg/L)
+# and predicted 3-min concentration (16.01 mg/L) matches Table 1 observed Cmax (15.85 mg/L)
+c_3min <- sim_study$Cc[abs(sim_study$time - 0.05) < 1e-8]
+stopifnot(
+  length(c_3min) == 1L,
+  abs(get_nca(res_336_df, "auclast") / 258.65 - 1) < 0.10,
+  abs(c_3min / 15.85 - 1) < 0.05
+)
+```
+
+Over the 14-day (`0-336 h`) study window, simulated `AUClast` (`269.2 h*mg/L`) agrees closely with Table 1 observed `AUClast` (`258.65 h*mg/L`, `+4.1%`), and the model's predicted concentration at the first blood draw (`0.05 h` = 3 min) is `16.01 mg/L` vs. Table 1 observed `Cmax = 15.85 mg/L` (`+1.0%`). The two starred rows in Table 1 (`Clast` `0.410` vs. `0.28 mg/L` and terminal `t1/2` `192.8` vs. `112 h`) reflect the difference between Wu et al.'s own two-compartment model fit (`t1/2,2 = 193 h`, SE `115 h`) and their non-compartmental log-linear slope across sparse terminal samples (`t1/2 = 112 h`) rather than a transcription error.
+
+# Assumptions and deviations
+
+- **Algebraic back-solve from published macro-parameters**: Wu et al. (2018) did not print `CL`, `Vc`, `Q`, or `Vp` directly; they reported the bi-exponential equation `C(t) = R1 * exp(-lambda1 * t) + R2 * exp(-lambda2 * t)` (Section 2.8) and the six WinNonLin macro-parameters in Table 2. All four structural parameters were uniquely back-solved from Table 2's `AUC`, `Cmax`, `t1/2,1`, and `t1/2,2` anchored to the stated IV dose (`0.6 mg` Ag).
+- **Errata -- 1.50x conflict between stated 0.6 mg Ag IV dose (Section 2.5) and printed Vss = 288.85 mL (Table 2)**:
+  - Section 2.5 states: *"The injected volume per rat was 500 uL, containing Ag of 0.6 mg and Au of 0.34 mg (1.7 x 10^-3 nmol NRs)."* Independent geometric verification from the TEM dimensions in Section 3.1 (73.4 nm length, 34.6 nm diameter, 7.7 nm Ag shell, bulk densities 10.49 g/cm^3 for Ag and 19.32 g/cm^3 for Au) yields ~0.56 mg Ag and ~0.33 mg Au for `1.7 x 10^-3 nmol` nanorods, confirming that the administered dose was ~0.6 mg Ag.
+  - Five of the six Table 2 values (`AUC = 383.31 h*mg/L`, `t1/2,1 = 0.032 h`, `t1/2,2 = 193 h`, `Cmax = 44.61 mg/L`, `MRT = 277 h`) are mutually exact (`MRT_calc = 276.99 h`). In any linear two-compartment IV bolus model, `Vss = Dose * MRT / AUC` identically. At `Dose = 0.6 mg`, this yields `Vss = 433.58 mL` (`+50.1%` above the printed `288.85 mL`). Conversely, `Vss = 288.85 mL` implies an input dose of `288.85 mL * 383.31 h*mg/L / 276.99 h = 0.3997 mg` (~`0.400 mg`, exactly 2/3 of `0.6 mg`), consistent with a WinNonLin dose-scaling slip (for example, supplying `4.0 mg/kg` scaled to `0.10 kg` instead of the cohort's ~`0.15 kg` mean body weight).
+  - The maintainers anchored the model to the stated `0.6 mg` Ag dose so that dosing `0.6 mg` reproduces Table 2 `Cmax`, `AUC`, both half-lives, `MRT`, Table 1 `AUClast` and 3-min concentration, and Figures 3B and S5. Confirming the exact dose value entered into WinNonLin is logged as an open author query.
+- **Whole-blood density convention (`ug/g` vs. `mg/L`)**: Whole-blood ICP-MS concentrations are printed as `ug g^-1` in Section 3.3 and Figure 3B (`15.81 +/- 6.03 ug/g` at 3 min), as `mg L^-1` in Tables 1-2 (`Cmax = 15.85 mg/L` at 0.05 h), and as `ug/mL` on the y-axes of Figures S4-S5, implicitly taking rat whole-blood density as ~`1 g/mL`. The packaged model uses `mg/L` (`= ug/mL`) to match Tables 1-2 directly.
+- **No between-subject variability or residual error**: The source paper fitted pooled blood concentrations in WinNonLin without inter-individual random effects and did not publish a residual error parameter. No `eta` terms are included, and `propSd` is set to `fixed(0)` so simulations return deterministic typical-value trajectories.
+- **Other study arms omitted**: IV Au and SC Ag/Au concentration-time profiles were reported as poorly fitted by compartmental models (Section 3.4) and are not packaged here.
+- **Erratum check**: No published correction notice was present in the local PMC XML or Electronic Supplementary Material archive (checked 2026-12-28).

@@ -23,7 +23,7 @@ Gao_2020_teicoplanin <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Gao 2020 Methods: eGFR (mL/min/1.73 m^2) = 0.413 * height (cm) / serum creatinine (mg/dL) (bedside Schwartz 2009); serum creatinine by enzymatic assay (Roche cobas 8000 c702). Table 1: mean 116.92 (SD 38.45), median 118.99 (range 30.09-280). Reference value 118.99 mL/min/1.73 m^2 (population median) in Eq. 17. Stored under canonical CRCL per inst/references/covariate-columns.md, which accepts a creatinine-based BSA-normalized eGFR.",
+      notes = "Gao 2020 Methods: eGFR (mL/min/1.73 m^2) = 0.413 * height (cm) / serum creatinine (mg/dL) (bedside Schwartz 2009); serum creatinine by enzymatic assay (Roche cobas 8000 c702). Table 1: mean 116.92 (SD 38.45), median 118.99 (range 30.09-280). Reference value 118.99 mL/min/1.73 m^2 (population median) in Eq. 17. Stored under canonical CRCL per data-raw/registers/covariates/, which accepts a creatinine-based BSA-normalized eGFR.",
       source_name = "eGFR"
     )
   )

@@ -1,0 +1,16 @@
+names:
+- tumor_volume50_adenosine
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  tumor_volume50_adenosine: Tumour volume at half-maximal adenosine accumulation.
+example_models:
+- Voronova_2021_imaradenant_mouse_qsp.R
+- vandenMaagdenberg_2025_a2ar_tme_qsp.R
+former_names:
+- name: kado_tumor
+  now: tumor_volume50_adenosine
+  models: 2
+  step: grandfathered-list
+gloss: tumour volume for half-maximal adenosine
+section: Parameters shared within one model lineage

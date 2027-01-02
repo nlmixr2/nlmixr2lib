@@ -65,6 +65,8 @@ Madrasi_2014_tenofovir_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("n_pbmc", "gsh_int", "gsh_ext", "enz_ak2", "enz_ndpk")
+
   ini({
     # Plasma tenofovir PK. All values are literature values held fixed by the
     # authors (Supplementary Table S1, references Duwal 2012); none was estimated.

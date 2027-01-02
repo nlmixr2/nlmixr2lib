@@ -150,7 +150,7 @@ Brooks_2026_thiotepa <- function() {
     lhill_cl <- log(1.056); label("Hill coefficient of the clearance maturation function (unitless)") # SI $THETA(10) 'HILL' = 1.056; Table 2 'Fmat, CL' 1.056 (RSE 23.3%)
     ltmat50 <- log(0.370); label("Age at 50% clearance maturation TM50 (year)") # SI $THETA(11) 'TM50' = 0.370; Table 2 'TM50, CL, years' 0.370 (RSE 29.9%)
     lhill_vc <- log(2.712); label("Hill coefficient of the central-volume maturation function (unitless)") # SI $THETA(12) 'HILL2' = 2.712; Table 2 'Fmat,Vc' 2.712 (RSE 30.5%)
-    ltm50_vc <- log(0.3067); label("Age at 50% central-volume maturation TM50 (year)") # SI $THETA(13) 'TM502' = 0.3067; Table 2 'TM50, Vc, years' 0.3067 (RSE 17.7%)
+    lage50_vc <- log(0.3067); label("Age at 50% central-volume maturation TM50 (year)") # SI $THETA(13) 'TM502' = 0.3067; Table 2 'TM50, Vc, years' 0.3067 (RSE 17.7%)
 
     # Inter-individual variability: the SI model file's $OMEGA (exponential
     # ETA(1) on CL, ETA(2) on VMAX; no Km eta). Table 2 prints different
@@ -178,8 +178,8 @@ Brooks_2026_thiotepa <- function() {
     tm50_cl <- exp(ltmat50)
     fmat_cl <- AGE^hill_cl / (AGE^hill_cl + tm50_cl^hill_cl)
     hill_vc <- exp(lhill_vc)
-    tm50_vc <- exp(ltm50_vc)
-    fmat_vc <- AGE^hill_vc / (AGE^hill_vc + tm50_vc^hill_vc)
+    age50_vc <- exp(lage50_vc)
+    fmat_vc <- AGE^hill_vc / (AGE^hill_vc + age50_vc^hill_vc)
 
     # Individual parameters
     cl <- exp(lcl + etalcl) * size_cl * fmat_cl

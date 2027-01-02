@@ -11,5 +11,10 @@ source_aliases:
   from: bullet
 example_models: Coutinho_2025_itraconazole_ivivc.R
 notes: Ratified by the maintainers 2026-12-24.
+former_names:
+- name: sol
+  now: csol
+  models: 3
+  step: grandfathered-list
 gloss: canonical drug solubility in a dissolution medium
 section: Paper-named mechanistic parameters

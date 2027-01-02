@@ -71,13 +71,13 @@ equations are those of the Supporting Information control stream (`$PK`,
 | `etalkdeg` | 0.13555 (38.1% CV) | Table 1 |
 | `etalkint` | 0.26767 (55.4% CV) | Table 1 |
 | `propSd` | 0.108 | Table 1, RUV ginisortamab 10.8% |
-| `propSd_Ctotal_target` | 0.356 | Table 1, RUV total gremlin-1 35.6% |
+| `propSd_Ctarget_total` | 0.356 | Table 1, RUV total gremlin-1 35.6% |
 | `mw` = 150000 g/mol | - | control stream `$PK` (`MW = 150000`) |
-| Free drug `cfree` (QSS root) | - | control stream `$DES` `CONC` |
+| Free drug `c_central_unbound` (QSS root) | - | control stream `$DES` `CONC` |
 | `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(total_target)` | - | control stream `$DES` `DADT(1)`-`DADT(3)` |
 | `total_target(0) = Ksyn/Kdeg` | - | control stream `$PK` (`A_0(3) = BLR`) |
 | `Cc = cfree` (ug/mL), `Ctotal_target = total_target * MW/1000` (ng/mL) | - | control stream `$ERROR` (`IPRED`) |
-| `tfree`, `target_suppression` | - | control stream `$ERROR` (`TFREE`); Methods, Modelling and simulation approaches |
+| `target_unbound`, `target_suppression` | - | control stream `$ERROR` (`TFREE`); Methods, Modelling and simulation approaches |
 
 # Typical-value checks
 
@@ -202,7 +202,7 @@ stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
 # Simulation
 
 The model has two endpoints (free ginisortamab `Cc` and total gremlin-1
-`Ctotal_target`), so observation rows carry `dvid = 1` on the `central` state;
+`Ctarget_total`), so observation rows carry `dvid = 1` on the `central` state;
 rxode2 returns every output column on every observation row.
 
 ```{r simulate}
@@ -245,8 +245,8 @@ pb <- esc |>
   filter(time <= 14) |>
   group_by(dose, time) |>
   summarise(
-    Q05 = quantile(Ctotal_target, 0.05), Q50 = median(Ctotal_target),
-    Q95 = quantile(Ctotal_target, 0.95),
+    Q05 = quantile(Ctarget_total, 0.05), Q50 = median(Ctarget_total),
+    Q95 = quantile(Ctarget_total, 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50, colour = dose, fill = dose)) +

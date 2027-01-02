@@ -202,7 +202,7 @@ Darpo_2014_racSotalol_QTcI <- function() {
     # P = 0.12). Not log-transformed because the intercept of a
     # DeltaQTc model can take negative values (close-to-zero baseline-
     # day-vs-baseline-day prediction). Canonical bare PD baseline
-    # parameter `e0` is registered in parameter-names.md.
+    # parameter `e0` is registered in data-raw/registers/parameters/.
 
     lslope <- log(23)
     label("Linear concentration-DeltaQTcI slope, male reference (ms/(ug/mL))")

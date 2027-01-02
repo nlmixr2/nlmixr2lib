@@ -86,15 +86,15 @@ states.
 | Paper symbol | `nlmixr2lib` name | Meaning |
 |---|---|---|
 | `LT0` | `Cc` (output) | Total drug in arterial plasma |
-| `LF0` | `Cu_plasma_invitro` (output) | Free drug in arterial plasma = `C_u,plasma,in vitro` |
+| `LF0` | `Cc_invitro_unbound` (output) | Free drug in arterial plasma = `C_u,plasma,in vitro` |
 | `GL0`, `GF0`, `AL0` | `GL0`, `GF0`, `AL0` (algebraic, returned as columns) | AGP-bound drug, free AGP, and albumin-bound drug, arterial |
-| `LF` | `brain_vascular_drug_free` | Free (bioavailable) drug in brain capillary = `C_u,plasma,in vivo` |
+| `LF` | `brain_vascular_drug_unbound` | Free (bioavailable) drug in brain capillary = `C_u,plasma,in vivo` |
 | `GL` | `brain_vascular_drug_agp` | AGP-bound drug in brain capillary |
 | `AL` | `brain_vascular_drug_alb` | Albumin-bound drug in brain capillary |
-| `GF` | `brain_vascular_agp_free` | Free (unbound) AGP in brain capillary |
-| `LM` | `brain_extravascular_drug_free` | Free drug in brain = `C_u,brain,in vivo` |
+| `GF` | `brain_vascular_agp_unbound` | Free (unbound) AGP in brain capillary |
+| `LM` | `brain_extravascular_drug_unbound` | Free drug in brain = `C_u,brain,in vivo` |
 | `PL` | `brain_extravascular_drug_prot` | Drug bound to brain cytoplasmic protein |
-| `PF` | `brain_extravascular_prot_free` | Free brain cytoplasmic binding protein |
+| `PF` | `brain_extravascular_prot_unbound` | Free brain cytoplasmic binding protein |
 
 The seven ODEs are Eqs 18-24 of the paper. The propranolol model additionally
 carries the paper's one-compartment first-order oral model (Eq 13) as a
@@ -173,14 +173,14 @@ solve_ss <- function(mod, p, tmax = 20000) {
     returnType = "data.frame", atol = 1e-12, rtol = 1e-12
   )
   x <- out[nrow(out), ]
-  c(LF0 = x$Cu_plasma_invitro,
+  c(LF0 = x$Cc_invitro_unbound,
     GL  = x$brain_vascular_drug_agp,
     AL  = x$brain_vascular_drug_alb,
-    LF  = x$Cu_plasma_invivo,
-    GF  = x$brain_vascular_agp_free,
-    LM  = x$Cu_brain,
+    LF  = x$Cc_invivo_unbound,
+    GF  = x$brain_vascular_agp_unbound,
+    LM  = x$Cbrain_unbound,
     PL  = x$brain_extravascular_drug_prot,
-    PF  = x$brain_extravascular_prot_free,
+    PF  = x$brain_extravascular_prot_unbound,
     Kp  = x$Cbrain_total / x$Cc)
 }
 ```
@@ -593,8 +593,8 @@ oral |>
 
 ```{r figure-3c, fig.height = 3.5}
 oral |>
-  select(time, LF = Cu_plasma_invivo, LM = Cu_brain,
-         LF0 = Cu_plasma_invitro) |>
+  select(time, LF = Cc_invivo_unbound, LM = Cbrain_unbound,
+         LF0 = Cc_invitro_unbound) |>
   pivot_longer(-time, names_to = "Variable", values_to = "nM") |>
   ggplot(aes(time, nM, colour = Variable)) +
   geom_line(linewidth = 0.8) +
@@ -617,9 +617,9 @@ tibble::tribble(
   "3b",   "GL",        round(peak(oral$brain_vascular_drug_agp), 0), "~105",
   "3b",   "AL",        round(peak(oral$brain_vascular_drug_alb), 0), "~55",
   "3b",   "AL0",       round(peak(oral$AL0), 0),          "~18",
-  "3c",   "LF",        round(peak(oral$Cu_plasma_invivo), 1),  "~29",
-  "3c",   "LM",        round(peak(oral$Cu_brain), 1),          "~26",
-  "3c",   "LF0",       round(peak(oral$Cu_plasma_invitro), 1), "~8"
+  "3c",   "LF",        round(peak(oral$Cc_invivo_unbound), 1),  "~29",
+  "3c",   "LM",        round(peak(oral$Cbrain_unbound), 1),          "~26",
+  "3c",   "LF0",       round(peak(oral$Cc_invitro_unbound), 1), "~8"
 ) |>
   knitr::kable(caption = "Peak concentrations vs values read from Figure 3.")
 ```
@@ -646,10 +646,10 @@ Non-compartmental analysis of the oral profile, computed with `PKNCA` over the
 0-1,440 minute window used by the paper's Table V.
 
 ```{r pknca}
-analytes <- c(LT0 = "Cc", LF0 = "Cu_plasma_invitro", GL0 = "GL0",
-              AL0 = "AL0", LF = "Cu_plasma_invivo",
+analytes <- c(LT0 = "Cc", LF0 = "Cc_invitro_unbound", GL0 = "GL0",
+              AL0 = "AL0", LF = "Cc_invivo_unbound",
               GL = "brain_vascular_drug_agp", AL = "brain_vascular_drug_alb",
-              LM = "Cu_brain", `LM+PL` = "Cbrain_total")
+              LM = "Cbrain_unbound", `LM+PL` = "Cbrain_total")
 
 sim_nca <- lapply(names(analytes), function(a) {
   tibble::tibble(id = 1L, treatment = "80 mg PO", analyte = a,
@@ -765,7 +765,7 @@ nca_wide |>
 
 ```{r mechanistic-checks}
 # 1. Mass balance of the brain binding protein: PF + PL == PT at all times.
-mb <- oral$brain_extravascular_prot_free + oral$brain_extravascular_drug_prot
+mb <- oral$brain_extravascular_prot_unbound + oral$brain_extravascular_drug_prot
 cat(sprintf("1. Brain binding-protein mass balance PF+PL: %.9f nM (PT = 5000)\n",
             unique(round(mb, 9))))
 
@@ -783,7 +783,7 @@ cat(sprintf(paste0("   kp,uu,brain imipramine:  model %.4f vs (k3*VP)/(k4*VT)",
             kpuu_pred_imi))
 
 # 3. Arterial mass balance: LT0 == LF0 + AL0 + GL0 at every time point.
-art <- oral$Cu_plasma_invitro + oral$AL0 + oral$GL0
+art <- oral$Cc_invitro_unbound + oral$AL0 + oral$GL0
 cat(sprintf("3. Arterial mass balance max |LT0 - (LF0+AL0+GL0)|: %.3e nM\n",
             max(abs(oral$Cc - art))))
 
@@ -834,7 +834,7 @@ the model agree.
 **Naming**
 
 * The seven mechanistic brain states have no canonical equivalent in
-  `inst/references/compartment-names.md`, so they are declared through the
+  `data-raw/registers/compartments/`, so they are declared through the
   `paper_specific_compartments` metadata field. Their names extend the
   registered `brain_vascular` / `brain_extravascular` stems with a role token.
 * The paper's `k1` (dissociation from AGP) and `k2` (association with AGP) are

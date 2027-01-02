@@ -128,7 +128,7 @@ Shah_2023_benzylpenicillin <- function() {
         "Tested on V1 (Table S1 run 15, dOFV -0.8) and V2 (run 16, dOFV -0.2);",
         "rejected. Cohort median 14 points (IQR 12.5-18, range 5-23; Table 1).",
         "Documentation-only label -- APACHE II is not a ratified canonical",
-        "covariate column in inst/references/covariate-columns.md, and it is",
+        "covariate column in data-raw/registers/covariates/, and it is",
         "deliberately not registered here because the final model does not use",
         "it. It is NOT the same instrument as the registered SAPS_II canonical."
       )

@@ -97,7 +97,7 @@ knitr::kable(
              "etalcl / etalvc / etalk12 / etalk21",
              "addSd", "propSd",
              "Two-compartment ODE structure",
-             "q, vp", "Cc", "Cfree", "FU",
+             "q, vp", "Cc", "Cc_unbound", "FU",
              "CRCL (excluded)", "WT (excluded)"),
     Value = c("log(5.66) L/h", "log(5.81) L", "log(4.29) 1/h", "log(2.25) 1/h",
               "0.05013 / 0.31306 / 0.50089 / 0.91615",
@@ -226,7 +226,7 @@ one-compartment solve puts it at essentially zero.
 ```{r structural-gate}
 trough <- sim %>%
   dplyr::filter(abs(time - NDOSE * tau) < 1e-9) %>%
-  dplyr::transmute(id, regimen, Ctrough = Cc, Ctrough_free = Cfree)
+  dplyr::transmute(id, regimen, Ctrough = Cc, Ctrough_free = Cc_unbound)
 knitr::kable(trough, digits = 2,
              caption = "Steady-state trough at the end of the final interval.")
 
@@ -353,7 +353,7 @@ ftmic <- do.call(rbind, lapply(subj$id, function(i) {
   s <- subj[subj$id == i, ]
   grid15 <- seq((NDOSE - 1) * s$tau, NDOSE * s$tau - 0.25, by = 0.25)
   d <- sim[sim$id == i, ]
-  cf <- stats::approx(d$time, d$Cfree, xout = grid15)$y
+  cf <- stats::approx(d$time, d$Cc_unbound, xout = grid15)$y
   data.frame(
     id = i, regimen = s$regimen, MIC = MICS,
     ft = vapply(MICS, function(m) 100 * mean(cf > m), numeric(1))
@@ -643,7 +643,7 @@ stopifnot(
 * **`FU` is measured data, converted from the reported protein binding.**
   Koenig 2025 reports protein binding, so `FU = 1 - PB/100`; the Table 3
   per-subject values give FU 0.43-0.65 (mean 0.52). `FU` scales only the free
-  concentration `Cfree` that drives target attainment; it does not scale any
+  concentration `Cc_unbound` that drives target attainment; it does not scale any
   disposition parameter. In the simulated cohort above, `FU` is resampled from
   the nine measured values because the paper reports no distribution for it.
 * **The Methods protein-binding formula is missing a bracket.** It is printed

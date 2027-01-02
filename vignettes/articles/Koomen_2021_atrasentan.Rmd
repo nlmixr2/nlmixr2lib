@@ -38,8 +38,8 @@ ng*h/mL; 0 for placebo) as a time-fixed data column. There is no PK layer: in
 the paper the AUC is the 0.75 mg daily dose divided by each patient's post hoc
 clearance from a previously published population PK model. Time is in days.
 
-**Kidney composite.** A log-logistic hazard with rate `lambda` and shape
-`gamma`, multiplied by uncentred covariate terms and reduced by an Emax
+**Kidney composite.** A log-logistic hazard with rate `haz_rate` and shape
+`haz_shape`, multiplied by uncentred covariate terms and reduced by an Emax
 function of AUC with the maximum fixed at 1:
 
 $$h(t) = \frac{\gamma \lambda^{\gamma} t^{\gamma - 1}}{1 + (\lambda t)^{\gamma}} \,
@@ -82,8 +82,8 @@ The geometric-mean AUC on atrasentan was 41.4 ng*h/mL (2.5th-97.5th percentile
 
 | Quantity | Value | Source |
 |---|---|---|
-| Kidney: `llambda` | log(380.51e-6) 1/day | Table 2 'Baseline hazard' 380.51; control stream `BASE = THETA(1)/1000000` |
-| Kidney: `lgamma` | log(2.14) | Table 2 'Shape parameter' |
+| Kidney: `lhaz_rate` | log(380.51e-6) 1/day | Table 2 'Baseline hazard' 380.51; control stream `BASE = THETA(1)/1000000` |
+| Kidney: `lhaz_shape` | log(2.14) | Table 2 'Shape parameter' |
 | Kidney: `imax` | 1 (fixed) | Control stream `THETA(10)` '1.0 FIX ;10. Emax' |
 | Kidney: `lauc50` | log(128.49) ng*h/mL | Table 2 AUC50 |
 | Kidney: `cov_uacr_haz` | 1.14 | Table 2 'log UACR'; control stream `LOG(URUACRBC)*THETA(3)` |
@@ -92,7 +92,7 @@ The geometric-mean AUC on atrasentan was 41.4 ng*h/mL (2.5th-97.5th percentile
 | Kidney: `cov_crcl_haz` | -2.28 | Table 2; control stream `(EGFRBL2/40)*THETA(6)` |
 | Kidney: `cov_race_white_haz` | -0.75 | Table 2 'Whites'; control stream `RACE.EQ.1` |
 | Kidney: `cov_race_asian_haz` | -0.40 | Table 2 'Asians'; control stream `RACE.EQ.2` |
-| Kidney: `cov_uacr_red_gamma` | 0.48 | Table 2 'UACR reduction %' on shape; control stream `ALPHA = THETA(2)*EXP((URUACPRC/100)*THETA(7))` |
+| Kidney: `cov_uacr_red_haz_shape` | 0.48 | Table 2 'UACR reduction %' on shape; control stream `ALPHA = THETA(2)*EXP((URUACPRC/100)*THETA(7))` |
 | Kidney: hazard equation | log-logistic | Control stream `$DES` `VAL1/(1+VAL2)` |
 | HF/edema: `sdlogt` | 1.89 | Table 2 'Baseline hazard'; control stream `BASE = THETA(1)` (SD of log time) |
 | HF/edema: `lt_median` | log(3880) day | Table 2 'Shape parameter' 3.88; control stream `ALPHA = THETA(2)*1000*(1 - DRUG)` |
@@ -181,7 +181,7 @@ kidney model $H(t) = \log(1 + (\lambda t)^{\gamma}) \, e^{cov} (1 - DRUG)$, and
 for the heart-failure model $H(t) = -\log(1 - \Phi(z)) \, e^{cov}$. The ODE
 solution is checked against both for a spread of AUC values and UACR changes,
 including a UACR increase large enough to hit the control stream's floor
-(`RCFB6_UACR = 2.5` is treated as 2, which makes `gamma` smaller than 1).
+(`RCFB6_UACR = 2.5` is treated as 2, which makes `haz_shape` smaller than 1).
 
 ```{r closed-form}
 cf_cases <- data.frame(

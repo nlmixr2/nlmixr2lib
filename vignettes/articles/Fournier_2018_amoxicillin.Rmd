@@ -431,7 +431,7 @@ make clear are not what was used.
 
 - **CRCL stored under the canonical `CRCL` column despite NOT being
   BSA-normalized.** The canonical `CRCL` column in
-  `inst/references/covariate-columns.md` accepts both BSA-normalized
+  `data-raw/registers/covariates/` accepts both BSA-normalized
   measured CrCl (mL/min/1.73 m^2) and raw Cockcroft-Gault values
   (mL/min, the source-paper column name `CLCR`). Fournier 2018 uses raw
   Cockcroft-Gault (Methods, "Data collection"). The model documents the

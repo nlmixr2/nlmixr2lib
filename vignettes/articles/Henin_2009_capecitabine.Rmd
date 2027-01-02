@@ -59,15 +59,15 @@ the published model; `OBJV = 11151.253`).
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | KPD compartment ODE `d/dt(central) = -k * central` | n/a | `.mod` `$SUBROUTINE ADVAN1 TRANS1` (one-compartment, first-order elimination at rate `K`); dose into central |
-| `lk` ↔ K (1/week) | log(0.102) | `.lst` FINAL PARAMETER ESTIMATE TH 1 (TVK) |
-| `b00` ↔ B00 | 4.14 | `.lst` FINAL PARAMETER ESTIMATE TH 2 |
-| `b10` ↔ B10 | 0.855 | `.lst` FINAL PARAMETER ESTIMATE TH 3 |
-| `b20` ↔ B20 | 1.47 | `.lst` FINAL PARAMETER ESTIMATE TH 4 |
+| `lkel` ↔ K (1/week) | log(0.102) | `.lst` FINAL PARAMETER ESTIMATE TH 1 (TVK) |
+| `logite0_pdv0` ↔ B00 | 4.14 | `.lst` FINAL PARAMETER ESTIMATE TH 2 |
+| `logite0_pdv1` ↔ B10 | 0.855 | `.lst` FINAL PARAMETER ESTIMATE TH 3 |
+| `logite0_pdv2` ↔ B20 | 1.47 | `.lst` FINAL PARAMETER ESTIMATE TH 4 |
 | `lemax0` ↔ EMAX0 | log(3.17) | `.lst` FINAL PARAMETER ESTIMATE TH 5 |
 | `led50` ↔ ED50 (mg/week) | log(12900) | `.lst` FINAL PARAMETER ESTIMATE TH 6 |
-| `lb01` ↔ B01 | log(0.626) | `.lst` FINAL PARAMETER ESTIMATE TH 7 |
-| `lb11` ↔ B11 | log(7.24) | `.lst` FINAL PARAMETER ESTIMATE TH 8 |
-| `lb21` ↔ B21 | log(0.330) | `.lst` FINAL PARAMETER ESTIMATE TH 9 |
+| `llogit_increment_le1_pdv0` ↔ B01 | log(0.626) | `.lst` FINAL PARAMETER ESTIMATE TH 7 |
+| `llogit_increment_le1_pdv1` ↔ B11 | log(7.24) | `.lst` FINAL PARAMETER ESTIMATE TH 8 |
+| `llogit_increment_le1_pdv2` ↔ B21 | log(0.330) | `.lst` FINAL PARAMETER ESTIMATE TH 9 |
 | `lemax1` ↔ EMAX1 | log(6.65) | `.lst` FINAL PARAMETER ESTIMATE TH 10 |
 | `lemax2` ↔ EMAX2 | log(8.92) | `.lst` FINAL PARAMETER ESTIMATE TH 11 |
 | `cov_crcl_b` ↔ TCLCR (1/(mL/min)) | 0.00650 | `.lst` FINAL PARAMETER ESTIMATE TH 12 |
@@ -102,7 +102,7 @@ dataset:
    higher previous grades.
 4. The "dose-off" baseline check: with no dosing, `eff_s* = 0` and the
    typical-subject probabilities reduce to the Markov transition matrix
-   defined by `b00`, `b10`, `b20`, `lb01`, `lb11`, `lb21` alone.
+   defined by `logite0_pdv0`, `logite0_pdv1`, `logite0_pdv2`, `llogit_increment_le1_pdv0`, `llogit_increment_le1_pdv1`, `llogit_increment_le1_pdv2` alone.
 
 # Virtual cohort
 
@@ -320,15 +320,15 @@ the dose-driven escalation the publication's Markov-Emax structure encodes.
   the next Markov state. This is a representational choice, not a deviation
   from the publication's model — the cumulative log-odds and probability
   formulas are identical to the source `.mod` `$ERROR` block.
-* **`etab00` naming for the shared-intercept random effect.** The NONMEM
+* **`etalogite0_pdv0` naming for the shared-intercept random effect.** The NONMEM
   source adds `ETA(2)` to the cumulative log-odds intercept regardless of
-  which Markov state is active, so the same draw shifts `b00`, `b10`, and
-  `b20`. The package's naming convention requires
-  `eta` + a transformed-parameter name; we associate the eta with `b00` (the
+  which Markov state is active, so the same draw shifts `logite0_pdv0`, `logite0_pdv1`, and
+  `logite0_pdv2`. The package's naming convention requires
+  `eta` + a transformed-parameter name; we associate the eta with `logite0_pdv0` (the
   first Markov-state intercept) and document the shared-shift semantics in
   the model file's comments and in the IIV section above.
 * **CRCL is Cockcroft-Gault, not BSA-normalized.** The canonical `CRCL`
-  covariate in `inst/references/covariate-columns.md` accepts either
+  covariate in `data-raw/registers/covariates/` accepts either
   MDRD-/CKD-EPI eGFR or measured CrCl with BSA normalization to 1.73 m².
   Henin 2009 uses raw Cockcroft-Gault in mL/min (reference 75.5 mL/min),
   recorded in the model's `covariateData[[CRCL]]$notes`. The conventions

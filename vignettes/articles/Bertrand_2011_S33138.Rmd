@@ -112,13 +112,13 @@ back-transformation + first-pass + dose-apportionment model).
 | `lvc` (V = Vp = Vm)              | 19.4 L                      | `log(19.4)`                    | Table IV                            |
 | `lfdepot` (f, fixed)             | 1.00                        | `fixed(log(1.00))`             | Table IV (fixed; Methods)           |
 | `cov_dose_fdepot` (beta_f,D)       | -0.02 (1/mg)                | `-0.02`                        | Table IV; unit per Results (Errata) |
-| `logitfp` (logit(Fp))            | logit(0.87)                 | `logit(0.87)`                  | Table IV (Fp = 0.87)                |
-| `cov_dose_fp` (beta_Fp,D)          | -0.06 (1/mg)                | `-0.06`                        | Table IV; unit per Results (Errata) |
+| `logitf_absorbed_parent` (logit(Fp))            | logit(0.87)                 | `logit(0.87)`                  | Table IV (Fp = 0.87)                |
+| `cov_dose_f_absorbed_parent` (beta_Fp,D)          | -0.06 (1/mg)                | `-0.06`                        | Table IV; unit per Results (Errata) |
 | `lcl_other_parent` (CLpo)                   | 0.67 L/h                    | `log(0.67)`                    | Table IV                            |
 | `lcl_form` (CLpm)                   | 2.09 L/h                    | `log(2.09)`                    | Table IV                            |
 | `lcl_other_metabolite` (CLmo)                   | 0.50 L/h                    | `log(0.50)`                    | Table IV                            |
 | `cov_cyp2d6_pm_cl_other_metabolite`               | -0.42 (log L/h)             | `-0.42`                        | Table IV; -34% PM vs EM             |
-| `lclmp` (CLmp)                   | 0.09 L/h                    | `log(0.09)`                    | Table IV                            |
+| `lcl_s35424_to_parent` (CLmp)                   | 0.09 L/h                    | `log(0.09)`                    | Table IV                            |
 | `etalfdepot` (omega_f^2)         | 0.27^2 = 0.0729             | `0.0729`                       | Table IV omega_f = 0.27             |
 | `etalka` (omega_Ka^2)            | 1.41^2 = 1.9881             | `1.9881`                       | Table IV omega_Ka = 1.41            |
 | `etalvc` (omega_V^2)             | 0.26^2 = 0.0676             | `0.0676`                       | Table IV omega_V = 0.26             |

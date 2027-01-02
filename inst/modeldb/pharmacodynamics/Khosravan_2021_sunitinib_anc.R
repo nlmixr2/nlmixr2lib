@@ -142,7 +142,7 @@ Khosravan_2021_sunitinib_anc <- function() {
     lmtt <- log(196); label("Mean transit time MTT from the proliferating pool to the circulation (h)") # Table 3 ANC 'MTT (theta2), h' = 196 (189, 203)
     lemax <- log(0.129); label("Maximum fractional inhibition of proliferation Emax (unitless)") # Table 3 ANC 'Emax (theta3)' = 0.129 (0.120, 0.138)
     lec50 <- log(11.2); label("Sunitinib concentration at half-maximal effect EC50 (ng/mL)") # Table 3 ANC 'EC50 (theta4), ng/mL' = 11.2 (9.38, 13.0)
-    lgamma <- log(0.162); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 ANC 'POW (theta5)' = 0.162 (0.154, 0.170)
+    lpow_feedback <- log(0.162); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 ANC 'POW (theta5)' = 0.162 (0.154, 0.170)
     lhill <- log(2.14); label("Sigmoidicity LAM of the Emax function (unitless)") # Table 3 ANC 'LAM (theta6)' = 2.14 (1.56, 2.72)
     cov_race_asian_rbase <- -0.195; label("Fractional change in baseline ANC for Asian race (unitless)") # Table 3 ANC 'thetaRAC(BASE)' = -0.195; Eq. 12
 
@@ -187,7 +187,7 @@ Khosravan_2021_sunitinib_anc <- function() {
     # ktr = (n + 1) / MTT with n = 3 (Friberg 2002, cited as reference 31).
     rbase <- exp(lrbase + etalrbase) * (1 + cov_race_asian_rbase * RACE_ASIAN)
     mtt <- exp(lmtt + etalmtt)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     ktr <- 4 / mtt
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50 + etalec50)
@@ -196,7 +196,7 @@ Khosravan_2021_sunitinib_anc <- function() {
     # slightly negative, where the non-integer Hill power is NaN.
     cc_pos <- max(Cc, 0)
     edrug <- emax * cc_pos^hill / (ec50^hill + cc_pos^hill)
-    feed <- (rbase / circ)^gamma
+    feed <- (rbase / circ)^pow_feedback
 
     d/dt(prol) <- ktr * prol * (1 - edrug) * feed - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1

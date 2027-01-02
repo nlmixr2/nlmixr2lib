@@ -104,6 +104,8 @@ Ribba_2024_parkinson_updrs3 <- function() {
     notes = "Supplementary Table 1: 401 PPMI PD participants contributing 3,347 longitudinal MDS-UPDRS part III (OFF) observations over a mean duration of 6.5 years (SD 3.0) at a mean sampling interval of 9.9 months (SD 11.3). Externally evaluated against the PASADENA Phase 2 placebo arm (n = 105, 819 observations over 1 year). In the exploratory SCM (Results p. 1228; Supplement p. 6), Hoehn and Yahr stage was significant on S0 (beta = 0.5, 95% CI 0.4-0.6, dOFV = -89), but full covariate-model parameters and reference stage were not published, so the complete Table 1 model is packaged."
   )
 
+  paper_specific_compartments <- c("updrs_part3_natural")
+
   ini({
     # Structural parameters -- Ribba 2024 Table 1 (MDS-UPDRS part III off) and Results p. 1229
     lrbase <- log(20.5); label("Log baseline MDS-UPDRS part III OFF score S0; points (unitless)") # Table 1 part III (off): S0 = 20.5 (95% CI 19.6-21.5)

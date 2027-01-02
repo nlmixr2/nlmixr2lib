@@ -60,11 +60,11 @@ str(readModelDb("Keutzer_2023_linezolid_platelets")()$population)
 
 | Parameter (file) | Value | Source |
 |---|---|---|
-| `llam_haz` (anemia) | log(0.004) 1/day | Table 3, lambda, anemia |
-| `gomp_haz` (anemia) | -0.0056 1/day | Table 3, gamma, anemia |
+| `lhaz_rate` (anemia) | log(0.004) 1/day | Table 3, lambda, anemia |
+| `haz_gompertz` (anemia) | -0.0056 1/day | Table 3, gamma, anemia |
 | `cov_ctrough_haz` (anemia) | 0.417 | Table 3, betaER (Cmin), anemia |
-| `llam_haz` (neuropathy) | log(0.0006) 1/day | Table 3, lambda, peripheral neuropathy |
-| `gomp_haz` (neuropathy) | -0.0011 1/day | Table 3, gamma, peripheral neuropathy |
+| `lhaz_rate` (neuropathy) | log(0.0006) 1/day | Table 3, lambda, peripheral neuropathy |
+| `haz_gompertz` (neuropathy) | -0.0011 1/day | Table 3, gamma, peripheral neuropathy |
 | `cov_ctrough_haz` (neuropathy) | 0.464 | Table 3, betaER (Cmin), peripheral neuropathy |
 | Gompertz hazard `lambda * exp(gamma * t)` | | Equation (3) |
 | `(exp(CTROUGH^beta) - 1)` exposure factor | | Equation (5), Results 2.2.1 (power function), Methods 4.3.1 (zero hazard at zero exposure); form confirmed below |

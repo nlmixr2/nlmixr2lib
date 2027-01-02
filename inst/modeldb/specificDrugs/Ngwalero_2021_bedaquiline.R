@@ -78,10 +78,7 @@ Ngwalero_2021_bedaquiline <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "f_kp_pbmc_t0",
-    "t_kp_pbmc_max"
-  )
+  paper_specific_parameters <- c("f_kp_pbmc_t0", "t_kp_pbmc_max")
 
   compartmentData <- list(
     depot = list(analyte = "bedaquiline", units = "mg", specimen = "administration site", verified = TRUE),
@@ -116,7 +113,7 @@ Ngwalero_2021_bedaquiline <- function() {
     # re-estimated by Ngwalero 2021 ----
     # MAT = 6 h * expit(logitmat); FR is the fraction of MAT that is transit delay.
     logitmat <- log(0.662045 / (1 - 0.662045)); label("Mean absorption time as a logit fraction of 6 h (unitless)") # Svensson 2016 .mod THETA(9) = 0.662045
-    fr_mat <- 0.466443; label("Fraction of the mean absorption time spent in the transit delay (fraction)") # Svensson 2016 .mod THETA(10) = 0.466443
+    f_mat_transit <- 0.466443; label("Fraction of the mean absorption time spent in the transit delay (fraction)") # Svensson 2016 .mod THETA(10) = 0.466443
     lcl <- log(2.61592); label("Apparent bedaquiline clearance CL/F (L/h)") # Svensson 2016 .mod THETA(11)
     lvc <- log(198.34); label("Apparent bedaquiline central volume V/F (L)") # Svensson 2016 .mod THETA(12)
     lq <- log(3.658); label("Apparent first intercompartmental clearance Q1/F (L/h)") # Svensson 2016 .mod THETA(13)
@@ -186,8 +183,8 @@ Ngwalero_2021_bedaquiline <- function() {
     # Absorption: MAT is the overall time for the delay plus 90% complete
     # absorption; the absorption half-life is MAT * (1 - FR) / 3.3.
     mat <- 6 * expit(logitmat + iov_logitmat)
-    mtt <- mat * fr_mat
-    ka <- log(2) / (mat * (1 - fr_mat) / 3.3)
+    mtt <- mat * f_mat_transit
+    ka <- log(2) / (mat * (1 - f_mat_transit) / 3.3)
     ktr <- 2 / mtt
 
     cl <- exp(lcl + etalcl) * blackcl * agecl * albcl * allcl * lpvcl

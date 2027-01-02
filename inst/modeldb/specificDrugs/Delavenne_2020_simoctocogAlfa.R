@@ -130,7 +130,7 @@ Delavenne_2020_simoctocogAlfa <- function() {
     # constant baseline hazard via Te = 6390 h (S(Te) = exp(-1) ~= 0.37,
     # described in Results as 'approximately 0.4'), so lambda_0 = 1 / Te.
     # ------------------------------------------------------------------
-    llam_haz  <- log(1 / 6390); label("Baseline spontaneous bleeding hazard rate, 1/Te (1/h)")                 # Delavenne 2020 Table 2 'Te, h' = 6390 -> lambda_0 = 1/6390 = 1.5649e-4 /h
+    lhaz_rate  <- log(1 / 6390); label("Baseline spontaneous bleeding hazard rate, 1/Te (1/h)")                 # Delavenne 2020 Table 2 'Te, h' = 6390 -> lambda_0 = 1/6390 = 1.5649e-4 /h
     cov_etp_haz <- -0.00313; label("Log-linear effect of ETP on spontaneous bleeding hazard (1/((nmol/L)*min))") # Delavenne 2020 Table 2 'Cov_PK/PD_TTE' = -0.00313; Figure 1: h(B) = lambda_0 * exp(beta * ETP)
 
     # ------------------------------------------------------------------
@@ -149,7 +149,7 @@ Delavenne_2020_simoctocogAlfa <- function() {
     etale0      ~ 0.303601     # Delavenne 2020 Table 2 'ETP0' IIV 55.1 (0.551^2 = 0.303601)
     etalemax    ~ 0.043681     # Delavenne 2020 Table 2 'Emax' IIV 20.9 (0.209^2 = 0.043681)
     etalec50    ~ 0.231361     # Delavenne 2020 Table 2 'EC50' IIV 48.1 (0.481^2 = 0.231361)
-    etallam_haz ~ 3.3124       # Delavenne 2020 Table 2 'Te' IIV 182 (1.82^2 = 3.3124; symmetric normal eta on log(1/Te) = -log(Te))
+    etalhaz_rate ~ 3.3124       # Delavenne 2020 Table 2 'Te' IIV 182 (1.82^2 = 3.3124; symmetric normal eta on log(1/Te) = -log(Te))
 
     # ------------------------------------------------------------------
     # Residual error -- PK error taken from Delavenne 2019 Table 2 ChS
@@ -192,8 +192,8 @@ Delavenne_2020_simoctocogAlfa <- function() {
     # 3. Repeated time-to-event (RTTE) spontaneous bleeding hazard
     # Delavenne 2020 Figure 1: h(t) = (1/Te) * exp(beta * ETP(t))
     # (correcting Appendix 1 linear typo 1 + beta*ETP which goes negative for ETP > 319.5)
-    lam_haz <- exp(llam_haz + etallam_haz)
-    hazard  <- lam_haz * exp(cov_etp_haz * thrombinPotential)
+    haz_rate <- exp(lhaz_rate + etalhaz_rate)
+    hazard  <- haz_rate * exp(cov_etp_haz * thrombinPotential)
 
     d/dt(cumhaz) <- hazard
     cumhaz(0)    <- 0

@@ -219,7 +219,7 @@ Adehin_2026_artesunate <- function() {
     k12_dihydroart <- q_dihydroart / vc_dihydroart
     k21_dihydroart <- q_dihydroart / vp_dihydroart
 
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     ke0 <- exp(lke0)
     ec50 <- exp(lec50)
     emax_mix1 <- exp(lemax_mix1)
@@ -246,8 +246,8 @@ Adehin_2026_artesunate <- function() {
     d/dt(effect) <- ke0 * (Cc_dihydroart - effect)
     kill_mix1 <- emax_mix1 * effect / (ec50 + effect)
     kill_mix2 <- emax_mix2 * effect / (ec50 + effect)
-    d/dt(parasite_sensitive) <- (kgrowth - kill_mix1) * parasite_sensitive
-    d/dt(parasite_resistant) <- (kgrowth - kill_mix2) * parasite_resistant
+    d/dt(parasite_sensitive) <- (kgrow - kill_mix1) * parasite_sensitive
+    d/dt(parasite_resistant) <- (kgrow - kill_mix2) * parasite_resistant
     parasite_sensitive(0) <- 1
     parasite_resistant(0) <- 1
 

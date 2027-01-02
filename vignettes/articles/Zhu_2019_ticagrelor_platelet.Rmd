@@ -1,0 +1,292 @@
+---
+title: "Ticagrelor platelet-function recovery (Zhu 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ticagrelor platelet-function recovery (Zhu 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zhu_2019_ticagrelor_platelet"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zhu_2019_ticagrelor_platelet"))$description`
+* Article: <https://doi.org/10.3389/fphar.2019.00209>
+
+Zhu 2019 gave 51 healthy Chinese volunteers a single 180 mg oral dose of
+ticagrelor and followed ADP-induced platelet aggregation (PA) from 0.5 h out to
+24 days with a decentralized (sparse, time-staggered) sampling design. A
+sigmoid maximum-effect model in **time** (not in drug concentration) was fitted
+in NONMEM 7.2 to the 47 subjects with usable platelet data, and used to impute
+the missing PA values by Bayesian simulation. The packaged model is that
+recovery model.
+
+The recovery follows (Zhu 2019 Methods, Equation 1)
+
+$$\mathrm{PA}(t) = E_{\max} + R_{\max}\,\frac{t^{\gamma}}{\mathrm{RT50}^{\gamma} + t^{\gamma}}$$
+
+where $E_{\max}$ is the platelet-aggregation floor at the time origin (maximum
+inhibition), $R_{\max}$ the maximal recovery of PA, RT50 the time to recover
+50% of the maximum drug effect, and $\gamma$ the sigmoidicity exponent. PA rises
+from $E_{\max}$ at $t = 0$ toward the plateau $E_{\max} + R_{\max}$ as the
+antiplatelet effect of ticagrelor and its active metabolite AR-C124910XX (M8)
+wanes.
+
+Zhu 2019 inverts the usual sense of the symbols. In the packaged file the
+paper's $E_{\max}$ (the maximum-inhibition floor) is the registered floor-level
+canonical `rmax_platelet_aggregation`; the paper's $R_{\max}$ (the recovery
+increment) is `rec_max`; RT50 is `rt50` (time to 50% recovery of a drug effect);
+and $\gamma$ is the canonical `hill`. The canonical-name choices follow the
+maintainers' ruling of 2026-12-29.
+
+# Population
+
+The model was fitted to 47 healthy Chinese adults (of 51 enrolled; mean age
+24.5 years, 52.9% male, mean BMI 20.7 kg/m^2) who received a single 180 mg oral
+dose of ticagrelor at Guangdong General Hospital (ClinicalTrials.gov
+NCT03092076). The drug-free baseline ADP-induced PA was 68.2% (SD 6.35). The
+recovery model is time-driven and carries no covariates: nine candidate SNPs
+(CYP2C19\*2/\*3, CYP3A5\*3, UGT1A1\*6/\*28, UGT2B7\*2/\*3, SLCO1B1 388A>G and
+521T>C) and the demographic / laboratory characteristics were explored only by
+separate correlation analyses of the noncompartmental parameters, and none
+entered this model (Zhu 2019, Tables 1 and 3).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Zhu_2019_ticagrelor_platelet")()$population`).
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Zhu_2019_ticagrelor_platelet.R`. The table
+collects them for review. All values are from Zhu 2019 Results, "Platelet
+Response to Ticagrelor Treatment".
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `platelet_aggregation = rmax_platelet_aggregation + rec_max * time^hill / (rt50^hill + time^hill)` | n/a | Methods, Equation 1 |
+| `rmax_platelet_aggregation` (paper $E_{\max}$) | 6.81% (RSE 14%) | Results, "Platelet Response"; sigmoid Emax model |
+| `rec_max` (paper $R_{\max}$) | 58.7% (RSE 4%) | Results, "Platelet Response" |
+| `rt50` (paper RT50) | 54.8 h (RSE 9%) | Results, "Platelet Response" |
+| `hill` (paper $\gamma$) | 3.15 (RSE 11%) | Results, "Platelet Response" |
+| IIV on `rmax_platelet_aggregation` | 67% CV | Results: "interindividual variabilities of Emax, RT50, and Rmax were 67%, 50.3%, and fixed 0" |
+| IIV on `rt50` | 50.3% CV | same sentence |
+| IIV on `rec_max` | fixed 0 | same sentence |
+| proportional residual error | 22.5% | Results, "Platelet Response" |
+
+# Virtual cohort
+
+The original observed data are not publicly available. The deterministic checks
+below use the typical-value model; the stochastic checks draw a virtual cohort
+of 47 subjects (matching the fitted sample size) from the reported
+between-subject variability. The model has no covariates, so the "cohort" is a
+set of observation times shared by every subject, with the random effects on
+`rmax_platelet_aggregation` and `rt50` drawn per subject.
+
+```{r cohort}
+# rxode2's simulation RNG is partitioned per solver thread, so a fixed seed
+# reproduces this cohort on this machine but not necessarily on a machine with
+# a different thread count. Every assertion below is written to hold for ANY
+# cohort the model can produce (centre and robust quantiles, never extremes).
+rxode2::rxSetSeed(20190209)
+
+n_subjects <- 47L
+# Recovery was followed to 24 days (576 h); use a grid dense early (fast
+# initial decline / recovery) and sparse later (approach to plateau).
+times <- sort(unique(c(
+  seq(0, 48, by = 0.5),
+  seq(50, 600, by = 2)
+)))
+events <- rxode2::et(times)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Zhu_2019_ticagrelor_platelet")
+
+# Typical-value recovery curve (random effects zeroed).
+mod_typical <- rxode2::zeroRe(mod)
+sim_typical <- rxode2::rxSolve(mod_typical, events, returnType = "data.frame")
+stopifnot(!anyNA(sim_typical$platelet_aggregation))
+
+# Stochastic cohort. rxSolve labels the subject key `sim.id`; alias it to `id`.
+sim <- rxode2::rxSolve(mod, events, nSub = n_subjects, returnType = "data.frame")
+sim$id <- sim$sim.id
+stopifnot(!anyNA(sim$platelet_aggregation))
+stopifnot(all(sim$platelet_aggregation >= -1e-6 * max(sim$platelet_aggregation)))
+```
+
+## Structural checks on the typical curve
+
+These are deterministic (the same drawn parameters on both sides), so exact
+bounds are appropriate. A mis-transcribed floor, increment, RT50 or gamma moves
+one of these numbers immediately.
+
+```{r structural}
+pa0 <- sim_typical$platelet_aggregation[sim_typical$time == 0]
+plateau <- tail(sim_typical$platelet_aggregation, 1)
+# Half-recovery: by construction PA(RT50) = floor + 0.5 * Rmax.
+half_level <- 6.81 + 0.5 * 58.7
+# 54.8 is not on the grid; interpolate PA at t = 54.8.
+pa_at_rt50 <- approx(sim_typical$time, sim_typical$platelet_aggregation,
+                     xout = 54.8)$y
+
+stopifnot(
+  # PA at the time origin is the floor (paper Emax) = 6.81%.
+  abs(pa0 - 6.81) < 1e-6,
+  # Plateau approaches floor + Rmax = 65.51% from below by 600 h.
+  plateau > 65.0, plateau < 65.51,
+  # At t = RT50 the curve sits at floor + 0.5 * Rmax = 36.16%.
+  abs(pa_at_rt50 - half_level) < 0.5
+)
+c(pa0 = pa0, plateau = plateau, pa_at_rt50 = pa_at_rt50, half_level = half_level)
+```
+
+## Replicate Figure 3C - recovery curve
+
+Figure 3C of Zhu 2019 plots PA against time with the prediction curve. The
+typical-value curve below reproduces that prediction: a sigmoid rise from the
+maximum-inhibition floor (~6.8%) through half-recovery at RT50 = 54.8 h to the
+plateau near the drug-free baseline (65.5%, against the observed baseline of
+68.2%).
+
+```{r figure-3c, fig.width = 7, fig.height = 4.5}
+ggplot(sim_typical, aes(time, platelet_aggregation)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 6.81 + 58.7, linetype = "dashed") +
+  geom_vline(xintercept = 54.8, linetype = "dotted") +
+  labs(
+    x = "Time since dose (h)", y = "ADP-induced platelet aggregation (%)",
+    title = "Typical platelet-function recovery after single-dose ticagrelor",
+    caption = "Replicates the prediction curve of Figure 3C of Zhu 2019."
+  )
+```
+
+## Between-subject variability in recovery time
+
+The abstract reports a remarkable individual difference in the recovery time
+(empirical RT50 46.9% CV; per-subject RT50 27.3-166.9 h, mean 60.4 +/- 28.4 h).
+Because the random effects place no variability on `rec_max`, each subject's
+measured half-recovery time equals that subject's `rt50`, so the cohort's RT50
+distribution is the log-normal `rt50` draw (typical 54.8 h, 50.3% CV).
+
+```{r rt50-distribution, fig.width = 7, fig.height = 4.5}
+# Per-subject RT50 = first time PA reaches that subject's half-recovery level
+# floor_i + 0.5 * rec_max. rec_max is common across subjects (no IIV);
+# floor_i is the subject's PA at the time origin.
+rec_max_typ <- 58.7
+rt50_per_subject <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    floor_i = platelet_aggregation[time == 0],
+    rt50 = approx(
+      x = platelet_aggregation, y = time,
+      xout = floor_i[1] + 0.5 * rec_max_typ, ties = "ordered"
+    )$y,
+    .groups = "drop"
+  )
+stopifnot(!anyNA(rt50_per_subject$rt50))
+
+rt50_med <- median(rt50_per_subject$rt50)
+rt50_q10 <- quantile(rt50_per_subject$rt50, 0.10)
+rt50_q90 <- quantile(rt50_per_subject$rt50, 0.90)
+
+# Centre: the simulated median RT50 reproduces the reported typical 54.8 h.
+# Robust envelope (10th-90th, not the extremes, which are not reproducible
+# across rxode2 builds): the reported per-subject range was 27-167 h, so the
+# central 80% must sit comfortably inside a wide band around 54.8 h.
+stopifnot(
+  abs(rt50_med / 54.8 - 1) < 0.20,
+  rt50_q10 > 15, rt50_q10 < 54.8,
+  rt50_q90 > 54.8, rt50_q90 < 200
+)
+c(median = rt50_med, q10 = unname(rt50_q10), q90 = unname(rt50_q90))
+
+ggplot(rt50_per_subject, aes(rt50)) +
+  geom_histogram(bins = 15, fill = "grey70", colour = "white") +
+  geom_vline(xintercept = 54.8, linetype = "dashed") +
+  labs(
+    x = "Per-subject recovery time RT50 (h)", y = "Subjects",
+    title = "Simulated between-subject variability in RT50",
+    caption = "Dashed line: typical RT50 = 54.8 h (Zhu 2019)."
+  )
+```
+
+## Cohort recovery band
+
+```{r vpc, fig.width = 7, fig.height = 4.5}
+band <- sim |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    q05 = quantile(platelet_aggregation, 0.05),
+    q50 = quantile(platelet_aggregation, 0.50),
+    q95 = quantile(platelet_aggregation, 0.95),
+    .groups = "drop"
+  )
+
+# Centre checks (robust to which subjects land in the tails): the cohort
+# median tracks the typical curve, so its floor and plateau match the
+# reported typical values.
+stopifnot(
+  abs(band$q50[band$time == 0] - 6.81) < 5,
+  abs(tail(band$q50, 1) - (6.81 + 58.7)) < 5
+)
+
+ggplot(band, aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time since dose (h)", y = "ADP-induced platelet aggregation (%)",
+    title = "Simulated platelet-recovery cohort (median, 5th-95th percentile)",
+    caption = "Virtual cohort of 47 subjects; between-subject variability on the floor and RT50."
+  )
+```
+
+# No NCA validation
+
+Noncompartmental analysis is not applicable here: the packaged model is a
+PD time-course of platelet aggregation, not a drug concentration profile, so
+there is no AUC / Cmax / half-life to compute from it. The noncompartmental
+parameters that Zhu 2019 did report (Table 2) describe the ticagrelor and M8
+plasma concentrations, which this model does not simulate. Validation therefore
+rests on the structural checks and the recovery-curve / RT50-distribution
+reproductions above.
+
+# Assumptions and deviations
+
+- **Canonical parameter names.** The paper's $E_{\max}$ (the maximum-inhibition
+  PA floor, 6.81%) is encoded as the registered floor-level canonical
+  `rmax_platelet_aggregation`; the paper's $R_{\max}$ (the maximal recovery
+  increment, 58.7%) is the newly registered `rec_max` (not the drug-maximum
+  canonical `emax`, a different quantity); RT50 is the newly registered `rt50`
+  (not `et50`, which is the time to half-maximal RISE of an onset time course);
+  and $\gamma$ is the canonical `hill`. The maintainers ratified these names on
+  2026-12-29. The equation and every value are unchanged.
+- **Interindividual-variability scale.** Zhu 2019 reports the IIV as percent CV
+  (67% on $E_{\max}$, 50.3% on RT50, fixed 0 on $R_{\max}$). The maintainers
+  encoded these as log-normal variances $\omega^2 = \log(1 + \mathrm{CV}^2)$
+  (0.371 and 0.226). An alternative reading, $\omega^2 = (\mathrm{CV}/100)^2$
+  (0.449 and 0.253), cannot be ruled out from the paper, which shows no VPC
+  prediction band to discriminate them; the $\log(1 + \mathrm{CV}^2)$ form is
+  the standard log-normal relationship and matches the within-repository
+  precedent for platelet-aggregation PD models. The difference does not affect
+  the typical curve or the reported typical RT50 of 54.8 h.
+- **No covariates.** The nine candidate SNPs and the demographic / laboratory
+  characteristics were screened only by correlation analyses of the
+  noncompartmental parameters (Tables 1 and 3) and none was retained in the
+  recovery model, so the packaged model is covariate-free.
+- **Plateau below the clinical recovery threshold.** The typical plateau is
+  $E_{\max} + R_{\max} = 65.5\%$, below the paper's clinical
+  baseline-recovery threshold of ADP-induced PA = 69%, so the reported mean
+  RECDAY (~13 days) is driven by between-subject variability and extended
+  monitoring rather than by the typical curve; RECDAY is not asserted here.
+- No correction or erratum for this article was found as of 2026-12-29.
+

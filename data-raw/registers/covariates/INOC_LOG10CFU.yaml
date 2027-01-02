@@ -16,9 +16,14 @@ source_aliases:
 - alias: INOC
   note: '`INOC` (Aubry 2025 NONMEM `$INPUT` and Supplementary Code S1).'
   from: header
+- alias: '[B](0)'
+  note: '`[B](0)`, inoculum size -- Snoussi 2018 Equation 1 initial condition, in
+    cells/mL from hemocytometer-calibrated OD600, read 1:1 as CFU/mL.'
+  from: bullet
 example_models:
 - Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect.R
 - Phee_2019_colistin_fusidicAcid.R
+- Snoussi_2018_ll37.R
 - Soeorg_2026_meropenem_colistin_polymyxinB.R
 - Thorsted_2020_cefuroxime_endotoxin.R
 notes: 'Reference: in the founding inoculum-effect model it enters as the ratio `INOC_LOG10CFU

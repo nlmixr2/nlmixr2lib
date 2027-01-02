@@ -16,8 +16,6 @@ names:
 - a_il6_m1
 - a_il6_neu
 - a_il6_th17
-- a_m1
-- a_n
 - a_spd
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
@@ -41,8 +39,6 @@ name_notes:
   a_il6_m1: IL-6 production per activated M1 macrophage in a viral lung-immunity model.
   a_il6_neu: IL-6 production per activated neutrophil in a viral lung-immunity model.
   a_il6_th17: IL-6 production per activated Th17 cell in a viral lung-immunity model.
-  a_m1: M1 macrophage activation rate in a viral lung-immunity model.
-  a_n: neutrophil activation rate in a viral lung-immunity model.
   a_spd: SP-D release rate per damaged or killed alveolar cell in a lung-immunity
     model.
 example_models:

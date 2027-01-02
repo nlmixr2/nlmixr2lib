@@ -24,7 +24,7 @@ Cojutti_2023_ceftobiprole <- function() {
         "estimate patient eGFR.' Table 1 reports a cohort median (IQR) of 83.7 (50.5-101.7)",
         "mL/min/1.73 m^2; the Monte Carlo simulations in section 2.4 span five renal-function classes",
         "(<30, 30-50, 51-80, 81-130, >130 mL/min/1.73 m^2). Stored under the canonical CRCL column per",
-        "inst/references/covariate-columns.md, which accepts a BSA-normalized CKD-EPI eGFR.",
+        "data-raw/registers/covariates/, which accepts a BSA-normalized CKD-EPI eGFR.",
         "IMPORTANT - the effect is applied UNCENTERED and EXPONENTIALLY,",
         "cl = exp(lcl) * exp(cov_crcl_cl * CRCL), so exp(lcl) = 1.7 L/h is the CL intercept extrapolated",
         "to CRCL = 0 and not a CL at any physiological reference value. See the cov_crcl_cl comment in",

@@ -87,8 +87,6 @@ Sinha_2026_oxcarbazepine <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkbt")
-
   compartmentData <- list(
     depot = list(analyte = "oxcarbazepine", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "oxcarbazepine", units = "mg", specimen = "plasma", verified = TRUE),
@@ -133,13 +131,13 @@ Sinha_2026_oxcarbazepine <- function() {
     lvc          <- log(33.1);      label("OXZ central volume of distribution at 50 kg PKWT (L)")                   # Sinha 2026 Table 4: V_OXZ = 33.1 L, RSE 34%; ESM2 $THETA(2). The 2026 Correction (doi:10.1007/s40262-025-01613-1) restates Eq. 10 as TV_V,OXZ = 33.1*(PKWT/50)^0.752; the original printed it as a duplicate of the V_MHD equation.
 
     # MHD metabolite parameters (suffix "_mhd", registered as a
-    # metabolite-suffix entry in inst/references/compartment-names.md;
+    # metabolite-suffix entry in data-raw/registers/compartments/;
     # founding example Rodrigues_2017_oxcarbazepine.R).
     lcl_mhd      <- log(3.05);      label("MHD elimination clearance at 50 kg PKWT (L/h)")                          # Sinha 2026 Table 4: CL_MHD = 3.05 L/h, RSE 7%; ESM2 $THETA(5)
     lvc_mhd      <- fixed(log(50)); label("MHD central volume of distribution at 50 kg PKWT; literature value (L)") # Sinha 2026 Table 4: V_MHD = 50 L (fixed); ESM2 $THETA(3) "50 FIX". Fixed to the healthy-adult NCA estimate of reference [5] because the joint parent-metabolite framework leaves it structurally unidentifiable (Results 3.2.1 model M5, Discussion).
 
     # Back-transformation of MHD to OXZ (metabolite-to-parent conversion).
-    lkbt         <- log(0.0433);    label("MHD -> OXZ back-transformation rate constant (1/h)")                     # Sinha 2026 Table 4: Kbt = 0.0433 1/h, RSE 22%; ESM2 $THETA(9)
+    lk_central_mhd_central         <- log(0.0433);    label("MHD -> OXZ back-transformation rate constant (1/h)")                     # Sinha 2026 Table 4: Kbt = 0.0433 1/h, RSE 22%; ESM2 $THETA(9)
 
     # Allometric exponents on (PKWT / 50). The volume exponent is a SINGLE
     # shared parameter applied to both V_OXZ and V_MHD (ESM2 $PK: TVV2 and TVV3
@@ -195,7 +193,7 @@ Sinha_2026_oxcarbazepine <- function() {
     vc     <- exp(lvc)                      * (FFM / ref_ffm)^cov_ffm_vc
     cl_mhd <- exp(lcl_mhd + etalcl_mhd)     * (FFM / ref_ffm)^cov_ffm_cl_mhd
     vc_mhd <- exp(lvc_mhd + etalvc_mhd)     * (FFM / ref_ffm)^cov_ffm_vc
-    kbt    <- exp(lkbt)
+    k_central_mhd_central    <- exp(lk_central_mhd_central)
 
     # Micro-constants. OXZ is assumed to be eliminated EXCLUSIVELY by conversion
     # to MHD (Methods 2.3.1), so kel is simultaneously the OXZ elimination rate
@@ -205,8 +203,8 @@ Sinha_2026_oxcarbazepine <- function() {
 
     # ODE system - ESM2 $DES (final model M6), Fig. 1 Eqs. 1-3.
     d/dt(depot)       <- -ka * depot
-    d/dt(central)     <-  ka * depot - kel * central + kbt * central_mhd * sf_bt
-    d/dt(central_mhd) <-  kel * central * sf_ft - kelm * central_mhd - kbt * central_mhd
+    d/dt(central)     <-  ka * depot - kel * central + k_central_mhd_central * central_mhd * sf_bt
+    d/dt(central_mhd) <-  kel * central * sf_ft - kelm * central_mhd - k_central_mhd_central * central_mhd
 
     # Observations.
     Cc     <- central     / vc

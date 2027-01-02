@@ -88,6 +88,8 @@ Almquist_2015_Mig1_exp3 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("glu_pre", "glu_post")
+
   ini({
     # =====================================================================
     # Fixed effects -- Almquist 2015 Table 2, column "Exp 3".

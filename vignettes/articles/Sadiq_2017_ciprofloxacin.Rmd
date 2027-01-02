@@ -70,11 +70,11 @@ three locations below. "ESM" is the deposited NONMEM control stream.
 
 | Model element | Source location |
 |---|---|
-| `lcl_nonrenal`, `fsec`, the eleven `lkp_*` | Table 1, columns "Model estimate log-scale (+/- SE)" and "Model estimate normal scale (RSE)" |
+| `lcl_nonrenal`, `ratio_cl_secretion_filtration`, the eleven `lkp_*` | Table 1, columns "Model estimate log-scale (+/- SE)" and "Model estimate normal scale (RSE)" |
 | `etalcl`, `etalkp` | ESM `$OMEGA` 0.316 and 0.306; cross-checked against Table 1 rows "IIV CL (CV %)" = 56 and "IIV Kp (CV %)" = 55 |
 | `expSd` | ESM `$SIGMA` 0.112; `sqrt(0.112)` = 0.3347, Table 1 "Proportional residual error (%)" = 33 |
 | `fu` = 0.65 | Methods ("fu = 0.65"); ESM `$PK` `FUP = 0.65` |
-| `co_coef`, `co_exp` | ESM `$PK` `CO = (15*(WT)**(0.74))` |
+| `qcc`, `co_exp` | ESM `$PK` `CO = (15*(WT)**(0.74))` |
 | `crcl_cap` | ESM `$PK` `IF (CRCL.GT.150) CRCL2=150` |
 | `dens_skin`, `dens_adipose` | ESM `$PK` divisors in `VSKN = ...*(WT/1.18)` and `VADI = ...*(WT/0.916)` |
 | `fvol_*_f` / `fvol_*_m` (26 values) | ESM `$PK`, the `IF (SEX.EQ.0)` and `IF (SEX.EQ.1)` volume blocks |

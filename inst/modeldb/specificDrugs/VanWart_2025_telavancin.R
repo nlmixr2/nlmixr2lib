@@ -44,8 +44,6 @@ VanWart_2025_telavancin <- function() {
     "propSd_Cc_phase3"
   )
 
-  paper_specific_parameters <- c("ldur")
-
   compartmentData <- list(
     central = list(analyte = "telavancin", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "telavancin", units = "mg", specimen = "plasma", verified = TRUE),
@@ -459,7 +457,7 @@ VanWart_2025_telavancin <- function() {
     # across the 21 studies (Table S1), so it is anchored here rather than
     # estimated; the variability around it is the estimated omega^2 below.
     # =====================================================================
-    ldur <- fixed(log(1)); label("Intravenous infusion duration D1, paper default (h)") # Methods, Data handling: "the infusion duration (D1) was fixed to a value of 1 hour for subjects in the Phase 2 or 3 clinical studies in which this information was not recorded"; no D1 typical value appears in Table 2
+    ldur_iv <- fixed(log(1)); label("Intravenous infusion duration D1, paper default (h)") # Methods, Data handling: "the infusion duration (D1) was fixed to a value of 1 hour for subjects in the Phase 2 or 3 clinical studies in which this information was not recorded"; no D1 typical value appears in Table 2
 
     # =====================================================================
     # Epithelial lining fluid biophase sub-model (Van Wart 2025 Table S4).
@@ -478,8 +476,8 @@ VanWart_2025_telavancin <- function() {
     # 0.0730) in the same 20 subjects. The free-drug ratio of 73.0% follows
     # from the 90% protein binding cited in Table 3 footnote d.
     # =====================================================================
-    lk13 <- log(0.0107); label("First-order transfer rate constant from plasma to the ELF biophase (1/h)") # Table S4 k13 = 0.0107 1/h (%SEM 42.9)
-    lk30 <- log(0.154);  label("First-order elimination rate constant from the ELF biophase (1/h)")        # Table S4 k30 = 0.154 1/h (%SEM 48.2)
+    lk_central_elf <- log(0.0107); label("First-order transfer rate constant from plasma to the ELF biophase (1/h)") # Table S4 k13 = 0.0107 1/h (%SEM 42.9)
+    lkel_elf <- log(0.154);  label("First-order elimination rate constant from the ELF biophase (1/h)")        # Table S4 k30 = 0.154 1/h (%SEM 48.2)
 
     # =====================================================================
     # Inter-individual variability (Van Wart 2025 Table 2 for the plasma
@@ -512,7 +510,7 @@ VanWart_2025_telavancin <- function() {
     # Covariance between CLd and Vp = 0.0565 (%SEM 9.10, 90% CI 0.0419-0.0798)
     # => correlation 0.0565 / sqrt(0.128 * 0.0477) = 0.723
 
-    etaldur ~ 0.0793
+    etaldur_iv ~ 0.0793
     # Table 2: omega^2 for D1 = 0.0793 (28.2% CV, %SEM 9.10, 90% CI 0.0727-0.0874)
 
     etalcl_hemodialysis ~ 0.0651
@@ -523,7 +521,7 @@ VanWart_2025_telavancin <- function() {
     # CL_DL (135% in the final model fit and 58.6% CV in the bootstrap) ...
     # Additional data would be needed to fully inform the variability".
 
-    etalk30 ~ 0.113
+    etalkel_elf ~ 0.113
     # Table S4: omega^2 for k30 = 0.113 (33.6% CV, %SEM 62.4, shrinkage 21.6).
     # No IIV is reported for k13.
 
@@ -623,10 +621,10 @@ VanWart_2025_telavancin <- function() {
       bmin^cov_bmi_vp *
       infect_vp
 
-    dur_inf <- exp(ldur + etaldur)
+    dur_inf <- exp(ldur_iv + etaldur_iv)
 
-    k13 <- exp(lk13)
-    k30 <- exp(lk30 + etalk30)
+    k_central_elf <- exp(lk_central_elf)
+    kel_elf <- exp(lkel_elf + etalkel_elf)
 
     # ------------------------------------------------------------------
     # 3. Micro-constants.
@@ -648,7 +646,7 @@ VanWart_2025_telavancin <- function() {
     # ------------------------------------------------------------------
     d/dt(central)     <- -(kel + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <-   k12 * central        - k21 * peripheral1
-    d/dt(effect)      <-   k13 * (central / vc) - k30 * effect
+    d/dt(effect)      <-   k_central_elf * (central / vc) - kel_elf * effect
 
     # ------------------------------------------------------------------
     # 5. Zero-order intravenous input over the modelled infusion duration.

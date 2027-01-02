@@ -683,7 +683,7 @@ of a rate-only absorption covariate and matches the paper's statement that
   formulation indicator carries no main effect on any PK parameter -- no relative
   bioavailability difference between formulations was retained -- and exists only
   to restrict the `FED` effect on `Ka` to F02 records. It is registered as a new
-  canonical entry in `inst/references/covariate-columns.md` alongside this
+  canonical entry in `data-raw/registers/covariates/` alongside this
   extraction. For simulations of the approved 45 mg b.i.d. regimen set
   `FORM_GEF_F02 = 0` (COUGH-1/COUGH-2 used F04A), which makes the food effect
   inoperative.

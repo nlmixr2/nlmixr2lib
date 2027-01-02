@@ -47,11 +47,7 @@ Maiga_2024_cabamiquine_pyronaridine <- function() {
   # The parasite, adaptive-resistance and drug-concentration states are
   # paper-mechanistic and do not map onto any canonical compartment role.
   paper_specific_compartments <- c("parasite", "ar_off", "ar_on", "cab", "pyr")
-  paper_specific_parameters <- c(
-    "lkadapt",
-    "lmaxadapt",
-    "ln0"
-  )
+  paper_specific_parameters <- c("lkadapt", "lmaxadapt", "lrbase", "lrmin_parasite")
 
   # Issue #482: what each ODE state holds. All are dimensionless PD / bookkeeping
   # states except cab / pyr, which carry the static drug concentration in nM.
@@ -101,11 +97,11 @@ Maiga_2024_cabamiquine_pyronaridine <- function() {
 
   ini({
     # ---- Parasite growth and baseline ----
-    ln0 <- fixed(log(909))
+    lrbase <- fixed(log(909))
     label("Assay signal at experiment initiation, N0 (count)")  # Maiga 2024 Table 1, N0 = 909 (fixed to experimental value)
     lkgrow <- log(0.015)
     label("First-order parasite growth rate, kgrowth (1/h)")  # Maiga 2024 Table 1, kgrowth = 0.015 (CI 0.0082-0.0237)
-    lbaseline <- log(115)
+    lrmin_parasite <- log(115)
     label("Minimum assay signal after full killing, baseline (count)")  # Maiga 2024 Table 1, Baseline = 115 (CI 86-214)
 
     # ---- Cabamiquine drug effect ----
@@ -132,12 +128,12 @@ Maiga_2024_cabamiquine_pyronaridine <- function() {
 
     # ---- Interparasite variability (log-normal; omega^2 = ln(CV^2 + 1)) ----
     # CV% values from Maiga 2024 Table 1, 'Interparasite variability'.
-    etaln0 ~ fixed(0.248363)          # 'omega N0' = 53.1% CV, experimentally determined: ln(0.531^2 + 1)
+    etalrbase ~ fixed(0.248363)          # 'omega N0' = 53.1% CV, experimentally determined: ln(0.531^2 + 1)
     etalkgrow ~ 0.434742            # 'omega kgrowth' = 73.8% CV (CI 48.3-139): ln(0.738^2 + 1)
     etalec50_cab_t0 ~ 0.152610        # 'omega EC50,cabamiquine,t=0' = 40.6% CV (CI 5.9-74.0): ln(0.406^2 + 1)
     etalmaxadapt ~ 0.577454           # 'omega MAXadapt' = 88.4% CV (CI 38.3-131): ln(0.884^2 + 1)
     etalec50_pyr ~ 0.234437           # 'omega EC50,Pyr' = 51.4% CV (CI 26.1-78.2): ln(0.514^2 + 1)
-    etalbaseline ~ 0.350582           # 'omega Baseline' = 64.8% CV (CI 33.6-103): ln(0.648^2 + 1)
+    etalrmin_parasite ~ 0.350582           # 'omega Baseline' = 64.8% CV (CI 33.6-103): ln(0.648^2 + 1)
 
     # ---- Residual error ----
     propSd <- 0.25
@@ -146,9 +142,9 @@ Maiga_2024_cabamiquine_pyronaridine <- function() {
 
   model({
     # ---- Individual parameters ----
-    n0 <- exp(ln0 + etaln0)
-    kgrowth <- exp(lkgrow + etalkgrow)
-    baseline <- exp(lbaseline + etalbaseline)
+    rbase <- exp(lrbase + etalrbase)
+    kgrow <- exp(lkgrow + etalkgrow)
+    rmin_parasite <- exp(lrmin_parasite + etalrmin_parasite)
     ec50_cab_t0 <- exp(lec50_cab_t0 + etalec50_cab_t0)
     kadapt <- exp(lkadapt)
     maxadapt <- exp(lmaxadapt + etalmaxadapt)
@@ -170,7 +166,7 @@ Maiga_2024_cabamiquine_pyronaridine <- function() {
 
     # ---- ODE system ----
     # Parasite growth and killing (Eqs. 1, 3, 7).
-    d/dt(parasite) <- (kgrowth - e_comb) * parasite
+    d/dt(parasite) <- (kgrow - e_comb) * parasite
     # Cabamiquine adaptive-resistance states (Eqs. 4-5); cab is the static
     # cabamiquine concentration (nM). ar_off + ar_on is conserved at MAXadapt.
     d/dt(ar_off) <- -kadapt * ar_off * cab
@@ -179,7 +175,7 @@ Maiga_2024_cabamiquine_pyronaridine <- function() {
     d/dt(cab) <- 0
     d/dt(pyr) <- 0
 
-    parasite(0) <- n0
+    parasite(0) <- rbase
     ar_off(0) <- maxadapt
 
     # ---- Observation (Maiga 2024 Eq. 2) ----
@@ -189,7 +185,7 @@ Maiga_2024_cabamiquine_pyronaridine <- function() {
     # parasite count before adding baseline (Y = N*(1+eps) + Baseline); here it is
     # applied to the full prediction, which differs only near full kill
     # (parasite << baseline).
-    parasites <- parasite + baseline
+    parasites <- parasite + rmin_parasite
     parasites ~ prop(propSd)
   })
 }

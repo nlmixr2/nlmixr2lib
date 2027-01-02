@@ -33,8 +33,6 @@ Patel_2011_fluconazole <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("ldur")
-
   compartmentData <- list(
     central = list(analyte = "fluconazole", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "fluconazole", units = "mg", specimen = "plasma", verified = FALSE),
@@ -118,7 +116,7 @@ Patel_2011_fluconazole <- function() {
     # compartment into a CVVHDF-route arm (CL_CVVHDF) and a non-CVVHDF arm
     # (CL_NCVVHDF). The CVVHDF arm is encoded as lcl_renal (the canonical
     # name for the dialysis-route extracorporeal "renal-mimetic" arm; see
-    # the Multi-component clearance section of parameter-names.md), and the
+    # the Multi-component clearance section of data-raw/registers/parameters/), and the
     # non-CVVHDF arm is encoded as lcl_nonren. These map to the published
     # parameters as:
     #   lcl_renal  <- log(CL_CVVHDF)  = log(1.66)  (Table 2)
@@ -132,7 +130,7 @@ Patel_2011_fluconazole <- function() {
     lvc        <- log(31.7); label("Typical central volume of distribution Vc (L)")                                  # Patel 2011 Table 2: Vc = 31.7 L
     lvp        <- log(21.9); label("Typical peripheral volume of distribution Vp (L)")                               # Patel 2011 Table 2: Vp = 21.9 L
     lq         <- log(27.6); label("Typical inter-compartmental clearance Q (L/h)")                                  # Patel 2011 Table 2: Q = 27.6 L/h
-    ldur       <- log(0.689); label("Typical zero-order IV infusion duration D1 (h)")                                # Patel 2011 Table 2: D1 = 0.689 h
+    ldur_iv       <- log(0.689); label("Typical zero-order IV infusion duration D1 (h)")                                # Patel 2011 Table 2: D1 = 0.689 h
 
     # -----------------------------------------------------------------------
     # COVARIATE EFFECTS
@@ -173,7 +171,7 @@ Patel_2011_fluconazole <- function() {
     etalcl_renal  ~ log(1 + 0.198^2)  # Patel 2011 Table 2: BSV CL_CVVHDF = 19.8 % CV
     etalcl_nonrenal ~ log(1 + 0.771^2)  # Patel 2011 Table 2: BSV CL_NCVVHDF = 77.1 % CV
     etalvc        ~ log(1 + 0.229^2)  # Patel 2011 Table 2: BSV Vc = 22.9 % CV
-    etaldur       ~ log(1 + 0.230^2)  # Patel 2011 Table 2: BSV D1 = 23.0 % CV
+    etaldur_iv       ~ log(1 + 0.230^2)  # Patel 2011 Table 2: BSV D1 = 23.0 % CV
 
     # -----------------------------------------------------------------------
     # RESIDUAL ERROR -- Patel 2011 Table 2.
@@ -224,7 +222,7 @@ Patel_2011_fluconazole <- function() {
     vc        <- exp(lvc + etalvc)
     vp        <- exp(lvp)
     q         <- exp(lq)
-    dur_inf   <- exp(ldur + etaldur)
+    dur_inf   <- exp(ldur_iv + etaldur_iv)
 
     # Micro-constants.
     kel <- cl / vc

@@ -1,0 +1,539 @@
+---
+title: "Ceftriaxone in decompensated cirrhosis (Ezzafzafi 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftriaxone in decompensated cirrhosis (Ezzafzafi 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ezzafzafi_2026_ceftriaxone"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ezzafzafi_2026_ceftriaxone"))$description`
+* Article: <https://doi.org/10.1002/cpt.70607> (open access, PMC13877847)
+
+The TACTILE study first showed that a published one-compartment model of
+unbound ceftriaxone developed in non-cirrhotic hospitalised patients (van den
+Broek 2023, <https://doi.org/10.1111/bcp.15819>) under-predicted unbound
+concentrations in decompensated cirrhosis (bias -25%, NRMSE 79%). The authors
+then refitted a one-compartment model with first-order elimination to the
+cirrhosis data. That refitted **final** model is the one packaged here: unbound
+clearance scales with MDRD-estimated GFR as a power term centred on
+68 mL/min/1.73 m^2, and the typical unbound clearance (4.3 L/h) is well below the
+7.2 L/h of the non-cirrhotic comparator at the same renal function.
+
+# Population
+
+Nineteen hospitalised adults with decompensated cirrhosis and portal
+hypertension, enrolled at two Dutch university hospitals between July 2023 and
+April 2025 (Table 1 and Table S1 of the paper). Seven were female (37%); median
+age 62 years (range 30-77), body weight 80.5 kg (44-146). Child-Pugh class B in
+7 and C in 12; median MELD-Na 18 (11-27). Renal function: CKD-EPI 2009 eGFR
+median 84 mL/min/1.73 m^2 (22-139), MDRD eGFR median 81 (23-184). Albumin was
+low (median 24 g/L) and bilirubin high (median 51 umol/L). Every patient
+received ceftriaxone 2 g once daily as a 30-minute infusion (89
+administrations, 1-10 per patient), for SBP or other infection (10), as
+prophylaxis before TIPS (6) or for acute variceal bleeding (3). Unbound plasma
+concentrations (ultrafiltration LC-MS/MS, LLOQ 0.1 mg/L) were sampled
+opportunistically; 77 concentrations entered the refit.
+
+```{r population}
+str(readModelDb("Ezzafzafi_2026_ceftriaxone")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | log(4.27) L/h | Table 2 footnote (`CFXuCL = 4.27 * (MDRD/68)^0.745`); Table 2 'Final' 4.3 L/h |
+| `lvc` | log(64.7) L | Table 2 footnote and 'Final' column |
+| `cov_crcl_cl` | 0.745 | Table 2 footnote; Table 2 'Final' 0.7 |
+| `crcl_ref` | 68 mL/min/1.73 m^2 | Eq. 1 and Results (MDRD equivalent of the CKD-EPI reference of 72) |
+| `etalcl` | variance 0.078 | Table 2 footnote; 28.5% CV in Table 2 |
+| `etalvc` | variance 0.079 | Table 2 footnote; 28.6% CV in Table 2 |
+| `propSd` | 0.427 | Table 2 'Final', proportional error 42.7% |
+| `cl = exp(lcl + etalcl) * (CRCL / 68)^cov_crcl_cl` | n/a | Eq. 1 |
+| `d/dt(central) <- -cl / vc * central` | n/a | Results: one-compartment model with first-order elimination |
+| `Cc ~ prop(propSd)` | n/a | Methods: proportional residual error model |
+
+The two variances reproduce the Table 2 CV values under the log-normal relation
+`CV = sqrt(exp(omega^2) - 1)`:
+
+```{r iiv-check}
+cv <- sqrt(exp(c(CL = 0.078, V = 0.079)) - 1) * 100
+round(cv, 1)
+stopifnot(abs(cv[["CL"]] - 28.5) < 0.1, abs(cv[["V"]] - 28.6) < 0.1)
+```
+
+# Typical-value profiles and closed-form gate
+
+```{r typical}
+mod <- readModelDb("Ezzafzafi_2026_ceftriaxone")
+mod_typ <- rxode2::zeroRe(mod)
+
+dose_mg <- 2000
+tinf <- 0.5
+tau <- 24
+mdrd_levels <- c(30, 68, 100, 140)
+obs_times <- seq(0, 72, by = 0.25)
+
+make_typical <- function(mdrd, id) {
+  doses <- data.frame(
+    id = id, time = c(0, 24, 48), evid = 1L, amt = dose_mg,
+    rate = dose_mg / tinf, cmt = "central"
+  )
+  obs <- data.frame(
+    id = id, time = obs_times, evid = 0L, amt = 0, rate = 0,
+    cmt = "central"
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(CRCL = mdrd, mdrd = paste0("MDRD ", mdrd)) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+ev_typ <- dplyr::bind_rows(lapply(seq_along(mdrd_levels), function(i) {
+  make_typical(mdrd_levels[i], i)
+}))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ, keep = "mdrd",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+
+# Closed-form one-compartment solution for repeated 30-min infusions,
+# by superposition of single-dose infusion profiles.
+conc_single <- function(t, dose, cl, v, tinf) {
+  cl <- rep_len(cl, length(t))
+  v <- rep_len(v, length(t))
+  k <- cl / v
+  r <- dose / tinf
+  out <- numeric(length(t))
+  during <- t > 0 & t <= tinf
+  after <- t > tinf
+  out[during] <- r / cl[during] * (1 - exp(-k[during] * t[during]))
+  out[after] <- r / cl[after] * (1 - exp(-k[after] * tinf)) *
+    exp(-k[after] * (t[after] - tinf))
+  out
+}
+conc_multi <- function(t, dose, cl, v, tinf, dose_times) {
+  Reduce(`+`, lapply(dose_times, function(td) {
+    conc_single(t - td, dose, cl, v, tinf)
+  }))
+}
+
+closed <- sim_typ |>
+  dplyr::mutate(
+    CRCL = as.numeric(sub("MDRD ", "", mdrd)),
+    cl_typ = 4.27 * (CRCL / 68)^0.745,
+    Cc_closed = conc_multi(time, dose_mg, cl_typ, 64.7, tinf, c(0, 24, 48))
+  )
+rel_err <- with(
+  dplyr::filter(closed, Cc_closed > 1e-3),
+  max(abs(Cc / Cc_closed - 1))
+)
+rel_err
+# Same parameters on both sides, so the difference is pure integration
+# error at rtol = 1e-10; a mis-coded covariate term or volume moves this
+# to order 0.1.
+stopifnot(rel_err < 1e-6)
+```
+
+```{r typical-plot, fig.width = 7, fig.height = 4.5}
+ggplot(sim_typ, aes(time, Cc, colour = mdrd)) +
+  geom_line() +
+  scale_x_continuous(breaks = seq(0, 72, by = 12)) +
+  labs(
+    x = "Time after first dose (h)",
+    y = "Unbound ceftriaxone (mg/L)",
+    colour = "MDRD eGFR\n(mL/min/1.73 m^2)",
+    title = "Typical unbound ceftriaxone, 2 g once daily by 30-min infusion",
+    caption = "Typical-value simulation of the packaged final model."
+  )
+```
+
+# Half-life and clearance against the paper
+
+The paper reports a typical unbound clearance of 4.3 L/h and a median
+half-life of 10.6 h (95% CI 8.9-13.8) in cirrhosis, versus 7.2 L/h and 8.2 h
+in the non-cirrhotic comparator; both clearances are expressed at the same
+renal function (MDRD 68 mL/min/1.73 m^2). PKNCA is run on single-dose
+typical-value profiles at four MDRD levels; only the MDRD 68 group has a
+published counterpart.
+
+```{r pknca}
+ev_sd <- dplyr::bind_rows(lapply(seq_along(mdrd_levels), function(i) {
+  doses <- data.frame(
+    id = i, time = 0, evid = 1L, amt = dose_mg,
+    rate = dose_mg / tinf, cmt = "central"
+  )
+  obs <- data.frame(
+    id = i, time = c(0, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24, 36, 48, 72, 96, 120),
+    evid = 0L, amt = 0, rate = 0, cmt = "central"
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(
+      CRCL = mdrd_levels[i],
+      treatment = paste0("MDRD ", mdrd_levels[i])
+    )
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_sd <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_sd, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+conc_sd <- sim_sd |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+conc_sd <- dplyr::bind_rows(
+  conc_sd,
+  conc_sd |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd <- ev_sd |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(as.data.frame(conc_sd), Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  as.data.frame(dose_sd), amt ~ time | treatment + id,
+  route = "intravascular", duration = tinf
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE,
+  half.life = TRUE, cl.obs = TRUE, vz.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~cl.obs, ~half.life,
+  "MDRD 68", 4.3, 10.6
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cl.obs = "L/h", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Single-dose NCA of the typical patient at MDRD 68 versus the typical clearance (Table 2) and median half-life (Results) printed by Ezzafzafi 2026. * marks a >20% difference."
+)
+```
+
+```{r nca-identity}
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cl.obs", "half.life", "vz.obs")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    CRCL = as.numeric(sub("MDRD ", "", treatment)),
+    cl_model = 4.27 * (CRCL / 68)^0.745,
+    thalf_model = log(2) * 64.7 / cl_model
+  )
+knitr::kable(nca_wide, digits = 3)
+ref68 <- dplyr::filter(nca_wide, treatment == "MDRD 68")
+stopifnot(
+  # The NCA must recover the structural clearance; the AUC extrapolation
+  # past 120 h is a few percent of the total, so 2% is loose enough.
+  max(abs(nca_wide$cl.obs / nca_wide$cl_model - 1)) < 0.02,
+  max(abs(nca_wide$half.life / nca_wide$thalf_model - 1)) < 0.02,
+  # Against the paper: 4.3 L/h and 10.6 h are printed to two significant
+  # figures (4.27 * 64.7 gives 10.5 h).
+  abs(ref68$cl.obs / 4.3 - 1) < 0.03,
+  abs(ref68$half.life / 10.6 - 1) < 0.03
+)
+```
+
+# Virtual cohort and VPC
+
+The TACTILE cohort's MDRD eGFR spans 23-184 mL/min/1.73 m^2 around a median
+of 81 (Table 1). The virtual cohort draws MDRD from a log-normal distribution
+with that median and a log-scale SD of 0.5, redrawing any value outside the
+observed range (a band limit is a definition of the population, so values are
+redrawn rather than clamped). Each virtual patient receives 2 g once daily by
+30-minute infusion for three days.
+
+```{r cohort}
+set.seed(20261230)
+n_sub <- 200L
+draw_mdrd <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- exp(rnorm(n, log(81), 0.5))
+    out <- c(out, x[x >= 23 & x <= 184])
+  }
+  out[seq_len(n)]
+}
+mdrd_cohort <- draw_mdrd(n_sub)
+summary(mdrd_cohort)
+
+vpc_times <- sort(c(seq(0, 72, by = 1), 23.5))
+ev_vpc <- dplyr::bind_rows(lapply(seq_len(n_sub), function(i) {
+  doses <- data.frame(
+    id = i, time = c(0, 24, 48), evid = 1L, amt = dose_mg,
+    rate = dose_mg / tinf, cmt = "central"
+  )
+  obs <- data.frame(
+    id = i, time = vpc_times, evid = 0L, amt = 0, rate = 0, cmt = "central"
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(CRCL = mdrd_cohort[i])
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+rxode2::rxSetSeed(20261230)
+sim_vpc <- rxode2::rxSolve(mod, events = ev_vpc) |> as.data.frame()
+stopifnot(!anyNA(sim_vpc$Cc), !anyNA(sim_vpc$ipredSim))
+```
+
+```{r vpc-plot, fig.width = 7, fig.height = 4.5}
+sim_vpc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(sim, 0.05),
+    Q50 = quantile(sim, 0.50),
+    Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 72, by = 12)) +
+  labs(
+    x = "Time after first dose (h)",
+    y = "Unbound ceftriaxone (mg/L)",
+    title = "Simulated 5th, 50th and 95th percentiles (with residual error)",
+    caption = "Analogue of Figure 1b of Ezzafzafi 2026 (pcVPC of the refitted model), in mg/L rather than mmol/L."
+  )
+```
+
+The paper reports measured unbound concentrations of 1-76 mg/L and a median
+trough of 12.3 mg/L (IQR 3.82-16.0) from 13 samples taken 22-27 h after a dose
+in eight patients. The simulated 24 h trough distribution after the first and
+third dose is shown for orientation; the observed troughs come from
+opportunistic sampling at different points of each patient's course, so they
+are not a matched target.
+
+```{r troughs}
+trough_tab <- sim_vpc |>
+  dplyr::filter(time %in% c(23.5, 72)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    median = median(Cc),
+    Q25 = quantile(Cc, 0.25),
+    Q75 = quantile(Cc, 0.75),
+    .groups = "drop"
+  )
+knitr::kable(trough_tab, digits = 2, caption = "Simulated individual unbound troughs (mg/L), before the second dose and 24 h after the third dose.")
+stopifnot(nrow(trough_tab) == 2L)
+```
+
+The simulated median trough 24 h after the third dose
+(`r round(trough_tab$median[trough_tab$time == 72], 1)` mg/L) is below the
+observed median of 12.3 mg/L. The observed value is a small opportunistic
+subset (13 samples from eight of the 19 patients, taken 22-27 h after a dose
+at any point of treatment), and the MDRD distribution of those eight patients
+is not reported, so the difference is not interpreted further.
+
+# Probability of target attainment (Table S2)
+
+The paper's Monte Carlo simulations (Figure S6 and Table S2: 1000 patients
+per regimen, PTA read as the fraction of patients above the MIC at 12.5 h and
+24.5 h after a single 30-minute infusion) are stated to use "the structural
+model". Recomputing them shows that this means the **base structural model**
+of Table 2 (CL 5.3 L/h, V 78.1 L, IIV 64.1% and 59.6% CV, CL-V correlation 0.7,
+no covariate), not the final model packaged here. The PTA is computed below
+exactly, by integrating over the joint log-normal distribution of CL and V,
+for both parameter sets: for a given V the concentration at a fixed time is
+monotone in CL, so the conditional probability is a normal CDF and only a
+one-dimensional integral over V remains. The concentration function is the
+same `conc_single()` the closed-form gate above checked against the packaged
+model.
+
+```{r pta}
+pta_exact <- function(t, mic, dose, cl_typ, v_typ, om_cl, om_v, rho) {
+  sd_cl <- sqrt(om_cl)
+  sd_v <- sqrt(om_v)
+  integrand <- function(zv) {
+    vapply(zv, function(z) {
+      v <- v_typ * exp(sd_v * z)
+      f <- function(lcl) conc_single(t, dose, exp(lcl), v, tinf) - mic
+      lo <- log(cl_typ) - 12 * sd_cl
+      hi <- log(cl_typ) + 12 * sd_cl
+      # C(t) decreases in CL after the infusion, so the target is met for
+      # CL below a threshold.
+      if (f(hi) > 0) {
+        return(1)
+      }
+      if (f(lo) < 0) {
+        return(0)
+      }
+      lcl_star <- uniroot(f, c(lo, hi), tol = 1e-10)$root
+      mu_c <- log(cl_typ) + rho * sd_cl * z
+      sd_c <- sd_cl * sqrt(1 - rho^2)
+      pnorm((lcl_star - mu_c) / sd_c)
+    }, numeric(1)) * dnorm(zv)
+  }
+  integrate(integrand, -8, 8, rel.tol = 1e-8)$value
+}
+
+mics <- c(0.125, 0.25, 0.5, 1, 2, 4, 8)
+base <- list(
+  cl = 5.3, v = 78.1,
+  om_cl = log(1 + 0.641^2), om_v = log(1 + 0.596^2), rho = 0.7
+)
+final <- list(cl = 4.27, v = 64.7, om_cl = 0.078, om_v = 0.079, rho = 0)
+
+pta_grid <- tidyr::expand_grid(
+  dose = c(1000, 2000),
+  target = c("50% fT>MIC", "100% fT>MIC"),
+  mic = mics
+) |>
+  dplyr::mutate(t = ifelse(target == "50% fT>MIC", 12.5, 24.5))
+pta_grid$base <- 100 * mapply(function(t, mic, dose) {
+  pta_exact(t, mic, dose, base$cl, base$v, base$om_cl, base$om_v, base$rho)
+}, pta_grid$t, pta_grid$mic, pta_grid$dose)
+pta_grid$final_mdrd68 <- 100 * mapply(function(t, mic, dose) {
+  pta_exact(t, mic, dose, final$cl, final$v, final$om_cl, final$om_v, final$rho)
+}, pta_grid$t, pta_grid$mic, pta_grid$dose)
+
+published_pta <- tibble::tribble(
+  ~mic, ~d1_50, ~d1_100, ~d2_50, ~d2_100,
+  0.125, 100.0, 99.6, 100.0, 99.9,
+  0.25, 100.0, 98.0, 100.0, 99.6,
+  0.5, 100.0, 95.2, 100.0, 98.0,
+  1, 99.7, 84.9, 100.0, 95.2,
+  2, 95.2, 58.4, 99.7, 84.9,
+  4, 67.1, 21.6, 95.2, 58.4,
+  8, 24.1, 2.9, 67.1, 21.6
+) |>
+  tidyr::pivot_longer(-mic, names_to = "key", values_to = "published") |>
+  dplyr::mutate(
+    dose = ifelse(grepl("^d1", key), 1000, 2000),
+    target = ifelse(grepl("_50$", key), "50% fT>MIC", "100% fT>MIC")
+  ) |>
+  dplyr::select(-key)
+
+pta_cmp <- dplyr::left_join(pta_grid, published_pta, by = c("dose", "target", "mic")) |>
+  dplyr::mutate(diff_base = base - published, diff_final = final_mdrd68 - published)
+stopifnot(!anyNA(pta_cmp$published))
+
+pta_cmp |>
+  dplyr::select(dose, target, mic, published, base, final_mdrd68) |>
+  dplyr::mutate(mic = format(mic, drop0trailing = TRUE)) |>
+  dplyr::rename(
+    "Dose (mg)" = dose, "Target" = target, "MIC (mg/L)" = mic,
+    "Table S2 (%)" = published, "Base model (%)" = base,
+    "Final model, MDRD 68 (%)" = final_mdrd68
+  ) |>
+  knitr::kable(digits = 1, caption = "Replicates Table S2 of Ezzafzafi 2026: PTA after a single 30-min infusion.")
+```
+
+```{r pta-gate}
+max_base <- max(abs(pta_cmp$diff_base))
+max_final <- max(abs(pta_cmp$diff_final))
+c(max_abs_diff_base = max_base, max_abs_diff_final = max_final)
+stopifnot(
+  # Table S2 comes from 1000 simulated patients per regimen, so each cell
+  # carries a binomial standard error of up to 1.6 percentage points
+  # (p = 0.5); 5 points is about 3 standard errors. The computed side is
+  # exact, so this bound does not depend on any random stream.
+  max_base < 5,
+  # The final model (typical patient at MDRD 68) is far from Table S2 in
+  # the cells where the IIV matters, e.g. 1 g, 100% fT>MIC at 2 mg/L.
+  max_final > 15
+)
+```
+
+The base structural model reproduces every Table S2 cell within the Monte Carlo
+noise of a 1000-patient simulation; the final model does not, because its
+IIV is less than half as large. The paper's dose-reduction argument therefore
+rests on the wider-variability base model. The packaged final model, used with
+each patient's MDRD eGFR, is the one that describes individual exposure.
+
+# Individual estimates (Table S1)
+
+Table S1 lists each patient's empirical-Bayes unbound CL and V from the final
+model. MDRD eGFR is not listed per patient, so the clearances cannot be
+recomputed one by one. Their geometric mean should instead sit near the typical
+clearance at the cohort's median MDRD of 81 mL/min/1.73 m^2,
+4.27 * (81/68)^0.745 = 4.86 L/h, and the geometric-mean volume near 64.7 L
+(pulled further towards it by the 38% eta shrinkage on V).
+
+```{r table-s1}
+s1 <- tibble::tibble(
+  patient = 1:19,
+  cl = c(4.0, 4.5, 7.4, 11.9, 5.2, 1.4, 5.5, 3.3, 5.4, 4.3, 3.6, 6.7, 6.3, 2.4, 8.2, 2.9, 8.0, 7.2, 3.2),
+  v = c(78.3, 62.9, 66.8, 58.1, 63.2, 60.7, 71.2, 90.5, 57.9, 71.8, 55.8, 65.1, 42.5, 47.1, 56.7, 55.0, 63.7, 72.7, 69.0)
+)
+s1_summary <- c(
+  gm_cl = exp(mean(log(s1$cl))), gm_v = exp(mean(log(s1$v))),
+  median_thalf = median(log(2) * s1$v / s1$cl)
+)
+round(s1_summary, 2)
+cl_at_median_mdrd <- 4.27 * (81 / 68)^0.745
+stopifnot(
+  abs(s1_summary[["gm_v"]] / 64.7 - 1) < 0.1,
+  abs(s1_summary[["gm_cl"]] / cl_at_median_mdrd - 1) < 0.1
+)
+```
+
+# Assumptions and deviations
+
+- **Units.** The authors fitted the model on the molar scale (mmol/L, molar
+  mass 554.58 g/mol). The model is linear, so CL and V are unchanged when the
+  dose is in mg and the concentration in mg/L, which is how it is packaged.
+- **Unbound concentration.** `Cc` is the unbound (ultrafiltrate) plasma
+  concentration, fitted against the total administered dose; total
+  concentration and protein binding are not modelled.
+- **Final model, not the base model.** Only the final covariate model is
+  packaged. The base structural model (Table 2 'Structural' column) is used in
+  this article solely to show that it is the model behind Table S2.
+- **More precise footnote values.** CL 4.27 L/h, exponent 0.745 and the IIV
+  variances 0.078 / 0.079 are taken from the Table 2 footnote, which prints
+  them to more digits than the table body (4.3, 0.7, 28.5%, 28.6%).
+- **Time-varying renal function.** The paper modelled MDRD eGFR as
+  time-varying. The simulations here hold it constant per virtual patient; a
+  user may supply a time-varying `CRCL` column.
+- **Virtual-cohort MDRD distribution.** Only the median and range of MDRD
+  eGFR are published; the log-normal shape and its SD of 0.5 are assumptions.
+- **Excluded covariates.** Bilirubin and MELD were significant in the
+  univariate screen but dropped at backward elimination; they are recorded in
+  `covariatesDataExcluded`.
+- **Errata.** No correction notice for this article was found on Europe PMC
+  as of 2026-12-30.

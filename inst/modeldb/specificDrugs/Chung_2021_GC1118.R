@@ -165,23 +165,23 @@ Chung_2021_GC1118 <- function() {
     kd <- exp(lkd + etalkd)
 
     # Eq. 5: constant total peripheral EGFR (pmol), with CLB = CLC
-    rtot <- vp * ksyn / cl_complex
+    target_total <- vp * ksyn / cl_complex
     # Eq. 4: quasi-equilibrium GC1118-EGFR complex in the peripheral
     # compartment (pmol); peripheral1 is the total peripheral drug TAP
-    bterm <- kd * vp + peripheral1 + rtot
-    complex <- (bterm - sqrt(bterm^2 - 4 * peripheral1 * rtot)) / 2
+    bterm <- kd * vp + peripheral1 + target_total
+    complex <- (bterm - sqrt(bterm^2 - 4 * peripheral1 * target_total)) / 2
     # Eq. 3: free peripheral drug (pmol)
-    free_p <- peripheral1 - complex
+    peripheral1_unbound <- peripheral1 - complex
 
     # Eqs. 1-2
-    d/dt(central) <- -cl * central / vc - q * central / vc + q * free_p / vp
-    d/dt(peripheral1) <- q * central / vc - q * free_p / vp - complex * cl_complex / vp
+    d/dt(central) <- -cl * central / vc - q * central / vc + q * peripheral1_unbound / vp
+    d/dt(peripheral1) <- q * central / vc - q * peripheral1_unbound / vp - complex * cl_complex / vp
 
     f(central) <- 1000 / mw
     dur(central) <- d1
 
     # Eq. 9: peripheral EGFR occupancy (%)
-    RO <- 100 * complex / rtot
+    RO <- 100 * complex / target_total
 
     # Residual error: W = SQRT(THETA(9)^2 + THETA(10)^2 * IPRED^2), Y = IPRED
     # + W * EPS(1) * EXP(ETA(9)); IIV on the residual magnitude scales both

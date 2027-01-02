@@ -3,9 +3,9 @@ Carrot_2025_ovarianCancer_ca125_tgi <- function() {
   reference <- "Carrot A, Corbaux P, Colomban O, Lebreton C, Gladieff L, Tredan O, Selle F, Abdeddaim C, Leary A, D'Hondt V, Dubot C, Reverdy T, You B, Freyer G. Prognostic Value of a Joint K-PD Model With Tumor Size Dynamics and CA-125 Kinetics in Recurrent Ovarian Cancer Patients: BOLD Phase II GINECO Study. CPT Pharmacometrics Syst Pharmacol. 2025;14(8):1310-1321. doi:10.1002/psp4.70025. Also presented as Carrot A, Colomban O, Lamuraglia M, Sajous C, Corbaux P, Favre A, You B, Freyer G. A joint K-PD model with the tumor size changes and CA-125 kinetics in patients with advanced ovarian cancer (AOC): analysis of the phase II BOLD study. PAGE 30 (2022) Abstr 10120 [www.page-meeting.org/?abstract=10120]."
   vignette <- "Carrot_2025_ovarianCancer"
   paper_specific_compartments <- c("ca125")
-  paper_specific_parameters <- c("lkprol")
+  paper_specific_parameters <- c("lkprol", "lcoef_tumor_growth_ca125_prod")
 
-  paper_specific_etas <- c("etalkprol", "etalkreduc", "etalkprod1", "etalkprod2", "etalk2")
+  paper_specific_etas <- c("etalkprol", "etalkreduc", "etalkprod1", "etalkprod2", "etalcoef_tumor_growth_ca125_prod")
   paper_specific_residual_sds <- c("expSd_tumor_size", "expSd_ca125")
   units <- list(
     time = "day",
@@ -66,7 +66,7 @@ Carrot_2025_ovarianCancer_ca125_tgi <- function() {
     lkprol <- log(3.35); label("Zero-order tumour proliferation rate KPROL (mm/day)") # Table 2, Joint model, KPROL = 3.35 (RSE 23.85%)
     lkprod1 <- log(0.19); label("Basal (normal-tissue) CA-125 production rate KPROD1 (kU/L/day)") # Table 2, Joint model, KPROD 1 = 0.19 (RSE 128.65%)
     lkprod2 <- log(1.43); label("Tumour-driven CA-125 production rate KPROD2 (kU/L/day)") # Table 2, Joint model, KPROD 2 = 1.43 (RSE 61.61%)
-    lk2 <- log(0.18); label("Factor linking KPROD2 to the tumour-size rate of change K2 (day/mm)") # Table 2, Joint model, K 2 = 0.18 (RSE 51.64%)
+    lcoef_tumor_growth_ca125_prod <- log(0.18); label("Factor linking KPROD2 to the tumour-size rate of change K2 (day/mm)") # Table 2, Joint model, K 2 = 0.18 (RSE 51.64%)
 
     # Separate typical values per platinum-sensitivity stratum.
     lrbase_ca125_resistant <- log(567); label("Baseline CA-125, platinum-resistant relapse (kU/L)") # Table 2, Joint model, CA-125 0,PRR = 567.00 (RSE 31.04%)
@@ -85,7 +85,7 @@ Carrot_2025_ovarianCancer_ca125_tgi <- function() {
     etalkprod2 ~ 1.71 # Table 2, Joint model, KPROD 2 IIV = 1.71 (shrinkage 38.09%)
     etalrbase_ca125 ~ 2.72 # Table 2, Joint model, CA-125 0 IIV = 2.72 (shrinkage 0.85%)
     etalkout ~ 1.93 # Table 2, Joint model, KELIM IIV = 1.93 (shrinkage 18.33%)
-    etalk2 ~ 0.13 # Table 2, Joint model, K 2 IIV = 0.13 (shrinkage 90.57%)
+    etalcoef_tumor_growth_ca125_prod ~ 0.13 # Table 2, Joint model, K 2 IIV = 0.13 (shrinkage 90.57%)
 
     # Both outputs were log-transformed; W is an additive error on the log scale.
     expSd_tumor_size <- 0.084; label("Tumour-size additive residual SD on the log scale, W TS; log mm (unitless)") # Table 2, Joint model, W TS = 0.084 (RSE 11.81%)
@@ -99,7 +99,7 @@ Carrot_2025_ovarianCancer_ca125_tgi <- function() {
     kprol <- exp(lkprol + etalkprol)
     kprod1 <- exp(lkprod1 + etalkprod1)
     kprod2 <- exp(lkprod2 + etalkprod2)
-    k2 <- exp(lk2 + etalk2)
+    coef_tumor_growth_ca125_prod <- exp(lcoef_tumor_growth_ca125_prod + etalcoef_tumor_growth_ca125_prod)
 
     # PLATINUM_RESISTANT selects the stratum-specific typical value.
     rbase_ca125 <- exp(
@@ -122,7 +122,7 @@ Carrot_2025_ovarianCancer_ca125_tgi <- function() {
     varts <- kprol * effect - kreduc * tumor_size
     d/dt(tumor_size) <- varts
     ca125(0) <- rbase_ca125
-    d/dt(ca125) <- kprod1 + kprod2 * exp(k2 * varts) - kout * ca125
+    d/dt(ca125) <- kprod1 + kprod2 * exp(coef_tumor_growth_ca125_prod * varts) - kout * ca125
 
     tumor_size ~ lnorm(expSd_tumor_size)
     ca125 ~ lnorm(expSd_ca125)

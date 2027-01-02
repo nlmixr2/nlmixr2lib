@@ -94,7 +94,7 @@ str(ui$population)
 | MMAE input `DAR(t) * CLA / V1 * ADC` | -- | Zuo 2024 Supplementary Figure S1 |
 | `DAR(t) = DAR0 * exp(-BETA * TAD)` | -- | Zuo 2024 Supplementary Figure S1 |
 | `mdar` | 3.8 (fixed) | Chudasama 2026 Table S1 |
-| `lkdar` (BETA) | 0.000432 1/h | Chudasama 2026 Table S1 |
+| `lkdecay_dar` (BETA) | 0.000432 1/h | Chudasama 2026 Table S1 |
 | `EMPIR(t) = TMAX * t / (TC50 + t)` on the formation rate | -- | Chudasama 2026 Table S1 |
 | `form_time_max` (TMAX), `lform_t50` (TC50) | -0.6, log(309 h) | Chudasama 2026 Table S1 |
 | `lcl_mmae`, `lvc_mmae`, `lq_mmae`, `lvp_mmae` | 2.24 L/h, 96.9 L, 6.78 L/h, 44.1 L | Chudasama 2026 Table S1 |
@@ -145,7 +145,7 @@ ev_bolus <- bind_rows(
   data.frame(id = 1L, time = tt, amt = 0, evid = 0L, cmt = "central", dvid = 1L)
 ) |> cbind(ref_covs)
 sol_cf <- rxode2::rxSolve(typ,
-  events = ev_bolus, params = c(lkdar = log(1e-12), form_time_max = 0),
+  events = ev_bolus, params = c(lkdecay_dar = log(1e-12), form_time_max = 0),
   returnType = "data.frame", atol = 1e-12, rtol = 1e-10
 ) |>
   distinct(time, .keep_all = TRUE) |>

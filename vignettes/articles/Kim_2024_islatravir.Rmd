@@ -74,7 +74,7 @@ structure is Methods Equations (1)-(8) with Figure 1a.
 | `lk13`, `lk31` | log(5.2726), log(0.0237) | Table 1, kC->P2, kP2->C |
 | `lvc` | fixed log(3.5) | Table 1 / Methods (physiological plasma volume) |
 | `lkel_pbmc` | log(0.0088) | Table 1, kE->0 |
-| `lkr` | log(2.18e-4) | Table S2 |
+| `lk_decay_release` | log(2.18e-4) | Table S2 |
 | `lkimpl_48` ... `lkimpl_62` | log(1.92e-4) ... log(4.60e-4) | Table S2 |
 | `lfsc_le54`, `lfsc_gt54` | log(0.0412), log(0.0583) | Table S2, pi_ld |
 | `lkce_oral_*` (10 doses) | 37.69 ... 9.10 | Table S2, kC->E (oral) |

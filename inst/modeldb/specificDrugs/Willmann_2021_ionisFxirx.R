@@ -87,6 +87,8 @@ Willmann_2021_ionisFxirx <- function() {
     notes = "Baseline demographics summarised in Willmann 2021 Supplementary Information Table S1. Total PK/PD observations for IONIS-FXIRX studies (ASO-CS1 + ASO-CS4) = 1126 + 1103 = 2229. Only active-drug subjects contribute to the PK/PD fit (66 + 36 = 102 active); placebo subjects (22 + 13 = 35) contributed FXI-activity data to inform baseline and residual variability. Study ASO-CS1 subjects who received placebo had FXI-activity observations pooled with IONIS-FXIRX ASO-CS1 data (Table S4 residual-error rows). Doses were subcutaneous throughout."
   )
 
+  paper_specific_parameters <- c("lcov_esrd_effect")
+
   ini({
     # ---------------------------------------------------------------------
     # PK STRUCTURAL PARAMETERS -- Willmann 2021 Supplementary Table S2
@@ -205,7 +207,8 @@ Willmann_2021_ionisFxirx <- function() {
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot + q / vp * peripheral1 - (cl + q) / vc * central
     d/dt(peripheral1) <-  q / vc * central - q / vp * peripheral1
-    d/dt(fxi)         <-  kin * (1 - imax * effect^hill / (ic50^hill + effect^hill)) - kout * fxi
+    # effect can dip just below zero in the solve, and a fractional hill then gives NaN.
+    d/dt(fxi)         <-  kin * (1 - imax * max(effect, 0)^hill / (ic50^hill + max(effect, 0)^hill)) - kout * fxi
     d/dt(effect)      <-  ke0 * (keo_esrd_factor * (central / vc) * 1000 - effect)
 
     # Initial conditions: pre-dose steady state -- FXI activity sits at the

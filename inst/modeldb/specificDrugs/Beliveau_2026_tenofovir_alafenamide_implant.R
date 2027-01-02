@@ -37,7 +37,7 @@ Beliveau_2026_tenofovir_alafenamide_implant <- function() {
   # biological matrix. Tenofovir alafenamide is the dosed parent and so keeps
   # the bare canonical `central` / `Cc` names; tenofovir takes the registered
   # `_tfv` metabolite suffix and tenofovir diphosphate the `_tfvdp` suffix
-  # (compartment-names.md, parent-wins rule; precedents
+  # (data-raw/registers/compartments/, parent-wins rule; precedents
   # Thoueille_2023_tenofovir_alafenamide.R and Yu_2026_tenofovir.R).
   # `pbmc_tfvdp` is a BIOPHASE state carried in CONCENTRATION units, not an
   # amount: Vmax is tabulated per 10^6 cells, so no volume divides it at the

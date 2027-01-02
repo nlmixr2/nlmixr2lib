@@ -126,6 +126,8 @@ Seo_2026_efpeglenatide_nv_obesity <- function() {
   #   because the sequential PK-AE analysis fixed them; see
   #   modellib('Choi_2025_efpeglenatide') for their annotation.
 
+  paper_specific_parameters <- c("lcc_offset", "logitf_depot_direct")
+
   ini({
     # ---- Embedded Choi 2025 PK model (Choi 2025 Table 3), fixed.
     lka <- fixed(log(0.006)); label("Absorption rate constant from depot to central, at 92 kg (1/h)") # Choi 2025 Table 3 ka = 0.006 1/h
@@ -133,7 +135,7 @@ Seo_2026_efpeglenatide_nv_obesity <- function() {
     lvc <- fixed(log(2.80)); label("Apparent central volume of distribution Vc/F (L)") # Choi 2025 Table 3 Vc/F = 2.80 L
     lvp <- fixed(log(3.96)); label("Apparent peripheral volume of distribution Vp/F (L)") # Choi 2025 Table 3 Vp/F = 3.96 L
     lq <- fixed(log(0.073)); label("Apparent inter-compartmental clearance Q/F (L/h)") # Choi 2025 Table 3 Q/F = 0.073 L/h
-    logitffo <- fixed(-1.11); label("Logit of the dose fraction absorbed via the first-order bolus pathway (unitless)") # Choi 2025 Table 3 BIOF = -1.11 (BIOA1 = 0.248)
+    logitf_depot_direct <- fixed(-1.11); label("Logit of the dose fraction absorbed via the first-order bolus pathway (unitless)") # Choi 2025 Table 3 BIOF = -1.11 (BIOA1 = 0.248)
     lmtt <- fixed(log(2.680)); label("Mean transit time of the delayed-absorption transit chain (h)") # Choi 2025 Table 3 MTT = 2.680 h
     lntr <- fixed(log(5.520)); label("Number of transit compartments N; continuous (unitless)") # Choi 2025 Table 3 N = 5.520
     cov_wt_ka <- fixed(-0.927); label("Power exponent of (WT / 92 kg) on ka (unitless)") # Choi 2025 Table 3 = -0.927
@@ -153,7 +155,7 @@ Seo_2026_efpeglenatide_nv_obesity <- function() {
     etalvc ~ fixed(0.382964) # Choi 2025 Table 3 Vc/F IIV 68.31% CV
     etalvp ~ fixed(0.060484) # Choi 2025 Table 3 Vp/F IIV 24.97% CV
     etalmtt ~ fixed(0.193996) # Choi 2025 Table 3 MTT IIV 46.27% CV
-    etalogitffo ~ fixed(0.370157) # Choi 2025 Table 3 BIOA1 IIV 66.93% CV
+    etalogitf_depot_direct ~ fixed(0.370157) # Choi 2025 Table 3 BIOA1 IIV 66.93% CV
 
     propSd <- fixed(0.15); label("Proportional residual error SD of the embedded PK model (fraction)") # Choi 2025 Table 3 eps prop = 0.15
   })
@@ -167,16 +169,16 @@ Seo_2026_efpeglenatide_nv_obesity <- function() {
     q <- exp(lq)
     mtt <- exp(lmtt + etalmtt)
     ntr <- exp(lntr)
-    ffo <- expit(logitffo + etalogitffo)
+    f_depot_direct <- expit(logitf_depot_direct + etalogitf_depot_direct)
 
     kel <- cl / vc
     k12 <- q / vc
     k21 <- q / vp
 
-    d/dt(depot) <- transit(ntr, mtt, 1 - ffo) - ka * depot
+    d/dt(depot) <- transit(ntr, mtt, 1 - f_depot_direct) - ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    f(depot) <- ffo
+    f(depot) <- f_depot_direct
 
     # mg / L x 1000 = ng/mL
     Cc <- central / vc * 1000

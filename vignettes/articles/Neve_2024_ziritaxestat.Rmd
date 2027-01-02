@@ -61,9 +61,9 @@ entry in `inst/modeldb/specificDrugs/Neve_2024_ziritaxestat.R`.
 | `rbase` (B0) | -1.69 | Supplementary Table S2, B0 (theta1), final-model column |
 | `cov_score_mrss_rbase` (B1) | 1.09 | Supplementary Table S2, B1 (theta2) |
 | `pmax_placebo` (Pmax) | 0.422 | Supplementary Table S2, Pmax (theta3) |
-| `lkp` (Kp) | log(0.0334 1/week) | Supplementary Table S2, Kp (theta4); footnote: estimated on the log scale, reported on the natural scale |
+| `lkplacebo` (Kp) | log(0.0334 1/week) | Supplementary Table S2, Kp (theta4); footnote: estimated on the log scale, reported on the natural scale |
 | `edrug_ziritaxestat` (Dmax) | 0.45 | Supplementary Table S2, Dmax (theta5) |
-| `etalkp` | log(1 + 0.857^2) | Supplementary Table S2, IIV Kp (omega3) 85.7%; Results: lognormal |
+| `etalkplacebo` | log(1 + 0.857^2) | Supplementary Table S2, IIV Kp (omega3) 85.7%; Results: lognormal |
 | `addSd` | sqrt(5) | Supplementary Table S2, Add Res Err (sigma1) 5, read as a variance (see below) |
 | Typical baselines 28.9 / 23.5 | -- | Methods, 'Development of the mRSS model' |
 | Typical % change at weeks 26, 40, 52 | -- | Supplementary Table S3; Figure 1 inset |
@@ -142,7 +142,7 @@ typical curve, measured from the estimated baseline:
 mcidTime <- function(blObs, trt) {
   base <- th[["rbase"]] + th[["cov_score_mrss_rbase"]] * blObs
   frac <- 4.7 / base / (th[["pmax_placebo"]] * (1 + th[["edrug_ziritaxestat"]] * trt))
-  -log(1 - frac) / exp(th[["lkp"]])
+  -log(1 - frac) / exp(th[["lkplacebo"]])
 }
 mcid <- data.frame(
   Arm = c("Ziritaxestat 600 mg QD", "Placebo"),
@@ -196,9 +196,9 @@ as a variance (the packaged `addSd = sqrt(5)`) and read as an SD:
 
 ```{r ctsClosedForm}
 week26Moments <- function(trt, sigma2, blMean = 25.3, blSd = 8.2) {
-  om <- sqrt(ui$omega["etalkp", "etalkp"])
+  om <- sqrt(ui$omega["etalkplacebo", "etalkplacebo"])
   dmax <- th[["pmax_placebo"]] * (1 + th[["edrug_ziritaxestat"]] * trt)
-  remain <- function(eta) 1 - dmax * (1 - exp(-exp(th[["lkp"]] + eta) * 26))
+  remain <- function(eta) 1 - dmax * (1 - exp(-exp(th[["lkplacebo"]] + eta) * 26))
   m1 <- integrate(function(e) remain(e) * dnorm(e, 0, om), -Inf, Inf)$value
   m2 <- integrate(function(e) remain(e)^2 * dnorm(e, 0, om), -Inf, Inf)$value
   bMean <- th[["rbase"]] + th[["cov_score_mrss_rbase"]] * blMean

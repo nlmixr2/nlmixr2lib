@@ -96,7 +96,7 @@ collect them in one place.
 | MMAE input `DAR * CLA / V1 * ADC amount` | n/a | Figure S1 |
 | `DAR(t) = 3.8 * exp(-BETA * TAD)` | n/a | Figure S1 (sign: see Assumptions) |
 | `mdar` (DAR0) | 3.8 fixed | Table 2 |
-| `lkdar` (BETA) | log(0.00115) 1/h | Table 2 |
+| `lkdecay_dar` (BETA) | log(0.00115) 1/h | Table 2 |
 | `lcl_mmae` (CLM), `lvc_mmae` (VM) | log(2.1) L/h, log(125) L | Table 2 |
 | `lq_mmae` (QM), `lvp_mmae` (VMP) | log(14.5) L/h, log(58.5) L | Table 2 |
 | `cov_wt_cl_mmae`, `cov_wt_vc_mmae` | 0.75 fixed, 1 fixed | Table 2 |
@@ -225,7 +225,7 @@ ev_bolus <- bind_rows(
   data.frame(id = 1L, time = 0, amt = 100, evid = 1L, cmt = "central", dvid = NA_integer_),
   data.frame(id = 1L, time = tt, amt = 0, evid = 0L, cmt = "central", dvid = 1L)
 ) |> cbind(ref_covs)
-sol_cf <- rxode2::rxSolve(typ, events = ev_bolus, params = c(lkdar = log(1e-12)),
+sol_cf <- rxode2::rxSolve(typ, events = ev_bolus, params = c(lkdecay_dar = log(1e-12)),
   returnType = "data.frame", atol = 1e-12, rtol = 1e-10
 ) |>
   distinct(time, .keep_all = TRUE) |>

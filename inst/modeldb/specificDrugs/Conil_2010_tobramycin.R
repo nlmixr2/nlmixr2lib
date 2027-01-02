@@ -24,7 +24,7 @@ Conil_2010_tobramycin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column COCK in the NONMEM control stream. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (raw-Cockcroft precedent: Delattre_2010_amikacin.R). Reference value 94 mL/min (population median, Conil 2010 Methods - 'Simulation and dosage regimen propositions'). Used in an additive linear covariate term on CL: TVCL = exp(lcl) + cov_crcl_cl * (CRCL - 94).",
+      notes = "Source column COCK in the NONMEM control stream. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per data-raw/registers/covariates/ (raw-Cockcroft precedent: Delattre_2010_amikacin.R). Reference value 94 mL/min (population median, Conil 2010 Methods - 'Simulation and dosage regimen propositions'). Used in an additive linear covariate term on CL: TVCL = exp(lcl) + cov_crcl_cl * (CRCL - 94).",
       source_name = "COCK"
     ),
     HT = list(

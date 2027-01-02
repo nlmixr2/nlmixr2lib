@@ -67,7 +67,7 @@ Liang_2023_polymyxinB <- function() {
       description = "Acute Physiology and Chronic Health Evaluation II score",
       units = "points",
       type = "continuous",
-      notes = "Screened as a power covariate on Vc in model 5 of Table 2 -- V0*(APACHE-II/21.5)^(-0.95) -- with a correlation against Vc of R^2 = 0.17, the same as age. Not retained: model 5 gave -2LL 143.7 versus 139.9 for the age model (model 4), so age was carried into the final model 6. Cohort median 21.5 points, range 15 - 46 (Table 1). SCORE_APACHE_II is not a ratified entry in inst/references/covariate-columns.md; it is used here only as a documentation label in covariatesDataExcluded, following the Mori_2018_zoledronicAcid.R precedent for screened-but-unretained covariates. It is deliberately NOT mapped to the existing SAPS_II canonical, which is a different severity score with different scoring rules."
+      notes = "Screened as a power covariate on Vc in model 5 of Table 2 -- V0*(APACHE-II/21.5)^(-0.95) -- with a correlation against Vc of R^2 = 0.17, the same as age. Not retained: model 5 gave -2LL 143.7 versus 139.9 for the age model (model 4), so age was carried into the final model 6. Cohort median 21.5 points, range 15 - 46 (Table 1). SCORE_APACHE_II is not a ratified entry in data-raw/registers/covariates/; it is used here only as a documentation label in covariatesDataExcluded, following the Mori_2018_zoledronicAcid.R precedent for screened-but-unretained covariates. It is deliberately NOT mapped to the existing SAPS_II canonical, which is a different severity score with different scoring rules."
     )
   )
 

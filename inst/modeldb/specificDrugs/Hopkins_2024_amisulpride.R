@@ -228,6 +228,53 @@ Hopkins_2024_amisulpride <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lkamax1_sol",
+    "lkamax1_tab",
+    "lkamax1_cap",
+    "lkamax2_sol",
+    "lkamax2_tab",
+    "lkamax2_cap",
+    "lkamax3_sol",
+    "lkamax3_tab",
+    "lkamax3_cap",
+    "lf1_cr10",
+    "lf1_cr25",
+    "lf1_ir",
+    "lf1_solution",
+    "lf1_cr15",
+    "lf1_cr25fed",
+    "lf1_mups30",
+    "lf1_mups225",
+    "lf1_cr20",
+    "lf1_cr40",
+    "lf2_cr10",
+    "lf2_cr25",
+    "lf2_ir",
+    "lf2_solution",
+    "lf2_cr15",
+    "lf2_cr25fed",
+    "lf2_mups30",
+    "lf2_mups225",
+    "lf2_cr20",
+    "lf2_cr40",
+    "lf3_cr10",
+    "lf3_cr25",
+    "lf3_ir",
+    "lf3_solution",
+    "lf3_cr15",
+    "lf3_cr25fed",
+    "lf3_mups30",
+    "lf3_mups225",
+    "lf3_cr20",
+    "lf3_cr40",
+    "lkinf_effect1",
+    "lkeff_effect1",
+    "lkinf_effect2",
+    "lkeff_effect2",
+    "f_esamisulpride"
+  )
+
   ini({
     # ---------------------------------------------------------------------
     # Plasma disposition. Values are the $THETA ... FIX entries of the PK
@@ -246,7 +293,7 @@ Hopkins_2024_amisulpride <- function() {
     # INCREMENT of the third absorption compartment's lag over the second's,
     # not an absolute lag. The absolute lag is 0.241 + 2.4 = 2.641 h.
     ltlag2 <- fixed(log(0.241)); label("Lag time before absorption compartment 2 opens (h)")               # PK $THETA TH5 = 0.241 FIX
-    ltlag3 <- fixed(log(2.4));   label("Additional lag of absorption compartment 3 beyond compartment 2 (h)") # PK $THETA TH6 = 2.4 FIX
+    ltlag_increment_late <- fixed(log(2.4));   label("Additional lag of absorption compartment 3 beyond compartment 2 (h)") # PK $THETA TH6 = 2.4 FIX
 
     # ---------------------------------------------------------------------
     # Asymptotic (Weibull-scaled) absorption rate constants, one triple per
@@ -309,27 +356,27 @@ Hopkins_2024_amisulpride <- function() {
     # decimal places; Table 5 rounds two of them differently (RGN9 TKA1 to
     # 0.80 and RGN10 TGAMA1 to 0.70).
     # ---------------------------------------------------------------------
-    lra_cr10     <- fixed(log(1.6536)); label("Weibull dissolution rate scaling, 10% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.1) TKA1 = 1.6536
-    lra_cr25     <- fixed(log(0.1824)); label("Weibull dissolution rate scaling, 25% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.2) TKA1 = 0.1824
-    lra_ir       <- fixed(log(5.7466)); label("Weibull dissolution rate scaling, IR tablet (1/h)")          # PK $PK IF (RGN.EQ.3) TKA1 = 5.7466
-    lra_solution <- fixed(log(7.98));   label("Weibull dissolution rate scaling, oral solution (1/h)")      # PK $PK IF (RGN.EQ.4) TKA1 = 7.98 (unused; solution bypasses the term)
-    lra_cr15     <- fixed(log(0.3276)); label("Weibull dissolution rate scaling, 15% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.5) TKA1 = 0.3276
-    lra_cr25fed  <- fixed(log(1.1305)); label("Weibull dissolution rate scaling, 25% CR tablet fed (1/h)")  # PK $PK IF (RGN.EQ.6) TKA1 = 1.1305 (interpolated)
-    lra_mups30   <- fixed(log(0.18));   label("Weibull dissolution rate scaling, MUPS capsule 30% polymer (1/h)")   # PK $PK IF (RGN.EQ.7) TKA1 = 0.1800
-    lra_mups225  <- fixed(log(0.687));  label("Weibull dissolution rate scaling, MUPS capsule 22.5% polymer (1/h)") # PK $PK IF (RGN.EQ.8) TKA1 = 0.6870
-    lra_cr20     <- fixed(log(0.8457)); label("Weibull dissolution rate scaling, 20% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.9) TKA1 = 0.8457
-    lra_cr40     <- fixed(log(0.1411)); label("Weibull dissolution rate scaling, 40% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.10) TKA1 = 0.1411
+    lrate_weibull_cr10     <- fixed(log(1.6536)); label("Weibull dissolution rate scaling, 10% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.1) TKA1 = 1.6536
+    lrate_weibull_cr25     <- fixed(log(0.1824)); label("Weibull dissolution rate scaling, 25% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.2) TKA1 = 0.1824
+    lrate_weibull_ir       <- fixed(log(5.7466)); label("Weibull dissolution rate scaling, IR tablet (1/h)")          # PK $PK IF (RGN.EQ.3) TKA1 = 5.7466
+    lrate_weibull_solution <- fixed(log(7.98));   label("Weibull dissolution rate scaling, oral solution (1/h)")      # PK $PK IF (RGN.EQ.4) TKA1 = 7.98 (unused; solution bypasses the term)
+    lrate_weibull_cr15     <- fixed(log(0.3276)); label("Weibull dissolution rate scaling, 15% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.5) TKA1 = 0.3276
+    lrate_weibull_cr25fed  <- fixed(log(1.1305)); label("Weibull dissolution rate scaling, 25% CR tablet fed (1/h)")  # PK $PK IF (RGN.EQ.6) TKA1 = 1.1305 (interpolated)
+    lrate_weibull_mups30   <- fixed(log(0.18));   label("Weibull dissolution rate scaling, MUPS capsule 30% polymer (1/h)")   # PK $PK IF (RGN.EQ.7) TKA1 = 0.1800
+    lrate_weibull_mups225  <- fixed(log(0.687));  label("Weibull dissolution rate scaling, MUPS capsule 22.5% polymer (1/h)") # PK $PK IF (RGN.EQ.8) TKA1 = 0.6870
+    lrate_weibull_cr20     <- fixed(log(0.8457)); label("Weibull dissolution rate scaling, 20% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.9) TKA1 = 0.8457
+    lrate_weibull_cr40     <- fixed(log(0.1411)); label("Weibull dissolution rate scaling, 40% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.10) TKA1 = 0.1411
 
-    lgam1_cr10     <- fixed(log(1.3732)); label("Weibull dissolution shape, 10% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.1) TGAMA1 = 1.3732
-    lgam1_cr25     <- fixed(log(1.1305)); label("Weibull dissolution shape, 25% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.2) TGAMA1 = 1.1305
-    lgam1_ir       <- fixed(log(1.4364)); label("Weibull dissolution shape, IR tablet (unitless)")          # PK $PK IF (RGN.EQ.3) TGAMA1 = 1.4364
-    lgam1_solution <- fixed(log(0.905));  label("Weibull dissolution shape, oral solution (unitless)")      # PK $PK IF (RGN.EQ.4) TGAMA1 = 0.905 (unused; solution bypasses the term)
-    lgam1_cr15     <- fixed(log(1.0949)); label("Weibull dissolution shape, 15% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.5) TGAMA1 = 1.0949
-    lgam1_cr25fed  <- fixed(log(5.7466)); label("Weibull dissolution shape, 25% CR tablet fed (unitless)")  # PK $PK IF (RGN.EQ.6) TGAMA1 = 5.7466 (interpolated)
-    lgam1_mups30   <- fixed(log(0.6988)); label("Weibull dissolution shape, MUPS capsule 30% polymer (unitless)")   # PK $PK IF (RGN.EQ.7) TGAMA1 = 0.6988
-    lgam1_mups225  <- fixed(log(1.0411)); label("Weibull dissolution shape, MUPS capsule 22.5% polymer (unitless)") # PK $PK IF (RGN.EQ.8) TGAMA1 = 1.0411
-    lgam1_cr20     <- fixed(log(0.5496)); label("Weibull dissolution shape, 20% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.9) TGAMA1 = 0.5496
-    lgam1_cr40     <- fixed(log(0.7764)); label("Weibull dissolution shape, 40% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.10) TGAMA1 = 0.7764
+    lshape_weibull_cr10     <- fixed(log(1.3732)); label("Weibull dissolution shape, 10% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.1) TGAMA1 = 1.3732
+    lshape_weibull_cr25     <- fixed(log(1.1305)); label("Weibull dissolution shape, 25% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.2) TGAMA1 = 1.1305
+    lshape_weibull_ir       <- fixed(log(1.4364)); label("Weibull dissolution shape, IR tablet (unitless)")          # PK $PK IF (RGN.EQ.3) TGAMA1 = 1.4364
+    lshape_weibull_solution <- fixed(log(0.905));  label("Weibull dissolution shape, oral solution (unitless)")      # PK $PK IF (RGN.EQ.4) TGAMA1 = 0.905 (unused; solution bypasses the term)
+    lshape_weibull_cr15     <- fixed(log(1.0949)); label("Weibull dissolution shape, 15% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.5) TGAMA1 = 1.0949
+    lshape_weibull_cr25fed  <- fixed(log(5.7466)); label("Weibull dissolution shape, 25% CR tablet fed (unitless)")  # PK $PK IF (RGN.EQ.6) TGAMA1 = 5.7466 (interpolated)
+    lshape_weibull_mups30   <- fixed(log(0.6988)); label("Weibull dissolution shape, MUPS capsule 30% polymer (unitless)")   # PK $PK IF (RGN.EQ.7) TGAMA1 = 0.6988
+    lshape_weibull_mups225  <- fixed(log(1.0411)); label("Weibull dissolution shape, MUPS capsule 22.5% polymer (unitless)") # PK $PK IF (RGN.EQ.8) TGAMA1 = 1.0411
+    lshape_weibull_cr20     <- fixed(log(0.5496)); label("Weibull dissolution shape, 20% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.9) TGAMA1 = 0.5496
+    lshape_weibull_cr40     <- fixed(log(0.7764)); label("Weibull dissolution shape, 40% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.10) TGAMA1 = 0.7764
 
     # ---------------------------------------------------------------------
     # Distribution Model (brain) layer. Final estimates from supplement
@@ -357,7 +404,7 @@ Hopkins_2024_amisulpride <- function() {
     etalvc    ~ 0.431  # PK $OMEGA ETA3 - Vcen IIV  = 0.431 FIX
     etalvp    ~ 0.389  # PK $OMEGA ETA4 - Vperi IIV = 0.389 FIX
     etaltlag2 ~ 0.01   # PK $OMEGA ETA5 - ALAG2 IIV = 0.01 FIX
-    etaltlag3 ~ 0.01   # PK $OMEGA ETA6 - ALAG3 IIV = 0.01 FIX
+    etaltlag_increment_late ~ 0.01   # PK $OMEGA ETA6 - ALAG3 IIV = 0.01 FIX
 
     # D2 receptor occupancy IIV, supplement Table 3 "IIV / Estimate" column.
     etalkinf_effect1 ~ 0.0314  # Supplement Table 3: KE1 - IIV = 0.0314
@@ -396,13 +443,13 @@ Hopkins_2024_amisulpride <- function() {
     etaiov_ltlag2_6 ~ fixed(0.0103)  # BLOCK(7) SAME
     etaiov_ltlag2_7 ~ fixed(0.0103)  # BLOCK(7) SAME
 
-    etaiov_ltlag3_1 ~ 0.00964         # PK $OMEGA BLOCK(7) element (4,4) = 0.00964, ALAG3 IOV
-    etaiov_ltlag3_2 ~ fixed(0.00964)  # BLOCK(7) SAME
-    etaiov_ltlag3_3 ~ fixed(0.00964)  # BLOCK(7) SAME
-    etaiov_ltlag3_4 ~ fixed(0.00964)  # BLOCK(7) SAME
-    etaiov_ltlag3_5 ~ fixed(0.00964)  # BLOCK(7) SAME
-    etaiov_ltlag3_6 ~ fixed(0.00964)  # BLOCK(7) SAME
-    etaiov_ltlag3_7 ~ fixed(0.00964)  # BLOCK(7) SAME
+    etaiov_ltlag_increment_late_1 ~ 0.00964         # PK $OMEGA BLOCK(7) element (4,4) = 0.00964, ALAG3 IOV
+    etaiov_ltlag_increment_late_2 ~ fixed(0.00964)  # BLOCK(7) SAME
+    etaiov_ltlag_increment_late_3 ~ fixed(0.00964)  # BLOCK(7) SAME
+    etaiov_ltlag_increment_late_4 ~ fixed(0.00964)  # BLOCK(7) SAME
+    etaiov_ltlag_increment_late_5 ~ fixed(0.00964)  # BLOCK(7) SAME
+    etaiov_ltlag_increment_late_6 ~ fixed(0.00964)  # BLOCK(7) SAME
+    etaiov_ltlag_increment_late_7 ~ fixed(0.00964)  # BLOCK(7) SAME
 
     etaiov_lf1_1 ~ 0.165         # PK $OMEGA BLOCK(7) element (5,5) = 0.165, F1 IOV
     etaiov_lf1_2 ~ fixed(0.165)  # BLOCK(7) SAME
@@ -449,28 +496,28 @@ Hopkins_2024_amisulpride <- function() {
     is_tablet   <- 1 - is_solution - is_capsule
 
     ra <-
-      exp(lra_cr10)     * FORM_SEP4199_CR10 +
-      exp(lra_cr25)     * FORM_SEP4199_CR25 +
-      exp(lra_ir)       * FORM_SEP4199_IR +
-      exp(lra_solution) * FORM_SEP4199_SOLUTION +
-      exp(lra_cr15)     * FORM_SEP4199_CR15 +
-      exp(lra_cr25fed)  * FORM_SEP4199_CR25_FED +
-      exp(lra_mups30)   * FORM_SEP4199_MUPS30 +
-      exp(lra_mups225)  * FORM_SEP4199_MUPS225 +
-      exp(lra_cr20)     * FORM_SEP4199_CR20 +
-      exp(lra_cr40)     * FORM_SEP4199_CR40
+      exp(lrate_weibull_cr10)     * FORM_SEP4199_CR10 +
+      exp(lrate_weibull_cr25)     * FORM_SEP4199_CR25 +
+      exp(lrate_weibull_ir)       * FORM_SEP4199_IR +
+      exp(lrate_weibull_solution) * FORM_SEP4199_SOLUTION +
+      exp(lrate_weibull_cr15)     * FORM_SEP4199_CR15 +
+      exp(lrate_weibull_cr25fed)  * FORM_SEP4199_CR25_FED +
+      exp(lrate_weibull_mups30)   * FORM_SEP4199_MUPS30 +
+      exp(lrate_weibull_mups225)  * FORM_SEP4199_MUPS225 +
+      exp(lrate_weibull_cr20)     * FORM_SEP4199_CR20 +
+      exp(lrate_weibull_cr40)     * FORM_SEP4199_CR40
 
     gam1 <-
-      exp(lgam1_cr10)     * FORM_SEP4199_CR10 +
-      exp(lgam1_cr25)     * FORM_SEP4199_CR25 +
-      exp(lgam1_ir)       * FORM_SEP4199_IR +
-      exp(lgam1_solution) * FORM_SEP4199_SOLUTION +
-      exp(lgam1_cr15)     * FORM_SEP4199_CR15 +
-      exp(lgam1_cr25fed)  * FORM_SEP4199_CR25_FED +
-      exp(lgam1_mups30)   * FORM_SEP4199_MUPS30 +
-      exp(lgam1_mups225)  * FORM_SEP4199_MUPS225 +
-      exp(lgam1_cr20)     * FORM_SEP4199_CR20 +
-      exp(lgam1_cr40)     * FORM_SEP4199_CR40
+      exp(lshape_weibull_cr10)     * FORM_SEP4199_CR10 +
+      exp(lshape_weibull_cr25)     * FORM_SEP4199_CR25 +
+      exp(lshape_weibull_ir)       * FORM_SEP4199_IR +
+      exp(lshape_weibull_solution) * FORM_SEP4199_SOLUTION +
+      exp(lshape_weibull_cr15)     * FORM_SEP4199_CR15 +
+      exp(lshape_weibull_cr25fed)  * FORM_SEP4199_CR25_FED +
+      exp(lshape_weibull_mups30)   * FORM_SEP4199_MUPS30 +
+      exp(lshape_weibull_mups225)  * FORM_SEP4199_MUPS225 +
+      exp(lshape_weibull_cr20)     * FORM_SEP4199_CR20 +
+      exp(lshape_weibull_cr40)     * FORM_SEP4199_CR40
 
     # -------------------------------------------------------------------
     # 2. Occasion indicators and the inter-occasion variability terms.
@@ -492,8 +539,8 @@ Hopkins_2024_amisulpride <- function() {
       oc4 * etaiov_lq_4 + oc5 * etaiov_lq_5 + oc6 * etaiov_lq_6 + oc7 * etaiov_lq_7
     iov_ltlag2 <- oc1 * etaiov_ltlag2_1 + oc2 * etaiov_ltlag2_2 + oc3 * etaiov_ltlag2_3 +
       oc4 * etaiov_ltlag2_4 + oc5 * etaiov_ltlag2_5 + oc6 * etaiov_ltlag2_6 + oc7 * etaiov_ltlag2_7
-    iov_ltlag3 <- oc1 * etaiov_ltlag3_1 + oc2 * etaiov_ltlag3_2 + oc3 * etaiov_ltlag3_3 +
-      oc4 * etaiov_ltlag3_4 + oc5 * etaiov_ltlag3_5 + oc6 * etaiov_ltlag3_6 + oc7 * etaiov_ltlag3_7
+    iov_ltlag_increment_late <- oc1 * etaiov_ltlag_increment_late_1 + oc2 * etaiov_ltlag_increment_late_2 + oc3 * etaiov_ltlag_increment_late_3 +
+      oc4 * etaiov_ltlag_increment_late_4 + oc5 * etaiov_ltlag_increment_late_5 + oc6 * etaiov_ltlag_increment_late_6 + oc7 * etaiov_ltlag_increment_late_7
     iov_lf1 <- oc1 * etaiov_lf1_1 + oc2 * etaiov_lf1_2 + oc3 * etaiov_lf1_3 +
       oc4 * etaiov_lf1_4 + oc5 * etaiov_lf1_5 + oc6 * etaiov_lf1_6 + oc7 * etaiov_lf1_7
     iov_lf2 <- oc1 * etaiov_lf2_1 + oc2 * etaiov_lf2_2 + oc3 * etaiov_lf2_3 +
@@ -511,7 +558,7 @@ Hopkins_2024_amisulpride <- function() {
 
     # $PK: TAL2 = THETA(5)*EXP(...); TAL3 = TAL2 + THETA(6)*EXP(...)
     tlag2 <- exp(ltlag2 + etaltlag2 + iov_ltlag2)
-    tlag3 <- tlag2 + exp(ltlag3 + etaltlag3 + iov_ltlag3)
+    tlag_increment_late <- tlag2 + exp(ltlag_increment_late + etaltlag_increment_late + iov_ltlag_increment_late)
 
     kamax1 <- exp(lkamax1_sol) * is_solution + exp(lkamax1_tab) * is_tablet + exp(lkamax1_cap) * is_capsule
     kamax2 <- exp(lkamax2_sol) * is_solution + exp(lkamax2_tab) * is_tablet + exp(lkamax2_cap) * is_capsule
@@ -607,7 +654,7 @@ Hopkins_2024_amisulpride <- function() {
     f(depot2) <- f2
     f(depot3) <- f3
     alag(depot2) <- tlag2
-    alag(depot3) <- tlag3
+    alag(depot3) <- tlag_increment_late
 
     # -------------------------------------------------------------------
     # 8. Observations. $ERROR: CT = A(4)/V4 with a combined error model,

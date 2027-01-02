@@ -24,7 +24,7 @@ Gibbs_2017_evolocumab <- function() {
       specimen = "serum",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "total (unbound + evolocumab-bound) PCSK9",
       units = "nM",
       specimen = "serum",
@@ -123,7 +123,7 @@ Gibbs_2017_evolocumab <- function() {
     # so each value below is sqrt(sigma^2), and each reproduces the paper's own
     # parenthesised summary.
     propSd            <- 0.240;  label("Proportional residual error on unbound evolocumab (fraction)")  # Table 2: sigma^2 (evolocumab) = 0.0576 -> sqrt = 0.240; Results: "residual variabilities for unbound evolocumab ... were 24%"
-    propSd_freePcsk9  <- 0.3069; label("Proportional residual error on unbound PCSK9 (fraction)")        # Table 2: sigma^2 (PCSK9) = 0.0942 -> sqrt = 0.30692; Results: "... and unbound PCSK9 were 24% and 31%"
+    propSd_pcsk9_unbound  <- 0.3069; label("Proportional residual error on unbound PCSK9 (fraction)")        # Table 2: sigma^2 (PCSK9) = 0.0942 -> sqrt = 0.30692; Results: "... and unbound PCSK9 were 24% and 31%"
     propSd_ldl        <- 0.1140; label("Proportional residual error on LDL-C (fraction)")                # Table 3: sigma^2 (proportional error) = 0.0130 -> sqrt = 0.11402; Results: "proportional and additive residual variability of 11% and 7.8 mg/dL"
     addSd_ldl         <- 7.7524; label("Additive residual error on LDL-C (mg/dL)")                       # Table 3: sigma^2 (additive error) = 60.1 -> sqrt = 7.7524, and the table's own parenthesised 7.8 is flagged by footnote b as "the standard deviation ... calculated as sqrt(var)"
   })
@@ -180,7 +180,7 @@ Gibbs_2017_evolocumab <- function() {
     # so FDC = 0.5 * [(TDC - TLC - kss) + sqrt((TDC - TLC - kss)^2 + 4*kss*TDC)].
     # The drug-target complex concentration is TDC - FDC, hence equation 6.
     tdc <- central / vc
-    tlc <- total_target
+    tlc <- target_total
     qss <- tdc - tlc - kss
     fdc <- 0.5 * (qss + sqrt(qss * qss + 4 * kss * tdc))
     flc <- tlc - (tdc - fdc)
@@ -192,12 +192,12 @@ Gibbs_2017_evolocumab <- function() {
     d/dt(central)      <-  ka * depot -
                            cl * fdc -
                            kint * tlc * fdc * vc / (kss + fdc)
-    d/dt(total_target) <-  ksyn - kdeg * tlc -
+    d/dt(target_total) <-  ksyn - kdeg * tlc -
                            (kint - kdeg) * fdc * tlc / (kss + fdc)
     d/dt(ldl)          <-  kin - kout * (1 - imax * flc / (ic50 + flc)) * ldl
 
     # Initial conditions: both turnover pools start at their drug-free baselines.
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
     ldl(0)          <- rbase_ldl
 
     # SC bioavailability, combined with the mg -> nmol conversion so that dose
@@ -209,10 +209,10 @@ Gibbs_2017_evolocumab <- function() {
     # nM; the assays deliberately do not detect the drug-target complex, see
     # Methods "PK/PD Sampling and Assays"), and LDL-C (mg/dL).
     Cc         <- fdc
-    freePcsk9  <- flc
+    pcsk9_unbound  <- flc
 
     Cc        ~ prop(propSd)
-    freePcsk9 ~ prop(propSd_freePcsk9)
+    pcsk9_unbound ~ prop(propSd_pcsk9_unbound)
     ldl       ~ add(addSd_ldl) + prop(propSd_ldl)
   })
 }

@@ -6,5 +6,10 @@ example_models:
 - Cleary_2023_risdiplam.R
 - Wu_2025_belimumab.R
 - Zhou_2021_belimumab.R
+former_names:
+- name: ltm50_vc
+  now: lage50_vc
+  models: 2
+  step: grandfathered-list
 gloss: canonical chronological age at half-maximal maturation of central volume
 section: Paper-named mechanistic parameters

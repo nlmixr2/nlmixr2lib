@@ -70,7 +70,7 @@ Sethi_2024_acetaminophen_diclofenac_mbma <- function() {
     cov_diclofenac_e0 <- -28.41
     label("Additive systemic-diclofenac effect on arm-mean opioid PCA consumption; Negative = opioid sparing. Applied as cov_diclofenac_e0 * DICLOFENAC; dose-independent (see covariateData). Estimated, RSE 19 percent; Table 3 asymptotic 95 percent CI -40.7 to -16.2 mg, Table S5 resampling 95 percent CI -39.15 to -17.68 mg (mg)")  # Sethi 2024 Table 3 e.dic = -28.4; Supplementary Table S5 prints the same quantity to one more significant figure as -28.41 and that higher-precision value is used here
 
-    gamma_ad <- 0.025
+    interaction_acetaminophen_diclofenac <- 0.025
     label("Acetaminophen x diclofenac interaction coefficient in Eq 2. POSITIVE means the combination is sub-additive: the combined effect is smaller in magnitude than the sum of the two monotherapy effects. A value of 0 would mean exact additivity and a negative value a synergistic (more-than-additive) combination. Estimated, RSE 18 percent, 95 percent CI 0.0148 to 0.0353 /mg; adding this term to the additive model improved the fit with p = 0.028 (Supplementary Table S4: AIC 115 -> 113) (1/mg)")  # Sethi 2024 Table 3 c = 0.025 [0.0148 to 0.0353]
 
     # ==================================================================
@@ -106,7 +106,7 @@ Sethi_2024_acetaminophen_diclofenac_mbma <- function() {
     #    expression covers the placebo, both monotherapy and the
     #    combination arms without branching.
     f_drug <- f_acetaminophen + f_diclofenac +
-      gamma_ad * f_acetaminophen * f_diclofenac
+      interaction_acetaminophen_diclofenac * f_acetaminophen * f_diclofenac
 
     # 3. Arm-mean opioid PCA consumption (Eq 1). f_drug is also the
     #    paper's "placebo-adjusted opioid PCA use" plotted in Fig 2 and

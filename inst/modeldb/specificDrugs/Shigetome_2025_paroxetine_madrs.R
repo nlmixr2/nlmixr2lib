@@ -71,6 +71,8 @@ Shigetome_2025_paroxetine_madrs <- function() {
     )
   )
 
+  paper_specific_compartments <- c("madrsenh")
+
   ini({
     # ================================================================
     # Final popPK/PD model (Shigetome 2025 Results section 3.3 printed

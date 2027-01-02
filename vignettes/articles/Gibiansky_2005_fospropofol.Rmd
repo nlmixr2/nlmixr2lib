@@ -104,7 +104,7 @@ from the Methods / Error Models section.
 | `lcl` (CL_GPI metabolic)       | log(0.298) -> 0.298 L/min (LBM 55) | Table 1: CL_GPI = 0.298, RSE 8.0% |
 | `lk12` (K12_GPI)               | log(0.0198) -> 0.0198 1/min        | Table 1: K12_GPI = 0.0198, RSE 24% |
 | `lk21` (K21_GPI)               | log(0.00617) -> 0.00617 1/min      | Table 1: K21_GPI = 0.00617, RSE 21% |
-| `lka_ppf` (K_GPI-PR)           | log(0.982) -> 0.982 1/min          | Table 1: K_GPI-PR = 0.982, RSE 14% |
+| `lk_delay_central_ppf` (K_GPI-PR)           | log(0.982) -> 0.982 1/min          | Table 1: K_GPI-PR = 0.982, RSE 14% |
 | `lvc_ppf` (Vc_PR, fixed)       | fixed(log(6.91)) -> 6.91 L         | Table 1 footnote: Vc_PR FIXED |
 | `lk10_ppf` (K10_PR)            | log(0.655) -> 0.655 1/min          | Table 1: K10_PR = 0.655, RSE 8.0% |
 | `lk12_ppf` (K12_PR)            | log(0.732) -> 0.732 1/min          | Table 1: K12_PR = 0.732, RSE 11% |
@@ -113,11 +113,11 @@ from the Methods / Error Models section.
 | `cov_lbm_cl` (LBM on CL_GPI)     | 0.0270 per kg from 55              | Table 1 / Results: 2.5%/kg (Table 1 prints 0.270, see Errata below) |
 | `cov_lbm_vc_ppf` (LBM on Vc_PR)  | 0.0155 per kg from 55              | Table 1 / Results: 1.4%/kg (Table 1 prints 0.155, see Errata below) |
 | `etalvc` variance              | 0.0727 (CV 27.5%)                  | Table 2: omega^2(Vc_GPI), RSE 29% |
-| `etalka_ppf` variance          | 1.0 (CV 131%, near boundary)       | Table 2: omega^2(K_GPI-PR), RSE 23% |
+| `etalk_delay_central_ppf` variance          | 1.0 (CV 131%, near boundary)       | Table 2: omega^2(K_GPI-PR), RSE 23% |
 | `etalk12` variance             | 1.04 (CV 135%, near boundary)      | Table 2: omega^2(K12_GPI), RSE 49% |
 | `etalvc_ppf` variance          | 0.0699 (CV 26.9%)                  | Table 2: omega^2(Vc_PR), RSE 29% |
-| cov(`etalvc`, `etalka_ppf`)    | -0.239 (R = -0.886)                | Table 2: omega(Vc_GPI, K_GPI-PR), RSE 15% |
-| cov(`etalka_ppf`, `etalk12`)   |  0.271 (R =  0.266)                | Table 2: omega(K_GPI-PR, K12_GPI), RSE 46% |
+| cov(`etalvc`, `etalk_delay_central_ppf`)    | -0.239 (R = -0.886)                | Table 2: omega(Vc_GPI, K_GPI-PR), RSE 15% |
+| cov(`etalk_delay_central_ppf`, `etalk12`)   |  0.271 (R =  0.266)                | Table 2: omega(K_GPI-PR, K12_GPI), RSE 46% |
 | cov(`etalk12`, `etalvc_ppf`)   | -0.136 (R = -0.504)                | Table 2: omega(K12_GPI, Vc_PR), RSE 48% |
 | `addSd` (GPI add residual)     | 2.74 ug/mL                         | Table 2: sigma^2_GPI_ADD = 7.52, SD = 2.74, RSE 44% |
 | `expSd` (GPI log-scale residual) | 0.40 (CV 40.0%)                    | Table 2: sigma^2_GPI_PROP = 0.16, RSE 20% |
@@ -126,8 +126,8 @@ from the Methods / Error Models section.
 | `powExp`, `powExp_ppf`         | -1 (fixed)                         | Methods: W^2 = theta1 / F^2 + theta2 |
 | ODE: `d/dt(central)`           | `-kel*central - k12*central + k21*peripheral1` | Figure 2 + Results |
 | ODE: `d/dt(peripheral1)`       | `k12*central - k21*peripheral1`    | Figure 2 + Results |
-| ODE: `d/dt(delay)`             | `kel*central - ka_ppf*delay`       | Figure 2 + Results (intermediate compartment) |
-| ODE: `d/dt(central_ppf)`       | `ka_ppf*delay - k10_ppf*central_ppf - k12_ppf*central_ppf + k21_ppf*peripheral1_ppf` | Figure 2 + Results |
+| ODE: `d/dt(delay)`             | `kel*central - k_delay_central_ppf*delay`       | Figure 2 + Results (intermediate compartment) |
+| ODE: `d/dt(central_ppf)`       | `k_delay_central_ppf*delay - k10_ppf*central_ppf - k12_ppf*central_ppf + k21_ppf*peripheral1_ppf` | Figure 2 + Results |
 | ODE: `d/dt(peripheral1_ppf)`   | `k12_ppf*central_ppf - k21_ppf*peripheral1_ppf` | Figure 2 + Results |
 
 # Virtual cohort
@@ -432,7 +432,7 @@ Errata section below.
   propofol peripheral compartments via first-order rate constants
   (K12_GPI, K21_GPI, K10_PR, K12_PR, K21_PR) plus the delay-to-
   propofol appearance rate K_GPI-PR. The packaged model keeps the
-  rate-constant form (parameter names `lk12`, `lk21`, `lka_ppf`,
+  rate-constant form (parameter names `lk12`, `lk21`, `lk_delay_central_ppf`,
   `lk10_ppf`, `lk12_ppf`, `lk21_ppf`) so the published Table 2 IIV
   variance / covariance block can be carried verbatim; a canonical-
   naming re-parameterisation into Q / Vp would require a log-normal

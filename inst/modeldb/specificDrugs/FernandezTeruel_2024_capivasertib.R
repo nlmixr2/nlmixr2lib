@@ -286,7 +286,7 @@ FernandezTeruel_2024_capivasertib <- function() {
     # the logit scale as the paper states. logit^-1(1.4) = 0.802, matching the
     # paper's "80% of the dose was absorbed using the first-order mechanism"
     # (Sect. 3.2).
-    logitffo <- 1.4;    label("Logit of the fraction of the dose absorbed by the first-order route, F1 (unitless)")  # Fernandez-Teruel 2024 Table 3: Logit F1 = 1.4 (RSE 6.96%, bootstrap 95% CI 1.19-2.75)
+    logitf_first_order <- 1.4;    label("Logit of the fraction of the dose absorbed by the first-order route, F1 (unitless)")  # Fernandez-Teruel 2024 Table 3: Logit F1 = 1.4 (RSE 6.96%, bootstrap 95% CI 1.19-2.75)
 
     # Two absorption lag times, selected by formulation. Both apply only when
     # the dose was NOT taken after an overnight fast (Fernandez-Teruel 2024
@@ -310,7 +310,7 @@ FernandezTeruel_2024_capivasertib <- function() {
 
     # --- Covariate effects -------------------------------------------------
     cov_wt_cl            <- 0.00585;  label("Linear-deviation coefficient of body weight on CL0/F, per kg above 67 kg (1/kg)")  # Fernandez-Teruel 2024 Table 3: CL0_BBW = 0.00585 (RSE 1.69%, bootstrap 95% CI 0.00289-0.00978); Eq. (d)
-    cov_wt_logitffo      <- -1.11;    label("Power exponent of (WT / 67) acting on the logit-scale first-order fraction (unitless)")  # Fernandez-Teruel 2024 Table 3: F1_BBW = -1.11 (RSE 20.7%, bootstrap 95% CI -1.56 to -0.618); Eq. (a)
+    cov_wt_logitf_first_order      <- -1.11;    label("Power exponent of (WT / 67) acting on the logit-scale first-order fraction (unitless)")  # Fernandez-Teruel 2024 Table 3: F1_BBW = -1.11 (RSE 20.7%, bootstrap 95% CI -1.56 to -0.618); Eq. (a)
     cov_dose_cl_time_emax <- -0.00183; label("Linear-deviation coefficient of planned dose on log-Imax, per mg above 480 mg (1/mg)")  # Fernandez-Teruel 2024 Table 3: Imax_dose = -0.00183 (RSE 2.39%, bootstrap 95% CI -0.00241 to -0.00117); Eq. (f)
     cov_pacl_cl_time_emax <- 1.15;     label("Fractional change in log-Imax with concomitant paclitaxel (unitless)")  # Fernandez-Teruel 2024 Table 3: Imax_pacl = 1.15 (RSE 12.5%, bootstrap 95% CI 1-6.91); Eq. (f)
 
@@ -325,7 +325,7 @@ FernandezTeruel_2024_capivasertib <- function() {
     etalvc          ~ 1.14^2;     # Fernandez-Teruel 2024 Table 3: V2/F BSV CV = 114% (RSE 7.94%, bootstrap 95% CI 81-133)
     etalcl_time_emax ~ 0.706^2;    # Fernandez-Teruel 2024 Table 3: Imax BSV CV = 70.6% (RSE 10.9%, bootstrap 95% CI 53.1-86.4)
     etaltlag        ~ 0.63^2;     # Fernandez-Teruel 2024 Table 3: Lag1 BSV CV = 63% (RSE 10%, bootstrap 95% CI 50.1-74.3)
-    etalogitffo     ~ 0.962^2;    # Fernandez-Teruel 2024 Table 3: Logit F1 BSV CV = 96.2% (RSE 16.1%, bootstrap 95% CI 82.5-163); additive on the logit scale per Sect. 3.2
+    etalogitf_first_order     ~ 0.962^2;    # Fernandez-Teruel 2024 Table 3: Logit F1 BSV CV = 96.2% (RSE 16.1%, bootstrap 95% CI 82.5-163); additive on the logit scale per Sect. 3.2
     etalka          ~ fixed(0.15^2);  # Fernandez-Teruel 2024 Table 3 footnote: BSV for Ka and D2 held at 15% CV rather than estimated
     etald1          ~ fixed(0.15^2);  # Fernandez-Teruel 2024 Table 3 footnote: BSV for Ka and D2 held at 15% CV rather than estimated
 
@@ -350,8 +350,8 @@ FernandezTeruel_2024_capivasertib <- function() {
     #   F1i = exp(LogitF1 * (BBW/67)^F1_BBW + eta) /
     #         (1 + exp(LogitF1 * (BBW/67)^F1_BBW + eta))
     # The eta is kept on its own line so rxode2 sees a mu-referenced term.
-    logitffo_ind <- logitffo * (WT / 67)^cov_wt_logitffo + etalogitffo
-    ffo <- expit(logitffo_ind)
+    logitffo_ind <- logitf_first_order * (WT / 67)^cov_wt_logitf_first_order + etalogitf_first_order
+    f_first_order <- expit(logitffo_ind)
 
     # Absorption lag time. Formulation selects the magnitude and the overnight
     # fast switches it off entirely. Fernandez-Teruel 2024 Eq. (c):
@@ -411,9 +411,9 @@ FernandezTeruel_2024_capivasertib <- function() {
     # (Fernandez-Teruel 2024 Eq. (b), F2i = 1 - F1i) enters `central` as a
     # zero-order input of duration d1. The central dose record must request a
     # modelled duration (rate = -2 in the event table).
-    f(depot)     <- ffo
+    f(depot)     <- f_first_order
     alag(depot)  <- tlag
-    f(central)   <- 1 - ffo
+    f(central)   <- 1 - f_first_order
     dur(central) <- d1
 
     # --- 6. Observation ----------------------------------------------------

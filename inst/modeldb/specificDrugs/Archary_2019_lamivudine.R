@@ -70,6 +70,8 @@ Archary_2019_lamivudine <- function() {
     notes = "MATCH (Malnutrition and ART Timing in Children with HIV) trial, PACTR201609001751384; 75 patients with day-1 abacavir + lamivudine concentrations, 69 of whom had day-14 samples; 627 lamivudine concentrations sampled 0.8-12.4 h post-dose. Demographics summarised in Table 1 of the source."
   )
 
+  paper_specific_parameters <- c("trig_ref")
+
   ini({
     # Structural parameters; reference weight 7 kg = population median
     lka  <- log(0.30);   label("Absorption rate constant on day 1 (1/h)")                   # Table 2 (day-1 typical value)

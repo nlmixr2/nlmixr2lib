@@ -503,7 +503,7 @@ nca_tab <- as.data.frame(nca_res$result) |>
   pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
 
 th_lean <- exp(ui_lean$theta)
-alpha_lean <- rate_nom + th_lean[["lsynt"]]
+alpha_lean <- rate_nom + th_lean[["lksyn_nicotinic_acid"]]
 qa <- alpha_lean - th_lean[["lvmax"]] - th_lean[["lvmax2"]]
 qb <- alpha_lean * (th_lean[["lkm"]] + th_lean[["lkm_pathway2"]]) -
   th_lean[["lvmax"]] * th_lean[["lkm_pathway2"]] - th_lean[["lvmax2"]] * th_lean[["lkm"]]
@@ -511,7 +511,7 @@ qc <- alpha_lean * th_lean[["lkm"]] * th_lean[["lkm_pathway2"]]
 css_lean <- (-qb - sqrt(qb^2 - 4 * qa * qc)) / (2 * qa)
 
 th_obese <- exp(ui_obese$theta)
-alpha_obese <- rate_nom + th_obese[["lsynt"]]
+alpha_obese <- rate_nom + th_obese[["lksyn_nicotinic_acid"]]
 css_obese <- alpha_obese * th_obese[["lkm"]] / (th_obese[["lvmax"]] - alpha_obese)
 nca_tab$css_closed_form <- c(css_lean, css_obese)
 nca_tab |>

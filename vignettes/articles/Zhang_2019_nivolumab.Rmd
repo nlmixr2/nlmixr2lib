@@ -142,7 +142,7 @@ Equation forms:
 
 The Zhang 2019 Table 2 footnote defines RAAA = African American race and
 RAAS = Asian race; the reference category combines white and "other" into
-one composite group. See `inst/references/covariate-columns.md` for the
+one composite group. See `data-raw/registers/covariates/` for the
 canonical register.
 
 # Virtual cohort

@@ -64,6 +64,8 @@ AlHroot_2025_fosfomycin_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_elf_alveolar_macrophage", "lk_alveolar_macrophage_elf")
+
   ini({
     # Fixed physiology for a 70 kg human (Table 1).
     qc <- fixed(336); label("Cardiac output, QC (L/h)") # Table 1 QC = 336 L/hr
@@ -115,22 +117,22 @@ AlHroot_2025_fosfomycin_pbpk <- function() {
     # their partition coefficient, as in Equations 1-6.
     c_plasma <- plasma / v_plasma
     c_is_lung <- is_lung / v_lung_interstitial
-    c_lung_free <- lung / (v_lung * kp_lung)
-    c_elf_free <- elf / (v_elf * kp_elf)
-    c_other_free <- other / (v_other * kp_other)
+    c_lung_unbound <- lung / (v_lung * kp_lung)
+    c_elf_unbound <- elf / (v_elf * kp_elf)
+    c_other_unbound <- other / (v_other * kp_other)
 
     # Equations 1-6. Dose is an IV infusion into plasma.
     d/dt(plasma) <- qc * (c_is_lung - c_plasma) +
-      fq_other * qc * (c_other_free - c_plasma) - cl * c_plasma
+      fq_other * qc * (c_other_unbound - c_plasma) - cl * c_plasma
     d/dt(is_lung) <- qc * (c_plasma - c_is_lung) +
-      ps_lung * (c_lung_free - c_is_lung) - ps_elf * (c_is_lung - c_elf_free)
-    d/dt(lung) <- ps_lung * (c_is_lung - c_lung_free)
-    d/dt(elf) <- ps_elf * (c_is_lung - c_elf_free) -
+      ps_lung * (c_lung_unbound - c_is_lung) - ps_elf * (c_is_lung - c_elf_unbound)
+    d/dt(lung) <- ps_lung * (c_is_lung - c_lung_unbound)
+    d/dt(elf) <- ps_elf * (c_is_lung - c_elf_unbound) -
       k_elf_alveolar_macrophage * elf / kp_elf +
       k_alveolar_macrophage_elf * alveolar_macrophage / kp_alveolar_macrophage
     d/dt(alveolar_macrophage) <- k_elf_alveolar_macrophage * elf / kp_elf -
       k_alveolar_macrophage_elf * alveolar_macrophage / kp_alveolar_macrophage
-    d/dt(other) <- fq_other * qc * (c_plasma - c_other_free)
+    d/dt(other) <- fq_other * qc * (c_plasma - c_other_unbound)
 
     # Measured concentrations are amount over the physiological volume.
     Cc <- plasma / v_plasma

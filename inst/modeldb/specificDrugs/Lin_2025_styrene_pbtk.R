@@ -105,6 +105,8 @@ Lin_2025_styrene_pbtk <- function() {
     )
   )
 
+  paper_specific_compartments <- c("depot_td_pad", "depot_td_wash", "depot_td_wipe", "depot_td_moisturizer")
+
   ini({
     # =====================================================================
     # Physiological parameters for a reference US female (shared across all

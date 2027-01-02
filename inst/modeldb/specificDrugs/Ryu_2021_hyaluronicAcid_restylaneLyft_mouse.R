@@ -61,25 +61,27 @@ Ryu_2021_hyaluronicAcid_restylaneLyft_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkswelling")
+
   ini({
     # Table 1 prints Kswell in 'day^-1', but the deposited Supplementary Text S1
     # stream initialises KSWELL at 0.0036 and only Kswell x 10^-3 reproduces the Table 2 Tcd and
     # the Figure 4 volume peaks (see the vignette). Kswell is the depot ->
     # subcutaneous first-order transfer, i.e. the canonical absorption rate.
-    lka <- log(4.74e-3); label("Swelling rate constant Kswell (1/day)") # Table 1 'Restylane Lyft with Lidocaine' 'Kswell' = 4.74 (RSE 13.1%), read as 4.74 x 10^-3 / day
+    lkswelling <- log(4.74e-3); label("Swelling rate constant Kswell (1/day)") # Table 1 'Restylane Lyft with Lidocaine' 'Kswell' = 4.74 (RSE 13.1%), read as 4.74 x 10^-3 / day
     lkdeg <- log(4.24); label("Degradation rate constant Kdeg (1/day)") # Table 1 'Restylane Lyft with Lidocaine' 'Kdeg' = 4.24 (RSE 11.6%)
     kdeg_eta_scale <- 1.01; label("Slope scaling the Kswell random effect onto Kdeg (unitless)") # Table 1 'Restylane Lyft with Lidocaine' 'Slope' = 1.01 (RSE 18.3%); Equation 2 KDEG = THETA(2)*EXP(THETA(3)*ETA(1))
 
-    etalka ~ 0.080750 # Table 1 'Restylane Lyft with Lidocaine' IIV 29% (RSE 22.3%); omega^2 = log(1 + 0.29^2)
+    etalkswelling ~ 0.080750 # Table 1 'Restylane Lyft with Lidocaine' IIV 29% (RSE 22.3%); omega^2 = log(1 + 0.29^2)
 
     propSd <- 0.179; label("Proportional residual error (fraction)") # Table 1 'Restylane Lyft with Lidocaine' 'Proportional residual variability CV%' = 17.9% (RSE 11.9%)
   })
   model({
-    ka <- exp(lka + etalka)
-    kdeg <- exp(lkdeg + kdeg_eta_scale * etalka)
+    kswelling <- exp(lkswelling + etalkswelling)
+    kdeg <- exp(lkdeg + kdeg_eta_scale * etalkswelling)
 
-    d / dt(depot) <- -ka * depot
-    d / dt(central) <- ka * depot - kdeg * central
+    d / dt(depot) <- -kswelling * depot
+    d / dt(central) <- kswelling * depot - kdeg * central
 
     # Supplementary Text S1 $ERROR: IPRED = A(2), Y = IPRED + IPRED * EPS(1);
     # the subcutaneous amount is the observed filler volume (cm3).

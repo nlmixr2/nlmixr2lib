@@ -45,7 +45,7 @@ Winning_2025_certepetide <- function() {
       reference_category = NULL,
       notes = paste(
         "Source term 'baseline CrCL' / 'BCRCL'. Stored under the canonical CRCL",
-        "column per inst/references/covariate-columns.md, which accepts raw",
+        "column per data-raw/registers/covariates/, which accepts raw",
         "Cockcroft-Gault mL/min when the source paper applies no BSA",
         "normalization, with the assay form documented per model (same",
         "convention as Delattre_2010_amikacin.R). NOT stored as CRCL_BASE:",

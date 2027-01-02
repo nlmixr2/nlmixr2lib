@@ -396,7 +396,7 @@ reference covariates (WT = 80 kg vs Phase I mean closer to 84 kg, etc.).
   NCI ODWG classification that the canonical `HEPIMP_SEV` and `HEPIMP_MODSEV`
   columns default to. We reuse the `HEPIMP_SEV` / `HEPIMP_MODSEV` canonical
   names with the per-model `notes` documenting the Child-Pugh basis (see
-  `inst/references/covariate-columns.md` HEPIMP_SEV and HEPIMP_MODSEV
+  `data-raw/registers/covariates/` HEPIMP_SEV and HEPIMP_MODSEV
   entries, source aliases). The two indicators are nested: a Child-Pugh C
   subject carries both HEPIMP_SEV = 1 and HEPIMP_MODSEV = 1; a Child-Pugh B
   subject carries HEPIMP_SEV = 0 and HEPIMP_MODSEV = 1. The covariate-effect

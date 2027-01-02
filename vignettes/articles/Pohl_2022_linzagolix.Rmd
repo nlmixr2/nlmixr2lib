@@ -832,7 +832,7 @@ source-side reasons given below.
 - **Two convention warnings, accepted deliberately.**
   `checkModelConventions()` flags this model twice, both times for the same
   underlying reason: the library's compartment register
-  (`inst/references/compartment-names.md`) has no oestradiol entry.
+  (`data-raw/registers/compartments/`) has no oestradiol entry.
     - The single-output observation variable `e2` is not canonical. `Cc` is
       reserved for drug concentrations and would be wrong here -- oestradiol is
       an endogenous hormone, not linzagolix. The register does already carry a

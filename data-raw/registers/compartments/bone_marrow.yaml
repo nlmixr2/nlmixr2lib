@@ -1,0 +1,18 @@
+names:
+- bone_marrow
+role: Bone marrow as a tissue compartment or as the place a parameter refers to (`kp_bone_marrow`,
+  `v_bone_marrow`). One lumped marrow space; `red_marrow` and `yellow_marrow` are the registered
+  names where a model separates them.
+source_aliases:
+- alias: bm
+  note: '`bm` -- abbreviated or fused spelling; write `bone_marrow`.'
+- alias: bonemarrow
+  note: '`bonemarrow` -- abbreviated or fused spelling; write `bone_marrow`.'
+- alias: marrow
+  note: '`marrow` -- abbreviated or fused spelling; write `bone_marrow`.'
+example_models:
+- Assmus_2022_dndi6148_hamster.R
+- Bois_1996_benzene.R
+- ChandralayamAyyappaMenon_2026_isb2001_qsp.R
+gloss: 'place word: bone marrow'
+section: Whole-organ and tissue places

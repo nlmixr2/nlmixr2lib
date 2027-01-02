@@ -190,7 +190,7 @@ Schalkwijk_2018_efavirenz <- function() {
     # 6. Observation and error. Cu is the predicted unbound concentration
     # (Eq 9), not an observed output.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ prop(propSd)
   })
 }

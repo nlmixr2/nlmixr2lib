@@ -1,0 +1,10 @@
+names:
+- maturation
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: maturation.'
+example_models:
+- Alsultan_2023_vancomycin.R
+- Archary_2019_lamivudine.R
+- Bardol_2025_clonidine_midazolam_comfortb.R
+gloss: process word
+section: Processes

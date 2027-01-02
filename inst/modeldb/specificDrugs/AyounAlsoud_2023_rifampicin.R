@@ -27,11 +27,15 @@ AyounAlsoud_2023_rifampicin <- function() {
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
-    "lfdk",
     "lnd_ec50",
     "lnd_emax",
     "lsd_ec50",
-    "lsd_emax"
+    "lsd_emax",
+    "lk_fast_nonm",
+    "lk_slow_fast",
+    "lk_slow_nonm",
+    "lk_nonm_slow",
+    "lk_fast_slow_time_slope"
   )
 
   compartmentData <- list(
@@ -147,13 +151,13 @@ AyounAlsoud_2023_rifampicin <- function() {
     # Time unit DAYS.
     # =========================================================================
     lkgrow <- fixed(log(0.206)); label("Fast-multiplying bacterial growth rate kG (1/day)") # Table 1 kG = 0.206 FIX
-    lkfslin <- fixed(log(0.00166)); label("Time-dependent slope of the fast-to-slow transfer rate kFSlin (1/day^2)") # Table 1 kFSLin = 0.00166 FIX
-    lkfn <- fixed(log(8.97e-7)); label("Transfer rate from fast- to non-multiplying state kFN (1/day)") # Table 1 kFN = 8.97e-7 FIX
-    lksf <- fixed(log(0.0145)); label("Transfer rate from slow- to fast-multiplying state kSF (1/day)") # Table 1 kSF = 0.0145 FIX
-    lksn <- fixed(log(0.186)); label("Transfer rate from slow- to non-multiplying state kSN (1/day)") # Table 1 kSN = 0.186 FIX
-    lkns <- fixed(log(0.00123)); label("Transfer rate from non- to slow-multiplying state kNS (1/day)") # Table 1 kNS = 0.00123 FIX
+    lk_fast_slow_time_slope <- fixed(log(0.00166)); label("Time-dependent slope of the fast-to-slow transfer rate kFSlin (1/day^2)") # Table 1 kFSLin = 0.00166 FIX
+    lk_fast_nonm <- fixed(log(8.97e-7)); label("Transfer rate from fast- to non-multiplying state kFN (1/day)") # Table 1 kFN = 8.97e-7 FIX
+    lk_slow_fast <- fixed(log(0.0145)); label("Transfer rate from slow- to fast-multiplying state kSF (1/day)") # Table 1 kSF = 0.0145 FIX
+    lk_slow_nonm <- fixed(log(0.186)); label("Transfer rate from slow- to non-multiplying state kSN (1/day)") # Table 1 kSN = 0.186 FIX
+    lk_nonm_slow <- fixed(log(0.00123)); label("Transfer rate from non- to slow-multiplying state kNS (1/day)") # Table 1 kNS = 0.00123 FIX
     lbmax <- log(4.997e4); label("System carrying capacity Bmax; estimated typical value (1/mL)") # Table 1 Bmax = 4.997e4 (RSE 5.27%); only MTP structural parameter estimated
-    lf0 <- fixed(log(4.1)); label("Initial bacterial number of fast-multiplying state F0 (1/mL)") # Table 1 F0 = 4.1 FIX (Clewe 2016)
+    lrbase_fast <- fixed(log(4.1)); label("Initial bacterial number of fast-multiplying state F0 (1/mL)") # Table 1 F0 = 4.1 FIX (Clewe 2016)
     lrbase <- fixed(log(9770)); label("Initial bacterial number of slow-multiplying state S0 (1/mL)") # Table 1 S0 = 9770 FIX (Clewe 2016)
 
     # =========================================================================
@@ -163,7 +167,7 @@ AyounAlsoud_2023_rifampicin <- function() {
     # Emax death. No significant effect on fast-multiplying growth was found,
     # so fast growth carries no drug term.
     # =========================================================================
-    lfdk <- log(16.5); label("Second-order fast-multiplying state death rate FDk; estimated (L/mg/day)") # Table 1 FDk = 16.5 (RSE 333%)
+    lkkill_fast <- log(16.5); label("Second-order fast-multiplying state death rate FDk; estimated (L/mg/day)") # Table 1 FDk = 16.5 (RSE 333%)
     lsd_emax <- log(0.30); label("Maximum drug-induced slow-multiplying state kill rate SDEmax; estimated (1/day)") # Table 1 SDEmax = 0.30 (RSE 18.3%)
     lsd_ec50 <- log(24.9); label("Rifampicin Cc at half SDEmax; estimated (mg/L)") # Table 1 SDEC50 = 24.9 (RSE 36.5%)
     lnd_emax <- log(1.93); label("Maximum drug-induced non-multiplying state kill rate NDEmax; estimated (1/day)") # Table 1 NDEmax = 1.93 (RSE 10.8%)
@@ -228,13 +232,13 @@ AyounAlsoud_2023_rifampicin <- function() {
 
     # --- 5. MTP individual parameters.
     kgrow <- exp(lkgrow)
-    kfslin <- exp(lkfslin)
-    kfn <- exp(lkfn)
-    ksf <- exp(lksf)
-    ksn <- exp(lksn)
-    kns <- exp(lkns)
+    k_fast_slow_time_slope <- exp(lk_fast_slow_time_slope)
+    k_fast_nonm <- exp(lk_fast_nonm)
+    k_slow_fast <- exp(lk_slow_fast)
+    k_slow_nonm <- exp(lk_slow_nonm)
+    k_nonm_slow <- exp(lk_nonm_slow)
     bmax <- exp(lbmax + etalbmax)
-    fdk <- exp(lfdk)
+    kkill_fast <- exp(lkkill_fast)
     sd_emax <- exp(lsd_emax)
     sd_ec50 <- exp(lsd_ec50)
     nd_emax <- exp(lnd_emax)
@@ -245,24 +249,24 @@ AyounAlsoud_2023_rifampicin <- function() {
     #        Alsoud 2023 assumes infection at t = 0 and treatment start at
     #        t = 150 days, so user event tables should set the first dose at
     #        t = 150 day.
-    kfs <- kfslin * t
+    k_fast_slow <- k_fast_slow_time_slope * t
 
     # --- 7. Rifampicin drug effects (Ayoun Alsoud 2023 Table 1). Linear
     #        (second-order) death on fast; Emax death on slow and
     #        non-multiplying. No effect on fast-multiplying growth.
-    fd_drug <- fdk * Cc
+    fd_drug <- kkill_fast * Cc
     sd_drug <- sd_emax * Cc / (sd_ec50 + Cc)
     nd_drug <- nd_emax * Cc / (nd_ec50 + Cc)
 
     # --- 8. MTP three-state ODE system (Clewe 2016 / Ayoun Alsoud 2023
     #        Eqs. 1-4). Gompertz growth of the fast sub-state saturates the
     #        total population at bmax. The 1e-6 floor avoids log(0).
-    total_bact <- fast + slow + nonm + 1e-6
-    d/dt(fast) <- kgrow * fast * log(bmax / total_bact) -
-      kfs * fast - kfn * fast + ksf * slow - fd_drug * fast
-    d/dt(slow) <- kfs * fast - ksf * slow - ksn * slow + kns * nonm - sd_drug * slow
-    d/dt(nonm) <- kfn * fast + ksn * slow - kns * nonm - nd_drug * nonm
-    fast(0) <- exp(lf0)
+    bact_total <- fast + slow + nonm + 1e-6
+    d/dt(fast) <- kgrow * fast * log(bmax / bact_total) -
+      k_fast_slow * fast - k_fast_nonm * fast + k_slow_fast * slow - fd_drug * fast
+    d/dt(slow) <- k_fast_slow * fast - k_slow_fast * slow - k_slow_nonm * slow + k_nonm_slow * nonm - sd_drug * slow
+    d/dt(nonm) <- k_fast_nonm * fast + k_slow_nonm * slow - k_nonm_slow * nonm - nd_drug * nonm
+    fast(0) <- exp(lrbase_fast)
     slow(0) <- exp(lrbase)
     nonm(0) <- 0
 

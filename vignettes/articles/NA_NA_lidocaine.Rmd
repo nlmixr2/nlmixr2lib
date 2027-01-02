@@ -419,7 +419,7 @@ covariate set.
   dataset; the model uses `S1A2 == 3` as a binary switch, matching the
   source `.ctl` `IF(S1A2.EQ.3)P5=0` line exactly. The exact
   protocol-specific meaning of each level is not recoverable from the
-  bundle, so the `inst/references/covariate-columns.md` entries for
+  bundle, so the `data-raw/registers/covariates/` entries for
   `DLVL` and `S1A2` are scope: specific.
 * **Lidocaine has no direct elimination pathway in this model.** All
   lidocaine clearance is captured by the parallel metabolism to MEGX

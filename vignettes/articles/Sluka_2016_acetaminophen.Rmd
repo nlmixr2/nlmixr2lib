@@ -84,7 +84,7 @@ below collect them.
 | `fup` | 0.8 | Table 2 `pbpk_Fup` |
 | `bpr` | 1.09 | Table 2 `pbpk_Rb2p` |
 | `lkp_liver`, `lkp_kidney`, `lkp_other` | log(1), log(1), log(1.6) | Table 2 `pbpk_Kl2p`, `pbpk_Kk2p`, `pbpk_Kr2p` |
-| `qgfr` | 0.714 L/h | Table 2 `pbpk_Qgfr`; S1 File Table 10 REFSIM |
+| `cl_glomerular_filtration` | 0.714 L/h | Table 2 `pbpk_Qgfr`; S1 File Table 10 REFSIM |
 | `kmet` | 9.5 1/h | deposited SBML `CLmetabolism` (not printed in the paper tables) |
 | ODEs | n/a | Table 1 rate equations; SBML reactions J1 to J13 |
 | `Cvenous` | venous / v_venous | Fig 4 y-axis "Venous APAP" |
@@ -100,7 +100,7 @@ below collect them.
 | `lvmax_cyp2e1`, `lkm_cyp2e1` | log(0.00002 mmol/L/s), log(1.29 mmol/L) | Table 6 `sc_Vmax_2E1_APAP`, `sc_Km_2E1_APAP` |
 | `k_napqi_gsh` | 0.1 L/mmol/s | Table 6 `sc_kNAPQIGSH`; unit from the SBML |
 | `ksyn_gsh` | 0.0001 1/s | Table 6 `sc_kGsh`; unit from the SBML |
-| `gsh0`, `gshmax` | 9.9, 10 mmol/L | Table 6 `GSH0`, `GSHmax` |
+| `rbase_gsh`, `gshmax` | 9.9, 10 mmol/L | Table 6 `GSH0`, `GSHmax` |
 | ODEs | n/a | Table 5 rate equations; SBML reactions J0 to J4 |
 
 # Whole-body PBPK module

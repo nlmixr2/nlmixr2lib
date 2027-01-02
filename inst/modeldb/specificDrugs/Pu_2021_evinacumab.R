@@ -32,7 +32,7 @@ Pu_2021_evinacumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (healthy volunteer reference)",
-      notes = "Time-fixed per subject. Multiplicative log-effect on Vmax: HoFH patients exhibit ~25% lower target-mediated Vmax than the HV reference (Pu 2021 Table 1: theta = -0.289, exp(-0.289) ~= 0.749). Renamed from source column DISTYPN to canonical DIS_HOFH per inst/references/covariate-columns.md.",
+      notes = "Time-fixed per subject. Multiplicative log-effect on Vmax: HoFH patients exhibit ~25% lower target-mediated Vmax than the HV reference (Pu 2021 Table 1: theta = -0.289, exp(-0.289) ~= 0.749). Renamed from source column DISTYPN to canonical DIS_HOFH per data-raw/registers/covariates/.",
       source_name = "DISTYPN"
     ),
     ANGPTL3 = list(
@@ -40,7 +40,7 @@ Pu_2021_evinacumab <- function() {
       units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline only (per-subject time-fixed). Power-form effect on Vmax with reference 0.08 mg/L (Pu 2021 typical-patient median, paper text). Higher baseline target predicts a faster saturable elimination; biologically consistent with evinacumab being co-cleared along with bound ANGPTL3. Bioanalytical assay detects free + target-bound ANGPTL3 after acid pretreatment of serum (Pu 2021 Methods, LLOQ 0.0195 mg/L). Renamed from source column ANGBL to canonical ANGPTL3 per inst/references/covariate-columns.md.",
+      notes = "Baseline only (per-subject time-fixed). Power-form effect on Vmax with reference 0.08 mg/L (Pu 2021 typical-patient median, paper text). Higher baseline target predicts a faster saturable elimination; biologically consistent with evinacumab being co-cleared along with bound ANGPTL3. Bioanalytical assay detects free + target-bound ANGPTL3 after acid pretreatment of serum (Pu 2021 Methods, LLOQ 0.0195 mg/L). Renamed from source column ANGBL to canonical ANGPTL3 per data-raw/registers/covariates/.",
       source_name = "ANGBL"
     ),
     LDLC = list(
@@ -48,7 +48,7 @@ Pu_2021_evinacumab <- function() {
       units = "mg/dL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline only (per-subject time-fixed). Used in two roles in this model: (1) initialises the indirect-response LDL state (LDL(0) <- LDLC), and (2) drives a power-form effect on IC50 with reference 211 mg/dL (Pu 2021 Table 2 footnote). Patients with higher baseline LDL-C are more sensitive to evinacumab (smaller IC50). Renamed from source column LDLBL to canonical LDLC per inst/references/covariate-columns.md.",
+      notes = "Baseline only (per-subject time-fixed). Used in two roles in this model: (1) initialises the indirect-response LDL state (LDL(0) <- LDLC), and (2) drives a power-form effect on IC50 with reference 211 mg/dL (Pu 2021 Table 2 footnote). Patients with higher baseline LDL-C are more sensitive to evinacumab (smaller IC50). Renamed from source column LDLBL to canonical LDLC per data-raw/registers/covariates/.",
       source_name = "LDLBL"
     ),
     RACE_WHITE = list(
@@ -56,7 +56,7 @@ Pu_2021_evinacumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (White; reference for the typical-value PD parameter Imax = 0.7435)",
-      notes = "Multiplicative effect on Imax: non-White subjects have a lower maximum drug-induced inhibitory effect on LDL-C production than the White reference (Pu 2021 Table 2: theta = -0.191, exp(-0.191) ~= 0.83 multiplier when non-White). Source paper (and supplementary control stream) used a binary White-vs-other dichotomy; the typical-value reference is the White (RACE_WHITE = 1) subgroup, which is the inverse of the Lin 2024 use of the same canonical column. Renamed from source column RAC1 (where RAC1 = 1 means non-White / others) to canonical RACE_WHITE per inst/references/covariate-columns.md; the model uses (1 - RACE_WHITE) inline so the parameter values reproduce the published equations as-is.",
+      notes = "Multiplicative effect on Imax: non-White subjects have a lower maximum drug-induced inhibitory effect on LDL-C production than the White reference (Pu 2021 Table 2: theta = -0.191, exp(-0.191) ~= 0.83 multiplier when non-White). Source paper (and supplementary control stream) used a binary White-vs-other dichotomy; the typical-value reference is the White (RACE_WHITE = 1) subgroup, which is the inverse of the Lin 2024 use of the same canonical column. Renamed from source column RAC1 (where RAC1 = 1 means non-White / others) to canonical RACE_WHITE per data-raw/registers/covariates/; the model uses (1 - RACE_WHITE) inline so the parameter values reproduce the published equations as-is.",
       source_name = "RAC1"
     )
   )

@@ -104,7 +104,7 @@ Li_2024_ceftazidime <- function() {
       description = "Serum uric acid",
       units = "umol/L",
       type = "continuous",
-      notes = "Li 2024 Table 1 mean 317.11 umol/L (SD 160.70), median 265.3, range 38-789. Screened per Sect. 2.5; did not reach forward selection. Recorded under the source paper's own column name because serum uric acid has no entry in inst/references/covariate-columns.md; no canonical is proposed here since no shipped model retains it as a covariate (same treatment as Nie_2023_nalbuphine.R).",
+      notes = "Li 2024 Table 1 mean 317.11 umol/L (SD 160.70), median 265.3, range 38-789. Screened per Sect. 2.5; did not reach forward selection. Recorded under the source paper's own column name because serum uric acid has no entry in data-raw/registers/covariates/; no canonical is proposed here since no shipped model retains it as a covariate (same treatment as Nie_2023_nalbuphine.R).",
       source_name = "UA"
     ),
     ALT = list(

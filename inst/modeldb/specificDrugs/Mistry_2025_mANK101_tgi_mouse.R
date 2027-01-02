@@ -92,7 +92,7 @@ Mistry_2025_mANK101_tgi_mouse <- function() {
     # Plasma IFN-gamma kinetic cascade (Supplementary Table S4 verbatim).
     # ---------------------------------------------------------------------
     lktr <- log(2.19); label("Intratumoral mANK-101 signaling transit rate ka,1 (1/day)") # Supplementary Table S4: ka,1 = 2.19 (16% RSE) 1/day
-    lka <- log(0.35); label("Release rate constant of tumor IFN-gamma into plasma ka,2 (1/day)") # Supplementary Table S4: ka,2 = 0.35 (15% RSE) 1/day
+    lkrel_ifng <- log(0.35); label("Release rate constant of tumor IFN-gamma into plasma ka,2 (1/day)") # Supplementary Table S4: ka,2 = 0.35 (15% RSE) 1/day
     lkel <- log(4.92); label("First-order plasma IFN-gamma elimination rate constant ke (1/day)") # Supplementary Table S4: ke = 4.92 (5% RSE) 1/day
 
     # Constants omitted from printed ODEs and Table S4, uniquely reconstructed
@@ -121,7 +121,7 @@ Mistry_2025_mANK101_tgi_mouse <- function() {
 
   model({
     ktr <- exp(lktr)
-    ka <- exp(lka)
+    krel_ifng <- exp(lkrel_ifng)
     kel <- exp(lkel)
     tlag <- exp(ltlag)
     fdepot <- exp(lfdepot)
@@ -139,8 +139,8 @@ Mistry_2025_mANK101_tgi_mouse <- function() {
     # ifng_obs = c0 + ifng_induced).
     d/dt(depot) <- -ktr * depot
     d/dt(transit1) <- ktr * depot - ktr * transit1
-    d/dt(transit2) <- ktr * transit1 - ka * transit2
-    d/dt(ifng) <- kel * c0 + ka * transit2 - kel * ifng
+    d/dt(transit2) <- ktr * transit1 - krel_ifng * transit2
+    d/dt(ifng) <- kel * c0 + krel_ifng * transit2 - kel * ifng
 
     f(depot) <- fdepot
     alag(depot) <- tlag

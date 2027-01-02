@@ -253,7 +253,7 @@ Said_2025_imatinib <- function() {
     #   unbound imatinib    sigma^2 = 0.176  -> sqrt = 0.419524
     #   total DM-imatinib   sigma^2 = 0.0501 -> sqrt = 0.223830
     expSd        <- 0.320936 ; label("Exponential (log-scale) residual SD for total imatinib Cc (unitless)")            # Said 2025 Data S1 $SIGMA 0.103 ;CT
-    expSd_Cu     <- 0.419524 ; label("Exponential (log-scale) residual SD for unbound imatinib Cu (unitless)")          # Said 2025 Data S1 $SIGMA 0.176 ;CF
+    expSd_Cc_unbound     <- 0.419524 ; label("Exponential (log-scale) residual SD for unbound imatinib Cu (unitless)")          # Said 2025 Data S1 $SIGMA 0.176 ;CF
     expSd_ndmima <- 0.223830 ; label("Exponential (log-scale) residual SD for total DM-imatinib Cc_ndmima (unitless)")  # Said 2025 Data S1 $SIGMA 0.0501 ;CM
   })
 
@@ -297,11 +297,11 @@ Said_2025_imatinib <- function() {
 
     # Closed-form positive root of the instantaneous-binding equilibrium
     # (Said 2025 Equation 2 / Data S1 $DES C2).
-    Cu <- 0.5 * ((Cc - bmax - kd) + sqrt((Cc - bmax - kd)^2 + 4 * kd * Cc))
+    Cc_unbound <- 0.5 * ((Cc - bmax - kd) + sqrt((Cc - bmax - kd)^2 + 4 * kd * Cc))
 
     # The 1e-6 guard reproduces Data S1 $DES `FU = C2/(C2T + 1E-6)` and keeps
     # fu finite at Cc = 0, where the numerator is also 0.
-    fu <- Cu / (Cc + 1e-6)
+    fu <- Cc_unbound / (Cc + 1e-6)
 
     # ---- Saturable AAG binding of DM-imatinib ---------------------------
     # The metabolite binds AAG with the SAME Kd as the parent, including the
@@ -310,9 +310,9 @@ Said_2025_imatinib <- function() {
     # limitations; Data S1 $DES uses KD in the CM2 expression).
     Cc_ndmima <- 1000 * central_ndmima / vc_ndmima
     bmax_ndmima <- 11400 * AAG
-    Cu_ndmima <- 0.5 * ((Cc_ndmima - bmax_ndmima - kd) +
+    Cc_ndmima_unbound <- 0.5 * ((Cc_ndmima - bmax_ndmima - kd) +
                         sqrt((Cc_ndmima - bmax_ndmima - kd)^2 + 4 * kd * Cc_ndmima))
-    fu_ndmima <- Cu_ndmima / (Cc_ndmima + 1e-6)
+    fu_ndmima <- Cc_ndmima_unbound / (Cc_ndmima + 1e-6)
 
     # ---- ODE system (Data S1 $DES) --------------------------------------
     # The unbound fraction drives elimination, metabolite formation, AND the
@@ -345,7 +345,7 @@ Said_2025_imatinib <- function() {
     # an additive error on the log scale is an exponential (log-normal)
     # residual in nlmixr2.
     Cc        ~ lnorm(expSd)
-    Cu        ~ lnorm(expSd_Cu)
+    Cc_unbound        ~ lnorm(expSd_Cc_unbound)
     Cc_ndmima ~ lnorm(expSd_ndmima)
   })
 }

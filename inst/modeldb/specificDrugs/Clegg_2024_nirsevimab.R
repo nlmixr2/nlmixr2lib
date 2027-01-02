@@ -7,7 +7,7 @@ Clegg_2024_nirsevimab <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("t50_cl")
+  paper_specific_parameters <- c("f_cl_birth")
 
   compartmentData <- list(
     depot = list(analyte = "nirsevimab", units = "mg", specimen = "administration site", verified = FALSE),
@@ -37,7 +37,7 @@ Clegg_2024_nirsevimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = White or Native Hawaiian/Pacific Islander",
-      notes = "Clegg 2024 composite Black/Other group on CL. Renamed from source column BLACK_OTH to the canonical RACE_BLACK_OTH per covariate-columns.md.",
+      notes = "Clegg 2024 composite Black/Other group on CL. Renamed from source column BLACK_OTH to the canonical RACE_BLACK_OTH per data-raw/registers/covariates/.",
       source_name = "BLACK_OTH"
     ),
     RACE_ASIAN_AMIND_MULTI = list(
@@ -45,7 +45,7 @@ Clegg_2024_nirsevimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = White, Black/African American, Native Hawaiian/Pacific Islander, or Other",
-      notes = "Applied to both CL and V2 with different coefficients. Renamed from source column ASIAN_AMIND_MULTI to the canonical RACE_ASIAN_AMIND_MULTI per covariate-columns.md.",
+      notes = "Applied to both CL and V2 with different coefficients. Renamed from source column ASIAN_AMIND_MULTI to the canonical RACE_ASIAN_AMIND_MULTI per data-raw/registers/covariates/.",
       source_name = "ASIAN_AMIND_MULTI"
     ),
     SEASON2 = list(
@@ -61,7 +61,7 @@ Clegg_2024_nirsevimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ADA-negative)",
-      notes = "Multiplicative effect on CL. Renamed from source column ADA to the canonical ADA_POS per covariate-columns.md.",
+      notes = "Multiplicative effect on CL. Renamed from source column ADA to the canonical ADA_POS per data-raw/registers/covariates/.",
       source_name = "ADA"
     )
   )
@@ -97,8 +97,8 @@ Clegg_2024_nirsevimab <- function() {
     cov_wt_vc_vp <- 0.84;  label("Shared allometric exponent on Vc and Vp (unitless)")
 
     # Maturation parameters for CL (asymptotic function centered at term birth: PAGE = 40/4.35 months)
-    beta_cl <- 0.364; label("Fraction of mature CL at birth for a term infant; GA 40 weeks (unitless)")
-    t50_cl  <- 14.8;  label("Maturation half-life for CL (month)")
+    f_cl_birth <- 0.364; label("Fraction of mature CL at birth for a term infant; GA 40 weeks (unitless)")
+    thalf_maturation_cl  <- 14.8;  label("Maturation half-life for CL (month)")
 
     # Race effects on CL
     # Reference group: White or Native Hawaiian/Pacific Islander
@@ -125,7 +125,7 @@ Clegg_2024_nirsevimab <- function() {
   model({
     # Maturation function for CL, centered at term birth (PAGE = 40/4.35 months)
     page_centered <- PAGE - 40 / 4.35
-    maturation_cl <- 1 - (1 - beta_cl) * exp(-page_centered * log(2) / t50_cl)
+    maturation_cl <- 1 - (1 - f_cl_birth) * exp(-page_centered * log(2) / thalf_maturation_cl)
 
     # Race effects on CL and Vc (multiplicative; reference groups above)
     race_cl <- 1 + cov_black_oth_cl * RACE_BLACK_OTH + cov_asian_amind_multi_cl * RACE_ASIAN_AMIND_MULTI

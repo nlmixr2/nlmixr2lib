@@ -105,7 +105,7 @@ Bukkems_2022_doravirine_placentaperfusion_closedopen <- function() {
     label("Fetal part of the placenta as a fraction of cotyledon volume (fraction)") # Online Resource 17: 'VFP, mL 3.63, 8.25% of total placental volume'
     fu <- fixed(0.529)
     label("Ex vivo fraction unbound in the perfusion buffer, FU (fraction)") # Online Resource 17: 'FU 0.529, Measured'
-    fu_pb <- fixed(0.01)
+    fu_placental_barrier <- fixed(0.01)
     label("Fraction unbound in the placental barrier, FUp (fraction)") # Online Resource 17: 'FUp 0.01, Estimated with Simcyp PBPK simulator version 20'
 
     # ------------------------------------------------------------------
@@ -167,11 +167,11 @@ Bukkems_2022_doravirine_placentaperfusion_closedopen <- function() {
     # the states are amounts (ug).
     d/dt(maternal_reservoir) <- q_mat * (c_mp - c_mr)
     d/dt(maternal_placenta) <- q_mat * ((1 - open_mat) * c_mr - c_mp) +
-      cl_passive_diffusion_maternal * (c_pb * fu_pb - c_mp * fu)
-    d/dt(placental_barrier) <- cl_passive_diffusion_maternal * (c_mp * fu - c_pb * fu_pb) +
-      cl_passive_diffusion_fetal * (c_fp * fu - c_pb * fu_pb)
+      cl_passive_diffusion_maternal * (c_pb * fu_placental_barrier - c_mp * fu)
+    d/dt(placental_barrier) <- cl_passive_diffusion_maternal * (c_mp * fu - c_pb * fu_placental_barrier) +
+      cl_passive_diffusion_fetal * (c_fp * fu - c_pb * fu_placental_barrier)
     d/dt(fetal_placenta) <- q_fet * ((1 - open_fet) * c_fr - c_fp) +
-      cl_passive_diffusion_fetal * (c_pb * fu_pb - c_fp * fu)
+      cl_passive_diffusion_fetal * (c_pb * fu_placental_barrier - c_fp * fu)
     d/dt(fetal_reservoir) <- q_fet * (c_fp - c_fr)
 
     # Observed: total doravirine in the closed reservoir and in the open-side

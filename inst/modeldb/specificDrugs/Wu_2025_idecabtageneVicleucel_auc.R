@@ -151,6 +151,8 @@ Wu_2025_idecabtageneVicleucel_auc <- function() {
     notes = "Ide-cel arm of KarMMa-3, CK data cutoff 1 March 2022; 225 infused, 220 with evaluable exposure parameters. Transgene levels by droplet digital PCR (LLOQ 40 copies/ug); NCA in Phoenix WinNonlin 8.3.5. The paper notes that the KarMMa (phase 2) and KarMMa-3 exposures used different bioanalytical methods and were not compared directly. Baseline covariates: Table S3."
   )
 
+  paper_specific_parameters <- c("lauc_ref")
+
   ini({
     # Wu 2025 Table S4, 'Parameter Estimates of Dose-log(AUC0-28D)
     # Full/Final Model' (natural log; the final model equals the full

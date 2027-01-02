@@ -165,7 +165,7 @@ Chandasana_2024b_dolutegravir <- function() {
     # WEEKS (Chandasana 2024 Table 2 footnote: PMA (weeks) = PNA (years) * 52 +
     # 40); the canonical PAGE column is postmenstrual age in MONTHS, so convert
     # with 1 month = 30.4375 / 7 = 4.348125 weeks, matching the PAGE schema in
-    # inst/references/covariate-columns.md.
+    # data-raw/registers/covariates/.
     pma_weeks <- PAGE * 4.348125
     fmat <- pma_weeks^hill_mat / (pma_weeks^hill_mat + tmat50^hill_mat)
 

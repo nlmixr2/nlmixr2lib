@@ -214,14 +214,14 @@ Ouerdani_2025_ibrutinib <- function() {
     # in nM: C2 = 1000 * fu * (A2/V2) / MW with A2/V2 in ug/L and the
     # molecular weight 440.5 g/mol (Ouerdani 2025 equation following Eq. 8).
     Cc <- 1000 * central / vc
-    Cu <- fu * Cc
-    Cu_nM <- 1000 * Cu / 440.5
+    Cc_unbound <- fu * Cc
+    Cc_unbound_nM <- 1000 * Cc_unbound / 440.5
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(target) <- ksyn - kon * target * Cu_nM + koff * complex - kdeg * target
-    d/dt(complex) <- kon * target * Cu_nM - koff * complex - kinact * complex
+    d/dt(target) <- ksyn - kon * target * Cc_unbound_nM + koff * complex - kdeg * target
+    d/dt(complex) <- kon * target * Cc_unbound_nM - koff * complex - kinact * complex
     d/dt(complex_covalent) <- kinact * complex - kdeg * complex_covalent
 
     target(0) <- rbase_target

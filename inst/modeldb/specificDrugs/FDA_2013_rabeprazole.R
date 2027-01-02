@@ -160,7 +160,7 @@ FDA_2013_rabeprazole <- function() {
     ltm50_cl <- fixed(log(0.283)); label("Age at 50% of adult CL, TM50 (year)") # Table 4 theta12 'AGE50 (yrs)' on CL 0.283 FIX
     lhill_cl <- log(1.62); label("Hill coefficient of the CL age-maturation function (unitless)") # Table 4 theta11 'gamma AGE' on CL 1.62 (%SE 20.1)
     cov_wt_vc <- 0.370; label("Power exponent of WT/70 on Vc (unitless)") # Table 4 theta16 'Effect of weight' on Vc 0.370 (%SE 14.5)
-    ltm50_vc <- log(0.310); label("Age at 50% of adult Vc, TM50 (year)") # Table 4 theta14 'AGE50 (yrs)' on Vc 0.310 (%SE 29.6)
+    lage50_vc <- log(0.310); label("Age at 50% of adult Vc, TM50 (year)") # Table 4 theta14 'AGE50 (yrs)' on Vc 0.310 (%SE 29.6)
     lhill_vc <- log(1.01); label("Hill coefficient of the Vc age-maturation function (unitless)") # Table 4 theta13 'gamma AGE' on Vc 1.01 (%SE 21.0)
 
     # Bioavailability by formulation (absolute; IV data in the fit)
@@ -214,8 +214,8 @@ FDA_2013_rabeprazole <- function() {
     tm50_cl <- exp(ltm50_cl)
     fmat_cl <- AGE^hill_cl / (tm50_cl^hill_cl + AGE^hill_cl)
     hill_vc <- exp(lhill_vc)
-    tm50_vc <- exp(ltm50_vc)
-    fmat_vc <- AGE^hill_vc / (tm50_vc^hill_vc + AGE^hill_vc)
+    age50_vc <- exp(lage50_vc)
+    fmat_vc <- AGE^hill_vc / (age50_vc^hill_vc + AGE^hill_vc)
 
     cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fmat_cl
     vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * fmat_vc

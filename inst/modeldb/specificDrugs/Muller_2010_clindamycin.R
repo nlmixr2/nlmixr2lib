@@ -170,6 +170,8 @@ Muller_2010_clindamycin <- function() {
   # term.
   paper_specific_residual_sds <- c("propSdBase")
 
+  paper_specific_parameters <- c("lsd_scale_residual")
+
   ini({
     # ============================================================
     # Structural PK parameters (Muller 2010 Table 3, "Structural
@@ -208,8 +210,8 @@ Muller_2010_clindamycin <- function() {
     # with a typical-value fixed effect, and etalrv carries the
     # reported variance.
     # ============================================================
-    lrv     <- fixed(log(1));  label("Residual-variability scaling anchor (unitless)")           # structural anchor; pairs etalrv with a typical-value fixed effect
-    etalrv  ~ 0.306             # Table 3 IIV in error = 0.306 (RSE 50.0%, 95% CI 0.00612-0.606)
+    lsd_scale_residual     <- fixed(log(1));  label("Residual-variability scaling anchor (unitless)")           # structural anchor; pairs etalrv with a typical-value fixed effect
+    etalsd_scale_residual  ~ 0.306             # Table 3 IIV in error = 0.306 (RSE 50.0%, 95% CI 0.00612-0.606)
 
     # ============================================================
     # Residual variability (Muller 2010 Table 3 "Residual variability"
@@ -256,7 +258,7 @@ Muller_2010_clindamycin <- function() {
     # log-normal eta: propSd = propSdBase * exp(lrv + etalrv). lrv is
     # a fixed log-anchor pairing etalrv with a typical-value fixed
     # effect (matches the Dogterom_2018_asenapine.R precedent).
-    propSd <- propSd_base * exp(lrv + etalrv)
+    propSd <- propSd_base * exp(lsd_scale_residual + etalsd_scale_residual)
     Cc ~ prop(propSd)
   })
 }

@@ -1,0 +1,10 @@
+names:
+- lumen
+type_qualifier: sub-place
+role: 'The lumen of a hollow organ: gut contents, airway surface, tubular fluid.'
+example_models:
+- Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R
+- Asaumi_2022_quinidine_rifampicin_pbpk.R
+- Babaev_2025a_losartan.R
+gloss: sub-place word
+section: Sub-places

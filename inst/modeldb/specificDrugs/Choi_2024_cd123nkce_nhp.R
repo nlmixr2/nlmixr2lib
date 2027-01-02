@@ -88,6 +88,8 @@ Choi_2024_cd123nkce_nhp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("nkp46_receptors", "cd123_receptors", "ltarget_scale", "ltarget_exp", "lpow_tolerance")
+
   ini({
     # Linear PK, per kg body weight (Table 1, in vivo NHP column; estimated)
     lcl <- log(0.32)
@@ -106,7 +108,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     label("Molecular weight of CD123-NKCE (g/mol)") # Table S2: MW = 1,49,000 g/mol
 
     # Anti-drug antibodies (Table 1 NHP; estimated)
-    ltada <- log(333)
+    ltdelay_ada <- log(333)
     label("Onset time of emergent anti-drug antibodies (h)") # Table 1 NHP: TADA = 333 (RSE 4.11%)
     lkel_ada <- log(1.94)
     label("CD123-NKCE elimination rate constant due to anti-drug antibodies (1/h)") # Table 1 NHP: KADA = 1.94 (RSE 84.9%)
@@ -148,7 +150,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     label("First-order growth rate constant of CD123+ cells (1/h)") # Table 1 NHP: kg = 0.31 (RSE 50%)
     lktol <- log(0.0032)
     label("Rate constant of the tolerance moderator of CD123+ cell regrowth (1/h)") # Table 1 NHP: ktol = 0.0032 (RSE 55.9%)
-    ldelta_tol <- log(0.18)
+    lpow_tolerance <- log(0.18)
     label("Power coefficient of the tolerance feedback on CD123+ cell growth (unitless)") # Table 1 NHP: delta = 0.18 (RSE 32.4%)
 
     # NK-cell redistribution (Table 1 NHP; Appendix S1 Eq 19)
@@ -171,13 +173,13 @@ Choi_2024_cd123nkce_nhp <- function() {
     etalvc ~ 0.0169 # Table 1 NHP: IIV V1 = 0.130 (RSE 31.3%)
     etalvp ~ 0.0676 # Table 1 NHP: IIV V2 = 0.26 (RSE 57.8%)
     etalogitfdepot ~ 0.0784 # Table 1 NHP: IIV F = 0.28 (RSE 55.2%), logit scale
-    etaltada ~ 0.04 # Table 1 NHP: IIV TADA = 0.20 (RSE 15.1%)
+    etaltdelay_ada ~ 0.04 # Table 1 NHP: IIV TADA = 0.20 (RSE 15.1%)
     etalkel_ada ~ 17.7241 # Table 1 NHP: IIV KADA = 4.21 (RSE 17.7%)
     etalksyn ~ 0.3249 # Table 1 NHP: IIV kinTP = 0.57 (RSE 22.6%)
     etaltarget_scale ~ 0.3721 # Table 1 NHP: IIV alpha = 0.61 (RSE 19.8%)
     etalkgrow ~ 0.6889 # Table 1 NHP: IIV kg = 0.83 (RSE 26.8%)
     etalktol ~ 2.6569 # Table 1 NHP: IIV ktol = 1.63 (RSE 43.6%)
-    etaldelta_tol ~ 0.2809 # Table 1 NHP: IIV delta = 0.53 (RSE 35.5%)
+    etalpow_tolerance ~ 0.2809 # Table 1 NHP: IIV delta = 0.53 (RSE 35.5%)
   })
 
   model({
@@ -191,7 +193,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     vp <- exp(lvp + etalvp)
     ka <- exp(lka)
     fdepot <- expit(logitfdepot + etalogitfdepot)
-    tada <- exp(ltada + etaltada)
+    tdelay_ada <- exp(ltdelay_ada + etaltdelay_ada)
     kel_ada <- exp(lkel_ada + etalkel_ada)
 
     kint <- exp(lkint)
@@ -203,7 +205,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     hill <- exp(lhill)
     kgrow <- exp(lkgrow + etalkgrow)
     ktol <- exp(lktol + etalktol)
-    delta_tol <- exp(ldelta_tol + etaldelta_tol)
+    pow_tolerance <- exp(lpow_tolerance + etalpow_tolerance)
     kout <- exp(lkout)
     slope_nk <- exp(lslope_nk)
 
@@ -217,7 +219,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     # first-order elimination and the IV and SC inputs to central stop. The
     # onset is a model event, so the solver restarts at TADA instead of
     # stepping across the switch.
-    mtime(t_ada) <- tada
+    mtime(t_ada) <- tdelay_ada
     ada_on <- 0
     if (t >= t_ada) ada_on <- 1
 
@@ -227,32 +229,32 @@ Choi_2024_cd123nkce_nhp <- function() {
     kdeg_target <- ksyn / target0
 
     # Free drug and free receptors on circulating cells (nmol/L)
-    cfree <- central / vc
-    efree <- nkcell_central * nkp46_receptors * 1e6 / navo - drug_nkp46_central - trimer
-    tfree <- cd123cell_central * cd123_receptors * 1e6 / navo - drug_cd123_central - trimer
+    Cc_unbound <- central / vc
+    nkp46_unbound <- nkcell_central * nkp46_receptors * 1e6 / navo - drug_nkp46_central - trimer
+    cd123_unbound <- cd123cell_central * cd123_receptors * 1e6 / navo - drug_cd123_central - trimer
 
     # Binding flux on free drug (nmol/L/h; Appendix S1 Eq 14 binding terms)
-    bind <- -kon1 * cfree * efree + koff1 * drug_nkp46_central -
-      kon2 * cfree * tfree + koff2 * drug_cd123_central -
-      kon2 * cfree * target + koff2 * complex
+    bind <- -kon1 * Cc_unbound * nkp46_unbound + koff1 * drug_nkp46_central -
+      kon2 * Cc_unbound * cd123_unbound + koff2 * drug_cd123_central -
+      kon2 * Cc_unbound * target + koff2 * complex
 
     # PK (Appendix S1 Eqs 11-14), amounts in nmol/kg
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- (1 - ada_on) * ka * depot - cl * cfree - q * cfree + q * peripheral1 / vp +
+    d/dt(central) <- (1 - ada_on) * ka * depot - cl * Cc_unbound - q * Cc_unbound + q * peripheral1 / vp +
       bind * vc - ada_on * kel_ada * central
-    d/dt(peripheral1) <- q * cfree - q * peripheral1 / vp
+    d/dt(peripheral1) <- q * Cc_unbound - q * peripheral1 / vp
 
     # Binding on circulating cells (Appendix S1 Eqs 2, 4 and 15)
-    d/dt(drug_nkp46_central) <- kon1 * cfree * efree - koff1 * drug_nkp46_central -
-      kon2 * tfree * drug_nkp46_central + koff2 * trimer
-    d/dt(drug_cd123_central) <- kon2 * tfree * cfree - koff2 * drug_cd123_central -
-      kon1 * drug_cd123_central * efree + koff1 * trimer - kint * drug_cd123_central
-    d/dt(trimer) <- kon2 * tfree * drug_nkp46_central - koff2 * trimer +
-      kon1 * drug_cd123_central * efree - koff1 * trimer
+    d/dt(drug_nkp46_central) <- kon1 * Cc_unbound * nkp46_unbound - koff1 * drug_nkp46_central -
+      kon2 * cd123_unbound * drug_nkp46_central + koff2 * trimer
+    d/dt(drug_cd123_central) <- kon2 * cd123_unbound * Cc_unbound - koff2 * drug_cd123_central -
+      kon1 * drug_cd123_central * nkp46_unbound + koff1 * trimer - kint * drug_cd123_central
+    d/dt(trimer) <- kon2 * cd123_unbound * drug_nkp46_central - koff2 * trimer +
+      kon1 * drug_cd123_central * nkp46_unbound - koff1 * trimer
 
     # Non-blood CD123 turnover and binding (Appendix S1 Eqs 16-17)
-    d/dt(target) <- ksyn - kdeg_target * target - kon2 * cfree * target + koff2 * complex
-    d/dt(complex) <- kon2 * cfree * target - koff2 * complex - kint * complex
+    d/dt(target) <- ksyn - kdeg_target * target - kon2 * Cc_unbound * target + koff2 * complex
+    d/dt(complex) <- kon2 * Cc_unbound * target - koff2 * complex - kint * complex
     target(0) <- target0
 
     # Synapse floored at 0 as in Table S2 'TBE2 = max(0, TBE)'
@@ -264,7 +266,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     nkcell_central(0) <- rbase_nk
 
     # CD123+ cells with moderator-mediated tolerance (Appendix S1 Eqs 20-21)
-    d/dt(cd123cell_central) <- kgrow * (1 - (moderator1 / rbase_cd123)^delta_tol) * cd123cell_central -
+    d/dt(cd123cell_central) <- kgrow * (1 - (moderator1 / rbase_cd123)^pow_tolerance) * cd123cell_central -
       kkill * cd123cell_central
     d/dt(moderator1) <- ktol * (cd123cell_central - moderator1)
     cd123cell_central(0) <- rbase_cd123
@@ -275,7 +277,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     f(depot) <- fdepot * 1e3 / mw
     f(central) <- (1 - ada_on) * 1e3 / mw
 
-    Cc <- cfree
+    Cc <- Cc_unbound
     cd123_pctcfb <- (cd123cell_central - rbase_cd123) / rbase_cd123 * 100
   })
 }

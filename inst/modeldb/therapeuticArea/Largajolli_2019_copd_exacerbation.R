@@ -120,10 +120,7 @@ Largajolli_2019_copd_exacerbation <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lscale12",
-    "lshape12"
-  )
+  paper_specific_parameters <- c("lscale12", "lshape12", "lscale21", "lshape21", "lscale_drop", "lshape_drop")
 
   population <- list(
     species = "human",

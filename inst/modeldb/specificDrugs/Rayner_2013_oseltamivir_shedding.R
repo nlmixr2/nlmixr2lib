@@ -152,6 +152,8 @@ Rayner_2013_oseltamivir_shedding <- function() {
     )
   )
 
+  paper_specific_parameters <- c("auc_cut1", "auc_cut2")
+
   ini({
     # ==================================================================
     # Rayner 2013 Table 6, final multivariable Cox proportional-hazards

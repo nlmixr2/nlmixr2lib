@@ -61,7 +61,7 @@ The table below collects the entries in one place.
 | `cov_wt_vc_vp` (theta_WT on V2/F and V3/F, shared exponent) | 0.53 | Table 3, Final Model column, WT_V row |
 | `cov_tx_liver_cl` (theta_HEPA on CL/F) | 0.38 | Table 3, Final Model column, Hepatic trans_CL row |
 | `sigm_cl` (Hill coefficient, POD effect on CL/F) | 8.88 | Table 3, Final Model column, "Sigmoidity coefficient for time_CL" row |
-| `t50_cl` (POD at 50% recovery of CL/F) | 6.12 d | Table 3, Final Model column, "Time 50% recovery" row |
+| `pod50_cl` (POD at 50% recovery of CL/F) | 6.12 d | Table 3, Final Model column, "Time 50% recovery" row |
 | `cov_form_syrup_f` (theta_F on syrup formulation) | 0.53 | Table 3, Final Model column, "Bioavailability for syrup formulation" row |
 | IIV CL/F (variance log(0.594^2 + 1) = 0.302) | 59.4% CV | Table 3, Final Model column, IIV on CL/F row |
 | IIV V2/F (variance log(1.332^2 + 1) = 1.020) | 133.2% CV | Table 3, Final Model column, IIV on V2/F row |

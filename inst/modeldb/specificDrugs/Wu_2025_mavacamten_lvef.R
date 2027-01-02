@@ -121,6 +121,8 @@ Wu_2025_mavacamten_lvef <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pow_exposure")
+
   ini({
     # Reference patient: male patient with obstructive HCM, baseline LVEF
     # 72.82%, outside China (Wu 2025 Table 2 row labels and footnote). The
@@ -137,7 +139,7 @@ Wu_2025_mavacamten_lvef <- function() {
     lslope <- log(0.0000615); label("Log typical exposure-response slope kMAVA on Cavg168^qq (1/(ng/mL))") # Table 2 'Log(kMAVA.REF), 1/(ng/mL)' 0.0000615 (RSE 63.8%)
     cov_dis_hcm_srt_slope <- -0.469; label("Additive shift in log kMAVA for the SRT patient type vs obstructive HCM (unitless)") # Table 2 'Log(kMAVA.REF) ~ SRT (%)' -46.9 / 100
     cov_region_china_slope <- -0.871; label("Additive shift in log kMAVA for patients enrolled in China (unitless)") # Table 2 'Log(kMAVA.REF) ~ Chinese (%)' -87.1 / 100
-    pow <- 1.20; label("Exponent qq on Cavg168 (unitless)") # Table 2 'qqREF' 1.20 (RSE 8.37%)
+    pow_exposure <- 1.20; label("Exponent qq on Cavg168 (unitless)") # Table 2 'qqREF' 1.20 (RSE 8.37%)
 
     # LVEF0 IIV is reported as an SD ('SD (LVEF0.REF), %' 3.86 -> 0.0386 on
     # the log scale); kMAVA IIV as %CV, omega^2 = log(1 + CV^2). No
@@ -163,7 +165,7 @@ Wu_2025_mavacamten_lvef <- function() {
         cov_dis_hcm_srt_slope * DIS_HCM_SRT +
         cov_region_china_slope * REGION_CHINA
     )
-    qq <- pow
+    qq <- pow_exposure
 
     lvef <- rbase * (1 - slope * CAV^qq)
 

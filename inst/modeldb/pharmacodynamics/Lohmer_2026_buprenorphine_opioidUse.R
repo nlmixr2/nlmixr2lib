@@ -133,6 +133,8 @@ Lohmer_2026_buprenorphine_opioidUse <- function() {
     notes = "Table 1 (n = 489 Study 1, n = 500 Study 2). 19,811 weekly opioid-use observations (10,943 Study 1, 8,868 Study 2), Results 'Opioid use model'. Race and sex percentages pooled from the per-study Table 1 counts."
   )
 
+  paper_specific_compartments <- c("opioid_use")
+
   ini({
     # Intercepts on the logit of P(no opioid use), one per study (stratum suffix)
     logite0_study1 <- -4.28; label("Intercept alpha on the logit of abstinence, Study 1 (unitless)") # Table 2 'alpha Study 1' = -4.28 (RSE 9.7%)

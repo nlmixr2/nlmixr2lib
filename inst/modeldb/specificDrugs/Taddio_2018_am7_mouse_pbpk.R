@@ -105,32 +105,50 @@ Taddio_2018_am7_mouse_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "k_central_liver_exchange",
+    "k_liver_exchange_central",
+    "kh1h2",
+    "k_liver_deep_gallbladder_intestine",
+    "k_gallbladder_intestine_liver_exchange",
+    "k_central_gallbladder_intestine",
+    "k_central_kidney_exchange",
+    "k_kidney_exchange_central",
+    "kr1r2",
+    "kr2r1",
+    "k_kidney_exchange_urine",
+    "f_central_peripheral1",
+    "k_peripheral1_central",
+    "k_peripheral2_central",
+    "k_central_peripheral_total"
+  )
+
   ini({
     # ---- Hepatobiliary mass-transfer rate constants (1/min) --------------
     # Suppl. Table 1, row 'AM7 Control / Fig. 6A'. Unlike the [11C]MT107 scans,
     # kbg was fitted rather than set to zero for [11C]AM7.
-    kbh1 <- 0.2595; label("Plasma to reversible hepatic pool mass-transfer rate constant (1/min)") # Suppl. Table 1 'kBH1' 0.2595 (Fig. 6B scan: 0.5099)
-    kh1b <- 0.2306; label("Reversible hepatic pool to plasma mass-transfer rate constant (1/min)") # Suppl. Table 1 'KH1B' 0.2306 (Fig. 6B scan: 0.3992)
+    k_central_liver_exchange <- 0.2595; label("Plasma to reversible hepatic pool mass-transfer rate constant (1/min)") # Suppl. Table 1 'kBH1' 0.2595 (Fig. 6B scan: 0.5099)
+    k_liver_exchange_central <- 0.2306; label("Reversible hepatic pool to plasma mass-transfer rate constant (1/min)") # Suppl. Table 1 'KH1B' 0.2306 (Fig. 6B scan: 0.3992)
     kh1h2 <- 0.1569; label("Reversible to irreversible hepatic pool mass-transfer rate constant (1/min)") # Suppl. Table 1 'kH1H2' 0.1569 (Fig. 6B scan: 0.208)
-    kh2g <- 0.0193; label("Irreversible hepatic pool to gallbladder and intestine mass-transfer rate constant (1/min)") # Suppl. Table 1 'kH2G' 0.0193 (Fig. 6B scan: 0.0145)
-    kgh1 <- 0.0397; label("Intestinal reabsorption to reversible hepatic pool mass-transfer rate constant (1/min)") # Suppl. Table 1 'kGH1' 0.0397 (Fig. 6B scan: 0.0226)
-    kbg <- 0.0236; label("Transintestinal plasma to intestine mass-transfer rate constant (1/min)") # Suppl. Table 1 'kBG' 0.0236 (Fig. 6B scan: 0.0107). Table 1 footnote c: contributes 18.3% of the reported CLH for this scan
+    k_liver_deep_gallbladder_intestine <- 0.0193; label("Irreversible hepatic pool to gallbladder and intestine mass-transfer rate constant (1/min)") # Suppl. Table 1 'kH2G' 0.0193 (Fig. 6B scan: 0.0145)
+    k_gallbladder_intestine_liver_exchange <- 0.0397; label("Intestinal reabsorption to reversible hepatic pool mass-transfer rate constant (1/min)") # Suppl. Table 1 'kGH1' 0.0397 (Fig. 6B scan: 0.0226)
+    k_central_gallbladder_intestine <- 0.0236; label("Transintestinal plasma to intestine mass-transfer rate constant (1/min)") # Suppl. Table 1 'kBG' 0.0236 (Fig. 6B scan: 0.0107). Table 1 footnote c: contributes 18.3% of the reported CLH for this scan
 
     # ---- Renal mass-transfer rate constants (1/min) ----------------------
-    kbr1 <- 0.3819; label("Plasma to first renal pool mass-transfer rate constant (1/min)") # Suppl. Table 1 'kBR1' 0.3819 (Fig. 6B scan: 0.4691)
-    kr1b <- 0.2497; label("First renal pool to plasma mass-transfer rate constant (1/min)") # Suppl. Table 1 'kR1B' 0.2497 (Fig. 6B scan: 0.2939)
+    k_central_kidney_exchange <- 0.3819; label("Plasma to first renal pool mass-transfer rate constant (1/min)") # Suppl. Table 1 'kBR1' 0.3819 (Fig. 6B scan: 0.4691)
+    k_kidney_exchange_central <- 0.2497; label("First renal pool to plasma mass-transfer rate constant (1/min)") # Suppl. Table 1 'kR1B' 0.2497 (Fig. 6B scan: 0.2939)
     kr1r2 <- fixed(0); label("First to second renal pool mass-transfer rate constant (1/min)") # Suppl. Table 1 'kR1R2' 0 for this scan; Methods 2.3 set a lower bound of 0 on every k, so the fit returned the bound and the second renal pool stays empty (Fig. 6B scan: 0.0035)
     kr2r1 <- 0.2676; label("Second to first renal pool mass-transfer rate constant (1/min)") # Suppl. Table 1 'kR2R1' 0.2676 (Fig. 6B scan: 0.0655). Unidentifiable while kr1r2 is 0
-    kr1u <- 0.2796; label("First renal pool to urine mass-transfer rate constant (1/min)") # Suppl. Table 1 'kR1U' 0.2796 (Fig. 6B scan: 0.4241)
+    k_kidney_exchange_urine <- 0.2796; label("First renal pool to urine mass-transfer rate constant (1/min)") # Suppl. Table 1 'kR1U' 0.2796 (Fig. 6B scan: 0.4241)
 
     # ---- Peripheral-tissue mass transfer ---------------------------------
     # Figure 2: plasma splits into the fast pool at fbt1 * kbt and into the slow
     # pool at (1 - fbt1) * kbt, so kbt is the total plasma-to-tissue rate
     # constant. Suppl. Table 1 tabulates '1-fBT1' rather than fbt1 itself.
-    kbt <- 0.8149; label("Total plasma to peripheral tissue mass-transfer rate constant (1/min)") # Suppl. Table 1 'kBT' 0.8149 (Fig. 6B scan: 0.4235)
-    fbt1 <- 0.6962; label("Fraction of the plasma to peripheral tissue rate constant directed to the fast pool (unitless)") # Suppl. Table 1 '1-fBT1' 0.3038, so fbt1 = 1 - 0.3038 (Fig. 6B scan: 1-fBT1 = 1, i.e. fbt1 = 0)
-    kt1b <- 163.382; label("Fast peripheral pool to plasma mass-transfer rate constant (1/min)") # Suppl. Table 1 'kT1B' 163.382 (Fig. 6B scan: 110.3334). Very fast, so this pool is effectively in instantaneous equilibrium with plasma
-    kt2b <- 0.1222; label("Slow peripheral pool to plasma mass-transfer rate constant (1/min)") # Suppl. Table 1 'kT2B' 0.1222 (Fig. 6B scan: 0.1948)
+    k_central_peripheral_total <- 0.8149; label("Total plasma to peripheral tissue mass-transfer rate constant (1/min)") # Suppl. Table 1 'kBT' 0.8149 (Fig. 6B scan: 0.4235)
+    f_central_peripheral1 <- 0.6962; label("Fraction of the plasma to peripheral tissue rate constant directed to the fast pool (unitless)") # Suppl. Table 1 '1-fBT1' 0.3038, so fbt1 = 1 - 0.3038 (Fig. 6B scan: 1-fBT1 = 1, i.e. fbt1 = 0)
+    k_peripheral1_central <- 163.382; label("Fast peripheral pool to plasma mass-transfer rate constant (1/min)") # Suppl. Table 1 'kT1B' 163.382 (Fig. 6B scan: 110.3334). Very fast, so this pool is effectively in instantaneous equilibrium with plasma
+    k_peripheral2_central <- 0.1222; label("Slow peripheral pool to plasma mass-transfer rate constant (1/min)") # Suppl. Table 1 'kT2B' 0.1222 (Fig. 6B scan: 0.1948)
 
     # ---- Volumes and physiological constants -----------------------------
     fvol_tissue <- 0.6001; label("Peripheral tissue volume per unit body weight (mL/g)") # Suppl. Table 1 'VTissue/BW' 0.6001 (Fig. 6B scan: 0.6). Estimated during fitting
@@ -156,22 +174,22 @@ Taddio_2018_am7_mouse_pbpk <- function() {
     vtissue <- fvol_tissue * bwg
 
     # ---- Compartment system (Figure 2) -----------------------------------
-    d/dt(central) <- kh1b * liver_exchange - kbh1 * central +
-      kr1b * kidney_exchange - kbr1 * central +
-      kt1b * peripheral1 + kt2b * peripheral2 - kbt * central -
-      kbg * central
-    d/dt(liver_exchange) <- kbh1 * central - kh1b * liver_exchange -
-      kh1h2 * liver_exchange + kgh1 * gallbladder_intestine
-    d/dt(liver_deep) <- kh1h2 * liver_exchange - kh2g * liver_deep
-    d/dt(gallbladder_intestine) <- kh2g * liver_deep + kbg * central -
-      kgh1 * gallbladder_intestine
-    d/dt(kidney_exchange) <- kbr1 * central - kr1b * kidney_exchange -
+    d/dt(central) <- k_liver_exchange_central * liver_exchange - k_central_liver_exchange * central +
+      k_kidney_exchange_central * kidney_exchange - k_central_kidney_exchange * central +
+      k_peripheral1_central * peripheral1 + k_peripheral2_central * peripheral2 - k_central_peripheral_total * central -
+      k_central_gallbladder_intestine * central
+    d/dt(liver_exchange) <- k_central_liver_exchange * central - k_liver_exchange_central * liver_exchange -
+      kh1h2 * liver_exchange + k_gallbladder_intestine_liver_exchange * gallbladder_intestine
+    d/dt(liver_deep) <- kh1h2 * liver_exchange - k_liver_deep_gallbladder_intestine * liver_deep
+    d/dt(gallbladder_intestine) <- k_liver_deep_gallbladder_intestine * liver_deep + k_central_gallbladder_intestine * central -
+      k_gallbladder_intestine_liver_exchange * gallbladder_intestine
+    d/dt(kidney_exchange) <- k_central_kidney_exchange * central - k_kidney_exchange_central * kidney_exchange -
       kr1r2 * kidney_exchange + kr2r1 * kidney_deep -
-      kr1u * kidney_exchange
+      k_kidney_exchange_urine * kidney_exchange
     d/dt(kidney_deep) <- kr1r2 * kidney_exchange - kr2r1 * kidney_deep
-    d/dt(peripheral1) <- fbt1 * kbt * central - kt1b * peripheral1
-    d/dt(peripheral2) <- (1 - fbt1) * kbt * central - kt2b * peripheral2
-    d/dt(urine) <- kr1u * kidney_exchange
+    d/dt(peripheral1) <- f_central_peripheral1 * k_central_peripheral_total * central - k_peripheral1_central * peripheral1
+    d/dt(peripheral2) <- (1 - f_central_peripheral1) * k_central_peripheral_total * central - k_peripheral2_central * peripheral2
+    d/dt(urine) <- k_kidney_exchange_urine * kidney_exchange
 
     # ---- Observables -----------------------------------------------------
     Cc <- central / vplasma
@@ -186,16 +204,16 @@ Taddio_2018_am7_mouse_pbpk <- function() {
     # Table 1 reports CLH for [11C]AM7 as the sum of the equation-2 clearance and
     # the transintestinal clearance kbg * vplasma (footnote c), so cltot below
     # matches the Table 1 'CL total' row.
-    clh <- kbh1 * kh1h2 / (kh1b + kh1h2) * vplasma * 1000
-    clbg <- kbg * vplasma * 1000
-    clr <- kbr1 * kr1u / (kr1b + kr1u) * vplasma * 1000
-    cltot <- clh + clbg + clr
+    clh <- k_central_liver_exchange * kh1h2 / (k_liver_exchange_central + kh1h2) * vplasma * 1000
+    clbg <- k_central_gallbladder_intestine * vplasma * 1000
+    clr <- k_central_kidney_exchange * k_kidney_exchange_urine / (k_kidney_exchange_central + k_kidney_exchange_urine) * vplasma * 1000
+    cl_total <- clh + clbg + clr
     eh <- clh / q_liver
     clr_gfr <- clr / gfr
     # Results 3.2 frames CLR against the maximal renal clearance achievable with
     # transporter-mediated secretion on top of filtration, i.e. renal plasma flow.
     clr_qr <- clr / q_kidney
-    dtissue <- (fbt1 * kbt / kt1b + (1 - fbt1) * kbt / kt2b) * vplasma / vtissue
+    dtissue <- (f_central_peripheral1 * k_central_peripheral_total / k_peripheral1_central + (1 - f_central_peripheral1) * k_central_peripheral_total / k_peripheral2_central) * vplasma / vtissue
 
     Cc ~ prop(propSd)
   })

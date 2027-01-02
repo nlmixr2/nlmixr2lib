@@ -75,6 +75,8 @@ Chirehwa_2017_pyrazinamide <- function() {
     )
   )
 
+  paper_specific_parameters <- c("dcl_day29")
+
   ini({
     # =========================================================================
     # Structural PK parameters -- Chirehwa 2017 Table 2 'Estimated parameter

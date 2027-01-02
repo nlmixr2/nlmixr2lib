@@ -98,7 +98,7 @@ canonical covariate `DIS_DUOD_ULCER`, so every Table 3 estimate is carried into
 Likewise the paper's `Sex` is already coded 1 = female, matching canonical
 `SEXF` directly.
 
-`DIS_DUOD_ULCER` was added to `inst/references/covariate-columns.md` as part of
+`DIS_DUOD_ULCER` was added to `data-raw/registers/covariates/` as part of
 this extraction. It follows the established `DIS_UC` / `DIS_PSORIASIS` /
 `DIS_HAE` pattern of specific-disease-vs-non-disease cohort indicators, and is
 deliberately distinct from `ENDO_ULCER`, which scores mucosal-ulcer activity
@@ -488,7 +488,7 @@ distribution phase.
   than the literature value quoted in the paper" above.
 - **New canonical covariate `DIS_DUOD_ULCER`.** The paper's `Disease status`
   indicator (1 = duodenal ulcer, reference = healthy) had no canonical
-  equivalent in `inst/references/covariate-columns.md`, so `DIS_DUOD_ULCER` was
+  equivalent in `data-raw/registers/covariates/`, so `DIS_DUOD_ULCER` was
   added as part of this extraction, following the `DIS_UC` / `DIS_PSORIASIS` /
   `DIS_HAE` pattern. It is deliberately not `ENDO_ULCER`, which scores mucosal
   ulceration *within* an inflammatory-bowel-disease cohort; peptic ulcer disease

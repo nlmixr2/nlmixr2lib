@@ -13,10 +13,6 @@ Sharma_2016_hydroxyprogesteroneCaproate <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
 
   paper_specific_compartments <- c("fetal")
-  paper_specific_parameters <- c(
-    "lkfm",
-    "scale_etalvc"
-  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -134,6 +130,8 @@ Sharma_2016_hydroxyprogesteroneCaproate <- function() {
     notes = "Demographics from Sharma 2016 Results 'Data'. 61 women enrolled (Methods 'Patients and drug administration'); 2 excluded for missing dosing information; 59 contributed to the analysis. 1514 plasma 17-OHPC concentrations including 18 cord-blood concentrations contributed to the population PK fit. Sampling design: two 7-day intensive PK occasions (PK1 at 20-24 weeks, PK2 at 31-34 weeks) per subject, with a 28-day extended-sampling cohort of 18 women drawn on days 9, 11, 14, 17, 20, 24, 28 after the start of PK2; cord blood collected when possible at delivery from a maternal vein and umbilical cord (artery or vein). Bioanalytical assay: HPLC-MS/MS, range 1-200 ng/mL, LLOQ 1 ng/mL, inter-/intra-assay variability 7.9%/5.2% at 10 ng/mL. Estimation method: FOCEI in NONMEM VII (ICON Development Solutions); bootstrap n = 500 (490 converged) per Results 'Final model evaluation'. ClinicalTrials.gov NCT00409825."
   )
 
+  paper_specific_parameters <- c("scale_etalvc")
+
   ini({
     # ============================================================
     # Structural PK parameters -- Sharma 2016 Table 2 ('Population
@@ -158,13 +156,13 @@ Sharma_2016_hydroxyprogesteroneCaproate <- function() {
     label("Apparent maternal volume of distribution Vmaternal/F at WT = 68 kg (L)")
     # Sharma 2016 Table 2: Vmaternal/F = 32 610 L (%RSE 7)
 
-    lkmf <- log(0.005)
+    lk_central_fetal <- log(0.005)
     label("Maternal-to-fetal first-order transfer rate constant kMF (1/day)")
     # Sharma 2016 Table 2: kmaternal to fetal = 0.005 1/day (%RSE 39);
     # equations (6) and (7) (page 1087) define it as an amount-on-amount
     # rate constant operating on Amaternal.
 
-    lkfm <- log(0.56)
+    lk_fetal_central <- log(0.56)
     label("Fetal-to-maternal first-order transfer rate constant kFM (1/day)")
     # Sharma 2016 Table 2: kfetal to maternal = 0.56 1/day (%RSE 40);
     # equations (6) and (7) (page 1087) define it as an amount-on-amount
@@ -276,8 +274,8 @@ Sharma_2016_hydroxyprogesteroneCaproate <- function() {
     ka  <- exp(lka)
     cl  <- exp((lcl) + (etalcl) + (iov_cl)) * (WT / 68)^cov_wt_cl
     vc  <- exp((lvc) + (scale_etalvc * etalcl) + (iov_vc)) * (WT / 68)^cov_wt_vc
-    kmf <- exp(lkmf)
-    kfm <- exp(lkfm)
+    k_central_fetal <- exp(lk_central_fetal)
+    k_fetal_central <- exp(lk_fetal_central)
     kel <- cl / vc
 
     # ------------------------------------------------------------
@@ -289,8 +287,8 @@ Sharma_2016_hydroxyprogesteroneCaproate <- function() {
     # first-order rate constants kMF (slow) and kFM (fast).
     # ------------------------------------------------------------
     d/dt(depot)   <- -ka * depot
-    d/dt(central) <-  ka * depot - kel * central - kmf * central + kfm * fetal
-    d/dt(fetal)   <-  kmf * central - kfm * fetal
+    d/dt(central) <-  ka * depot - kel * central - k_central_fetal * central + k_fetal_central * fetal
+    d/dt(fetal)   <-  k_central_fetal * central - k_fetal_central * fetal
 
     # ------------------------------------------------------------
     # Observation. Dose in mg; vc in L -> central / vc gives maternal

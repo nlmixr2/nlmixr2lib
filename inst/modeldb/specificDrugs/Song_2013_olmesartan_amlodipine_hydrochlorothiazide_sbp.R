@@ -245,6 +245,18 @@ Song_2013_olmesartan_amlodipine_hydrochlorothiazide_sbp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "pbo_8635",
+    "pbo_8663",
+    "pbo_866318",
+    "eauc50_om",
+    "eauc50_aml",
+    "ia_om_aml",
+    "ia_om_hctz",
+    "ia_aml_hctz",
+    "ia_om_aml_hctz"
+  )
+
   ini({
     # ==================================================================
     # All values from Song 2013 Supplemental Table S7 ('Parameter

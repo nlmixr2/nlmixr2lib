@@ -8,7 +8,7 @@ Ternant_2021_infliximab <- function() {
   # (central) with a second, peripheral pool. `targetLocationRegex` covers only
   # `target_*` / `complex_*`, so the name is declared here, following
   # Le_2015_lampalizumab_cyno.R.
-  paper_specific_compartments <- c("total_target_peripheral1")
+  paper_specific_compartments <- c("target_peripheral1_total")
 
   compartmentData <- list(
     central = list(
@@ -23,13 +23,13 @@ Ternant_2021_infliximab <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "TNF-alpha (total: unbound + infliximab-bound), central compartment",
       units = "nM",
       specimen = "not applicable",
       verified = TRUE
     ),
-    total_target_peripheral1 = list(
+    target_peripheral1_total = list(
       analyte = "TNF-alpha (total: unbound + infliximab-bound), peripheral compartment",
       units = "nM",
       specimen = "not applicable",
@@ -170,43 +170,43 @@ Ternant_2021_infliximab <- function() {
     # both drug states as molar concentrations referenced to V1 (its peripheral
     # equation 'ddt_CP = k12*Cf - k21*Cp' makes CP = peripheral amount / V1), so
     # both amounts are divided by V1 here.
-    ctot <- central / vc / mgl_per_nm
-    ctot_peripheral1 <- peripheral1 / vc / mgl_per_nm
+    Cc_total <- central / vc / mgl_per_nm
+    c_peripheral1_total <- peripheral1 / vc / mgl_per_nm
 
     # ---- QSS unbound concentrations (Methods 2.2.1; Appendix A) ----
-    cinter <- ctot - total_target - kss
-    cdelta <- max(cinter^2 + 4 * kss * ctot, 0)
-    pinter <- ctot_peripheral1 - total_target_peripheral1 - kss_peripheral1
-    pdelta <- max(pinter^2 + 4 * kss_peripheral1 * ctot_peripheral1, 0)
+    cinter <- Cc_total - target_total - kss
+    cdelta <- max(cinter^2 + 4 * kss * Cc_total, 0)
+    pinter <- c_peripheral1_total - target_peripheral1_total - kss_peripheral1
+    pdelta <- max(pinter^2 + 4 * kss_peripheral1 * c_peripheral1_total, 0)
     if (ibd >= 1) {
-      cfree <- 0.5 * (cinter + sqrt(cdelta))
-      cfree_peripheral1 <- 0.5 * (pinter + sqrt(pdelta))
+      Cc_unbound <- 0.5 * (cinter + sqrt(cdelta))
+      c_peripheral1_unbound <- 0.5 * (pinter + sqrt(pdelta))
     } else {
-      cfree <- ctot
-      cfree_peripheral1 <- ctot_peripheral1
+      Cc_unbound <- Cc_total
+      c_peripheral1_unbound <- c_peripheral1_total
     }
 
     # ---- ODEs (Appendix A; the drug equations are scaled from nM/day to mg/day) ----
-    dctot <- -k10 * cfree - k12 * cfree + k21 * cfree_peripheral1 - kint * (ctot - cfree) * ibd
-    dctot_peripheral1 <- k12 * cfree - k21 * cfree_peripheral1 - kint_peripheral1 * (ctot_peripheral1 - cfree_peripheral1) * ibd
-    d/dt(central) <- dctot * vc * mgl_per_nm
-    d/dt(peripheral1) <- dctot_peripheral1 * vc * mgl_per_nm
-    d/dt(total_target) <- (kin - kdeg * (total_target - ctot + cfree) - kint * (ctot - cfree)) * ibd
-    d/dt(total_target_peripheral1) <- (kin_peripheral1 - kdeg * (total_target_peripheral1 - ctot_peripheral1 + cfree_peripheral1) - kint_peripheral1 * (ctot_peripheral1 - cfree_peripheral1)) * ibd
+    dCc_total <- -k10 * Cc_unbound - k12 * Cc_unbound + k21 * c_peripheral1_unbound - kint * (Cc_total - Cc_unbound) * ibd
+    dc_peripheral1_total <- k12 * Cc_unbound - k21 * c_peripheral1_unbound - kint_peripheral1 * (c_peripheral1_total - c_peripheral1_unbound) * ibd
+    d/dt(central) <- dCc_total * vc * mgl_per_nm
+    d/dt(peripheral1) <- dc_peripheral1_total * vc * mgl_per_nm
+    d/dt(target_total) <- (kin - kdeg * (target_total - Cc_total + Cc_unbound) - kint * (Cc_total - Cc_unbound)) * ibd
+    d/dt(target_peripheral1_total) <- (kin_peripheral1 - kdeg * (target_peripheral1_total - c_peripheral1_total + c_peripheral1_unbound) - kint_peripheral1 * (c_peripheral1_total - c_peripheral1_unbound)) * ibd
 
     # Target baselines; zero for ankylosing spondylitis (Appendix A
     # 'cRT_0 = cR0*IBD', 'pRT_0 = pR0*IBD').
-    total_target(0) <- rbase_target * ibd
-    total_target_peripheral1(0) <- rbase_target_peripheral1 * ibd
+    target_total(0) <- rbase_target * ibd
+    target_peripheral1_total(0) <- rbase_target_peripheral1 * ibd
 
     # ---- Derived target readouts (Methods 2.3) ----
-    target_free <- total_target - (ctot - cfree)
-    target_free_peripheral1 <- total_target_peripheral1 - (ctot_peripheral1 - cfree_peripheral1)
+    target_unbound <- target_total - (Cc_total - Cc_unbound)
+    target_peripheral1_unbound <- target_peripheral1_total - (c_peripheral1_total - c_peripheral1_unbound)
 
     # ---- Observation: unbound serum infliximab (mg/L) ----
     # The ELISA measures unbound infliximab (Methods 2.1); Appendix A
     # 'Cc = Cf*0.144200'.
-    Cc <- cfree * mgl_per_nm
+    Cc <- Cc_unbound * mgl_per_nm
     Cc ~ add(addSd) + prop(propSd)
   })
 }

@@ -1,0 +1,646 @@
+---
+title: "Dimethyltryptamine (Good 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dimethyltryptamine (Good 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Good 2023 reports two distinct pieces of pharmacokinetic work on
+N,N-dimethyltryptamine (DMT): the compartmental model the authors built
+*before* their phase I trial in order to choose its infusion regimens, and the
+noncompartmental analysis of the trial itself. The model is the part packaged
+here; the trial's noncompartmental results are the yardstick this article holds
+it against.
+
+The authors fitted one curve per dose level, so the paper's Table 3 holds three
+independent one-compartment fits rather than one population model. Each is
+packaged as its own model, following the paper's own structure:
+
+```{r models}
+mod_7 <- readModelDb("Good_2023_dimethyltryptamine_7mg")
+mod_14 <- readModelDb("Good_2023_dimethyltryptamine_14mg")
+mod_20 <- readModelDb("Good_2023_dimethyltryptamine_20mg")
+```
+
+* Citation: `r rxode2::rxode(mod_14)$reference`
+* Description: `r rxode2::rxode(mod_14)$description`
+* Article: <https://doi.org/10.1007/s13318-023-00822-y>
+
+A second model of DMT in this library, `Eckernas_2022_dimethyltryptamine`, was
+fitted by different authors to the *same* underlying bolus dataset as a
+two-compartment population PK/PD model
+(<https://doi.org/10.1111/cts.13410>). The two are independent analyses, not
+duplicates, and the section "Cross-check against the Eckernas 2022 fit" below
+compares them.
+
+# Population
+
+The three models were fitted to plasma concentration-time data from 12 healthy
+adults who each received a single 30-second intravenous bolus of DMT fumarate in
+the clinical studies of Timmermann et al. (Front Psychol. 2018;9:1424; Sci Rep.
+2019;9:16324), which Good 2023 cites as its references 17 and 23: three subjects
+at 7 mg, four at 14 mg and five at 20 mg of the fumarate salt. Good 2023 does
+not tabulate the demographics of those 12 subjects.
+
+The phase I trial reported in the same paper (NCT04673383) is a separate
+cohort and was **not** used to fit these models. Thirty-two healthy adults were
+randomised across four dose levels and placebo, six receiving DMT and two
+placebo per level, with a mean age of 36.4 years (range 25-76), a mean body mass
+index of 25.0 kg/m^2 and eight women among the 32 subjects (25%); per-cohort
+demographics are in the paper's Table 7. Eligibility required an age of at least
+25 years, a body mass index of 18.0-30.9 kg/m^2 and no previous exposure to
+serotonergic psychedelics. Two subjects were excluded from the pharmacokinetic
+analysis for dosing errors, leaving 22 evaluable profiles.
+
+Each model's own `population` metadata is available programmatically, for
+example `readModelDb("Good_2023_dimethyltryptamine_14mg")()$population`.
+
+# Source trace
+
+Every `ini()` entry carries the same provenance as an in-file comment in
+`inst/modeldb/specificDrugs/Good_2023_dimethyltryptamine_<level>mg.R`. Table 3
+reports two sets of estimates, one from fitting each subject individually and
+one from fitting the dose-level mean profile; the models use the "Mean of
+individual parameters" columns.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(central)`, `Cc` | n/a | Eq. 6, "Dose Rationale" (one-compartment intravenous model, first-order elimination) |
+| `lvc` (7 mg level) | `log(327.8)` L | Table 3, row "Dose 4.3 mg", mean-of-individual V1 (%Error 5.2) |
+| `lkel` (7 mg level) | `log(0.152)` 1/min | Table 3, row "Dose 4.3 mg", mean-of-individual Ke (%Error 5.7) |
+| `lvc` (14 mg level) | `log(175.3)` L | Table 3, row "Dose 8.6 mg", mean-of-individual V1 (%Error 15.0) |
+| `lkel` (14 mg level) | `log(0.120)` 1/min | Table 3, row "Dose 8.6 mg", mean-of-individual Ke (%Error 18.1) |
+| `lvc` (20 mg level) | `log(196.8)` L | Table 3, row "Dose 12.4 mg", mean-of-individual V1 (%Error 11.1) |
+| `lkel` (20 mg level) | `log(0.109)` 1/min | Table 3, row "Dose 12.4 mg", mean-of-individual Ke (%Error 14.1) |
+| `propSd` | `fixed(0)` | Not reported; see "Assumptions and deviations" |
+| Infusion regimens simulated below | n/a | Table 2, "Final dosing regimens for DMT in healthy subjects" |
+| Observed concentrations | n/a | Table 9, "Summary of DMT concentration-time profiles" |
+| Observed noncompartmental parameters | n/a | Table 10, "Clinical pharmacokinetics of DMT" |
+
+The published parameters round-trip against the half-lives printed beside them:
+
+```{r thalf-roundtrip}
+published <- tibble::tribble(
+  ~level,  ~v1,   ~ke,    ~thalf,
+  "7 mg",  327.8, 0.152,  4.6,
+  "14 mg", 175.3, 0.120,  5.8,
+  "20 mg", 196.8, 0.109,  6.4
+)
+
+# Table 3 states t1/2 = 0.693 / Ke. Recomputing it from the tabulated Ke is a
+# transcription check on both columns at once.
+published |>
+  mutate(thalf_recomputed = log(2) / ke) |>
+  rename(
+    "Fumarate dose level" = level,
+    "V1 (L)" = v1,
+    "Ke (1/min)" = ke,
+    "Published t1/2 (min)" = thalf,
+    "0.693 / Ke (min)" = thalf_recomputed
+  ) |>
+  knitr::kable(digits = 3, caption = "Table 3 parameters and their half-life round-trip.")
+
+stopifnot(all(abs(log(2) / published$ke - published$thalf) < 0.05))
+```
+
+# Virtual cohort
+
+These are deterministic typical-value fits: the authors estimated one curve per
+dose level, so there is no between-subject variability to draw from and no
+covariate enters the model. A "cohort" here is therefore one profile per dosing
+regimen, not a sampled population. The regimens are the four phase I cohorts of
+Table 2, each a two-phase infusion in which the first phase is a fixed 6 mg over
+5 minutes and the second phase escalates.
+
+```{r cohort}
+regimens <- tibble::tribble(
+  ~id, ~cohort,    ~phase1, ~phase2, ~total_dose,
+  1L,  "Cohort 1", 6,       3.0,     9.0,
+  2L,  "Cohort 2", 6,       6.0,     12.0,
+  3L,  "Cohort 3", 6,       11.0,    17.0,
+  4L,  "Cohort 4", 6,       15.5,    21.5
+)
+
+# Doses are mg of DMT free base: Table 2 is headed "Total dose (free base DMT)".
+# The "Dose units" section below shows that the fitted V1 is on the same basis.
+stopifnot(all(abs(regimens$phase1 + regimens$phase2 - regimens$total_dose) < 1e-9))
+
+make_regimen <- function(id, phase1, phase2, cohort, obs_times) {
+  ev <-
+    rxode2::et(amt = phase1, dur = 5, cmt = "central") |>
+    rxode2::et(amt = phase2, time = 5, dur = 5, cmt = "central") |>
+    rxode2::et(obs_times, cmt = "central")
+  out <- as.data.frame(ev)
+  out$id <- id
+  out$cohort <- cohort
+  out
+}
+
+# A dense grid for the figures and the closed-form checks ...
+grid_dense <- seq(0, 240, by = 0.1)
+# ... and the trial's own nominal sampling times for the comparison against the
+# published noncompartmental analysis, so that the two sides of that table are
+# computed from the same number of points. "Ca. 10 min" in Table 9 is the sample
+# taken immediately before the end of the 10-minute infusion.
+grid_nominal <- c(0, 2, 5, 6, 7, 10, 11, 13, 15, 30, 60, 120, 240)
+
+events_dense <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  make_regimen(
+    regimens$id[i], regimens$phase1[i], regimens$phase2[i],
+    regimens$cohort[i], grid_dense
+  )
+}))
+events_nominal <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  make_regimen(
+    regimens$id[i], regimens$phase1[i], regimens$phase2[i],
+    regimens$cohort[i], grid_nominal
+  )
+}))
+
+# Duplicate ids across regimens would be merged into one subject receiving the
+# summed dose, silently.
+stopifnot(!anyDuplicated(unique(events_dense[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(unique(events_nominal[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+The 14 mg level is the fit the authors used to design the trial: "Estimated V1
+and Ke model parameters (Table 3) derived from 14 mg dose level ... were used to
+simulate a series of two-phase IV infusion doses". That model is therefore the
+one simulated against the trial throughout this article.
+
+```{r simulate}
+sim_dense <- rxode2::rxSolve(
+  mod_14,
+  events = events_dense,
+  keep = c("cohort"),
+  # Tight step tolerances: several checks below compare the solve against the
+  # closed form of Eq. 6, and the default rtol = 1e-6 leaves about 1e-6 of
+  # relative error on such an identity.
+  rtol = 1e-10, atol = 1e-12,
+  addlKeepsCov = FALSE,
+  returnType = "data.frame"
+)
+
+# An unsolvable subject comes back as NA in every row with only a warning;
+# fail here rather than let a later summary hide it. The negativity floor is
+# relative because the integrator undershoots zero by about atol in the tail.
+stopifnot(
+  !anyNA(sim_dense$Cc),
+  all(sim_dense$Cc >= -1e-6 * max(sim_dense$Cc))
+)
+```
+
+## Reproducing Eq. 6
+
+Eq. 6 of the paper,
+`C = k0 / (V1 * lambda1) * (exp(lambda1 * t*) - 1) * exp(-lambda1 * t)`,
+is the closed-form solution of a one-compartment model under a constant-rate
+infusion, with `lambda1` the elimination rate constant and `t*` the time elapsed
+within the infusion. Solving the packaged ODE must reproduce it exactly, because
+they are the same model written two ways. This is the strongest available check
+on the implementation: both sides use the identical parameters, so the only
+difference is integration error and a tight bound is the correct one.
+
+```{r eq6}
+# Eq. 6 for a single constant-rate infusion, in ng/mL for a dose in mg of free
+# base and V1 in L.
+eq6 <- function(t, dose, tinf, v1, ke) {
+  tstar <- pmin(t, tinf)
+  1000 * (dose / tinf) / (v1 * ke) * (exp(ke * tstar) - 1) * exp(-ke * t)
+}
+
+v1_14 <- 175.3
+ke_14 <- 0.120
+
+# Cohort 2 gives 6 mg over 5 min followed by 6 mg over 5 min, i.e. a single
+# constant rate of 1.2 mg/min sustained for 10 min, so one application of Eq. 6
+# describes the whole profile.
+chk <- sim_dense |>
+  filter(cohort == "Cohort 2") |>
+  mutate(analytic = eq6(time, dose = 12, tinf = 10, v1 = v1_14, ke = ke_14))
+
+rel_err <- max(abs(chk$Cc - chk$analytic)) / max(chk$analytic)
+rel_err
+# Measured 2e-11 at the tolerances above; the bound keeps two orders of
+# headroom over that and still goes red at the ~1e-6 of the default tolerances.
+stopifnot(rel_err < 1e-8)
+```
+
+## Dose units: free base, not fumarate salt
+
+Table 3 labels its rows by the free-base dose (4.3, 8.6 and 12.4 mg) and its
+footnote gives the fumarate equivalents, so a reader has to decide which basis
+the fitted V1 belongs to. The paper's own statement of design intent settles it:
+a phase 1 infusion of "6 mg over 5 min was modelled to support ... peak exposure
+level equivalent to a previously administered 7 mg DMT fumarate (30 s IV bolus)
+dose". Reading the bolus as free base (7 mg of the 1:1 fumarate salt carries
+`7 * 188.27 / 304.35 = 4.33` mg of base) reproduces that statement; reading it as
+7 mg of drug into the same volume does not.
+
+```{r dose-units}
+dmt_free_base_fraction <- 188.274 / 304.346 # DMT 188.27 g/mol; 1:1 fumarate salt 304.35 g/mol
+
+peak_phase1 <- eq6(5, dose = 6, tinf = 5, v1 = v1_14, ke = ke_14)
+peak_bolus_free_base <- eq6(0.5, dose = 7 * dmt_free_base_fraction, tinf = 0.5, v1 = v1_14, ke = ke_14)
+peak_bolus_salt_mass <- eq6(0.5, dose = 7, tinf = 0.5, v1 = v1_14, ke = ke_14)
+
+tibble::tibble(
+  quantity = c(
+    "Peak of 6 mg over 5 min (phase 1)",
+    "Peak of 7 mg fumarate bolus, read as free base (4.33 mg)",
+    "Peak of 7 mg bolus, read as salt mass (7 mg)"
+  ),
+  `Peak (ng/mL)` = c(peak_phase1, peak_bolus_free_base, peak_bolus_salt_mass)
+) |>
+  rename("Quantity" = quantity) |>
+  knitr::kable(digits = 2, caption = "Which dose basis reproduces the paper's stated design intent.")
+
+# Free-base reading: the two peaks agree to about 7%, which is what "equivalent
+# peak exposure" means for a regimen chosen on a round number of mg.
+stopifnot(abs(peak_phase1 / peak_bolus_free_base - 1) < 0.15)
+# Salt-mass reading: off by a third, so the check can distinguish the two and is
+# not merely permissive.
+stopifnot(peak_phase1 / peak_bolus_salt_mass < 0.8)
+```
+
+## Cross-check against the Eckernas 2022 fit
+
+Eckernas et al. fitted the same bolus dataset as a two-compartment population
+model, so its clearance and volume are an independent read on the same subjects.
+The one-compartment fits are not expected to agree exactly -- a one-compartment
+model folds distribution into a single volume -- but a gross transcription or
+unit error in either would show up here as an order-of-magnitude gap rather than
+the modest spread actually seen.
+
+```{r eckernas-crosscheck}
+eck <- rxode2::rxode(readModelDb("Eckernas_2022_dimethyltryptamine"))
+eck_theta <- eck$theta
+
+published |>
+  mutate(
+    `CL = V1 * Ke (L/min)` = v1 * ke,
+    `V1 (L)` = v1
+  ) |>
+  select(level, `CL = V1 * Ke (L/min)`, `V1 (L)`) |>
+  rename("Fumarate dose level" = level) |>
+  knitr::kable(digits = 1, caption = "Clearance implied by each one-compartment fit.")
+
+cat(sprintf(
+  "Eckernas 2022, same subjects, two-compartment: CL = %.1f L/min, Vc = %.0f L, Vss = %.0f L\n",
+  exp(eck_theta[["lcl"]]), exp(eck_theta[["lvc"]]),
+  exp(eck_theta[["lvc"]]) + exp(eck_theta[["lvp"]])
+))
+
+# The 14 and 20 mg levels imply 21.0 and 21.5 L/min against Eckernas's 26.0
+# L/min, and volumes of 175-328 L against a steady-state volume of 280 L. The
+# bound below is wide on purpose: it is a magnitude check against an
+# independently fitted model of different structure, not an equality.
+cl_1cmt <- published$v1 * published$ke
+stopifnot(all(cl_1cmt / exp(eck_theta[["lcl"]]) > 0.5))
+stopifnot(all(cl_1cmt / exp(eck_theta[["lcl"]]) < 2.5))
+```
+
+The 7 mg level is the outlier of the three, with the smallest volume-adjusted
+half-life (4.6 min) and an implied clearance near 50 L/min from only three
+subjects. Good 2023 selected the 14 mg level for its simulations.
+
+# Replicate published figures
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1 of Good 2023: mean plasma concentration-time profiles by
+# dose cohort, with the predictions of the 14 mg-level model overlaid. Observed
+# means are transcribed from Table 9; the 120 and 240 min points are below
+# 0.1 ng/mL and are dropped from the figure exactly as the paper drops them.
+observed <- tibble::tribble(
+  ~time, ~`Cohort 1`, ~`Cohort 2`, ~`Cohort 3`, ~`Cohort 4`,
+  0,     0,           0,           0,           0,
+  2,     1.95,        5.41,        7.01,        4.32,
+  5,     10.0,        13.5,        18.3,        13.2,
+  6,     11.98,       21.63,       25.5,        17.5,
+  7,     15.9,        23.6,        37.4,        25.73,
+  10,    16.3,        26.1,        62.3,        62.2,
+  11,    17.5,        23.1,        62.8,        53.0,
+  13,    14.2,        20.5,        22.6,        40.9,
+  15,    7.77,        16.7,        18.3,        30.2,
+  30,    7.02,        3.78,        3.68,        9.50,
+  60,    0.43,        0.65,        0.49,        1.19
+) |>
+  pivot_longer(-time, names_to = "cohort", values_to = "Cc")
+
+ggplot(
+  sim_dense |> filter(time <= 60),
+  aes(time, Cc, colour = cohort)
+) +
+  geom_line() +
+  geom_point(data = observed, shape = 1, size = 1.8) +
+  facet_wrap(~cohort) +
+  labs(
+    x = "Time (min)", y = "DMT plasma concentration (ng/mL)",
+    colour = "Cohort",
+    title = "Figure 1 - observed mean profiles and the 14 mg-level prediction",
+    caption = paste(
+      "Lines: model prediction. Open circles: observed cohort means,",
+      "Table 9 of Good 2023."
+    )
+  ) +
+  theme(legend.position = "none")
+```
+
+The model tracks the shape of every cohort -- a peak at the end of the
+10-minute infusion followed by a rapid monoexponential decline -- and sits above
+the observed means in cohorts 1, 2 and 4. The size of that offset is quantified
+in the noncompartmental comparison below.
+
+```{r figure-dose-levels, fig.width = 7, fig.height = 4}
+# The three packaged fits applied to the 30-second bolus doses they were each
+# fitted to, which is the comparison Table 3 tabulates.
+bolus_sim <- bind_rows(lapply(seq_len(nrow(published)), function(i) {
+  mod <- list(mod_7, mod_14, mod_20)[[i]]
+  fumarate_mg <- c(7, 14, 20)[i]
+  ev <-
+    rxode2::et(amt = fumarate_mg * dmt_free_base_fraction, dur = 0.5, cmt = "central") |>
+    rxode2::et(seq(0, 60, by = 0.1), cmt = "central")
+  s <- rxode2::rxSolve(mod, events = as.data.frame(ev), rtol = 1e-10, atol = 1e-12,
+                       addlKeepsCov = FALSE, returnType = "data.frame")
+  stopifnot(!anyNA(s$Cc))
+  s$level <- published$level[i]
+  s
+}))
+
+ggplot(bolus_sim, aes(time, Cc, colour = level)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (min)", y = "DMT plasma concentration (ng/mL)",
+    colour = "Fumarate dose",
+    title = "The three dose-level fits at their own bolus doses",
+    caption = "Each curve uses the Table 3 parameters of its own dose level."
+  )
+```
+
+# PKNCA validation
+
+The noncompartmental analysis below runs on the trial's own nominal sampling
+times rather than on the dense grid, so that the simulated and published columns
+of the comparison table are computed from the same 13 time points and the
+comparison isolates the model from the trapezoidal method.
+
+```{r pknca}
+sim_nominal <- rxode2::rxSolve(
+  mod_14,
+  events = events_nominal,
+  keep = c("cohort"),
+  rtol = 1e-10, atol = 1e-12,
+  addlKeepsCov = FALSE,
+  returnType = "data.frame"
+)
+# PKNCA drops NA concentrations silently, so this assertion is the only guard
+# on its input.
+stopifnot(
+  !anyNA(sim_nominal$Cc),
+  all(sim_nominal$Cc >= -1e-6 * max(sim_nominal$Cc))
+)
+
+# Trim only the post-peak tail that has decayed into integrator noise, so the
+# terminal-slope fit does not follow it. No time > 0 or Cc > 0 filter: either
+# would drop the time-zero row that anchors AUC from zero.
+sim_nca <- sim_nominal |>
+  select(id, time, Cc, cohort) |>
+  group_by(id, cohort) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | cohort + id)
+
+# The published analysis treats each two-phase infusion as one dose and reports
+# AUC from time zero, so PKNCA is given one dose record per subject carrying the
+# total. Doses are passed in ug (mg * 1000) so that clearance comes out directly
+# in L/min and volume in L: ug / (ng*min/mL) = L/min.
+dose_df <- regimens |>
+  transmute(id, cohort, time = 0, amt = total_dose * 1000)
+
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | cohort + id)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  cl.obs = TRUE,
+  vz.obs = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+The model is linear, so its AUC extrapolated to infinity must equal
+`dose / (V1 * Ke)` for every regimen, whatever shape the infusion takes. That
+identity is both a check on the noncompartmental machinery and a statement that
+the packaged model is dose-proportional by construction -- which is the
+property the paper tested in its Figure 2 power model.
+
+```{r auc-identity}
+nca_wide <- as.data.frame(nca_res) |>
+  select(cohort, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+auc_check <- regimens |>
+  select(cohort, total_dose) |>
+  left_join(nca_wide |> select(cohort, aucinf.obs, cl.obs), by = "cohort") |>
+  mutate(
+    aucinf_closed_form = 1000 * total_dose / (v1_14 * ke_14),
+    auc_ratio = aucinf.obs / aucinf_closed_form,
+    dose_normalised_auc = aucinf.obs / total_dose
+  )
+
+auc_check |>
+  # Round here rather than through kable's `digits`, which is positional and
+  # would silently reassign precision if a column moved.
+  transmute(
+    Cohort = cohort,
+    `Total dose (mg)` = round(total_dose, 1),
+    `PKNCA AUCinf (ng*min/mL)` = round(aucinf.obs, 1),
+    `dose / (V1 * Ke) (ng*min/mL)` = round(aucinf_closed_form, 1),
+    `Ratio` = round(auc_ratio, 4),
+    `AUCinf / dose (ng*min/mL/mg)` = round(dose_normalised_auc, 2),
+    `PKNCA CL (L/min)` = round(cl.obs, 2)
+  ) |>
+  knitr::kable(caption = "Linearity and the AUC identity.")
+
+# 13 sampling points reconstruct the AUC of a sharply peaked profile to within
+# about 2% (measured: within 1.3% for every cohort), so the bound is on the
+# trapezoid, not on the model.
+stopifnot(all(abs(auc_check$auc_ratio - 1) < 0.03))
+# Exact dose proportionality: dose-normalised AUC is identical across cohorts to
+# the precision of the same trapezoid.
+stopifnot(diff(range(auc_check$dose_normalised_auc)) / mean(auc_check$dose_normalised_auc) < 0.01)
+# Clearance recovered from the simulation must be V1 * Ke = 21.0 L/min.
+stopifnot(all(abs(auc_check$cl.obs / (v1_14 * ke_14) - 1) < 0.05))
+```
+
+## Comparison against published NCA
+
+```{r nca_compare}
+# Table 10 of Good 2023. Cohort 3 lost nine samples to cannula problems and the
+# paper reports only Cmax, Tmax and AUClast for it; the remaining entries are
+# left missing rather than filled in.
+published_nca <- tibble::tribble(
+  ~cohort,    ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life, ~cl.obs, ~vz.obs,
+  "Cohort 1", 20.8,  9.6,   349,      352,         12.1,       46.0,    611,
+  "Cohort 2", 30.6,  10.5,  451,      455,         9.5,        32.4,    425,
+  "Cohort 3", 72.1,  9.8,   842,      NA,          NA,         NA,      NA,
+  "Cohort 4", 62.7,  9.7,   835,      837,         12.1,       27.9,    456
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "cohort",
+  units = c(
+    cmax = "ng/mL", tmax = "min", auclast = "ng*min/mL",
+    aucinf.obs = "ng*min/mL", half.life = "min",
+    cl.obs = "L/min", vz.obs = "L"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (14 mg-level model) vs published noncompartmental results,",
+    "Table 10 of Good 2023. * differs from the reference by more than 20%."
+  )
+)
+```
+
+The table labels clearance and terminal volume `CL/F` and `Vz/F`, which is the
+comparison function's general wording. Dosing here is intravenous, so the
+bioavailable fraction is 1 and those rows are plain `CL` and `Vz`, matching the
+headings of Table 10.
+
+Several rows are starred, and they are starred in a consistent direction rather
+than at random. Taking the three cohorts for which the trial could compute a
+full parameter set:
+
+```{r nca-direction}
+ratio_tbl <- nca_wide |>
+  select(cohort, cmax, aucinf.obs, half.life) |>
+  left_join(
+    published_nca |> select(cohort, cmax, aucinf.obs, half.life),
+    by = "cohort", suffix = c("_sim", "_obs")
+  ) |>
+  mutate(
+    cmax_ratio = cmax_sim / cmax_obs,
+    auc_ratio = aucinf.obs_sim / aucinf.obs_obs,
+    thalf_ratio = half.life_sim / half.life_obs
+  )
+
+ratio_tbl |>
+  select(cohort, cmax_ratio, auc_ratio, thalf_ratio) |>
+  rename(
+    "Cohort" = cohort,
+    "Cmax predicted / observed" = cmax_ratio,
+    "AUCinf predicted / observed" = auc_ratio,
+    "t1/2 predicted / observed" = thalf_ratio
+  ) |>
+  knitr::kable(digits = 2, caption = "Direction and size of the prediction error.")
+
+full_nca <- ratio_tbl |> filter(!is.na(auc_ratio))
+# Cohorts 1, 2 and 4: measured Cmax ratios 1.30, 1.30, 1.29 and AUCinf ratios
+# 1.22, 1.25, 1.22. The model over-predicts peak and total exposure by a
+# consistent 20-30%, so the gate asserts an over-prediction of that magnitude
+# rather than agreement. Widening it to include 1.0 would make it untestable.
+stopifnot(
+  all(full_nca$cmax_ratio > 1.15), all(full_nca$cmax_ratio < 1.45),
+  all(full_nca$auc_ratio > 1.10), all(full_nca$auc_ratio < 1.40)
+)
+# Half-life is under-predicted for the same reason, in the same direction.
+stopifnot(all(full_nca$thalf_ratio < 0.75))
+```
+
+The over-prediction has a single coherent cause: the model was fitted to
+30-second bolus profiles sampled over a shorter window, and recovers a terminal
+half-life of 5.8 min, whereas the trial's own 10-minute infusion profiles,
+sampled out to 240 min, give 9.5-12.1 min. A shorter half-life at a fixed volume
+is a lower clearance -- `V1 * Ke` is 21.0 L/min against the 27.9-46.0 L/min the
+trial observed -- and a lower clearance raises both peak and total exposure.
+Cohort 3 goes the other way (predicted Cmax 0.85 of observed) and is the cohort
+whose sampling failed; the paper excludes it from its own sensitivity analysis
+of dose proportionality for the same reason.
+
+That the dose-design model ran about 20-30% high in peak exposure is a finding
+about the paper, not a defect in the packaging: the parameters are those
+printed in Table 3, the solve reproduces Eq. 6 to 11 significant figures, and no
+value has been adjusted to close the gap.
+
+# Assumptions and deviations
+
+- **Residual error is not published.** Eq. 6 was fitted by iteratively
+  reweighted non-linear least squares with 1/concentration weighting, but no
+  residual error magnitude appears anywhere in Good 2023; the %Error values in
+  Table 3 are the relative standard errors of V1 and Ke, not a residual error
+  model. `propSd` is therefore `fixed(0)` in all three models rather than
+  carrying an invented value, which makes them deterministic typical-value
+  models. A user who needs a residual error has to supply one.
+- **No between-subject variability.** The authors fitted one curve per dose
+  level, not a population model, so there are no random effects to carry. This
+  is the model as published; `Eckernas_2022_dimethyltryptamine` is the
+  population model of the same dataset.
+- **Doses are mg of DMT free base.** Table 3 labels its rows by the free-base
+  dose, and the "Dose units" section above shows that reading reproduces the
+  paper's stated design intent while the salt-mass reading does not. Users
+  dosing these models from a fumarate amount must multiply by
+  188.27 / 304.35 = 0.6186.
+- **The third dose level is 20 mg of fumarate, not 21 mg.** The Table 3 footnote
+  reads "freebase equivalent of 7 mg, 14 mg and 21 mg fumarate", but the Dose
+  Rationale text states "5 subjects at 20 mg", the free-base dose labelling that
+  table row is 12.4 mg, and 20 mg of the 1:1 salt carries 12.4 mg of base where
+  21 mg would carry 13.0 mg. Eckernas et al. 2022, modelling the same subjects,
+  also reports 20 mg. The maintainers read the footnote as a misprint and named
+  the model `Good_2023_dimethyltryptamine_20mg`.
+- **Body weight and body mass index are recorded as screened, not retained.**
+  Both were tested post hoc against dose-normalised Cmax and C5min in the phase I
+  cohort and neither reached significance, which is how the authors justify
+  fixed rather than weight-based dosing. They appear in each model's
+  `covariatesDataExcluded` metadata so the screen is on record, and in no
+  equation.
+- **The models are fitted to a cohort the paper does not describe.** The 12
+  subjects come from the Timmermann studies (references 17 and 23 of Good 2023),
+  whose demographics Good 2023 does not reproduce. The demographics quoted in
+  the Population section above are those of the separate phase I trial, which was
+  not used to fit these models.
+- **The comparison in this article crosses two studies by design.** The
+  predictions come from a model fitted to 30-second bolus data; the
+  noncompartmental reference comes from the phase I two-phase infusion trial.
+  That is how the authors used the model -- to choose the trial's regimens -- so
+  it is the comparison worth making, but the 20-30% over-prediction documented
+  above should not be read as within-study misfit.
+- **The paper's supplement holds nothing the model needs.** The electronic
+  supplementary material is historical control data for the in vitro
+  marker-compound assays (hepatocyte and CYP bactosome clearances for
+  diclofenac, diltiazem, carvedilol and others); it carries no clinical
+  parameter, equation or model code.
+- **In vitro results are not packaged.** The metabolism, protein-binding,
+  blood:plasma and lipophilicity experiments in Tables 1 and 4-6 are reported as
+  individual assay results rather than as a model, and nothing in the paper
+  links them to the compartmental parameters.
+- No correction or erratum notice was found for this article as of 2026-12-30.

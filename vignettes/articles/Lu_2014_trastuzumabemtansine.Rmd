@@ -379,7 +379,7 @@ population above approximates (rather than reproduces) the source cohort:
   directly (`lcl = log(0.676)` etc.). Derived half-life and exposure
   metrics are invariant to this algebraic change.
 - **Source-unit conversion**: the source uses `TMBD (cm)` for sum-of-longest
-  target-lesion diameters. Per the covariate-columns register, `TUMSZ`
+  target-lesion diameters. Per the covariate register, `TUMSZ`
   is stored in mm, so source values are multiplied by 10 on ingestion and
   the per-model reference is 90 mm (= source 9 cm).
 - **IIV on Q and Vp** is retained as reported (180.8% and 74.5% CV) despite

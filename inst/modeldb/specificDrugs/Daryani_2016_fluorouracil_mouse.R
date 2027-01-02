@@ -34,8 +34,6 @@ Daryani_2016_fluorouracil_mouse <- function() {
     concentration = "umol/L (plasma and tECF); tumor bioluminescence is a fold change relative to day 7 after implantation (unitless)"
   )
 
-  paper_specific_parameters <- c("lvecf")
-
   compartmentData <- list(
     central = list(analyte = "5-fluorouracil", units = "mg/kg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "5-fluorouracil", units = "mg/kg", specimen = "tissue", verified = TRUE),
@@ -129,7 +127,7 @@ Daryani_2016_fluorouracil_mouse <- function() {
     # Tumor ECF PK (Table 1, 'Tumor microdialysis study'). Values are the ones
     # the PK-PD control stream (Supplementary Material 9) holds constant.
     fu <- fixed(0.366); label("Fraction unbound in mouse plasma (fraction)") # Supplementary Material 9 FU = 0.366; Table 1 prints the rounded 0.37
-    lvecf <- fixed(log(0.001)); label("Volume of the tumor ECF compartment (L/kg)") # Table 1 V3,m = 0.001 (unit printed as L/hr, a typo for L/kg; Results text)
+    lv_tumor_ecf <- fixed(log(0.001)); label("Volume of the tumor ECF compartment (L/kg)") # Table 1 V3,m = 0.001 (unit printed as L/hr, a typo for L/kg; Results text)
     lkin_ecf <- log(0.00426); label("Rate constant from plasma (unbound) into tumor ECF (1/h)") # Supplementary Material 9 K13 = 0.00426; Table 1 K13,m = 0.0043 +/- 0.001
     lkout_ecf <- log(3.24); label("Rate constant from tumor ECF back to plasma (1/h)") # Table 1 K31,m = 3.24 +/- 0.58
     lkin_int_tumor <- log(1.82); label("Rate constant from tumor ECF into intracellular tumor (1/h)") # Table 1 K34,m = 1.82 +/- 0.30
@@ -141,7 +139,7 @@ Daryani_2016_fluorouracil_mouse <- function() {
     lkgrow <- log(0.158); label("Exponential tumor growth rate, experiment one (1/h)") # Table 1 theta_Kexp,m,1 = 0.158 (0.079-0.337)
     cov_study_exp23_kgrow <- 0.102; label("Additive change in exponential growth rate for experiments two and three (1/h)") # Table 1 theta_Kexp,m,2/3 = 0.102 (0.031-0.287); Equation 8
     lkgrow_lin <- log(214000); label("Linear tumor growth rate (1/h)") # Table 1 Klin,m = 214,000 (66,700-1,480,000)
-    psi <- 0.0936; label("Exponent switching tumor growth from exponential to linear (unitless)") # Table 1 Psi_m = 0.0936 (0.085-0.104)
+    pow_growth_switch <- 0.0936; label("Exponent switching tumor growth from exponential to linear (unitless)") # Table 1 Psi_m = 0.0936 (0.085-0.104)
     lkkill <- log(0.658); label("Maximum 5-FU kill rate of proliferating tumor cells (1/h)") # Table 1 Kmax,m = 0.658 (0.316-1.134)
     lec50 <- log(2.12); label("Tumor ECF 5-FU concentration giving half-maximal kill rate (umol/L)") # Table 1 IC50,m = 2.12 (0.28-5.84)
     hill <- 1.22; label("Hill coefficient of the kill-rate Emax model (unitless)") # Table 1 Hm = 1.22 (0.64-1.89)
@@ -174,7 +172,7 @@ Daryani_2016_fluorouracil_mouse <- function() {
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp)
-    vecf <- exp(lvecf)
+    v_tumor_ecf <- exp(lv_tumor_ecf)
     kin_ecf <- exp(lkin_ecf + etalkin_ecf)
     kout_ecf <- exp(lkout_ecf + etalkout_ecf)
     kin_int_tumor <- exp(lkin_int_tumor)
@@ -194,7 +192,7 @@ Daryani_2016_fluorouracil_mouse <- function() {
 
     # Concentrations (umol/L) from mg/kg amounts.
     Cc <- central / vc * 1000 / mw
-    Cecf <- ecf / vecf * 1000 / mw
+    Cecf <- ecf / v_tumor_ecf * 1000 / mw
 
     # Kill rate (Equation 6); the control stream floors the tECF
     # concentration at zero before the Hill power.
@@ -205,7 +203,7 @@ Daryani_2016_fluorouracil_mouse <- function() {
     kkill <- kmax * Cecf_pd^hill / (ec50^hill + Cecf_pd^hill)
 
     # Exponential-to-linear growth (Equation 1).
-    growth_rate <- kgrow * cycling_cells / (1 + (kgrow / kgrow_lin * cycling_cells)^psi)^(1 / psi)
+    growth_rate <- kgrow * cycling_cells / (1 + (kgrow / kgrow_lin * cycling_cells)^pow_growth_switch)^(1 / pow_growth_switch)
 
     # Michaelis-Menten eliminations converted from umol/h/kg to mg/h/kg.
     d/dt(central) <- -vmax * mw / 1000 * Cc / (km + Cc) - k12 * central + k21 * peripheral1

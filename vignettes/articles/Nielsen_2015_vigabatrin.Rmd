@@ -62,17 +62,17 @@ in `inst/modeldb/specificDrugs/Nielsen_2015_vigabatrin.R`. Collected here:
 |---|---|---|
 | `lrbase` | -1.070 | Table 3 "LN lambda - Adults" (SE 0.0394); Eq. 10b |
 | `cov_age_rbase` | -0.4180 | Table 3 "Age on LN lambda" (SE 0.0592); Eq. 10b |
-| `lovdp` | 0.0924 | Table 3 "LN OVDP - Adults" (SE 0.0195); Eq. 1 |
-| `cov_study_118_ovdp` | -0.6710 | Table 3 "D LN OVDP - Study 118" (SE 0.0412) |
-| `cov_study_192_ovdp` | -0.9400 | Table 3 "D LN OVDP - Study 192" (SE 0.0743) |
-| `cov_study_221_ovdp` | -1.4200 | Table 3 "D LN OVDP - Study 221" (SE 0.0730) |
+| `loverdispersion` | 0.0924 | Table 3 "LN OVDP - Adults" (SE 0.0195); Eq. 1 |
+| `cov_study_118_overdispersion` | -0.6710 | Table 3 "D LN OVDP - Study 118" (SE 0.0412) |
+| `cov_study_192_overdispersion` | -0.9400 | Table 3 "D LN OVDP - Study 192" (SE 0.0743) |
+| `cov_study_221_overdispersion` | -1.4200 | Table 3 "D LN OVDP - Study 221" (SE 0.0730) |
 | `astime` | -0.1560 | Table 3 "AS - Adults" (SE 0.2430); Eq. 10c |
 | `cov_study_118_astime` | 0.1200 | Table 3 "D AS - Study 118" (SE 0.4060) |
 | `cov_study_192_astime` | -0.5840 | Table 3 "D AS - Study 192" (SE 0.3780) |
 | `cov_study_221_astime` | -0.3740 | Table 3 "D AS - Study 221" (SE 0.3640) |
 | `lktime` | -5.000 | Table 3 "LN k" (SE 0.2780); Eq. 10d |
 | `laquad` | -1.2900 | Table 3 "LN a" (SE 0.2280); Eq. 10f |
-| `lblin` | -0.1220 | Table 3 "LN b" (SE 0.1180); Eq. 10f |
+| `lcoef_drug_effect_linear` | -0.1220 | Table 3 "LN b" (SE 0.1180); Eq. 10f |
 | `cov_wt_dosenorm` | -0.6080 | Table 3 "WT on DNORM" (SE 0.1740); Eq. 10e |
 | `boxcox_baseline_rate` | 0.7450 | Table 3 "SHAPE - Adults" (SE 0.1040); Eq. 9 |
 | `lsd_rbase` | -0.3190 | Table 3 "LN v - lambda - Adults" (SE 0.0552) |
@@ -80,7 +80,7 @@ in `inst/modeldb/specificDrugs/Nielsen_2015_vigabatrin.R`. Collected here:
 | `cov_study_192_sd_rbase` | 0.8860 | Table 3 "D LN v - lambda - Study 192" (SE 0.1220) |
 | `cov_study_221_sd_rbase` | 0.3580 | Table 3 "D LN v - lambda - Study 221" (SE 0.0989) |
 | `etaastime` | var 4.0068 | Table 3 "LN v - AS" = 0.6940 (SE 0.2130); var = exp(2 x 0.694) |
-| `etalblin` | var 0.7603 | Table 3 "LN v - b" = -0.1370 (SE 0.0699); var = exp(2 x -0.137) |
+| `etalcoef_drug_effect_linear` | var 0.7603 | Table 3 "LN v - b" = -0.1370 (SE 0.0699); var = exp(2 x -0.137) |
 | `etalrbase` | fixed 1 | standard normal; rescaled in `model()` by the study-dependent SD |
 | negative-binomial likelihood | -- | Eq. 1 |
 | multiplicative rate structure | -- | Eq. 2, Eq. 10a |
@@ -138,14 +138,14 @@ share no code, so this checks that the model file evaluates the source equations
 ```{r closed-form}
 TH <- list(lrbase = -1.07, e_age = -0.418, astime = -0.156,
            d118 = 0.12, d192 = -0.584, d221 = -0.374,
-           lktime = -5, laquad = -1.29, lblin = -0.122, cov_wt = -0.608)
+           lktime = -5, laquad = -1.29, lcoef_drug_effect_linear = -0.122, cov_wt = -0.608)
 
 closed_lambda <- function(AGE, WT, DOSE, tday, s118 = 0, s192 = 0, s221 = 0) {
   rbase <- exp(TH$lrbase + TH$e_age * (log(AGE) - log(24)))
   AS <- TH$astime + TH$d118 * s118 + TH$d192 * s192 + TH$d221 * s221
   ftime <- exp(AS * (1 - exp(-exp(TH$lktime) * tday)) * (tday >= 1))
   x <- DOSE * (WT / 60)^TH$cov_wt / 3000
-  fdrug <- exp(exp(TH$laquad) * x^2 - exp(TH$lblin) * x)
+  fdrug <- exp(exp(TH$laquad) * x^2 - exp(TH$lcoef_drug_effect_linear) * x)
   rbase * ftime * fdrug
 }
 
@@ -469,7 +469,7 @@ the study".
 
 The packaged model declares a Poisson observation likelihood because rxode2
 exposes no negative-binomial endpoint (see "Assumptions and deviations"). The
-source overdispersion is exposed as the model variable `ovdp`, from which true
+source overdispersion is exposed as the model variable `overdispersion`, from which true
 negative-binomial counts follow with `size = 1/ovdp`. This section demonstrates
 that, and checks the resulting variance against Eq. 1.
 
@@ -491,10 +491,10 @@ typ_ev <- arms |>
 arm_key <- data.frame(id = seq_len(nrow(arms)), arm = arms$arm)
 
 typ <- rxode2::rxSolve(mod_typical, typ_ev, returnType = "data.frame") |>
-  dplyr::select(id, lambda, ovdp) |>
+  dplyr::select(id, lambda, overdispersion) |>
   dplyr::left_join(arm_key, by = "id")
 
-stopifnot(nrow(typ) == 4L, !anyNA(typ$lambda), !anyNA(typ$ovdp), !anyNA(typ$arm))
+stopifnot(nrow(typ) == 4L, !anyNA(typ$lambda), !anyNA(typ$overdispersion), !anyNA(typ$arm))
 ```
 
 ## The `size = 1/ovdp` mapping
@@ -512,9 +512,9 @@ n_draw <- 20000L
 vm <- typ |>
   dplyr::rowwise() |>
   dplyr::mutate(
-    theoretical = 1 + ovdp * lambda,
+    theoretical = 1 + overdispersion * lambda,
     empirical   = {
-      y <- rnbinom(n_draw, mu = lambda, size = 1 / ovdp)
+      y <- rnbinom(n_draw, mu = lambda, size = 1 / overdispersion)
       var(y) / mean(y)
     }
   ) |>
@@ -522,8 +522,8 @@ vm <- typ |>
 
 knitr::kable(
   vm |> dplyr::transmute(Arm = arm, lambda = round(lambda, 4),
-                         ovdp = round(ovdp, 4),
-                         `1 + ovdp*lambda` = round(theoretical, 4),
+                         overdispersion = round(overdispersion, 4),
+                         `1 + overdispersion*lambda` = round(theoretical, 4),
                          `sampled var/mean` = round(empirical, 4)),
   caption = paste0("Variance-to-mean identity at fixed lambda, ",
                    format(n_draw, big.mark = ","), " draws per arm.")
@@ -538,8 +538,8 @@ stopifnot(nrow(vm) == 4L,
 ## Structural facts about the overdispersion
 
 ```{r nb-checks}
-adult_ovdp <- vm$ovdp[vm$arm == "Adult placebo"]
-s118_ovdp  <- vm$ovdp[vm$arm == "Study 118 placebo"]
+adult_ovdp <- vm$overdispersion[vm$arm == "Adult placebo"]
+s118_ovdp  <- vm$overdispersion[vm$arm == "Study 118 placebo"]
 stopifnot(length(adult_ovdp) == 1L, length(s118_ovdp) == 1L)
 
 # Adult overdispersion is exp(0.0924); study 118 is exp(0.0924 - 0.671).
@@ -577,7 +577,7 @@ sim_arm <- function(k) {
 }
 
 sims <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), sim_arm))
-sims$count_nb <- rnbinom(nrow(sims), mu = sims$lambda, size = 1 / sims$ovdp)
+sims$count_nb <- rnbinom(nrow(sims), mu = sims$lambda, size = 1 / sims$overdispersion)
 
 knitr::kable(
   sims |>
@@ -620,7 +620,7 @@ their place.
   -- `~ dnbinomMu(...)`, `~ nbinomMu(...)` and `~ ll(llikNbinomMu(...))` all fail
   to parse. Following the `ddmore/Schoemaker_2018_levetiracetam.R` and
   `ddmore/Plan_2012_pain.R` precedents, a Poisson likelihood with the same mean
-  is declared and the overdispersion is exposed as the model variable `ovdp`.
+  is declared and the overdispersion is exposed as the model variable `overdispersion`.
   The deterministic mean-rate trajectory -- everything validated above -- is
   unaffected; only the dispersion of draws through the endpoint differs, and the
   "Negative-binomial sampling" section shows how to recover the correct
@@ -676,7 +676,7 @@ their place.
   across the full plausible duration range, so the conclusion does not rest on
   the midpoint choice.
 - **`seizure_count` observation name.** Registered as a canonical PD output in
-  `inst/references/compartment-names.md`, a member of the existing per-interval
+  `data-raw/registers/compartments/`, a member of the existing per-interval
   event-count family (`hae_attacks`, `cel_count`, `migraine_days`,
   `ms_headache_days`, `score`). `Cc` is reserved for drug-concentration outputs and
   would be wrong here.

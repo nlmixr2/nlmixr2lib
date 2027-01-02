@@ -30,7 +30,25 @@ Sanchez_2023_ro7122290_cibisatamab_qsp <- function() {
   paper_specific_parameters <- c(
     "kill_max",
     "koff_41bb",
-    "koff_fap"
+    "koff_fap",
+    "ktum_in",
+    "ktum_out",
+    "ktum_in_cibisatamab",
+    "ktum_out_cibisatamab",
+    "lt_stop",
+    "added_value",
+    "tumor_ldiam",
+    "tumor_cells_cm3",
+    "fib_frac",
+    "tcell_pct",
+    "cd8_frac",
+    "fap_per_fib",
+    "fap_pos_pct",
+    "trimer50",
+    "kill_base",
+    "kill_nofap",
+    "kill_maxdec",
+    "logit_fap50"
   )
 
   covariateData <- list()

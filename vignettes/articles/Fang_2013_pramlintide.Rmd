@@ -76,7 +76,7 @@ pointing at its source location. They are collected here for review.
 | IIV CL / V1 / V2 / D1 | 19.5 / 23.3 / 61.8 / 37.2 percent | Table II, IIV column |
 | Corr(CL, V1) | 0.487 | Table II, `Corr CL_V1`; PK control stream `$OMEGA BLOCK(2)` |
 | IOV CL | 10.8 percent | Table II, IOV column; `$OMEGA BLOCK(1) ... SAME` |
-| `ltin` (Tin) | 85.9 min | Table III, Structural |
+| `ldur_intestine` (Tin) | 85.9 min | Table III, Structural |
 | `lkout` (kout) | 0.0146 1/min | Table III, Structural |
 | `lka` (ka) | 0.0282 1/min | Table III, Structural |
 | `lfglucose` (F) | 0.843 | Table III, Structural |
@@ -153,7 +153,7 @@ These do not depend on a simulated cohort: they evaluate the model's own
 ui <- rxode2::rxode(readModelDb("Fang_2013_pramlintide"))
 th <- ui$theta
 
-tin   <- exp(th[["ltin"]])
+dur_intestine   <- exp(th[["ldur_intestine"]])
 smax  <- exp(th[["lsmax"]])
 fglc  <- exp(th[["lfglucose"]])
 kout  <- exp(th[["lkout"]])
@@ -168,7 +168,7 @@ D_MEAL_MG <- 50000  # Equation 5: D = 50 g
 
 # Equation 5 with S = 1 (placebo). Fang 2013 Discussion: "the estimated glucose
 # emptying rate is similar at about 491 mg/min".
-k0_placebo <- D_MEAL_MG * fglc / tin
+k0_placebo <- D_MEAL_MG * fglc / dur_intestine
 
 # Equation 4. Fang 2013 Discussion: "The estimated stimulatory effect of
 # pramlintide on Tin was about 2-3-fold in this study".

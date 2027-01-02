@@ -50,7 +50,7 @@ Takeuchi_2023_ozoralizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ADA-negative)",
-      notes = "Takeuchi 2023 final-model covariate (Table 3). Source column ADA (1 = positive, 0 = negative) renamed to canonical ADA_POS per covariate-columns.md. ADA status is defined per Methods: positive if antibody titer increased by >= 0.95 after dosing or the patient became positive after dosing; negative otherwise.",
+      notes = "Takeuchi 2023 final-model covariate (Table 3). Source column ADA (1 = positive, 0 = negative) renamed to canonical ADA_POS per data-raw/registers/covariates/. ADA status is defined per Methods: positive if antibody titer increased by >= 0.95 after dosing or the patient became positive after dosing; negative otherwise.",
       source_name = "ADA"
     )
   )

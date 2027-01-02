@@ -60,7 +60,7 @@ Downes_2022_tobramycin <- function() {
   # dichotomized (Y/N) as a time-varying covariate and offered to a forward
   # selection requiring a >= 6.63 drop in OFV; only concomitant vancomycin met
   # that threshold. Names follow the auto-approved CONMED_<agent> family; only
-  # CONMED_VANCOMYCIN is registered in inst/references/covariate-columns.md as
+  # CONMED_VANCOMYCIN is registered in data-raw/registers/covariates/ as
   # an actually-used covariate, alongside the four screened-only siblings.
   covariatesDataExcluded <- list(
     CONMED_TICARCLAV = list(

@@ -92,8 +92,8 @@ page numbers are given in parentheses.
 | eta correlation (CL/F, V/F) | PDF p. 56 (85) | 0.89 (covariance 0.2228) |
 | `propSd_Cc_ped` / `propSd_Cc_adult` | PDF p. 56 (85), Residual Variability (%CV) | 49.5% / 37.8% |
 | Logistic link and exponential time model with linear drug term | PDF p. 52 (81) | -- |
-| Model 7 `logite0`, `logite_inf`, `lkpbo`, `cov_auc_logit`, `etalogit` | PDF p. 59 (88), Model 7 | -3.17, 1.3, 0.253, 0.253, 3.14 |
-| Model 8 `logite0`, `logite_inf`, `lkpbo`, `cov_dose_logit`, `etalogit` | PDF p. 59 (88), Model 8 | -3.08, 1.39, 0.253, 0.006, 3.09 |
+| Model 7 `logite0`, `logite_inf`, `lkplacebo`, `cov_auc_logit`, `etalogit` | PDF p. 59 (88), Model 7 | -3.17, 1.3, 0.253, 0.253, 3.14 |
+| Model 8 `logite0`, `logite_inf`, `lkplacebo`, `cov_dose_logit`, `etalogit` | PDF p. 59 (88), Model 8 | -3.08, 1.39, 0.253, 0.006, 3.09 |
 | Units of theta4: per ug*h/mL typical AUC(0-12); per mg dose | PDF p. 59 (88), footnote a | -- |
 | Predicted percent responders at AUC 2000/4000 and dose 100/200 mg | PDF p. 63 (92) | see below |
 
@@ -474,7 +474,7 @@ stopifnot(
   dose) is constant from Week 2 to Week 12, as in the sponsor's analysis.
 * **E-R parameter names.** The source intercept theta1 (logit at week 0 without
   drug) is `logite0`; the asymptote theta2 is `logite_inf`; the time-effect
-  rate theta3 is `lkpbo` (log scale, as in other placebo-onset logistic models
+  rate theta3 is `lkplacebo` (log scale, as in other placebo-onset logistic models
   of the library, although this trial had no placebo arm); the drug slopes are
   `cov_auc_logit` and `cov_dose_logit`; the subject random effect added to the
   whole logit is `etalogit`.

@@ -80,7 +80,7 @@ Wu_2025_belimumab_sri <- function() {
       reference_category = NULL,
       notes = "Not significant as a categorical or continuous covariate (Results)."
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline serum IgG",
       units = "g/L",
       type = "continuous",

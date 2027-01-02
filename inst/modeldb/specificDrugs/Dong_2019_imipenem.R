@@ -91,7 +91,7 @@ Dong_2019_imipenem <- function() {
         "be checked from the secondary source, and the reference should be",
         "re-verified against the primary. Enters CL as the power term",
         "(CLcr/214)^0.509. Stored under the canonical CRCL column per",
-        "inst/references/covariate-columns.md, which accepts",
+        "data-raw/registers/covariates/, which accepts",
         "Schwartz-estimated paediatric CrCL -- precedent: Jung 2024",
         "vancomycin, MedellinGaribay 2015 gentamicin."
       ),

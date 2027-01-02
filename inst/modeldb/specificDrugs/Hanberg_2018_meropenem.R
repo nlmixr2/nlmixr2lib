@@ -43,7 +43,7 @@ Hanberg_2018_meropenem <- function() {
       notes = paste(
         "Source column eCLCr. Computed by the Cockcroft-Gault equation in",
         "raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under",
-        "the canonical CRCL column per inst/references/covariate-columns.md",
+        "the canonical CRCL column per data-raw/registers/covariates/",
         "(CRCL accepts raw mL/min when the source paper does not apply BSA",
         "normalization, with the per-model description recording the assay",
         "form; precedent: Delattre_2010_amikacin.R, Shekar_2014_meropenem.R).",
@@ -159,7 +159,7 @@ Hanberg_2018_meropenem <- function() {
     # Tsuji_2017_linezolid.R). The _sct suffix disambiguates from plasma
     # protein-binding fraction unbound (which the paper treats as negligible
     # at <2% for meropenem).
-    logitfu_sct <- log(0.790 / (1 - 0.790))
+    logitfu_subcutaneous_tissue <- log(0.790 / (1 - 0.790))
     label("Logit-transformed fraction unbound in SCT; f_u,tissue = 0.790 (unitless)") # Hanberg 2018 Table 2 (final model) row "fu" = 0.790, %RSE 4.6
 
     # Between-subject variability from Hanberg 2018 Table 2 (final-model
@@ -197,7 +197,7 @@ Hanberg_2018_meropenem <- function() {
 
     # Back-transform fraction unbound in SCT from logit scale (bounds 0-1
     # respected without explicit constraint at simulation time).
-    fu_sct <- expit(logitfu_sct)
+    fu_subcutaneous_tissue <- expit(logitfu_subcutaneous_tissue)
 
     kel <- cl / vc
     k12 <- q  / vc
@@ -216,7 +216,7 @@ Hanberg_2018_meropenem <- function() {
     #          fu_sct to yield the free SCT concentration that MD samples.
     # Dose in mg, volumes in L -> Cc / Csct have units mg/L.
     Cc   <- central     / vc
-    Csct <- peripheral1 / vp * fu_sct
+    Csct <- peripheral1 / vp * fu_subcutaneous_tissue
 
     # Residual error -- per-endpoint proportional SD parameters seeded
     # from the single shared ERR row in Hanberg 2018 Table 2.

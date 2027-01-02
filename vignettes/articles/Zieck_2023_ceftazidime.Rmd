@@ -799,7 +799,7 @@ strict exposure equality.
   `COMED` flag is an umbrella "any other antibiotic" indicator; the
   paper never names the co-administered agents, so no per-INN canonical
   (`CONMED_MER`, `CONMED_GEN`, `CONMED_CIP`, ...) applies. It was
-  registered in `inst/references/covariate-columns.md` as a class-level
+  registered in `data-raw/registers/covariates/` as a class-level
   composite, following the `CONMED_IMMUNOMOD` precedent, with maintainer
   approval.
 * **The concomitant-antibiotic effect is empirical, not mechanistic.**

@@ -111,7 +111,7 @@ Kratochwil_2021_petesicatib <- function() {
     lka_fastlt10fed <- log(2.95); label("Proximal absorption / transit rate constant, fasted doses < 10 mg and all fed doses (1/h)") # Table 1 'kaFa for doses of 1 and 3 mg while fasted and kaFe while fed' = 2.95 (3.12% RSE); stream THETA(4)
 
     # Distal-intestine (colonic) absorption, fasted doses >= 10 mg only
-    lka2 <- log(0.065); label("Distal-intestine first-order absorption rate constant kaFaDI (1/h)") # Table 1 'kaFaDI for doses > 3 mg' = 0.065 (9.31% RSE); stream THETA(5) KA4
+    lka_depot2 <- log(0.065); label("Distal-intestine first-order absorption rate constant kaFaDI (1/h)") # Table 1 'kaFaDI for doses > 3 mg' = 0.065 (9.31% RSE); stream THETA(5) KA4
     ltlag2 <- log(11.2); label("Lag time of the distal-intestine absorption LagFaDI (h)") # Table 1 'LagFaDI for doses > 3 mg' = 11.2 (6.92% RSE); stream THETA(6) ALAG4
 
     # Apparent bioavailability (relative to fasted 10 mg = 1)
@@ -154,7 +154,7 @@ Kratochwil_2021_petesicatib <- function() {
     ka_low <- exp(lka_fastlt10fed)
     ka <- fasted_high * ka_high + fasted_low * ka_low + FED * ka_fed
 
-    ka2 <- exp(lka2)
+    ka_depot2 <- exp(lka_depot2)
     tlag2 <- exp(ltlag2)
 
     # Fasted dose >= 10 mg: Emax reduction of proximal bioavailability,
@@ -187,8 +187,8 @@ Kratochwil_2021_petesicatib <- function() {
     d/dt(transit8) <- ka * transit7 - ka * transit8
     d/dt(transit9) <- ka * transit8 - ka * transit9
     # Distal intestine (colon), fasted doses >= 10 mg; dosed in parallel.
-    d/dt(depot2) <- -ka2 * depot2
-    d/dt(central) <- (1 - FED) * ka * transit3 + ka * transit9 + ka2 * depot2 - kel * central
+    d/dt(depot2) <- -ka_depot2 * depot2
+    d/dt(central) <- (1 - FED) * ka * transit3 + ka * transit9 + ka_depot2 * depot2 - kel * central
 
     # ---- 4. Bioavailability and lag ----
     # Every dose is given twice, as in the source dataset: once to depot and

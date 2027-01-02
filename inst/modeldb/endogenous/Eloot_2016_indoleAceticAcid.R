@@ -67,7 +67,7 @@ Eloot_2016_indoleAceticAcid <- function() {
     lvp <- log(24.7 - 4.9); label("Extraplasmatic volume V2 = Vtot - V1 at the start of dialysis (L)") # Table 3 IAA 'Vtot (L)' = 24.7 +/- 10.6 (mean) minus V1 = 4.9 (mean)
     lq <- log(123 / 1000); label("Intercompartment clearance K21 (L/min)") # Table 3 IAA 'K21 (mL/min)' = 123 +/- 46 (mean +/- SD), converted to L/min
     lrbase <- log(0.21 * 10); label("Predialysis concentration Cpre, both compartments (mg/L)") # Table 2 IAA 'Cpre (mg/dL)' = 0.21 +/- 0.12 (mean +/- SD), converted to mg/L
-    qpfr <- fixed(0.41 / 60); label("Net ultrafiltration rate QUF during dialysis (L/min)") # Methods 'Patients': ultrafiltration rates 'averaged 0.41 +/- 0.29 L/h', converted to L/min; held at the cohort mean
+    q_fluid_removal <- fixed(0.41 / 60); label("Net ultrafiltration rate QUF during dialysis (L/min)") # Methods 'Patients': ultrafiltration rates 'averaged 0.41 +/- 0.29 L/h', converted to L/min; held at the cohort mean
     qgain <- fixed(0.41 / 60 * 720 / (10080 - 720)); label("Interdialytic fluid regain rate (L/min)") # Not printed: weekly ultrafiltrate (0.41 L/h x 12 h) spread over the 156 interdialytic hours of the 3 x 4 h schedule, so the weekly fluid balance is zero (Methods 'Kinetic analysis': same weekly weight loss in every strategy)
   })
 
@@ -98,7 +98,7 @@ Eloot_2016_indoleAceticAcid <- function() {
     # Cumulative amount collected in spent dialysate (total solute removal).
     d/dt(dialysate) <- cl * Cc
     # Net body-fluid change from the start of the calibrated session (L).
-    d/dt(fluid_balance) <- (1 - RRT_HEMODIAL_ACTIVE) * qgain - RRT_HEMODIAL_ACTIVE * qpfr
+    d/dt(fluid_balance) <- (1 - RRT_HEMODIAL_ACTIVE) * qgain - RRT_HEMODIAL_ACTIVE * q_fluid_removal
 
     # Both compartments start at the measured predialysis plasma concentration
     # (Methods 'Calculations and kinetic modeling').

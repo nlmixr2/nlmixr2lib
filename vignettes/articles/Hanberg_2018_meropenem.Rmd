@@ -85,7 +85,7 @@ The table below collects them in one place; values come from Hanberg
 | `lvc` (Vc)                                                        | log(8.31)       | Table 2 final-model row "Vc (liters)" = 8.31 (%RSE 9.0) |
 | `lq`  (Q)                                                         | log(8.52)       | Table 2 final-model row "Q (liters/h)" = 8.52 (%RSE 31) |
 | `lvp` (Vp)                                                        | log(6.99)       | Table 2 final-model row "Vp (liters)" = 6.99 (%RSE 15) |
-| `logitfu_sct` (fraction unbound in SCT)                           | logit(0.790)    | Table 2 final-model row "f_u" = 0.790 (%RSE 4.6) |
+| `logitfu_subcutaneous_tissue` (fraction unbound in SCT)                           | logit(0.790)    | Table 2 final-model row "f_u" = 0.790 (%RSE 4.6) |
 | `etalcl ~ 0.03510`                                                | log(0.189^2 + 1)| Table 2 final-model row "CL %CV" = 18.9 (SHR 0%) |
 | `etalvc ~ 0.06110`                                                | log(0.251^2 + 1)| Table 2 final-model row "Vc %CV" = 25.1 (SHR 7%) |
 | `etalq  ~ 0.34876`                                                | log(0.646^2 + 1)| Table 2 final-model row "Q %CV"  = 64.6 (SHR 6%) |
@@ -595,7 +595,7 @@ that would require the individual NONMEM EBEs.
   source publication, though they would appear as two separate `$SIGMA`
   parameters if the model were re-fitted in nlmixr2.
 
-- **`logitfu_sct` (logit-transformed fraction unbound in SCT)
+- **`logitfu_subcutaneous_tissue` (logit-transformed fraction unbound in SCT)
   naming.** Hanberg 2018 reports `f_u,tissue` as a fraction (0.790,
   %RSE 4.6); the model encodes it on the logit scale per the
   nlmixr2lib `logitfr` / `logitfu` convention (precedent:
@@ -605,13 +605,13 @@ that would require the individual NONMEM EBEs.
   paper assumes plasma protein binding of meropenem is negligible
   (<2%), so the tissue fraction is the dominant partition factor and
   is interpretable as the SCT-to-plasma AUC ratio. The convention
-  treats `logitfu_sct` as a trivial application of the `logit` +
+  treats `logitfu_subcutaneous_tissue` as a trivial application of the `logit` +
   fraction-name pattern (not a new structural canonical concept
   requiring maintainer approval).
 
 - **`CRCL` stored under the canonical name despite NOT being
   BSA-normalized.** The canonical `CRCL` entry in
-  `inst/references/covariate-columns.md` accepts either MDRD- or
+  `data-raw/registers/covariates/` accepts either MDRD- or
   CKD-EPI-estimated GFR or BSA-normalized measured creatinine
   clearance (mL/min/1.73 m^2). Hanberg 2018 instead uses the raw
   Cockcroft-Gault formula in mL/min (NOT BSA-normalized). Following

@@ -137,6 +137,8 @@ Franken_2022_tacrolimus <- function() {
     notes = "Post-hoc analysis of the randomized controlled trial of CYP3A5 genotype-based versus body-weight-based tacrolimus dosing (Shuker 2016, NTR2226); 184 of its 237 patients had a usable month-3 intracellular sample (Supplementary Figure S2). Sex and race distributions are not reported (Table 1). Baseline characteristics in Table 1; median haematocrit 0.34 L/L (IQR 0.31-0.38), albumin 43 g/L, creatinine 135 umol/L, lean body weight 60.9 kg."
   )
 
+  paper_specific_parameters <- c("lratio_pbmc_blood")
+
   ini({
     # Whole-blood layer. Franken 2022 fixed every whole-blood parameter to the
     # Andrews 2019 model (Table 2 footnote a: 'Whole-blood model parameter
@@ -179,9 +181,9 @@ Franken_2022_tacrolimus <- function() {
     # driven by Cc, already in ng/mL (= ug/L), so the dimensionless
     # PBMC:whole-blood ratio is 14100 / 1000 = 14.1 ('on average, there was a
     # 14-fold higher concentration in the PBMCs', Results 3.2).
-    lppc <- log(14100 / 1000); label("PBMC to whole-blood steady-state concentration ratio at the reference subject (unitless)") # Table 2 'R WB:IC' final model = 14100 (bootstrap 14023, 12595-15633); Equation 4; divided by 1000 for the mg/L -> ug/L scale
-    cov_lbm_ppc <- 1.01; label("Lean body mass power exponent on the PBMC:whole-blood ratio, centred at 59.5 kg (unitless)") # Table 2 'Covariate effect on R WB:IC, Lean body weight' = 1.01 (bootstrap 1.002, 0.56-1.54); Equation 4
-    cov_hct_ppc <- -1.22; label("Haematocrit power exponent on the PBMC:whole-blood ratio, centred at 34 percent (unitless)") # Table 2 'Haematocrit' = -1.22 (bootstrap -1.21, -1.96 to -0.42); Equation 4
+    lratio_pbmc_blood <- log(14100 / 1000); label("PBMC to whole-blood steady-state concentration ratio at the reference subject (unitless)") # Table 2 'R WB:IC' final model = 14100 (bootstrap 14023, 12595-15633); Equation 4; divided by 1000 for the mg/L -> ug/L scale
+    cov_lbm_ratio_pbmc_blood <- 1.01; label("Lean body mass power exponent on the PBMC:whole-blood ratio, centred at 59.5 kg (unitless)") # Table 2 'Covariate effect on R WB:IC, Lean body weight' = 1.01 (bootstrap 1.002, 0.56-1.54); Equation 4
+    cov_hct_ratio_pbmc_blood <- -1.22; label("Haematocrit power exponent on the PBMC:whole-blood ratio, centred at 34 percent (unitless)") # Table 2 'Haematocrit' = -1.22 (bootstrap -1.21, -1.96 to -0.42); Equation 4
 
     # Inter-individual variability. Table 2 reports IIV as %CV; variances on
     # the log scale are omega^2 = log(1 + CV^2), the convention used for the
@@ -193,7 +195,7 @@ Franken_2022_tacrolimus <- function() {
     etalvc ~ fixed(0.216775) # Table 2 IIV V1 49.2%, held at the Andrews 2019 value (footnote a)
     etalvp ~ fixed(0.247563) # Table 2 IIV V2 53.0%, held at the Andrews 2019 value (footnote a)
     etalq ~ fixed(0.482037) # Table 2 IIV Q 78.7%, held at the Andrews 2019 value (footnote a)
-    etalppc ~ 0.140910 # Table 2 IIV R WB-IC final model 38.9% [shrinkage 33%]; Data S1 $OMEGA ETA(1) on RPIC
+    etalratio_pbmc_blood ~ 0.140910 # Table 2 IIV R WB-IC final model 38.9% [shrinkage 33%]; Data S1 $OMEGA ETA(1) on RPIC
 
     # Residual error. Data S1 $ERROR: CMT 2 (whole blood) Y = F + F*EPS(1)*THETA(1);
     # CMT 4 (PBMC) Y = F + F*EPS(2)*THETA(2) + EPS(3)*THETA(3), with every
@@ -228,7 +230,7 @@ Franken_2022_tacrolimus <- function() {
     # Equation 1, centred at the cohort medians LBW 59.5 kg and haematocrit
     # 0.34 L/L = 34 percent).
     ke0 <- exp(lke0)
-    ppc <- exp(lppc + etalppc) * (LBM / 59.5)^cov_lbm_ppc * (HCT / 34)^cov_hct_ppc
+    ratio_pbmc_blood <- exp(lratio_pbmc_blood + etalratio_pbmc_blood) * (LBM / 59.5)^cov_lbm_ratio_pbmc_blood * (HCT / 34)^cov_hct_ratio_pbmc_blood
 
     kel <- cl / vc
     k12 <- q / vc
@@ -249,7 +251,7 @@ Franken_2022_tacrolimus <- function() {
     # rate ke0, and removes no drug from the central compartment. ppc sits
     # inside the derivative, as in Data S1, so a time-varying haematocrit or
     # lean body mass acts through the same lag.
-    d/dt(effect) <- ke0 * (ppc * Cc - effect)
+    d/dt(effect) <- ke0 * (ratio_pbmc_blood * Cc - effect)
     Cpbmc <- effect
 
     Cc ~ prop(propSd)

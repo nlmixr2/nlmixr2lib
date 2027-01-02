@@ -101,7 +101,7 @@ McCann_2025_midazolam <- function() {
       description = "BMI percentile for age and sex, and the derived extended BMI (participant BMI divided by the 95th-percentile BMI for age and sex, expressed as a percentage; extended BMI >= 100% denotes obesity)",
       units = "percentile / percent",
       type = "continuous",
-      notes = "Screened on CL as both the raw percentile and the extended BMI; not retained. Non-canonical key - this concept has no entry in inst/references/covariate-columns.md and is documentation-only here, so no new canonical name is being proposed."
+      notes = "Screened on CL as both the raw percentile and the extended BMI; not retained. Non-canonical key - this concept has no entry in data-raw/registers/covariates/ and is documentation-only here, so no new canonical name is being proposed."
     ),
     OBESE = list(
       description = "Obesity status, defined as BMI >= the 95th percentile for age and sex",

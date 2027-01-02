@@ -150,6 +150,8 @@ GonzalezSales_2024_imetelstat <- function() {
     notes = "Baseline-covariate summary statistics quoted from Gonzalez-Sales 2024 main-paper Results (Table S1 referenced but not available when this model was built). Mean baseline body weight 77.2 kg, range 44.0-161 kg; 247 of 424 patients (58.3%) were male, so 41.7% female. Baseline spleen volume was available only from MF patients (Study MYF2001); MF-cohort median spleen volume 3010 cm^3 (Figure 4 caption). ADA status was categorised as negative / positive / missing (ADA data available from MYF2001 and MDS3001, contributing 65.6% of the analysis dataset). 374 of 4375 plasma observations (8.55%) were below the limit of quantification and modelled by the M3 method (Beal 2001)."
   )
 
+  paper_specific_parameters <- c("lkback")
+
   ini({
     # Structural parameters -- typical values for a 70 kg reference patient with male sex,
     # solid-tumor reference disease, reference dose 108 umol, time = 0.
@@ -269,7 +271,7 @@ GonzalezSales_2024_imetelstat <- function() {
     # uM concentrations directly (BMAX in uM is subtracted from the complex state). See vignette
     # Assumptions and deviations for the unit-convention rationale.
     Cc          <- central / vc
-    free_target <- bmax - complex
+    target_unbound <- bmax - complex
 
     # ---- ODE system (direct translation of Gonzalez-Sales 2024 supplement S1 $DES) ----
     # NONMEM source equations:
@@ -278,9 +280,9 @@ GonzalezSales_2024_imetelstat <- function() {
     #   DADT(3) =               KON*C1*(BMAX-A(3)) - KOFF*A(3)              - KINT*A(3)
     # Mass conservation: linear elimination CL*Cc out of central is the only true sink;
     # binding / internalisation / return cycles drug between central <-> complex <-> peripheral1.
-    d/dt(central)     <- -(cl / vc) * central - kon * Cc * free_target + koff * complex + kback * peripheral1
+    d/dt(central)     <- -(cl / vc) * central - kon * Cc * target_unbound + koff * complex + kback * peripheral1
     d/dt(peripheral1) <-                                                                  -kback * peripheral1 + kint * complex
-    d/dt(complex)     <-                         kon * Cc * free_target - koff * complex                       - kint * complex
+    d/dt(complex)     <-                         kon * Cc * target_unbound - koff * complex                       - kint * complex
 
     # ---- Observation and error ----
     # Lognormal residual (additive on log-transformed data in the source).

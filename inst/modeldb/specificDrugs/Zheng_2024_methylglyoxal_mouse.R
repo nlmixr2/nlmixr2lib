@@ -175,13 +175,7 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     "a_metabolized",
     "auc"
   )
-  paper_specific_parameters <- c(
-    "clapp",
-    "kfe",
-    "lagt",
-    "sain",
-    "vin"
-  )
+  paper_specific_parameters <- c("clapp", "k_colon_feces", "sa_small_intestine_segment")
 
   population <- list(
     species = "mouse",
@@ -257,15 +251,15 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     label("Stomach emptying rate (1/h)") # mouse code, ksto = 0.36
     papp_caco2 <- fixed(-5.96)
     label("Log10 apparent permeability from the Caco-2 model (log10 cm/s)") # mouse code, PappCaco2 = -5.96 (Papp,Caco-2 = 1.09e-6 cm/s)
-    vin <- fixed(0.00012)
+    v_small_intestine_segment <- fixed(0.00012)
     label("Volume of each small-intestine lumen sub-compartment (L)") # mouse code, Vin = 0.00012
-    sain <- fixed(0.013)
+    sa_small_intestine_segment <- fixed(0.013)
     label("Surface area of each small-intestine lumen sub-compartment (dm^2)") # mouse code, SAin = 0.013
-    kin <- fixed(4.17)
+    ktr_small_intestine <- fixed(4.17)
     label("Transfer rate between small-intestine lumen sub-compartments (1/h)") # mouse code, kin = 4.17
     fa <- fixed(1)
     label("Fraction absorbed (fraction)") # mouse code, fa = 1; set to 0.45 to fit the 200 mg/kg dose
-    kfe <- fixed(0.27)
+    k_colon_feces <- fixed(0.27)
     label("Transfer rate from colon to feces (1/h)") # mouse code, kfe = 0.27
 
     # =====================================================================
@@ -274,7 +268,7 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     clapp <- fixed(7.69)
     label("Whole-body apparent clearance of MGO (L/h/kg)") # mouse code, CLapp = 7.69 (Ghosh et al., 50 mg/kg)
 
-    lagt <- fixed(0.92)
+    tlag <- fixed(0.92)
     label("Absorption lag time (h)") # text, 55 min lag (0.92 h) before blood MGO rises
   })
 
@@ -301,7 +295,7 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     PappHuman <- 10^(0.6836 * papp_caco2 - 0.5579) * 3600 / 10
     PappMouse <- PappHuman / 3.6
     # Absorption-rate constant from each lumen sub-compartment (L/h).
-    kabin <- PappMouse * sain * fa
+    kabin <- PappMouse * sa_small_intestine_segment * fa
 
     # ---- tissue clearances (L/h); whole-body CLapp split by volume ------
     CLhep <- clapp * VL
@@ -314,13 +308,13 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     # Concentrations (umol/L). CV* are venous-equilibrium concentrations
     # leaving each tissue (tissue concentration / partition coefficient).
     # =====================================================================
-    Cin1 <- intestine1 / vin
-    Cin2 <- intestine2 / vin
-    Cin3 <- intestine3 / vin
-    Cin4 <- intestine4 / vin
-    Cin5 <- intestine5 / vin
-    Cin6 <- intestine6 / vin
-    Cin7 <- intestine7 / vin
+    Cin1 <- intestine1 / v_small_intestine_segment
+    Cin2 <- intestine2 / v_small_intestine_segment
+    Cin3 <- intestine3 / v_small_intestine_segment
+    Cin4 <- intestine4 / v_small_intestine_segment
+    Cin5 <- intestine5 / v_small_intestine_segment
+    Cin6 <- intestine6 / v_small_intestine_segment
+    Cin7 <- intestine7 / v_small_intestine_segment
     Cliver <- liver / VL
     CVliver <- Cliver / pc_liver
     Cfat <- fat / VF
@@ -336,15 +330,15 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     # =====================================================================
     # ---- stomach and seven-compartment intestinal lumen transit --------
     d/dt(stomach) <- -kst * stomach
-    d/dt(intestine1) <- kst * stomach - kin * intestine1 - kabin * Cin1
-    d/dt(intestine2) <- kin * intestine1 - kin * intestine2 - kabin * Cin2
-    d/dt(intestine3) <- kin * intestine2 - kin * intestine3 - kabin * Cin3
-    d/dt(intestine4) <- kin * intestine3 - kin * intestine4 - kabin * Cin4
-    d/dt(intestine5) <- kin * intestine4 - kin * intestine5 - kabin * Cin5
-    d/dt(intestine6) <- kin * intestine5 - kin * intestine6 - kabin * Cin6
-    d/dt(intestine7) <- kin * intestine6 - kin * intestine7 - kabin * Cin7
-    d/dt(colon) <- kin * intestine7 - kfe * colon
-    d/dt(a_feces) <- kfe * colon
+    d/dt(intestine1) <- kst * stomach - ktr_small_intestine * intestine1 - kabin * Cin1
+    d/dt(intestine2) <- ktr_small_intestine * intestine1 - ktr_small_intestine * intestine2 - kabin * Cin2
+    d/dt(intestine3) <- ktr_small_intestine * intestine2 - ktr_small_intestine * intestine3 - kabin * Cin3
+    d/dt(intestine4) <- ktr_small_intestine * intestine3 - ktr_small_intestine * intestine4 - kabin * Cin4
+    d/dt(intestine5) <- ktr_small_intestine * intestine4 - ktr_small_intestine * intestine5 - kabin * Cin5
+    d/dt(intestine6) <- ktr_small_intestine * intestine5 - ktr_small_intestine * intestine6 - kabin * Cin6
+    d/dt(intestine7) <- ktr_small_intestine * intestine6 - ktr_small_intestine * intestine7 - kabin * Cin7
+    d/dt(colon) <- ktr_small_intestine * intestine7 - k_colon_feces * colon
+    d/dt(a_feces) <- k_colon_feces * colon
 
     # ---- tissue compartments; absorbed MGO enters the liver directly ----
     d/dt(liver) <-
@@ -367,7 +361,7 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     d/dt(auc) <- Cblood
 
     # Absorption lag before gastric emptying begins (55 min).
-    alag(stomach) <- lagt
+    alag(stomach) <- tlag
 
     # =====================================================================
     # Observation. Blood-to-plasma ratio taken as 1, so blood == plasma.

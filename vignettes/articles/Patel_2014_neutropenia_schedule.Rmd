@@ -73,7 +73,7 @@ Pharmacodynamics  -  Friberg model, Table 2 (per drug):
 |-----------|-----------|-----------|-----------|--------|
 | `Circ0` (10^9/L) | 5.05 | 5.02 | 5.45 | Table 2 |
 | `MTT` (h) | 88.7 | 137 | 135 | Table 2 |
-| `gamma` | 0.161 | 0.101 | 0.174 | Table 2 |
+| `pow_feedback` | 0.161 | 0.101 | 0.174 | Table 2 |
 | Effect form | Imax=83.9, IC50=7.17 uM | Slope=60.8 uM^-1 | Imax=1.57, IC50=5.2 uM | Table 2 |
 
 Pharmacokinetics  -  Table S1:

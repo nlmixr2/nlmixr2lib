@@ -1,0 +1,39 @@
+names:
+- pow_opioid_chemoreflex_naive
+- pow_opioid_wakefulness_chronic
+- pow_opioid_wakefulness_naive
+- peripheral_delay_min
+- qt0_lmin
+- rou_factor
+- s1_shunt
+- wmax_drive
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  pow_opioid_chemoreflex_naive: chemoreflex-drive sensitivity exponent in opioid-naive subjects.
+  pow_opioid_wakefulness_chronic: wakefulness-drive sensitivity exponent in chronic opioid users.
+  pow_opioid_wakefulness_naive: wakefulness-drive sensitivity exponent in opioid-naive subjects.
+  peripheral_delay_min: peripheral chemoreflex transport delay.
+  qt0_lmin: baseline non-brain tissue blood flow.
+  rou_factor: tissue blood-flow O2-sensitivity coefficient.
+  s1_shunt: pulmonary venous-admixture shunt fraction.
+  wmax_drive: maximum wakefulness drive.
+example_models:
+- Chakravartula_2024_fentanyl_pediatric.R
+- Mann_2022_respiratory_physiology.R
+former_names:
+- name: p1_naive
+  now: pow_opioid_chemoreflex_naive
+  models: 2
+  step: numbered-series
+- name: p3_chronic
+  now: pow_opioid_wakefulness_chronic
+  models: 2
+  step: numbered-series
+- name: p3_naive
+  now: pow_opioid_wakefulness_naive
+  models: 2
+  step: numbered-series
+gloss: canonical parameters shared by the Chakravartula 2024 and Mann 2022 models,
+  part 3 of 3
+section: Parameters shared within one model lineage

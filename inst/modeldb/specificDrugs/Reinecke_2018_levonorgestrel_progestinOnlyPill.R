@@ -35,8 +35,6 @@ Reinecke_2018_levonorgestrel_progestinOnlyPill <- function() {
     concentration = "ng/L (total and unbound LNG in serum/plasma); SHBG in nmol/L"
   )
 
-  paper_specific_parameters <- c("lri")
-
   compartmentData <- list(
     depot = list(analyte = "levonorgestrel", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "levonorgestrel", units = "mg", specimen = "serum", verified = TRUE),
@@ -131,8 +129,8 @@ Reinecke_2018_levonorgestrel_progestinOnlyPill <- function() {
     # ------------------------------------------------------------------
     lrbase_shbg <- log(76.4)            ; label("Baseline SHBG serum concentration SBL_iv,oral (nmol/L)")           # Table S2, final comprehensive model, SBL_iv,oral = 76.4 (66.0-86.8)
     lkout_shbg  <- fixed(log(0.00313))  ; label("First-order elimination rate constant of SHBG KOUT (1/h)")         # Table S2, final comprehensive model, KOUT = 0.00313, fixed to the final iv-oral value (footnote f)
-    ltau        <- fixed(log(13.7))     ; label("Delay time constant tau of the levonorgestrel effect on SHBG (h)") # Table S2, final comprehensive model, tau = 13.7, fixed to the final iv-oral value (footnote f)
-    lri         <- fixed(log(0.232))    ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)") # Table S2, final comprehensive model, R_I = 0.232, fixed to the final iv-oral value (footnote f)
+    lmtt_effect        <- fixed(log(13.7))     ; label("Delay time constant tau of the levonorgestrel effect on SHBG (h)") # Table S2, final comprehensive model, tau = 13.7, fixed to the final iv-oral value (footnote f)
+    lslope_inhibition_shbg         <- fixed(log(0.232))    ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)") # Table S2, final comprehensive model, R_I = 0.232, fixed to the final iv-oral value (footnote f)
 
     # ------------------------------------------------------------------
     # Absolute oral bioavailability at the reference weight of 66 kg, and
@@ -187,8 +185,8 @@ Reinecke_2018_levonorgestrel_progestinOnlyPill <- function() {
     k32 <- q / vp
 
     # SHBG turnover parameters.
-    tau        <- exp(ltau)
-    ri         <- exp(lri)
+    mtt_effect        <- exp(lmtt_effect)
+    slope_inhibition_shbg         <- exp(lslope_inhibition_shbg)
     rbase_shbg <- exp(lrbase_shbg + etalrbase_shbg)
     kout_shbg  <- exp(lkout_shbg)
     kin_shbg   <- rbase_shbg * kout_shbg
@@ -211,7 +209,7 @@ Reinecke_2018_levonorgestrel_progestinOnlyPill <- function() {
     fuLNG <- (1 / A3nM) * (-temp2 + sqrt(temp3))
 
     # Delayed linear inhibition of SHBG synthesis by levonorgestrel.
-    inh <- ri * effect
+    inh <- slope_inhibition_shbg * effect
 
     # ------------------------------------------------------------------
     # ODE system (Table S3a). Only unbound LNG leaves the central
@@ -220,7 +218,7 @@ Reinecke_2018_levonorgestrel_progestinOnlyPill <- function() {
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot - (k20 + k23) * fuLNG * central + k32 * peripheral1
     d/dt(peripheral1) <-  k23 * fuLNG * central - k32 * peripheral1
-    d/dt(effect)      <- (1 / tau) * A3nM - (1 / tau) * effect
+    d/dt(effect)      <- (1 / mtt_effect) * A3nM - (1 / mtt_effect) * effect
     d/dt(shbg)        <-  kin_shbg * (1 - inh) - kout_shbg * shbg
 
     f(depot) <- fdepot

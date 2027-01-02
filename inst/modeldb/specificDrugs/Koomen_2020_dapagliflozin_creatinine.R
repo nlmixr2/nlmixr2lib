@@ -70,7 +70,7 @@ Koomen_2020_dapagliflozin_creatinine <- function() {
 
   paper_specific_parameters <- c(
     "lthalfon",
-    "lthalfrec"
+    "lthalf_onset_creatinine"
   )
 
   population <- list(
@@ -95,7 +95,7 @@ Koomen_2020_dapagliflozin_creatinine <- function() {
     cov_age_rbase <- 0.23; label("Additive baseline shift per unit of AGE/70 (mg/dL)") # Supplemental Table 1 theta3 'Covariate age' = 0.23 (RSE 4.31%)
     cov_uric_acid_rbase <- 0.032; label("Additive baseline shift per unit of URIC_ACID/0.9 (mg/dL)") # Supplemental Table 1 theta4 'Covariate uric acid' = 0.032 (RSE 2.42%)
     emax <- 0.0797; label("Maximum fractional rise in serum creatinine at the Bateman peak (fraction)") # Supplemental Table 1 theta5 'Emax' = 0.0797 (RSE 6.61%)
-    lthalfrec <- log(0.994); label("Half-life of the rising phase of the Bateman drug effect, KREC = log(2)/value (day)") # Supplemental Table 1 theta6 'Krec' = 0.994 (RSE 12.4%); Supplement 1 code KREC = LOG(2)/THETA(6)
+    lthalf_onset_creatinine <- log(0.994); label("Half-life of the rising phase of the Bateman drug effect, KREC = log(2)/value (day)") # Supplemental Table 1 theta6 'Krec' = 0.994 (RSE 12.4%); Supplement 1 code KREC = LOG(2)/THETA(6)
     lthalfon <- log(123); label("Half-life of the declining phase of the Bateman drug effect, KON = log(2)/value (day)") # Supplemental Table 1 theta7 'Kon' = 123 (RSE 12.6%); Supplement 1 code KON = LOG(2)/THETA(7)
     lec50 <- log(0.0607); label("AUC giving half of emax, on the AUC_DAPA/1000 scale (ug*h/mL)") # Supplemental Table 1 theta8 'C50' = 0.0607 (RSE 45.4%)
 
@@ -117,7 +117,7 @@ Koomen_2020_dapagliflozin_creatinine <- function() {
     # Bateman-shaped drug effect with Emax amplitude (DREC)
     emax_i <- emax + etaemax
     ec50 <- exp(lec50)
-    krec <- log(2) / exp(lthalfrec)
+    krec <- log(2) / exp(lthalf_onset_creatinine)
     kon <- log(2) / exp(lthalfon)
     drec <- auc * emax_i / (auc + ec50)
     drug <- drec * (krec / (krec - kon)) * (exp(-kon * tday) - exp(-krec * tday))

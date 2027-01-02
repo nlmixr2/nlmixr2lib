@@ -160,6 +160,8 @@ Lv_2025_asc10a <- function() {
     )
   )
 
+  paper_specific_parameters <- c("r_ktr_fed")
+
   ini({
     # =========================================================================
     # Structural PK: two-compartment disposition with first-order elimination

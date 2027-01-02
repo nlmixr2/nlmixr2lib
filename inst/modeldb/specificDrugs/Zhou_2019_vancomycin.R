@@ -16,7 +16,7 @@ Zhou_2019_vancomycin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Zhou 2019 Sect. 3.3: 'CLCR was calculated using the Cockcroft-Gault formula'; no BSA normalization is mentioned anywhere in the paper, so values are raw mL/min (per inst/references/covariate-columns.md, CRCL accepts raw Cockcroft-Gault when the source does not BSA-normalize). Table 1 cohort mean 56.3 mL/min (SD 22.1). The reference value 56.28 mL/min in the Eq. (9) power term is that same cohort MEAN carried to four significant figures (Table 1 prints it rounded to 56.3), not a median -- Sect. 4 describes normally distributed continuous variables as mean +/- SD. The paper stratifies its dosing recommendations at CLCR = 50 mL/min.",
+      notes = "Zhou 2019 Sect. 3.3: 'CLCR was calculated using the Cockcroft-Gault formula'; no BSA normalization is mentioned anywhere in the paper, so values are raw mL/min (per data-raw/registers/covariates/, CRCL accepts raw Cockcroft-Gault when the source does not BSA-normalize). Table 1 cohort mean 56.3 mL/min (SD 22.1). The reference value 56.28 mL/min in the Eq. (9) power term is that same cohort MEAN carried to four significant figures (Table 1 prints it rounded to 56.3), not a median -- Sect. 4 describes normally distributed continuous variables as mean +/- SD. The paper stratifies its dosing recommendations at CLCR = 50 mL/min.",
       source_name = "CLCR"
     )
   )

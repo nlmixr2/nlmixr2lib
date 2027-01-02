@@ -79,6 +79,8 @@ Zhang_2023_valproic_acid_onebindingsite <- function() {
     notes = "255 total plasma valproic acid trough concentrations in 202 children (139 male / 63 female), measured by gas chromatography (LOQ 1 mg/L, calibration range 12.5-150 mg/L, CV < 10%). Observed concentrations 22.60-118.50 mg/L (median 50.40). All samples were troughs collected under steady-state conditions, so absorption and distribution parameters are only weakly identified. The authors caution that the one-binding-site constants come from an ADULT population and that age is positively correlated with the valproate free fraction, so this strategy may be poorly suited to children - it was nonetheless the third-best of the five on prediction-based metrics (MDPE 3.48%, MAPE 19.38%). Baseline demographics: Zhang 2023 Table 2."
   )
 
+  paper_specific_parameters <- c("lnsite_pb", "lkassoc_pb")
+
   ini({
     # ----------------------------------------------------------------
     # Absorption - FIXED to the literature Ka set the authors adopted.
@@ -166,9 +168,9 @@ Zhang_2023_valproic_acid_onebindingsite <- function() {
     # 6. Observation. Cu is the unbound plasma concentration; Cb is the
     #    albumin-bound concentration from the one-binding-site isotherm
     #    (Zhang 2023 Eq. 3); the measured quantity is their sum.
-    Cu <- central / vc
-    Cb <- nsite_pb * kassoc_pb * Cu * ALB / (1 + kassoc_pb * Cu)
-    Cc <- Cu + Cb
+    Cc_unbound <- central / vc
+    Cc_bound <- nsite_pb * kassoc_pb * Cc_unbound * ALB / (1 + kassoc_pb * Cc_unbound)
+    Cc <- Cc_unbound + Cc_bound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

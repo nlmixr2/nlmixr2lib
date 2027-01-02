@@ -195,7 +195,7 @@ the low dose where FcRn is far from saturated.
 ```{r gate-figure3a}
 peak_free <- function(mod, dose_mg) {
   s <- one_obs(mod, dose_mg)
-  c(free = s$Cc[1], total = s$Ctot[1])
+  c(free = s$Cc[1], total = s$Cc_total[1])
 }
 
 fig3a <- tibble::tibble(dose_mgkg = c(1, 4, 7)) |>
@@ -572,7 +572,7 @@ Figure 3a concentrations and its Results-section IgG reductions instead.
   bioanalytical method: Smith et al. 2018 describe an assay in which
   rozanolixizumab is captured on immobilised FcRn, i.e. one that reports
   FcRn-binding-competent drug. Total drug is still available from the packaged
-  models as the derived variable `Ctot`.
+  models as the derived variable `Cc_total`.
 * **Residual error is encoded as `fixed(0)` in the cynomolgus and translated
   models.** Table 2 prints "-" for both proportional-RUV rows of the translated
   column, and no RUV magnitude is reported for the monkey fit; the translated

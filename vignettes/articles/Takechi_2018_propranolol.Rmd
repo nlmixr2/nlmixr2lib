@@ -378,7 +378,7 @@ strong heterogeneity in individual AUC driven by the 76.9% IIV on CL.
   WT = 6.115 kg and PNA = 113 days, not at WT = 70 kg.
 
 * **Postnatal age treated as time-varying in long-duration simulations.**
-  Postnatal age is canonical-time-varying in the `inst/references/covariate-columns.md`
+  Postnatal age is canonical-time-varying in the `data-raw/registers/covariates/`
   register; in the 7-day simulation here it can safely be treated as
   approximately constant. For long-duration simulations (weeks 12-24 etc.) the
   user should advance PNA along the time axis (PNA_day = PNA_baseline +

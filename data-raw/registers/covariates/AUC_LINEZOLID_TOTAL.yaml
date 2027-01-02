@@ -26,7 +26,7 @@ notes: 'Reference: 0 when linezolid is not given. Typical founding-model values 
   Member of the `AUC_<DRUG>` family. Registered as a parallel canonical to `AUC_LINEZOLID`
   because that name was taken first by a FREE (hollow-fiber, protein-free) exposure;
   the family convention is that a plain `AUC_<DRUG>` is total and an unbound exposure
-  carries `AUCU_` (`AUCU_VALE`), so the total linezolid exposure carries an explicit
+  carries `AUCU_` (`AUC_VALE_UNBOUND`), so the total linezolid exposure carries an explicit
   `_TOTAL` suffix rather than overloading the free entry. Do not substitute one for
   the other: the linezolid fraction unbound is about 0.7, so the two differ by about
   1.4-fold in the plasma alone, and `AUC_LINEZOLID` is additionally an epithelial-lining-fluid-equivalent

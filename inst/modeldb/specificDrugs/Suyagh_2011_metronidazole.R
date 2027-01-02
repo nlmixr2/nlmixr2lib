@@ -66,7 +66,7 @@ Suyagh_2011_metronidazole <- function() {
         "at 25 weeks' PMA (PAGE 5.747 months) to 19 h at 32 weeks' PMA",
         "(PAGE 7.356 months). Source column 'PMA' in the paper is in",
         "weeks; the conversion factor 4.35 weeks per month matches the",
-        "PAGE canonical (see inst/references/covariate-columns.md)."
+        "PAGE canonical (see data-raw/registers/covariates/)."
       ),
       source_name = "PMA"
     )

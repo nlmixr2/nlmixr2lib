@@ -91,7 +91,7 @@ Decker_2024_baricitinib <- function() {
   # 'Ethnicity' and 'JIA sub-type' (polyarticular RF+/RF-, extended oligoarticular,
   # enthesitis-related arthritis, juvenile psoriatic arthritis) were also screened
   # and not retained; neither has a canonical covariate-column name in
-  # inst/references/covariate-columns.md and neither is used by this model, so they
+  # data-raw/registers/covariates/ and neither is used by this model, so they
   # are recorded here in prose rather than as covariatesDataExcluded entries.
 
   compartmentData <- list(

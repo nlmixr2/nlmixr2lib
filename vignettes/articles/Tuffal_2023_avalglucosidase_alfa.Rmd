@@ -135,7 +135,7 @@ structural and variability values come from Table 2 of the main paper.
 | `lvc` (V1) | 3.35 L | Table 2, V1 row (RSE 0.07%, 95% CI 3.35-3.36) |
 | `lvmax` (Vmax) | 9.82 mg/h | Table 2, Vmax row (RSE 0.19%, 95% CI 9.79-9.86) |
 | `lkm` (Km) | 0.451 ug/mL | Table 2, Km row (RSE 0.12%, 95% CI 0.450-0.452) |
-| `lqpc` (Qpc) | 0.0206 L/h | Table 2, Qpc row (RSE 0.330%, 95% CI 0.0204-0.0207) |
+| `lq_peripheral2_central` (Qpc) | 0.0206 L/h | Table 2, Qpc row (RSE 0.330%, 95% CI 0.0204-0.0207) |
 | `lq` (Q2), `fixed()` | 0.254 L/h | Table 2, Q2 row ("Fixed value") |
 | `lvp` (V2), `fixed()` | 296 L | Table 2, V2 row ("Fixed value") |
 | `lq2` (Q3), `fixed()` | 1.87 L/h | Table 2, Q3 row ("Fixed value") |
@@ -144,7 +144,7 @@ structural and variability values come from Table 2 of the main paper.
 | `etalvc` | omega^2 = 0.0160 | Table 2, IIV block (CV 12.7%, RSE 32.1%) |
 | `etalvmax` | omega^2 = 0.125 | Table 2, IIV block (CV 36.6%, RSE 34.8%) |
 | `etalkm` | omega^2 = 0.171 | Table 2, IIV block (CV 43.1%, RSE 10.1%) |
-| `etalqpc` | omega^2 = 1.87 | Table 2, IIV block (CV 234%, RSE 1.21%) |
+| `etalq_peripheral2_central` | omega^2 = 1.87 | Table 2, IIV block (CV 234%, RSE 1.21%) |
 | `propSd` | 0.354 | Table 2, residual row: sigma^2 = 0.125 (CV 35.3%); sqrt(0.125) = 0.354 |
 | Diagonal omega (no off-diagonals) | n/a | Results: "A diagonal matrix was used to explain IIV" |
 | Proportional residual error | n/a | Results: "the residual variability was best described using a proportional error model" |
@@ -987,8 +987,8 @@ stopifnot(all(diff(wt_strata$median_auc) > 0))
   the model file's `covariatesDataExcluded` metadata so the provenance of the
   covariate search survives, without declaring covariates that `model()` never
   references.
-* **`Qpc` required a new canonical parameter name.** `lqpc` / `qpc` is registered in
-  `inst/references/parameter-names.md` for a one-way back-redistribution clearance
+* **`Qpc` required a new canonical parameter name.** `lq_peripheral2_central` / `q_peripheral2_central` is registered in
+  `data-raw/registers/parameters/` for a one-way back-redistribution clearance
   from the terminal peripheral compartment of a series chain into `central`. It is
   not an alias of `lq` / `lq2` (bidirectional central-peripheral exchange), of `lq3`
   (central to `peripheral3` in four-compartment models, which pairs with `lvp3` --

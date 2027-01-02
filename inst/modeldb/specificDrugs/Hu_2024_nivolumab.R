@@ -55,7 +55,7 @@ Hu_2024_nivolumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (White or Other; Hu 2024 pools White and Other into a single reference group)",
-      notes = "Exponential effect on baseline CL (CL_RAAA = 0.0693; 95% CI -0.0237 to 0.159, i.e. not statistically significant). Source column RACEN coded 1 = White/Other (reference), 2 = African American, 3 = Asian. Renamed to the canonical RACE_BLACK per covariate-columns.md.",
+      notes = "Exponential effect on baseline CL (CL_RAAA = 0.0693; 95% CI -0.0237 to 0.159, i.e. not statistically significant). Source column RACEN coded 1 = White/Other (reference), 2 = African American, 3 = Asian. Renamed to the canonical RACE_BLACK per data-raw/registers/covariates/.",
       source_name = "RACEN"
     ),
     RACE_ASIAN = list(
@@ -63,7 +63,7 @@ Hu_2024_nivolumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (White or Other; same composite reference as RACE_BLACK)",
-      notes = "Exponential effect on baseline CL (CL_RAAS = 0.00333; RSE 1090%, 95% CI -0.0693 to 0.0786, i.e. effectively null). Source column RACEN level 3. Renamed to the canonical RACE_ASIAN per covariate-columns.md.",
+      notes = "Exponential effect on baseline CL (CL_RAAS = 0.00333; RSE 1090%, 95% CI -0.0693 to 0.0786, i.e. effectively null). Source column RACEN level 3. Renamed to the canonical RACE_ASIAN per data-raw/registers/covariates/.",
       source_name = "RACEN"
     ),
     AGE = list(

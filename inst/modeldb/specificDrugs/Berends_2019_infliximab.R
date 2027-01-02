@@ -17,7 +17,7 @@ Berends_2019_infliximab <- function() {
   compartmentData <- list(
     central = list(analyte = "infliximab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "infliximab", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "free TNF", units = "mg", specimen = "not applicable", verified = FALSE)
+    target_total = list(analyte = "free TNF", units = "mg", specimen = "not applicable", verified = FALSE)
   )
 
   covariateData <- list(
@@ -34,7 +34,7 @@ Berends_2019_infliximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ADA-negative)",
-      notes = "Multiplicative effect on CL using P = P_TV * theta^ADA per Berends 2019 categorical covariate equation; CL is multiplied by 2.15 for ADA-positive subjects. ADA-status was detected in 7/20 patients during follow-up. Source paper text uses 'antibodies-to-infliximab'; renamed to canonical ADA_POS per inst/references/covariate-columns.md.",
+      notes = "Multiplicative effect on CL using P = P_TV * theta^ADA per Berends 2019 categorical covariate equation; CL is multiplied by 2.15 for ADA-positive subjects. ADA-status was detected in 7/20 patients during follow-up. Source paper text uses 'antibodies-to-infliximab'; renamed to canonical ADA_POS per data-raw/registers/covariates/.",
       source_name = "ADA"
     )
   )
@@ -112,7 +112,7 @@ Berends_2019_infliximab <- function() {
     # Proportional errors are unit-agnostic so they apply directly across the
     # ug/mL <-> pg/mL <-> nM display conversions.
     propSd    <- 0.210; label("Proportional residual error for IFX serum concentration (fraction)") # Berends 2019 Table 2
-    propSd_Rtot <- 0.406; label("Proportional residual error for total TNF concentration (fraction)") # Berends 2019 Table 2
+    propSd_Ctarget_total <- 0.406; label("Proportional residual error for total TNF concentration (fraction)") # Berends 2019 Table 2
   })
 
   model({
@@ -144,17 +144,17 @@ Berends_2019_infliximab <- function() {
     ksyn <- kdeg * Bmax
 
     # ---- Initial condition for endogenous TNF state ------------------------
-    total_target(0) <- Bmax            # ug/mL, IFX-mass-equivalent
+    target_total(0) <- Bmax            # ug/mL, IFX-mass-equivalent
 
     # ---- QSS algebraic relations (Eq. 9-10) --------------------------------
     # Total drug central concentration ctot = Atot/Vc (ug/mL).
     # Free drug Cfree from the QSS quadratic (Eq. 10):
     #   C = 0.5 * [(Ctot - Rtot - Kss) + sqrt((Ctot - Rtot - Kss)^2 + 4*Kss*Ctot)]
     # Complex concentration: P = Rtot * Cfree / (Kss + Cfree).
-    ctot    <- central / vc
-    disc    <- ctot - total_target - kss
-    cfree   <- 0.5 * (disc + sqrt(disc * disc + 4 * kss * ctot))
-    complex <- total_target * cfree / (kss + cfree)
+    Cc_total    <- central / vc
+    disc    <- Cc_total - target_total - kss
+    Cc_unbound   <- 0.5 * (disc + sqrt(disc * disc + 4 * kss * Cc_total))
+    complex <- target_total * Cc_unbound / (kss + Cc_unbound)
 
     # ---- ODE system (Eq. 11-13) --------------------------------------------
     # Drug central (mg/day): linear elimination on free drug, distribution on
@@ -163,16 +163,16 @@ Berends_2019_infliximab <- function() {
     # Drug peripheral (mg/day): standard 2-compartment exchange on free drug.
     # Total TNF (ug/mL/day): zero-order synthesis, first-order degradation,
     # and complex-mediated internalization (kint - kdeg) per Eq. 13.
-    d/dt(central)      <- -cl * cfree - q * cfree + (q / vp) * peripheral1 -
+    d/dt(central)      <- -cl * Cc_unbound - q * Cc_unbound + (q / vp) * peripheral1 -
                           kint * vc * complex
-    d/dt(peripheral1)  <-  q * cfree - (q / vp) * peripheral1
-    d/dt(total_target) <-  ksyn - kdeg * total_target -
-                          (kint - kdeg) * (total_target * cfree / (kss + cfree))
+    d/dt(peripheral1)  <-  q * Cc_unbound - (q / vp) * peripheral1
+    d/dt(target_total) <-  ksyn - kdeg * target_total -
+                          (kint - kdeg) * (target_total * Cc_unbound / (kss + Cc_unbound))
 
     # ---- Observation variables ---------------------------------------------
     # Cc = total IFX serum concentration in ug/mL (the bioassay measures total
     # drug per Methods "Serum measurements" / Eq. 9 C_tot = Ac/Vc).
-    Cc <- ctot
+    Cc <- Cc_total
 
     # Rtot = total TNF serum concentration in IFX-equivalent ug/mL (matches
     # Eq. 13's state). Display conversions:
@@ -180,14 +180,14 @@ Berends_2019_infliximab <- function() {
     #   Rtot [pg/mL] = Rtot [nM]    * MW_TNF_kDa * 1000
     #                = Rtot [ug/mL] * MW_TNF_kDa / MW_IFX_kDa * 1e6
     # Spot-check: Bmax = 5.662e-5 * 52/149 * 1e6 = 19.76 pg/mL (paper 19.8).
-    Rtot       <- total_target
-    Cc_nM      <- ctot         * 1000 / MW_IFX_kDa                          # ug/mL -> nM (drug)
-    Rtot_nM    <- total_target * 1000 / MW_IFX_kDa                          # ug/mL -> nM (target on the IFX-equivalent molar scale, identical to the paper's nM TNF since the QSS imposes 1:1 stoichiometry)
-    Rtot_pgml  <- total_target * MW_TNF_kDa / MW_IFX_kDa * 1e6              # ug/mL -> pg/mL via TNF MW
-    free_TNF_pgml <- (total_target - complex) * MW_TNF_kDa / MW_IFX_kDa * 1e6
+    Ctarget_total       <- target_total
+    Cc_nM      <- Cc_total         * 1000 / MW_IFX_kDa                          # ug/mL -> nM (drug)
+    target_total_nM    <- target_total * 1000 / MW_IFX_kDa                          # ug/mL -> nM (target on the IFX-equivalent molar scale, identical to the paper's nM TNF since the QSS imposes 1:1 stoichiometry)
+    target_total_pgml  <- target_total * MW_TNF_kDa / MW_IFX_kDa * 1e6              # ug/mL -> pg/mL via TNF MW
+    TNF_unbound_pgml <- (target_total - complex) * MW_TNF_kDa / MW_IFX_kDa * 1e6
 
     # ---- Residual-error models ---------------------------------------------
     Cc   ~ prop(propSd)
-    Rtot ~ prop(propSd_Rtot)
+    Ctarget_total ~ prop(propSd_Ctarget_total)
   })
 }

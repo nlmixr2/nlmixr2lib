@@ -46,14 +46,13 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     "utrait"
   )
   paper_specific_parameters <- c(
-    "ars",
-    "asr",
-    "cost",
+    "coef_competition_resistant_on_susceptible",
+    "coef_competition_susceptible_on_resistant",
+    "coef_resistance_cost",
     "ec50r0",
     "ec50s0",
-    "kcap",
-    "sigma",
-    "vss_target"
+    "k_evolution_utrait",
+    "coef_ec50_utrait"
   )
 
   units <- list(
@@ -135,17 +134,17 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     ec50s0 <- fixed(7.85)  ; label("Baseline EC50 of the susceptible strain (mg/L)")   # Fig. 2b caption EC50S0 = 7.85; Table 1 range [6, 40] mg/L
     ec50r0 <- fixed(8.23)  ; label("Baseline EC50 of the resistant strain (mg/L)")      # Fig. 2b caption EC50R0 = 8.23; Table 1 range [6, 40] mg/L
     emax   <- fixed(2.73)  ; label("Maximum drug-induced bacterial kill rate (1/h)")    # Fig. 2b caption Emax = 2.73; Table 1 range [1.0, 10.0], labelled 1/day
-    cost   <- fixed(0.16)  ; label("Metabolic cost of the resistance trait (unitless)") # Fig. 2b caption c = 0.16; Table 1 range [0.02, 0.6]
+    coef_resistance_cost   <- fixed(0.16)  ; label("Metabolic cost of the resistance trait (unitless)") # Fig. 2b caption c = 0.16; Table 1 range [0.02, 0.6]
     kgrow_susceptible     <- fixed(1.45)  ; label("Intrinsic growth rate of susceptible strain (1/h)") # Fig. 2b caption rS = 1.45; Table 1 range [0.4, 1.5], labelled 1/day
     kgrow_resistant     <- fixed(0.67)  ; label("Intrinsic growth rate of resistant strain (1/h)")   # Fig. 2b caption rR = 0.67; Table 1 range [0.1, 0.7], labelled 1/day
-    ku     <- fixed(0.87)  ; label("Pharmacodynamic sensitivity of EC50 to trait (unitless)") # Fig. 2b caption ku = 0.87; Table 1 range [0.2, 1.0]
-    sigma  <- fixed(0.29)  ; label("Evolutionary rate of the resistance trait (1/h)")   # Fig. 2b caption sigma = 0.29; Table 1 range [0.05, 0.3], labelled 1/day
+    coef_ec50_utrait     <- fixed(0.87)  ; label("Pharmacodynamic sensitivity of EC50 to trait (unitless)") # Fig. 2b caption ku = 0.87; Table 1 range [0.2, 1.0]
+    k_evolution_utrait  <- fixed(0.29)  ; label("Evolutionary rate of the resistance trait (1/h)")   # Fig. 2b caption sigma = 0.29; Table 1 range [0.05, 0.3], labelled 1/day
     kdeath <- fixed(0.14)  ; label("Natural death rate of both strains (1/h)")          # Fig. 2b caption d = 0.14; Table 1 range [0.05, 0.18], labelled 1/day; named kdeath (not 'd') to avoid the d/dt() parser
 
     # --- Fixed structural eco-evolutionary constants (deposited code) ----
-    ars  <- fixed(0.5)    ; label("Inter-strain competition, resistant on susceptible (unitless)") # code default aRS = 0.5 (intra-strain aSS = aRR = 1, Results)
-    asr  <- fixed(0.5)    ; label("Inter-strain competition, susceptible on resistant (unitless)") # code default aSR = 0.5
-    kcap <- fixed(2.32e9) ; label("Bacterial carrying capacity (CFU/mL)")                          # code default K = 2.32e9
+    coef_competition_resistant_on_susceptible  <- fixed(0.5)    ; label("Inter-strain competition, resistant on susceptible (unitless)") # code default aRS = 0.5 (intra-strain aSS = aRR = 1, Results)
+    coef_competition_susceptible_on_resistant  <- fixed(0.5)    ; label("Inter-strain competition, susceptible on resistant (unitless)") # code default aSR = 0.5
+    popmax_bacteria <- fixed(2.32e9) ; label("Bacterial carrying capacity (CFU/mL)")                          # code default K = 2.32e9
     fu   <- fixed(1)      ; label("Free fraction of amikacin driving the PD (unitless)")           # Results Eqs. 1-2 and Fig. 11 use total Cb (fu = 1); the deposited code exposes an optional fu = 0.9 free-fraction scaling (amikacin is minimally protein-bound). See Errata.
 
     # --- PBPK physiology: representative Fig. 2b neonate (deposited code) -
@@ -189,7 +188,7 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
 
     # Free amikacin driving the PD and the resistant effective EC50.
     Cf  <- fu * Cb
-    ECr <- ec50r0 * exp(ku * utrait)
+    ECr <- ec50r0 * exp(coef_ec50_utrait * utrait)
 
     # ===================================================================
     # 2. Four-compartment perfusion-limited PBPK (paper Fig. 11). States
@@ -209,13 +208,13 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     #    killed by a saturable (Emax) amikacin effect, the resistant strain
     #    against its trait-raised effective EC50 (ECr) and a growth cost.
     # ===================================================================
-    d/dt(utrait) <- sigma * (
-      -kgrow_resistant * cost * exp(-cost * utrait) * (1 - (nr + ars * ns) / kcap) +
-        emax * Cf * ec50r0 * ku * exp(ku * utrait) / ((ECr + Cf)^2)
+    d/dt(utrait) <- k_evolution_utrait * (
+      -kgrow_resistant * coef_resistance_cost * exp(-coef_resistance_cost * utrait) * (1 - (nr + coef_competition_resistant_on_susceptible * ns) / popmax_bacteria) +
+        emax * Cf * ec50r0 * coef_ec50_utrait * exp(coef_ec50_utrait * utrait) / ((ECr + Cf)^2)
     )
-    d/dt(ns) <- (kgrow_susceptible * (1 - (ns + asr * nr) / kcap) -
+    d/dt(ns) <- (kgrow_susceptible * (1 - (ns + coef_competition_susceptible_on_resistant * nr) / popmax_bacteria) -
       emax * Cf / (ec50s0 + Cf) - kdeath) * ns
-    d/dt(nr) <- (kgrow_resistant * exp(-cost * utrait) * (1 - (nr + ars * ns) / kcap) -
+    d/dt(nr) <- (kgrow_resistant * exp(-coef_resistance_cost * utrait) * (1 - (nr + coef_competition_resistant_on_susceptible * ns) / popmax_bacteria) -
       emax * Cf / (ECr + Cf) - kdeath) * nr
 
     # ===================================================================

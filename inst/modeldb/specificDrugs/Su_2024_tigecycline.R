@@ -18,7 +18,7 @@ Su_2024_tigecycline <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CCr, computed by the Cockcroft-Gault equation (Su 2024 Methods, 'Patient inclusion, drug administration and sample collection'); raw mL/min, NOT BSA-normalized to mL/min/1.73 m^2. Stored under the canonical CRCL column per inst/references/covariate-columns.md, which accepts raw mL/min when the source paper does not apply BSA normalization. Reference value 77.0 mL/min (population median, Table 1). Entered as an ADDITIVE LINEAR term with divisive normalization, matching the paper's Eq. 1 (theta_i = theta_pop + theta_cov * cov_i / cov_median): TVCL = exp(lcl) + cov_crcl_cl * (CRCL / 77).",
+      notes = "Source column CCr, computed by the Cockcroft-Gault equation (Su 2024 Methods, 'Patient inclusion, drug administration and sample collection'); raw mL/min, NOT BSA-normalized to mL/min/1.73 m^2. Stored under the canonical CRCL column per data-raw/registers/covariates/, which accepts raw mL/min when the source paper does not apply BSA normalization. Reference value 77.0 mL/min (population median, Table 1). Entered as an ADDITIVE LINEAR term with divisive normalization, matching the paper's Eq. 1 (theta_i = theta_pop + theta_cov * cov_i / cov_median): TVCL = exp(lcl) + cov_crcl_cl * (CRCL / 77).",
       source_name = "CCr"
     ),
     WT = list(

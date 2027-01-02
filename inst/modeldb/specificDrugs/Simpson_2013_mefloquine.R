@@ -21,7 +21,7 @@ Simpson_2013_mefloquine <- function() {
       units = "nM",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source paper used a doubling-dilution series from 1646.6 nM down to 1.62 nM (Methods, In vitro Drug Assay), plus drug-free controls. New canonical entry registered alongside this model in inst/references/covariate-columns.md.",
+      notes = "Source paper used a doubling-dilution series from 1646.6 nM down to 1.62 nM (Methods, In vitro Drug Assay), plus drug-free controls. New canonical entry registered alongside this model in data-raw/registers/covariates/.",
       source_name = "C"
     ),
     PFMDR1_86Y = list(
@@ -84,7 +84,7 @@ Simpson_2013_mefloquine <- function() {
     # normalised-uptake response variable is bounded in [0, 1] across
     # the study.
     # ---------------------------------------------------------------------
-    e0   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction)") # Table 3 footnote (#E0 fixed to 0.01)
+    emin   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction)") # Table 3 footnote (#E0 fixed to 0.01)
     emax <- fixed(0.98); label("Maximum normalised hypoxanthine uptake at zero drug (fraction)") # Table 3 footnote (#Emax fixed to 0.98)
 
     # ---------------------------------------------------------------------
@@ -97,7 +97,7 @@ Simpson_2013_mefloquine <- function() {
     # effects as "minimal" / "not significant").
     # ---------------------------------------------------------------------
     lec50  <- log(53.0); label("Population log-EC50 for the WT reference parasite (nM)") # Table 3 Mefloquine Genotype 1 reference
-    lgamma <- log(3.10); label("Population log-slope gamma of the sigmoid inhibition curve (unitless)") # Table 1 NLME row mefloquine
+    lhill <- log(3.10); label("Population log-slope gamma of the sigmoid inhibition curve (unitless)") # Table 1 NLME row mefloquine
 
     # ---------------------------------------------------------------------
     # pfmdr1 genotype covariate effects on EC50 (Methods Eq. 2 modified;
@@ -116,7 +116,7 @@ Simpson_2013_mefloquine <- function() {
     # dropped from this extraction).
     # ---------------------------------------------------------------------
     etalec50  ~ 0.56;    # Table 3 footnote: Between-isolate variance for EC50 mefloquine = 0.56 (SE 0.043)
-    etalgamma ~ 0.1681;  # Table 1 NLME mefloquine slope SD = 0.41 log_e units; variance = 0.41^2 = 0.1681
+    etalhill ~ 0.1681;  # Table 1 NLME mefloquine slope SD = 0.41 log_e units; variance = 0.41^2 = 0.1681
 
     # ---------------------------------------------------------------------
     # Residual error (combined additive + proportional on the normalised
@@ -149,12 +149,12 @@ Simpson_2013_mefloquine <- function() {
     # Individual structural parameters (multiplicative log-normal IIV).
     # ---------------------------------------------------------------------
     ec50  <- exp(lec50 + etalec50) * ec50_geno
-    gamma <- exp(lgamma + etalgamma)
+    hill <- exp(lhill + etalhill)
 
     # ---------------------------------------------------------------------
     # Sigmoid Emax inhibition (Methods Eq. 1).
     # ---------------------------------------------------------------------
-    effect <- emax - (emax - e0) * conc^gamma / (conc^gamma + ec50^gamma)
+    effect <- emax - (emax - emin) * conc^hill / (conc^hill + ec50^hill)
 
     # ---------------------------------------------------------------------
     # Observation model: combined additive + proportional residual error

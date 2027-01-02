@@ -49,10 +49,7 @@ Dodds_2021_covid19_viralkinetic <- function() {
   vignette <- "Dodds_2021_covid19_viralkinetic"
 
   paper_specific_compartments <- c("eclipse")
-  paper_specific_parameters <- c(
-    "lt0",
-    "lv0"
-  )
+  paper_specific_parameters <- c("lk_production_virus")
 
   units <- list(
     time = "day",
@@ -122,19 +119,19 @@ Dodds_2021_covid19_viralkinetic <- function() {
     # than beta so the reproductive-ratio interpretation is transparent.
     # =========================================================================
 
-    lt0    <- fixed(log(1.33e5))
+    ltarget0    <- fixed(log(1.33e5))
     label("Initial target-cell density T0 (cells/mL)")                              # Dodds 2021 Section 2.1: T0 = 1.33E5 #/mL
-    lv0    <- fixed(log(0.1))
+    lvirus0    <- fixed(log(0.1))
     label("Initial free-virion concentration V0 (copies/mL)")                   # Dodds 2021 Section 2.1: V0 = 0.1 #/mL
     lktr_eclipse     <- fixed(log(3))
     label("Eclipse-to-productive transition rate k (1/day)")                    # Dodds 2021 Section 2.1: k = 3 1/d
-    ldelta <- fixed(log(0.60))
+    lkdeath_infected <- fixed(log(0.60))
     label("Productively-infected cell death rate delta (1/day)")                # Dodds 2021 Section 2.1: delta = 0.60 1/d
-    lrho   <- fixed(log(22.7))
+    lk_production_virus   <- fixed(log(22.7))
     label("Virion production rate rho (virions/cell/day)")                      # Dodds 2021 Section 2.1: rho = 22.7 1/d
     lkel_virus     <- fixed(log(10))
     label("Free-virion clearance rate c (1/day)")                               # Dodds 2021 Section 2.1: c = 10 1/d
-    lr0    <- fixed(log(8.6))
+    lreproduction_basic    <- fixed(log(8.6))
     label("Basic reproductive ratio R0 (unitless)")                             # Dodds 2021 Section 2.1: R0 = 8.6 (used to derive beta)
 
     # =========================================================================
@@ -175,13 +172,13 @@ Dodds_2021_covid19_viralkinetic <- function() {
     # =========================================================================
     # 1. Back-transform typical values (all FIXED so etas are absent).
     # =========================================================================
-    T0    <- exp(lt0)
-    V0    <- exp(lv0)
+    T0    <- exp(ltarget0)
+    V0    <- exp(lvirus0)
     ktr_eclipse     <- exp(lktr_eclipse)
-    delta <- exp(ldelta)
-    rho   <- exp(lrho)
+    kdeath_infected <- exp(lkdeath_infected)
+    k_production_virus   <- exp(lk_production_virus)
     kel_virus     <- exp(lkel_virus)
-    R0    <- exp(lr0)
+    R0    <- exp(lreproduction_basic)
 
     # =========================================================================
     # 2. Derived infection-rate constant beta (mL/#/day) from R0 (Dodds 2021
@@ -192,7 +189,7 @@ Dodds_2021_covid19_viralkinetic <- function() {
     #        = 2.21e-5 mL/#/day
     # which matches the beta value reported in Section 2.1.
     # =========================================================================
-    beta <- R0 * delta * kel_virus / (T0 * (rho - R0 * delta))
+    beta <- R0 * kdeath_infected * kel_virus / (T0 * (k_production_virus - R0 * kdeath_infected))
 
     # =========================================================================
     # 3. Heaviside step function for the intervention onset (Dodds 2021
@@ -205,8 +202,8 @@ Dodds_2021_covid19_viralkinetic <- function() {
 
     beta_eff  <- beta  * (1 - imax_beta  * step_active)
     k_eff     <- ktr_eclipse     * (1 - imax_ktr_eclipse     * step_active)
-    rho_eff   <- rho   * (1 - imax_rho   * step_active)
-    delta_eff <- delta * (1 + smax_delta * step_active)
+    rho_eff   <- k_production_virus   * (1 - imax_rho   * step_active)
+    delta_eff <- kdeath_infected * (1 + smax_delta * step_active)
     c_eff     <- kel_virus     * (1 + smax_kel_virus     * step_active)
 
     # =========================================================================

@@ -153,6 +153,8 @@ Morris_2011_telapristone <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lfmetest")
+
   ini({
     # Structural PK parameters. Final estimates from Morris 2011 Table II
     # ("Pharmacokinetic Parameter Estimates, Standard Errors, and

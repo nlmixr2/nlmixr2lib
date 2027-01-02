@@ -146,7 +146,7 @@ Meenks_2023_flucloxacillin <- function() {
     # ------------------------------------------------------------------
     propSd <- 0.42
     label("Proportional residual SD on total concentration Cc (fraction)") # Table 2 final model 'Proportional error, total flucloxacillin' = 42% [RSE 5.2%]; bootstrap 42 (26-52)
-    propSd_Cu <- 0.35
+    propSd_Cc_unbound <- 0.35
     label("Proportional residual SD on unbound concentration Cu (fraction)") # Table 2 final model 'Proportional error, unbound flucloxacillin' = 35% [RSE 5.2%]; bootstrap 35 (25-42)
   })
 
@@ -171,10 +171,10 @@ Meenks_2023_flucloxacillin <- function() {
 
     # 5. Observations. Free PK mode: Cu = amount / V and the total serum
     #    concentration Ctot = Cu / fu (Additional file 1, linear binding).
-    Cu <- central / vc
-    Cc <- Cu / fu
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound / fu
 
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

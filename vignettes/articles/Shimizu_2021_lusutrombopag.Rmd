@@ -73,13 +73,13 @@ authors simulated.
 | `lemax` | 4.52 | Table 1 (from Katsube 2019 PK/PD) |
 | `lec50` | 183 ng/mL | Table 1 (in vitro CD34+ cells) |
 | `lec50_tpo` | 4.928 pM | Table 1 footnote b and Equation 11: (4.52 - 1) x 1.4; deposited code |
-| `kon`, `koff`, `knf`, `kfn` | 1.32 /pM/day, 60, 1.152, 3.12 /day | Table 1 (1.3, 60, 1.2, 3.1); deposited code |
+| `kon`, `koff`, `k_tpo_ns_tpo`, `k_tpo_tpo_ns` | 1.32 /pM/day, 60, 1.152, 3.12 /day | Table 1 (1.3, 60, 1.2, 3.1); deposited code |
 | `kint` | 2.4 /day | Text S1 (symbol only); deposited `initial_values_constants_for_platelet.m` |
-| `rp0` | 164 pM | Table 1 Rp,0; deposited code `mpl` |
+| `rbase_tpo_receptor_healthy` | 164 pM | Table 1 Rp,0; deposited code `mpl` |
 | `lrbase_tpo_healthy`, `lrbase_tpo_cld` | 1.4, 0.78 pM | Table 1 TPO0 |
 | `lrbase_plt_healthy`, `lrbase_plt_cld` | 20, 4 x 10^4/uL | Table 1 PLT0 |
 | `lkout` | 1 /day | Table 1 |
-| `lpp` (CLD) | 2500 | Table 1 PP; deposited CLD code |
+| `ln_platelets_per_megakaryocyte` (CLD) | 2500 | Table 1 PP; deposited CLD code |
 | `sps_healthy` | 1/3 | Text S1 ('fixed as 1/3 in healthy subjects'); Discussion 33.3% |
 | `eta*` (4 etas) | omega^2 = 0.1484 | Methods: 'IIV ... set at 40%' |
 | `d/dt(precursor1..27)` | n/a | Equations 1-2; Text S1 X1-X27 |
@@ -152,7 +152,7 @@ ss_tab <- data.frame(
   PLT0 = sapply(ss, function(s) s$PLT[1]),
   TPO0 = sapply(ss, function(s) s$tpo[1]),
   SPS_pct = sapply(ss, function(s) 100 * s$sps[1]),
-  PP = sapply(ss, function(s) s$pp[1])
+  PP = sapply(ss, function(s) s$n_platelets_per_megakaryocyte[1])
 )
 knitr::kable(ss_tab, digits = c(0, 10, 10, 3, 3, 2, 1), row.names = FALSE)
 stopifnot(
@@ -458,7 +458,7 @@ stopifnot(all(abs(nca_wide$pct_diff) < 1))
 * **IIV encoding.** The paper's "40%" IIV is encoded as a log-normal
   variance of log(1 + 0.4^2) = 0.1484. The etas are used only for the CLD
   simulation. The healthy-subject simulations in the paper are
-  typical-value runs, so use `rxode2::zeroRe()` for them. `etalpp` has no
+  typical-value runs, so use `rxode2::zeroRe()` for them. `etaln_platelets_per_megakaryocyte` has no
   effect when `DIS_HEALTHY = 1`, because PP is then derived.
 * **No residual error.** The paper simulates only, with no fitted residual
   error, so the model has none.

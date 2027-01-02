@@ -200,7 +200,7 @@ Babel_2026_telisotuzumab_mmae <- function() {
     # flip-flop and the observed payload terminal slope reflects
     # deconjugation.
     # ==================================================================
-    lka <- log(0.154); label("First-order deconjugation rate of MMAE from the conjugate (1/day)")  # Table S7 'Ka (1/day)' 0.154, %RSE 2.58, 95% CI (0.147, 0.162)
+    lkdec <- log(0.154); label("First-order deconjugation rate of MMAE from the conjugate (1/day)")  # Table S7 'Ka (1/day)' 0.154, %RSE 2.58, 95% CI (0.147, 0.162)
     lcl <- log(76.3);  label("Unconjugated MMAE clearance (L/day)")                                # Table S7 'CL (L/day)' 76.3, %RSE 4.83, 95% CI (69.4, 83.9)
     lvc <- log(96.0);  label("Unconjugated MMAE volume of distribution (L)")                       # Table S7 'Vc (L)' 96.0, %RSE 5.62, 95% CI (86.0, 107)
 
@@ -213,10 +213,10 @@ Babel_2026_telisotuzumab_mmae <- function() {
     cov_alb_cl         <- 1.99;   label("Power exponent on (ALB/41.6 g/L) for MMAE CL (unitless)")   # Table S7 'Albumin on CL' 1.99, %RSE 10.5, 95% CI (1.58, 2.39)
     cov_renalmild_cl   <- 0.842;  label("Multiplicative factor on MMAE CL for mild renal impairment versus normal (unitless)")            # Table S7 'Mild vs. Normal Renal Impairment on CL' 0.842, %RSE 5.58, 95% CI (0.755, 0.939)
     cov_renalmodsev_cl <- 0.755;  label("Multiplicative factor on MMAE CL for moderate or severe renal impairment versus normal (unitless)") # Table S7 'Moderate/Severe vs. Normal Renal Impairment on CL' 0.755, %RSE 7.30, 95% CI (0.655, 0.871)
-    cov_age_ka         <- -0.454; label("Power exponent on (AGE/65 years) for the deconjugation rate (unitless)")   # Table S7 'Age on Ka' -0.454, %RSE 25.4, 95% CI (-0.680, -0.228)
-    cov_alb_ka         <- -1.01;  label("Power exponent on (ALB/41.6 g/L) for the deconjugation rate (unitless)")   # Table S7 'Albumin on Ka' -1.01, %RSE 18.4, 95% CI (-1.38, -0.648)
-    cov_black_ka       <- 0.853;  label("Multiplicative factor on the deconjugation rate for Black or African American versus White (unitless)") # Table S7 'Black or African American vs. White on Ka' 0.853, %RSE 15.5, 95% CI (0.631, 1.15)
-    cov_asian_ka       <- 0.874;  label("Multiplicative factor on the deconjugation rate for Asian versus White (unitless)")                     # Table S7 'Asian vs. White on Ka' 0.874, %RSE 4.44, 95% CI (0.802, 0.954)
+    cov_age_kdec         <- -0.454; label("Power exponent on (AGE/65 years) for the deconjugation rate (unitless)")   # Table S7 'Age on Ka' -0.454, %RSE 25.4, 95% CI (-0.680, -0.228)
+    cov_alb_kdec         <- -1.01;  label("Power exponent on (ALB/41.6 g/L) for the deconjugation rate (unitless)")   # Table S7 'Albumin on Ka' -1.01, %RSE 18.4, 95% CI (-1.38, -0.648)
+    cov_black_kdec       <- 0.853;  label("Multiplicative factor on the deconjugation rate for Black or African American versus White (unitless)") # Table S7 'Black or African American vs. White on Ka' 0.853, %RSE 15.5, 95% CI (0.631, 1.15)
+    cov_asian_kdec       <- 0.874;  label("Multiplicative factor on the deconjugation rate for Asian versus White (unitless)")                     # Table S7 'Asian vs. White on Ka' 0.874, %RSE 4.44, 95% CI (0.802, 0.954)
     cov_wt_vc          <- 0.612;  label("Power exponent on (WT/68.9 kg) for MMAE Vc (unitless)")     # Table S7 'Body Weight on Vc' 0.612, %RSE 29.3, 95% CI (0.261, 0.964)
 
     # ==================================================================
@@ -236,7 +236,7 @@ Babel_2026_telisotuzumab_mmae <- function() {
     # ==================================================================
     etalcl ~ 0.240   # Table S7 'IIV on CL' variance 0.240, 52.1 %CV, 4.64% shrinkage
     etalvc ~ 0.486   # Table S7 'IIV on Vc' variance 0.486, 79.1 %CV, 14.2% shrinkage
-    etalka ~ 0.0735  # Table S7 'IIV on Ka' variance 0.0735, 27.6 %CV, 18.2% shrinkage
+    etalkdec ~ 0.0735  # Table S7 'IIV on Ka' variance 0.0735, 27.6 %CV, 18.2% shrinkage
 
     # ==================================================================
     # Residual unexplained variability, entered as square roots because
@@ -261,11 +261,11 @@ Babel_2026_telisotuzumab_mmae <- function() {
       cov_renalmild_cl^RENALIMP_MILD *
       cov_renalmodsev_cl^(RENALIMP_MOD + RENALIMP_SEV)
     vc <- exp(lvc + etalvc) * (WT / 68.9)^cov_wt_vc
-    ka <- exp(lka + etalka) *
-      (AGE / 65)^cov_age_ka *
-      (ALB / 41.6)^cov_alb_ka *
-      cov_black_ka^RACE_BLACK *
-      cov_asian_ka^RACE_ASIAN
+    kdec <- exp(lkdec + etalkdec) *
+      (AGE / 65)^cov_age_kdec *
+      (ALB / 41.6)^cov_alb_kdec *
+      cov_black_kdec^RACE_BLACK *
+      cov_asian_kdec^RACE_ASIAN
 
     # ----- Micro-constant -----
     kel <- cl / vc
@@ -274,8 +274,8 @@ Babel_2026_telisotuzumab_mmae <- function() {
     # (Babel 2026 Figure S1B.) depot holds the MMAE still bound to the
     # circulating conjugate; dose it with the MMAE-equivalent mass, not
     # with the milligram dose of conjugate.
-    d/dt(depot)   <- -ka * depot
-    d/dt(central) <-  ka * depot - kel * central
+    d/dt(depot)   <- -kdec * depot
+    d/dt(central) <-  kdec * depot - kel * central
 
     # ----- Observation -----
     # Cc is the unconjugated MMAE plasma concentration in ug/mL;

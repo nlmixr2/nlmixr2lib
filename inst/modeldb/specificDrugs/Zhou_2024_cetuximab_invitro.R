@@ -89,10 +89,7 @@ Zhou_2024_cetuximab_invitro <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lkrev",
-    "lres"
-  )
+  paper_specific_parameters <- c("lk_resistant_sensitive")
 
   compartmentData <- list(
     sensitive_cells = list(
@@ -125,11 +122,11 @@ Zhou_2024_cetuximab_invitro <- function() {
   )
 
   ini({
-    lp <- fixed(log(0.4))
+    lkgrow <- fixed(log(0.4))
     label("Cell growth rate g, both subpopulations (1/day)") # Table 1 'g' = 0.4, 'Calculated from cell proliferation data'; fixed in the deposited Monolix model
     lkmut <- log(0.347)
     label("Sensitive-to-resistant switching rate mu_SR while ADCC is on (1/day)") # Table 1 'mu_SR' = 0.347 (RSE 944%)
-    lkrev <- fixed(log(0.0014))
+    lk_resistant_sensitive <- fixed(log(0.0014))
     label("Resistant-to-sensitive switching rate mu_RS while ADCC is off (1/day)") # Table 1 'mu_RS' = 0.0014, 'Calculated from R20 and W20 R and S fraction' (separate fit)
     lkkill_sens <- fixed(log(5))
     label("Sensitive-cell death rate ds under ADCC (1/day)") # Table 1 'ds' = 5, 'Fixed per prior analysis'
@@ -141,7 +138,7 @@ Zhou_2024_cetuximab_invitro <- function() {
     label("Log ratio of the W20 to the parental resistant-cell death rate (unitless)") # Table 1 'dr - W20' = 3.76 (RSE 75.7%) over 'dr - Parental' = 4.26; deposited populationParameters.txt 'beta_dr_TYPE_W20' = -0.1265
     lkdecay <- log(2.67)
     label("ADCC efficacy decay rate k within a challenge (1/day)") # Table 1 'k' = 2.67 (RSE 17.7%)
-    lres <- fixed(log(0.028))
+    lkdecay_resistant_kill_exposure <- fixed(log(0.028))
     label("Resistance evolution rate w (1/day)") # Table 1 'W' = 0.028, 'Calculated from dr-Parental and dr-R20' (Equation 7: log(4.26/0.78)/60 = 0.0283); not part of the 72-h Monolix fit
     lrbase <- fixed(log(5000))
     label("Initial total cell number per well N (cells)") # Methods 'ADCC assay': 5,000 cells/well; deposited SRcell 'N = 5000'
@@ -149,13 +146,13 @@ Zhou_2024_cetuximab_invitro <- function() {
     label("Proportional residual error on ADCC viability (fraction)") # deposited model_estimation/test1/populationParameters.txt 'b' = 0.1516 (not printed in the paper)
   })
   model({
-    p <- exp(lp)
+    kgrow <- exp(lkgrow)
     kmut <- exp(lkmut)
-    krev <- exp(lkrev)
+    k_resistant_sensitive <- exp(lk_resistant_sensitive)
     kkill_sens <- exp(lkkill_sens)
     kkill_resist <- exp(lkkill_resist + cov_cellline_lim1215r20_kkill_resist * CELLLINE_LIM1215R20 + cov_cellline_lim1215w20_kkill_resist * CELLLINE_LIM1215W20)
     kdecay <- exp(lkdecay)
-    res <- exp(lres)
+    kdecay_resistant_kill_exposure <- exp(lkdecay_resistant_kill_exposure)
     rbase <- exp(lrbase)
 
     # Time since the start of the current challenge (effector-efficacy clock)
@@ -167,17 +164,17 @@ Zhou_2024_cetuximab_invitro <- function() {
     resistant_cells(0) <- (1 - FRACTION_SENSITIVE_BASE) * rbase
 
     # Equations 3-4 while TRT_PHASE = 1, Equations 5-6 while TRT_PHASE = 0
-    d/dt(sensitive_cells) <- p * sensitive_cells -
+    d/dt(sensitive_cells) <- kgrow * sensitive_cells -
       TRT_PHASE * (kmut + kkill_sens * exp(-kdecay * tchal)) * sensitive_cells +
-      (1 - TRT_PHASE) * krev * resistant_cells
-    d/dt(resistant_cells) <- p * resistant_cells +
-      TRT_PHASE * (kmut * sensitive_cells - kkill_resist * exp(-res * tres) * exp(-kdecay * tchal) * resistant_cells) -
-      (1 - TRT_PHASE) * krev * resistant_cells
+      (1 - TRT_PHASE) * k_resistant_sensitive * resistant_cells
+    d/dt(resistant_cells) <- kgrow * resistant_cells +
+      TRT_PHASE * (kmut * sensitive_cells - kkill_resist * exp(-kdecay_resistant_kill_exposure * tres) * exp(-kdecay * tchal) * resistant_cells) -
+      (1 - TRT_PHASE) * k_resistant_sensitive * resistant_cells
 
-    total_cells <- sensitive_cells + resistant_cells
+    cells_total <- sensitive_cells + resistant_cells
     # ADCC viability relative to an untreated control growing at p
     # (deposited SRcell: V = 100*(S+R)/(N*exp(g*t)))
-    viability <- 100 * total_cells / (rbase * exp(p * t))
+    viability <- 100 * cells_total / (rbase * exp(kgrow * t))
     viability ~ prop(propSd)
   })
 }

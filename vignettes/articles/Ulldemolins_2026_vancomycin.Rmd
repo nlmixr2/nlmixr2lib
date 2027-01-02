@@ -64,7 +64,7 @@ to 678 pre-filter plasma (119 unbound), 285 post-filter plasma (111 unbound) and
 | `cov_wt_vc` | 1.2 | Table 2; Supplement 5 `Vc = 19.6 * (WT / 86.3)^1.2` |
 | `cov_wt_vp` | 0.97 | Table 2; Supplement 5 `Vp = 31.3 * (WT / 86.3)^0.97` |
 | `etalvc`, `etalcl_crrt`, `etalvp`, `etalq` | SD 0.59, 0.74, 0.48, 0.62 (variances 0.3481, 0.5476, 0.2304, 0.3844) | Table 2 (footnote: IIV reported as SD) |
-| `propSd`, `propSd_Cpostfilter`, `propSd_Cu`, `propSd_Cu_postfilter` | 0.17, 0.10, 0.14, 0.11 | Table 2 |
+| `propSd`, `propSd_Cpostfilter`, `propSd_Cc_unbound`, `propSd_Cpostfilter_unbound` | 0.17, 0.10, 0.14, 0.11 | Table 2 |
 | `propSd_Ceffluent` | 9.5 (as printed) | Table 2; see Assumptions and deviations |
 | `Cpostfilter = Cc * (1 - CLRRT / Qplasma)` | | Supplement 5, after Broeker et al. 2020 |
 | `Qplasma = BFR * 0.06 * (1 - HCT / 100)` | | Broeker et al. 2020; see Assumptions and deviations |
@@ -706,7 +706,7 @@ prof <- dplyr::bind_rows(
 )
 prof |>
   dplyr::distinct(scenario, time, .keep_all = TRUE) |>
-  dplyr::select(scenario, time, Cc, Cpostfilter, Cu, Cu_postfilter, Ceffluent) |>
+  dplyr::select(scenario, time, Cc, Cpostfilter, Cc_unbound, Cpostfilter_unbound, Ceffluent) |>
   tidyr::pivot_longer(-c(scenario, time), names_to = "output", values_to = "conc") |>
   ggplot(aes(time, conc, colour = output)) +
   geom_line() +
@@ -724,8 +724,8 @@ q_plasma <- 200 * 0.06 * (1 - 26 / 100)
 stopifnot(
   max(abs(p_on$Cpostfilter / p_on$Cc - (1 - cl_rrt_typ / q_plasma))) < 1e-8,
   max(abs(p_on$Ceffluent / p_on$Cc - cl_rrt_typ / (p_on$RRT_CRRT_EFFLUENT_FLOW / 1000))) < 1e-8,
-  max(abs(prof$Cu - 0.80 * prof$Cc)) < 1e-8,
-  max(abs(prof$Cu_postfilter - 0.75 * prof$Cpostfilter)) < 1e-8,
+  max(abs(prof$Cc_unbound - 0.80 * prof$Cc)) < 1e-8,
+  max(abs(prof$Cpostfilter_unbound - 0.75 * prof$Cpostfilter)) < 1e-8,
   all(p_off$Ceffluent == 0),
   max(abs(p_off$Cpostfilter - p_off$Cc)) < 1e-8
 )
@@ -833,7 +833,7 @@ stopifnot(
   `Q_blood * (1 - Haematocrit)`. The model uses
   `BFR * 0.06 * (1 - HCT / 100)` L/h, as in
   `ButraguenoLaiseca_2025_teicoplanin`. This affects only `Cpostfilter` and
-  `Cu_postfilter`.
+  `Cpostfilter_unbound`.
 * **Floors in the circuit equations.** The plasma flow is floored at 0.001 L/h
   and `1 - CLRRT / Qplasma` at 0.001, so `Cpostfilter` stays defined and
   non-negative for a zero blood flow or for an individual whose CLRRT exceeds

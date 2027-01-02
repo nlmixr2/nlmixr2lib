@@ -65,6 +65,8 @@ Sathe_2025b_sacituzumab_orr <- function() {
     notes = "IMMU-132-01 (NCT01631552) mTNBC patients (n = 24) and ASCENT (NCT02574455) SG-arm patients (n = 253) with population-PK exposure estimates and at least one efficacy or safety outcome (Sathe 2025b Results and Table S3). 86 objective responders (31.0%; Table S4). Data cut-offs 1 March 2019 (IMMU-132-01) and 11 March 2020 (ASCENT)."
   )
 
+  paper_specific_parameters <- c("orr_intercept")
+
   ini({
     # Sathe 2025b Supplementary Table S7, ORR rows. Fitted by maximum
     # likelihood in R; binomial logit link, no random effects.

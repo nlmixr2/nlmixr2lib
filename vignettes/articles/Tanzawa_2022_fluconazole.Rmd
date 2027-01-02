@@ -30,7 +30,7 @@ restriction. Tanzawa 2022 describes serum fluconazole after intravenous
 fosfluconazole with a one-compartment model and first-order conversion. The
 prodrug was not measured, so it is carried as an input compartment (`depot`)
 that drains into fluconazole (`central`) at the conversion rate constant
-`kc` (`ka` in the model). Doses are in mg of **fluconazole equivalent** and go
+`kc` (`kmet_fosfluconazole_fluconazole` in the model). Doses are in mg of **fluconazole equivalent** and go
 into `depot`.
 
 ```{r model}
@@ -74,7 +74,7 @@ them.
 | Structure: one compartment, first-order conversion of fosfluconazole | n/a | Results 'Population PK model building'; Abstract |
 | `lcl` (CL, L/h/kg^0.75) | log(0.011) | Table 3, final model theta_CL |
 | `lvc` (V, L/kg) | log(0.95) | Table 3, final model theta_V |
-| `lka` (conversion rate kc, 1/h) | fixed(log(0.43)) | Table 3, theta_kc (see Assumptions) |
+| `lkmet_fosfluconazole_fluconazole` (conversion rate kc, 1/h) | fixed(log(0.43)) | Table 3, theta_kc (see Assumptions) |
 | `cov_wt_cl` | fixed(0.75) | Methods 'PK analysis': CL scaled by WT^0.75 |
 | `cov_wt_vc` | fixed(1.0) | Methods 'PK analysis': V scaled by WT^1.0 |
 | `cov_page_cl` | 1.52 | Table 3, theta_PMA |

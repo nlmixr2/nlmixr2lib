@@ -56,7 +56,7 @@ ElassaissSchaap_2017_pembrolizumab <- function() {
     # Note: paper text confirms IC50 ~ 0.54 mg/L for the final model, matching
     # the listed Table 2 value 0.535 ug/mL directly (i.e., 0.535 is the
     # point estimate, not exp(0.535)).
-    lbaseline <- log(2.09);  label("Baseline IL-2 stimulation ratio (unitless)")                       # Table 2 Base  = 2.09
+    lrbase <- log(2.09);  label("Baseline IL-2 stimulation ratio (unitless)")                       # Table 2 Base  = 2.09
     limax     <- log(0.961); label("Maximal fractional inhibition of margin above 1 (unitless)")       # Table 2 Imax  = 0.961
     lic50     <- log(0.535); label("Pembrolizumab concentration producing 50% Imax (ug/mL)")           # Table 2 IC50  = 0.535 ug/mL
 
@@ -72,7 +72,7 @@ ElassaissSchaap_2017_pembrolizumab <- function() {
     # Base    : BSV 12.0% -> omega^2 = log(0.120^2 + 1) = log(1.01440) = 0.01430
     etalvmax     ~ log(1 + 0.227^2)  # Table 2: Vmax BSV 22.7% CV
     etalfdepot   ~ 0.13289                                                                              # Table 2: F   IOV 37.7% (recast as IIV)
-    etalbaseline ~ 0.01430                                                                              # Table 2: Base BSV 12.0% CV
+    etalrbase ~ 0.01430                                                                              # Table 2: Base BSV 12.0% CV
 
     # Residual error (Elassaiss-Schaap 2017 Table 2).
     # RUV_PK is reported as a 29.6% proportional term; RUV_PD is 0.209,
@@ -91,7 +91,7 @@ ElassaissSchaap_2017_pembrolizumab <- function() {
     km      <- exp(lkm)
 
     # Individual PD parameters
-    baseline <- exp(lbaseline + etalbaseline)
+    rbase <- exp(lrbase + etalrbase)
     imax     <- exp(limax)
     ic50     <- exp(lic50)
 
@@ -123,7 +123,7 @@ ElassaissSchaap_2017_pembrolizumab <- function() {
     # * (baseline - 1), which for Imax = 0.961 and Base = 2.09 gives
     # ~ 1.04, matching the qualitative description.
     inhibition  <- imax * Cc / (ic50 + Cc)
-    stim_ratio  <- 1 + (baseline - 1) * (1 - inhibition)
+    stim_ratio  <- 1 + (rbase - 1) * (1 - inhibition)
 
     stim_ratio ~ prop(propSd_stim_ratio)
   })

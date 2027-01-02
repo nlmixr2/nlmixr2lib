@@ -115,8 +115,8 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     "fmet_tcyf_fpba",
     "fmet_tprm_dcca",
     "inhale_dur",
-    "kds",
-    "kdv",
+    "k_skin_surface_stratum_corneum",
+    "k_stratum_corneum_viable_epidermis",
     "kuri_3pba",
     "kuri_dbca",
     "kuri_dccac",
@@ -407,8 +407,8 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     pc_rapidly_perfused <- fixed(1.71) ; label("Rapidly-perfused:plasma partition coefficient (unitless)") # gPYR_pbk.model PRPC[0-6] = 1.71 (Mallick et al. 2020)
     pc_slowly_perfused <- fixed(3.94) ; label("Slowly-perfused:plasma partition coefficient (unitless)") # gPYR_pbk.model PSPC[0-6] = 3.94 (Mallick et al. 2020)
     pc_plasma_air <- fixed(1000) ; label("Plasma:air partition coefficient (unitless)") # gPYR_pbk.model PPA = 1000 (Mallick et al. 2020)
-    kds <- fixed(0.0025) ; label("Dermal surface-to-stratum corneum transfer rate constant (1/h)") # gPYR_pbk.model Kds = 0.0025 (Quindroit et al. 2019)
-    kdv <- fixed(0.25) ; label("Stratum corneum-to-viable epidermis transfer rate constant (1/h)") # gPYR_pbk.model Kdv = 0.25 (Quindroit et al. 2019)
+    k_skin_surface_stratum_corneum <- fixed(0.0025) ; label("Dermal surface-to-stratum corneum transfer rate constant (1/h)") # gPYR_pbk.model Kds = 0.0025 (Quindroit et al. 2019)
+    k_stratum_corneum_viable_epidermis <- fixed(0.25) ; label("Stratum corneum-to-viable epidermis transfer rate constant (1/h)") # gPYR_pbk.model Kdv = 0.25 (Quindroit et al. 2019)
     flnode <- fixed(0.086) ; label("Fraction of oral uptake entering plasma via lymph (fraction)") # gPYR_pbk.model LYMPHSWTCH = 0.086 (Mallick et al. 2020)
 
     # --- pc_brain across the 7 stereoisomers ---
@@ -589,7 +589,7 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     time_mod_inh <- time - inhale_interval * floor(time / inhale_interval)
     inh_on <- 1 - (time_mod_inh >= inhale_dur)
     derm_on <- 1 - (time > dermal_dur)
-    derm_decay <- exp(-kds * time) * derm_on
+    derm_decay <- exp(-k_skin_surface_stratum_corneum * time) * derm_on
 
     # -------------------------------------------------------------------
     # 3. Seven parent stereoisomer PBPK sub-systems (mg, mg/L, mg/h).
@@ -634,8 +634,8 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
 
     d/dt(a_lumen_dlm) <- -ka_dlm * a_lumen_dlm - kfeces_dlm * a_lumen_dlm
     d/dt(a_feces_dlm) <- kfeces_dlm * a_lumen_dlm
-    d/dt(a_sc_dlm) <- kds * dose_dermal_dlm * derm_decay - kdv * a_sc_dlm
-    d/dt(a_ve_dlm) <- kdv * a_sc_dlm + q_skin * (cplsf_dlm - cvef_dlm)
+    d/dt(a_sc_dlm) <- k_skin_surface_stratum_corneum * dose_dermal_dlm * derm_decay - k_stratum_corneum_viable_epidermis * a_sc_dlm
+    d/dt(a_ve_dlm) <- k_stratum_corneum_viable_epidermis * a_sc_dlm + q_skin * (cplsf_dlm - cvef_dlm)
     d/dt(a_brain_plasma_dlm) <- q_brain * (cplsf_dlm - cvbf_dlm) + pab_dlm * (cbf_dlm - cvbf_dlm)
     d/dt(a_brain_dlm) <- pab_dlm * (cvbf_dlm - cbf_dlm)
     d/dt(a_fat_plasma_dlm) <- q_fat * (cplsf_dlm - cvff_dlm) + paf_dlm * (cff_dlm - cvff_dlm)
@@ -683,8 +683,8 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
 
     d/dt(a_lumen_ccyf) <- -ka_ccyf * a_lumen_ccyf - kfeces_ccyf * a_lumen_ccyf
     d/dt(a_feces_ccyf) <- kfeces_ccyf * a_lumen_ccyf
-    d/dt(a_sc_ccyf) <- kds * dose_dermal_cyf * ratio_cis_cyf * derm_decay - kdv * a_sc_ccyf
-    d/dt(a_ve_ccyf) <- kdv * a_sc_ccyf + q_skin * (cplsf_ccyf - cvef_ccyf)
+    d/dt(a_sc_ccyf) <- k_skin_surface_stratum_corneum * dose_dermal_cyf * ratio_cis_cyf * derm_decay - k_stratum_corneum_viable_epidermis * a_sc_ccyf
+    d/dt(a_ve_ccyf) <- k_stratum_corneum_viable_epidermis * a_sc_ccyf + q_skin * (cplsf_ccyf - cvef_ccyf)
     d/dt(a_brain_plasma_ccyf) <- q_brain * (cplsf_ccyf - cvbf_ccyf) + pab_ccyf * (cbf_ccyf - cvbf_ccyf)
     d/dt(a_brain_ccyf) <- pab_ccyf * (cvbf_ccyf - cbf_ccyf)
     d/dt(a_fat_plasma_ccyf) <- q_fat * (cplsf_ccyf - cvff_ccyf) + paf_ccyf * (cff_ccyf - cvff_ccyf)
@@ -732,8 +732,8 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
 
     d/dt(a_lumen_tcyf) <- -ka_tcyf * a_lumen_tcyf - kfeces_tcyf * a_lumen_tcyf
     d/dt(a_feces_tcyf) <- kfeces_tcyf * a_lumen_tcyf
-    d/dt(a_sc_tcyf) <- kds * dose_dermal_cyf * (1 - ratio_cis_cyf) * derm_decay - kdv * a_sc_tcyf
-    d/dt(a_ve_tcyf) <- kdv * a_sc_tcyf + q_skin * (cplsf_tcyf - cvef_tcyf)
+    d/dt(a_sc_tcyf) <- k_skin_surface_stratum_corneum * dose_dermal_cyf * (1 - ratio_cis_cyf) * derm_decay - k_stratum_corneum_viable_epidermis * a_sc_tcyf
+    d/dt(a_ve_tcyf) <- k_stratum_corneum_viable_epidermis * a_sc_tcyf + q_skin * (cplsf_tcyf - cvef_tcyf)
     d/dt(a_brain_plasma_tcyf) <- q_brain * (cplsf_tcyf - cvbf_tcyf) + pab_tcyf * (cbf_tcyf - cvbf_tcyf)
     d/dt(a_brain_tcyf) <- pab_tcyf * (cvbf_tcyf - cbf_tcyf)
     d/dt(a_fat_plasma_tcyf) <- q_fat * (cplsf_tcyf - cvff_tcyf) + paf_tcyf * (cff_tcyf - cvff_tcyf)
@@ -781,8 +781,8 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
 
     d/dt(a_lumen_ccpm) <- -ka_ccpm * a_lumen_ccpm - kfeces_ccpm * a_lumen_ccpm
     d/dt(a_feces_ccpm) <- kfeces_ccpm * a_lumen_ccpm
-    d/dt(a_sc_ccpm) <- kds * dose_dermal_cpm * ratio_cis_cpm * derm_decay - kdv * a_sc_ccpm
-    d/dt(a_ve_ccpm) <- kdv * a_sc_ccpm + q_skin * (cplsf_ccpm - cvef_ccpm)
+    d/dt(a_sc_ccpm) <- k_skin_surface_stratum_corneum * dose_dermal_cpm * ratio_cis_cpm * derm_decay - k_stratum_corneum_viable_epidermis * a_sc_ccpm
+    d/dt(a_ve_ccpm) <- k_stratum_corneum_viable_epidermis * a_sc_ccpm + q_skin * (cplsf_ccpm - cvef_ccpm)
     d/dt(a_brain_plasma_ccpm) <- q_brain * (cplsf_ccpm - cvbf_ccpm) + pab_ccpm * (cbf_ccpm - cvbf_ccpm)
     d/dt(a_brain_ccpm) <- pab_ccpm * (cvbf_ccpm - cbf_ccpm)
     d/dt(a_fat_plasma_ccpm) <- q_fat * (cplsf_ccpm - cvff_ccpm) + paf_ccpm * (cff_ccpm - cvff_ccpm)
@@ -830,8 +830,8 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
 
     d/dt(a_lumen_tcpm) <- -ka_tcpm * a_lumen_tcpm - kfeces_tcpm * a_lumen_tcpm
     d/dt(a_feces_tcpm) <- kfeces_tcpm * a_lumen_tcpm
-    d/dt(a_sc_tcpm) <- kds * dose_dermal_cpm * (1 - ratio_cis_cpm) * derm_decay - kdv * a_sc_tcpm
-    d/dt(a_ve_tcpm) <- kdv * a_sc_tcpm + q_skin * (cplsf_tcpm - cvef_tcpm)
+    d/dt(a_sc_tcpm) <- k_skin_surface_stratum_corneum * dose_dermal_cpm * (1 - ratio_cis_cpm) * derm_decay - k_stratum_corneum_viable_epidermis * a_sc_tcpm
+    d/dt(a_ve_tcpm) <- k_stratum_corneum_viable_epidermis * a_sc_tcpm + q_skin * (cplsf_tcpm - cvef_tcpm)
     d/dt(a_brain_plasma_tcpm) <- q_brain * (cplsf_tcpm - cvbf_tcpm) + pab_tcpm * (cbf_tcpm - cvbf_tcpm)
     d/dt(a_brain_tcpm) <- pab_tcpm * (cvbf_tcpm - cbf_tcpm)
     d/dt(a_fat_plasma_tcpm) <- q_fat * (cplsf_tcpm - cvff_tcpm) + paf_tcpm * (cff_tcpm - cvff_tcpm)
@@ -879,8 +879,8 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
 
     d/dt(a_lumen_cprm) <- -ka_cprm * a_lumen_cprm - kfeces_cprm * a_lumen_cprm
     d/dt(a_feces_cprm) <- kfeces_cprm * a_lumen_cprm
-    d/dt(a_sc_cprm) <- kds * dose_dermal_prm * ratio_cis_prm * derm_decay - kdv * a_sc_cprm
-    d/dt(a_ve_cprm) <- kdv * a_sc_cprm + q_skin * (cplsf_cprm - cvef_cprm)
+    d/dt(a_sc_cprm) <- k_skin_surface_stratum_corneum * dose_dermal_prm * ratio_cis_prm * derm_decay - k_stratum_corneum_viable_epidermis * a_sc_cprm
+    d/dt(a_ve_cprm) <- k_stratum_corneum_viable_epidermis * a_sc_cprm + q_skin * (cplsf_cprm - cvef_cprm)
     d/dt(a_brain_plasma_cprm) <- q_brain * (cplsf_cprm - cvbf_cprm) + pab_cprm * (cbf_cprm - cvbf_cprm)
     d/dt(a_brain_cprm) <- pab_cprm * (cvbf_cprm - cbf_cprm)
     d/dt(a_fat_plasma_cprm) <- q_fat * (cplsf_cprm - cvff_cprm) + paf_cprm * (cff_cprm - cvff_cprm)
@@ -928,8 +928,8 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
 
     d/dt(a_lumen_tprm) <- -ka_tprm * a_lumen_tprm - kfeces_tprm * a_lumen_tprm
     d/dt(a_feces_tprm) <- kfeces_tprm * a_lumen_tprm
-    d/dt(a_sc_tprm) <- kds * dose_dermal_prm * (1 - ratio_cis_prm) * derm_decay - kdv * a_sc_tprm
-    d/dt(a_ve_tprm) <- kdv * a_sc_tprm + q_skin * (cplsf_tprm - cvef_tprm)
+    d/dt(a_sc_tprm) <- k_skin_surface_stratum_corneum * dose_dermal_prm * (1 - ratio_cis_prm) * derm_decay - k_stratum_corneum_viable_epidermis * a_sc_tprm
+    d/dt(a_ve_tprm) <- k_stratum_corneum_viable_epidermis * a_sc_tprm + q_skin * (cplsf_tprm - cvef_tprm)
     d/dt(a_brain_plasma_tprm) <- q_brain * (cplsf_tprm - cvbf_tprm) + pab_tprm * (cbf_tprm - cvbf_tprm)
     d/dt(a_brain_tprm) <- pab_tprm * (cvbf_tprm - cbf_tprm)
     d/dt(a_fat_plasma_tprm) <- q_fat * (cplsf_tprm - cvff_tprm) + paf_tprm * (cff_tprm - cvff_tprm)

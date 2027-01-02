@@ -89,7 +89,7 @@ Asberg_2013_tacrolimus_reduced <- function() {
     label("Absorption lag time, post-transplant week 1 / days 1-7 (h)") # Asberg 2013 Table 3 No CYP3A5 model 1.08 h (IQR 1.59)
     ltlag2 <- log(0.16)
     label("Absorption lag time, post-transplant weeks 2-4 / days 8-28 (h)") # Asberg 2013 Table 3 No CYP3A5 model 0.16 h (IQR 0.46)
-    ltlag3 <- log(0.44)
+    ltlag_late <- log(0.44)
     label("Absorption lag time, after first month / day 29 onward (h)") # Asberg 2013 Table 3 No CYP3A5 model 0.44 h (IQR 0.48)
 
     # ----- Allometric exponents (theory-based, fixed) -----
@@ -150,7 +150,7 @@ Asberg_2013_tacrolimus_reduced <- function() {
 
     tlag <- (exp(ltlag1) * (POD <= 7) +
       exp(ltlag2) * (POD > 7 & POD <= 28) +
-      exp(ltlag3) * (POD > 28)) * (FFM / 59)^cov_ffm_tlag * exp(etaltlag)
+      exp(ltlag_late) * (POD > 28)) * (FFM / 59)^cov_ffm_tlag * exp(etaltlag)
 
     kel <- cl / vc
     k12 <- q / vc

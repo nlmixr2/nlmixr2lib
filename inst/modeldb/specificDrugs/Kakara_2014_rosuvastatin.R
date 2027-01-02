@@ -69,7 +69,7 @@ Kakara_2014_rosuvastatin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "K-PD-style usage (covariate-columns.md DOSE 'use case (b)'):",
+        "K-PD-style usage (data-raw/registers/covariates/ DOSE 'use case (b)'):",
         "the daily dose drives the inhibition function INH = Imax * DOSE",
         "/ (ID50 + DOSE) directly without a PK ODE. The Kakara 2014 study",
         "observed rosuvastatin daily doses of 2.5, 5, 7.5, or 10 mg",
@@ -148,7 +148,7 @@ Kakara_2014_rosuvastatin <- function() {
     lrbase  <- log(152);   label("Baseline LDL-C at reference age 62 y (mg/dL)")                # Kakara 2014 Table 2 (Baseline = 152, RSE 1.06%)
     lkin   <- log(32.8);  label("LDL-C synthesis rate constant Kin (mg/dL/day)")               # Kakara 2014 Table 2 (Kin = 32.8, RSE 8.81%)
     limax  <- log(0.567); label("Maximum statin-driven inhibition of Kin Imax (fraction)")     # Kakara 2014 Table 2 (Imax = 0.567, RSE 7.72%)
-    lid50  <- log(1.04);  label("Rosuvastatin daily dose at 50% of Imax ID50,rosu (mg/day)")   # Kakara 2014 Table 2 (ID50,Rosuvastatin = 1.04, RSE 29.5%)
+    led50  <- log(1.04);  label("Rosuvastatin daily dose at 50% of Imax ID50,rosu (mg/day)")   # Kakara 2014 Table 2 (ID50,Rosuvastatin = 1.04, RSE 29.5%)
 
     # ---------------------------------------------------------------
     # Covariate effects. Both shared across statins in the paper's
@@ -167,7 +167,7 @@ Kakara_2014_rosuvastatin <- function() {
     # ---------------------------------------------------------------
     etalrbase ~ 0.02225  # log(1 + 0.150^2);  Kakara 2014 Table 2 Baseline IIV  CV 15.0%
     etalimax ~ log(1 + 0.414^2)  # Kakara 2014 Table 2 Imax     IIV  CV 41.4%
-    etalid50 ~ log(1 + 0.554^2)  # Kakara 2014 Table 2 ID50     IIV  CV 55.4% (shared across atorvastatin, pitavastatin, rosuvastatin)
+    etaled50 ~ log(1 + 0.554^2)  # Kakara 2014 Table 2 ID50     IIV  CV 55.4% (shared across atorvastatin, pitavastatin, rosuvastatin)
 
     # ---------------------------------------------------------------
     # Residual error -- proportional (Kakara 2014 Discussion: "...
@@ -195,7 +195,7 @@ Kakara_2014_rosuvastatin <- function() {
     # ---------------------------------------------------------------
     base_i <- exp(lrbase + etalrbase) * age_factor
     imax_i <- exp(limax + etalimax)
-    id50_i <- exp(lid50 + etalid50)
+    id50_i <- exp(led50 + etaled50)
     kin    <- exp(lkin)
 
     # Kout follows from the steady-state relation Kin = Baseline *
@@ -217,7 +217,7 @@ Kakara_2014_rosuvastatin <- function() {
     # 4. ODE -- single LDL-C compartment, zero-order synthesis Kin
     #    inhibited by INH and first-order elimination at Kout
     #    (Kakara 2014 Methods, indirect response model). Canonical
-    #    compartment `ldl` per inst/references/compartment-names.md.
+    #    compartment `ldl` per data-raw/registers/compartments/.
     # ---------------------------------------------------------------
     d/dt(ldl) <- kin * (1 - inh) - kout * ldl
 

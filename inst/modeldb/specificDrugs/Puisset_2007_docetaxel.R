@@ -122,7 +122,7 @@ Puisset_2007_docetaxel <- function() {
     # ------------------------------------------------------------------
     lcirc0 <- log(4.41);  label("Baseline circulating ANC Circ0 (10^9 cells/L)")                                  # Table 2 'Present study': estimate 4.41, RSE 6.3%
     lmtt   <- log(96.2);  label("Mean transit time MTT through the proliferation -> circulation chain (h)")      # Table 2 'Present study': estimate 96.2, RSE 8.8%
-    lgamma <- log(0.146); label("Feedback exponent gamma on (Circ0 / circ) (unitless)")                          # Table 2 'Present study': estimate 0.146, RSE 42.5%
+    lpow_feedback <- log(0.146); label("Feedback exponent gamma on (Circ0 / circ) (unitless)")                          # Table 2 'Present study': estimate 0.146, RSE 42.5%
 
     # ------------------------------------------------------------------
     # Drug-effect slope and its three retained covariate effects (Puisset 2007 Table 3 'Final model' row).
@@ -178,7 +178,7 @@ Puisset_2007_docetaxel <- function() {
     # ------------------------------------------------------------------
     circ0 <- exp(lcirc0 + etalcirc0)
     mtt   <- exp(lmtt   + etalmtt)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
 
     # Slope carries IIV plus three covariate effects (Table 3 final model).
     slope <-
@@ -214,7 +214,7 @@ Puisset_2007_docetaxel <- function() {
     # (Methods page 291: 'the rate constants were assumed to be equal: kprol, ktr, and kcirc').
     # ------------------------------------------------------------------
     d/dt(circ)       <-  ktr * precursor4 - ktr * circ
-    d/dt(precursor1) <-  ktr * precursor1 * (1 - edrug) * (circ0 / circ)^gamma - ktr * precursor1
+    d/dt(precursor1) <-  ktr * precursor1 * (1 - edrug) * (circ0 / circ)^pow_feedback - ktr * precursor1
     d/dt(precursor2) <-  ktr * precursor1 - ktr * precursor2
     d/dt(precursor3) <-  ktr * precursor2 - ktr * precursor3
     d/dt(precursor4) <-  ktr * precursor3 - ktr * precursor4

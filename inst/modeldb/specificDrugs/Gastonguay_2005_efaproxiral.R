@@ -96,6 +96,8 @@ Gastonguay_2005_efaproxiral <- function() {
     notes = "Demographics from Table 1 (continuous: age, weight, height, baseline hemoglobin, baseline albumin, baseline creatinine, ideal body weight, body surface area, baseline and truncated creatinine clearance; categorical: sex, primary cancer type, race). Database contained 2582 plasma EFP concentrations, 2881 RBC EFP concentrations and 2483 p50 values (the latter from phase I-II studies only); total 7946 observations."
   )
 
+  paper_specific_parameters <- c("lslprbc")
+
   ini({
     # ------------------------------------------------------------------
     # Structural PK parameters - Gastonguay 2005 Table 3 typical values.

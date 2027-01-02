@@ -33,7 +33,7 @@ Staatz_2005_vancomycin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CL_Cr. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalised to mL/min/1.73 m^2); Cr_Se measurements below 60 umol/L were set to 60 umol/L per the paper's Methods (better CL estimates in patients with low creatinine production). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 57 mL/min corresponds to the CL_Cr_median used in the vancomycin final model (Staatz 2005 Table 2 bold/final row: 'CL = theta1 x (1 + theta2 x (CL_Cr - 57))'). CRCL ranged from 12 to 172 mL/min in the vancomycin model-building cohort (Table 1).",
+      notes = "Source column CL_Cr. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalised to mL/min/1.73 m^2); Cr_Se measurements below 60 umol/L were set to 60 umol/L per the paper's Methods (better CL estimates in patients with low creatinine production). Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 57 mL/min corresponds to the CL_Cr_median used in the vancomycin final model (Staatz 2005 Table 2 bold/final row: 'CL = theta1 x (1 + theta2 x (CL_Cr - 57))'). CRCL ranged from 12 to 172 mL/min in the vancomycin model-building cohort (Table 1).",
       source_name = "CL_Cr"
     )
   )

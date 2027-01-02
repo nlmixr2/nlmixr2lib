@@ -59,7 +59,7 @@ Dinh_2022_imipenem <- function() {
         "adult clearance in the review is therefore an extrapolated",
         "intercept rather than a clearance any patient exhibits. The same",
         "log-linear uncentred idiom is registered for Peng 2025 meropenem",
-        "in inst/references/covariate-columns.md; note that the",
+        "in data-raw/registers/covariates/; note that the",
         "coefficient carries units of per mL/min and is NOT a",
         "dimensionless exponent.",
         "The review reports no renal-function distribution for this",

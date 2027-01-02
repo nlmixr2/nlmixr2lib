@@ -48,8 +48,8 @@ The per-parameter origin is recorded inline next to each `ini()` entry in `inst/
 | `cov_conmed_probenecid_cl_bbb_influx_density`      | `log(0.17 / 0.11)`     | Table 3: with-probenecid CL_u,in = 0.17 uL/min/g-brain (1.55-fold increase)        |
 | `lcl_bbb_efflux_density`                        | `log(0.00115)` L/min/g | Table 3: CL_u,out = 1.15 uL/min/g-brain (common to both arms, RSE 34%)             |
 | `lq_brain`                           | `log(0.00095)` L/min/g | Paper Results p1787: Q_br = 0.95 uL/min/g-brain                                    |
-| `lvubr1`                         | `log(0.000028)` L/g    | Paper Results p1787: V_u,br1 = 28 uL/g-brain                                       |
-| `lvubr2`                         | `log(0.000205)` L/g    | Paper Results p1787: V_u,br2 = 205 uL/g-brain (V_u,app - V_u,br1)                  |
+| `lv_brain_csf_unbound`                         | `log(0.000028)` L/g    | Paper Results p1787: V_u,br1 = 28 uL/g-brain                                       |
+| `lv_brain_deep_unbound`                         | `log(0.000205)` L/g    | Paper Results p1787: V_u,br2 = 205 uL/g-brain (V_u,app - V_u,br1)                  |
 | `etalcl_bbb_influx_density`                      | `0.2401` (= 0.49^2)    | Table 3: IAV(CL_u,in) = 49% without probenecid (RSE 25%)                           |
 | `etalcl_bbb_efflux_density`                     | `0.2500` (= 0.50^2)    | Table 3: IAV(CL_u,out) = 50% (RSE 65%)                                             |
 | `propSd`                         | `0.14`                 | Table 3 residual variability = 0.14 (RSE 20%); paper eq 6 confirms sigma is SD    |
@@ -189,8 +189,8 @@ end_inf <- sim_typical |>
   filter(time == 240) |>
   transmute(arm,
             Cc,
-            cu_br_csf,
-            ratio = cu_br_csf / Cc)
+            c_brain_csf_unbound,
+            ratio = c_brain_csf_unbound / Cc)
 
 knitr::kable(
   end_inf |> distinct(),
@@ -204,7 +204,7 @@ The ratio at `t = 240 min` slightly under-reads the strict asymptotic `CL_u,in /
 ```{r late-ratio}
 late <- sim_typical |>
   filter(time == 360) |>
-  transmute(arm, Cc, cu_br_csf, ratio = cu_br_csf / Cc)
+  transmute(arm, Cc, c_brain_csf_unbound, ratio = c_brain_csf_unbound / Cc)
 knitr::kable(
   late |> distinct(),
   digits = 4,
@@ -232,5 +232,5 @@ All ratios reproduce the published values within rounding. The structural model 
 * **Single IIV magnitude on CL_u,in across treatment arms.** Table 3 of the paper reports two different inter-animal variabilities for CL_u,in: 49% in the without-probenecid pool (RSE 25%) and 20% in the with-probenecid arm (RSE 47%). The current nlmixr2lib `ini()` syntax does not support arm-dependent IIV magnitudes directly; the packaged model uses the without-probenecid value (49%) for both arms. Users simulating probenecid-arm data should expect mildly over-dispersed brain-ECF percentiles relative to the paper's narrower with-probenecid distribution.
 * **Per-g-brain semantics in the brain layer.** Xie 2000 expresses brain volumes (`V_u,br1`, `V_u,br2`) in uL/g-brain and brain clearances (`CL_u,in`, `CL_u,out`, `Q_br`) in uL/min/g-brain. The packaged model retains the per-g-brain semantics literally rather than scaling to whole-rat brain weight, because the per-g normalisation is the form in which the parameters are reported and the source paper itself does not state the rat brain weight used during the fit. A typical Sprague-Dawley rat brain weighs about 1.7-1.8 g, so users who want whole-brain amounts in the brain compartments should multiply `brain_csf` and `brain_deep` by their assumed brain weight in g. The plasma `central` compartment remains in whole-rat (umol) semantics; the brain efflux back into plasma is negligible per paper Discussion p1789 (~0.02% of body amount at steady state) so the unit mismatch between plasma and brain does not affect mass-balance accuracy.
 * **Compartment names `brain_csf` and `brain_deep` are paper-named rather than canonical.** The nlmixr2lib canonical compartment list includes `central`, `peripheral1`, `peripheral2`, plus a handful of named physiologic compartments (`csf`, `isf`, named brain regions, etc.). The Xie 2000 brain layer is asymmetric (CL_u,in != CL_u,out across the BBB) and the deep brain compartment connects only to the brain ECF, not to central -- neither matches the symmetric `peripheral` semantics. Naming them `brain_csf` and `brain_deep` is semantically clearer than `peripheral1` / `peripheral2` and follows the Stevens 2012 remoxipride precedent of using `brain_csf` for the microdialysis-sampled compartment. This generates two `checkModelConventions()` warnings (`compartments`), accepted by design.
-* **Observation variable named `Cbrain_csf`, not `Cc`.** `Cc` denotes the central plasma concentration in nlmixr2lib convention; the paper's primary observation is the brain ECF concentration (microdialysis-derived), not plasma. Naming the observed variable `Cbrain_csf` matches the `Cbrain_<region>` paper-named multi-output exception listed in `compartment-names.md`. This generates one `checkModelConventions()` warning (`observation`), accepted by design.
+* **Observation variable named `Cbrain_csf`, not `Cc`.** `Cc` denotes the central plasma concentration in nlmixr2lib convention; the paper's primary observation is the brain ECF concentration (microdialysis-derived), not plasma. Naming the observed variable `Cbrain_csf` matches the `Cbrain_<region>` paper-named multi-output exception listed in `data-raw/registers/compartments/`. This generates one `checkModelConventions()` warning (`observation`), accepted by design.
 * **Stanpump exponential infusion approximated by a constant-rate infusion.** The original study used the Stanpump CCI system parameterised from Ekblom et al. 1993 to deliver an exponential M3G infusion that rapidly reaches and holds the plasma target of 65 uM over 4 h. The packaged simulation uses a constant-rate infusion `R = CL_u * 65 uM = 0.247 umol/min` instead, which approximates the same steady-state plateau by the end of the 4 h window. Users replicating the early-time portion of the paper's Figure 2 should expect a slightly different rise to plateau than the published trace (constant-rate rise is exponential with `tau ~ V_c / CL_u`); the steady-state plateau and brain-layer dynamics are unaffected.

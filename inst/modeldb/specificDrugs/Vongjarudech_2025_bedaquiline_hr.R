@@ -79,7 +79,7 @@ Vongjarudech_2025_bedaquiline_hr <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lrmin_hr")
+  paper_specific_parameters <- c("lrmin_hr", "lk_recovery_hr")
 
   population <- list(
     species = "human",

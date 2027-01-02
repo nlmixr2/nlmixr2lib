@@ -1,0 +1,491 @@
+---
+title: "Isavuconazole (Elhence 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Isavuconazole (Elhence 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+mod <- readModelDb("Elhence_2022_isavuconazole")
+ui <- rxode2::rxode(mod)
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.3390/pharmaceutics15010075>\n")
+```
+
+Elhence and colleagues reviewed routine isavuconazole therapeutic drug
+monitoring in 26 children and adolescents at Children's Hospital Los Angeles
+and built a *nonparametric* population PK model with the nonparametric adaptive
+grid (NPAG) algorithm of Pmetrics. The final model is a two-compartment model
+with a first-order oral absorption depot, written in micro-constants (Ke, KCP,
+KPC), with body weight normalised to 70 kg scaling the central volume linearly
+and the three disposition rate constants with a fixed exponent of -0.25
+(Results 3.3). Intravenous doses are 1-h infusions (Methods 2.3).
+
+Two features matter for anyone using this model:
+
+* **The dose is the prodrug.** The data carried isavuconazonium sulfate doses
+  and the model has no conversion factor; the authors multiply the dose by
+  200/372 = 0.54 only when they compute clearance from AUC (Methods 2.6). Doses
+  passed to this model must therefore be **mg of isavuconazonium sulfate**
+  (372 mg isavuconazonium = 200 mg isavuconazole), and the model's V and
+  CL = Ke * V are apparent values in prodrug-dose units.
+* **Between-subject variability is a discrete distribution.** NPAG estimates
+  8 support points with probabilities (Supplementary Table S1), not an omega
+  matrix. The model file therefore carries no `eta` terms; its `ini()` values
+  are the population medians of Table 1. The support points are transcribed
+  below and drive every population simulation in this article.
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- ui$population
+tibble::tibble(
+  Field = names(pop),
+  Value = vapply(pop, function(x) paste(as.character(x), collapse = "; "), character(1))
+) |>
+  knitr::kable(caption = "Population metadata (Elhence 2022 Methods 2.1-2.4, Results 3.1-3.2).")
+```
+
+The 26 patients (19 male) had a mean age of 12.7 years (range 10.8 months to
+20.3 years) and a mean weight of 50.9 kg (range 9.3-116.6 kg). Of 455 modelled
+doses, 33% were oral, and 39% were capped at the adult 372 mg. Sampling was
+sparse: 45 concentrations in total, 18 subjects with a single sample, and 64%
+of the samples were troughs 20-25 h after a dose (Results 3.2).
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (Ka) | 12.00 1/h | Table 1, Ka median |
+| `lkel` (Ke0) | 0.10 1/h | Table 1, Ke0 median |
+| `lvc` (V0) | 45.50 L | Table 1, V0 median |
+| `lk12` (KCP0) | 2.42 1/h | Table 1, KCP0 median |
+| `lk21` (KPC0) | 0.51 1/h | Table 1, KPC0 median |
+| `cov_wt_vc` | 1 (fixed) | Results 3.3, "Normalized weight was scaled to V by a fixed exponent of 1" |
+| `cov_wt_k` | -0.25 (fixed) | Results 3.3, "scaled to each transfer rate with a fixed exponent of -0.25" |
+| `addSd` | 0.1 mg/L (fixed) | Methods 2.5, assay polynomial C0 = 0.1 |
+| `propSd` | 0.1 (fixed) | Methods 2.5, assay polynomial C1 = 0.1 |
+| `combined1()` | n/a | Methods 2.5, weights (lambda + SD)^-2 with SD = C0 + C1 c (SDs add linearly) |
+| Two-compartment micro-constant ODEs | n/a | Methods 2.5, Results 3.3 |
+| `vc <- V0 * (WT/70)`; `k <- K0 * (WT/70)^-0.25` | n/a | Methods 2.5, Results 3.3 |
+| IV 1-h infusion into central; oral into depot, F = 1 | n/a | Methods 2.3 (infusion time), Results 3.3 (bioavailability not retained) |
+| Support points and probabilities | 8 x 6 | Supplementary Table S1 |
+
+# The nonparametric support points (Supplementary Table S1)
+
+```{r support-points}
+support <- tibble::tribble(
+  ~point, ~Ke0,    ~V0,   ~Ka,  ~KCP0, ~KPC0, ~prob,
+  1L,     1.5e-05, 47.50, 12.00, 6.38, 0.50,  0.10,
+  2L,     0.12,    50.13, 12.00, 0.10, 0.03,  0.21,
+  3L,     0.12,    40.88, 12.00, 2.42, 0.23,  0.24,
+  4L,     0.04,    73.32,  0.01, 2.34, 5.00,  0.06,
+  5L,     0.10,    37.27,  0.04, 4.85, 2.49,  0.08,
+  6L,     0.05,    57.71,  0.02, 4.39, 0.78,  0.17,
+  7L,     0.09,    24.60,  1.08, 0.18, 1.34,  0.09,
+  8L,     0.09,    24.58,  1.08, 0.18, 1.34,  0.05
+)
+stopifnot(nrow(support) == 8L, abs(sum(support$prob) - 1) < 1e-9)
+knitr::kable(support, caption = "Support points of the final NPAG model (Table S1); values at 70 kg.")
+```
+
+Table 1 summarises each marginal distribution of these points. Its `Range`
+column must equal the extremes of Table S1, and its `Median` column should be
+the probability-weighted median. Both are checked here, which audits the
+transcription of the 48 numbers above.
+
+```{r support-check}
+weighted_median <- function(x, w) {
+  o <- order(x)
+  x[o][which(cumsum(w[o]) / sum(w[o]) >= 0.5)[1]]
+}
+pars <- c("Ka", "KCP0", "Ke0", "KPC0", "V0")
+table1 <- tibble::tribble(
+  ~Parameter, ~median, ~range_lo, ~range_hi,
+  "Ka",        12.00,  0.01,     12.00,
+  "KCP0",       2.42,  0.10,      6.38,
+  "Ke0",        0.10,  1.52e-05,  0.12,
+  "KPC0",       0.51,  0.03,      5.00,
+  "V0",        45.50, 24.58,     73.32
+)
+chk <- table1 |>
+  mutate(
+    s1_min = vapply(Parameter, function(p) min(support[[p]]), numeric(1)),
+    s1_max = vapply(Parameter, function(p) max(support[[p]]), numeric(1)),
+    s1_wmedian = vapply(Parameter, function(p) weighted_median(support[[p]], support$prob), numeric(1)),
+    s1_wmean = vapply(Parameter, function(p) sum(support[[p]] * support$prob), numeric(1))
+  )
+# Ranges: every extreme matches (the 1.52e-05 of Table 1 is printed as
+# 1.5e-05 in Table S1).
+stopifnot(
+  all(abs(chk$s1_min - chk$range_lo) / chk$range_lo < 0.02),
+  all(abs(chk$s1_max - chk$range_hi) / chk$range_hi < 1e-9)
+)
+# Medians: three of five match exactly; KPC0 and V0 are discussed below.
+stopifnot(all(chk$s1_wmedian[chk$Parameter %in% c("Ka", "KCP0", "Ke0")] ==
+  chk$median[chk$Parameter %in% c("Ka", "KCP0", "Ke0")]))
+chk |>
+  dplyr::rename(
+    "Table 1 median" = median, "Table 1 range low" = range_lo, "Table 1 range high" = range_hi,
+    "Table S1 min" = s1_min, "Table S1 max" = s1_max,
+    "Table S1 weighted median" = s1_wmedian, "Table S1 weighted mean" = s1_wmean
+  ) |>
+  knitr::kable(digits = 4, caption = "Table 1 summaries recomputed from the Table S1 support points.")
+```
+
+All ten range limits match. The weighted medians of Ka, KCP0 and Ke0 equal
+Table 1 exactly; KPC0 (0.50 vs 0.51) and V0 (47.50 vs 45.50) do not. The
+weighted mean of V0 is 45.72, so the Table 1 V0 is not the mean either; the
+discrepancy is most likely the median estimator Pmetrics uses (its 95% CI of
+37.27-53.92 is not bounded by support points, so it is interpolated) applied to
+unrounded probabilities. The model file keeps the printed Table 1 values.
+
+The distribution is far from log-normal. Ke0 has 45% of its mass at 0.12 1/h
+and 10% at 1.5e-05 1/h, a support point with essentially no elimination; Ka has
+55% of its mass at the 12 1/h upper bound of the search grid and 31% below
+0.05 1/h. A log-normal omega built from these marginals would misstate both the
+shape and the dependence, which is why the model file carries none.
+
+# Typical-value check (deterministic)
+
+At steady state the AUC over one dosing interval equals Dose / CL with
+CL = Ke * V. For the 70-kg typical subject on 372 mg isavuconazonium sulfate
+IV once daily that is 372 / (0.10 * 45.50) = 81.8 mg*h/L.
+
+```{r typical}
+ev_typ <- rxode2::et(amt = 372, rate = 372, ii = 24, addl = 49, cmt = "central") |>
+  rxode2::et(seq(1176, 1200, by = 0.25), cmt = "central") |>
+  as.data.frame()
+ev_typ$WT <- 70
+sim_typ <- rxode2::rxSolve(mod, ev_typ, returnType = "data.frame")
+stopifnot(!anyNA(sim_typ$Cc))
+auc_typ <- with(sim_typ, sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2))
+auc_closed <- 372 / (0.10 * 45.50)
+c(simulated = auc_typ, closed_form = auc_closed)
+stopifnot(abs(auc_typ / auc_closed - 1) < 0.005)
+```
+
+# Virtual cohort for Objective 2 (Table 2 rows C and D)
+
+Methods 2.6 and Results 3.5: simulated children received 10 mg/kg
+isavuconazonium sulfate (capped at 372 mg) every 8 h for two days (six loading
+doses), followed by a week of once-daily dosing, IV or oral; weights were
+simulated with mean 50 kg and SD 27 kg, and the reported simulated weights
+ranged from 10.6 to 77.3 kg (median 47.3). Pmetrics simulated 1000 subjects per
+route; 200 per route are used here.
+
+Weights are drawn from a normal distribution with mean 50 kg and SD 27 kg and
+redrawn until they fall inside the reported 10.6-77.3 kg range. The
+parameters are drawn two ways, for the same 400 subjects:
+
+* **Support points.** Each subject is one support point, drawn with its
+  Table S1 probability. This is the NPAG distribution exactly as published.
+* **Pmetrics simulator.** For an NPAG result, the Pmetrics simulator splits the
+  population into one multivariate normal per support point, with the support
+  point as its mean and the population covariance divided by the number of
+  support points as its covariance, and draws from each in proportion to its
+  probability (Pmetrics documentation of the `split` argument). The population
+  covariance is taken here as the probability-weighted covariance of the
+  support points, and a draw with any parameter at or below zero is redrawn.
+  This is the authors' simulation method, so it is the one compared with
+  Table 2.
+
+All draws use base R's generator, so the cohort is the same whatever the
+rxode2 build.
+
+```{r cohort}
+n_per_arm <- 200L
+set.seed(20221226)
+draw_weights <- function(n, lo = 10.6, hi = 77.3) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- rnorm(n, 50, 27)
+    out <- c(out, w[w >= lo & w <= hi])
+  }
+  out[seq_len(n)]
+}
+subjects <- tibble::tibble(
+  subject = seq_len(2L * n_per_arm),
+  treatment = rep(c("IV", "Oral"), each = n_per_arm),
+  WT = draw_weights(2L * n_per_arm)
+) |>
+  mutate(dose = pmin(10 * WT, 372))
+summary(subjects$WT)
+
+par_cols <- c("Ka", "Ke0", "V0", "KCP0", "KPC0")
+sp_mat <- as.matrix(support[, par_cols])
+pop_cov <- stats::cov.wt(sp_mat, wt = support$prob)$cov
+split_chol <- chol(pop_cov / nrow(support))
+
+# Pmetrics 'split' draw: one multivariate normal per support point.
+draw_split <- function(k) {
+  repeat {
+    x <- sp_mat[k, ] + drop(rnorm(ncol(sp_mat)) %*% split_chol)
+    if (all(x > 0)) {
+      return(x)
+    }
+  }
+}
+pt_support <- sample(support$point, nrow(subjects), replace = TRUE, prob = support$prob)
+pt_split <- sample(support$point, nrow(subjects), replace = TRUE, prob = support$prob)
+par_split <- t(vapply(pt_split, draw_split, numeric(length(par_cols))))
+
+cohort <- bind_rows(
+  bind_cols(subjects, method = "Support points", as_tibble(sp_mat[pt_support, ])),
+  bind_cols(subjects, method = "Pmetrics simulator", as_tibble(par_split))
+) |>
+  mutate(id = row_number())
+cohort |>
+  group_by(method) |>
+  summarise(across(all_of(par_cols), median), .groups = "drop") |>
+  knitr::kable(digits = 3, caption = "Median of the drawn parameters (70-kg values) by sampling method.")
+```
+
+```{r simulate}
+dose_times <- c(seq(0, 40, by = 8), seq(48, 192, by = 24))
+obs_times <- 0:216
+make_events <- function(row) {
+  cmt <- if (row$treatment == "IV") "central" else "depot"
+  # IV doses are 1-h infusions (rate = amt / 1 h); rate 0 is a bolus.
+  rate <- if (row$treatment == "IV") row$dose else 0
+  d <- data.frame(id = row$id, time = dose_times, amt = row$dose, rate = rate, evid = 1L, cmt = cmt)
+  o <- data.frame(id = row$id, time = obs_times, amt = 0, rate = 0, evid = 0L, cmt = "central")
+  out <- rbind(d, o)
+  out$WT <- row$WT
+  out[order(out$time, -out$evid), ]
+}
+events <- do.call(rbind, lapply(split(cohort, cohort$id), make_events))
+
+params <- cohort |>
+  transmute(id,
+    lka = log(Ka), lkel = log(Ke0), lvc = log(V0),
+    lk12 = log(KCP0), lk21 = log(KPC0)
+  )
+
+sim <- rxode2::rxSolve(mod, events, params = params, returnType = "data.frame") |>
+  left_join(cohort |> select(id, method, treatment, dose), by = "id")
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+```{r profiles, fig.cap = "Median and 5th-95th percentile of simulated concentrations, 10 mg/kg loading then daily, by sampling method (compare Figure 5 of Elhence 2022 for the steady-state distributions)."}
+sim |>
+  group_by(method, treatment, time) |>
+  summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~method) +
+  labs(x = "Time (h)", y = "Isavuconazole (mg/L)", colour = NULL, fill = NULL)
+```
+
+# PKNCA validation
+
+Two intervals are analysed: the final 24-h interval after the last daily dose
+(192-216 h), which is what Table 2 rows C and D report, and 48-96 h, the "Full"
+AUC of the optimal-sampling comparison in Figure 8.
+
+```{r nca}
+conc_df <- sim |>
+  select(id, time, Cc, method, treatment) |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt) |>
+  left_join(cohort |> select(id, method, treatment), by = "id")
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | method + treatment + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | method + treatment + id, doseu = "mg")
+intervals <- data.frame(
+  start = c(192, 48), end = c(216, 96),
+  cmax = c(TRUE, FALSE), tmax = c(TRUE, FALSE),
+  auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res$result)
+```
+
+Table 2 derives CL as 0.54 * Dose / AUC (the 0.54 converts the prodrug dose
+to isavuconazole) and T-half from a log-linear regression on the last five
+hourly concentrations of the final interval (Methods 2.6). Both are computed
+here from the simulated profiles the same way, alongside the PKNCA
+results.
+
+```{r table2-compare}
+ss <- nca_df |>
+  filter(start == 192, PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  select(id, method, treatment, PPTESTCD, PPORRES)
+
+cl_df <- ss |>
+  filter(PPTESTCD == "auclast") |>
+  left_join(cohort |> select(id, dose), by = "id") |>
+  transmute(id, method, treatment, PPTESTCD = "cl.paper", PPORRES = 0.54 * dose / PPORRES)
+
+last5 <- sim |>
+  filter(time >= 212, time <= 216) |>
+  group_by(id, method, treatment) |>
+  summarise(PPORRES = -log(2) / coef(lm(log(Cc) ~ time))[["time"]], .groups = "drop") |>
+  mutate(PPTESTCD = "thalf.last5")
+
+sim_ss <- bind_rows(ss, cl_df, last5)
+
+published_t2 <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast, ~thalf.last5, ~cl.paper,
+  "IV",        8.8,   NA,   115.9,    42.1,         1.7,
+  "Oral",      6.8,   1.0,  112.8,    37.4,         1.7
+)
+published_t2_by_method <- tidyr::crossing(
+  method = c("Pmetrics simulator", "Support points"),
+  published_t2
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_ss,
+  reference = published_t2_by_method,
+  by = c("method", "treatment"),
+  params = c("cmax", "tmax", "auclast", "thalf.last5", "cl.paper"),
+  units = c(cmax = "mg/L", tmax = "h", auclast = "mg*h/L", thalf.last5 = "h", cl.paper = "L/h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Final-interval NCA, simulated median vs. Table 2 rows C (IV) and D (oral) of Elhence 2022. thalf.last5 is the five-point terminal half-life and cl.paper is 0.54 * Dose / AUC, both as in Methods 2.6. * differs by >20%.")
+```
+
+```{r table2-quantiles}
+sim_ss |>
+  filter(PPTESTCD %in% c("cmax", "auclast", "thalf.last5", "cl.paper")) |>
+  group_by(method, treatment, PPTESTCD) |>
+  summarise(
+    median = median(PPORRES), p2.5 = quantile(PPORRES, 0.025), p97.5 = quantile(PPORRES, 0.975),
+    .groups = "drop"
+  ) |>
+  dplyr::rename("NCA parameter" = PPTESTCD, "Median" = median, "2.5th pct" = p2.5, "97.5th pct" = p97.5) |>
+  knitr::kable(digits = 2, caption = "Simulated 95% intervals (Table 2 reports median (95%ile)).")
+```
+
+```{r table2-assert}
+med_of <- function(p, trt, m = "Pmetrics simulator") {
+  median(sim_ss$PPORRES[sim_ss$PPTESTCD == p & sim_ss$treatment == trt & sim_ss$method == m])
+}
+pct <- function(sim, ref) 100 * (sim / ref - 1)
+gate <- c(
+  auc_iv = pct(med_of("auclast", "IV"), 115.9),
+  auc_oral = pct(med_of("auclast", "Oral"), 112.8),
+  cmax_iv = pct(med_of("cmax", "IV"), 8.8),
+  cmax_oral = pct(med_of("cmax", "Oral"), 6.8),
+  cl_iv = pct(med_of("cl.paper", "IV"), 1.7),
+  cl_oral = pct(med_of("cl.paper", "Oral"), 1.7)
+)
+atom <- c(
+  auc_iv = pct(med_of("auclast", "IV", "Support points"), 115.9),
+  auc_oral = pct(med_of("auclast", "Oral", "Support points"), 112.8),
+  cl_iv = pct(med_of("cl.paper", "IV", "Support points"), 1.7),
+  cl_oral = pct(med_of("cl.paper", "Oral", "Support points"), 1.7)
+)
+round(gate, 1)
+# Exposure gate on the authors' simulation method: a mis-transcribed volume,
+# rate constant, weight exponent or prodrug dose unit moves these medians by
+# tens of percent (the prodrug/active-moiety ratio alone is 1.86). CL is a
+# per-subject Dose/AUC ratio and so also carries the weight distribution,
+# which is simulated without Pmetrics' covariate-parameter correlations;
+# it gets a wider bound.
+stopifnot(
+  all(abs(gate[c("auc_iv", "auc_oral", "cmax_iv", "cmax_oral")]) < 20),
+  all(abs(gate[c("cl_iv", "cl_oral")]) < 25)
+)
+```
+
+With the Pmetrics simulator the medians of AUC and Cmax agree with Table 2
+rows C and D to within `r round(max(abs(gate[1:4])))`%, and CL to within
+`r round(max(abs(gate[5:6])))`%. Sampling the support points alone gives AUCs
+`r round(min(atom[1:2]))`-`r round(max(atom[1:2]))`% higher and CLs
+`r round(-max(atom[3:4]))`-`r round(-min(atom[3:4]))`% lower. The reason is
+the support point with Ke0 = 1.5e-05 1/h (probability 0.10): as an atom it is
+a subject with almost no elimination, while the Pmetrics simulator spreads it
+over a normal with a share of the population Ke0 spread, which moves much of
+that 10% to ordinary elimination rates. The weighted median steady-state AUC
+of the atoms also falls in a gap between support points (the cumulative
+probability jumps from 0.45 to 0.53 between two atoms), so the atom-only
+median is sensitive to which subjects are drawn.
+
+The five-point half-life is a shape metric of the final dosing interval and is
+reported but not gated. With the simulator its median is shorter than Table 2
+(`r round(med_of("thalf.last5", "IV"), 1)` vs 42.1 h IV,
+`r round(med_of("thalf.last5", "Oral"), 1)` vs 37.4 h oral), while its upper
+tail runs to thousands of hours, as in Table 2, because a few subjects have
+almost no elimination. Oral Tmax on the hourly grid is a shape metric too and
+is not gated.
+
+## Figure 8: AUC from 48 to 96 h
+
+```{r figure8}
+auc4896 <- nca_df |>
+  filter(start == 48, PPTESTCD == "auclast") |>
+  group_by(method, treatment) |>
+  summarise(geomean = exp(mean(log(PPORRES))), .groups = "drop") |>
+  mutate(published = c(IV = 248, Oral = 225)[treatment], pct_diff = 100 * (geomean / published - 1))
+knitr::kable(auc4896, digits = 1, caption = "Geometric mean 'Full' AUC 48-96 h, simulated vs. Results 3.7 / Figure 8 of Elhence 2022.")
+```
+
+The simulated geometric mean AUC from 48 to 96 h is higher than the "Full"
+values of Results 3.7 (248 mg*h/L IV, 225 mg*h/L oral) with either sampling
+method, whereas the steady-state AUCs of Table 2 agree. Figure 8 comes from a
+separate 200-subject simulation whose weights are not reported, and AUC over
+the first maintenance days depends on the distribution phase (V0, KCP0, KPC0)
+more than steady-state AUC does. The cause of the difference could not be
+identified from the paper, so this comparison is reported but not gated.
+
+# Assumptions and deviations
+
+* **Typical values are medians.** Table 1 reports only medians (with a 95%
+  confidence interval of the median) and ranges, so the model file carries the
+  Table 1 medians. This vector is not one of the support points. For KPC0 and
+  V0 the Table 1 medians (0.51, 45.50) differ from the weighted medians of
+  Table S1 (0.50, 47.50); the printed Table 1 values are kept.
+* **No inter-individual variability in the model file.** The NPAG distribution
+  is the 8 support points of Table S1, reproduced above; the file has no
+  `eta` terms. Population simulations pass the support points as per-subject
+  parameters (`params =`).
+* **Dose unit.** Doses are mg of isavuconazonium sulfate, as in the fitted data
+  (Methods 2.3, 2.6). To dose in mg of isavuconazole, multiply by 372/200 first.
+* **Residual error.** The assay polynomial C0 = C1 = 0.1 is fixed by the
+  authors; the estimated additive lambda that Pmetrics adds to it is not
+  reported, so `addSd` carries C0 only and understates the additive error by
+  lambda. Because Pmetrics weights by (lambda + SD)^-2 with SD = C0 + C1 c, the
+  two components add as standard deviations, encoded with `combined1()`.
+* **Ka is not weight-scaled.** Results 3.3 scales "each transfer rate"; Table 1
+  marks the 70-kg reference values with a 0 subscript (V0, Ke0, KCP0, KPC0)
+  and gives Ka none, so Ka is unscaled.
+* **Simulated cohort.** The Pmetrics simulator is reproduced from its
+  documented `split` behaviour; the population covariance is taken as the
+  probability-weighted covariance of the Table S1 support points, and draws
+  with a non-positive parameter are redrawn because the paper does not state
+  the simulation limits. Pmetrics also kept covariate-parameter correlations
+  of the study population (Methods 2.6); here weights are drawn independently
+  of the parameters, from a normal distribution with mean 50 kg and SD 27 kg
+  restricted to the reported 10.6-77.3 kg range. Ages are not simulated
+  because the model has no age effect.
+* **Duration of daily dosing.** Methods 2.6 says the simulated exposure was
+  taken "after 3 weeks of daily dosing", while Results 3.5 and the Table 2
+  caption say a week. A week (final interval 192-216 h) is used here.
+* **Table 2 rows A, B, E, F and G** (the study patients' own Bayesian
+  posteriors, the Arrieta 2021 external data and the adult label values) are not
+  reproducible from the population model and are not compared.
+* **Figure 8** is compared on its "Full" AUC only, and that comparison is not
+  gated (see above); the MMopt and trough-based Bayesian estimates need the
+  authors' optimal-sampling software.

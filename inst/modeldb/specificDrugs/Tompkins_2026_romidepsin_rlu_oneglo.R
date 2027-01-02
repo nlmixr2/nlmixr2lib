@@ -70,6 +70,8 @@ Tompkins_2026_romidepsin_rlu_oneglo <- function() {
     )
   )
 
+  paper_specific_compartments <- c("luminescence")
+
   ini({
     # Tompkins 2026 Methods 'Statistics':
     #   RLU = E0 + Emax * C^gamma / (EC50^gamma + C^gamma)

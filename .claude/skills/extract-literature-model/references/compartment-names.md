@@ -1,6 +1,13 @@
 # Compartment naming for nlmixr2lib models
 
-**Machine-readable source of truth:** `data-raw/registers/compartments/` and `data-raw/registers/metabolite-suffixes/` in the `nlmixr2lib` package -- one YAML file per entry, validated against each directory's `_schema.yaml`. `buildYamlDb()` compiles them into the `compartmentRegister` and `metaboliteSuffixRegister` package data, which seed the canonical `compartments` and `registeredMetabolites` lists used by `checkModelConventions()`. New canonical compartments and metabolite suffixes MUST be added there. `inst/references/compartment-names.md` is a frozen snapshot of the registers as they stood at the migration: it still ships, nothing reads it, `tests/testthat/test-registers-frozen.R` fails if it changes, and `.gitattributes` marks it `merge=ours`. Never hand-edit it; this skill reference is the user-facing summary kept in sync with that file. Companion references: `vignettes/create-model-library.Rmd` (narrative). When in doubt, prefer the machine-readable register; if this file conflicts with `create-model-library.Rmd`, raise the conflict with the user.
+> **This file is the naming CONVENTIONS, not the list of registered names.** The list is
+> `data-raw/registers/compartments/`, one YAML file per entry, which is what
+> `checkModelConventions()` enforces. A name absent from this file may still be
+> registered, so check the register before concluding a name is new:
+> `grep -rl '^- <name>$' data-raw/registers/compartments/`. The names below appear only
+> to illustrate a rule.
+
+**Machine-readable source of truth:** `data-raw/registers/compartments/` and `data-raw/registers/metabolite-suffixes/` in the `nlmixr2lib` package -- one YAML file per entry, validated against each directory's `_schema.yaml`. `buildYamlDb()` compiles them into the `compartmentRegister` and `metaboliteSuffixRegister` package data, which seed the canonical `compartments` and `registeredMetabolites` lists used by `checkModelConventions()`. New canonical compartments and metabolite suffixes MUST be added there. This skill reference is the user-facing summary of them. Companion references: `vignettes/create-model-library.Rmd` (narrative). When in doubt, prefer the machine-readable register; if this file conflicts with `create-model-library.Rmd`, raise the conflict with the user.
 
 **Stop-and-ask gate (Phase 1 pre-flight + Phase 3 drafting):** If the model you are extracting needs a compartment role that is NOT in this document, file a sidecar BEFORE writing the model file. Propose the canonical role-based name, its source-paper local name(s), and any cross-precedent in existing registered models. Wait for operator approval. Never introduce numbered placeholders like `cmt1` / `compartment_3` / `c1` silently — those are red flags that the role hasn't been canonicalised. Trivial casing differences (the paper's `Central` → canonical `central`) translate silently and do NOT need a sidecar.
 
@@ -127,9 +134,11 @@ import it into 2-compartment / 3-compartment classical-PK extractions.
 
 The associated **vascular reflection coefficients** that gate
 plasma-to-tight and plasma-to-leaky transport must use the
-non-residual names `sigma_tight` and `sigma_leaky` (or `lsigma_tight` /
-`lsigma_leaky` when log-transformed) — never bare `sigma1` / `sigma2`,
-which clash with the NONMEM residual-error `$SIGMA` block.
+names `reflection_vascular_tight` and `reflection_vascular_leaky` (or
+`lreflection_vascular_tight` / `lreflection_vascular_leaky` when
+log-transformed) — never `sigma1` / `sigma2` or any other `sigma_<x>`: a
+parameter name does not lead with a Greek letter, and `sigma` also reads as
+the NONMEM residual-error `$SIGMA` block.
 
 The `target` / `complex` / `total_target` names follow the convention proposed by @iamstein in review of PR #60 and are standard in the TMDD literature.
 

@@ -73,7 +73,7 @@ control stream (`$MODEL`, `$PK`, `$ERROR` blocks).
 |--------------------------------------------|------------|----------------------------------------------------------------|
 | `lvc` (V1 morphine, L per kg^cov_wt_vc)       | log(1.99)  | `Output_real_run4.lst` FINAL THETA TH 2 = 1.99E+00             |
 | `lq` (Q morphine, L/min, no WT)            | log(0.0289)| `Output_real_run4.lst` FINAL THETA TH 3 = 2.89E-02             |
-| `lfvm` (V_metab / V1, unitless)            | log(0.119) | `Output_real_run4.lst` FINAL THETA TH 8 = 1.19E-01             |
+| `lratio_vc_metabolite_parent` (V_metab / V1, unitless)            | log(0.119) | `Output_real_run4.lst` FINAL THETA TH 8 = 1.19E-01             |
 | `lcl_form_m3g_le10` (CL2, PNA <= 10 d)     | log(0.00309)| `Output_real_run4.lst` FINAL THETA TH 1 = 3.09E-03            |
 | `lcl_form_m3g_gt10` (CL2, PNA > 10 d)      | log(0.00825)| `Output_real_run4.lst` FINAL THETA TH10 = 8.25E-03            |
 | `lcl_form_m6g_le10` (CL3, PNA <= 10 d)     | log(0.000408)| `Output_real_run4.lst` FINAL THETA TH 6 = 4.08E-04          |
@@ -280,7 +280,7 @@ the metabolite compartment volumes via `vc_m3g = fvm * vc`.
   1 kg, parameters are per-kg^exponent constants).
 - **Postnatal-age threshold encoded in canonical months.** The source
   NONMEM `.mod` uses `IF (PNA.GT.10)` with PNA in days. The canonical
-  PNA covariate (`inst/references/covariate-columns.md`) is in months,
+  PNA covariate (`data-raw/registers/covariates/`) is in months,
   so the model uses `PNA > 10/30.4375` (~= 0.32855 months) for the
   switch. The arithmetic difference is exact (10/30.4375 days = 10
   days) but reviewers should note the unit-of-PNA difference between

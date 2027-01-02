@@ -76,6 +76,12 @@ Sathe_2025b_sacituzumab_neutropenia <- function() {
     notes = "Observed worst neutropenia grade (Sathe 2025b Table S13): none 95 (34.3%), grade >= 1 182 (65.7%), grade >= 3 149 (53.8%), grade 4 51 (18.4%). The endpoint pools the neutropenia, neutrophil count decreased and febrile neutropenia adverse-event terms (Table S2)."
   )
 
+  paper_specific_parameters <- c(
+    "neutropenia_intercept",
+    "neutropenia_grade3_intercept",
+    "neutropenia_grade4_intercept"
+  )
+
   ini({
     # Sathe 2025b Table 3 prints only the grade-specific odds ratios per
     # 1 ug/mL CAVG_SG; Supplementary Eq. 4 defines the nonproportional-odds

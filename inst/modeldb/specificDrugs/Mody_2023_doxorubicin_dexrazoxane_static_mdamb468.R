@@ -31,7 +31,7 @@ Mody_2023_doxorubicin_dexrazoxane_static_mdamb468 <- function() {
       units = "uM",
       type = "continuous",
       reference_category = NULL,
-      notes = "Experimentally controlled assay input, constant over the 72 h exposure. Levels used: 0.005, 0.01, 0.05, 0.1, 0.5 and 1 uM (Figure 2A), crossed with the six DEX levels to give 36 combinations. In-vitro experimental input -- not in inst/references/covariate-columns.md, whose canonical register covers human population-PK covariates and does not apply to this in-vitro assay model (same treatment as Cnis / Cami in Landersdorfer_2013_nisin_amikacin.R).",
+      notes = "Experimentally controlled assay input, constant over the 72 h exposure. Levels used: 0.005, 0.01, 0.05, 0.1, 0.5 and 1 uM (Figure 2A), crossed with the six DEX levels to give 36 combinations. In-vitro experimental input -- not in data-raw/registers/covariates/, whose canonical register covers human population-PK covariates and does not apply to this in-vitro assay model (same treatment as Cnis / Cami in Landersdorfer_2013_nisin_amikacin.R).",
       source_name = "DOX concentration (Methods, CCK-8 cell viability assay; Figure 2A)"
     ),
     CONC_DEXRAZOXANE = list(
@@ -39,7 +39,7 @@ Mody_2023_doxorubicin_dexrazoxane_static_mdamb468 <- function() {
       units = "uM",
       type = "continuous",
       reference_category = NULL,
-      notes = "Experimentally controlled assay input, constant over the 72 h exposure. Levels used: 6.25, 12.5, 25, 50, 100 and 200 uM (Figure 2A). In-vitro experimental input -- not in inst/references/covariate-columns.md (see the CONC_DOXORUBICIN note).",
+      notes = "Experimentally controlled assay input, constant over the 72 h exposure. Levels used: 6.25, 12.5, 25, 50, 100 and 200 uM (Figure 2A). In-vitro experimental input -- not in data-raw/registers/covariates/ (see the CONC_DOXORUBICIN note).",
       source_name = "DEX concentration (Methods, CCK-8 cell viability assay; Figure 2A)"
     )
   )
@@ -54,6 +54,8 @@ Mody_2023_doxorubicin_dexrazoxane_static_mdamb468 <- function() {
     culture = "DMEM with 10% fetal bovine serum and 1% penicillin/streptomycin; 37 C, humidified 5% CO2; passaged at confluency with 0.25% trypsin / 2.21 nM EDTA.",
     notes = "Static 72-h endpoint assay, at least triplicate wells per condition against matched vehicle controls. Only psi was estimated in Eq 2; every other parameter was fixed from the single-agent Eq-1 fits."
   )
+
+  paper_specific_parameters <- c("lsf_kc50_combination")
 
   ini({
     # ================================================================
@@ -81,7 +83,7 @@ Mody_2023_doxorubicin_dexrazoxane_static_mdamb468 <- function() {
     lhill_dexrazoxane <- fixed(log(1)) ; label("Hill coefficient gamma_B for DEX (unitless)")   # not reported; Eq 1 has no Hill exponent, so 1
 
     # The only parameter estimated in Eq 2.
-    lpsi <- log(0.84) ; label("DOX-DEX interaction parameter psi; >1 antagonistic, <1 synergistic, =1 additive (unitless)")  # Results / Figure 2 caption: psi = 0.84
+    lsf_kc50_combination <- log(0.84) ; label("DOX-DEX interaction parameter psi; >1 antagonistic, <1 synergistic, =1 additive (unitless)")  # Results / Figure 2 caption: psi = 0.84
 
     # Table 1 reports %RSE on point estimates only; no residual-error
     # magnitude is reported. Encoded as fixed(0) rather than invented.
@@ -96,14 +98,14 @@ Mody_2023_doxorubicin_dexrazoxane_static_mdamb468 <- function() {
     ec50_dexrazoxane  <- exp(lec50_dexrazoxane)
     hill_dox          <- exp(lhill_dox)
     hill_dexrazoxane  <- exp(lhill_dexrazoxane)
-    psi               <- exp(lpsi)
+    sf_kc50_combination               <- exp(lsf_kc50_combination)
 
     # Competitive interaction model, Eq 2. Each drug contributes a
     # psi-scaled, Hill-transformed concentration ratio; the two ratios
     # compete in a shared denominator that also carries the +1 for the
     # drug-free state.
-    ratio_dox         <- (CONC_DOXORUBICIN / (psi * ec50_dox))^hill_dox
-    ratio_dexrazoxane <- (CONC_DEXRAZOXANE / (psi * ec50_dexrazoxane))^hill_dexrazoxane
+    ratio_dox         <- (CONC_DOXORUBICIN / (sf_kc50_combination * ec50_dox))^hill_dox
+    ratio_dexrazoxane <- (CONC_DEXRAZOXANE / (sf_kc50_combination * ec50_dexrazoxane))^hill_dexrazoxane
 
     viability <- rbase *
       (1 - (imax_dox * ratio_dox + imax_dexrazoxane * ratio_dexrazoxane) /

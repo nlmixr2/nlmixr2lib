@@ -83,7 +83,7 @@ The table below collects the mapping in one place for reviewer audit.
 | Source column | Canonical column used here | Notes |
 | --- | --- | --- |
 | `WT`     | `WT` (kg, time-fixed baseline) | Used for allometric scaling. |
-| `MONTH1` | `MONTH1` (binary, time-varying) | 1 = first 30 days of treatment; 0 thereafter. New canonical entry registered in `inst/references/covariate-columns.md`. Sassen 2017 reports the contrast directly in Table 3 ("CL month 1 diff"). |
+| `MONTH1` | `MONTH1` (binary, time-varying) | 1 = first 30 days of treatment; 0 thereafter. New canonical entry registered in `data-raw/registers/covariates/`. Sassen 2017 reports the contrast directly in Table 3 ("CL month 1 diff"). |
 
 ## Virtual cohort
 

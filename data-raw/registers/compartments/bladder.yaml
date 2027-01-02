@@ -1,0 +1,10 @@
+names:
+- bladder
+role: 'The urinary bladder: its wall tissue, or the urine it holds where a model tracks bladder
+  residence.'
+example_models:
+- Abegesah_2025_durvalumab.R
+- Bei_2020_nivolumab_ae_dcd.R
+- Delage_2021_1C1mFc.R
+gloss: 'place word: bladder'
+section: Whole-organ and tissue places

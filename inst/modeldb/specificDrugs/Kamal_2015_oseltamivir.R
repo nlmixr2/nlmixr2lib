@@ -99,10 +99,10 @@ Kamal_2015_oseltamivir <- function() {
     # (theta a fixed-effects parameter) for numerical stability because
     # their linear-scale values are on the order of 10^-4; the Table 2
     # entries are the back-transformed linear-scale estimates.
-    lbeta_inf  <- log(7.41e-4); label("Target-cell infection rate beta ((TCID50/mL)^-1*day^-1)")        # Table 2: beta = 7.41E-4, %SEM 10
-    lp_prod    <- log(2.0e-4);  label("Viral production rate per infected cell p (TCID50/mL*day^-1)")   # Table 2: p = 2.0E-4, %SEM 9
+    lkinfect  <- log(7.41e-4); label("Target-cell infection rate beta ((TCID50/mL)^-1*day^-1)")        # Table 2: beta = 7.41E-4, %SEM 10
+    lprod_virus    <- log(2.0e-4);  label("Viral production rate per infected cell p (TCID50/mL*day^-1)")   # Table 2: p = 2.0E-4, %SEM 9
     lkel_virus     <- log(3.33);    label("Free-virus clearance rate c (1/day)")                              # Table 2: c = 3.33, %SEM 22
-    ldelta_clr <- log(2.49);    label("Infected-cell clearance rate delta (1/day)")                       # Table 2: delta = 2.49, %SEM 28
+    lkdeath_infected <- log(2.49);    label("Infected-cell clearance rate delta (1/day)")                       # Table 2: delta = 2.49, %SEM 28
 
     # Oseltamivir-effect Hill function on log10(p) (Kamal 2015 Equation
     # 4 and footnote). Emax is the maximum log10-fold inhibition of p;
@@ -120,7 +120,7 @@ Kamal_2015_oseltamivir <- function() {
     # or ED50. The exponential variability model Pj = TVP * exp(eta_j)
     # places eta on the natural log of the linear-scale parameter so
     # omega^2 = log(CV^2 + 1).
-    etalp_prod ~ log(0.65^2 + 1)  # Table 2: IIV p   = 65% CV  -> omega^2 = log(1.4225) = 0.3525
+    etalprod_virus ~ log(0.65^2 + 1)  # Table 2: IIV p   = 65% CV  -> omega^2 = log(1.4225) = 0.3525
     etalemax   ~ log(0.82^2 + 1)  # Table 2: IIV Emax = 82% CV -> omega^2 = log(1.6724) = 0.5142
 
     # Residual error. The paper fit viral titer on the log10 scale with
@@ -136,10 +136,10 @@ Kamal_2015_oseltamivir <- function() {
     # Individual-level structural parameters. Only p_prod and emax
     # carry IIV per Table 2; the other four structural parameters are
     # typical-value-only.
-    beta_inf  <- exp(lbeta_inf)
-    p_prod    <- exp(lp_prod + etalp_prod)
+    kinfect  <- exp(lkinfect)
+    prod_virus    <- exp(lprod_virus + etalprod_virus)
     kel_virus     <- exp(lkel_virus)
-    delta_clr <- exp(ldelta_clr)
+    kdeath_infected <- exp(lkdeath_infected)
     emax      <- exp(lemax + etalemax)
     ed50      <- exp(led50)
 
@@ -159,13 +159,13 @@ Kamal_2015_oseltamivir <- function() {
     # production per infected cell). The small 1e-12 in the denominator
     # guards against a 0/0 indeterminate when DOSE = 0 and ED50* = 0.
     inh   <- emax * DOSE / (DOSE + ed50star + 1e-12)
-    p_eff <- p_prod * 10^(-inh)
+    p_eff <- prod_virus * 10^(-inh)
 
     # Viral-dynamics ODE system (Kamal 2015 Equations 1-3; Baccam et al.
     # 2006 framework). target_cells (T), infected_cells (I), and virus
     # (V) are declared as paper_specific_compartments above.
-    d/dt(target_cells)   <- -beta_inf * target_cells * virus
-    d/dt(infected_cells) <-  beta_inf * target_cells * virus - delta_clr * infected_cells
+    d/dt(target_cells)   <- -kinfect * target_cells * virus
+    d/dt(infected_cells) <-  kinfect * target_cells * virus - kdeath_infected * infected_cells
     d/dt(virus)          <-  p_eff * infected_cells - kel_virus * virus
 
     # Initial conditions per Kamal 2015 Methods (Influenza model and

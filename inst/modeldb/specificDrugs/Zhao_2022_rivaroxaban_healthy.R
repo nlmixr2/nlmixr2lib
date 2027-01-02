@@ -163,7 +163,7 @@ Zhao_2022_rivaroxaban_healthy <- function() {
     label("PT baseline E0 at WT 62.8 kg and TCHOL 4.30 mmol/L (s)") # Table 2 PT E0 = 11.4 (RSE 0.5%)
     lslope_PT <- log(0.00180)
     label("PT power-law coefficient K1, multiplying Cc^P1; unit as printed in Table 2 (s/(ng/mL))") # Table 2 K1 = 0.00180 (RSE 17%)
-    lgamma_PT <- log(1.37)
+    lpow_drug_effect_PT <- log(1.37)
     label("Shape factor P1, power on the concentration in the PT model (unitless)") # Table 2 P1 = 1.37 (RSE 2.3%)
     cov_wt_rbase_PT <- -0.159
     label("Power exponent of (WT / 62.8) on the PT baseline (unitless)") # Table 2 'Effect of bodyweight on E0' = -0.159 (RSE 22.6%)
@@ -174,7 +174,7 @@ Zhao_2022_rivaroxaban_healthy <- function() {
     # ---- antiFXa = K2 * Cc^P2 (Supplementary Figure S1)
     lslope_antiFXa <- log(0.513)
     label("Anti-factor Xa power-law coefficient K2, fasted, multiplying Cc^P2 (not stated)") # Table 2 K2 = 0.513 (RSE 8.1%)
-    lgamma_antiFXa <- log(1.10)
+    lpow_drug_effect_antiFXa <- log(1.10)
     label("Shape factor P2, power on the concentration in the anti-factor Xa model (unitless)") # Table 2 P2 = 1.10 (RSE 1.60%); IIV '0, FIX'
     cov_fed_slope_antiFXa <- 0.116
     label("Fractional increase in K2 when postprandial (fraction)") # Table 2 'Effect of postprandial status on slope' = 0.116 (RSE 22.8%)
@@ -243,13 +243,13 @@ Zhao_2022_rivaroxaban_healthy <- function() {
     rbase_PT <- exp(lrbase_PT + etalrbase_PT) *
       (WT / 62.8)^cov_wt_rbase_PT * (TCHOL / 4.30)^cov_tchol_rbase_PT
     slope_PT <- exp(lslope_PT + etalslope_PT)
-    gamma_PT <- exp(lgamma_PT)
-    PT <- rbase_PT + slope_PT * cpos^gamma_PT
+    pow_drug_effect_PT <- exp(lpow_drug_effect_PT)
+    PT <- rbase_PT + slope_PT * cpos^pow_drug_effect_PT
 
     slope_antiFXa <- exp(lslope_antiFXa + etalslope_antiFXa) *
       (1 + cov_fed_slope_antiFXa * FED)
-    gamma_antiFXa <- exp(lgamma_antiFXa)
-    antiFXa <- slope_antiFXa * cpos^gamma_antiFXa
+    pow_drug_effect_antiFXa <- exp(lpow_drug_effect_antiFXa)
+    antiFXa <- slope_antiFXa * cpos^pow_drug_effect_antiFXa
 
     Cc ~ add(addSd) + prop(propSd)
     PT ~ add(addSd_PT)

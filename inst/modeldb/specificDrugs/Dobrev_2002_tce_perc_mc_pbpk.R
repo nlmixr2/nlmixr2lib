@@ -210,6 +210,8 @@ Dobrev_2002_tce_perc_mc_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ki_tce", "ki_perc", "ki_mc", "kgsh_tce")
+
   ini({
     # =====================================================================
     # Physiologic parameters -- Table 1 (human column). Cardiac output and

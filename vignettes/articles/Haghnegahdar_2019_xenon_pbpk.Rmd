@@ -1,0 +1,344 @@
+---
+title: "Inhaled xenon PBPK with TRANSIT absorption delay (Haghnegahdar 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Inhaled xenon PBPK with TRANSIT absorption delay (Haghnegahdar 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Haghnegahdar_2019_xenon_pbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Haghnegahdar_2019_xenon_pbpk"))$description`
+* Article: [Heliyon. 2019;5(4):e01461](https://doi.org/10.1016/j.heliyon.2019.e01461) (PMCID: PMC6460377)
+
+Haghnegahdar and colleagues built a hybrid computational-fluid-dynamics (CFD)
+plus physiologically based pharmacokinetic (PBPK) model to predict how inhaled
+**xenon** anesthetic gas is transported through a subject-specific human
+respiratory airway (mouth to bronchial generation 6) and then translocated into
+the systemic circulation. The paper's purpose is to show that the breathing
+waveform (realistic tidal breathing versus steady mechanical-ventilation flows)
+materially changes the xenon dose delivered to the blood, and that two serial
+**TRANSIT** absorption-delay compartments are needed to reproduce the measured
+arterial uptake.
+
+## What is packaged, and what is not
+
+The hybrid model has two layers:
+
+1. a **CFD airway layer** that solves the 3-D Navier-Stokes and species-transport
+   equations on a finite-volume mesh of the upper airway to get breath-resolved
+   lung uptake; and
+2. a **whole-body PBPK layer** that translocates the absorbed gas through the
+   systemic organs.
+
+The CFD layer is not expressible as a system of ordinary differential equations
+and is **not packaged**. The packaged model `Haghnegahdar_2019_xenon_pbpk` is the
+PBPK layer, driven by a continuous inhaled gas concentration. This is exactly the
+configuration the authors validated on its own, before coupling it to CFD:
+Figure 3 against human arterial-blood data (Meyer et al. 1981, 35% xenon for
+8 min) and Figure 4 against micro-pig arterial and venous data (Nalos et al.
+2001, 67:33 xenon:oxygen). The CFD-specific results (Figures 5-13, the
+breath-by-breath and tidal-volume comparisons) require the airway geometry and
+are outside the scope of a packaged ODE model.
+
+# Model structure
+
+The whole-body structure follows Katz et al. 2015 (the stated source of the
+physiological parameters), the model already packaged as
+`Katz_2015_xenon_pbpk`. The inhaled gas is driven not by a compartment dose but
+by an inhaled molar concentration from the ideal gas law:
+
+$$C_{inhaled} = \frac{P_{total}}{R\,T}\cdot\frac{\%gas}{100}.$$
+
+Haghnegahdar 2019's contribution is a two-compartment **TRANSIT** absorption
+delay (Equation 13) representing the epithelial and subepithelial airway layers,
+which delays and damps the inhaled-gas uptake:
+
+$$\frac{dC_{1}}{dt} = k_{tr}(C_{inhaled} - C_{1}), \qquad
+  \frac{dC_{2}}{dt} = k_{tr}(C_{1} - C_{2}).$$
+
+The TRANSIT outlet $C_{2}$ then drives the arterial-blood lung mass balance
+(Equation 14), which with a 10% pulmonary shunt and 90/10 exhaled-gas mixing is
+algebraic in the mixed-venous return:
+
+$$C_{arterial} = 0.9\cdot\frac{0.9\,AV\,C_{2} + CO\,C_{venous}}{CO + 0.9\,AV/PC_{blood:gas}} + 0.1\,C_{venous}.$$
+
+Each tissue is a perfusion-limited compartment in instantaneous blood:tissue
+equilibrium set by its partition coefficient (Equations 8-9):
+
+$$C_{venous,tissue} = \frac{C_{tissue}}{PC_{tissue:blood}}, \qquad
+  \frac{dC_{tissue}}{dt} = \frac{Q_{tissue}\left(C_{arterial} - C_{tissue}/PC_{tissue:blood}\right)}{V_{tissue}}.$$
+
+Relative to Katz 2015, Haghnegahdar 2019 (i) adds the TRANSIT chain and (ii)
+revises the liver, richly/poorly-perfused tissue, muscle and brain partition
+coefficients (0.54 and 0.56, from the Katz values of 1.071 and 1.123).
+
+# Population
+
+The reference subject is a 70 kg adult. The model is deterministic: the paper
+reports no between-subject variability and no residual error. The `population`
+metadata is available programmatically via
+`readModelDb("Haghnegahdar_2019_xenon_pbpk")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its Table 1 /
+equation location; the table below collects the structural equations and key
+quantities.
+
+| Equation / parameter | Value (human, xenon) | Units | Source |
+|---|---|---|---|
+| Inhaled concentration (ideal gas law) | n/a | mol/L | Table 2 (P, T) |
+| TRANSIT chain (Eq. 13) | n = 2, ktr = 2.70 | -, 1/min | Section 2.4.6 / Fig. 3 |
+| Arterial-blood lung equation (Eq. 14) | n/a | mol/L | main text Eq. 14 |
+| Mixed-venous return (Eq. 9) | n/a | mol/L | main text Eq. 9 |
+| Tissue ODE (Eq. 8) | n/a | mol/L/min | main text Eq. 8 |
+| Inhaled fraction `pct_dose` | 67 (35 in Fig. 3) | % | Results / Fig. 3 |
+| Total pressure `ptotal` | 1.01325e5 | Pa | Table 2 (1 atm) |
+| Temperature `temp_k` | 310.15 | K | Table 2 |
+| Cardiac output `qc` | 6.0 | L/min | Table 1 |
+| Alveolar ventilation `ventilation_alveolar` | 4.875 | L/min | Eq. 14 text |
+| Blood flows (Table 1) | 0.24 / 0.06 / 1.56 / 1.98 / 0.06 / 1.44 / 0.56 | L/min | Table 1 |
+| Xe blood:gas `pc_blood_gas` | 0.14 | unitless | Table 1 (Lung Blood) / Eq. 14 |
+| Xe fat:blood `pc_fat` | 9.29 | unitless | Table 1 |
+| Xe tissue:blood (liver/rich/poor/muscle), revised | 0.54 | unitless | Table 1 |
+| Xe brain:blood `pc_brain`, revised | 0.56 | unitless | Table 1 |
+
+Organ **volumes** are taken from Katz 2015 (the stated source): Table 1 of
+Haghnegahdar 2019 re-presents the physiology in absolute units but its
+organ-volume column is misaligned (see Assumptions and deviations). The blood
+**flows** in Haghnegahdar's Table 1 are reproduced exactly by the Katz perfusion
+fractions times cardiac output, confirming the inheritance.
+
+```{r load}
+mod <- readModelDb("Haghnegahdar_2019_xenon_pbpk")
+solve_xe <- function(pct = 67, t_exp = 60, horizon = 120, by = 0.1, extra = NULL) {
+  ev <- rxode2::et(seq(0, horizon, by = by))
+  rxode2::rxSolve(
+    mod, ev,
+    params = c(pct_dose = pct, t_exp = t_exp, extra),
+    returnType = "data.frame", atol = 1e-10, rtol = 1e-8
+  )
+}
+```
+
+# Known-answer: arterial equilibrium is set by the blood:gas partition coefficient
+
+For a continuous inhaled exposure, once every tissue has saturated the arterial
+concentration reaches $C_{arterial} = PC_{blood:gas}\cdot C_{inhaled}$. This is a
+structural consequence of Equation 14 (the TRANSIT delay shifts the uptake in
+time but does not change the equilibrium). At the clinical 67% xenon the paper
+reports a maximum arterial concentration of about 0.0035 mol/L; the model
+reproduces this.
+
+```{r equilibrium}
+s <- solve_xe(pct = 67, t_exp = 600, horizon = 600, by = 0.5) # long exposure -> equilibrium
+cinhaled <- (1.01325e5 / (8314.4621 * 310.15)) * (67 / 100)
+cart_eq_theory <- 0.14 * cinhaled
+cart_eq_sim <- max(s$Cart)
+data.frame(
+  Quantity = c("Inhaled xenon (mol/L)", "Arterial equilibrium, PC*Cinhaled (mol/L)", "Arterial equilibrium, simulated (mol/L)", "Paper reported max arterial (mol/L)"),
+  Value = signif(c(cinhaled, cart_eq_theory, cart_eq_sim, 0.003509), 4)
+) |>
+  knitr::kable(caption = "Arterial xenon equilibrium at 67% inhaled.")
+```
+
+```{r equilibrium-check}
+# The simulated equilibrium must equal PC_blood:gas * Cinhaled to numerical
+# tolerance (a known-answer gate, not a fitted comparison).
+stopifnot(abs(cart_eq_sim - cart_eq_theory) / cart_eq_theory < 0.01)
+# and it must land within 10% of the paper's reported ~0.0035 mol/L maximum
+# (the paper's value is for tidal breathing, which is slightly lower than the
+# continuous-inhalation equilibrium).
+stopifnot(abs(cart_eq_sim - 0.003509) / 0.003509 < 0.10)
+```
+
+# Replicate Figure 3: the TRANSIT model delays the arterial uptake
+
+Figure 3 validates the absorption-delay model against the human arterial-uptake
+data of Meyer et al. (1981), 35% xenon for 8 minutes, as the *normalised*
+arterial concentration rising to its equilibrium. The paper's finding is that
+two TRANSIT compartments with `ktr = 2.70` give the best fit (RMSE 5.74),
+slowing the rise relative to the no-delay PBPK (RMSE 11.09). Because the packaged
+model always routes the inhaled gas through the TRANSIT chain, the no-delay case
+is reproduced by making the transfer fast (`ktr` large), so the gas passes
+through almost instantly.
+
+```{r fig3}
+# 35% xenon, 8-min exposure (Meyer 1981 / Fig. 3 conditions), normalised arterial.
+s_transit <- solve_xe(pct = 35, t_exp = 8, horizon = 8, by = 0.02)
+s_nodelay <- solve_xe(pct = 35, t_exp = 8, horizon = 8, by = 0.02, extra = c(ktr = 1000))
+
+norm <- function(x) x / max(x)
+f3 <- dplyr::bind_rows(
+  data.frame(time = s_transit$time, Normalised = norm(s_transit$Cart), Model = "TRANSIT (n=2, ktr=2.7)"),
+  data.frame(time = s_nodelay$time, Normalised = norm(s_nodelay$Cart), Model = "No delay (ktr large)")
+)
+
+ggplot(f3, aes(time, Normalised, colour = Model)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (min)", y = "Normalised arterial xenon (fraction of max)",
+    title = "Figure 3 -- TRANSIT absorption delay slows the arterial uptake",
+    caption = "Reproduces the Figure 3 message of Haghnegahdar 2019 (Meyer 1981, 35% xenon, 8 min)."
+  )
+```
+
+```{r fig3-check}
+# The TRANSIT model must reach any given normalised level no earlier than the
+# no-delay model (the delay can only slow the rise). Compare the time to reach
+# half of the final value.
+t_half <- function(d) {
+  target <- 0.5 * d$Cart[nrow(d)]
+  stats::approx(d$Cart, d$time, xout = target)$y
+}
+stopifnot(t_half(s_transit) > t_half(s_nodelay))
+# Both share the same equilibrium (the delay does not change it).
+stopifnot(abs(max(s_transit$Cart) - max(s_nodelay$Cart)) / max(s_nodelay$Cart) < 0.05)
+```
+
+# Replicate Figure 12: continuous uptake to a steady arterial concentration
+
+Figure 12 shows the arterial xenon concentration climbing over the 60-minute
+administration toward its plateau. The model produces the smooth monotone rise;
+most of the plateau is reached within the first few minutes.
+
+```{r fig12}
+s60 <- solve_xe(pct = 67, t_exp = 60, horizon = 60, by = 0.1)
+ggplot(s60, aes(time, Cart)) +
+  geom_line(linewidth = 0.8, colour = "#2166ac") +
+  labs(
+    x = "Time (min)", y = "Arterial xenon concentration (mol/L)",
+    title = "Figure 12 -- arterial xenon over a 60-min 67% exposure",
+    caption = "Reproduces the Figure 12 trend of Haghnegahdar 2019."
+  )
+```
+
+```{r fig12-check}
+# The arterial profile over the exposure is monotone increasing and reaches a
+# large fraction of its final value within the first minute (the paper reports
+# ~68% of the maximum at 1 min for the tidal cases).
+stopifnot(all(diff(s60$Cart) >= -1e-9))
+frac_1min <- stats::approx(s60$time, s60$Cart, xout = 1)$y / s60$Cart[nrow(s60)]
+stopifnot(frac_1min > 0.5, frac_1min < 0.8)
+```
+
+# Replicate Figure 13: rapid arterial washout (emergence from anesthesia)
+
+Figure 13 tracks the arterial concentration after the gas is switched off. The
+paper reports that by the earliest clinical emergence time (3.4 min of washout)
+only ~9.7% of the maximum arterial concentration remains -- a greater than 90%
+reduction. The model reproduces this fast arterial clearance.
+
+```{r fig13}
+sw <- solve_xe(pct = 67, t_exp = 60, horizon = 70, by = 0.05)
+cmax <- sw$Cart[sw$time == 60]
+wash <- data.frame(min_after = c(3.4, 3.6, 5.2, 6.0)) |>
+  dplyr::mutate(
+    pct_remaining_sim = 100 * stats::approx(sw$time, sw$Cart, xout = 60 + min_after)$y / cmax,
+    pct_remaining_paper = c(9.7, 9.3, 7.2, 6.5)
+  )
+wash |>
+  dplyr::rename(
+    "Minutes after exposure" = min_after,
+    "% remaining (simulated)" = pct_remaining_sim,
+    "% remaining (paper)" = pct_remaining_paper
+  ) |>
+  dplyr::mutate(`% remaining (simulated)` = round(`% remaining (simulated)`, 1)) |>
+  knitr::kable(caption = "Arterial washout: simulated vs. Haghnegahdar 2019 reported fractions.")
+```
+
+```{r fig13-check}
+# More than 90% of the arterial maximum must be cleared within 3.4 minutes of
+# switching the gas off, matching the paper's emergence finding.
+stopifnot(wash$pct_remaining_sim[wash$min_after == 3.4] < 15)
+# Washout is monotone decreasing over the measured emergence window.
+stopifnot(all(diff(wash$pct_remaining_sim) < 0))
+```
+
+# The fat reservoir lags far behind blood
+
+As in the Katz 2015 companion, the fat compartments fill much more slowly than
+the blood and brain because of xenon's high fat:blood partition coefficient
+(9.29). This is the mechanistic reason the arterial concentration plateaus
+quickly while total body xenon keeps rising.
+
+```{r fat}
+s60 |>
+  dplyr::select(time, Arterial = Cart, Brain = brain, `Fat (richly perfused)` = fat_rich) |>
+  tidyr::pivot_longer(-time, names_to = "Compartment", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = Compartment)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (min)", y = "Xenon concentration (mol/L)",
+    title = "Blood and brain equilibrate quickly; fat lags",
+    caption = "Mechanistic consequence of the xenon fat:blood partition coefficient (9.29)."
+  )
+```
+
+```{r fat-check}
+# At the end of the 60-min exposure the richly-perfused fat is still well below
+# its eventual equilibrium, while arterial blood is near plateau.
+stopifnot(s60$fat_rich[nrow(s60)] < 0.9 * (0.14 * cinhaled * 9.29))
+stopifnot(!anyNA(s60$Cart))
+stopifnot(all(s60$Cart >= -1e-6 * max(s60$Cart)))
+```
+
+# Assumptions and deviations
+
+- **CFD airway layer omitted.** The full hybrid model couples a 3-D CFD
+  simulation of the upper airway (mouth to generation 6) to the PBPK layer to
+  get breath-resolved lung uptake. The CFD layer is not ODE-expressible and is
+  not packaged. The packaged PBPK layer is driven by a continuous inhaled gas
+  concentration, which is the configuration the authors validated on its own
+  (Figures 3 and 4). The breath-by-breath and tidal-volume results (Figures
+  5-13 of the paper) depend on the airway geometry and are not reproduced here.
+- **Equation 14 standalone reduction.** Equation 14 as printed couples the
+  arterial mass balance to CFD outputs: the distal-airway concentration
+  `C_G6-23`, the upper-airway TRANSIT output `C_s,R,n`, and a regional
+  surface-area term `(C_s,R,n - C_L) * sum_R(A_R z_m)` that needs the 3-D airway
+  surface areas. For continuous inhalation the inhaled gas supplies the input
+  through the TRANSIT chain, and the surface-area term (a breath-resolved
+  spatial refinement) vanishes; dropping it leaves an arterial equation
+  identical in form to Katz 2015 Equation 1. The reduction was checked against
+  the paper's own numbers: the equilibrium `PC_blood:gas * C_inhaled` reproduces
+  the reported ~0.0035 mol/L maximum, and the arterial washout reproduces the
+  reported emergence fractions.
+- **Organ volumes from Katz 2015 (Table 1 misalignment).** The paper states the
+  organ volumes and flows come from Katz et al. 2015. The blood-flow column of
+  Haghnegahdar's Table 1 is reproduced exactly by the Katz perfusion fractions
+  times cardiac output, but the organ-volume column is misaligned by one row
+  (it lists muscle as 1.23 L, which is physiologically impossible for the
+  largest tissue, and the tissue volumes do not sum to body weight in the
+  tabulated order). The volumes here are therefore taken from the stated Katz
+  source. This does not affect the arterial equilibrium (which depends only on
+  the partition coefficient) and the maintainers have recorded the Table 1
+  misalignment as an author query.
+- **TRANSIT transfer-rate units.** The paper gives `ktr = 2.70 L/min`, but
+  Equation 13 is written in concentrations, so `ktr` must be a first-order rate
+  (1/min) for the equation to be dimensionally consistent; it is encoded as
+  2.70 /min. The resulting mean absorption delay (n/ktr = 0.74 min) is
+  consistent with the delay shown in Figure 3.
+- **Inhaled fraction.** The packaged default is 67% xenon, the clinical minimum
+  alveolar concentration used throughout the paper's application results. The
+  human validation in Figure 3 used 35% xenon (Meyer et al. 1981); the vignette
+  overrides `pct_dose` to 35 for that comparison.
+- **Deterministic model.** There is no between-subject variability and no
+  residual-error model, consistent with the paper. The validation here is
+  therefore by known-answer reproduction of the paper's reported quantities
+  rather than by a visual predictive check.
+- **Temperature.** The inhaled molar concentration is computed at the
+  airway/body temperature of 310.15 K (Table 2), not ambient; this sets the
+  absolute inhaled concentration and hence the absolute arterial plateau.
+```

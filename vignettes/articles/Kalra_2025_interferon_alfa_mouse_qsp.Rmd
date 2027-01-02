@@ -87,13 +87,13 @@ rxn_tbl <- tibble::tribble(
   "R1",  "Culture / cell", "ifn -> 0", "kdeg_ifn * ifn", "nmol/(L*s)", "S1 Text Table A; Model 1.pkml (IFN efflux)",
   "R2",  "Membrane",       "ifn + ifnar2 <-> ifna_ifnar2", "(koff_ifnar2/kd_ifnar2)*ifn*ifnar2 - koff_ifnar2*ifna_ifnar2", "nmol/(L*s)", "S1 Text Table A (R2/M1); Model 1.pkml (IFNAR2_IFNA_binding)",
   "R3",  "Membrane",       "ifna_ifnar2 + ifnar1 <-> rec_act", "(koff_ifnar1/kd_ifnar1)*ifna_ifnar2*ifnar1 - koff_ifnar1*rec_act", "nmol/(L*s)", "S1 Text Table A (R3/M2); Model 1.pkml (IFN Receptor)",
-  "R4",  "Membrane",       "rec_act -[socs1]-> ifnar1 + ifnar2", "vmax_socs*rec_act*socs1 / ((kms_socs+rec_act)*(ka_socs+socs1))", "nmol/(L*s)", "Main Eq. 3; S1 Text Table A (R4/M3); Model 1.pkml",
+  "R4",  "Membrane",       "rec_act -[socs1]-> ifnar1 + ifnar2", "vmax_socs*rec_act*socs1 / ((kms_socs+rec_act)*(kactivation_socs+socs1))", "nmol/(L*s)", "Main Eq. 3; S1 Text Table A (R4/M3); Model 1.pkml",
   "R5",  "Cytoplasm",      "rec_act + stat2c -> rec2", "k_rec2 * rec_act * stat2c", "nmol/(L*s)", "S1 Text Table A (R5/M6); Model 1.pkml (Rec2 Binding)",
   "R6",  "Cytoplasm",      "rec2 + stat1c -> rec21", "k_rec21 * rec2 * stat1c", "nmol/(L*s)", "S1 Text Table A (R6/M7); Model 1.pkml (Rec1 Binding)",
   "R7",  "Cytoplasm",      "rec21 + irf9c -> isgf3c + rec_act", "k_isgf3 * rec21 * irf9c", "nmol/(L*s)", "S1 Text Table A (R7/M8); Model 1.pkml (ISGF-3c complex building)",
   "R8",  "Cytoplasm",      "0 -[isre_occ]-> mrna_socs1", "k_tx_socs * isre_occ", "nmol/(L*s)", "S1 Text Table A (R8/M9); Model 1.pkml (Transcription SOCS)",
   "R9",  "Cytoplasm",      "mrna_socs1 -> 0", "kdeg_mrna_socs * mrna_socs1", "nmol/(L*s)", "S1 Text Table A (R9/M10); Model 1.pkml",
-  "R10", "Cytoplasm",      "0 -[isre_occ]-> mrna_irf9", "vmax_tx_irf9 * isre_occ / (isre_occ + ka_tx_irf9)", "nmol/(L*s)", "Model 1.pkml (Transcription); Table B R10/M11 (k, Ka)",
+  "R10", "Cytoplasm",      "0 -[isre_occ]-> mrna_irf9", "vmax_tx_irf9 * isre_occ / (isre_occ + km_tx_irf9)", "nmol/(L*s)", "Model 1.pkml (Transcription); Table B R10/M11 (k, Ka)",
   "R11", "Cytoplasm",      "mrna_irf9 -> 0", "kdeg_mrna_irf9 * mrna_irf9", "nmol/(L*s)", "S1 Text Table A (R11/M12); Model 1.pkml",
   "R12", "Cytoplasm",      "0 -[isre_occ]-> mrna_mx2", "k_tx_mx2 * isre_occ", "nmol/(L*s)", "S1 Text Table A (R12/M13); Model 1.pkml (Transcription Mx2)",
   "R13", "Cytoplasm",      "mrna_mx2 -> 0", "kdeg_mrna_mx2 * mrna_mx2", "nmol/(L*s)", "S1 Text Table A (R13/M14); Model 1.pkml",
@@ -624,7 +624,7 @@ nca_res$result |>
   2. `R10` (`Transcription` of IRF9 mRNA) is printed as `k1 * M` in S1 Text
      Table A; `Model 1.pkml` and Table B (`k` in `nmol/(L*s)`, `Ka` in
      `nmol/L`) confirm Michaelis-Menten kinetics
-     `vmax_tx_irf9 * isre_occ / (isre_occ + ka_tx_irf9)`.
+     `vmax_tx_irf9 * isre_occ / (isre_occ + km_tx_irf9)`.
   3. `R14` (`IRF9c synthesis`) is printed as `(k_const + k_act) * M - P * IRF9_deg`
      in S1 Text Table A; `Model 1.pkml` and dimensional consistency confirm
      `ksyn_irf9_const + kact_irf9 * mrna_irf9 - kdeg_irf9 * irf9c`.

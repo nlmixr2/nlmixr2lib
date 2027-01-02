@@ -73,9 +73,9 @@ IDMS-traceable enzymatic equivalents with Eq. 1.
 | `lksyn_gfrbirth_nrf_surv` / `_arf_surv` / `_nrf_died` / `_arf_died` | 0.631 / 0.785 / 0.750 / 0.834 mg/dL | Table II |
 | `hill_nrf` / `hill_arf` | 4.46 / 22.8 | Table II |
 | `lk_backflow` | 0.709 1/day (fixed) | Table II; Krzyzanski 2021 Table 1 |
-| `lpnap` | 2.42 day (fixed) | Table II; Krzyzanski 2021 Table 1 |
+| `lpna_backflow_peak` | 2.42 day (fixed) | Table II; Krzyzanski 2021 Table 1 |
 | `lqmax_uf` | 0.575 (fixed) | Table II; Krzyzanski 2021 Table 1 |
-| `cov_ga_pnap` | -0.0747 1/week (fixed) | Table II; Krzyzanski 2021 Table 1 |
+| `cov_ga_pna_backflow_peak` | -0.0747 1/week (fixed) | Table II; Krzyzanski 2021 Table 1 |
 | `cov_ga_qmax_uf` | 0.0178 1/week (fixed) | Table II; Krzyzanski 2021 Table 1 |
 | IIV variances | PNA50 0.220, GFRss/GFR0 0.0955, ksyn/GFR0 0.0180, gamma 0.168, K 0.207, PNAp 0.11, Qmax/UF 0.153 | Table II |
 | `expSd` | sqrt(0.0227) | Table II, sigma^2 |
@@ -102,12 +102,12 @@ sim_typ <- rxode2::rxSolve(mod_typ, ev_typ, keep = c("GA", "DIS_ARF", "DEATH_NEO
   as.data.frame()
 
 closed_form <- function(pna, GA, aki, death) {
-  pnap <- 2.42 * (1 - 0.0747 * (GA - 34.2))
+  pna_backflow_peak <- 2.42 * (1 - 0.0747 * (GA - 34.2))
   qmax <- 0.575 * (1 + 0.0178 * (GA - 34.2))
   pna50 <- ifelse(aki == 1, 6.21, 1.94)
   hill <- ifelse(aki == 1, 22.8, 4.46)
   ksyn <- ifelse(aki == 1, ifelse(death == 1, 0.834, 0.785), ifelse(death == 1, 0.750, 0.631))
-  q <- qmax * exp(-0.709^2 / 2 * (pna - pnap)^2)
+  q <- qmax * exp(-0.709^2 / 2 * (pna - pna_backflow_peak)^2)
   gfr <- 1 + (1.74 - 1) * pna^hill / (pna50^hill + pna^hill)
   (1 + q) * ksyn / gfr
 }

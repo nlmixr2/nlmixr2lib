@@ -156,11 +156,11 @@ Huang_2024_pralurbactam_mouse_overall <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     # Time (h) with unbound pralurbactam above CT during the first 24 h after
     # the first dose, expressed as a percentage of 24 h; constant after 24 h.
-    d/dt(t_above_ct) <- (Cu > cthres) * (t < 24)
+    d/dt(t_above_ct) <- (Cc_unbound > cthres) * (t < 24)
     pct_ft_ct <- max(100 * t_above_ct / 24, 0)
 
     # Section 2.7 Equation 1: signed 24 h change in log10 CFU/thigh

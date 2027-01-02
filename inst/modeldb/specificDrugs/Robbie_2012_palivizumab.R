@@ -7,7 +7,7 @@ Robbie_2012_palivizumab <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("t50_cl")
+  paper_specific_parameters <- c("f_cl_birth")
 
   compartmentData <- list(
     depot = list(analyte = "palivizumab", units = "mg", specimen = "administration site", verified = FALSE),
@@ -37,7 +37,7 @@ Robbie_2012_palivizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = White (the paper's reference race).",
-      notes = "Multiplicative effect on CL; 95% CI included unity in the source analysis. Renamed from source column BLACK to canonical RACE_BLACK per covariate-columns.md.",
+      notes = "Multiplicative effect on CL; 95% CI included unity in the source analysis. Renamed from source column BLACK to canonical RACE_BLACK per data-raw/registers/covariates/.",
       source_name = "BLACK"
     ),
     RACE_HISPANIC = list(
@@ -45,7 +45,7 @@ Robbie_2012_palivizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = White (the paper's reference race).",
-      notes = "Multiplicative effect on both CL and Vc; 95% CI included unity in the source analysis. Renamed from source column HISPANIC to canonical RACE_HISPANIC per covariate-columns.md.",
+      notes = "Multiplicative effect on both CL and Vc; 95% CI included unity in the source analysis. Renamed from source column HISPANIC to canonical RACE_HISPANIC per data-raw/registers/covariates/.",
       source_name = "HISPANIC"
     ),
     RACE_ASIAN = list(
@@ -53,7 +53,7 @@ Robbie_2012_palivizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = White (the paper's reference race).",
-      notes = "Multiplicative effect on CL; 95% CI included unity in the source analysis. Renamed from source column ASIAN to canonical RACE_ASIAN per covariate-columns.md.",
+      notes = "Multiplicative effect on CL; 95% CI included unity in the source analysis. Renamed from source column ASIAN to canonical RACE_ASIAN per data-raw/registers/covariates/.",
       source_name = "ASIAN"
     ),
     RACE_OTHER = list(
@@ -61,7 +61,7 @@ Robbie_2012_palivizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = White (the paper's reference race).",
-      notes = "Multiplicative effect on CL; 95% CI included unity in the source analysis. Renamed from source column OTHER to canonical RACE_OTHER per covariate-columns.md.",
+      notes = "Multiplicative effect on CL; 95% CI included unity in the source analysis. Renamed from source column OTHER to canonical RACE_OTHER per data-raw/registers/covariates/.",
       source_name = "OTHER"
     ),
     DIS_CLD_PREM = list(
@@ -69,7 +69,7 @@ Robbie_2012_palivizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = no CLD of prematurity.",
-      notes = "Multiplicative +20% effect on CL (Robbie 2012 Table 2). Renamed from source column CLD to canonical DIS_CLD_PREM per covariate-columns.md (canonical CLD_PREM was renamed to DIS_CLD_PREM on 2026-06-19 per the canonical-register standardization audit).",
+      notes = "Multiplicative +20% effect on CL (Robbie 2012 Table 2). Renamed from source column CLD to canonical DIS_CLD_PREM per data-raw/registers/covariates/ (canonical CLD_PREM was renamed to DIS_CLD_PREM on 2026-06-19 per the canonical-register standardization audit).",
       source_name = "CLD"
     ),
     ADA_TITER = list(
@@ -78,7 +78,7 @@ Robbie_2012_palivizumab <- function() {
       type = "continuous",
       negative_value = 0,
       reference_category = NULL,
-      notes = "Robbie 2012 modelled ADA titer as a step-function multiplicative effect on CL with four non-reference categories (10, 20, 40, >=80); only the >=80 category CI excluded unity. In the implementation we derive the category indicators inside model() from the continuous ADA_TITER column using comparison expressions, so users supply a single ADA_TITER column rather than four separate indicator columns. Renamed from source column ADA titer to canonical ADA_TITER per covariate-columns.md. Units: 0 = negative.",
+      notes = "Robbie 2012 modelled ADA titer as a step-function multiplicative effect on CL with four non-reference categories (10, 20, 40, >=80); only the >=80 category CI excluded unity. In the implementation we derive the category indicators inside model() from the continuous ADA_TITER column using comparison expressions, so users supply a single ADA_TITER column rather than four separate indicator columns. Renamed from source column ADA titer to canonical ADA_TITER per data-raw/registers/covariates/. Units: 0 = negative.",
       source_name = "ADA titer"
     )
   )
@@ -124,8 +124,8 @@ Robbie_2012_palivizumab <- function() {
     # text reads "(1 - beta*exp(...))" but numerical reconciliation requires "(1 - (1-beta)*exp(...))"
     # i.e. the Anderson/Allegaert/Holford 2006 parameterization added as reference 1a by
     # the 2012 erratum (PMC3457364).
-    beta_cl <- 0.411; label("Fraction of mature CL at 40-week PAGE (term) (unitless)") # Robbie 2012 Table 2
-    t50_cl  <- 62.3;  label("Maturation half-life for CL (month)")               # Robbie 2012 Table 2
+    f_cl_birth <- 0.411; label("Fraction of mature CL at 40-week PAGE (term) (unitless)") # Robbie 2012 Table 2
+    thalf_maturation_cl  <- 62.3;  label("Maturation half-life for CL (month)")               # Robbie 2012 Table 2
 
     # Race effects on CL (multiplicative; white = reference). All 95% CIs include unity
     # in the source analysis (Robbie 2012 Table 2) but the estimates are reported as
@@ -163,7 +163,7 @@ Robbie_2012_palivizumab <- function() {
     # Clearance maturation centered at term birth (PAGE = 40 weeks = 9.195 months);
     # see ini() comment for the Anderson/Allegaert/Holford parameterization.
     page_centered <- PAGE - 40 / 4.35
-    maturation_cl <- 1 - (1 - beta_cl) * exp(-page_centered * log(2) / t50_cl)
+    maturation_cl <- 1 - (1 - f_cl_birth) * exp(-page_centered * log(2) / thalf_maturation_cl)
 
     # Race effects on CL (multiplicative; the reference patient is white so all
     # four indicators are zero for reference). Hispanic additionally has a Vc effect.

@@ -25,7 +25,7 @@ Othman_2013_ABT_102 <- function() {
   # T50 use exponential / log-normal IIV; those parents are log-transformed
   # (lec50 / lt50) and their etas (etalec50 / etalt50) follow the standard
   # nlmixr2lib convention.
-  paper_specific_etas <- c("etabl", "etaamp", "etaps")
+  paper_specific_etas <- c("etabl", "etaamp", "etaacrophase_temperature")
 
   units <- list(
     time = "h",
@@ -38,7 +38,7 @@ Othman_2013_ABT_102 <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("ps")
+  paper_specific_parameters <- c("acrophase_temperature")
 
   compartmentData <- list(
     depot = list(analyte = "ABT 102", units = "mg", specimen = "administration site", verified = FALSE),
@@ -138,22 +138,22 @@ Othman_2013_ABT_102 <- function() {
     amp_core <- 0.31       ; label("Circadian-rhythm amplitude, core (degC)")                          # Othman 2013 Table 2 (amplitude core 0.31 degC, RSE 5%, bootstrap 95% CI 0.28-0.34)
 
     # Phase shift (shared across measurement types; additive IIV).
-    ps <- 7.6              ; label("Circadian-rhythm phase shift in the cosine argument (h)")           # Othman 2013 Table 2 (phase-shift 7.6 h, RSE 2%, bootstrap 95% CI 7.3-7.9). Dosing was performed at approximately 08:00; the cosine peak at t = ps = 7.6 h corresponds to ~15:36 (3:36 PM), matching the typical late-afternoon body-temperature maximum (Othman 2013 Discussion paragraph 4).
+    acrophase_temperature <- 7.6              ; label("Circadian-rhythm phase shift in the cosine argument (h)")           # Othman 2013 Table 2 (phase-shift 7.6 h, RSE 2%, bootstrap 95% CI 7.3-7.9). Dosing was performed at approximately 08:00; the cosine peak at t = ps = 7.6 h corresponds to ~15:36 (3:36 PM), matching the typical late-afternoon body-temperature maximum (Othman 2013 Discussion paragraph 4).
 
     # ABT-102 drug-effect parameters (Emax with time-driven exponential
     # tolerance; subject-independent Emax per Othman 2013 model equation).
     emax  <- 2.2           ; label("ABT-102 maximum body-temperature increase at time = 0 (degC)")     # Othman 2013 Table 2 (Emax 2.2 degC, RSE 8%, bootstrap 95% CI 1.9-2.7)
     lec50 <- log(20)       ; label("ABT-102 plasma concentration at half-maximum effect, EC50 (ng/mL)") # Othman 2013 Table 2 (EC50 20 ng/mL, RSE 15%, bootstrap 95% CI 15-28)
-    lt50  <- log(28)       ; label("Tolerance half-time T50 for Emax exponential decay (h)")            # Othman 2013 Table 2 (T50 28 h, RSE 17%, bootstrap 95% CI 20-43)
+    lemax_t50  <- log(28)       ; label("Tolerance half-time T50 for Emax exponential decay (h)")            # Othman 2013 Table 2 (T50 28 h, RSE 17%, bootstrap 95% CI 20-43)
 
     # PD IIV.
     # Baseline IIV is shared between oral and core ("same ISV variance" -- Model 4 in Table 1).
     etabl   ~ 0.05          # Othman 2013 Table 2 row omega^2_Baseline (0.05 degC^2, RSE 15%, bootstrap 95% CI 0.03-0.06); additive eta on bl shared by bl_oral and bl_core. SD ~ 0.22 degC matches Discussion paragraph 4 (standard deviation for baseline approximately 0.2 degC).
     # Amplitude IIV is shared between oral and core (same ISV variance -- Final model in Table 1).
     etaamp  ~ 0.008         # Othman 2013 Table 2 row omega^2_Amplitude (0.008 degC^2, RSE 21%, bootstrap 95% CI 0.005-0.011); additive eta on amplitude. SD ~ 0.089 degC matches Discussion paragraph 4 (approximately 0.1 degC).
-    etaps   ~ 0.69          # Othman 2013 Table 2 row omega^2_Phase-shift (0.69 h^2, RSE 31%, bootstrap 95% CI 0.32-1.35); additive eta on phase shift. SD ~ 0.83 h.
+    etaacrophase_temperature   ~ 0.69          # Othman 2013 Table 2 row omega^2_Phase-shift (0.69 h^2, RSE 31%, bootstrap 95% CI 0.32-1.35); additive eta on phase shift. SD ~ 0.83 h.
     etalec50 ~ 1.57         # Othman 2013 Table 2 row omega^2_EC50 (1.57 log-scale variance, RSE 18%, bootstrap 95% CI 1.05-2.15); exponential IIV log-normal. CV approximately sqrt(exp(1.57) - 1) * 100 = 200%.
-    etalt50  ~ 0.34         # Othman 2013 Table 2 row omega^2_Tolerance-T50 (0.34 log-scale variance, RSE 28%, bootstrap 95% CI 0.18-0.53); exponential IIV. CV approximately sqrt(exp(0.34) - 1) * 100 = 64%.
+    etalemax_t50  ~ 0.34         # Othman 2013 Table 2 row omega^2_Tolerance-T50 (0.34 log-scale variance, RSE 28%, bootstrap 95% CI 0.18-0.53); exponential IIV. CV approximately sqrt(exp(0.34) - 1) * 100 = 64%.
 
     # Residual error (per measurement type).
     # Othman 2013 used a combined additive plus inverse-proportional residual error model
@@ -212,9 +212,9 @@ Othman_2013_ABT_102 <- function() {
     bl_core_i  <- bl_core  + etabl
     amp_oral_i <- amp_oral + etaamp    # additive IIV; shared variance across measurement types
     amp_core_i <- amp_core + etaamp
-    ps_i       <- ps       + etaps
+    ps_i       <- acrophase_temperature       + etaacrophase_temperature
     ec50_i     <- exp(lec50 + etalec50)
-    t50_i      <- exp(lt50  + etalt50)
+    t50_i      <- exp(lemax_t50  + etalemax_t50)
 
     # ---- Circadian-rhythm contribution. Cosine with a 24-h period; t carries
     # the rxode2-default time-since-study-start convention (t = 0 corresponds

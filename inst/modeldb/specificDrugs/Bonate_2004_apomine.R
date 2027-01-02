@@ -243,9 +243,9 @@ Bonate_2004_apomine <- function() {
     # Absorption mixture (Group 1 = lagged dominant 97%; Group 2 = no
     # lag rare 3%; BSV common between groups per Table 3 footnote *)
     # -------------------------------------------------------------------
-    lka1  <- log(1.77)  ; label("Absorption rate constant ka for Group 1 (1/h)")                             # Bonate 2004 Table 3: ka Group 1 = 1.77 /h (SE 0.431; BSV 145%)
+    lka_lagged  <- log(1.77)  ; label("Absorption rate constant ka for Group 1 (1/h)")                             # Bonate 2004 Table 3: ka Group 1 = 1.77 /h (SE 0.431; BSV 145%)
     ltlag <- log(0.821) ; label("Absorption lag time for Group 1; Group 2 lag is fixed at 0 (h)")                               # Bonate 2004 Table 3: Lag time Group 1 = 0.821 h (SE 0.0386); Lag time Group 2 = 0 fixed
-    lka2  <- log(0.361) ; label("Absorption rate constant ka for Group 2; no-lag absorption (1/h)")                             # Bonate 2004 Table 3: ka Group 2 = 0.361 /h (SE 0.0362; BSV 145%)
+    lka_nolagged  <- log(0.361) ; label("Absorption rate constant ka for Group 2; no-lag absorption (1/h)")                             # Bonate 2004 Table 3: ka Group 2 = 0.361 /h (SE 0.0362; BSV 145%)
     # Mixing logit P1 = -3.47 -> P(Group 1) = 1/(1 + exp(P1)) = 0.970;
     # encoded structurally via the MIX_LAGGED_ABS binary covariate, not
     # as an ini() parameter (the typical-value library does not estimate
@@ -302,9 +302,9 @@ Bonate_2004_apomine <- function() {
     # 3. Absorption mixture: indicator-gated ka and lag-time. Shared
     #    etalka scales whichever group's ka is active for the subject;
     #    Group 2 lag time is structurally 0 (Table 3 fixed).
-    ka1  <- exp(lka1 + etalka)
-    ka2  <- exp(lka2 + etalka)
-    ka   <- ka1 * MIX_LAGGED_ABS + ka2 * (1 - MIX_LAGGED_ABS)
+    ka_lagged  <- exp(lka_lagged + etalka)
+    ka_nolagged  <- exp(lka_nolagged + etalka)
+    ka   <- ka_lagged * MIX_LAGGED_ABS + ka_nolagged * (1 - MIX_LAGGED_ABS)
     tlag <- exp(ltlag) * MIX_LAGGED_ABS
 
     # 4. Micro-constants for the two-compartment disposition.

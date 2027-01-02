@@ -224,7 +224,7 @@ Prohn_2021_letermovir_healthy <- function() {
     # rate constant and kin is derived from it in model().
     lkout <- log(0.00783)
     label("Turnover rate constant of the enzyme induction pool (1/h)")  # Table 2 'Turnover rate induction,/h' Kout 0.00783 (RSE not applicable, bootstrap CI 0.00580-0.00966)
-    imag <- 0.0829
+    slope_induction <- 0.0829
     label("Slope of the concentration-driven induction effect (1/(ug/mL))")  # Table 2 'Slope of induction effect' IMAG 0.0829 (RSE not calculated, bootstrap CI 0.0672-0.102)
 
     # ------------------------------------------------------------------
@@ -352,7 +352,7 @@ Prohn_2021_letermovir_healthy <- function() {
 
     # Enzyme induction pool, driven by plasma concentration in ug/mL (hence
     # the division of the ng/mL Cc by 1000). Baseline 1 = uninduced.
-    d/dt(enzyme)      <- kin * (1 + imag * Cc / 1000) - kout * enzyme
+    d/dt(enzyme)      <- kin * (1 + slope_induction * Cc / 1000) - kout * enzyme
     enzyme(0)         <- 1
 
     f(depot) <- 0

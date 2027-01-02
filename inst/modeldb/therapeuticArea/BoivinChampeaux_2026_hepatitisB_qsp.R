@@ -151,7 +151,93 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     "IL2_LN",
     "IL10_LN"
   )
-  paper_specific_parameters <- c("n_pb")
+  paper_specific_parameters <- c(
+    "n_transit_plasmablast",
+    "pct_hbv_bound",
+    "kprol_hep",
+    "kprol_ihep",
+    "kprol_kc",
+    "kprol_cd8_ln",
+    "kprol_cd8_lv",
+    "kprol_th1",
+    "kprol_th2",
+    "kprol_tfh",
+    "kprol_pb",
+    "kdiff_cd8_ln",
+    "kdiff_th1_ln",
+    "kdiff_th2_ln",
+    "kdiff_treg_ln",
+    "kdiff_tfh_ln",
+    "krec_dc",
+    "kmature_nk_lv",
+    "max_hep_lv",
+    "hep_0",
+    "max_cd8_ln",
+    "max_th1_ln",
+    "max_th2_ln",
+    "max_treg_ln",
+    "max_tfh_ln",
+    "max_pb_ln",
+    "max_cd8_lv",
+    "max_th1_lv",
+    "max_th2_lv",
+    "max_treg_lv",
+    "max_kc_lv",
+    "cd8_ratio",
+    "nk_trail_ratio",
+    "hbsag_per_svp",
+    "hbsag_per_hbv",
+    "f_cccdna",
+    "f_svp_hbv",
+    "klv_pl_ifng",
+    "kpl_lv_ifng",
+    "klv_pl_ifna",
+    "kpl_lv_ifna",
+    "klv_pl_tnfa",
+    "kpl_lv_tnfa",
+    "klv_pl_il10",
+    "kpl_lv_il10",
+    "klv_ln_dc",
+    "kln_pl_cd8",
+    "kpl_lv_cd8",
+    "kln_pl_cd4",
+    "kpl_lv_cd4",
+    "ratio_il10_lyl",
+    "kdrain_il10",
+    "kdrain_il2",
+    "kdrain_il12",
+    "kdrain_il4",
+    "kdrain_il6",
+    "ratio_tgfb_lyl",
+    "kdrain_tgfb",
+    "conc_ntcp_liver",
+    "klytic_cd8",
+    "k_hbv_intern",
+    "k_cccdna_inc",
+    "n_hbv_mdc",
+    "n_hbv_pdc",
+    "n_hbv_nkt",
+    "n_ihep1_kc",
+    "n_tfh_bcell_prol",
+    "n_mdc_cd8diff",
+    "n_mdc_cd4diff",
+    "n_ihep1_cd8act",
+    "n_mdc_cd4act",
+    "n_tfh_bcell_act",
+    "n_th1_cd8",
+    "n_treg_cd8",
+    "slp_ifng_tnfa",
+    "slp_ifng_il12",
+    "slp_ifng_il10",
+    "slp_ifna_nkact",
+    "slp_il10_il6",
+    "slp_il4_tnfa",
+    "slp_il4_il12",
+    "slp_il4_il10",
+    "slp_il4_il6",
+    "slp_il12_tnfa",
+    "cyt_nkact"
+  )
 
   # Issue #482: what each ODE state holds, in what units, in what matrix.
   # Every entry is transcribed from SM3 Table S4 (Initial conditions for
@@ -452,7 +538,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # Not one of the paper's 319 parameters; exposed so the uninfected
     # baseline (HBV0 = 0) and the acute infection (HBV0 = 0.333) are the
     # same model with one parameter changed.
-    hbv0 <- 0.333 ; label("Initial plasma HBV inoculum; 1000 copies / 3000 mL (virion/mL)")     # SM1 section 1
+    rbase_hbv <- 0.333 ; label("Initial plasma HBV inoculum; 1000 copies / 3000 mL (virion/mL)")     # SM1 section 1
 
     # =====================================================================
     # Synthesis, proliferation, recruitment & activation rate constants (T3)
@@ -603,7 +689,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     hbsag_per_svp      <- 96         ; label("HBsAg molecules per subviral particle (unitless)")                         # T3 HbsAg_per_SVP
     hbsag_per_hbv      <- 96         ; label("HBsAg molecules per virion (unitless)")                                    # T3 HbsAg_per_HBV
     avogadro               <- 6.022e23   ; label("Avogadro constant (molecule/mol)")                                        # T3 NA (renamed: NA is reserved in R)
-    n_pb               <- 2          ; label("Number of plasmablast transit compartments (unitless)")                    # T3
+    n_transit_plasmablast               <- 2          ; label("Number of plasmablast transit compartments (unitless)")                    # T3
     mtt_pb             <- 9.5        ; label("Mean transit time of plasmablasts (day)")                                  # T3
     f_cccdna           <- 0.99       ; label("Fraction of newly infected hepatocytes harbouring cccDNA (unitless)")       # T3
     fvasc_liver       <- 0.15       ; label("Liver vascular volume fraction (unitless)")                                # T3
@@ -637,8 +723,8 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     ratio_tgfb_lyl     <- 0.1081     ; label("TGF-beta lymph : liver ratio; reported, unused in Eq. S1-S89 (unitless)")   # T3
     kdrain_tgfb        <- 0.2186     ; label("TGF-beta drainage rate from liver to lymph (1/day)")                       # T3
     kd_hbv             <- 450        ; label("Binding affinity between HBV and NTCP; reported, enters via pct_bound_HBV (nM)")  # T3
-    pct_bound_hbv      <- 0.25       ; label("Fraction of plasma HBV bound to NTCP (unitless)")                          # T3
-    ntcp               <- 225        ; label("NTCP receptor molar concentration in liver; reported, enters via pct_bound_HBV (nM)")  # T3
+    pct_hbv_bound      <- 0.25       ; label("Fraction of plasma HBV bound to NTCP (unitless)")                          # T3
+    conc_ntcp_liver               <- 225        ; label("NTCP receptor molar concentration in liver; reported, enters via pct_bound_HBV (nM)")  # T3
     kon_anti_hbs        <- 1e-12      ; label("Association rate of anti-HBs with HBV or SVP (mL/molecule/day)")           # T3
     koff_anti_hbs       <- 10         ; label("Dissociation rate of anti-HBs complexes (1/day)")                          # T3
     kon_anti_hbe        <- 50         ; label("Association rate of anti-HBe with HBeAg (mL/IU/day)")                       # T3
@@ -860,8 +946,8 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     HBV_rep_inhibition <- 1 - q_IFNg_HBV * q_IFNa_HBV * q_TNFa_HBV                       # Rule HBV_rep_inhibition
 
     # ---- NTCP-mediated viral entry --------------------------------------
-    HBV_int_rate     <- k_hbv_intern * (pct_bound_hbv * HBV_PL * fvasc_liver * v_plasma)     # Rule HBV_int_rate
-    HBV_int_rate_tot <- HBV_int_rate * Hep_LV /
+    HBV_int_rate     <- k_hbv_intern * (pct_hbv_bound * HBV_PL * fvasc_liver * v_plasma)     # Rule HBV_int_rate
+    HBV_int_rate_total <- HBV_int_rate * Hep_LV /
       (iHep1_LV + Hep_LV + iHep2_LV) / v_liver                                              # Rule HBV_int_rate_tot
 
     # ---- Cytolysis rates (cell/day) -------------------------------------
@@ -900,7 +986,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     TFH_diff_rate <- kdiff_tfh_ln * CD4_mDC_differentiation_LN *
       (1 + emax_il6_tfhdiff * IL6_LN / (IL6_LN + ec50_il6_tfhdiff)) *
       (1 + emax_il21_tfhprol * IL21_LN / (IL21_LN + ec50_il21_tfhprol))                  # Rule TFH_diff_rate
-    total_CD4_diff <- Treg_diff_rate + Th1_diff_rate + TFH_diff_rate + Th2_diff_rate     # Rule total_CD4_diff
+    CD4_diff_total <- Treg_diff_rate + Th1_diff_rate + TFH_diff_rate + Th2_diff_rate     # Rule total_CD4_diff
 
     # ---- B-cell activation rates ----------------------------------------
     HBs_PB_act_rate <- kact_Bcell * HBsAg_PL / (HBsAg_PL + ec50_hbsag_b) *
@@ -912,7 +998,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
 
     # ---- Shared sub-expressions -----------------------------------------
     # Plasmablast transit and IL-21-accelerated maturation (Eq. S63-S82).
-    PB_transit <- 2 * (n_pb / mtt_pb) *
+    PB_transit <- 2 * (n_transit_plasmablast / mtt_pb) *
       (1 + emax_il21_pbdiff * IL21_LN / (IL21_LN + ec50_il21_pbdiff))
     PB_prol <- kprol_pb *
       (1 + emax_il4_pbprol * IL4_LN / (IL4_LN + ec50_il4_pbprol)) *
@@ -961,7 +1047,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
 
     d/dt(intHBV_LV) <- -f_cccdna * inf_flux -
       kdeg_HBV_LV * intHBV_LV +
-      HBV_int_rate_tot -
+      HBV_int_rate_total -
       (1 - f_cccdna) * inf_flux                                                          # Eq. S2
 
     d/dt(iHep1_LV) <- -CD8_lysis_rate_iHep1 / v_liver -
@@ -1292,7 +1378,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
 
     d/dt(CD4n_LN) <- -kdeath_CD4naive_LN * CD4n_LN +
       ksyn_CD4 -
-      total_CD4_diff * CD4n_LN +
+      CD4_diff_total * CD4n_LN +
       krec_dc * mDCa_LN                                                                  # Eq. S57
 
     d/dt(pTh1_LN) <- Th1_diff_rate * CD4n_LN -
@@ -1461,7 +1547,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     antiHBe_mIU  <- antiHBe_PL * 1e3                                                     # T4 Notes, AntiHBe IU_PL (mIU/mL)
     antiHBc_mIU  <- antiHBc_PL * 2.7e-16 * 13.43 * 1e3                                   # T4 Notes, AntiHBc IU_PL (mIU/mL)
     ALT_UL       <- ALT_PL * 1e3                                                         # ALT (U/L) = ALT_PL (IU/mL) * 1000
-    TotalHep_LV  <- Hep_LV + iHep1_LV + iHep2_LV                                         # SM1 Table S2, TotalHep
+    Hep_LV_total  <- Hep_LV + iHep1_LV + iHep2_LV                                         # SM1 Table S2, TotalHep
     SVP_excess   <- SVP_PL / max(1e-30, HBV_PL)                                          # simulated SVP : virion ratio
 
     # =====================================================================
@@ -1484,7 +1570,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # parameters for HBV DNA, but no published equation links them to
     # pct_bound_HBV, which HBV_int_rate uses directly, and the two
     # readings disagree. This residual is NOT zero. See vignette Errata.
-    chk_pct_bound_HBV <- ntcp / (ntcp + kd_hbv) - pct_bound_hbv                          # 0.0833 (0.3333 vs 0.25)
+    chk_pct_HBV_bound <- conc_ntcp_liver / (conc_ntcp_liver + kd_hbv) - pct_hbv_bound                          # 0.0833 (0.3333 vs 0.25)
     # Reported SVP : virion fold excess, for comparison with SVP_excess.
     chk_SVP_excess    <- f_svp_hbv                                                       # T3 f_SVP_HBV = 100
 
@@ -1521,7 +1607,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     IL4_LV(0)      <- 0           # pg/mL
     IL2_LV(0)      <- 0           # pg/mL
     IL12_LV(0)     <- 0           # pg/mL
-    HBV_PL(0)      <- hbv0        # virion/mL; 0 = uninfected, 0.333 = acute inoculum
+    HBV_PL(0)      <- rbase_hbv        # virion/mL; 0 = uninfected, 0.333 = acute inoculum
     SVP_PL(0)      <- 0           # item/mL
     HBeAg_PL(0)    <- 0           # IU/mL
     HBcAg_PL(0)    <- 0           # molecule/mL

@@ -85,7 +85,7 @@ Patel_2014_docetaxel <- function() {
     label("Baseline absolute neutrophil count Circ0 (10^9 cells/L)") # Table 2: Circ0 = 5.05 x10^9/L
     lmtt <- fixed(log(88.7))
     label("Mean transit time MTT through the maturation chain (h)") # Table 2: MTT = 88.7 h
-    gamma <- fixed(0.161)
+    pow_feedback <- fixed(0.161)
     label("Feedback exponent gamma on (Circ0/circ) (unitless)") # Table 2: gamma = 0.161
     limax <- fixed(log(83.9))
     label("Maximum inhibitory docetaxel effect on proliferation Imax (unitless)") # Table 2: Imax = 83.9
@@ -129,7 +129,7 @@ Patel_2014_docetaxel <- function() {
     ktr <- 4 / mtt
 
     edrug <- 1 - imax * Cc / (ic50 + Cc)
-    feed <- abs(circ0 / circ)^gamma
+    feed <- abs(circ0 / circ)^pow_feedback
 
     d/dt(prol) <- ktr * prol * edrug * feed - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1

@@ -158,6 +158,8 @@ Eissing_2027_finerenone_ntprobnp <- function() {
     notes = "The NT-proBNP PK/PD model was fitted to 16,971 NT-proBNP measurements using individual post hoc finerenone PK. Finerenone reduced NT-proBNP by about 12.5% at 12 months vs placebo (paper Discussion). A 3-population mixture identified subpopulations with baseline NT-proBNP 643 (population 2, largest), 1440 (population 1) and 63.8 pg/mL (population 3); populations 1 and 3 start away from steady state (steady-state-to-baseline ratios 0.0902 and 13.5) and drift over time."
   )
 
+  paper_specific_compartments <- c("bnp_pd", "bnp_t1", "bnp_t2", "bnp_t3", "bnp_t4")
+
   ini({
     # Finerenone apparent clearance reduced to the typical FINEARTS-HF value.
     lcl <- fixed(log(23.3)); label("Typical finerenone apparent clearance CL/F (L/h)") # Eissing 2027 Table S1 'CL/F (L/h)' = 23.3

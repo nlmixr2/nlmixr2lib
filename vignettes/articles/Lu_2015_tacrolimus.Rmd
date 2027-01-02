@@ -323,7 +323,7 @@ and the simulated steady-state troughs at 1.5 mg q12h fall within that range.
 * **Re-parameterised covariate orientation.** Lu 2015 Eq. 10 writes the
   multiplicative cohort effect on CL/F using the source's `SubPop` indicator
   (SubPop = 0 for healthy volunteer, SubPop = 1 for liver-transplant
-  patient). The canonical covariate-columns register orients `DIS_HEALTHY = 1`
+  patient). The canonical covariate register orients `DIS_HEALTHY = 1`
   for healthy and `DIS_HEALTHY = 0` for patient (the reference category for
   the canonical column), with the identity `SubPop = 1 - DIS_HEALTHY`. The
   model file re-parameterises the typical CL/F as the patient typical

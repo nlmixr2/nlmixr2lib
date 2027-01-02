@@ -64,7 +64,7 @@ Liu_2023_inflammation_cyp3a4_gfr <- function() {
     )
   )
 
-  paper_specific_parameters <- c("dn")
+  paper_specific_parameters <- c("dispersion_number_liver", "fcl_h")
 
   compartmentData <- list(
     depot = list(
@@ -109,7 +109,7 @@ Liu_2023_inflammation_cyp3a4_gfr <- function() {
     fq_liver <- fixed(0.25); label("Hepatic blood flow as a fraction of cardiac output (fraction)") # Methods: QH nearly 25 percent of Qco; supplementary R code Qh <- 0.25 * Qco; Table 1: QH 1375 mL/min
     gfr <- fixed(113); label("GFR without inflammation (mL/min/1.73 m^2)") # Table 1: GFRbase 113 mL/min/1.73 m2 (iohexol-derived)
     bpr <- fixed(1); label("Blood-to-plasma concentration ratio (unitless)") # Table 1: BP 1
-    dn <- fixed(0.27); label("Axial dispersion number of the hepatic dispersion model (unitless)") # Table 1 and Methods: DN 0.27 for microsomal data
+    dispersion_number_liver <- fixed(0.27); label("Axial dispersion number of the hepatic dispersion model (unitless)") # Table 1 and Methods: DN 0.27 for microsomal data
 
     # ------------------------------------------------------------------
     # Drug-specific properties of the hypothetical drug. The paper varies
@@ -147,13 +147,13 @@ Liu_2023_inflammation_cyp3a4_gfr <- function() {
     clint_il6 <- clint0 * (fm_cyp3a4 * cyp3a4_act + 1 - fm_cyp3a4)
 
     rn <- fu / bpr * clint_il6 / qh
-    a_dn <- sqrt(1 + 4 * dn * rn)
-    eh <- 1 - 4 * a_dn / ((1 + a_dn)^2 * exp((a_dn - 1) / (2 * dn)) - (1 - a_dn)^2 * exp(-(a_dn + 1) / (2 * dn)))
+    a_dn <- sqrt(1 + 4 * dispersion_number_liver * rn)
+    eh <- 1 - 4 * a_dn / ((1 + a_dn)^2 * exp((a_dn - 1) / (2 * dispersion_number_liver)) - (1 - a_dn)^2 * exp(-(a_dn + 1) / (2 * dispersion_number_liver)))
     cl_hep <- qh * eh * bpr
 
     rn0 <- fu / bpr * clint0 / qh
-    a_dn0 <- sqrt(1 + 4 * dn * rn0)
-    eh0 <- 1 - 4 * a_dn0 / ((1 + a_dn0)^2 * exp((a_dn0 - 1) / (2 * dn)) - (1 - a_dn0)^2 * exp(-(a_dn0 + 1) / (2 * dn)))
+    a_dn0 <- sqrt(1 + 4 * dispersion_number_liver * rn0)
+    eh0 <- 1 - 4 * a_dn0 / ((1 + a_dn0)^2 * exp((a_dn0 - 1) / (2 * dispersion_number_liver)) - (1 - a_dn0)^2 * exp(-(a_dn0 + 1) / (2 * dispersion_number_liver)))
     cl_hep0 <- qh * eh0 * bpr
 
     # Renal plasma clearance of unbound drug by glomerular filtration

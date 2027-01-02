@@ -80,6 +80,8 @@ Tang_2026_datopotamab_pfs <- function() {
     notes = "Efficacy- and PK-evaluable patients of TROPION-Breast01 (data cut-off 29 April 2024). Baseline tumor size median 55 mm, 5th percentile 17 mm, 95th percentile 138 mm (Tang 2026 Results)."
   )
 
+  paper_specific_parameters <- c("tumsz_ref")
+
   ini({
     # ==================================================================
     # Tang 2026 Results, 'Exposure-Efficacy Analyses':

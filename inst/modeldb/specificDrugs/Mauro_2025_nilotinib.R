@@ -264,7 +264,7 @@ Mauro_2025_nilotinib <- function() {
     # re-absorption, described empirically by routing an additional dose record of
     # the same amount through a secondary depot with first-order absorption and its
     # own lag (delta OFV -575.6).
-    lka2 <- log(0.140); label("First-order absorption rate constant from the secondary depot (1/h)") # Suppl. Table 2: absorption from secondary depot = 0.140 1/h (RSE 5.46%, 95% CI 0.127-0.159; bootstrap 0.141)
+    lka_depot2 <- log(0.140); label("First-order absorption rate constant from the secondary depot (1/h)") # Suppl. Table 2: absorption from secondary depot = 0.140 1/h (RSE 5.46%, 95% CI 0.127-0.159; bootstrap 0.141)
     ltlag2 <- log(5.35); label("Absorption lag time of the secondary depot (h)") # Suppl. Table 2: absorption lag re-absorbed from secondary depot = 5.35 h (RSE 6.24%, 95% CI 4.65-6.08; bootstrap 5.34)
     lfdepot2 <- log(1 - 0.888); label("Fraction of F1 that is re-absorbed through the secondary depot (fraction)") # Suppl. Table 2: fraction re-absorbed from secondary depot (proportional) = -0.888 (RSE 0.656%, 95% CI -0.900 to -0.877), i.e. 1 - 0.888 = 0.112 of F1
 
@@ -383,7 +383,7 @@ Mauro_2025_nilotinib <- function() {
     d1 <- exp(ld1) * (1 + cov_form_tablet_d1 * tab) *
       (1 + FED * (tab * cov_fed_tab_d1 + cap * cov_fed_cap_d1))
     tlag <- exp(ltlag) * (1 + FED * (tab * cov_fed_tab_tlag + cap * cov_fed_cap_tlag))
-    ka2 <- exp(lka2)
+    ka_depot2 <- exp(lka_depot2)
     tlag2 <- exp(ltlag2)
     fdepot2 <- exp(lfdepot2)
 
@@ -393,8 +393,8 @@ Mauro_2025_nilotinib <- function() {
     k21 <- q / vp
 
     # ---- 5. ODE system ----
-    d/dt(depot2) <- -ka2 * depot2
-    d/dt(central) <- ka2 * depot2 - kel * central - k12 * central + k21 * peripheral1
+    d/dt(depot2) <- -ka_depot2 * depot2
+    d/dt(central) <- ka_depot2 * depot2 - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # ---- 6. Dose routing ----

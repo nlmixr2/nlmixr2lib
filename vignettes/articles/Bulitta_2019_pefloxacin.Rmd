@@ -90,7 +90,7 @@ estimates), Table 4 FFM-allometric row (disease factors), the Methods
 | `lfdepot` / `lfdepot_cf` | Table 3, Oral bioavailability | 1.03 (HV), 1.00 (CF) |
 | `ltlag` | Table 3, Absorption lag-time | 13.3 min, both groups |
 | `lka` / `lka_cf` | Table 3, Absorption half-life | 11.2 min (HV), 19.8 min (CF) |
-| `lkr` / `lkr_cf` | Table 3, Reabsorption half-life from intestine | 20.8 min (HV), 65.4 min (CF) |
+| `lk_gut_lumen_central` / `lk_gut_lumen_central_cf` | Table 3, Reabsorption half-life from intestine | 20.8 min (HV), 65.4 min (CF) |
 | `lvc` | Table 3, V1 | 40.8 L (HV, FFM 53 kg) |
 | `lvp` | Table 3, V2 | 65.4 L (HV, FFM 53 kg) |
 | `lcl_nonrenal` | Table 3, Non-renal clearance | 8.56 L/h (HV, FFM 53 kg) |

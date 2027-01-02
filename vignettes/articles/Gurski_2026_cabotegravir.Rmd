@@ -29,13 +29,13 @@ pharmacokinetic/pharmacodynamic (PK/PD) description of long-acting
 cabotegravir (CAB-LA) pre-exposure prophylaxis (PrEP). Healthy CD4+ T cells
 (`tcell_uninfected`, H) are infected either by free virions (`virus`, V) or
 by cell-to-cell transfer through virological synapses. The two routes give
-two classes of early infected cells (`tcell_early_free`, E_f, and
+two classes of early infected cells (`tcell_early_cellfree`, E_f, and
 `tcell_early_c2c`, E_c) that still have to integrate the viral DNA before
 they become productively infected (`tcell_infected`, I). Cabotegravir is an
 integrase inhibitor, so it acts on that E -> I step.
 
 Resistance is modelled with evolutionary game theory: two mean phenotypic
-traits, `trait_free` (u_k) and `trait_c2c` (u_w), lower the infectivity of
+traits, `trait_cellfree` (u_k) and `trait_c2c` (u_w), lower the infectivity of
 their route as `exp(-u^2/2)` and let the virus escape the drug as
 `exp(-u^2/(2 sigma^2))`. They evolve along the gradient of the Malthusian
 fitness r, the dominant eigenvalue of the Jacobian at the disease-free state
@@ -68,24 +68,24 @@ The same information is available programmatically via
 |---|---|---|
 | `d/dt(central)`, `Cc` | C(t) = 5.04 exp(-0.0363 t) per injection | Eq 3; superposition across injections from Fig 3 |
 | `feff` | 1 - IC50 / (IC50 + C), n = 1 | Eq 1, Eq 3 |
-| `kinf`, `winf`, `d_free`, `d_c2c` | trait-dependent rates | Table 4 |
+| `kinf`, `winf`, `d_cellfree`, `d_c2c` | trait-dependent rates | Table 4 |
 | ODEs for H, E_f, E_c, I, V | | Eq 31 (Eq 5 when u_k = u_w = 0) |
 | `d/dt(trait_free)`, `d/dt(trait_c2c)` | du/dt = s dr/du | Eq 19, Eq 31 |
 | `fitness` (r) | dominant eigenvalue at H0 = beta/mu | Section 8.3, Eq 32 |
-| `drdu_free`, `drdu_c2c` | implicit differentiation of P(r) = 0 | Eq 33-34 (checked numerically below) |
-| `lcinj`, `lkel`, `lic50` | log(5.04), log(0.0363), log(0.018) | Eq 3 |
-| `lambda_t` (beta) | 60 cells/uL/day | Table 2 |
-| `delta_t` (mu) | 0.05 1/day | Table 2 |
-| `delta_c2c` (mu_c) | 0.25 1/day | Table 2 |
-| `delta_burst` (delta) | 1 1/day | Table 2 |
+| `drdu_cellfree`, `drdu_c2c` | implicit differentiation of P(r) = 0 | Eq 33-34 (checked numerically below) |
+| `lconc_per_injection`, `lkel`, `lic50` | log(5.04), log(0.0363), log(0.018) | Eq 3 |
+| `kprod_tcell` (beta) | 60 cells/uL/day | Table 2 |
+| `kdeath_tcell` (mu) | 0.05 1/day | Table 2 |
+| `kdeath_tcell_early_c2c` (mu_c) | 0.25 1/day | Table 2 |
+| `kdeath_infected_burst` (delta) | 1 1/day | Table 2 |
 | `n_burst` (N) | 100 virions/cell | Table 2 |
 | `kel_virus` (c) | 25 1/day | Table 2 |
-| `k_t` (phi) | 24/15 = 1.6 1/day | Table 2, Section 7 |
-| `beta_t` (k_m) | 2.5e-4 uL/virion/day | Table 2 |
-| `omega_c2c` (omega_m) | 2.93e-3 uL/cell/day | Table 2 (fitted) |
-| `sigma_free`, `sigma_c2c` | 2 (default; paper uses 0.5, 1, 2) | Section 8, Figs 10-18 |
-| `s_free`, `s_c2c` | 0.018, 0.024 | not reported; back-solved by the maintainers from Fig 16 |
-| `trait_free0`, `trait_c2c0` | 0.1 (default) | Figs 15-16 |
+| `k_early_productive` (phi) | 24/15 = 1.6 1/day | Table 2, Section 7 |
+| `kinfect_tcell` (k_m) | 2.5e-4 uL/virion/day | Table 2 |
+| `kinfect_c2c` (omega_m) | 2.93e-3 uL/cell/day | Table 2 (fitted) |
+| `sd_trait_cellfree`, `sd_trait_c2c` | 2 (default; paper uses 0.5, 1, 2) | Section 8, Figs 10-18 |
+| `s_cellfree`, `s_c2c` | 0.018, 0.024 | not reported; back-solved by the maintainers from Fig 16 |
+| `trait_cellfree0`, `trait_c2c0` | 0.1 (default) | Figs 15-16 |
 | `tcell0`, `tcell_infected0`, `virus0` | 1000, 1e-3, 100 per uL | Table 1 |
 
 ## Units, and how to dose the model
@@ -97,7 +97,7 @@ an injection. The paper gives the concentration-time curve per injection but
 not the dose in mg, so the model doses in injections rather than in mg.
 
 Model time 0 is the moment of HIV exposure: the cell, virus and trait states
-start at their Table 1 values and the scenario values `trait_free0` and
+start at their Table 1 values and the scenario values `trait_cellfree0` and
 `trait_c2c0`. Drug already on board from earlier injections is given as an
 extra amount at time 0. For exposure `texp` days after the third injection,
 with injections at days -70, -56 and 0 relative to the third injection, that
@@ -161,7 +161,7 @@ fig3_ev <- data.frame(time = inj_times, amt = 1, evid = 1L) |>
 fig3 <- rxode2::rxSolve(
   mod,
   events = fig3_ev,
-  params = c(trait_free0 = 0, trait_c2c0 = 0),
+  params = c(trait_cellfree0 = 0, trait_c2c0 = 0),
   returnType = "data.frame"
 )
 ggplot(fig3, aes(time / 7, feff)) +
@@ -171,7 +171,7 @@ ggplot(fig3, aes(time / 7, feff)) +
 
 # Closed form: Eq 3 superposed over the injections given so far.
 feff_closed <- function(t) {
-  conc <- sum(exp(th[["lcinj"]]) * exp(-kel * (t - inj_times[inj_times <= t])))
+  conc <- sum(exp(th[["lconc_per_injection"]]) * exp(-kel * (t - inj_times[inj_times <= t])))
   conc / (exp(th[["lic50"]]) + conc)
 }
 fig3_chk <- data.frame(
@@ -215,16 +215,16 @@ the Table 2 values.
 
 ```{r theorem1}
 feff0 <- with(as.list(th), {
-  num <- lambda_t * k_t * (delta_burst * n_burst * beta_t + kel_virus * omega_c2c) -
-    kel_virus * delta_t * (delta_burst + delta_t) * (delta_c2c + k_t)
-  den <- k_t * (lambda_t * (delta_burst * n_burst * beta_t + kel_virus * omega_c2c) -
-    kel_virus * delta_t * (delta_burst + delta_t))
+  num <- kprod_tcell * k_early_productive * (kdeath_infected_burst * n_burst * kinfect_tcell + kel_virus * kinfect_c2c) -
+    kel_virus * kdeath_tcell * (kdeath_infected_burst + kdeath_tcell) * (kdeath_tcell_early_c2c + k_early_productive)
+  den <- k_early_productive * (kprod_tcell * (kdeath_infected_burst * n_burst * kinfect_tcell + kel_virus * kinfect_c2c) -
+    kel_virus * kdeath_tcell * (kdeath_infected_burst + kdeath_tcell))
   num / den
 })
 feff0
 stopifnot(abs(feff0 - 0.955) < 0.0005)
 # Fig 8 text: W(0) is roughly eleven times K(0).
-th[["omega_c2c"]] / th[["beta_t"]]
+th[["kinfect_c2c"]] / th[["kinfect_tcell"]]
 ```
 
 The CAB-LA trough (0.978) stays above the threshold, so with fully
@@ -232,7 +232,7 @@ drug-sensitive virus (u_k = u_w = 0) the model fitness stays negative over the
 whole injection cycle:
 
 ```{r theorem1-cycle}
-sens <- solve_one(c(trait_free0 = 0, trait_c2c0 = 0))
+sens <- solve_one(c(trait_cellfree0 = 0, trait_c2c0 = 0))
 range(sens$fitness)
 stopifnot(max(sens$fitness) < 0)
 ```
@@ -252,11 +252,11 @@ set.seed(20261122)
 n_chk <- 200
 chk_par <- data.frame(
   id = seq_len(n_chk),
-  trait_free0 = runif(n_chk, 0, 4),
+  trait_cellfree0 = runif(n_chk, 0, 4),
   trait_c2c0 = runif(n_chk, 0, 4),
-  sigma_free = exp(runif(n_chk, log(0.25), log(4))),
-  sigma_c2c = exp(runif(n_chk, log(0.25), log(4))),
-  s_free = 0,
+  sd_trait_cellfree = exp(runif(n_chk, log(0.25), log(4))),
+  sd_trait_c2c = exp(runif(n_chk, log(0.25), log(4))),
+  s_cellfree = 0,
   s_c2c = 0
 )
 # Observation times spread across a cycle sample a range of Feff values.
@@ -275,17 +275,17 @@ chk <- chk[chk$time != 0, ]
 
 jac_r <- function(uk, uw, feff, sk, sw, p) {
   with(as.list(p), {
-    kinf <- beta_t * exp(-uk^2 / 2)
-    winf <- omega_c2c * exp(-uw^2 / 2)
-    df <- k_t * (1 - feff * exp(-uk^2 / (2 * sk^2)))
-    dc <- k_t * (1 - feff * exp(-uw^2 / (2 * sw^2)))
-    h0 <- lambda_t / delta_t
+    kinf <- kinfect_tcell * exp(-uk^2 / 2)
+    winf <- kinfect_c2c * exp(-uw^2 / 2)
+    df <- k_early_productive * (1 - feff * exp(-uk^2 / (2 * sk^2)))
+    dc <- k_early_productive * (1 - feff * exp(-uw^2 / (2 * sw^2)))
+    h0 <- kprod_tcell / kdeath_tcell
     J <- matrix(
       c(
-        -(df + delta_t), 0, 0, kinf * h0,
-        0, -(dc + delta_c2c), winf * h0, 0,
-        df, dc, -(delta_burst + delta_t), 0,
-        0, 0, n_burst * delta_burst, -kel_virus
+        -(df + kdeath_tcell), 0, 0, kinf * h0,
+        0, -(dc + kdeath_tcell_early_c2c), winf * h0, 0,
+        df, dc, -(kdeath_infected_burst + kdeath_tcell), 0,
+        0, 0, n_burst * kdeath_infected_burst, -kel_virus
       ),
       4,
       byrow = TRUE
@@ -297,16 +297,16 @@ jac_r <- function(uk, uw, feff, sk, sw, p) {
 # Paper Eq 33-34, evaluated at the eigen() value of r.
 eq33 <- function(uk, uw, feff, sk, sw, r, p) {
   with(as.list(p), {
-    K <- beta_t * exp(-uk^2 / 2)
-    W <- omega_c2c * exp(-uw^2 / 2)
-    Df <- k_t * (1 - feff * exp(-uk^2 / (2 * sk^2)))
-    Dc <- k_t * (1 - feff * exp(-uw^2 / (2 * sw^2)))
-    H0 <- lambda_t / delta_t
-    d <- delta_burst
+    K <- kinfect_tcell * exp(-uk^2 / 2)
+    W <- kinfect_c2c * exp(-uw^2 / 2)
+    Df <- k_early_productive * (1 - feff * exp(-uk^2 / (2 * sk^2)))
+    Dc <- k_early_productive * (1 - feff * exp(-uw^2 / (2 * sw^2)))
+    H0 <- kprod_tcell / kdeath_tcell
+    d <- kdeath_infected_burst
     N <- n_burst
     ct <- kel_virus + r
-    mt <- delta_t + r
-    mct <- delta_c2c + r
+    mt <- kdeath_tcell + r
+    mct <- kdeath_tcell_early_c2c + r
     Cf <- H0 * (d * N * K * (mct + Dc) + ct * Dc * W) - ct * (d + mt) * (mct + Dc)
     Cc <- H0 * (d * N * K * Df + ct * (Df + mt) * W) - ct * (d + mt) * (mt + Df)
     CK <- H0 * d * N * Df * (mct + Dc)
@@ -317,32 +317,32 @@ eq33 <- function(uk, uw, feff, sk, sw, r, p) {
     E0 <- mt * (d + mt) * (ct + mct) + ct * (d + 2 * mt) * mct
     den <- E1 * Df * Dc + Ef * Df + Ec * Dc + E0
     c(
-      free = (Cf * k_t * feff * exp(-uk^2 / (2 * sk^2)) * uk / sk^2 - CK * uk * K) / den,
-      c2c = (Cc * k_t * feff * exp(-uw^2 / (2 * sw^2)) * uw / sw^2 - CW * uw * W) / den
+      free = (Cf * k_early_productive * feff * exp(-uk^2 / (2 * sk^2)) * uk / sk^2 - CK * uk * K) / den,
+      c2c = (Cc * k_early_productive * feff * exp(-uw^2 / (2 * sw^2)) * uw / sw^2 - CW * uw * W) / den
     )
   })
 }
 
 chk <- chk |>
-  dplyr::select(id, time, feff, trait_free, trait_c2c, fitness, drdu_free, drdu_c2c) |>
-  dplyr::left_join(dplyr::select(chk_par, id, sk = sigma_free, sw = sigma_c2c), by = "id")
+  dplyr::select(id, time, feff, trait_cellfree, trait_c2c, fitness, drdu_cellfree, drdu_c2c) |>
+  dplyr::left_join(dplyr::select(chk_par, id, sk = sd_trait_cellfree, sw = sd_trait_c2c), by = "id")
 chk$r_eigen <- mapply(
-  jac_r, chk$trait_free, chk$trait_c2c, chk$feff, chk$sk, chk$sw,
+  jac_r, chk$trait_cellfree, chk$trait_c2c, chk$feff, chk$sk, chk$sw,
   MoreArgs = list(p = th)
 )
 g33 <- t(mapply(
-  eq33, chk$trait_free, chk$trait_c2c, chk$feff, chk$sk, chk$sw, chk$r_eigen,
+  eq33, chk$trait_cellfree, chk$trait_c2c, chk$feff, chk$sk, chk$sw, chk$r_eigen,
   MoreArgs = list(p = th)
 ))
 summary(chk$feff)
 c(
   max_abs_r = max(abs(chk$fitness - chk$r_eigen)),
-  max_abs_grad_free = max(abs(chk$drdu_free - g33[, "free"])),
+  max_abs_grad_free = max(abs(chk$drdu_cellfree - g33[, "free"])),
   max_abs_grad_c2c = max(abs(chk$drdu_c2c - g33[, "c2c"]))
 )
 stopifnot(
   max(abs(chk$fitness - chk$r_eigen)) < 1e-8,
-  max(abs(chk$drdu_free - g33[, "free"])) < 1e-6,
+  max(abs(chk$drdu_cellfree - g33[, "free"])) < 1e-6,
   max(abs(chk$drdu_c2c - g33[, "c2c"])) < 1e-6
 )
 ```
@@ -354,7 +354,7 @@ With u_k = u_w = 0 the model reduces to the paper's Eq 5. Exposure on day 0,
 
 ```{r fig7}
 fig7 <- dplyr::bind_rows(lapply(c(0, 28, 55), function(te) {
-  solve_one(c(trait_free0 = 0, trait_c2c0 = 0), texp = te, tend = 210 - te) |>
+  solve_one(c(trait_cellfree0 = 0, trait_c2c0 = 0), texp = te, tend = 210 - te) |>
     dplyr::mutate(exposure = paste("Exposure day", te), week = (time + te) / 7)
 }))
 ggplot(dplyr::filter(fig7, vl > 0), aes(week, vl, colour = exposure)) +
@@ -388,8 +388,8 @@ Fitness at u_k = 0 against u_w, 0, 28 and 55 days after an injection, for
 sigma_w = 2, 1 and 0.5 (traits held fixed with s = 0):
 
 ```{r fig11}
-fig11_par <- tidyr::expand_grid(trait_c2c0 = seq(0, 3, by = 0.05), sigma_c2c = c(2, 1, 0.5)) |>
-  dplyr::mutate(id = dplyr::row_number(), trait_free0 = 0, s_free = 0, s_c2c = 0)
+fig11_par <- tidyr::expand_grid(trait_c2c0 = seq(0, 3, by = 0.05), sd_trait_c2c = c(2, 1, 0.5)) |>
+  dplyr::mutate(id = dplyr::row_number(), trait_cellfree0 = 0, s_cellfree = 0, s_c2c = 0)
 fig11_ev <- dplyr::bind_rows(lapply(fig11_par$id, function(i) {
   data.frame(
     id = i,
@@ -401,7 +401,7 @@ fig11_ev <- dplyr::bind_rows(lapply(fig11_par$id, function(i) {
 }))
 fig11 <- rxode2::rxSolve(mod, events = fig11_ev, params = fig11_par, returnType = "data.frame") |>
   dplyr::select(id, time, trait_c2c, fitness) |>
-  dplyr::left_join(dplyr::select(fig11_par, id, sw = sigma_c2c), by = "id") |>
+  dplyr::left_join(dplyr::select(fig11_par, id, sw = sd_trait_c2c), by = "id") |>
   dplyr::mutate(day = factor(time), sigma_w = factor(sw))
 ggplot(fig11, aes(trait_c2c, fitness, colour = sigma_w, linetype = day)) +
   geom_line() +
@@ -493,15 +493,15 @@ fig16_dig <- dplyr::bind_rows(
 
 scen16 <- data.frame(
   scenario = c("sigma_k 0.5, sigma_w 0.5", "sigma_k 0.5, sigma_w 2", "sigma_k 2, sigma_w 0.5", "sigma_k 2, sigma_w 2"),
-  sigma_free = c(0.5, 0.5, 2, 2),
-  sigma_c2c = c(0.5, 2, 0.5, 2)
+  sd_trait_cellfree = c(0.5, 0.5, 2, 2),
+  sd_trait_c2c = c(0.5, 2, 0.5, 2)
 )
 fig16 <- dplyr::bind_rows(lapply(seq_len(nrow(scen16)), function(i) {
-  solve_one(c(sigma_free = scen16$sigma_free[i], sigma_c2c = scen16$sigma_c2c[i])) |>
+  solve_one(c(sd_trait_cellfree = scen16$sd_trait_cellfree[i], sd_trait_c2c = scen16$sd_trait_c2c[i])) |>
     dplyr::mutate(scenario = scen16$scenario[i], week = time / 7)
 }))
 fig16_long <- fig16 |>
-  dplyr::select(scenario, week, u_k = trait_free, u_w = trait_c2c) |>
+  dplyr::select(scenario, week, u_k = trait_cellfree, u_w = trait_c2c) |>
   tidyr::pivot_longer(c(u_k, u_w), names_to = "trait", values_to = "u")
 ggplot(fig16_long, aes(week, u, colour = scenario)) +
   geom_line() +
@@ -547,7 +547,7 @@ fig16_rms <- fig16_cmp |>
   dplyr::summarise(rms_trait_error = sqrt(mean(diff^2)), max_abs_error = max(abs(diff)))
 fig16_wk28 <- fig16 |>
   dplyr::filter(abs(week - 28) < 1e-9) |>
-  dplyr::select(scenario, u_k = trait_free, u_w = trait_c2c, fitness, vl)
+  dplyr::select(scenario, u_k = trait_cellfree, u_w = trait_c2c, fitness, vl)
 knitr::kable(fig16_rms, digits = 3, caption = "Model against the digitised Figure 16 traits.")
 knitr::kable(fig16_wk28, digits = 3, caption = "State at week 28.")
 
@@ -587,7 +587,7 @@ one.
 ```{r fig15}
 fig15 <- dplyr::bind_rows(lapply(c(1, 2), function(s) {
   dplyr::bind_rows(lapply(c(0, 28, 55), function(te) {
-    solve_one(c(sigma_free = s, sigma_c2c = s), texp = te, tend = 210 - te) |>
+    solve_one(c(sd_trait_cellfree = s, sd_trait_c2c = s), texp = te, tend = 210 - te) |>
       dplyr::mutate(sigma = paste("sigma_k = sigma_w =", s), exposure = paste("day", te), week = (time + te) / 7)
   }))
 }))
@@ -633,16 +633,16 @@ starts17 <- data.frame(
 )
 speeds <- list(
   "Figure 16 speeds (model default)" = c(),
-  "Speeds back-solved from Figure 17 (0.23)" = c(s_free = 0.23, s_c2c = 0.23)
+  "Speeds back-solved from Figure 17 (0.23)" = c(s_cellfree = 0.23, s_c2c = 0.23)
 )
 fig17 <- dplyr::bind_rows(lapply(names(speeds), function(sp) {
   dplyr::bind_rows(lapply(seq_len(nrow(starts17)), function(i) {
-    solve_one(c(trait_free0 = starts17$uk[i], trait_c2c0 = starts17$uw[i], speeds[[sp]])) |>
+    solve_one(c(trait_cellfree0 = starts17$uk[i], trait_c2c0 = starts17$uw[i], speeds[[sp]])) |>
       dplyr::mutate(start = starts17$start[i], speeds = sp, week = time / 7)
   }))
 }))
 fig17 |>
-  dplyr::select(start, speeds, week, u_k = trait_free, u_w = trait_c2c) |>
+  dplyr::select(start, speeds, week, u_k = trait_cellfree, u_w = trait_c2c) |>
   tidyr::pivot_longer(c(u_k, u_w), names_to = "trait", values_to = "u") |>
   ggplot(aes(week, u, colour = start)) +
   geom_line() +
@@ -654,7 +654,7 @@ fig17 |>
   theme(legend.position = "bottom")
 fig17 |>
   dplyr::filter(abs(week - 28) < 1e-9) |>
-  dplyr::select(speeds, start, u_k = trait_free, u_w = trait_c2c, vl) |>
+  dplyr::select(speeds, start, u_k = trait_cellfree, u_w = trait_c2c, vl) |>
   knitr::kable(digits = 3, caption = "Week 28.")
 ```
 
@@ -674,7 +674,7 @@ escape, but not with the same sigma or timing as the figure; as for Figure
 starts18 <- data.frame(start = c("(a) u_k 2, u_w 0.2", "(b) u_k 0, u_w 0.12"), uk = c(2, 0), uw = c(0.2, 0.12))
 fig18 <- dplyr::bind_rows(lapply(seq_len(nrow(starts18)), function(i) {
   dplyr::bind_rows(lapply(c(0.5, 1, 2), function(s) {
-    solve_one(c(trait_free0 = starts18$uk[i], trait_c2c0 = starts18$uw[i], sigma_free = s, sigma_c2c = s)) |>
+    solve_one(c(trait_cellfree0 = starts18$uk[i], trait_c2c0 = starts18$uw[i], sd_trait_cellfree = s, sd_trait_c2c = s)) |>
       dplyr::mutate(start = starts18$start[i], sigma = factor(s), week = time / 7)
   }))
 }))
@@ -761,7 +761,7 @@ stopifnot(
   curves need speeds about ten times larger (about 0.23 for both traits;
   0.04 to 0.26 per curve), and the Figure 18 trajectories also evolve faster
   than the Figure 16 speeds allow, so the published figures were evidently
-  not drawn with one pair of speeds. Set `s_free` and `s_c2c` for the
+  not drawn with one pair of speeds. Set `s_cellfree` and `s_c2c` for the
   question at hand; with `s_free = s_c2c = 0` the traits are frozen.
 * **Superposition of injections.** Eq 3 gives the curve after a single
   injection. The Figure 3 peaks and troughs need the concentrations of
@@ -774,7 +774,7 @@ stopifnot(
   given as drug on board at time 0.
 * **Dose units.** The paper gives the concentration curve per injection but
   not the dose in mg, so doses are in injections (`amt = 1` per injection)
-  and `lcinj` converts to ug/mL.
+  and `lconc_per_injection` converts to ug/mL.
 * **Fitness.** r is the dominant eigenvalue of the Jacobian of
   (E_f, E_c, I, V) at the disease-free T-cell level H0 = beta/mu (Eq 32 uses
   H0), evaluated at the current traits and the current Feff. It is computed
@@ -785,7 +785,7 @@ stopifnot(
   model in this package (`tcell_uninfected`, `tcell_infected`) with two new
   early-infected states for the two routes, and the two traits are model
   states. Parameter names follow the same model where the concept matches
-  (`lambda_t`, `delta_t`, `beta_t`, `k_t`, `kel_virus`).
+  (`kprod_tcell`, `kdeath_tcell`, `kinfect_tcell`, `k_early_productive`, `kel_virus`).
 * **Figure-text inconsistencies in the source.** The Figure 17 text names a
   (u_k, u_w) = (3, 0.3) start while the figure legend shows (3, 3). The
   Figure 18 text gives delayed seroconversion for sigma = 2 in panel (a) and

@@ -70,6 +70,21 @@ Srivastava_2017_linezolid_hfs_adr <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "res0_d28",
+    "res1_d28",
+    "res2_d28",
+    "res0_d35",
+    "res1_d35",
+    "res2_d35",
+    "res0_d42",
+    "res1_d42",
+    "res2_d42",
+    "res0_d49",
+    "res1_d49",
+    "res2_d49"
+  )
+
   ini({
     # Every coefficient below is digitized (Figure 2C curve pixels, unweighted
     # quadratic refit; RMSE of the refit to the drawn curve <= 0.03 log10 CFU/mL).

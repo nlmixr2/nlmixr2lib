@@ -84,11 +84,11 @@ Minocha_2019_placebo_hr <- function() {
 
     # Circadian cosines AMP * cos(2 * 3.14 * (t - PS) / period) (Eq. 4).
     amp_24h <- 2.2; label("Amplitude of the 24-h cosine (beats/min)") # Table 2, '24 hours circadian amplitude' = 2.2 (2.0, 2.4)
-    acrophase_24h <- 17.6; label("Phase shift (peak clock time) of the 24-h cosine, after midnight (h)") # Table 2, '24 hours circadian phase shift' = 17.6 (17.1, 17.9)
+    tacro1 <- 17.6; label("Phase shift (peak clock time) of the 24-h cosine, after midnight (h)") # Table 2, '24 hours circadian phase shift' = 17.6 (17.1, 17.9)
     amp_12h <- 0.5; label("Amplitude of the 12-h cosine (beats/min)") # Table 2, '12 hours circadian amplitude' = 0.5 (0.4, 0.7)
-    acrophase_12h <- fixed(0); label("Phase shift of the 12-h cosine, after midnight (h)") # Table 2 'NS'; Data S1 control stream 'PHI12 = THETA(8)' with '0 FIX'; Results: not estimated because the estimate was close to 12 h (equivalent to 0 for a 12-h period)
+    tacro2 <- fixed(0); label("Phase shift of the 12-h cosine, after midnight (h)") # Table 2 'NS'; Data S1 control stream 'PHI12 = THETA(8)' with '0 FIX'; Results: not estimated because the estimate was close to 12 h (equivalent to 0 for a 12-h period)
     amp_6h <- 2.7; label("Amplitude of the 6-h cosine (beats/min)") # Table 2, '6 hours circadian amplitude' = 2.7 (2.6, 2.9)
-    acrophase_6h <- 2.8; label("Phase shift (peak clock time) of the 6-h cosine, after midnight (h)") # Table 2, '6 hours circadian phase shift' = 2.8 (2.8, 2.9)
+    tacro4 <- 2.8; label("Phase shift (peak clock time) of the 6-h cosine, after midnight (h)") # Table 2, '6 hours circadian phase shift' = 2.8 (2.8, 2.9)
 
     # Linear time drift TE = SLP * (TIME / 24) (Eq. 5; Data S1 'TE = TSL*(TIME/24)').
     slope_drift <- 0.15; label("Linear drift of heart rate with time (beats/min/day)") # Table 2, 'Time drift model' = 0.15 x (TIME); Results: 0.15 (+/- 0.45) bpm/day
@@ -98,9 +98,9 @@ Minocha_2019_placebo_hr <- function() {
     # re-expressed as a single variance = THETA(4)^2 = 7.1^2.
     etarbase ~ 50.41 # Table 2, 'Scaling factor for omega baseline' = 7.1 (6.7, 7.4) with omega^2 held at 1; variance = 7.1^2
     etaamp_24h ~ 3.52 # Corrigendum Table S1, 'Amplitude_24 hrs' variance = 3.52 (2.87, 4.34)
-    etaacrophase_24h ~ 3.12 # Corrigendum Table S1, 'Phase shift_ 24 hrs' variance = 3.12 (2.05, 4.17)
+    etatacro1 ~ 3.12 # Corrigendum Table S1, 'Phase shift_ 24 hrs' variance = 3.12 (2.05, 4.17)
     etaamp_12h ~ 1.27 # Corrigendum Table S1, 'Amplitude_12 hrs' variance = 1.27 (0.83, 1.72)
-    etaacrophase_6h ~ 0.638 # Corrigendum Table S1, 'Phase shift_ 6 hrs' variance = 0.638 (0.55, 0.75)
+    etatacro4 ~ 0.638 # Corrigendum Table S1, 'Phase shift_ 6 hrs' variance = 0.638 (0.55, 0.75)
     etaslope_drift ~ 0.204 # Corrigendum Table S1, 'Time Drift' variance = 0.204 (0.15, 0.26); Results quote the SD as 0.45 bpm/day
 
     # Proportional residual error (Table 2 footnote c; Data S1 Y = HR*(1+EPS(2)*THETA(12)), THETA(12) = 1 FIX, additive EPS(1) variance 0 FIX).
@@ -113,16 +113,16 @@ Minocha_2019_placebo_hr <- function() {
 
     # Individual circadian parameters (Data S1 control stream).
     amp_24h_i <- amp_24h + etaamp_24h
-    acrophase_24h_i <- acrophase_24h + etaacrophase_24h
+    tacro1_i <- tacro1 + etatacro1
     amp_12h_i <- amp_12h + etaamp_12h
-    acrophase_6h_i <- acrophase_6h + etaacrophase_6h
+    tacro4_i <- tacro4 + etatacro4
     slope_drift_i <- slope_drift + etaslope_drift
 
     # Cosines use 2 * 3.14 exactly as in Eq. 4 and the Data S1 control stream.
     # t is clock time (h) since the midnight before the first measurement.
-    circ_24h <- amp_24h_i * cos(2 * 3.14 * (t - acrophase_24h_i) / 24)
-    circ_12h <- amp_12h_i * cos(2 * 3.14 * (t - acrophase_12h) / 12)
-    circ_6h <- amp_6h * cos(2 * 3.14 * (t - acrophase_6h_i) / 6)
+    circ_24h <- amp_24h_i * cos(2 * 3.14 * (t - tacro1_i) / 24)
+    circ_12h <- amp_12h_i * cos(2 * 3.14 * (t - tacro2) / 12)
+    circ_6h <- amp_6h * cos(2 * 3.14 * (t - tacro4_i) / 6)
 
     # Linear drift, slope per day.
     drift <- slope_drift_i * (t / 24)

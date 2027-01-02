@@ -336,7 +336,7 @@ knitr::kable(
   Hispanic subgroup should be aware that the model does not separate them.
 
 * **Cockcroft-Gault CRCL is raw, not BSA-normalized.** The canonical CRCL
-  column in `inst/references/covariate-columns.md` is defined as
+  column in `data-raw/registers/covariates/` is defined as
   BSA-normalized mL/min/1.73 m^2, but Ravva 2009 used raw Cockcroft-Gault
   estimated CrCl in mL/min and normalized to a reference of 100 mL/min. The
   packaged model follows the Ravva 2009 convention with reference 100 mL/min

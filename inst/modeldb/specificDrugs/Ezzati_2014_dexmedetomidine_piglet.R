@@ -2,7 +2,7 @@ Ezzati_2014_dexmedetomidine_piglet <- function() {
   description <- "Preclinical (newborn piglet). One-compartment IV population PK model of dexmedetomidine in a piglet perinatal-asphyxia model with therapeutic hypothermia (Ezzati 2014). Clearance scales allometrically with body weight (Holford exponent 0.75) standardised to 70 kg, decreases with body temperature centred at 37 C (Ftemp), and is multiplied by a paper-specific factor FAED (= 0.558) in the post-hypoxic-ischemic state; volume scales allometrically with weight (exponent 1)."
   reference <- "Ezzati M, Broad K, Kawano G, Faulkner S, Hassell J, Fleiss B, Gressens P, Fierens I, Rostami J, Maze M, Sleigh JW, Anderson B, Sanders RD, Robertson NJ. Pharmacokinetics of dexmedetomidine combined with therapeutic hypothermia in a piglet asphyxia model. Acta Anaesthesiol Scand. 2014; 58(6):733-742. doi:10.1111/aas.12318"
   vignette <- "Ezzati_2014_dexmedetomidine_piglet"
-  paper_specific_etas <- c("etalfaed", "etaRUV")
+  paper_specific_etas <- c("etalsf_cl_post_hypoxia_ischemia", "etaRUV")
 
   units <- list(time = "h", dosing = "ug", concentration = "ug/L")
 
@@ -55,6 +55,8 @@ Ezzati_2014_dexmedetomidine_piglet <- function() {
     notes = "Population is a small preclinical cohort (Ezzati 2014 Table 1 + Methods). All piglets male. 1000-replicate bootstrap and prediction-corrected VPC used for evaluation (Methods). Estimation in NONMEM VII (ADVAN1 TRANS2, FOCE-I; Globomax LLC)."
   )
 
+  paper_specific_parameters <- c("ftemp", "lsf_cl_post_hypoxia_ischemia")
+
   ini({
     # Structural PK parameters - reference subject: 70 kg pig, 37 degC, no HI insult.
     lcl   <- log(3.52); label("Standardised clearance CLstd at 70 kg (L/h)")              # Ezzati 2014 Table 2: CLstd = 3.52 L/h/70 kg (95% CI 1.35-9.01); typical 1.76 kg piglet -> 0.126 L/kg/h (Abstract)
@@ -70,7 +72,7 @@ Ezzati_2014_dexmedetomidine_piglet <- function() {
     # Post hypoxic-ischemic clearance factor (paper-specific name FAED) - multiplicative on CL when HIE_POST = 1.
     # Encoded log-transformed so the eta IIV is well-defined on the positive scale; the paper's NONMEM
     # parameterisation was on linear scale (Table 2 95% CI 0.329-1.21 includes 1).
-    lfaed <- log(0.558); label("Log of post-HI clearance multiplicative factor FAED (unitless)") # Ezzati 2014 Table 2: FAED = 0.558 (95% CI 0.329-1.21). Paper page 737 prose says "reducing CL by 55.8%" but equation CL = CLstd * (Wt/70)^0.75 * Effect_TEMP * FAED with FAED = 0.558 mathematically means CL is multiplied by 0.558 (i.e. CL reduced TO 55.8% of pre-insult value = 44.2% reduction). See vignette Errata.
+    lsf_cl_post_hypoxia_ischemia <- log(0.558); label("Log of post-HI clearance multiplicative factor FAED (unitless)") # Ezzati 2014 Table 2: FAED = 0.558 (95% CI 0.329-1.21). Paper page 737 prose says "reducing CL by 55.8%" but equation CL = CLstd * (Wt/70)^0.75 * Effect_TEMP * FAED with FAED = 0.558 mathematically means CL is multiplied by 0.558 (i.e. CL reduced TO 55.8% of pre-insult value = 44.2% reduction). See vignette Errata.
 
     # Inter-individual variability - log-normal omega^2 = log(CV^2 + 1).
     # CL/V correlated block: r = -0.756 (paper Results page 737), cov = r * sqrt(omegaCL^2 * omegaV^2).
@@ -82,7 +84,7 @@ Ezzati_2014_dexmedetomidine_piglet <- function() {
 
     # FAED IIV: Table 2 %BSV = 2.6% -> omega^2 = log(0.026^2 + 1) = 0.000676 (effectively negligible
     # inter-piglet variability on the post-HI factor; preserved by decision of the maintainers).
-    etalfaed ~ 0.000676                                                                    # Ezzati 2014 Table 2 (FAED %BSV = 2.6).
+    etalsf_cl_post_hypoxia_ischemia ~ 0.000676                                                                    # Ezzati 2014 Table 2 (FAED %BSV = 2.6).
 
     # Karlsson 1998 additional eta on residual variance (eta-on-epsilon). Encoded as a multiplicative
     # log-normal scaling of both additive and proportional residual SDs in model() so each piglet has
@@ -99,8 +101,8 @@ Ezzati_2014_dexmedetomidine_piglet <- function() {
     # Post-HI: FAED applies only when HIE_POST = 1; the (1 + (faed - 1) * HIE_POST) form gives
     # factor = 1 when HIE_POST = 0 and factor = faed when HIE_POST = 1.
     effect_temp <- 1 + ftemp * (BODYTEMP - 37)
-    faed        <- exp(lfaed + etalfaed)
-    faed_effect <- 1 + (faed - 1) * HIE_POST
+    sf_cl_post_hypoxia_ischemia        <- exp(lsf_cl_post_hypoxia_ischemia + etalsf_cl_post_hypoxia_ischemia)
+    faed_effect <- 1 + (sf_cl_post_hypoxia_ischemia - 1) * HIE_POST
 
     cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * effect_temp * faed_effect
     vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc

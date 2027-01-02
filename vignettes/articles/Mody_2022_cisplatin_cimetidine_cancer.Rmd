@@ -1,0 +1,401 @@
+---
+title: "Cisplatin + cimetidine (OCT2 inhibition) in cancer cells (Mody 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cisplatin + cimetidine (OCT2 inhibition) in cancer cells (Mody 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Article: <https://doi.org/10.3390/cells12010057> (Cells 12(1):57, PMC9818342)
+
+Mody and co-workers quantified the anticancer effects of cisplatin (CIS) and the
+OCT2 inhibitor cimetidine (CIM), alone and in combination, in two human cancer
+cell lines chosen for their OCT2 status: **Huh7** (OCT2-negative hepatocellular
+carcinoma) and **MDA-MB-468** (OCT2-positive triple-negative breast cancer).
+OCT2 inhibition with cimetidine is explored clinically to blunt
+cisplatin-induced nephrotoxicity, so whether cimetidine compromises cisplatin's
+anticancer effect is the question the models address.
+
+The paper reports **two model layers, each fitted separately per cell line**, so
+the extraction is four model files sharing this one vignette.
+
+| Model file | Layer | Cell line | Source |
+|---|---|---|---|
+| `Mody_2022_cisplatin_cimetidine_static_huh7` | A: static 72 h concentration-response | Huh7 | Eqs 1-2, Table 1 |
+| `Mody_2022_cisplatin_cimetidine_static_mdamb468` | A | MDA-MB-468 | Eqs 1-2, Table 1 |
+| `Mody_2022_cisplatin_cimetidine_huh7` | B: cellular PD time course | Huh7 | Eqs 3, 4a-4e, 5a-5i, Table 2 |
+| `Mody_2022_cisplatin_cimetidine_mdamb468` | B | MDA-MB-468 | Eqs 3, 4a-4e, 5a-5i, Table 2 |
+
+```{r load-models}
+# readModelDb() returns the model *function*, which has no $theta / $iniDf.
+# Resolve each one to its rxUi here so the parameter accessors below work.
+load_ui <- function(nm) rxode2::rxode(readModelDb(nm))
+
+mA <- list(
+  huh7     = load_ui("Mody_2022_cisplatin_cimetidine_static_huh7"),
+  mdamb468 = load_ui("Mody_2022_cisplatin_cimetidine_static_mdamb468")
+)
+mB <- list(
+  huh7     = load_ui("Mody_2022_cisplatin_cimetidine_huh7"),
+  mdamb468 = load_ui("Mody_2022_cisplatin_cimetidine_mdamb468")
+)
+cell_label <- c(huh7 = "Huh7 (OCT2-)", mdamb468 = "MDA-MB-468 (OCT2+)")
+```
+
+# Population
+
+There is no human study population: the data are in-vitro CCK-8 cell-viability
+assays in two human cancer cell lines chosen as OCT2-negative (Huh7) and
+OCT2-positive (MDA-MB-468) prototypes. Cells were seeded at 5 x 10^3 cells per
+100 uL well of a 96-well plate, incubated overnight, then exposed to CIS
+(0.001-25 uM), CIM (0.05-10 mM) or their combinations for 72-96 h. Each
+condition was run in at least triplicate against matched vehicle controls.
+
+The same information is available programmatically, e.g.
+`readModelDb("Mody_2022_cisplatin_cimetidine_huh7")()$population`.
+
+# Source trace
+
+Per-parameter provenance is recorded as an in-file comment beside every `ini()`
+entry. Collected here for review (values shown Huh7 / MDA-MB-468):
+
+| Equation / parameter | Value (Huh7 / MDA-MB-468) | Source location |
+|---|---|---|
+| `R = R0*(1 - Imax*C^g/(IC50^g + C^g))` | n/a | Eq 1 |
+| Competitive interaction model | n/a | Eq 2 |
+| `limax_cisplatin` (Imax,CIS) | 1 / 1 (fixed) | Table 1 |
+| `lic50_cisplatin` (IC50,CIS) | 1.96 / 0.39 uM | Table 1 |
+| `hill_cisplatin` (gamma,CIS) | 1 / 1 (fixed) | Table 1 |
+| `limax_cimetidine` (Imax,CIM) | 0.99 / 1 | Table 1 |
+| `lic50_cimetidine` (IC50,CIM) | 3.19 mM = 3190 uM / 3.28 mM = 3280 uM | Table 1 |
+| `hill_cimetidine` (gamma,CIM) | 3.12 / 1.83 | Table 1 |
+| `lsf_kc50_combination` (Layer A) | 0.95 / 1.27 | Results, Figure 2 caption |
+| `dR/dt = kg*R` | n/a | Eq 3 |
+| `lrbase` (R0) | 100 % (fixed) | Table 2 |
+| `lkgrow` (kg) | 0.011 / 0.018 1/h | Table 2 |
+| `lkkill_cisplatin` (Smax,CIS) | 0.038 / 0.108 1/h | Table 2 |
+| `lkc50_cisplatin` (SC50,CIS) | 4.27 / 2.48 uM | Table 2 |
+| `lktr_cisplatin` (1/tau,CIS) | 1.17 / 0.101 1/h | Table 2 |
+| `lkkill_cimetidine` (Smax,CIM) | 0.106 / 0.096 1/h | Table 2 |
+| `lkc50_cimetidine` (SC50,CIM) | 36886.97 / 21453.95 uM | Table 2 |
+| `lktr_cimetidine` (1/tau,CIM) | 1.92 / 0.523 1/h | Table 2 |
+| `lsf_kc50_combination` (Layer B) | 0.96 / 2.2 | Table 2 |
+| Transit chain, kill function, Eq 5i | n/a | Eqs 4a-4e (single agent), 5a-5i (combination) |
+
+# Layer A: static 72-hour concentration-response
+
+Layer A is algebraic, not dynamic: it maps the two nominal applied
+concentrations onto percent viability at the 72 h endpoint. The two
+concentrations enter as covariates. Because the paper assumes no drug
+degradation in the medium, the same covariate parameterisation carries over to
+the time-course layer below.
+
+```{r layerA-grid}
+static_predict <- function(model, cis, cim, sf_kc50_combination = NULL) {
+  if (!is.null(sf_kc50_combination)) model <- rxode2::ini(model, lsf_kc50_combination = log(sf_kc50_combination))
+  ev <- data.frame(
+    id = seq_along(cis), time = 0, evid = 0, amt = NA_real_,
+    CONC_CISPLATIN_UM = cis, CONC_CIMETIDINE_UM = cim
+  )
+  out <- rxode2::rxSolve(model, ev, returnType = "data.frame")
+  # rxSolve omits the `id` column when the event table has a single subject;
+  # fall back to event order and check the row count rather than assuming it.
+  if (is.null(out$id)) {
+    stopifnot(nrow(out) == length(cis))
+    return(out$viability)
+  }
+  idx <- match(seq_along(cis), out$id)
+  stopifnot(!anyNA(idx))
+  out$viability[idx]
+}
+```
+
+## Gate A1 -- the model reproduces the published IC50 by construction
+
+At `C = IC50` for a single agent with an additive interaction (`psi = 1`), Eq 2
+must collapse to Eq 1 and return exactly `R0 * (1 - Imax/2)`, regardless of the
+Hill coefficient. Checked for both drugs.
+
+```{r gateA1}
+gateA1 <- lapply(names(mA), function(k) {
+  ic50_cis <- exp(mA[[k]]$theta[["lic50_cisplatin"]])
+  imax_cis <- exp(mA[[k]]$theta[["limax_cisplatin"]])
+  ic50_cim <- exp(mA[[k]]$theta[["lic50_cimetidine"]])
+  imax_cim <- exp(mA[[k]]$theta[["limax_cimetidine"]])
+  bind_rows(
+    tibble(`Cell line` = cell_label[[k]], Drug = "CIS",
+           `IC50 (uM)` = ic50_cis,
+           Predicted = static_predict(mA[[k]], ic50_cis, 0, sf_kc50_combination = 1),
+           Expected  = 100 * (1 - imax_cis / 2)),
+    tibble(`Cell line` = cell_label[[k]], Drug = "CIM",
+           `IC50 (uM)` = ic50_cim,
+           Predicted = static_predict(mA[[k]], 0, ic50_cim, sf_kc50_combination = 1),
+           Expected  = 100 * (1 - imax_cim / 2))
+  )
+}) |> bind_rows() |> mutate(`Abs. difference` = abs(Predicted - Expected))
+
+knitr::kable(gateA1, digits = 6,
+             caption = "Gate A1: Eq 2 collapses to Eq 1 at the published IC50.")
+stopifnot(all(gateA1$`Abs. difference` < 1e-6))
+```
+
+## Replicating Figure 1 -- single-agent concentration-response curves
+
+Figure 1 shows the inhibitory Hill fits (Eq 1) for CIS and CIM as single
+agents. Setting the other drug to zero and `psi = 1` recovers Eq 1 exactly.
+
+```{r figure-1}
+cis_lv <- 10^seq(-3, log10(25), length.out = 40)
+cim_lv <- 10^seq(log10(50), log10(10000), length.out = 40)
+cr <- bind_rows(
+  expand_grid(cell = names(mA), conc = cis_lv) |> mutate(drug = "CIS"),
+  expand_grid(cell = names(mA), conc = cim_lv) |> mutate(drug = "CIM")
+) |>
+  rowwise() |>
+  mutate(viability = static_predict(
+    mA[[cell]],
+    cis = if (drug == "CIS") conc else 0,
+    cim = if (drug == "CIM") conc else 0,
+    sf_kc50_combination = 1
+  )) |>
+  ungroup() |>
+  mutate(`Cell line` = cell_label[cell])
+
+ggplot(cr, aes(conc, viability, colour = `Cell line`)) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free_x") +
+  scale_x_log10() +
+  labs(x = "Concentration (uM)", y = "Cell viability (%)",
+       title = "Figure 1 -- single-agent concentration-response (Eq 1)",
+       caption = "Replicates the model fits of Figure 1 of Mody 2022.")
+```
+
+## Gate A2 -- the estimated interaction points in opposite directions
+
+```{r layerA-psi}
+psiA <- tibble(
+  `Cell line`  = unname(cell_label[names(mA)]),
+  sf_kc50_combination          = vapply(mA, function(m) exp(m$theta[["lsf_kc50_combination"]]), numeric(1)),
+  Interpretation = c("modestly synergistic/additive", "antagonistic")
+)
+knitr::kable(psiA, digits = 3,
+             caption = "Layer A interaction parameter (Results / Figure 2 caption).")
+# OCT2-negative Huh7 psi < 1; OCT2-positive MDA-MB-468 psi > 1.
+stopifnot(psiA$sf_kc50_combination[1] < 1, psiA$sf_kc50_combination[2] > 1)
+```
+
+# Layer B: cellular PD time course
+
+The paper assumes no change in drug concentration and no degradation in the
+medium, so each drug's driving concentration is a constant covariate supplied on
+the observation records; there are no dosing events.
+
+```{r layerB-helper}
+run_B <- function(model, cis = 0, cim = 0, sf_kc50_combination = NULL, tmax = 96, by = 2) {
+  if (!is.null(sf_kc50_combination)) model <- rxode2::ini(model, lsf_kc50_combination = log(sf_kc50_combination))
+  ev <- as.data.frame(rxode2::et(seq(0, tmax, by = by)))
+  # Time-varying covariates must be added to the data frame (not the rxEt
+  # object, which silently drops column assignments); here they are constant.
+  ev$CONC_CISPLATIN_UM <- cis
+  ev$CONC_CIMETIDINE_UM <- cim
+  rxode2::rxSolve(model, ev, returnType = "data.frame")
+}
+```
+
+## Gate B1 -- the untreated control is pure exponential growth
+
+With no drug, Eq 5i reduces to Eq 3, whose closed-form solution is
+`R(t) = R0 * exp(kg * t)`.
+
+```{r gateB1}
+gateB1 <- lapply(names(mB), function(k) {
+  s  <- run_B(mB[[k]])
+  kg <- exp(mB[[k]]$theta[["lkgrow"]])
+  stopifnot(!anyNA(s$viability))
+  tibble(`Cell line` = cell_label[[k]],
+         `Max relative error` = max(abs(s$viability - 100 * exp(kg * s$time)) /
+                                      (100 * exp(kg * s$time))))
+}) |> bind_rows()
+
+knitr::kable(gateB1, digits = 10,
+             caption = "Gate B1: simulated control vs the analytic exponential solution.")
+stopifnot(all(gateB1$`Max relative error` < 1e-4))
+```
+
+## Gate B2 -- the transit chain converges on its driving signal
+
+Under a sustained stimulus the three-compartment chain must satisfy
+`K3 -> K` once `t >> 3*tau`. Because the drug concentration is constant here,
+the stimulus is genuinely constant with no extra setup.
+
+```{r gateB2}
+gateB2 <- lapply(names(mB), function(k) {
+  m <- rxode2::ini(mB[[k]], lsf_kc50_combination = log(1))
+  s <- run_B(m, cis = 1, tmax = 5000, by = 10)
+  stopifnot(!anyNA(s$transit3_cisplatin))
+  kkill <- exp(m$theta[["lkkill_cisplatin"]]); kc50 <- exp(m$theta[["lkc50_cisplatin"]])
+  tibble(`Cell line` = cell_label[[k]],
+         `K3 at 5000 h` = tail(s$transit3_cisplatin, 1),
+         `Driving K`    = kkill * 1 / (kc50 + 1))
+}) |> bind_rows() |>
+  mutate(`Relative difference` = abs(`K3 at 5000 h` - `Driving K`) / `Driving K`)
+
+knitr::kable(gateB2, digits = 6,
+             caption = "Gate B2: terminal transit compartment approaches the Hill kill rate.")
+stopifnot(all(gateB2$`Relative difference` < 0.01))
+```
+
+## Replicating Figure 4 -- single-agent time courses
+
+The single-agent arms correspond to Eqs 4a-4e, i.e. the combination model with
+`psi = 1`.
+
+```{r figure-4}
+cis_tc <- c(0.05, 0.1, 0.5, 1, 5, 25)
+cim_tc <- c(50, 100, 500, 1000, 2000, 4000)
+single <- bind_rows(
+  expand_grid(cell = names(mB), conc = cis_tc) |> mutate(drug = "CIS"),
+  expand_grid(cell = names(mB), conc = cim_tc) |> mutate(drug = "CIM")
+) |>
+  rowwise() |>
+  mutate(sim = list(
+    run_B(mB[[cell]],
+          cis = if (drug == "CIS") conc else 0,
+          cim = if (drug == "CIM") conc else 0,
+          sf_kc50_combination = 1) |> select(time, viability)
+  )) |>
+  ungroup() |> tidyr::unnest(sim) |>
+  mutate(`Cell line` = cell_label[cell])
+
+control <- expand_grid(cell = names(mB)) |>
+  rowwise() |>
+  mutate(sim = list(run_B(mB[[cell]]) |> select(time, viability))) |>
+  ungroup() |> tidyr::unnest(sim) |> mutate(`Cell line` = cell_label[cell])
+
+ggplot(single, aes(time, viability, colour = factor(signif(conc, 2)))) +
+  geom_line() +
+  geom_line(data = control, aes(time, viability), colour = "black",
+            linetype = "dashed", inherit.aes = FALSE) +
+  facet_grid(drug ~ `Cell line`) +
+  labs(x = "Time (h)", y = "Cell viability (%)", colour = "Conc. (uM)",
+       title = "Figure 4 -- single-agent time courses",
+       caption = paste("Replicates Figures 4A and 4B of Mody 2022.",
+                       "Dashed black line is the untreated control."))
+```
+
+## Replicating Figure 5 -- combination versus single agents
+
+Here the fitted interaction parameter is in force: `psi = 0.96`
+(slightly synergistic/additive) for Huh7 and `psi = 2.2` (antagonistic) for
+MDA-MB-468.
+
+```{r figure-5}
+combo <- expand_grid(cell = names(mB), cis = c(0.05, 0.5), cim = c(500, 2000)) |>
+  rowwise() |>
+  mutate(
+    Combination = list(run_B(mB[[cell]], cis = cis, cim = cim) |> select(time, viability)),
+    `CIS alone` = list(run_B(mB[[cell]], cis = cis, sf_kc50_combination = 1) |> select(time, viability)),
+    `CIM alone` = list(run_B(mB[[cell]], cim = cim, sf_kc50_combination = 1) |> select(time, viability))
+  ) |>
+  ungroup() |>
+  pivot_longer(c(Combination, `CIS alone`, `CIM alone`), names_to = "arm", values_to = "sim") |>
+  tidyr::unnest(sim) |>
+  mutate(`Cell line` = cell_label[cell],
+         panel = paste0("CIS ", cis, " + CIM ", cim, " uM"))
+
+ggplot(combo, aes(time, viability, colour = arm)) +
+  geom_line() +
+  facet_grid(`Cell line` ~ panel, scales = "free_y") +
+  labs(x = "Time (h)", y = "Cell viability (%)", colour = NULL,
+       title = "Figure 5 -- combination versus single agents",
+       caption = "Replicates Figure 5 of Mody 2022.")
+```
+
+## Gate B3 -- the interaction direction matches the static analysis
+
+The time-course interaction parameter should agree in direction with the static
+competitive-interaction fit: synergistic/additive (`psi < 1`) in OCT2-negative
+Huh7 and antagonistic (`psi > 1`) in OCT2-positive MDA-MB-468. The sign of the
+effect on killing is checked directly: at a fixed combination, a larger `sf_kc50_combination`
+raises `SC50,CIS` and so reduces cisplatin killing, lifting the viability curve.
+
+```{r gateB3}
+cmp_last <- function(k, sf_kc50_combination) tail(
+  run_B(mB[[k]], cis = 0.5, cim = 2000, sf_kc50_combination = sf_kc50_combination, tmax = 96, by = 4)$viability, 1
+)
+gateB3 <- tibble(
+  `Cell line` = unname(cell_label[names(mB)]),
+  sf_kc50_combination = vapply(mB, function(m) exp(m$theta[["lsf_kc50_combination"]]), numeric(1)),
+  `Viability at psi (fitted)` = c(cmp_last("huh7", exp(mB$huh7$theta[["lsf_kc50_combination"]])),
+                                  cmp_last("mdamb468", exp(mB$mdamb468$theta[["lsf_kc50_combination"]]))),
+  `Viability at psi = 1`      = c(cmp_last("huh7", 1), cmp_last("mdamb468", 1))
+)
+knitr::kable(gateB3, digits = 3,
+             caption = "Gate B3: fitted psi vs additive (psi = 1) at a fixed combination.")
+# Huh7 psi < 1 kills slightly more than additive (lower viability); MDA-MB-468
+# psi > 1 kills less than additive (higher viability).
+stopifnot(
+  gateB3$sf_kc50_combination[1] < 1,
+  gateB3$`Viability at psi (fitted)`[1] <= gateB3$`Viability at psi = 1`[1] + 1e-6,
+  gateB3$sf_kc50_combination[2] > 1,
+  gateB3$`Viability at psi (fitted)`[2] >= gateB3$`Viability at psi = 1`[2] - 1e-6
+)
+```
+
+# Validation summary
+
+| Gate | Scope | Result |
+|---|---|---|
+| A1 | Eq 2 collapses to Eq 1 at the published IC50 (both drugs) | PASS (agreement < 1e-6 %) |
+| A2 | Layer A `sf_kc50_combination` direction (synergistic Huh7, antagonistic MDA-MB-468) | PASS |
+| B1 | Untreated control equals `100*exp(kg*t)` | PASS (relative error < 1e-4) |
+| B2 | Transit chain converges on the Hill kill rate | PASS (relative difference < 1%) |
+| B3 | Time-course `sf_kc50_combination` direction matches the static analysis | PASS |
+
+# Assumptions and deviations
+
+- **Cimetidine concentrations are carried in uM.** The paper reports cimetidine
+  levels in mM (0.05-10 mM) and its static IC50 in mM (3.19 / 3.28 mM), but the
+  time-course Table 2 reports `SC50,CIM` in uM (36886.97 / 21453.95 uM, i.e.
+  ~37 / ~21 mM). The models carry both drugs in uM throughout, so the mM values
+  are converted to uM (x1000) in `ini()`. The in-file comment on each
+  cimetidine parameter records both forms.
+- **Eq 2 baseline.** Table 1 reports per-drug baselines (100 fixed for CIS, 99.5
+  / 97.4 for the CIM curve), but the text defining Eq 2 states "R0 is % cell
+  viability at baseline (i.e., 100%)", so the static models use 100.
+- **Single-agent arms correspond to `psi = 1`.** The paper fits single agents
+  with Eqs 4a-4e, which carry no interaction term, and combinations with Eqs
+  5a-5i, where `sf_kc50_combination` multiplies `SC50,CIS` only (Eq 5a). The packaged models
+  encode the combination form; setting `lsf_kc50_combination` to `log(1)` recovers the
+  single-agent equations exactly, which is what this vignette does wherever it
+  plots a single-agent arm.
+- **The CIS half-maximal kill parameters are fixed in the combination fit.** As
+  in the paper, the single-agent arms were fitted first and those parameters
+  held fixed while `sf_kc50_combination` was estimated from the combination data; this keeps
+  `sf_kc50_combination` and `SC50,CIS` separately identifiable.
+- **No IIV is reported.** Both tables give point estimates with %RSE only, so no
+  between-well or between-experiment random effects are encoded. The models carry
+  no omegas; all figures are typical-value predictions.
+- **No residual error is reported anywhere.** Both tables give point estimates
+  with %RSE only, so every residual SD is encoded as `fixed(0)` rather than an
+  invented placeholder.
+- **No NCA.** These are in-vitro cell-viability PD models with no PK and no
+  dosing; there is no concentration-time profile to subject to non-compartmental
+  analysis. Validation is by analytic gates (control growth, transit
+  convergence, Eq-2-collapses-to-Eq-1) instead.
+- **Observed data are not available.** The published figures overlay observed
+  well-level viability data that are not distributed in machine-readable form,
+  so the figure replications above show model predictions only.
+```

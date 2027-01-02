@@ -20,7 +20,7 @@ Yang_2024_dabigatran <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (fasted administration)",
-      notes = "Time-fixed per subject: Yang 2024 used a parallel design in which each subject was dosed once, either fasted (n = 61) or within 30 min after a standard high-fat meal (n = 62); the paper does not report the caloric or fat content of the meal beyond 'standard high-fat meal' (Methods 2.2). The source NONMEM data column was named `YS` (Supplementary Material $INPUT and the `KAYS` / `CLYS` / `ALAG1YS` covariate blocks); renamed to the canonical `FED_HIGHFAT` per inst/references/covariate-columns.md. Enters ka, CL/F and the absorption lag time as a linear proportional deviation, (1 + theta * FED_HIGHFAT).",
+      notes = "Time-fixed per subject: Yang 2024 used a parallel design in which each subject was dosed once, either fasted (n = 61) or within 30 min after a standard high-fat meal (n = 62); the paper does not report the caloric or fat content of the meal beyond 'standard high-fat meal' (Methods 2.2). The source NONMEM data column was named `YS` (Supplementary Material $INPUT and the `KAYS` / `CLYS` / `ALAG1YS` covariate blocks); renamed to the canonical `FED_HIGHFAT` per data-raw/registers/covariates/. Enters ka, CL/F and the absorption lag time as a linear proportional deviation, (1 + theta * FED_HIGHFAT).",
       source_name = "YS"
     ),
     SNP_ABCB1_RS4148738_HET = list(

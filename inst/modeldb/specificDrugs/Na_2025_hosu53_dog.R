@@ -95,6 +95,8 @@ Na_2025_hosu53_dog <- function() {
     notes = "Study-level detail is in Na 2025 Supplementary Table S1. Modelling was performed with the SAEM algorithm in Monolix 2024R1; parameter precision was assessed by nonparametric bootstrap."
   )
 
+  paper_specific_compartments <- c("dho")
+
   ini({
     # ------------------------------------------------------------------
     # PK structural parameters (Na 2025 Table 3).

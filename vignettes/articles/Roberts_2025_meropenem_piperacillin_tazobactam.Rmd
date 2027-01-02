@@ -87,7 +87,7 @@ value.
 
 The model observables are `Cc` (pre-filter; unbound for meropenem, total for
 piperacillin and tazobactam), `Cpostfilter`, `Ceffluent`, and for piperacillin
-and tazobactam `Cu` and `Cupostfilter` (unbound pre- and post-filter).
+and tazobactam `Cc_unbound` and `Cpostfilter_unbound` (unbound pre- and post-filter).
 
 # Virtual cohort and event tables
 
@@ -260,7 +260,7 @@ pip_res <- bind_rows(lapply(seq_len(nrow(pip_arms)), function(i) {
   a <- pip_arms[i, ]
   sim <- run_arm(mod_pip, a$dose_mg, a$tau, a$dur,
     intensity = 1500, urine = a$urine,
-    var = "Cu", targets = tg_pip, tox = 160
+    var = "Cc_unbound", targets = tg_pip, tox = 160
   )
   data.frame(drug = "piperacillin", regimen = a$regimen, target = tg_pip, simulated = sim, published = unlist(a$published))
 }))
@@ -276,7 +276,7 @@ tazo_res <- bind_rows(lapply(seq_len(nrow(tazo_arms)), function(i) {
   a <- tazo_arms[i, ]
   sim <- run_arm(mod_tazo, a$dose_mg, 24, 24,
     intensity = 1500, urine = a$urine,
-    var = "Cu", targets = 2, tox = 160, mode = "ft85"
+    var = "Cc_unbound", targets = 2, tox = 160, mode = "ft85"
   )
   data.frame(drug = "tazobactam", regimen = a$regimen, target = 2, simulated = sim, published = a$published)
 }))

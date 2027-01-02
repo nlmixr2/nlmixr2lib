@@ -89,7 +89,7 @@ its source location. They are collected here for review.
 | `propSd` (RESMp) | 0.101 (RSE 9%) | 0.117 (RSE 7%) | Table 1, `RESM p` |
 | `lemax_elf` (EMAX, mg/L) | 45.4 (RSE 12%) | n/a | Table 2, ceftazidime `E MAX` |
 | `lkm_elf` (KM, mg/L) | 71.7 (RSE 22%) | n/a | Table 2, ceftazidime `K M` |
-| `lrelf` (EPR at 1 mg/L) | n/a | 0.472 (RSE 11%) | Table 2, avibactam `EPR (1 mg/l)` |
+| `lratio_elf_plasma` (EPR at 1 mg/L) | n/a | 0.472 (RSE 11%) | Table 2, avibactam `EPR (1 mg/l)` |
 | `lpow_elf` (POW) | n/a | 0.860 (RSE 5%) | Table 2, avibactam `POW` |
 | `propSd_Celf` (RESM_ELF) | 0.101, fixed | 0.117, fixed | Table 2, `RESM ELF`; Sect. 2.2 states it was fixed to the plasma median |
 | BSV on CL / V1 / V2 / V3 / Q12 / Q13 | CV 10 / 18 / 18 / 25 / 66 / 61% | CV 7 / 9 / 25 / 20 / 60 / 75% | Table 1, `CV %` column |

@@ -100,6 +100,8 @@ Rezaee_2025_dextromethorphan <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_dxor_form", "lscale_pbo", "lrelpot_dxor")
+
   ini({
     # ---- Pharmacokinetics: Table 2 -------------------------------------
     # Dextromethorphan arm (joint parent-metabolite model, Figure 1).

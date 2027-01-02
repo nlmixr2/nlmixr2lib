@@ -1,0 +1,10 @@
+names:
+- recycling
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: recycling.'
+example_models:
+- Hazra_2008_methylprednisolone_ureacycle_qsp.R
+- Hutchinson_2025_eciskafusp_alfa_qsp.R
+- Li_2021_corticosterone_rodent_qsp.R
+gloss: process word
+section: Processes

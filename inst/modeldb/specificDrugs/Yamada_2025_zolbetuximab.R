@@ -42,7 +42,7 @@ Yamada_2025_zolbetuximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Source paper uses the column label SEX (1 = female per the 'SEX on CLss (if female)' row of Table 1); renamed to the canonical SEXF per covariate-columns.md. Fractional-change effects on CLss (-0.195) and V1 (-0.108).",
+      notes = "Source paper uses the column label SEX (1 = female per the 'SEX on CLss (if female)' row of Table 1); renamed to the canonical SEXF per data-raw/registers/covariates/. Fractional-change effects on CLss (-0.195) and V1 (-0.108).",
       source_name = "SEX"
     ),
     HGB = list(
@@ -66,7 +66,7 @@ Yamada_2025_zolbetuximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-EOX backbone; includes mFOLFOX6, CAPOX, and single-agent settings)",
-      notes = "Source paper uses 'COMB' as the categorical column with EOX as the non-reference level; renamed to the canonical CONMED_EOX per covariate-columns.md to preserve the semantic meaning of the 1-level. Fractional-change effect on V1 (+0.466) in the time-dependent-clearance model (Yamada 2025 Table 1).",
+      notes = "Source paper uses 'COMB' as the categorical column with EOX as the non-reference level; renamed to the canonical CONMED_EOX per data-raw/registers/covariates/ to preserve the semantic meaning of the 1-level. Fractional-change effect on V1 (+0.466) in the time-dependent-clearance model (Yamada 2025 Table 1).",
       source_name = "COMB"
     )
   )

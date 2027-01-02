@@ -84,10 +84,10 @@ Wulkersdorfer_2024_tazobactam <- function() {
     # (Table S3).
     propSd <- 0.0915; label("Proportional residual error, total plasma (fraction)") # Table S3 RUV plasma = 9.15% CV
     addSd <- 0.057; label("Additive residual error, total plasma (mg/L)") # Table S3 RUV plasma = 0.057 mg/L
-    propSd_Cu_microdialysis <- 0.196; label("Proportional residual error, microdialysate (fraction)") # Table S3 RUV MD = 19.6% CV
-    addSd_Cu_microdialysis <- 0.29; label("Additive residual error, microdialysate (mg/L)") # Table S3 RUV MD = 0.29 mg/L
-    propSd_Cu_ultrafiltrate <- 0.0393; label("Proportional residual error, ultrafiltrate (fraction)") # Table S3 RUV UF = 3.93% CV
-    addSd_Cu_ultrafiltrate <- 0.12; label("Additive residual error, ultrafiltrate (mg/L)") # Table S3 RUV UF = 0.12 mg/L
+    propSd_Cc_microdialysis_unbound <- 0.196; label("Proportional residual error, microdialysate (fraction)") # Table S3 RUV MD = 19.6% CV
+    addSd_Cc_microdialysis_unbound <- 0.29; label("Additive residual error, microdialysate (mg/L)") # Table S3 RUV MD = 0.29 mg/L
+    propSd_Cc_ultrafiltrate_unbound <- 0.0393; label("Proportional residual error, ultrafiltrate (fraction)") # Table S3 RUV UF = 3.93% CV
+    addSd_Cc_ultrafiltrate_unbound <- 0.12; label("Additive residual error, ultrafiltrate (mg/L)") # Table S3 RUV UF = 0.12 mg/L
   })
 
   model({
@@ -117,11 +117,11 @@ Wulkersdorfer_2024_tazobactam <- function() {
     # source fitted microdialysate as the mean over each collection interval
     # (Tunblad approach); here it is the instantaneous value.
     Cc <- central / vc
-    Cu_ultrafiltrate <- fu_ultrafiltrate * Cc
-    Cu_microdialysis <- fu_microdialysis * Cc
+    Cc_ultrafiltrate_unbound <- fu_ultrafiltrate * Cc
+    Cc_microdialysis_unbound <- fu_microdialysis * Cc
 
     Cc ~ add(addSd) + prop(propSd)
-    Cu_ultrafiltrate ~ add(addSd_Cu_ultrafiltrate) + prop(propSd_Cu_ultrafiltrate)
-    Cu_microdialysis ~ add(addSd_Cu_microdialysis) + prop(propSd_Cu_microdialysis)
+    Cc_ultrafiltrate_unbound ~ add(addSd_Cc_ultrafiltrate_unbound) + prop(propSd_Cc_ultrafiltrate_unbound)
+    Cc_microdialysis_unbound ~ add(addSd_Cc_microdialysis_unbound) + prop(propSd_Cc_microdialysis_unbound)
   })
 }

@@ -90,6 +90,14 @@ Samuels_2025_infliximab <- function() {
     notes = "Two cohorts: REFINE (prospective multicentre, n = 78, 2014-2019) and APPDASH (retrospective single-centre, n = 161, 2019-2021) (Samuels 2025 Methods and Table 1). The biomarker-trajectory Emax parameters were estimated on the combined 239 patients. The PK parameters are not re-estimated: they are the Xiong 2021 final model, developed on 671 peak and trough concentrations from the 78 REFINE patients, and are held at those values in the Samuels 2025 Data S1 code. Baseline biomarker means (Table 1): albumin 3.3 g/dL, ESR 26 mm/h, nCD64 7.2."
   )
 
+  paper_specific_parameters <- c(
+    "wt_dosenum_max",
+    "alb_dosenum_max",
+    "erythrocyte_sedimentation_rate_dosenum_max",
+    "neutrophil_cd64_ratio_dosenum_max",
+    "dosenum50"
+  )
+
   ini({
     # Structural parameters, Xiong 2021 final model, held at those estimates by
     # Samuels 2025 (Data S1 $THETA, every entry marked FIX). Reference subject

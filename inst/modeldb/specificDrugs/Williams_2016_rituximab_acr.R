@@ -214,6 +214,8 @@ Williams_2016_rituximab_acr <- function() {
     )
   )
 
+  paper_specific_parameters <- c("probitacr20", "lthalfrec_acr")
+
   ini({
     # --------------------------------------------------------------------------
     # Cumulative-probit thresholds (Williams 2016 Supp Table S1, With Baseline

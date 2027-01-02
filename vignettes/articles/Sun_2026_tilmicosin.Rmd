@@ -700,7 +700,7 @@ as merely bactericidal.
 
 ## Why the index is carried as a ratio, not as AUC divided by an MIC
 
-The register's rule (see `AUCMIC_TYLO` in `inst/references/covariate-columns.md`)
+The register's rule (see `AUCMIC_TYLO` in `data-raw/registers/covariates/`)
 is to carry an absolute `AUC_<DRUG>` plus a model `mic` parameter whenever the
 paper reports the challenge strain's MIC. Sun 2026 *does* report one -- ZJWZ-A,
 8 ug/mL. But that MIC does not reconstruct the paper's own index, and this is

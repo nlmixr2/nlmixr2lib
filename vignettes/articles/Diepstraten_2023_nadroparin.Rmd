@@ -1,0 +1,407 @@
+---
+title: "Nadroparin (Diepstraten 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nadroparin (Diepstraten 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Diepstraten_2023_nadroparin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Diepstraten_2023_nadroparin"))$description`
+* Article: <https://doi.org/10.1007/s40262-022-01202-6> (open access; PMC9800240)
+* Supplement: Electronic Supplementary Material 1 (model development methods,
+  goodness-of-fit plots and the NONMEM control stream of the final model).
+
+Nadroparin is a low-molecular-weight heparin. Its exposure is measured as
+plasma anti-Xa activity in IU/mL, and the dose is given in anti-Xa IU, so the
+model's apparent volume (mL) converts the dose directly to anti-Xa activity.
+The model runs in minutes, as published.
+
+# Population
+
+Thirty critically ill adults in Dutch intensive care units who received
+prophylactic subcutaneous nadroparin once daily (2850 IU, or 5700 IU at a body
+weight of 100 kg or more) contributed 192 anti-Xa samples, drawn over the first
+two dosing intervals (Diepstraten 2023 Table 1, Figure 1). Twelve patients were
+on continuous venovenous hemodialysis (CVVHD) and 18 were not. Median (range)
+body weight was 84 kg (51-128), age 63 years (28-83), CKD-EPI eGFR 42
+mL/min/1.73 m^2 (2-129) and day-1 net fluid balance 885 mL (-3946 to 10,123);
+21 of the 30 were men. The same information is in the model's `population`
+metadata:
+
+```{r population}
+str(rxode2::rxode(readModelDb("Diepstraten_2023_nadroparin"))$population)
+```
+
+# Source trace
+
+Every structural parameter comes from Table 2 ('Final model' column) of the
+paper; the equations come from the NONMEM control stream in Supplement 1.
+
+| Element | Value | Source |
+| --- | --- | --- |
+| Structure: depot -> central, first-order absorption and elimination | ADVAN2 TRANS2 | Supplement 1 control stream; Results 'Pharmacokinetic Analysis' |
+| `lfdepot` (relative F) | 1 (fixed) | Supplement 1 `$THETA 1 FIX` |
+| `lka` | 0.00345 1/min | Table 2; `$THETA` 2 |
+| `lvc` | 11,300 mL | Table 2; `$THETA` 3 |
+| `lcl_nonrenal` | 26.7 mL/min | Table 2 'Base clearance in patients not undergoing CVVHD'; `$THETA` 4 |
+| `lcl_renal` | 0.328 mL/min per mL/min | Table 2 'Increase in clearance due to eGFR'; `$THETA` 5 |
+| `lcl_crrt_on` | 49.5 mL/min | Table 2 'Clearance in patients undergoing CVVHD'; `$THETA` 6 |
+| `cov_fluid_net_24h_vc` | 2.03 mL/mL | Table 2 'Increase in volume of distribution due to fluid balance' |
+| `cov_wt_cl_nonrenal`, `cov_wt_vc`, `cov_wt_ka` | 0.75, 1, -0.25 (fixed) | Supplement 1 Methods; control stream `ALLOCL`, `ALLOV`, `ALLOK` |
+| BSA and absolute eGFR | `0.007184 * WT^0.425 * HT^0.725`; `CRCL * BSA / 1.73` | Supplement 1 control stream `BSA`, `EGFR2` |
+| Clearance off / on CVVHD | `CL_nonrenal + CL_renal * exp(eta)` / `CL_CVVHD` | Supplement 1 control stream `IF (DIAL.EQ.0)` / `IF (DIAL.EQ.1)` |
+| Volume | `(V * WT/70 + 2.03 * FLUID) * exp(eta)` | Supplement 1 control stream `TVV`, `V` |
+| `etalvc` | 0.406 (63.7%) | `$OMEGA` 3; Table 2 |
+| `etalcl_renal` | 2.74 (166%) | `$OMEGA` 4; Table 2 |
+| `etaiov_fdepot_1..3` | 0.162 (40.2%) | `$OMEGA BLOCK(1)` 0.162 and two `SAME` blocks; Table 2 |
+| `propSd` | 0.464 | Table 2 residual variability 46.4%; `$SIGMA` 0.215 |
+
+Table 2 reports each variability as sqrt(omega^2) x 100, so the variances are
+the squares: 0.637^2 = 0.406, 1.66^2 = 2.74, 0.402^2 = 0.162, 0.464^2 = 0.215.
+
+# Typical-value scenarios (Figure 2)
+
+Figure 2 shows typical 70 kg ICU patients after a single once-daily dose. The
+figure states the renal function as "eGFR 90 mL/min" without a body-surface
+area. Here the height is chosen so that the DuBois BSA of a 70 kg patient is
+exactly 1.73 m^2 (159.9 cm), which makes the absolute eGFR entering clearance
+equal to the stated value.
+
+```{r helpers}
+mod <- readModelDb("Diepstraten_2023_nadroparin")
+mod_typ <- rxode2::zeroRe(mod)
+
+# Height (cm) at which the DuBois BSA equals 1.73 m^2 for a given weight (kg).
+ht_for_bsa <- function(wt, bsa = 1.73) {
+  (bsa / (0.007184 * wt^0.425))^(1 / 0.725)
+}
+
+# One subject, one subcutaneous dose at time 0 (min), observations every
+# 10 min to 24 h. Every row carries the covariates.
+single_dose_events <- function(id, scenario, dose, wt = 70, crcl = 90,
+                               fluid = 0, crrt = 0) {
+  obs_times <- seq(0, 24 * 60, by = 10)
+  dplyr::bind_rows(
+    data.frame(id = id, time = 0, amt = dose, evid = 1, cmt = "depot"),
+    data.frame(id = id, time = obs_times, amt = 0, evid = 0, cmt = "central")
+  ) |>
+    dplyr::mutate(
+      scenario = scenario,
+      WT = wt,
+      HT = ht_for_bsa(wt),
+      CRCL = crcl,
+      FLUID_NET_24H = fluid,
+      RRT_CRRT_STATUS = crrt,
+      OCC = 1
+    )
+}
+```
+
+```{r fig2-sim}
+scenarios <- dplyr::bind_rows(
+  single_dose_events(1, "A: 2850 IU", 2850),
+  single_dose_events(2, "A: 5700 IU", 5700),
+  single_dose_events(3, "A: 9500 IU", 9500),
+  single_dose_events(4, "B: CVVHD", 2850, crrt = 1),
+  single_dose_events(5, "B: eGFR 30 mL/min", 2850, crcl = 30),
+  single_dose_events(6, "B: eGFR 90 mL/min", 2850, crcl = 90),
+  single_dose_events(7, "B: eGFR 120 mL/min", 2850, crcl = 120),
+  single_dose_events(8, "C: fluid balance 0 mL", 2850, fluid = 0),
+  single_dose_events(9, "C: fluid balance 4000 mL", 2850, fluid = 4000)
+)
+scenario_key <- dplyr::distinct(scenarios, id, scenario)
+
+typ <- rxode2::rxSolve(mod_typ, scenarios, returnType = "data.frame",
+                       keep = "scenario")
+stopifnot(!anyNA(typ$Cc), all(typ$Cc >= -1e-6 * max(typ$Cc)))
+typ <- dplyr::mutate(typ, time_h = time / 60, panel = substr(scenario, 1, 1))
+```
+
+```{r fig2-plot, fig.width = 7, fig.height = 8}
+ggplot(typ, aes(time_h, Cc, linetype = scenario, colour = scenario)) +
+  geom_line() +
+  geom_hline(yintercept = c(0.2, 0.5), linetype = "dotted", colour = "grey50") +
+  facet_wrap(~panel, ncol = 1, scales = "free_y",
+             labeller = labeller(panel = c(A = "A: dose", B = "B: renal function and CVVHD",
+                                           C = "C: fluid balance"))) +
+  scale_x_continuous(breaks = seq(0, 24, 2)) +
+  labs(x = "Time after dose (h)", y = "Anti-Xa (IU/mL)", colour = NULL, linetype = NULL) +
+  theme_bw()
+```
+
+Replicates Figure 2 of Diepstraten 2023 (panels A-C). Note that the figure
+caption swaps the descriptions of panels B and C relative to the panel titles;
+the panel titles (B renal function, C fluid balance) agree with the plotted
+curves and are followed here.
+
+## Closed-form check
+
+The typical-value solve must equal the closed-form one-compartment
+first-order-absorption solution, `C(t) = F D ka / (V (ka - kel)) (exp(-kel t) - exp(-ka t))`,
+with the typical parameters computed by hand from Table 2. Both sides use the
+same parameters, so the difference is pure numerical error and a tight bound is
+correct.
+
+```{r closed-form}
+closed_form <- function(t, dose, cl, v, ka) {
+  kel <- cl / v
+  dose * ka / (v * (ka - kel)) * (exp(-kel * t) - exp(-ka * t))
+}
+ka_typ <- 0.00345
+cf <- typ |>
+  dplyr::filter(scenario %in% c("A: 2850 IU", "B: CVVHD", "B: eGFR 30 mL/min",
+                                "C: fluid balance 4000 mL")) |>
+  dplyr::mutate(
+    cl = dplyr::case_when(
+      scenario == "B: CVVHD" ~ 49.5,
+      scenario == "B: eGFR 30 mL/min" ~ 26.7 + 0.328 * 30,
+      TRUE ~ 26.7 + 0.328 * 90
+    ),
+    v = ifelse(scenario == "C: fluid balance 4000 mL", 11300 + 2.03 * 4000, 11300),
+    cf = closed_form(time, 2850, cl, v, ka_typ)
+  )
+stopifnot(max(abs(cf$Cc - cf$cf)) < 1e-5 * max(cf$cf))
+max(abs(cf$Cc - cf$cf))
+```
+
+# NCA of the typical-value profiles
+
+PKNCA is applied to the nine typical-value profiles over the 0-24 h dosing
+interval. The reference Cmax and Tmax were digitised by the maintainers from
+Figure 2 of the paper; the paper reports no NCA table.
+
+```{r nca}
+nca_conc <- typ |>
+  dplyr::filter(time_h <= time_h[which.max(Cc)] | Cc >= 1e-6 * max(Cc), .by = id) |>
+  dplyr::select(id, scenario, time = time_h, Cc)
+nca_dose <- scenarios |>
+  dplyr::filter(evid == 1) |>
+  dplyr::transmute(id, scenario, time = 0, dose = amt)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | scenario + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, dose ~ time | scenario + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- data.frame(
+  scenario = c("A: 2850 IU", "A: 5700 IU", "A: 9500 IU", "B: CVVHD",
+               "B: eGFR 30 mL/min", "B: eGFR 90 mL/min", "B: eGFR 120 mL/min",
+               "C: fluid balance 0 mL", "C: fluid balance 4000 mL"),
+  cmax = c(0.078, 0.155, 0.26, 0.084, 0.100, 0.078, 0.071, 0.078, 0.062),
+  tmax = c(4, 4, 4, 3.8, 4.6, 4, 3.6, 4, 5)
+)
+nca_tbl <- nlmixr2lib::ncaComparisonTable(
+  nca_res, reference,
+  by = "scenario",
+  units = c(cmax = "IU/mL", tmax = "h")
+)
+knitr::kable(nca_tbl, caption = attr(nca_tbl, "footnote"))
+```
+
+```{r nca-assert}
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(scenario, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::inner_join(reference, by = "scenario", suffix = c("_sim", "_ref"))
+# Digitised from a figure, so a 10% band on Cmax and 1 h on Tmax.
+stopifnot(
+  all(abs(nca_wide$cmax_sim / nca_wide$cmax_ref - 1) < 0.10),
+  all(abs(nca_wide$tmax_sim - nca_wide$tmax_ref) <= 1)
+)
+```
+
+Every scenario's simulated Cmax is within 10% of the value read off Figure 2,
+and Tmax within 1 h. Exposure is dose proportional (the model is linear): only
+9500 IU once daily reaches the 0.2 IU/mL lower bound of the prophylactic
+range in a typical patient.
+
+# Monte Carlo peak levels (Figure 3)
+
+The paper simulated 1000 virtual patients per regimen with body weight drawn
+log-normally around 70 kg (20% variability) and eGFR log-normally around
+90 mL/min (30% variability), and reported the steady-state peak anti-Xa
+activity 4 h after a once-daily dose. Here 200 patients per regimen are
+simulated with the full between-subject, inter-occasion and residual
+variability. Fluid balance is 0 mL and no patient is on CVVHD (the paper does
+not state these two; both are its Figure 2 reference values). eGFR is again
+taken as the absolute value, by choosing each patient's height so that the BSA
+is 1.73 m^2. The steady-state peak is read after the seventh daily dose;
+with absorption-limited elimination (typical absorption half-life about 3.3 h)
+less than 1% of a dose remains in the body 24 h later, so there is no
+accumulation.
+
+```{r fig3-sim}
+set.seed(20230102)
+rxode2::rxSetSeed(20230102)
+n_per_arm <- 200
+regimens <- c(2850, 5700, 9500)
+
+cohort <- data.frame(id = seq_len(n_per_arm * length(regimens))) |>
+  dplyr::mutate(
+    dose = rep(regimens, each = n_per_arm),
+    WT = 70 * exp(rnorm(dplyr::n(), 0, 0.2)),
+    CRCL = 90 * exp(rnorm(dplyr::n(), 0, 0.3)),
+    HT = ht_for_bsa(WT),
+    FLUID_NET_24H = 0,
+    RRT_CRRT_STATUS = 0,
+    OCC = 1
+  )
+
+dose_times <- (0:6) * 1440
+peak_time <- 6 * 1440 + 240
+mc_events <- dplyr::bind_rows(
+  tidyr::crossing(cohort, time = dose_times) |>
+    dplyr::mutate(amt = dose, evid = 1, cmt = "depot"),
+  dplyr::mutate(cohort, time = peak_time, amt = 0, evid = 0, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+mc <- rxode2::rxSolve(mod, mc_events, returnType = "data.frame",
+                      keep = "dose")
+stopifnot(!anyNA(mc$Cc), all(mc$Cc >= -1e-6 * max(mc$Cc)))
+```
+
+All seven doses share occasion 1, so one bioavailability draw applies to every
+dose of a patient; the paper's simulation does not say how it handled the
+inter-occasion term at steady state. Figure 3 shows *predicted* peak levels, so
+the individual prediction `Cc` (between-subject and inter-occasion variability,
+no residual error) is plotted. Adding the 46.4% proportional residual error
+widens the lower quartile well below the published one (about 0.024 vs 0.036
+IU/mL at 2850 IU in a 1000-patient check by the maintainers), so the published
+boxes are read as residual-free predictions.
+
+```{r fig3-plot, fig.width = 6, fig.height = 4}
+mc_peak <- dplyr::mutate(mc, regimen = factor(paste(dose, "IU"),
+                                               levels = paste(regimens, "IU")))
+ggplot(mc_peak, aes(regimen, Cc)) +
+  geom_boxplot(outlier.shape = NA, coef = Inf) +
+  geom_hline(yintercept = c(0.2, 0.5), linetype = "dashed") +
+  labs(x = "Once-daily nadroparin dose", y = "Predicted peak anti-Xa (IU/mL)") +
+  theme_bw()
+```
+
+Replicates Figure 3 of Diepstraten 2023.
+
+```{r fig3-compare}
+fig3_ref <- data.frame(
+  dose = regimens,
+  median_ref = c(0.063, 0.135, 0.225),
+  q1_ref = c(0.036, 0.079, 0.129),
+  q3_ref = c(0.100, 0.209, 0.327)
+)
+fig3_cmp <- mc_peak |>
+  dplyr::summarise(
+    median_sim = median(Cc), q1_sim = quantile(Cc, 0.25),
+    q3_sim = quantile(Cc, 0.75), .by = dose
+  ) |>
+  dplyr::inner_join(fig3_ref, by = "dose")
+knitr::kable(fig3_cmp, digits = 3,
+             caption = "Peak anti-Xa 4 h after a steady-state dose: simulated vs Figure 3 (digitised)")
+# Centre only: the median of 200 draws, with a band wide enough for the
+# sampling error of a median under this much variability.
+stopifnot(all(abs(fig3_cmp$median_sim / fig3_cmp$median_ref - 1) < 0.25))
+```
+
+The model is linear in dose, so within one cohort the peak scales exactly with
+the dose. The published 5700 IU median (0.135 IU/mL) is more than twice the
+2850 IU median (0.063 IU/mL), which is consistent with an independent random
+cohort per regimen in the paper; the simulated medians are compared against
+each published box with a band that covers that sampling spread.
+
+# Study-design simulation (Figure 1)
+
+A virtual version of the study cohort: 12 CVVHD and 18 non-CVVHD patients with
+covariates drawn around the Table 1 medians, given 2850 IU (or 5700 IU at 100
+kg or more) at 0 and 24 h and sampled on the published schedule. The first and
+second doses are occasions 1 and 2.
+
+```{r fig1-sim, fig.width = 6, fig.height = 4}
+set.seed(20230103)
+rxode2::rxSetSeed(20230103)
+n_rep <- 5
+study <- data.frame(id = seq_len(30 * n_rep)) |>
+  dplyr::mutate(
+    RRT_CRRT_STATUS = rep(rep(c(1, 0), times = c(12, 18)), n_rep),
+    WT = ifelse(RRT_CRRT_STATUS == 1, 95, 76) * exp(rnorm(dplyr::n(), 0, 0.2)),
+    HT = 175,
+    CRCL = ifelse(RRT_CRRT_STATUS == 1, 24, 77) * exp(rnorm(dplyr::n(), 0, 0.5)),
+    FLUID_NET_24H = ifelse(RRT_CRRT_STATUS == 1, 284, 1524) +
+      rnorm(dplyr::n(), 0, 1500),
+    dose = ifelse(WT >= 100, 5700, 2850)
+  )
+samp <- c(0.5, 1, 3, 6, 12, 24) * 60
+study_events <- dplyr::bind_rows(
+  tidyr::crossing(study, time = c(0, 1440)) |>
+    dplyr::mutate(amt = dose, evid = 1, cmt = "depot"),
+  tidyr::crossing(study, time = c(0, samp, 1440 + samp)) |>
+    dplyr::mutate(amt = 0, evid = 0, cmt = "central")
+) |>
+  dplyr::mutate(OCC = ifelse(time < 1440, 1, 2)) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+study_sim <- rxode2::rxSolve(mod, study_events, returnType = "data.frame",
+                             keep = "RRT_CRRT_STATUS")
+stopifnot(!anyNA(study_sim$Cc), all(study_sim$Cc >= -1e-6 * max(study_sim$Cc)))
+
+study_sim |>
+  dplyr::mutate(group = ifelse(RRT_CRRT_STATUS == 1, "CVVHD", "non-CVVHD")) |>
+  ggplot(aes(time / 60, sim, colour = group)) +
+  geom_point(alpha = 0.4) +
+  geom_hline(yintercept = 0.2, linetype = "dotted") +
+  labs(x = "Time (h)", y = "Anti-Xa (IU/mL)", colour = NULL) +
+  theme_bw()
+```
+
+As in Figure 1 of the paper, most simulated levels sit below the 0.2 IU/mL
+lower bound of the prophylactic range, with no accumulation between the first
+and second dose.
+
+# Assumptions and deviations
+
+* **IIV only on the renal part of clearance.** The control stream applies the
+  clearance eta to `CLRENAL` only (`CL = CLBASE + CLRENAL * EXP(ETA(4))`), and
+  Supplement 1 calls it variability in "renal clearance"; Table 2 labels it
+  "clearance in patients not undergoing CVVHD". The model follows the code.
+* **IOV on bioavailability.** The control stream comments the occasion etas as
+  "IOV V" but adds them to `F1`; Table 2 and the supplement text call them
+  intra-individual variability in relative bioavailability, as encoded here.
+  The control stream numbers them `ETA(7)`-`ETA(9)` although only eight etas
+  are declared; the published code was edited for publication and the
+  intended occasion-to-eta mapping is unambiguous.
+* **Fluid-balance slope.** The control stream lists `$THETA 7` with the
+  initial estimate 2; the final estimate 2.03 from Table 2 is used.
+* **eGFR units.** Table 1 labels CKD-EPI eGFR as mL/min, but the CKD-EPI 2009
+  equation returns mL/min/1.73 m^2 and the control stream de-normalises it with
+  the DuBois BSA. The model takes the BSA-normalised value and height in cm.
+  The paper's simulations quote eGFR in mL/min with no BSA; here they are run
+  at BSA = 1.73 m^2 so that both readings coincide.
+* **Volume at negative fluid balance.** The additive fluid term lowers the
+  central volume for a negative balance (to about 3300 mL at -3946 mL and
+  70 kg); the model does not floor it, as the control stream does not.
+* **Fixed zero variances omitted.** IIV on F1, ka and CVVHD clearance is
+  `$OMEGA 0 FIX` in the control stream and is not carried as an eta.
+* **Figure 3 simulation inputs.** The paper does not state fluid balance, CVVHD
+  status or the handling of inter-occasion variability for its Monte Carlo
+  simulation; 0 mL, no CVVHD and a single occasion per patient are assumed.
+  Figure 2 and Figure 3 reference values were digitised by the maintainers.
+* **Figure 2 caption.** The printed caption describes panel B as the fluid
+  balance comparison and panel C as renal function; the panel titles and
+  plotted curves show the reverse, and the titles are followed.
+* **Vasopressor use** was tested on bioavailability and clearance and not
+  retained; it is listed in `covariatesDataExcluded`.
+* No erratum was found for this article (checked 2026-12-29).

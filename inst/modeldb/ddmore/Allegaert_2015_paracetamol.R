@@ -85,6 +85,8 @@ Allegaert_2015_paracetamol <- function() {
     notes = "n_subjects (69) and n_obs (1118) come from the Output_real_OriginalModelCode.lst run summary lines 'TOT. NO. OF INDIVIDUALS:' and 'TOT. NO. OF OBS RECS:' respectively. The Allegaert 2015 BMC Anesthesiol publication was not available when this model was built, so finer-grained demographics (age range, weight range, region, baseline-renal/hepatic profile) are recorded as NA. The .mod's covariate columns (OCC, BC -> CONMED_BIRTHCONTROL, TERM -> TERM_BIRTH, UF -> URINE_FLOW, BW -> WT) reveal the variability axes the model resolves but do not by themselves constrain the underlying demographic distributions. See the validation vignette's Errata section for the full caveat list."
   )
 
+  paper_specific_parameters <- c("lf_meta_renal", "ccprop_sd", "cc_oc5_prop_sd", "cc_oc5_add_sd")
+
   ini({
     # Final parameter estimates from the DDMORE bundle's
     # Output_real_OriginalModelCode.lst

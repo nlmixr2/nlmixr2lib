@@ -359,7 +359,7 @@ envelope above therefore reflects between-study structural variability only.
   `NAPROXEN` (treatment indicator) are study-arm-level properties, not
   individual-level covariates. They are documented in `covariateData` rather
   than added to the individual-level pop-PK register in
-  `inst/references/covariate-columns.md`, following the
+  `data-raw/registers/covariates/`, following the
   `Vargo_2014_statins_ezetimibe_mbma` / `Sadouki_2025` precedent for MBMA /
   multi-drug study-arm covariates. `checkModelConventions()` warns that these
   are not in the canonical register; this is expected.

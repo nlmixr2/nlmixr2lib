@@ -244,7 +244,7 @@ dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | cohort + id,
                              doseu = "mg")
 
 intervals <- ss_windows |>
-  transmute(start = last_dose, end = end_ss,
+  transmute(cohort, start = last_dose, end = end_ss,
             cmax = TRUE, tmax = TRUE, cmin = TRUE,
             auclast = TRUE, cav = TRUE)
 

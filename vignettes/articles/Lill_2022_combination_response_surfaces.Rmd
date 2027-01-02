@@ -83,7 +83,7 @@ collects them. All values in the Text S2 parameter table are identical to the
 | `lemax_drugx1`, `lemax_drugx2` | 0.19, 0.26 1/h | Text S2 'EMAXx1', 'EMAXx2' |
 | `lec50_drugx1`, `lec50_drugx2` | 0.004, 0.0085 mg/L | Text S2 'EC50x1', 'EC50x2'; unit ug/mL in `Parameters.xlsx` |
 | `lhill_drugx1`, `lhill_drugx2` | 3, 6 | Text S2 'hillx1', 'hillx2' |
-| `gamma_bliss` | 1 | Text S2 'Gamma'; 'The interaction parameter gamma was set to gamma = 1' |
+| `interaction_bliss` | 1 | Text S2 'Gamma'; 'The interaction parameter gamma was set to gamma = 1' |
 | IIV variances | omega^2 of the Text S2 omegas | Text S2 'omega(...)' rows; 'corr(CLx1,Vcx1) = -2e-04', 'corr(CLx2,Vcx2) = 1' |
 | Weight-band dose reduction (0.5 for 15-24 kg) | | deposited `EquivalentDoseInfo.csv`; Text S2 worked example (20 kg, scale 0.5) |
 | Figure dose axes: 0-1000 mg = 0-10,240 mg (compound 1), 0-5,120 mg (compound 2) adult-equivalent | | Text S2 'all adult equivalent doses are further scaled to have maximum dose 1000 mg'; `S101` script `gridInfo` and its comment on relabelling the axes |

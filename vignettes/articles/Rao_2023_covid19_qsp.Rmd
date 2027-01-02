@@ -106,7 +106,7 @@ The model time unit is **hours** throughout. Dimensional analysis of each state:
 | State group | State units | Rate units | Notes |
 |---|---|---|---|
 | `V` | viral RNA copies/mL | copies/mL/h | `A_V` (copies/mL/cell/h) x `I` (cells) |
-| `AT1`, `AT2`, `I`, `dAT1`, `dAT2` | cells | cells/h | `k_int` (mL/copy/h) x `AT2` (cells) x `V` (copies/mL) = cells/h |
+| `AT1`, `AT2`, `I`, `dAT1`, `dAT2` | cells | cells/h | `kinfect` (mL/copy/h) x `AT2` (cells) x `V` (copies/mL) = cells/h |
 | `pDC`, `M1`, `N`, `Th1`, `Th17`, `CTL`, `Treg` | cells | cells/h | transport term `tr_X * vol_alv_ml` converts cells/mL/h back to cells/h |
 | Alveolar cytokines | pmol | pmol/h | production `a_x_y` (pmol/cell/h) x cells |
 | `SPD`, `FER` | pmol | pmol/h | |
@@ -141,7 +141,7 @@ burnin_ev$CP_EIDD_NGML <- 0
 
 burnin <- rxode2::rxSolve(
   mod, burnin_ev,
-  params = c(hvi = 0), atol = 1e-8, rtol = 1e-8
+  params = c(flag_viral_infection = 0), atol = 1e-8, rtol = 1e-8
 )
 
 state_names <- mod$state
@@ -150,9 +150,9 @@ names(baseline) <- state_names
 baseline["vpeaked"] <- 0
 
 infection_params <- c(
-  hvi  = 1,
-  hat1 = unname(baseline["AT1"]),
-  hat2 = unname(baseline["AT2"])
+  flag_viral_infection  = 1,
+  rbase_at1 = unname(baseline["AT1"]),
+  rbase_at2 = unname(baseline["AT2"])
 )
 ```
 
@@ -205,7 +205,7 @@ perturb <- function(state, factor) {
   init[state] <- init[state] * factor
   s <- rxode2::rxSolve(
     mod, burnin_ev[burnin_ev$time <= 120 * day, , drop = FALSE],
-    params = c(hvi = 0), inits = init, atol = 1e-8, rtol = 1e-8
+    params = c(flag_viral_infection = 0), inits = init, atol = 1e-8, rtol = 1e-8
   )
   tibble::tibble(
     time   = s$time / day,
@@ -666,7 +666,7 @@ are not machine-readable in the published Supplementary Table S2.
 6. **The endogenous antibody response starts at day 21, not day 20.** The main
    text says the endogenous antibody "begins to have an appreciable effect on
    viral clearance on day 20 post infection"; every script in the code release
-   sets `tau_Ab_Igx = 24*21`. The code value is used. The code comments
+   sets `tlag_Ab_Igx = 24*21`. The code value is used. The code comments
    themselves disagree, some reading "21d = 24*21hr" and others "20d = 24*21hr".
 
 7. **Only the nominal parameter set is extracted.** The published results are
@@ -688,7 +688,7 @@ are not machine-readable in the published Supplementary Table S2.
 
 9. **`CP_EIDD_NGML` is a newly registered covariate.** It is a member of the
    documented `CP_<DRUG>_<UNIT>` plasma-concentration PD-driver family and has
-   been added to `inst/references/covariate-columns.md` in the same change as
+   been added to `data-raw/registers/covariates/` in the same change as
    this model.
 
 10. **No NCA validation of the QSP states.** PKNCA is not applicable to a

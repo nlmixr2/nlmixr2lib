@@ -34,7 +34,7 @@ Conil_2007_ceftazidime <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2); a correction factor of 0.85 is applied to women per Cockcroft-Gault convention (Conil 2007 Methods, Estimation of population parameters). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form; precedent Delattre_2010_amikacin). Cohort mean 105.3 +/- 39.3 mL/min, range 33-191 (Conil 2007 Table 1). Enters CL as an additive linear effect and V2 as a chained multiplicative fractional-change term.",
+      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2); a correction factor of 0.85 is applied to women per Cockcroft-Gault convention (Conil 2007 Methods, Estimation of population parameters). Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form; precedent Delattre_2010_amikacin). Cohort mean 105.3 +/- 39.3 mL/min, range 33-191 (Conil 2007 Table 1). Enters CL as an additive linear effect and V2 as a chained multiplicative fractional-change term.",
       source_name = "CLCR"
     )
   )

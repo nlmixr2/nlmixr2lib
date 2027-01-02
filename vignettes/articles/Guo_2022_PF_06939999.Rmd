@@ -89,13 +89,13 @@ variances were converted to SDs via sqrt.
 | `lrbase_sdma` (Baseline) | log(113) ng/mL         | Table 1, SDMA PD row Baseline SDMA |
 | `lmtt` (MTT)         | log(134) h             | Table 1, Platelet PD row MTT |
 | `lslope` (Slope)     | log(0.00496) per ng/mL | Table 1, Platelet PD row Slope |
-| `lgamma` (gamma)     | log(0.217)             | Table 1, Platelet PD row Feedback |
+| `lpow_feedback` (gamma)     | log(0.217)             | Table 1, Platelet PD row Feedback |
 | `lrbase_plt` (Baseline)  | log(232) 10^9/L        | Table 1, Platelet PD row Baseline PLT |
 | `etalcl`             | log(1+0.389^2) = 0.141 | Table 1, IIV(%) for CL/F = 38.9% |
 | `etalvc`             | log(1+0.611^2) = 0.317 | Table 1, IIV(%) for V1/F = 61.1% |
 | `etalrbase_sdma`         | log(1+0.291^2) = 0.0813 | Table 1, IIV(%) for Baseline SDMA = 29.1% |
 | `etalslope`          | log(1+0.522^2) = 0.241 | Table 1, IIV(%) for Slope = 52.2% |
-| `etalgamma`          | log(1+0.469^2) = 0.199 | Table 1, IIV(%) for Feedback = 46.9% |
+| `etalpow_feedback`          | log(1+0.469^2) = 0.199 | Table 1, IIV(%) for Feedback = 46.9% |
 | `etalrbase_plt`          | log(1+0.283^2) = 0.0770 | Table 1, IIV(%) for Baseline PLT = 28.3% |
 | `propSd`             | sqrt(0.112) = 0.335    | Table 1, PK residual error |
 | `propSd_SDMA`        | sqrt(0.0146) = 0.121   | Table 1, SDMA residual error |

@@ -20,7 +20,7 @@ Byrne_2022_imr687 <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("llambda")
+  paper_specific_parameters <- c("lhaz_base")
 
   compartmentData <- list(
     depot = list(analyte = "IMR-687", units = "mg", specimen = "administration site", verified = FALSE),
@@ -89,7 +89,7 @@ Byrne_2022_imr687 <- function() {
     # x-axis ("Time (days)"); inside model() the hourly-equivalent rate is
     # computed as lambda / 24 so the constant hazard simulates on the
     # PK time grid (hours).
-    llambda <- log(0.0311); label("Baseline VOC hazard; time unit per published Figure 6 'Time (days)' (1/day)")  # poster Results-PK-ER text: "base hazard estimate was 0.0311 (0.0140, 0.0481 95%CI)"
+    lhaz_base <- log(0.0311); label("Baseline VOC hazard; time unit per published Figure 6 'Time (days)' (1/day)")  # poster Results-PK-ER text: "base hazard estimate was 0.0311 (0.0140, 0.0481 95%CI)"
     lec50   <- log(574)   ; label("EC50 of IMR-687 average concentration on the VOC hazard reduction (ng/mL)")    # poster Results-PK-ER text: "EC50 for IMR-687 as 574 ng/mL (0, 1266 95%CI)"
 
     # ----- Inter-individual variability -----
@@ -130,7 +130,7 @@ Byrne_2022_imr687 <- function() {
     # lambda is the baseline VOC hazard with the published time unit of
     # 1/day; convert to 1/h so the constant hazard adds correctly across the
     # PK time grid (hours).
-    lambda_day <- exp(llambda)
+    lambda_day <- exp(lhaz_base)
     lambda_h   <- lambda_day / 24
     ec50       <- exp(lec50)
 

@@ -18,7 +18,7 @@ Shekar_2014_meropenem <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CrCL. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form; precedent: Delattre 2010 amikacin). Cockcroft-Gault CrCL is conventionally not defined for RRT-dependent subjects; Shekar 2014 reports CrCL only for non-RRT subjects (Table 1: 106 mL/min IQR 98-127 in controls, 108 mL/min IQR 65-183 in ECMO) and the model's CL formula switches off the CrCL-driven term when RRT_CRRT_STATUS = 1. Inside model() the column is converted from mL/min to L/h via the factor 60/1000 = 0.06 to match the L/h units of the structural CL parameter; the published clearance coefficient (CL_CRCL = 1.89) is then dimensionless.",
+      notes = "Source column CrCL. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form; precedent: Delattre 2010 amikacin). Cockcroft-Gault CrCL is conventionally not defined for RRT-dependent subjects; Shekar 2014 reports CrCL only for non-RRT subjects (Table 1: 106 mL/min IQR 98-127 in controls, 108 mL/min IQR 65-183 in ECMO) and the model's CL formula switches off the CrCL-driven term when RRT_CRRT_STATUS = 1. Inside model() the column is converted from mL/min to L/h via the factor 60/1000 = 0.06 to match the L/h units of the structural CL parameter; the published clearance coefficient (CL_CRCL = 1.89) is then dimensionless.",
       source_name = "CrCL"
     ),
     RRT_CRRT_STATUS = list(
@@ -26,7 +26,7 @@ Shekar_2014_meropenem <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Source column RRT. 1 = subject was on continuous venovenous hemofiltration (CVVHF, control cohort) or extended daily diafiltration (EDD-f, ECMO cohort); 0 = no RRT. The Shekar 2014 cohort mixes CVVH and EDD-f and the published model treats them identically as a single binary covariate. Stored under the canonical RRT_CRRT_STATUS column per inst/references/covariate-columns.md (distinct from HEMODIAL = intermittent-hemodialysis-only and from HEMODIALYSIS = per-time-point session gate). 5/11 ECMO and 5/10 controls were on RRT. Treated as time-fixed at the subject level (all RRT patients were continuously / daily on RRT during sampling; the indicator does not resolve session timing).",
+      notes = "Source column RRT. 1 = subject was on continuous venovenous hemofiltration (CVVHF, control cohort) or extended daily diafiltration (EDD-f, ECMO cohort); 0 = no RRT. The Shekar 2014 cohort mixes CVVH and EDD-f and the published model treats them identically as a single binary covariate. Stored under the canonical RRT_CRRT_STATUS column per data-raw/registers/covariates/ (distinct from HEMODIAL = intermittent-hemodialysis-only and from HEMODIALYSIS = per-time-point session gate). 5/11 ECMO and 5/10 controls were on RRT. Treated as time-fixed at the subject level (all RRT patients were continuously / daily on RRT during sampling; the indicator does not resolve session timing).",
       source_name = "RRT"
     )
   )

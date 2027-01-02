@@ -31,6 +31,6 @@ example_models:
 notes: Uppercase instrument prefix with a lowercase subscale suffix, as the `panss`
   entry has always pointed to; the general-psychopathology subscale of the PillaReddy
   family is `PANSS_gen`. Observed subscale baselines used as covariates are `PANSS_POS_BL`
-  / `PANSS_NEG_BL` in `covariate-columns.md`.
+  / `PANSS_NEG_BL` in `data-raw/registers/covariates/`.
 gloss: canonical PANSS positive and negative subscale score outputs
 section: PANSS schizophrenia symptom score

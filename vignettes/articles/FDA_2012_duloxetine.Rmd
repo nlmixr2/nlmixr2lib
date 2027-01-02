@@ -1,0 +1,380 @@
+---
+title: "Duloxetine pediatric population PK (FDA 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Duloxetine pediatric population PK (FDA 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2012_duloxetine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2012_duloxetine"))$description`
+* Review: [Cymbalta (duloxetine) Pediatric Clinical Pharmacology Review, NDA 21-427 S-041](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/21427%20duloxetine%20clinpharm%20bpca.pdf)
+
+This model was **fitted by the sponsor (Eli Lilly)**. The FDA Office of Clinical
+Pharmacology reviewers (Islam R. Younis and Hao Zhu) summarised the sponsor's
+population pharmacokinetic report in the Clinical Pharmacology Review of the
+pediatric major depressive disorder efficacy supplement S-041 to NDA 21-427,
+electronically signed on 2 October 2012, and found "the sponsor modeling approach
+and the final model acceptable" (p. 9). The reviewers did not refit the model.
+
+**A note on the file name.** NDA 21-427 (Cymbalta) was first approved on
+3 August 2004. The pharmacokinetic model in this document comes from the 2012
+pediatric supplement, so the model is named `FDA_2012_duloxetine` for the year
+of the review that reports it; the original approval is recorded in the
+`reference` field.
+
+No other duloxetine population PK model is in nlmixr2lib at the time of writing.
+
+# Population
+
+The population PK analysis pooled sparse plasma samples from three pediatric
+studies in major depressive disorder (review Table 1, p. 7):
+
+* F1J-MC-HMFN, an open-label 32-week safety, tolerability and PK study with
+  titration from 20 or 30 mg once daily up to 120 mg once daily (62 patients,
+  319 samples in the analysis);
+* F1J-MC-HMCK, a randomised, double-blind, placebo- and fluoxetine-controlled
+  trial with flexible duloxetine doses of 60-120 mg once daily (152 patients,
+  532 samples);
+* F1J-MC-HMCL, a trial of the same design with fixed doses of 30 and 60 mg once
+  daily (214 patients, 730 samples).
+
+In all, 1581 quantifiable concentrations from 428 patients aged 7 to 17 years
+were analysed. 34% were children (7-11 years) and 66% adolescents (12-17 years);
+52% were male, 91% nonsmokers, 88% CYP2D6 extensive metabolizers and 69%
+Caucasian; 67% of the female patients had reached menarche (p. 8). The review
+gives body weight only for study HMFN (23.2-111.1 kg across its dose groups,
+p. 5).
+
+The same information is available programmatically via
+`readModelDb("FDA_2012_duloxetine")()$population`.
+
+# Source trace
+
+The final-model equations are printed in the text of p. 8 of the review; the
+final-model dispersion terms are in Table 3 (p. 9). The in-file comments next to
+each `ini()` entry record the same provenance.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| One-compartment, first-order absorption | -- | Review p. 8, 'Base Model' paragraph |
+| `lka` (ka, fixed) | 0.168 1/h | Review p. 8: 'Ka was fixed to the adult value of 0.168 h-1' |
+| `lcl` (CL/F at BSA 1.55 m^2, 60 mg) | 79.7 L/h | Review p. 8 final-model equation; p. 1 '79.7 L/h (%SE = 4%)' |
+| `cov_bsa_cl` | 0.786 | Review p. 8: 'CL/F = 79.7*(BSA/1.55)^0.786 * (Dose/60)^-0.216' |
+| `cov_dose_cl` | -0.216 | Review p. 8, same equation |
+| `lvc` (V/F, Caucasian) | 1200 L | Review p. 8 'V/F = 1200 * (RACE+1.31)'; p. 1 '1200 L (%SE= 9%)' |
+| `cov_race_white_vc` | 0.31 | Review p. 8 'V/F = 1200 * (RACE+1.31)', read as below (Errata) |
+| `etalcl` | 68% | Review Table 3 (p. 9), 'Interpatient variability on CL/F (%)' |
+| `etalvc` | 87% | Review Table 3 (p. 9), 'Interpatient variability on V/F (%)' |
+| `propSd` | 57% | Review Table 3 (p. 9), 'Residual Error (%)'; p. 8 'Residual error remained constant at 57%' |
+
+# Errata and assumptions
+
+**The printed V/F equation.** The review prints the final V/F equation as
+`V/F = 1200 * (RACE+1.31)` and never defines how `RACE` is coded. Read literally
+with a 0/1 indicator it gives 1572 L or 2772 L, neither of which is the 1200 L
+that the same review reports as the V/F estimate (p. 1 and the pediatric
+exclusivity table, p. 11: 'V : geometric mean = 1200'). The model reads the
+equation as a 1.31-fold V/F in non-Caucasian patients relative to a Caucasian
+reference of 1200 L, i.e. `V/F = 1200 * 1.31^(1 - RACE_WHITE)`, which for a
+binary indicator is the same as `1200 * (1 + 0.31 * (1 - RACE_WHITE))`. The
+evidence for this reading is that it reproduces the pediatric V/F of 1340 L
+(95% CI 1250-1440) in Table 3 from the 69% Caucasian share of the cohort, while
+the alternatives do not:
+
+```{r race-readings}
+pct_white <- 0.69 # review p. 8
+readings <- tibble::tribble(
+  ~reading, ~vf_white, ~vf_nonwhite,
+  "1.31-fold V/F in non-Caucasian (used)", 1200, 1200 * 1.31,
+  "1.31-fold V/F in Caucasian", 1200 * 1.31, 1200,
+  "Literal, RACE = 1 for non-Caucasian", 1200 * 1.31, 1200 * 2.31,
+  "Literal, RACE = 1 for Caucasian", 1200 * 2.31, 1200 * 1.31
+) |>
+  mutate(cohort_mean = pct_white * vf_white + (1 - pct_white) * vf_nonwhite)
+readings |>
+  dplyr::rename(
+    "Reading of 'V/F = 1200 * (RACE+1.31)'" = reading,
+    "V/F Caucasian (L)" = vf_white,
+    "V/F non-Caucasian (L)" = vf_nonwhite,
+    "Cohort mean V/F (L)" = cohort_mean
+  ) |>
+  knitr::kable(digits = 0)
+# Only the reading used lands inside Table 3's 95% CI for pediatric V/F.
+inside <- readings$cohort_mean >= 1250 & readings$cohort_mean <= 1440
+stopifnot(identical(inside, c(TRUE, FALSE, FALSE, FALSE)))
+```
+
+**Correlation between CL/F and V/F, and the additive residual error.** The base
+model (Table 2, p. 8) had a CL/F-V/F covariance ('Interaction Term') of 0.188
+and an additive residual error of 2.26 ng/mL alongside the 57% proportional
+error. The review prints neither term for the final model: the text says only
+that 'Residual error remained constant at 57%', and Table 3 lists the
+proportional error alone. Because the base-model values are estimates of a
+different model, they are not carried into this one. The final model is
+therefore encoded with uncorrelated CL/F and V/F random effects and a
+proportional-only residual error. Simulated between-patient spread and the
+spread of concentrations near the assay limit are both affected; typical-value
+predictions are not.
+
+**Interpatient variability scale.** The review reports the interpatient
+variability as percentages (68% on CL/F, 87% on V/F) for an exponential random
+effect. They are read as coefficients of variation and converted with
+omega^2 = log(1 + CV^2) (0.380 and 0.564).
+
+**Covariate definitions.** The review does not name the BSA formula, or say
+whether `Dose` is the current daily dose; dose was titrated within patients, so
+`DOSE` is the once-daily dose in force at each record. In the virtual cohort
+below, BSA is computed from body weight alone with the weight-only
+formula of Livingston and Lee (2001; BSA = 0.1173 * WT^0.6466), because the review
+gives no heights. That formula gives 1.55 m^2 at 54 kg, close to the HMFN mean
+weights.
+
+**Absorption.** The sponsor fixed ka to the adult value of 0.168 1/h because the
+pediatric data gave flip-flop kinetics (p. 8). With ka = 0.168 1/h and a typical
+elimination rate constant of 79.7/1200 = 0.066 1/h, the model is not
+flip-flop at the typical values; the terminal phase reflects elimination.
+
+# Typical-value checks
+
+```{r typical}
+mod <- readModelDb("FDA_2012_duloxetine")
+mod_typ <- rxode2::zeroRe(mod)
+
+doses <- c(20, 30, 60, 90, 120)
+tau <- 24
+n_dose <- 21 # three weeks once daily, well past steady state
+
+typ_ev <- lapply(seq_along(doses), function(i) {
+  d <- doses[i]
+  dose_rows <- data.frame(
+    id = i, time = 0, amt = d, evid = 1, cmt = "depot",
+    ii = tau, addl = n_dose - 1
+  )
+  obs_rows <- data.frame(
+    id = i, time = (n_dose - 1) * tau + seq(0, tau, by = 0.25),
+    amt = 0, evid = 0, cmt = "central", ii = 0, addl = 0
+  )
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    mutate(DOSE = d, BSA = 1.55, RACE_WHITE = 1)
+}) |>
+  dplyr::bind_rows()
+
+sim_typ <- rxode2::rxSolve(mod_typ, events = typ_ev, keep = c("DOSE"),
+                           returnType = "data.frame")
+stopifnot(!anyNA(sim_typ$Cc))
+```
+
+For a linear one-compartment model the steady-state average concentration over
+a dosing interval is `Dose / (CL/F * tau)`. Because CL/F carries
+`(Dose/60)^-0.216`, the average concentration rises as `Dose^1.216`. Both
+follow from the same drawn (typical) parameters as the solve, so a tight bound
+is appropriate.
+
+```{r typical-cav}
+cav_sim <- sim_typ |>
+  group_by(DOSE) |>
+  summarise(
+    auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    cav = auc / tau,
+    .groups = "drop"
+  ) |>
+  mutate(
+    cl_typ = 79.7 * (DOSE / 60)^-0.216,
+    cav_closed = 1000 * DOSE / (cl_typ * tau),
+    pct_diff = 100 * (cav - cav_closed) / cav_closed
+  )
+knitr::kable(
+  cav_sim |>
+    dplyr::rename(
+      "Dose (mg)" = DOSE, "CL/F (L/h)" = cl_typ,
+      "Simulated Cavg,ss (ng/mL)" = cav,
+      "Dose/(CL/F*tau) (ng/mL)" = cav_closed, "Difference (%)" = pct_diff
+    ) |>
+    select(-auc),
+  digits = 2
+)
+stopifnot(all(abs(cav_sim$pct_diff) < 0.5))
+```
+
+```{r typical-profiles, fig.cap = "Typical steady-state profiles over one dosing interval (BSA 1.55 m^2, Caucasian)."}
+sim_typ |>
+  mutate(tad = time - (n_dose - 1) * tau, dose = factor(paste(DOSE, "mg"), levels = paste(doses, "mg"))) |>
+  ggplot(aes(tad, Cc, colour = dose)) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "Duloxetine (ng/mL)", colour = "Dose QD") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+The review reports no non-compartmental parameters, so PKNCA is run on the
+typical-value steady-state profiles to document the model's Cmax, Cmin, Tmax
+and AUC over a dosing interval at each studied dose.
+
+```{r pknca}
+nca_in <- sim_typ |>
+  mutate(time = time - (n_dose - 1) * tau, treatment = paste(DOSE, "mg")) |>
+  select(id, time, Cc, treatment)
+stopifnot(!anyNA(nca_in$Cc), all(nca_in$Cc >= -1e-6 * max(nca_in$Cc)))
+dose_df <- data.frame(
+  id = seq_along(doses), time = 0, amt = doses,
+  treatment = paste(doses, "mg")
+)
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = tau, cmax = TRUE, cmin = TRUE, tmax = TRUE,
+  auclast = TRUE, cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  arrange(as.numeric(sub(" mg", "", treatment)))
+nca_tab |>
+  dplyr::rename(
+    "Dose" = treatment, "Cmax (ng/mL)" = cmax, "Cmin (ng/mL)" = cmin,
+    "Tmax (h)" = tmax, "AUC0-tau (ng*h/mL)" = auclast, "Cavg (ng/mL)" = cav
+  ) |>
+  knitr::kable(digits = 2)
+
+# PKNCA's AUC over the interval must agree with the closed-form Dose/(CL/F).
+nca_chk <- nca_tab |>
+  mutate(DOSE = as.numeric(sub(" mg", "", treatment))) |>
+  left_join(cav_sim |> select(DOSE, cav_closed), by = "DOSE")
+stopifnot(all(abs(nca_chk$cav / nca_chk$cav_closed - 1) < 0.01))
+```
+
+# Virtual cohort: observed concentrations in study HMFN
+
+The review's only concentration summary is the table of observed duloxetine
+concentrations by dose in study HMFN (p. 5), sampled sparsely at steady state at
+random times after dose. A virtual cohort of 150 patients per dose group is
+built from that table's body-weight mean, SD and range for each group; body
+weights outside the printed range are redrawn rather than clipped. 69% of
+patients are Caucasian (p. 8). Each virtual patient takes the dose for three
+weeks and contributes one sample at a uniformly random time in the last dosing
+interval, with residual error, mirroring the sparse design.
+
+```{r cohort}
+rxode2::rxSetSeed(20121002)
+set.seed(20121002)
+n_per_arm <- 150
+
+obs_hmfn <- tibble::tribble(
+  ~DOSE, ~n_pat, ~conc_mean, ~conc_sd, ~wt_mean, ~wt_sd, ~wt_min, ~wt_max,
+  20,  14, 15.2, 12.0, 31.5,  3.6, 23.6,  36.9,
+  30,  53, 20.8, 21.2, 53.7, 21.8, 25.7, 111.1,
+  60,  41, 41.1, 34.7, 53.1, 23.4, 23.6, 110.0,
+  90,  33, 57.6, 43.2, 63.0, 18.4, 23.2, 107.0,
+  120, 19, 77.6, 54.6, 61.6, 21.3, 23.6, 107.0
+)
+
+draw_band <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n, mean, sd)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+cohort <- obs_hmfn |>
+  rowwise() |>
+  reframe(
+    DOSE = DOSE,
+    WT = draw_band(n_per_arm, wt_mean, wt_sd, wt_min, wt_max)
+  ) |>
+  mutate(
+    id = dplyr::row_number(),
+    BSA = 0.1173 * WT^0.6466,
+    RACE_WHITE = as.integer(runif(dplyr::n()) < 0.69),
+    tsamp = (n_dose - 1) * tau + runif(dplyr::n(), 0, tau)
+  )
+stopifnot(all(table(cohort$DOSE) == n_per_arm))
+
+events <- dplyr::bind_rows(
+  cohort |> transmute(id, time = 0, amt = DOSE, evid = 1, cmt = "depot",
+                      ii = tau, addl = n_dose - 1, DOSE, BSA, RACE_WHITE),
+  cohort |> transmute(id, time = tsamp, amt = 0, evid = 0, cmt = "central",
+                      ii = 0, addl = 0, DOSE, BSA, RACE_WHITE)
+) |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(mod, events = events, keep = c("DOSE", "BSA"),
+                       returnType = "data.frame")
+stopifnot(!anyNA(sim$sim), !anyNA(sim$Cc))
+```
+
+```{r cohort-compare}
+cmp <- sim |>
+  group_by(DOSE) |>
+  summarise(
+    sim_mean = mean(sim), sim_sd = sd(sim),
+    sim_median_ipred = median(Cc),
+    bsa_median = median(BSA),
+    .groups = "drop"
+  ) |>
+  left_join(obs_hmfn |> select(DOSE, conc_mean, conc_sd), by = "DOSE") |>
+  mutate(ratio = sim_mean / conc_mean)
+cmp |>
+  dplyr::rename(
+    "Dose (mg)" = DOSE,
+    "Simulated mean (ng/mL)" = sim_mean, "Simulated SD (ng/mL)" = sim_sd,
+    "Simulated median IPRED (ng/mL)" = sim_median_ipred,
+    "Median BSA (m^2)" = bsa_median,
+    "Observed mean (ng/mL)" = conc_mean, "Observed SD (ng/mL)" = conc_sd,
+    "Simulated / observed mean" = ratio
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+```{r cohort-plot, fig.cap = "Simulated sparse steady-state concentrations (points: 150 virtual patients per dose) against the observed mean and SD in study HMFN (black; review p. 5)."}
+ggplot(sim, aes(factor(DOSE), sim)) +
+  geom_jitter(width = 0.2, alpha = 0.25, colour = "steelblue") +
+  geom_pointrange(
+    data = obs_hmfn,
+    aes(x = factor(DOSE), y = conc_mean,
+        ymin = pmax(conc_mean - conc_sd, 0.5), ymax = conc_mean + conc_sd),
+    inherit.aes = FALSE, colour = "black"
+  ) +
+  scale_y_log10() +
+  labs(x = "Duloxetine dose, once daily (mg)", y = "Duloxetine (ng/mL)") +
+  theme_bw()
+```
+
+The simulated means follow the observed means across the 20-120 mg range. The
+observed means exclude samples below the quantification limit (22% of HMFN
+samples were BQL, p. 5), which biases them upward relative to a simulation that
+keeps every sample, most of all at the lowest doses. The comparison is checked
+on the centre of the ratios across doses rather than on any single dose group:
+
+```{r cohort-assert}
+stopifnot(
+  # A transcription error in CL/F, the dose exponent or the unit conversion
+  # moves every dose group together by tens of percent.
+  abs(mean(log(cmp$ratio))) < log(1.5),
+  # The rise in mean concentration from 20 to 120 mg follows the observed rise.
+  abs(log((cmp$sim_mean[5] / cmp$sim_mean[1]) /
+          (cmp$conc_mean[5] / cmp$conc_mean[1]))) < log(1.6)
+)
+```
+
+The review compares the pediatric model with an adult model (Table 3): adult
+CL/F is 52.2 L/h in men and 74.5 L/h in women, against 87.1 L/h in pediatric
+patients, so pediatric steady-state concentrations are slightly lower than in
+adults at the same dose, while remaining within the adult range (p. 1).

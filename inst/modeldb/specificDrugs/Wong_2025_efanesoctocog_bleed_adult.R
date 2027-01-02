@@ -72,7 +72,7 @@ Wong_2025_efanesoctocog_bleed_adult <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lgam_haz")
+  paper_specific_parameters <- c("coef_fviii", "lpow_fviii")
 
   compartmentData <- list(
     central = list(analyte = "efanesoctocog alfa (FVIII activity)", units = "IU", specimen = "plasma", verified = TRUE),
@@ -118,10 +118,10 @@ Wong_2025_efanesoctocog_bleed_adult <- function() {
     # ------------------------------------------------------------------
     # RTTE -- Table S6, adult/adolescent model column.
     # ------------------------------------------------------------------
-    llam_haz <- log(0.00247); label("Constant (scale) of the Weibull base hazard, lambda, under prophylaxis (1/h)") # Table S6 'Constant of the base hazard (lambda)' = 0.00247 1/h (RSE 36.2%)
-    lgam_haz <- log(1.02); label("Shape of the Weibull base hazard, gamma (unitless)") # Table S6 'Shape parameter of the base hazard (gamma)' = 1.02 (RSE 6.31%)
-    beta_fviii <- -1.73; label("Constant of the FVIII-activity effect on the hazard, beta (dL/IU)") # Table S6 'Constant of the FVIII effect (beta)' = -1.73 dL/IU (RSE 14.5%)
-    lalpha_fviii <- log(0.247); label("Power exponent of FVIII activity in the hazard effect, alpha (unitless)") # Table S6 'Shape parameter of FVIII effect (alpha)' = 0.247 (RSE 11.2%)
+    lhaz_rate <- log(0.00247); label("Constant (scale) of the Weibull base hazard, lambda, under prophylaxis (1/h)") # Table S6 'Constant of the base hazard (lambda)' = 0.00247 1/h (RSE 36.2%)
+    lhaz_shape <- log(1.02); label("Shape of the Weibull base hazard, gamma (unitless)") # Table S6 'Shape parameter of the base hazard (gamma)' = 1.02 (RSE 6.31%)
+    coef_fviii <- -1.73; label("Constant of the FVIII-activity effect on the hazard, beta (dL/IU)") # Table S6 'Constant of the FVIII effect (beta)' = -1.73 dL/IU (RSE 14.5%)
+    lpow_fviii <- log(0.247); label("Power exponent of FVIII activity in the hazard effect, alpha (unitless)") # Table S6 'Shape parameter of FVIII effect (alpha)' = 0.247 (RSE 11.2%)
     cov_regimen_ondemand_lam <- 2.21; label("Log fold change in lambda for on-demand treatment vs once-weekly prophylaxis (unitless)") # Table S6 'Arm effect: on-demand' = 2.21 (RSE 14.3%); exp(2.21) = 9.12, the Results '~9-fold'
 
     # Table S6 'IIV base hazard' = 114 CV% (RSE 126%), converted with the
@@ -147,9 +147,9 @@ Wong_2025_efanesoctocog_bleed_adult <- function() {
     Cc <- central / vc
 
     # --- bleed hazard -----------------------------------------------------
-    lam <- exp(llam_haz + cov_regimen_ondemand_lam * REGIMEN_ONDEMAND)
-    gam <- exp(lgam_haz)
-    alpha_fviii <- exp(lalpha_fviii)
+    lam <- exp(lhaz_rate + cov_regimen_ondemand_lam * REGIMEN_ONDEMAND)
+    gam <- exp(lhaz_shape)
+    pow_fviii <- exp(lpow_fviii)
 
     # Time since the start of efanesoctocog alfa treatment. The floor keeps
     # (lam * t)^(gam - 1) finite at t = 0 if gamma is re-estimated below 1;
@@ -157,7 +157,7 @@ Wong_2025_efanesoctocog_bleed_adult <- function() {
     tw <- max(t, 1e-4)
 
     cfviii <- max(Cc, 0)
-    fviii_effect <- exp(beta_fviii * cfviii^alpha_fviii)
+    fviii_effect <- exp(coef_fviii * cfviii^pow_fviii)
 
     hazard <- lam * gam * (lam * tw)^(gam - 1) * fviii_effect * exp(etalhaz)
 

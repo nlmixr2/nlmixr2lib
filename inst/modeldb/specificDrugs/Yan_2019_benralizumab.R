@@ -421,7 +421,7 @@ Yan_2019_benralizumab <- function() {
     # fraction' = 0.490, 90% CI 0.461-0.522). See covariateData$STUDY_MICP220
     # for why 0.490 is read as the study's absolute fraction rather than as a
     # multiplier on 0.589. Stratum-suffixed parameter names follow
-    # parameter-names.md 'Stratum-suffixed parameters' and match the sibling
+    # data-raw/registers/parameters/ 'Stratum-suffixed parameters' and match the sibling
     # modellib('Jin_2025_benralizumab'), which uses the same _micp220 suffix
     # for the same study.
     #

@@ -3,5 +3,49 @@ names:
 type: paper-named-param
 role: First-order rate constant for transit-absorption chains; equals `n_transit /
   mtt` for a chain of length `n_transit`.
+example_models:
+- Abdelgawad_2022_isoniazid.R
+- Horita_2018_pyrazinamide.R
+former_names:
+- name: k1
+  now: ktr_tc
+  models: 1
+  step: one-meaning
+- name: k_bile
+  now: ktr_bile
+  models: 2
+  step: grandfathered-list
+- name: kMB
+  now: ktr_megakaryoblast
+  models: 1
+  step: short-names
+- name: kMK
+  now: ktr_megakaryocyte
+  models: 1
+  step: short-names
+- name: kfb
+  now: ktr_food_intake_feedback
+  models: 1
+  step: short-names
+- name: ktl
+  now: ktr_leukocyte
+  models: 1
+  step: short-names
+- name: kin
+  now: ktr_intestine
+  models: 1
+  step: short-stems
+- name: kin
+  now: ktr_small_intestine
+  models: 2
+  step: short-stems
+- name: gammapop
+  now: ktr_activation_pop
+  models: 1
+  step: greek-abbreviations
+- name: omegarpop
+  now: ktr_refractory_pop
+  models: 1
+  step: greek-abbreviations
 gloss: canonical transit-chain rate constant
 section: Paper-named mechanistic parameters

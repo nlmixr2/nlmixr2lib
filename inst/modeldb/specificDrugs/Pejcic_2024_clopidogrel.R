@@ -191,6 +191,8 @@ Pejcic_2024_clopidogrel <- function() {
     notes = "Study 1: n = 24, sampling to 48 h post-dose, 14 samples per subject per period (672 samples). Study 2: n = 26, sampling to 36 h post-dose, 17 samples per subject per period (884 samples). Plasma clopidogrel and CLO-CA were assayed by a validated HPLC-MS method with LLOQ 0.5 ng/mL (clopidogrel) and 0.1 ug/mL (CLO-CA). Observed mean maximum concentrations were 7.2 ng/mL for clopidogrel and 4.9 ug/mL for CLO-CA. No statistically significant differences in subject characteristics between the two studies (Table 1). Data were a secondary use of two sponsor-provided bioequivalence datasets; the underlying data are not publicly available."
   )
 
+  paper_specific_parameters <- c("lfgen_study1", "lfgen_study2")
+
   ini({
     # ------------------------------------------------------------------
     # CLOPIDOGREL (PARENT) STRUCTURAL PARAMETERS

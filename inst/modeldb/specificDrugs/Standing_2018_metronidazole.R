@@ -88,6 +88,8 @@ Standing_2018_metronidazole <- function() {
     notes = "Standing 2018 Table 1 (metronidazole analysis column). 81 patients enrolled; 12 excluded from the metronidazole analysis for metronidazole and/or hydroxymetronidazole in the pre-dose sample. Three post-dose samples per patient (randomised early / middle / late times); metronidazole and hydroxymetronidazole assayed by HPLC-ESI-MS/MS (LLOQ 0.05 and 0.02 ug/mL). Samples after vomiting (1.6% of 572 doses) were retained. NONMEM 7.3 FOCE-I. Median extraction ratio 0.015 and median fraction metabolised 0.636 (Supplementary Material section 3)."
   )
 
+  paper_specific_parameters <- c("fmax_age_clint", "fmin_age_clint", "age50_clint", "pma50_cl_2oh")
+
   ini({
     # Typical values for a 70-kg individual (Table 2; Supplementary Material
     # section 2.2 $THETA, identical to the 'original' row of the section 3.2

@@ -96,7 +96,7 @@ Brown_2023_inhaled_particle_dissolution <- function() {
 
   # Respiratory-tract regions and bookkeeping integrals are paper-mechanistic
   # states, not canonical PK compartments; declare them so the convention
-  # checker does not flag the names (see compartment-names.md,
+  # checker does not flag the names (see data-raw/registers/compartments/,
   # "Paper-specific compartments").
   paper_specific_compartments <- c(
     "extrathoracic",
@@ -108,20 +108,19 @@ Brown_2023_inhaled_particle_dissolution <- function() {
     "a_deposited"
   )
   paper_specific_parameters <- c(
-    "d_et",
-    "d_pu",
-    "d_tb",
+    "diameter_particle_extrathoracic",
+    "diameter_particle_pulmonary",
+    "diameter_particle_tracheobronchial",
     "dep_et",
     "dep_pu",
     "dep_tb",
-    "f_gi",
+    "f_absorbed_gut",
     "k_dissol",
-    "lam_et_clr",
-    "lam_int",
-    "lam_pu_clr",
-    "lam_tb_clr",
-    "mfrac_opt",
-    "rho_particle"
+    "k_extrathoracic_gi_input",
+    "k_pulmonary_interstitial",
+    "k_pulmonary_tracheobronchial",
+    "k_tracheobronchial_extrathoracic",
+    "mfrac_opt"
   )
 
   population <- list(
@@ -153,13 +152,13 @@ Brown_2023_inhaled_particle_dissolution <- function() {
     # First-order regional clearance rate constants (fixed physiology).
     # Values from the Eq. 13/17/18 text; each is stated with its half-time.
     # =====================================================================
-    lam_pu_clr <- fixed(0.002)
+    k_pulmonary_tracheobronchial <- fixed(0.002)
     label("Pulmonary macrophage clearance rate constant, PU to TB (1/day)")  # Eq. 13 text: 'first-order rate constant (0.002 d-1; t1/2, 350 days) for normal pulmonary (PU) clearance into the bronchioles'
-    lam_int <- fixed(0.001)
+    k_pulmonary_interstitial <- fixed(0.001)
     label("Pulmonary to interstitial/lymphatic transfer rate constant (1/day)")  # Eq. 13 text: 'first-order rate constant (0.001 d-1; t1/2, 700 days) for transfer from the PU region into the interstitial space and lymphatics'
-    lam_tb_clr <- fixed(2.77)
+    k_tracheobronchial_extrathoracic <- fixed(2.77)
     label("Tracheobronchial mucociliary clearance rate constant, TB to ET (1/day)")  # Eq. 17 text: 'first-order rate constant of 2.77 d-1 (half-time, 6 h) for normal mucociliary clearance from the tracheobronchial airways'
-    lam_et_clr <- fixed(100)
+    k_extrathoracic_gi_input <- fixed(100)
     label("Extrathoracic mucociliary clearance rate constant, ET to stomach (1/day)")  # Eq. 18 text: 'first-order rate constant of 100 d-1 (half-time, 10 min) for normal mucociliary clearance from the extrathoracic region'
 
     # =====================================================================
@@ -170,21 +169,21 @@ Brown_2023_inhaled_particle_dissolution <- function() {
     # =====================================================================
     k_dissol <- fixed(1e-6)
     label("Material dissolution rate k per unit particle surface area (g/cm^2/day)")  # Eq. 1 k; Results dissolution classes: 1e-3..1e-4 highly soluble (ICRP Type F), 1e-5..1e-6 moderately soluble (Type M), 1e-7..1e-8 poorly soluble (Type S). Default is moderately soluble, the paper's Fig 5/7 example.
-    rho_particle <- fixed(3)
+    density_particle <- fixed(3)
     label("Particle density rho (g/cm^3)")  # Eq. 1 rho; the paper's worked examples (Table 2, Figs 3-9) use rho = 3 g/cm3
     mfrac_opt <- fixed(0.23)
     label("Fraction of initial particle mass remaining at which the first-order dissolution rate is optimised (unitless)")  # Results: 'goodness of fit was maximized by estimating the first-order dissolution rate at 23% of initial particle mass remaining ... invariant to particle size, density, and dissolution rate'
-    d_et <- fixed(1)
+    diameter_particle_extrathoracic <- fixed(1)
     label("Median deposited particle diameter in the ET region (um)")  # deposited median diameter per region (Tables 3-4 tabulate these for polydisperse aerosols); default 1 um
-    d_tb <- fixed(1)
+    diameter_particle_tracheobronchial <- fixed(1)
     label("Median deposited particle diameter in the TB region (um)")  # deposited median diameter per region (Tables 3-4); default 1 um
-    d_pu <- fixed(1)
+    diameter_particle_pulmonary <- fixed(1)
     label("Median deposited particle diameter in the PU region (um)")  # deposited median diameter per region (Tables 3-4); default 1 um
 
     # =====================================================================
     # Gastrointestinal absorption of material swallowed after ET clearance.
     # =====================================================================
-    f_gi <- fixed(0.09)
+    f_absorbed_gut <- fixed(0.09)
     label("Gastrointestinal absorption fraction of swallowed material (unitless)")  # Particle dose rates text: 'For gastrointestinal tract absorption in adults, we assumed 9% absorption for metals mimicking calcium such as lead.' For Mn the paper uses 5% (Type F), 1% (Type M), 0.05% (Type S) (Ref. 17).
 
     # =====================================================================
@@ -215,16 +214,16 @@ Brown_2023_inhaled_particle_dissolution <- function() {
     # e.g. k=1e-6, rho=3, d=1 um -> 0.0253 /day; d=0.5 um -> 0.051 /day. The
     # same material k applies in every region; only the deposited diameter
     # differs, so each region gets its own lambda.
-    tfrac_et <- (rho_particle / (2 * k_dissol)) * (d_et * 1e-4) * (1 - mfrac_opt^(1 / 3))
-    tfrac_tb <- (rho_particle / (2 * k_dissol)) * (d_tb * 1e-4) * (1 - mfrac_opt^(1 / 3))
-    tfrac_pu <- (rho_particle / (2 * k_dissol)) * (d_pu * 1e-4) * (1 - mfrac_opt^(1 / 3))
+    tfrac_et <- (density_particle / (2 * k_dissol)) * (diameter_particle_extrathoracic * 1e-4) * (1 - mfrac_opt^(1 / 3))
+    tfrac_tb <- (density_particle / (2 * k_dissol)) * (diameter_particle_tracheobronchial * 1e-4) * (1 - mfrac_opt^(1 / 3))
+    tfrac_pu <- (density_particle / (2 * k_dissol)) * (diameter_particle_pulmonary * 1e-4) * (1 - mfrac_opt^(1 / 3))
     lam_et <- -log(mfrac_opt) / tfrac_et
     lam_tb <- -log(mfrac_opt) / tfrac_tb
     lam_pu <- -log(mfrac_opt) / tfrac_pu
 
     # Total first-order loss from the PU region: macrophage clearance to TB,
     # transfer to interstitial/lymphatic, and dissolution.
-    loss_pu <- lam_pu_clr + lam_int + lam_pu
+    loss_pu <- k_pulmonary_tracheobronchial + k_pulmonary_interstitial + lam_pu
 
     # =====================================================================
     # Regional particle-burden ODEs. These are the continuous form of the
@@ -240,21 +239,21 @@ Brown_2023_inhaled_particle_dissolution <- function() {
     # dissolution at the pulmonary rate (Eq. 16 text: 'their only path for
     # removal is dissolution, which will be the same as from the pulmonary
     # region').
-    d/dt(interstitial) <- lam_int * pulmonary - lam_pu * interstitial
+    d/dt(interstitial) <- k_pulmonary_interstitial * pulmonary - lam_pu * interstitial
     # TB: deposition in, mucociliary clearance to ET + dissolution out, and
     # gains the macrophage-cleared share from PU (Eq. 17).
-    d/dt(tracheobronchial) <- dep_tb + lam_pu_clr * pulmonary -
-      (lam_tb_clr + lam_tb) * tracheobronchial
+    d/dt(tracheobronchial) <- dep_tb + k_pulmonary_tracheobronchial * pulmonary -
+      (k_tracheobronchial_extrathoracic + lam_tb) * tracheobronchial
     # ET: deposition in, mucociliary clearance to stomach + dissolution out,
     # and gains the share cleared up from TB (Eq. 18).
-    d/dt(extrathoracic) <- dep_et + lam_tb_clr * tracheobronchial -
-      (lam_et_clr + lam_et) * extrathoracic
+    d/dt(extrathoracic) <- dep_et + k_tracheobronchial_extrathoracic * tracheobronchial -
+      (k_extrathoracic_gi_input + lam_et) * extrathoracic
 
     # =====================================================================
     # Cumulative bookkeeping integrals.
     # =====================================================================
     # Particle-bound mass cleared from ET into the stomach (Eq. 20).
-    d/dt(a_gi_input) <- lam_et_clr * extrathoracic
+    d/dt(a_gi_input) <- k_extrathoracic_gi_input * extrathoracic
     # Mass dissolved within the respiratory tract (ET+TB+PU+interstitial);
     # 100% available for absorption into blood.
     d/dt(a_dissolved) <- lam_et * extrathoracic + lam_tb * tracheobronchial +
@@ -280,9 +279,9 @@ Brown_2023_inhaled_particle_dissolution <- function() {
       lam_pu * pulmonary + lam_pu * interstitial
     # Cumulative absorption into blood: all dissolved material plus the GI
     # fraction of material swallowed after ET clearance.
-    blood_absorbed <- a_dissolved + f_gi * a_gi_input
+    blood_absorbed <- a_dissolved + f_absorbed_gut * a_gi_input
     # Cumulative faecal excretion: the un-absorbed GI fraction.
-    feces <- (1 - f_gi) * a_gi_input
+    feces <- (1 - f_absorbed_gut) * a_gi_input
     # Mass balance: everything deposited is either still retained, dissolved,
     # or has been cleared to the stomach. Should hold at 1.
     mass_balance <- (pulmonary + interstitial + tracheobronchial +

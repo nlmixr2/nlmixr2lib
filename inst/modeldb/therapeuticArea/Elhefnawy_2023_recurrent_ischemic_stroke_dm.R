@@ -101,7 +101,7 @@ Elhefnawy_2023_recurrent_ischemic_stroke_dm <- function() {
   #
   # These names are documentation labels for the paper's screen, not registered
   # canonical covariate columns: none is used in model(), so none is added to
-  # inst/references/covariate-columns.md.
+  # data-raw/registers/covariates/.
   covariatesDataExcluded <- list(
     DIS_HYPERT = list(
       description = "Hypertension (HTN) before the index stroke; (180 + 2,863) / 3,493 = 87.12 percent of the diabetic stratum.",
@@ -242,6 +242,15 @@ Elhefnawy_2023_recurrent_ischemic_stroke_dm <- function() {
       "encoded.",
       sep = " "
     )
+  )
+
+  paper_specific_parameters <- c(
+    "lh0_early_ris",
+    "lh0_late_ris",
+    "shape_early_ris",
+    "shape_late_ris",
+    "tbreak_scale_ris",
+    "tbreak_shape_ris"
   )
 
   ini({

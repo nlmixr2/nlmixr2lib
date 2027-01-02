@@ -61,8 +61,8 @@ review:
 |----------------------|-------|-----------------|
 | `lka` (Ka, fasted)                                  | 1.08 h^-1                       | Table 4 (RSE 21.14 %) |
 | `cov_fed_ka` (FED on log-Ka)                          | log(1.03 / 1.08) = -0.0474      | Table 4 ("unknown/fed" Ka = 1.03 h^-1) |
-| `logitf` (logit of F, fasted)                       | logit(0.456) = -0.1765          | Table 4 (RSE 7.03 %); footnote d "Variance on a logit scale" |
-| `cov_fed_logitf` (FED on logit-F)                     | logit(0.4) - logit(0.456) = -0.229 | Table 4 ("unknown/fed" F = 0.4) |
+| `logitfdepot` (logit of F, fasted)                       | logit(0.456) = -0.1765          | Table 4 (RSE 7.03 %); footnote d "Variance on a logit scale" |
+| `cov_fed_logitfdepot` (FED on logit-F)                     | logit(0.4) - logit(0.456) = -0.229 | Table 4 ("unknown/fed" F = 0.4) |
 | `lmtt_fed` (lag time approximation, fed)            | log(0.910 h) = -0.0943          | Table 4 mean transit time (fed state) = 0.910 h |
 | `lcl_renal_typ` (CLR at typical CRCL)               | log(22.2) = 3.100               | Table 4 CLR coefficient 3.52 dimensionless; CLR = 22.2 L/h at CLCR = 6.31 L/h = 105.2 mL/min |
 | `lcl_nonrenal` (CLNR, monotherapy)                  | log(23.4) = 3.153               | Table 4 (RSE 9.58 %) |
@@ -73,7 +73,7 @@ review:
 | `lvp` (V3)                                          | log(347) = 5.849                | Table 4 (RSE 6.07 %) |
 | `lvp2` (V4)                                         | log(89.5) = 4.494               | Table 4 (RSE 7.97 %) |
 | `etalka` (BSV Ka, variance)                         | 0.102                           | Table 4 (RSE 62.53 %) |
-| `etalogitf` (BSV F, logit-scale variance)           | 0.223                           | Table 4 (RSE 19.13 %, footnote d) |
+| `etalogitfdepot` (BSV F, logit-scale variance)           | 0.223                           | Table 4 (RSE 19.13 %, footnote d) |
 | `etalcl_nonrenal` (BSV CLNR, variance)              | 0.00574                         | Table 4 (RSE 64.41 %) |
 | `etalvc` (BSV V1, variance)                         | 0.209                           | Table 4 (RSE 72.51 %) |
 | `etalq` (BSV Q3/Q4/V3/V4 shared, variance)          | 0.0365                          | Table 4 (RSE 28.47 %, single shared eta) |
@@ -324,7 +324,7 @@ the packaged model where needed.
   `etalvp ~ 0.0365`, `etalvp2 ~ 0.0365` and re-load the model.
 * **Logit-scale BSV on bioavailability.** Savic 2017 Table 4 footnote
   d notes "Variance on a logit scale" for the BSV of F. The packaged
-  model implements this by adding `etalogitf` inside the logit
+  model implements this by adding `etalogitfdepot` inside the logit
   transform, then applying the inverse logit to keep F bounded in
   (0, 1). The variance 0.223 is on the logit scale, not the linear
   F scale.
@@ -336,7 +336,7 @@ the packaged model where needed.
   `covariateData[[FED]]$notes` field).
 * **CRCL canonical column.** The source paper's CLCR (raw
   Cockcroft-Gault, mL/min, not BSA-normalized) is stored under the
-  canonical CRCL column per `inst/references/covariate-columns.md`
+  canonical CRCL column per `data-raw/registers/covariates/`
   (CRCL accepts raw Cockcroft-Gault mL/min when the paper does not
   apply BSA normalization). The model uses CRCL directly with
   reference value 105.2 mL/min (the paper's typical patient CLCR =
@@ -346,4 +346,4 @@ the packaged model where needed.
   (concomitant subcutaneous IFN beta-1a coadministration; binary,
   general scope, reference 0 = no concomitant IFN). The register
   entry is added alongside this model in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.

@@ -777,7 +777,7 @@ sim_phase |>
   `buildModelDb()`.
 
 * **`Q_ECMO` is a new canonical covariate column**, registered in
-  `inst/references/covariate-columns.md` alongside this extraction and named
+  `data-raw/registers/covariates/` alongside this extraction and named
   into the `Q_` circuit-flow family (with `Q_CVVH`, `Q_TOTAL_LPM`, `QBL`)
   rather than the device-prefixed `ECMO_` family. It is the first time the
   library retains ECMO flow rate as a covariate in a final model.

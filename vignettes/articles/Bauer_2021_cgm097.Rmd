@@ -1,0 +1,342 @@
+---
+title: "CGM097 PK, thrombocytopenia and GDF-15 (Bauer 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CGM097 PK, thrombocytopenia and GDF-15 (Bauer 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bauer_2021_cgm097"))$reference`
+* Article (open access): <https://doi.org/10.1038/s41416-021-01444-4>
+* Supplementary material: Supplementary Figure S1 (model schematics),
+  Supplementary Table S1 (noncompartmental PK summary), Supplementary Table S2
+  (model-derived parameter estimates) and the Supplementary Data equations.
+
+Bauer 2021 reports the first-in-human phase I study of CGM097, an oral HDM2
+(MDM2) inhibitor that reactivates p53, in 51 patients with advanced solid
+tumours (46 contributed to the modelling dataset). The authors built, in
+sequence, a population PK model, a semi-mechanistic myelosuppression model for
+the delayed-onset thrombocytopenia that was the drug's main toxicity, and a
+type III indirect-response model for serum GDF-15, a p53 downstream target used
+as an early biomarker. Each is packaged as its own model, all sharing this
+article:
+
+| Model | What it predicts |
+|---|---|
+| `Bauer_2021_cgm097` | CGM097 plasma concentration (`Cc`) |
+| `Bauer_2021_cgm097_platelet` | Platelet count (`circ_plt`), with the PK as driver |
+| `Bauer_2021_cgm097_gdf15` | Serum GDF-15 (`gdf`), with the PK as driver |
+
+```{r load-models}
+mod_pk <- readModelDb("Bauer_2021_cgm097")
+mod_plt <- readModelDb("Bauer_2021_cgm097_platelet")
+mod_gdf <- readModelDb("Bauer_2021_cgm097_gdf15")
+```
+
+# Population
+
+```{r population}
+str(rxode2::rxode(mod_pk)$population)
+```
+
+Patients were >= 18 years old with locally advanced or metastatic TP53
+wild-type solid tumours (melanoma, colorectal, soft-tissue sarcoma,
+osteosarcoma, renal cell carcinoma and others). CGM097 was given orally three
+times a week either continuously (regimen 1, 10-400 mg) or two weeks on / one
+week off (regimen 3, 300-700 mg). The modelling dataset held 1919 observations
+(924 plasma PK, 717 platelet, 278 GDF-15) and 20 platelet transfusion events
+from 46 patients (Methods, "Pharmacokinetic and pharmacodynamic modelling");
+platelet profiles were followed for up to ~20 months.
+
+# Source trace
+
+Structure comes from the Supplementary Data equations and Supplementary Figure
+S1; every estimate comes from Supplementary Table S2.
+
+```{r source-trace, echo = FALSE}
+trace <- tibble::tribble(
+  ~Item, ~Value, ~Source,
+  "PK structure: 2-cmt, lagged first-order absorption, linear elimination", "-", "Suppl. Fig. S1a; Suppl. Data (PK)",
+  "ka (1/h), Tlag (h)", "2.05, 0.383", "Table S2 PK (text prose quotes 1.42 and 0.39)",
+  "V1/F (L), CL/F (L/h)", "92.6, 1.62", "Table S2 PK (text prose quotes Vc/F 67 L)",
+  "Q/F (L/h), V2/F (L)", "2.81, 7.11", "Table S2 PK",
+  "Body weight power on V1/F (reference 70 kg assumed)", "1.12", "Table S2 PK, 'beta V_tBWkg'",
+  "PK IIV CV%: ka, Tlag, V1, CL, Q, V2", "98.7, 21.9, 33.7, 67, 50, 200", "Table S2 PK",
+  "PK residual: additive (ng/mL), proportional", "1 (fixed), 0.389", "Table S2 PK",
+  "Platelet structure: progenitor + 3 maturation stages + circulating, effect cmt", "-", "Suppl. Fig. S1b; Suppl. Data (PLT)",
+  "Baseline PLTz (10^9/L), MMT (h)", "276, 264", "Table S2 PD Platelet",
+  "ke0 (1/h), SlPd (mL/ng), SlPi (mL/ng, fixed)", "3.29e-8, 3.93e-5, 0.0176", "Table S2 PD Platelet",
+  "SEP, Spw, cfr (mL/ng), lPW", "0.74, 0.595, -1.62, 0.146", "Table S2 PD Platelet",
+  "Transfusion increment Alp (10^9/L)", "27.8", "Table S2 PD Platelet; Suppl. Data u(t)",
+  "Platelet IIV CV%: PLTz, SlPi (estimated); MMT, Alp, ke0, SlPd, Spw, cfr, lPW (fixed)", "40.9, 314; 35, 70, 30, 30, 20, 100, 20", "Table S2 PD Platelet",
+  "Platelet residual: additive (10^9/L, fixed), proportional", "5, 0.152", "Table S2 PD Platelet",
+  "GDF-15 structure: type III indirect response, drug on production", "-", "Suppl. Fig. S1c; Suppl. Data (GDF-15)",
+  "Sg (mL/ng), kout (1/h), gdfZ (pg/mL), kin (pg/h)", "0.00078, 0.08, 2780, 175", "Table S2 PD GDF-15",
+  "GDF-15 IIV CV%: Sg (fixed), kout, gdfZ, kin", "33.4; 90.7, 121, 63.9", "Table S2 PD GDF-15",
+  "GDF-15 residual: additive (pg/mL, fixed), proportional", "0.0118, 0.191", "Table S2 PD GDF-15"
+)
+knitr::kable(trace)
+```
+
+# Pharmacokinetics
+
+CGM097 was given three times weekly (3qw). We represent a week as doses on days
+0, 2 and 4 (48 h apart) and build single-dose and continuous-3qw event tables.
+
+```{r pk-single, fig.cap = "Typical CGM097 plasma concentration after single oral doses (70 kg patient)."}
+sd_doses <- c(80, 300, 700)
+sim_sd <- bind_rows(lapply(sd_doses, function(d) {
+  ev <- bind_rows(
+    tibble(id = 1, time = 0, amt = d, evid = 1, cmt = "depot"),
+    tibble(id = 1, time = seq(0, 48, by = 0.25), amt = 0, evid = 0, cmt = "central")
+  ) |>
+    mutate(WT = 70)
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_pk), ev)) |>
+    mutate(dose = paste(d, "mg"))
+}))
+sim_sd$dose <- factor(sim_sd$dose, levels = paste(sd_doses, "mg"))
+ggplot(sim_sd, aes(time, Cc, colour = dose)) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "CGM097 (ng/mL)", colour = "Dose") +
+  theme_bw()
+```
+
+## Noncompartmental check against Supplementary Table S1
+
+Supplementary Table S1 reports the cycle-1 day-1 (single-dose) noncompartmental
+Cmax and AUClast (0-24 h) by dose. We simulate a 200-patient cohort at each
+dose and compare the simulated median against the reported means.
+
+```{r pk-nca}
+set.seed(84056071)
+rxode2::rxSetSeed(84056071)
+doses <- c(10, 80, 150, 300, 400)
+sim_nca <- bind_rows(lapply(doses, function(d) {
+  coh <- tibble(id = seq_len(200), WT = pmin(pmax(rnorm(200, 70, 12), 45), 120))
+  ev <- bind_rows(
+    tibble(time = 0, amt = d, evid = 1, cmt = "depot"),
+    tibble(time = c(seq(0, 4, by = 0.25), seq(5, 24, by = 0.5)), amt = 0, evid = 0, cmt = "central")
+  )
+  d2 <- tidyr::crossing(coh, ev) |> arrange(id, time, desc(evid))
+  as.data.frame(rxode2::rxSolve(mod_pk, d2)) |> mutate(dosegrp = factor(d))
+}))
+sim_nca$uid <- interaction(sim_nca$dosegrp, sim_nca$id)
+conc <- sim_nca |>
+  filter(!is.na(Cc)) |>
+  transmute(uid, dosegrp, time, Cc)
+dosedf <- sim_nca |>
+  filter(time == 0) |>
+  distinct(uid, .keep_all = TRUE) |>
+  transmute(uid, dosegrp, time = 0, amt = as.numeric(as.character(dosegrp)))
+o_conc <- PKNCAconc(conc, Cc ~ time | dosegrp + uid)
+o_dose <- PKNCAdose(dosedf, amt ~ time | dosegrp + uid)
+nca <- pk.nca(PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+))
+
+nca_med <- as.data.frame(nca) |>
+  group_by(dosegrp, PPTESTCD) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  mutate(dose = as.numeric(as.character(dosegrp)))
+ref_s1 <- tibble::tribble(
+  ~dose, ~cmax, ~auclast,
+  10, 162.23, 1739.93,
+  80, 1705, 25777.65,
+  150, 2170.75, 28371.87,
+  300, 5641.43, 76083.41,
+  400, 4714, 83589.63
+)
+cmp <- bind_rows(
+  nca_med |> filter(PPTESTCD == "cmax") |> left_join(ref_s1 |> select(dose, ref = cmax), by = "dose") |> mutate(param = "Cmax (ng/mL)"),
+  nca_med |> filter(PPTESTCD == "auclast") |> left_join(ref_s1 |> select(dose, ref = auclast), by = "dose") |> mutate(param = "AUClast 0-24 (h*ng/mL)")
+) |>
+  mutate(`% diff` = round(100 * (sim - ref) / ref)) |>
+  transmute(Dose = paste(dose, "mg"), Parameter = param, Simulated = round(sim), `Table S1 mean` = ref, `% diff`)
+knitr::kable(cmp, caption = "Single-dose NCA: simulated median (200/dose) versus Supplementary Table S1 cycle-1 day-1 means.")
+```
+
+AUClast (set by CL/F = 1.62 L/h, on which the prose and Table S2 agree) matches
+Table S1 within about 15% at several dose levels, with wider scatter where the
+reported mean rests on only three to seven patients. Cmax is systematically
+lower than the small-sample means: the central volume governs the peak, and the
+value used here (Table S2 V1/F = 92.6 L) is the higher of the two the paper
+reports (the Results prose quotes 67 L). Using 67 L raises the typical Cmax by
+roughly 40% and closes most of the gap, but Table S2 is the model-derived
+estimate table and is taken as authoritative (see Assumptions and deviations).
+AUClast is the exposure metric that drives both PD models and is reproduced
+well.
+
+```{r pk-checks}
+# Dose-proportionality is exact for this linear model: AUClast / dose is
+# constant across dose levels. This is the tight structural check.
+auc_per_dose <- nca_med |>
+  filter(PPTESTCD == "auclast") |>
+  mutate(ratio = sim / dose)
+stopifnot(sd(auc_per_dose$ratio) / mean(auc_per_dose$ratio) < 0.05)
+# Tmax lands in the text-reported 1.6-4.17 h window.
+tmax_med <- nca_med |> filter(PPTESTCD == "tmax")
+stopifnot(all(tmax_med$sim > 1.6 & tmax_med$sim < 4.2))
+```
+
+# Thrombocytopenia (platelet model)
+
+The platelet model couples the PK to a modified Friberg maturation chain: a
+self-renewing progenitor (`precursor1`) feeds three maturation stages
+(`precursor2-4`) and the circulating platelet pool (`circ_plt`), with a
+systemic feedback on progenitor proliferation and a local feedback between
+stages. CGM097 reduces proliferation through a direct concentration effect and,
+dominantly, through a slow cumulative-exposure effect compartment (`ke0` ~
+3e-8/h), reproducing the delayed, cumulative thrombocytopenia the authors
+observed.
+
+```{r plt-sim}
+rxode2::rxSetSeed(84056072)
+# Continuous 3qw at 300 mg for 16 weeks (regimen 1).
+wk <- 168
+dose_days <- c(0, 48, 96)
+dose_times <- sort(as.numeric(outer(dose_days, (0:15) * wk, "+")))
+obs_times <- seq(0, 16 * wk, by = 12)
+make_ev <- function(cohort) {
+  ev <- bind_rows(
+    tibble(time = dose_times, amt = 300, evid = 1, cmt = "depot"),
+    tibble(time = obs_times, amt = 0, evid = 0, cmt = "central")
+  )
+  tidyr::crossing(cohort, ev) |> arrange(id, time, desc(evid))
+}
+cohort_plt <- tibble(id = seq_len(200), WT = pmin(pmax(rnorm(200, 70, 12), 45), 120))
+sim_plt <- rxode2::rxSolve(mod_plt, make_ev(cohort_plt)) |> as.data.frame()
+typ_plt <- rxode2::rxSolve(rxode2::zeroRe(mod_plt), make_ev(cohort_plt[1, ])) |> as.data.frame()
+sum_plt <- sim_plt |>
+  group_by(time) |>
+  summarise(med = median(circ_plt), lo = quantile(circ_plt, 0.1), hi = quantile(circ_plt, 0.9), .groups = "drop")
+```
+
+```{r plt-fig, fig.cap = "Simulated platelet count under continuous 3qw CGM097 300 mg: median and 80% prediction interval (200 patients), typical-value profile dashed. Delayed-onset thrombocytopenia develops over weeks."}
+ggplot(sum_plt, aes(time / wk, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  geom_line(data = typ_plt, aes(time / wk, circ_plt), linetype = "dashed") +
+  geom_hline(yintercept = 50, linetype = "dotted", colour = "red") +
+  labs(x = "Time (weeks)", y = "Platelets (10^9/L)") +
+  theme_bw()
+```
+
+```{r plt-checks}
+# Baseline is the estimated PLTz.
+stopifnot(abs(typ_plt$circ_plt[1] - 276) < 1)
+# Onset is delayed and cumulative: the typical nadir arrives well after the
+# first dose, not within the first days (a hallmark of this drug class).
+nadir_time <- typ_plt$time[which.min(typ_plt$circ_plt)]
+stopifnot(nadir_time > 2 * wk)
+# The typical profile falls below baseline (drug-induced depletion), and the
+# cohort median at the end of treatment is meaningfully suppressed.
+stopifnot(
+  min(typ_plt$circ_plt) < 0.9 * 276,
+  tail(sum_plt$med, 1) < 276
+)
+```
+
+# GDF-15 biomarker model
+
+GDF-15 kinetics follow a type III indirect-response model in which CGM097
+stimulates the zero-order production rate. The baseline is estimated
+independently of production and turnover (a non-stationary initial condition),
+so the typical profile is not at steady state at time zero.
+
+```{r gdf-sim, fig.cap = "Simulated serum GDF-15 under continuous 3qw CGM097 300 mg: median and 80% prediction interval (200 patients), typical-value profile dashed. GDF-15 is induced above baseline."}
+rxode2::rxSetSeed(84056073)
+# Four weeks is enough to show the induction and its fluctuation with dosing.
+gdf_doses <- sort(as.numeric(outer(dose_days, (0:3) * wk, "+")))
+gdf_obs <- seq(0, 4 * wk, by = 3)
+make_ev_gdf <- function(cohort) {
+  ev <- bind_rows(
+    tibble(time = gdf_doses, amt = 300, evid = 1, cmt = "depot"),
+    tibble(time = gdf_obs, amt = 0, evid = 0, cmt = "central")
+  )
+  tidyr::crossing(cohort, ev) |> arrange(id, time, desc(evid))
+}
+cohort_gdf <- tibble(id = seq_len(200), WT = pmin(pmax(rnorm(200, 70, 12), 45), 120))
+sim_gdf <- rxode2::rxSolve(mod_gdf, make_ev_gdf(cohort_gdf)) |> as.data.frame()
+typ_gdf <- rxode2::rxSolve(rxode2::zeroRe(mod_gdf), make_ev_gdf(cohort_gdf[1, ])) |> as.data.frame()
+sum_gdf <- sim_gdf |>
+  group_by(time) |>
+  summarise(med = median(gdf), lo = quantile(gdf, 0.1), hi = quantile(gdf, 0.9), .groups = "drop")
+ggplot(sum_gdf, aes(time / wk, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  geom_line(data = typ_gdf, aes(time / wk, gdf), linetype = "dashed") +
+  geom_hline(yintercept = 2780, linetype = "dotted") +
+  labs(x = "Time (weeks)", y = "Serum GDF-15 (pg/mL)") +
+  theme_bw()
+```
+
+```{r gdf-checks}
+# Baseline is the estimated gdfZ.
+stopifnot(abs(typ_gdf$gdf[1] - 2780) < 1)
+# CGM097 induces GDF-15 above baseline (drug stimulation of production).
+fold <- max(typ_gdf$gdf) / 2780
+stopifnot(fold > 1.5)
+# The induction is biologically plausible (a few-fold), not runaway.
+stopifnot(fold < 20)
+```
+
+The typical fold increase in GDF-15 at this dose is
+`r round(max(typ_gdf$gdf) / 2780, 1)`-fold, consistent with the paper's finding
+of a dose-related GDF-15 induction (Figure 2c; Results, "Pharmacokinetics and
+pharmacodynamics").
+
+# Assumptions and deviations
+
+* **Three files, one paper.** Bauer 2021 fitted the PK, platelet and GDF-15
+  models sequentially (PK as the driver for each PD model). They are packaged as
+  three single-output models sharing this vignette, mirroring the author's
+  structure.
+* **PK text-versus-table conflict.** The Results prose quotes Vc/F = 67 L,
+  ka = 1.42 /h and Tlag = 0.39 h, whereas Supplementary Table S2 (the
+  model-derived estimate table carrying RSE% and IIV) reports V1/F = 92.6,
+  ka = 2.05 and Tlag = 0.383; CL/F agrees (1.62 L/h). Table S2 is taken as
+  authoritative. The noncompartmental check above shows the larger V1/F
+  under-predicts the observed Cmax; the 67 L prose value would reproduce Cmax
+  better. AUClast, driven by the agreed CL/F, is reproduced well and drives both
+  PD models.
+* **Reference weight.** The body-weight effect on V1/F (power 1.12) has no
+  reference weight stated in the paper; the standard 70 kg is assumed.
+* **Lagged absorption.** The Supplementary Data write the absorption as a delay
+  on the gut compartment, `dQg/dt = -ka*Qg(t - tau)`. This is mathematically a
+  lag of `tau = Tlag` followed by first-order absorption and is implemented with
+  rxode2's dosing lag, `alag(depot) <- Tlag`.
+* **Concentration units.** Doses are in mg and V in L, giving mg/L = ug/mL;
+  `Cc` is multiplied by 1000 to report ng/mL, matching the assay (LLOQ ~1
+  ng/mL).
+* **Platelet transfusions.** The 20 observed transfusion events enter the
+  circulating compartment as an input of a fixed increment Alp = 27.8 x 10^9/L
+  (Supplementary Data `u(t)`). In the packaged model this is a dose into
+  `circ_plt` scaled by `f(circ_plt) <- alp`; the typical-value simulations above
+  include no transfusions.
+* **Fixed inter-individual variability.** Several platelet-model IIV terms (MMT,
+  Alp, ke0, SlPd, Spw, cfr, lPW) and the GDF-15 Sg IIV were fixed during
+  estimation (Supplementary Table S2, footnote a); SlPi was estimated with a
+  fixed typical value. These are encoded with `fixed()`. SEP had its IIV fixed
+  to zero (footnote b) and carries no eta.
+* **GDF-15 output name.** The GDF-15 state / output is named `gdf`, a
+  paper-mechanistic biomarker that is not one of the canonical drug-concentration
+  (`Cc`) or registered PD output names, so `checkModelConventions()` emits a
+  single-output naming note for this model. It is retained because GDF-15 is not
+  a drug concentration and renaming to `Cc` would misstate the output.
+* **Non-stationary GDF-15 baseline.** Baseline GDF-15 (gdfZ) is estimated
+  independently of kin/kout, so with no drug the typical profile drifts from its
+  initial value rather than holding a steady state, as the authors specified.

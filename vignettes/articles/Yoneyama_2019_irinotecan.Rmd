@@ -59,7 +59,7 @@ cat("**Human QST model.** ", human$description, "\n", sep = "")
 | Villus enterocyte migration stages | 5 (`ent1` to `ent5`) | 5 (`ent1` to `ent5`) |
 | Tolerance development | 4-stage transit chain (`moderator1` to `moderator4`; `kt`, `tol`) | Removed |
 | Baseline citrulline / `kout` | `90,100 nM` / `8.52 1/day` | `40,000 nM` / `18.6 1/day` |
-| Cytotoxicity `kkill` / feedback `gamma` | `12.6 1/uM/day` / `0.602` | `11.0 1/uM/day` / `0.301` |
+| Cytotoxicity `kkill` / feedback `pow_feedback` | `12.6 1/uM/day` / `0.602` | `11.0 1/uM/day` / `0.301` |
 | Variability | IIV on `Dmaxp`, `Vmax`, `CLm` (with `Cov(Vmax, CLm)`), `BL`; proportional RUV on `Cc`, `Cc_sn38`, `citrulline` | Deterministic typical-value projection (no IIV, no RUV) |
 
 # Population
@@ -81,7 +81,7 @@ fitted. Human PK parameters were fixed to the Klein et al. (2002) population
 model (Table 2; Figure S1B), human intestinal cell dynamics to Shankaran et al.
 (2018), and human plasma citrulline turnover to Crenn et al. (2008) and Moinard
 et al. (2008). Only `kkill` was calibrated against published mean duodenal
-villus area loss after cancer chemotherapy (Keefe et al. 2000), and `gamma` was
+villus area loss after cancer chemotherapy (Keefe et al. 2000), and `pow_feedback` was
 set to half the rat estimate (`0.602 / 2 = 0.301`) to reflect slower human
 enterocyte proliferation. Predictions were evaluated against clinical diarrhea
 time courses for 125 mg/m^2 weekly (4 weeks on / 2 weeks off; Shankaran et al.
@@ -109,16 +109,16 @@ All per-parameter origins are recorded as inline comments in
 | `lvp` | `log(0.229)` (`0.229 L/kg`) | `0.229 L/kg` (14.2% RSE) | Table 1; Supp 6 `TH5` |
 | `lka` | `fixed(log(10 * 24))` (`240 1/day`) | `10 1/hour` (NA) | Table 1; Supp 6 `TH3 = 240 FIX` |
 | `ldmaxp` | `log(430)` (`430 mg/kg`) | `430 mg/kg` (20.0% RSE) | Table 1 (Irinotecan TK) |
-| `ldmp` | `log(458)` (`458 mg/kg`) | `458 mg/kg` (19.1% RSE) | Table 1; Supp 6 `TH8` |
+| `led50_presystemic_irinotecan` | `log(458)` (`458 mg/kg`) | `458 mg/kg` (19.1% RSE) | Table 1; Supp 6 `TH8` |
 | `lcl_sn38` | `log(0.464 * 24)` (`11.136 L/day/kg`) | `0.464 L/hour/kg` (4.6% RSE) | Table 1 (SN-38 TK) |
 | `lvc_sn38` | `fixed(log(0.01))` (`0.01 L/kg`) | `0.01 L/kg` (NA) | Table 1; Supp 6 `TH11 = 0.01 FIX` |
 | `lfm_sn38` | `log(0.00275)` (`0.00275`) | `0.00275` (19.5% RSE) | Table 1 (SN-38 TK) |
 | `lka_sn38` | `log(1.47 * 24)` (`35.28 1/day`) | `1.47 1/hour` (18.0% RSE) | Table 1 (SN-38 TK) |
 | `ldmaxm` | `log(0.021)` (`0.021 mg/kg`) | `0.021 mg/kg` (21.2% RSE) | Table 1 (SN-38 TK) |
-| `ldmm` | `log(4.16)` (`4.16 mg/kg`) | `4.16 mg/kg` (38.5% RSE) | Table 1 (SN-38 TK) |
-| `lsc_ss`, `lk_sc`, `lk_ppc`, `lk_ent`, `cv_ratio` | `fixed`: `10`, `1.5`, `2`, `2.25`, `7` | `10`, `1.5`, `2`, `2.25`, `7` (NA) | Table 1; Supp 6 `TH16-TH20 FIX` |
+| `led50_presystemic_sn38` | `log(4.16)` (`4.16 mg/kg`) | `4.16 mg/kg` (38.5% RSE) | Table 1 (SN-38 TK) |
+| `lrbase_stem`, `lkgrow_stem`, `lk_ppc`, `lk_ent`, `cv_ratio` | `fixed`: `10`, `1.5`, `2`, `2.25`, `7` | `10`, `1.5`, `2`, `2.25`, `7` (NA) | Table 1; Supp 6 `TH16-TH20 FIX` |
 | `lkkill` | `log(12.6)` (`12.6 1/uM/day`) | `12.6 1/day/uM` (5.3% RSE) | Table 1 (TD) |
-| `lgamma` | `log(0.602)` (`0.602`) | `0.602` (30.6% RSE) | Table 1 (TD) |
+| `lpow_feedback` | `log(0.602)` (`0.602`) | `0.602` (30.6% RSE) | Table 1 (TD) |
 | `hill` | `fixed(1)` | `1` (NA) | Table 1; Supp 6 `TH27 = 1 FIX` |
 | `lrbase` | `log(90100)` (`90,100 nM`) | `90,100 nM` (1.4% RSE) | Table 1 (TD) |
 | `lkout`, `lktol`, `ltol_coef` | `fixed`: `8.52`, `0.256`, `34,400` | `8.52`, `0.256`, `34,400` (NA) | Table 1; Supp 6 `TH24-TH26 FIX` |
@@ -136,9 +136,9 @@ All per-parameter origins are recorded as inline comments in
 | `lkel`, `lk12`, `lk21`, `lk13`, `lk31` | `fixed(log(val * 24))` (`1/day`) | `4.56`, `57.8`, `2.58`, `1.96`, `0.0812 1/h` | Table 2; Figure S1B (Klein 2002) |
 | `lvc`, `lvc_sn38` | `fixed(log(5.52))`, `fixed(log(200))` (`L`) | `5.52 L`, `200 L` | Table 2 (Klein 2002) |
 | `lkel_sn38`, `lk12_sn38`, `lk21_sn38` | `fixed(log(val * 24))` (`1/day`) | `2.52`, `2.6`, `0.0584 1/h` | Table 2; Figure S1B (Klein 2002) |
-| `lsc_ss`, `lk_sc`, `lk_ppc`, `lk_ent`, `cv_ratio` | `fixed`: `10`, `0.333`, `0.75`, `1.25`, `7` | `10`, `0.333`, `0.75`, `1.25`, `7` | Table 2 (Shankaran 2018) |
+| `lrbase_stem`, `lkgrow_stem`, `lk_ppc`, `lk_ent`, `cv_ratio` | `fixed`: `10`, `0.333`, `0.75`, `1.25`, `7` | `10`, `0.333`, `0.75`, `1.25`, `7` | Table 2 (Shankaran 2018) |
 | `lkkill` | `log(11.0)` (`11.0 1/uM/day`) | `11.0 1/day/uM` (`0.0328`) | Table 2; calibrated to Keefe 2000 |
-| `lgamma` | `fixed(log(0.301))` | `0.301` | Table 2 (`0.602 / 2`) |
+| `lpow_feedback` | `fixed(log(0.301))` | `0.301` | Table 2 (`0.602 / 2`) |
 | `hill`, `lrbase`, `lkout` | `fixed`: `1`, `40,000 nM`, `18.6 1/day` | `1`, `40,000 nM`, `18.6 1/day` | Table 2 |
 | Human PK + crypt-villus + citrulline ODEs | 17 states (`nPPC = 5`, tolerance removed) | Supplement 7 lines 47-51 | Supplement 7 & Figure S1B |
 

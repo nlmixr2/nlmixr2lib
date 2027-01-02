@@ -26,7 +26,8 @@ library(PKNCA)
 # Model and source
 
 * Citation: `r rxode2::rxode(readModelDb("Wang_2025_serplulimab"))$reference`
-* Description: `r rxode2::rxode(readModelDb("Wang_2025_serplulimab"))$description`
+* Description (PopPK): `r rxode2::rxode(readModelDb("Wang_2025_serplulimab"))$description`
+* Companion Cox OS models: `Wang_2025_serplulimab_os_cavg` (Table S4 Run17, driven by first-dose `Cavg1`) and `Wang_2025_serplulimab_os_ctrough` (Table S4 Run19, driven by first-dose `Cmin1`)
 * Article: <https://doi.org/10.1111/cts.70322>
 
 Serplulimab (HLX10) is a fully humanized IgG4 anti-PD-1 monoclonal antibody.
@@ -776,35 +777,352 @@ The simulated ratios reproduce the published forest plot's central claim: no
 covariate subgroup moves steady-state exposure outside the 0.8-1.25 band, so
 none of weight, albumin, sex or tumour type warrants a dose adjustment.
 
-# Exposure-response analysis (documented, not encoded)
+# Exposure-response: Cox models for overall survival
 
-Wang 2025's second half is an E-R analysis, which this package does **not**
-ship as a model file - see the Errata below for why. The findings are recorded
-here because they are the paper's headline result.
+Wang 2025's second half evaluates exposure-safety across all eight trials and
+exposure-efficacy in the Phase III ASTRUM-005 ES-SCLC cohort (`n = 389`):
 
 * **Safety** (all eight trials, 0.3-10 mg/kg): the incidence of grade >= 3
   TEAEs, grade >= 3 ADRs, serious AEs, AEs of special interest and
   immune-related AEs showed no monotonic increase with `Cmax1` (Figure 2) or
   `Cavg1` (Figure S6).
-* **Efficacy** (ASTRUM-005, n = 389): PFS showed no E-R trend when stratified
-  by the median of `Cmin1` or `Cavg1`. OS *appeared* to favour the
-  high-exposure group, but a Cox proportional-hazards analysis attributed that
-  to confounding - baseline LDH and tumour burden are imbalanced across
-  exposure quartiles (Table S5) and are themselves significant OS predictors,
-  while exposure is not.
+* **Efficacy** (ASTRUM-005, `n = 389`): PFS showed no E-R trend when stratified
+  by the median of `Cmin1` or `Cavg1` (Figure 3A-B). OS *appeared* to favour
+  the high-exposure group (Figure 3C-D), but multivariate Cox
+  proportional-hazards analysis attributed that to confounding - baseline LDH
+  and tumour burden are imbalanced across exposure quartiles (Table S5) and are
+  themselves significant OS predictors, while first-dose exposure is not.
+
+Both final Cox proportional-hazards models from Supporting Information Table S4
+are packaged alongside the PopPK model as algebraic relative-hazard models
+(**no baseline hazard is encoded**, as the semiparametric Cox fit leaves
+\(h_0(t)\) unspecified and the paper prints none):
+
+* `Wang_2025_serplulimab_os_cavg` (Table S4 **Run17**): driven by `CAV`
+  (`Cavg1`, ug/mL), `LDH` (U/L), and `TUMSZ` (`TUMBUR`, mm), centred at the
+  Figure S7 reference patient (`36.6 ug/mL`, `248.4 U/L`, `117.7 mm`).
+* `Wang_2025_serplulimab_os_ctrough` (Table S4 **Run19**): driven by `CTROUGH`
+  (`Cmin1`, ug/mL), `LDH` (U/L), and `TUMSZ` (`TUMBUR`, mm), centred at the
+  Figure 4 reference patient (`21.3 ug/mL`, `248.4 U/L`, `117.7 mm`).
+
+## Source trace for the Cox OS models
+
+```{r cox-source-trace}
+cox_trace <- tibble::tribble(
+  ~Model,   ~Quantity,          ~Value,      ~`Source location`,
+  "Run17",  "cov_cav_haz",        "-0.5117",   "Table S4 Run17 'log(Cavg1)': beta -0.5117 (95% CI -1.3681, 0.3448), exp(beta) 0.5995, Wald p = 0.2416",
+  "Run17",  "cov_ldh_haz",        "1.0772",    "Table S4 Run17 'log(LDH)': beta 1.0772 (95% CI 0.7503, 1.4041), exp(beta) 2.9365, Wald p < 0.0010",
+  "Run17",  "cov_tumsz_haz",      "0.4632",    "Table S4 Run17 'log(TUMBUR)': beta 0.4632 (95% CI 0.0959, 0.8306), exp(beta) 1.5892, Wald p = 0.0135",
+  "Run17",  "Reference patient","36.6 / 248.4 / 117.7", "Figure S7: Cavg1 36.6 ug/mL (P05-P95 27.3-52.9), LDH 248.4 U/L (158.3-695.6), TUMBUR 117.7 mm (40.8-212.2)",
+  "Run19",  "cov_ctrough_haz",    "-0.5384",   "Table S4 Run19 'log(Cmin1)': beta -0.5384 (95% CI -1.1690, 0.0922), exp(beta) 0.5837, Wald p = 0.0943",
+  "Run19",  "cov_ldh_haz",        "1.0558",    "Table S4 Run19 'log(LDH)': beta 1.0558 (95% CI 0.7296, 1.3821), exp(beta) 2.8744, Wald p < 0.0010",
+  "Run19",  "cov_tumsz_haz",      "0.4554",    "Table S4 Run19 'log(TUMBUR)': beta 0.4554 (95% CI 0.0888, 0.8219), exp(beta) 1.5768, Wald p = 0.0149",
+  "Run19",  "Reference patient","21.3 / 248.4 / 117.7", "Figure 4: Cmin1 21.3 ug/mL (P05-P95 13.4-32.6), LDH 248.4 U/L (158.3-695.6), TUMBUR 117.7 mm (40.8-212.2)",
+  "Both",   "Hazard equation",  "`h_i(t) = h_0(t) * exp(b1*log(X_i) + b2*log(LDH) + b3*log(TUMBUR))`", "Section 3.4 and Supporting Information Section 2; model building in Tables S2-S3"
+)
+
+knitr::kable(cox_trace, caption = "Source trace for Wang_2025_serplulimab_os_cavg (Run17) and Wang_2025_serplulimab_os_ctrough (Run19).")
+```
+
+## Reproducing Table S4 hazard ratios from the packaged models
+
+Both Cox models are algebraic and deterministic (no ODE, no dose, no random
+effects). Evaluating each model at the reference patient returns `hr = 1`, and
+stepping each predictor by one natural-log unit (`ref * exp(1)`) reproduces
+the `exp(beta)` column of Table S4 to the printed four-decimal precision.
 
 ```{r cox-table}
+mod_os_cavg    <- readModelDb("Wang_2025_serplulimab_os_cavg")
+mod_os_ctrough <- readModelDb("Wang_2025_serplulimab_os_ctrough")
+
+hr_eval <- function(model, covs) {
+  ev <- data.frame(id = 1L, time = seq_len(nrow(covs)), amt = 0, evid = 0L, covs)
+  out <- rxode2::rxSolve(model, events = ev, returnType = "data.frame")
+  stopifnot(nrow(out) == nrow(covs), !anyNA(out$hr))
+  out$hr
+}
+
+# Reference patients from Figure S7 (Run17) and Figure 4 (Run19).
+ref_cavg <- 36.6; ref_cmin <- 21.3; ref_ldh <- 248.4; ref_tumsz <- 117.7
+
+hr_run17 <- hr_eval(
+  mod_os_cavg,
+  data.frame(
+    CAV   = c(ref_cavg, ref_cavg * exp(1), ref_cavg,          ref_cavg),
+    LDH   = c(ref_ldh,  ref_ldh,           ref_ldh * exp(1),  ref_ldh),
+    TUMSZ = c(ref_tumsz, ref_tumsz,        ref_tumsz,         ref_tumsz * exp(1))
+  )
+)
+
+hr_run19 <- hr_eval(
+  mod_os_ctrough,
+  data.frame(
+    CTROUGH = c(ref_cmin, ref_cmin * exp(1), ref_cmin,          ref_cmin),
+    LDH     = c(ref_ldh,  ref_ldh,           ref_ldh * exp(1),  ref_ldh),
+    TUMSZ   = c(ref_tumsz, ref_tumsz,        ref_tumsz,         ref_tumsz * exp(1))
+  )
+)
+
+cox_tbl <- tibble::tribble(
+  ~Model,   ~Predictor,     ~beta,     ~Published_HR, ~`95% CI`,          ~`Wald p`,
+  "Run17",  "log(Cavg1)",   -0.5117,   0.5995,        "-1.3681, 0.3448",  "0.2416",
+  "Run17",  "log(LDH)",      1.0772,   2.9365,        "0.7503, 1.4041",   "<0.0010",
+  "Run17",  "log(TUMBUR)",   0.4632,   1.5892,        "0.0959, 0.8306",   "0.0135",
+  "Run19",  "log(Cmin1)",   -0.5384,   0.5837,        "-1.1690, 0.0922",  "0.0943",
+  "Run19",  "log(LDH)",      1.0558,   2.8744,        "0.7296, 1.3821",   "<0.0010",
+  "Run19",  "log(TUMBUR)",   0.4554,   1.5768,        "0.0888, 0.8219",   "0.0149"
+) |>
+  dplyr::mutate(
+    Packaged_HR = c(hr_run17[-1], hr_run19[-1]),
+    pct_diff    = 100 * (Packaged_HR / Published_HR - 1)
+  )
+
+cox_tbl |>
+  dplyr::mutate(
+    Packaged_HR = round(Packaged_HR, 4),
+    pct_diff    = round(pct_diff, 4)
+  ) |>
+  dplyr::rename(
+    "Published exp(beta)" = Published_HR,
+    "Packaged HR"         = Packaged_HR,
+    "Difference (%)"      = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Wang 2025 Table S4 hazard ratios (per natural-log unit) reproduced from the packaged Cox models."
+  )
+
+# Deterministic: agreement is limited only by 4-decimal rounding in Table S4.
+stopifnot(
+  abs(hr_run17[1] - 1) < 1e-12,
+  abs(hr_run19[1] - 1) < 1e-12,
+  max(abs(cox_tbl$pct_diff)) < 0.05
+)
+```
+
+## Hazard ratios at the 5th and 95th percentiles (Figures 4 and S7)
+
+Figure 4 (`Run19`, `Cmin1`) and Figure S7 (`Run17`, `Cavg1`) evaluate each
+predictor at its 5th and 95th percentiles against the reference patient.
+Evaluating the packaged models directly reveals a plotting error in both
+published figures: the paper's figure script evaluated
+\(\exp(\beta \ln(\text{ref} / x)) = 1 / \mathrm{HR}(x)\) and labelled
+`ref / P05` as P95 (red square) and `ref / P95` as P05 (blue square). For
+example, at P95 LDH (`695.6` vs `248.4 U/L`), the fitted Run19 model gives
+\((695.6 / 248.4)^{1.0558} = 2.97\), whereas Figure 4 prints
+\((248.4 / 158.3)^{1.0558} = 1.61\) as P95 and \((248.4 / 695.6)^{1.0558} = 0.34\)
+as P05. The table below checks both the true model hazard ratios and the exact
+reciprocal relationship against every printed value in Figures 4 and S7.
+
+```{r cox-fig4-figs7, fig.width = 7.5, fig.height = 4.2}
+p_grid <- tibble::tribble(
+  ~Model,  ~Covariate,       ~Ref,   ~P05,  ~P95,  ~Printed_P95, ~Printed_P05,
+  "Run19", "Cmin1 (ug/mL)",  21.3,   13.4,   32.6,  0.78,         1.26,
+  "Run19", "TUMSZ (mm)",    117.7,   40.8,  212.2,  1.62,         0.76,
+  "Run19", "LDH (U/L)",     248.4,  158.3,  695.6,  1.61,         0.34,
+  "Run17", "Cavg1 (ug/mL)",  36.6,   27.3,   52.9,  0.86,         1.21,
+  "Run17", "TUMSZ (mm)",    117.7,   40.8,  212.2,  1.63,         0.76,
+  "Run17", "LDH (U/L)",     248.4,  158.3,  695.6,  1.62,         0.33
+)
+
+hr_p05 <- c(
+  hr_eval(mod_os_ctrough, data.frame(CTROUGH = c(13.4, ref_cmin, ref_cmin),
+                                     LDH     = c(ref_ldh, ref_ldh, 158.3),
+                                     TUMSZ   = c(ref_tumsz, 40.8, ref_tumsz))),
+  hr_eval(mod_os_cavg,    data.frame(CAV     = c(27.3, ref_cavg, ref_cavg),
+                                     LDH     = c(ref_ldh, ref_ldh, 158.3),
+                                     TUMSZ   = c(ref_tumsz, 40.8, ref_tumsz)))
+)
+
+hr_p95 <- c(
+  hr_eval(mod_os_ctrough, data.frame(CTROUGH = c(32.6, ref_cmin, ref_cmin),
+                                     LDH     = c(ref_ldh, ref_ldh, 695.6),
+                                     TUMSZ   = c(ref_tumsz, 212.2, ref_tumsz))),
+  hr_eval(mod_os_cavg,    data.frame(CAV     = c(52.9, ref_cavg, ref_cavg),
+                                     LDH     = c(ref_ldh, ref_ldh, 695.6),
+                                     TUMSZ   = c(ref_tumsz, 212.2, ref_tumsz)))
+)
+
+p_check <- p_grid |>
+  dplyr::mutate(
+    Model_HR_P05 = hr_p05,
+    Model_HR_P95 = hr_p95,
+    Inv_P05      = 1 / hr_p05,
+    Inv_P95      = 1 / hr_p95
+  )
+
+p_check |>
+  dplyr::mutate(dplyr::across(c(Model_HR_P05, Model_HR_P95, Inv_P05, Inv_P95), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Model HR (P05)" = Model_HR_P05,
+    "Model HR (P95)" = Model_HR_P95,
+    "1/HR(P05)"      = Inv_P05,
+    "Fig printed P95"= Printed_P95,
+    "1/HR(P95)"      = Inv_P95,
+    "Fig printed P05"= Printed_P05
+  ) |>
+  knitr::kable(
+    caption = "Packaged model HRs at P05 and P95 vs. Figure 4 (Run19) and Figure S7 (Run17). Every printed figure value equals 1 / HR at the opposite percentile."
+  )
+
+# Deterministic: confirms both the natural-log transform and the exact
+# reciprocal-and-swapped formula behind every printed number in Figures 4 & S7.
+stopifnot(
+  max(abs(p_check$Inv_P05 - p_check$Printed_P95)) < 0.015,
+  max(abs(p_check$Inv_P95 - p_check$Printed_P05)) < 0.015,
+  all(p_check$Model_HR_P95[p_check$Covariate == "LDH (U/L)"] > 2.9),
+  all(p_check$Model_HR_P95[p_check$Covariate == "TUMSZ (mm)"] > 1.3)
+)
+
+forest_cox <- p_check |>
+  dplyr::select(Model, Covariate, P05 = Model_HR_P05, P95 = Model_HR_P95) |>
+  tidyr::pivot_longer(c(P05, P95), names_to = "Percentile", values_to = "HR")
+
+ggplot(forest_cox, aes(x = HR, y = Covariate, colour = Percentile, shape = Percentile)) +
+  geom_vline(xintercept = 1, linetype = "dashed") +
+  geom_point(size = 3) +
+  scale_x_log10(breaks = c(0.5, 0.75, 1, 1.5, 2, 3)) +
+  facet_wrap(~ Model, scales = "free_y") +
+  labs(
+    x = "Model hazard ratio relative to reference patient",
+    y = NULL,
+    title = "Packaged Cox OS hazard ratios at P05 and P95 (compare Figures 4 and S7)",
+    subtitle = "Evaluated directly from Table S4 coefficients without the figures' inverted-ratio plotting bug"
+  ) +
+  theme_bw()
+```
+
+## Relative hazard against exposure and in the virtual ES-SCLC cohort
+
+Using the first-dose exposure drivers (`Cavg1` and `Cmin1`) regenerated from
+the companion PopPK model `Wang_2025_serplulimab` in the 150-subject virtual
+ES-SCLC cohort above, we evaluate both packaged Cox models across the exposure
+range and across the virtual cohort. At reference baseline LDH and tumour
+burden, the relative hazard varies weakly across the entire observed exposure
+span (and is not statistically significant in either model), whereas moving
+baseline LDH from its 5th to 95th percentile shifts the hazard by nearly
+five-fold.
+
+```{r cox-exposure-curve, fig.width = 7.5, fig.height = 4.2}
+ldh_levels <- tibble::tibble(
+  LDH_label = factor(c("LDH P05 (158.3 U/L)", "LDH Ref (248.4 U/L)", "LDH P95 (695.6 U/L)"),
+                     levels = c("LDH P05 (158.3 U/L)", "LDH Ref (248.4 U/L)", "LDH P95 (695.6 U/L)")),
+  LDH       = c(158.3, ref_ldh, 695.6)
+)
+
+grid_cavg <- tidyr::crossing(
+  exposure = seq(18, 72, length.out = 60),
+  ldh_levels
+)
+grid_cavg$hr <- hr_eval(
+  mod_os_cavg,
+  data.frame(CAV = grid_cavg$exposure, LDH = grid_cavg$LDH, TUMSZ = ref_tumsz)
+)
+grid_cavg$panel <- "Run17: Cavg1 (ug/mL)"
+
+grid_cmin <- tidyr::crossing(
+  exposure = seq(7, 52, length.out = 60),
+  ldh_levels
+)
+grid_cmin$hr <- hr_eval(
+  mod_os_ctrough,
+  data.frame(CTROUGH = grid_cmin$exposure, LDH = grid_cmin$LDH, TUMSZ = ref_tumsz)
+)
+grid_cmin$panel <- "Run19: Cmin1 (ug/mL)"
+
+rug_df <- dplyr::bind_rows(
+  tibble::tibble(panel = "Run17: Cavg1 (ug/mL)", exposure = sclc_exposure$Cavg1),
+  tibble::tibble(panel = "Run19: Cmin1 (ug/mL)", exposure = sclc_exposure$Cmin1)
+)
+
+ggplot(dplyr::bind_rows(grid_cavg, grid_cmin),
+       aes(x = exposure, y = hr, colour = LDH_label)) +
+  geom_hline(yintercept = 1, linetype = "dotted", colour = "grey50") +
+  geom_line(linewidth = 0.9) +
+  geom_rug(data = rug_df, aes(x = exposure), inherit.aes = FALSE, alpha = 0.35) +
+  scale_y_log10() +
+  facet_wrap(~ panel, scales = "free_x") +
+  labs(
+    x = "First-dose serplulimab exposure (ug/mL)",
+    y = "Relative hazard of death (hr)",
+    colour = "Baseline LDH (TUMSZ at 117.7 mm)",
+    title = "Cox relative hazard across exposure and baseline LDH",
+    caption = "Curves: packaged Cox models; rug: virtual ES-SCLC exposures regenerated from Wang_2025_serplulimab."
+  ) +
+  theme_bw()
+```
+
+```{r cox-virtual-cohort}
+set.seed(20250731)
+n_sclc <- nrow(sclc_exposure)
+
+# Draw virtual baseline LDH and TUMSZ matched to Table 1 / Figure 4 ES-SCLC
+# medians (248.4 U/L, 117.7 mm) and ranges (116-2239 U/L, 13.8-323 mm).
+# sdlog = 0.45 (LDH) and 0.50 (TUMSZ) approximate the Figure 4 P05-P95 spans.
+er_cohort <- sclc_exposure |>
+  dplyr::mutate(
+    LDH   = pmin(pmax(rlnorm(n_sclc, meanlog = log(ref_ldh),   sdlog = 0.45), 116),  2239),
+    TUMSZ = pmin(pmax(rlnorm(n_sclc, meanlog = log(ref_tumsz), sdlog = 0.50), 13.8), 323)
+  )
+
+er_cohort$hr_cavg_exp_only <- hr_eval(
+  mod_os_cavg,
+  data.frame(CAV = er_cohort$Cavg1, LDH = ref_ldh, TUMSZ = ref_tumsz)
+)
+er_cohort$hr_cavg_full <- hr_eval(
+  mod_os_cavg,
+  data.frame(CAV = er_cohort$Cavg1, LDH = er_cohort$LDH, TUMSZ = er_cohort$TUMSZ)
+)
+er_cohort$hr_cmin_exp_only <- hr_eval(
+  mod_os_ctrough,
+  data.frame(CTROUGH = er_cohort$Cmin1, LDH = ref_ldh, TUMSZ = ref_tumsz)
+)
+er_cohort$hr_cmin_full <- hr_eval(
+  mod_os_ctrough,
+  data.frame(CTROUGH = er_cohort$Cmin1, LDH = er_cohort$LDH, TUMSZ = er_cohort$TUMSZ)
+)
+
+er_summary <- dplyr::bind_rows(
+  er_cohort |>
+    dplyr::mutate(Quartile = cut(Cavg1, quantile(Cavg1, probs = seq(0, 1, 0.25)),
+                                 include.lowest = TRUE, labels = paste0("Q", 1:4))) |>
+    dplyr::group_by(Quartile) |>
+    dplyr::summarise(
+      Model = "Run17 (Cavg1)",
+      N = dplyr::n(),
+      `Median exposure (ug/mL)` = median(Cavg1),
+      `Median hr (exposure only)` = median(hr_cavg_exp_only),
+      `Median hr (with LDH + TUMSZ)` = median(hr_cavg_full),
+      .groups = "drop"
+    ),
+  er_cohort |>
+    dplyr::mutate(Quartile = cut(Cmin1, quantile(Cmin1, probs = seq(0, 1, 0.25)),
+                                 include.lowest = TRUE, labels = paste0("Q", 1:4))) |>
+    dplyr::group_by(Quartile) |>
+    dplyr::summarise(
+      Model = "Run19 (Cmin1)",
+      N = dplyr::n(),
+      `Median exposure (ug/mL)` = median(Cmin1),
+      `Median hr (exposure only)` = median(hr_cmin_exp_only),
+      `Median hr (with LDH + TUMSZ)` = median(hr_cmin_full),
+      .groups = "drop"
+    )
+)
+
 knitr::kable(
-  tibble::tribble(
-    ~Model,   ~Predictor,     ~beta,     ~`exp(beta)`, ~`95% CI`,          ~`Wald p`,
-    "Run17",  "log(Cavg1)",   -0.5117,   0.5995,       "-1.3681, 0.3448",  "0.2416",
-    "Run17",  "log(LDH)",      1.0772,   2.9365,       "0.7503, 1.4041",   "<0.0010",
-    "Run17",  "log(TUMBUR)",   0.4632,   1.5892,       "0.0959, 0.8306",   "0.0135",
-    "Run19",  "log(Cmin1)",   -0.5384,   0.5837,       "-1.1690, 0.0922",  "0.0943",
-    "Run19",  "log(LDH)",      1.0558,   2.8744,       "0.7296, 1.3821",   "<0.0010",
-    "Run19",  "log(TUMBUR)",   0.4554,   1.5768,       "0.0888, 0.8219",   "0.0149"
-  ),
-  caption = "Wang 2025 Table S4: Cox proportional-hazards analysis of exposure and overall survival. Exposure is not significant in either model; LDH and tumour burden are."
+  er_summary,
+  digits = 2,
+  caption = "Virtual ES-SCLC cohort (n = 150) relative hazard by simulated first-dose exposure quartile from Wang_2025_serplulimab."
+)
+
+# Verify finite, positive relative hazards across all virtual subjects and the
+# expected negative exposure slope when LDH and TUMSZ are held at reference.
+stopifnot(
+  !anyNA(er_cohort$hr_cavg_full),
+  !anyNA(er_cohort$hr_cmin_full),
+  all(er_cohort$hr_cavg_full > 0),
+  all(er_cohort$hr_cmin_full > 0),
+  er_summary$`Median hr (exposure only)`[4] < er_summary$`Median hr (exposure only)`[1],
+  er_summary$`Median hr (exposure only)`[8] < er_summary$`Median hr (exposure only)`[5]
 )
 ```
 
@@ -843,9 +1161,25 @@ knitr::kable(
   cohort has no missing covariates.
 * **Signed Emax.** `Emax` is negative (-0.364) and the paper estimates it
   directly (`Emax_i = -0.364 + eta`), so it is carried bare as the registered
-  signed `cl_time_max` (`inst/references/parameter-names.md`,
+  signed `cl_time_max` (`data-raw/registers/parameters/`,
   sigmoidal-in-time clearance family), which `checkModelConventions()` does
   not flag for log transformation.
+* **Centring and baseline hazard of the Cox OS models.** Both Cox models
+  (`Wang_2025_serplulimab_os_cavg` and `Wang_2025_serplulimab_os_ctrough`)
+  centre their natural-log predictors at the paper's Figure S7 / Figure 4
+  reference patient (`Cavg1 = 36.6 ug/mL`, `Cmin1 = 21.3 ug/mL`,
+  `LDH = 248.4 U/L`, `TUMSZ = 117.7 mm`) so that `hr = 1` at the reference
+  patient. Centring only shifts the unspecified baseline hazard `h0(t)` and
+  leaves every hazard ratio between two covariate settings invariant. Because
+  the Cox fit leaves `h0(t)` nonparametric and Wang 2025 prints none, the
+  models return relative hazard (`hr`) and log relative hazard (`lhr`) only.
+* **Virtual ES-SCLC `LDH` and `TUMSZ` draws.** Baseline LDH and tumour burden
+  are not covariates of the PopPK model and their joint correlation with
+  clearance is not tabulated as a covariance matrix (Table S5 shows only
+  quartile means). For the illustrative cohort relative-hazard summary below,
+  `LDH` and `TUMSZ` are drawn independently from log-normal distributions
+  matched to the Table 1 / Figure 4 medians and ranges, alongside the
+  individual `Cavg1` and `Cmin1` regenerated from `Wang_2025_serplulimab`.
 
 # Errata
 
@@ -857,17 +1191,27 @@ correction notices and a PubMed / Google Scholar search for
 
 Two observations about the source that a future reader should know:
 
-* **The exposure-response Cox model is deliberately not shipped as a model
-  file.** A Cox proportional-hazards model has a *non-parametric* baseline
-  hazard `h0(t)`, and Wang 2025 does not publish it (nor a parametric
-  survival-model equivalent). Without `h0(t)` there is no absolute hazard to
-  encode - only the relative-hazard expression
-  `exp(b1*log(exposure) + b2*log(LDH) + b3*log(TUMBUR))`, which is a formula
-  rather than a simulatable model. The paper's own conclusion is moreover that
-  the exposure coefficient is **not** significant (Wald p = 0.2416 for
-  `Cavg1`, 0.0943 for `Cmin1`). The Table S4 coefficients are reproduced above
-  so the finding is preserved, but nothing simulatable is lost by omitting
-  them from `inst/modeldb/`.
+* **Section 3.4 swaps the Model 17 and Model 19 labels.** Main text Section 3.4
+  refers to *"using Cmin1 (Model 17) and Cavg1 (Model 19)"*, whereas Supporting
+  Information Tables S3 and S4 both establish that **Run17** uses `log(Cavg1)`
+  (`run2 -> run10 -> run17*`) and **Run19** uses `log(Cmin1)`
+  (`run4 -> run15 -> run19*`). The packaged models follow Tables S3 and S4,
+  which also match Figures 4 and S7 to every printed digit.
+* **Figure 4 and Figure S7 invert the covariate ratio and swap P05 and P95.**
+  Every printed HR and 95% CI in Figure 4 (`Run19`) and Figure S7 (`Run17`)
+  equals `exp(beta * log(ref / x))` rather than `exp(beta * log(x / ref))`,
+  with `ref / P05` plotted as P95 (red square) and `ref / P95` plotted as P05
+  (blue square). For asymmetric log distributions such as LDH
+  (`248.4`, P05-P95 `158.3-695.6 U/L`), this prints `1.61` at P95 and `0.34` at
+  P05 where the fitted Run19 model gives `2.97` and `0.62`. The Table S4
+  coefficients and the Section 3.4 equation are mutually consistent and match
+  the Kaplan-Meier ordering in Figure 3E-F; the packaged models implement
+  Table S4 and Section 3.4 directly.
+* **Unit typo in Figure S7 and title typo in Table S4.** Figure S7 labels the
+  `Cavg1` row `(ug*day/mL)` (AUC units) even though its printed values
+  (`36.6`, P05-P95 `27.3-52.9`) are concentrations in `ug/mL` matching Table S5
+  and `AUC0-21d / 21 d`. Table S4's title prints *"patients with SCLS"* for
+  SCLC.
 * **A unit-tag error in Table S5.** The supplement labels lactate
   dehydrogenase as `LDH (ukat/L)` with subgroup means of 377, 313, 286 and
   302, while Table 1 of the main paper reports LDH in U/L with a median of 248

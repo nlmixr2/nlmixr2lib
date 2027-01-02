@@ -389,7 +389,7 @@ knitr::kable(
 - **PNA encoded in canonical months, paper reports weeks.** Wade 2008 uses
   postnatal age in weeks (`PNA / 2 weeks`); the packaged covariate column
   `PNA` is in months by canonical convention (see
-  `inst/references/covariate-columns.md`). The model file converts the
+  `data-raw/registers/covariates/`). The model file converts the
   reference inside `model()` as `2 * 7 / 30.4375 = 0.460 months`, using the
   Zhao 2018 PNA precedent for the weeks-per-month constant.
 

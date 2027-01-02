@@ -78,7 +78,7 @@ Padavia_2024_paracetamol <- function() {
   # that after weight, birth length and gestational age were included, "no
   # other covariate was significant". Head circumference, the 5-minute Apgar
   # score and conjugated bilirubin are described in Table 1 and were screened
-  # too, but have no canonical column in inst/references/covariate-columns.md
+  # too, but have no canonical column in data-raw/registers/covariates/
   # and are not carried here rather than minting canonicals for covariates the
   # final model does not use.
   covariatesDataExcluded <- list(

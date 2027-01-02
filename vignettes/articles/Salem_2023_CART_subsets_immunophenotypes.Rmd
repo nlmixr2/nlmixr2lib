@@ -648,7 +648,7 @@ Assumptions and deviations).
   for step 3; the step-2 CAT19 values are used because the paper states that the
   step-3 CK parameters were carried over from step 2.
 - **Step 3: Table 2 and Appendix S1 over the Appendix S2 code.** The step-3
-  Monolix code in Appendix S2 is an earlier iteration: it uses a single `rm` for
+  Monolix code in Appendix S2 is an earlier iteration: it uses a single `k_carte_cartm` for
   every blood transition, KC50 4.05, an initial bone-marrow tumour burden of
   7.8E10 cells/L, a qPCR link of 6.42 / 0.823 and no polyclonality effect. The
   packaged model follows Table 2 and Appendix S1 Eqs. 43-66 (separate Rm1-Rm3,

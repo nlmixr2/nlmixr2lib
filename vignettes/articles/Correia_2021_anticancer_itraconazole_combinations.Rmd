@@ -1,0 +1,340 @@
+---
+title: "Anticancer drug + itraconazole combinations (Correia 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Anticancer drug + itraconazole combinations (Correia 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Correia et al. (2021) built deterministic in-silico PK/PD models in STELLA that
+couple a human two-compartment IV plasma PK model for an anticancer drug (ACD)
+and for co-administered itraconazole to the percentage of cell-growth inhibition
+measured in the A549 human lung-carcinoma cell line. Two combinations are
+packaged, one per anticancer drug:
+
+* `Correia_2021_gemcitabine_itraconazole` -- gemcitabine (1884 mg IV infusion
+  over 120 min) + itraconazole.
+* `Correia_2021_fluorouracil_itraconazole` -- 5-fluorouracil (900 mg IV bolus) +
+  itraconazole.
+
+* Citation: `r rxode2::rxode(readModelDb("Correia_2021_gemcitabine_itraconazole"))$reference`
+* Article: [Molecules 2021;26(14):4257](https://doi.org/10.3390/molecules26144257)
+
+Each anticancer drug and itraconazole follow independent two-compartment IV
+models whose parameters were fitted in Phoenix WinNonlin from separate published
+human concentration-time datasets (Correia 2021 Tables 3-5). The cell-growth
+inhibition is a Hill function of the anticancer drug's tissue concentration
+(Equation 3) whose lower asymptote (Bottom) is a quadratic polynomial in
+itraconazole tissue concentration (Equations 4 and 5). The models are
+deterministic -- the authors report no population variability or residual error
+-- so the simulations below use the typical-value parameters directly.
+
+Concentrations are carried internally in `ug/mL` (drug amount in mg divided by
+volume in mL gives mg/mL, multiplied by 1000), with time in minutes.
+
+# Population
+
+The PK of each drug was characterised from a distinct published human
+concentration-time dataset (Correia 2021 Section 2.4.1): gemcitabine from
+non-small-cell lung carcinoma patients, 5-FU from cancer patients, and
+itraconazole from healthy subjects given 100 mg IV over 1 h. The
+cell-growth-inhibition dose-response curves were measured by MTT assay in the
+A549 cell line (Correia 2021 Tables 1 and 2). The packaged models therefore
+represent a single deterministic typical-value profile that couples human plasma
+PK to an in-vitro PD readout; there is no virtual cohort because the authors
+report no inter-individual variability.
+
+The metadata are available programmatically, e.g.
+`readModelDb("Correia_2021_gemcitabine_itraconazole")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in the two model files under `inst/modeldb/specificDrugs/`. The table below
+collects the key values.
+
+| Parameter | Gemcitabine model | 5-FU model | Source |
+|-----------|-------------------|------------|--------|
+| `lcl` (CL, mL/min) | 3771.20 | 850.01 | Tables 3 / 4 |
+| `lvc` (Vd1, mL) | 68019.62 | 9265.14 | Tables 3 / 4 |
+| `lvp` (Vd2, mL) | 444.79 | 2791.84 | Tables 3 / 4 |
+| `lk12` (1/min) | 6.64e-4 | 3.21e-2 | Tables 3 / 4 |
+| `lk21` (1/min) | 1.02e-1 | 1.07e-1 | Tables 3 / 4 |
+| `lcl_itraconazole` (CL, mL/min) | 228.45 | 228.45 | Table 5 |
+| `lvc_itraconazole` (Vd1, mL) | 8145.37 | 8145.37 | Table 5 |
+| `lvp_itraconazole` (Vd2, mL) | 82776.88 | 82776.88 | Table 5 |
+| `lk12_itraconazole` (1/min) | 2.38e-2 | 2.38e-2 | Table 5 |
+| `lk21_itraconazole` (1/min) | 2.34e-3 | 2.34e-3 | Table 5 |
+| `emax` (Top, %) | 72.76 | 58.65 | Tables 1 / 2 (Average) |
+| `hill` (steepness) | 4.67 | 2.62 | Eq 6 / Eq 7; Tables 1 / 2 |
+| `ec50` (ug/mL) | 0.0019 | 0.28 | Eq 6 / Eq 7 |
+| `e0` (Bottom at I=0, %) | -1.06 | -0.47 | Eq 4 / Eq 5; Tables 1 / 2 |
+| `slope_drug_itraconazole` (%/(ug/mL)) | -1.95 | -1.15 | Eq 4 / Eq 5 |
+| `quad_drug_itraconazole` (%/(ug/mL)^2) | 2.44 | 2.15 | Eq 4 / Eq 5 |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | n/a | Figures 2-5 |
+| `cell_growth_inhibition` (Hill) | n/a | n/a | Equation 3 |
+
+# Simulation
+
+The three IV regimens are encoded as event tables. Gemcitabine is a 120-min
+infusion (1884 mg at 15.7 mg/min), 5-FU a 900 mg bolus, and itraconazole a 60-min
+infusion at three dose levels (100, 300, 500 mg; Correia 2021 Section 2.4.4).
+
+```{r models}
+mod_gem <- readModelDb("Correia_2021_gemcitabine_itraconazole") |> rxode2::zeroRe()
+mod_5fu <- readModelDb("Correia_2021_fluorouracil_itraconazole") |> rxode2::zeroRe()
+
+itz_rate <- function(dose) dose / 60 # mg/min over a 60-min infusion
+
+# One event table for an ACD regimen plus an itraconazole dose.
+ev_gem <- function(itz_dose, tmax = 400, dt = 0.5) {
+  rxode2::et() |>
+    rxode2::et(amt = 1884, rate = 15.7, cmt = "central") |>
+    rxode2::et(amt = itz_dose, rate = itz_rate(itz_dose), cmt = "central_itraconazole") |>
+    rxode2::et(seq(0, tmax, by = dt))
+}
+ev_5fu <- function(itz_dose, tmax = 200, dt = 0.25) {
+  rxode2::et() |>
+    rxode2::et(amt = 900, cmt = "central") |>
+    rxode2::et(amt = itz_dose, rate = itz_rate(itz_dose), cmt = "central_itraconazole") |>
+    rxode2::et(seq(0, tmax, by = dt))
+}
+
+sim_gem <- rxode2::rxSolve(mod_gem, ev_gem(500), returnType = "data.frame")
+sim_5fu <- rxode2::rxSolve(mod_5fu, ev_5fu(500), returnType = "data.frame")
+stopifnot(!anyNA(sim_gem$Cc), !anyNA(sim_5fu$Cc))
+stopifnot(all(sim_gem$Cc >= -1e-6 * max(sim_gem$Cc)),
+          all(sim_5fu$Cc >= -1e-6 * max(sim_5fu$Cc)))
+```
+
+# Replicate the plasma concentration-time curves (Figures 10-15)
+
+```{r figure-pk-gem}
+# Replicates Figure 10 / 13 of Correia 2021: gemcitabine plasma Cp-time.
+ggplot(sim_gem, aes(time, Cc)) +
+  geom_line(color = "steelblue") +
+  labs(x = "Time (min)", y = "Gemcitabine plasma conc (ug/mL)",
+       title = "Gemcitabine plasma concentration",
+       caption = "Replicates Figures 10 and 13 of Correia 2021.")
+```
+
+```{r figure-pk-5fu}
+# Replicates Figure 11 / 14 of Correia 2021: 5-FU plasma Cp-time.
+ggplot(sim_5fu, aes(time, Cc)) +
+  geom_line(color = "steelblue") +
+  labs(x = "Time (min)", y = "5-FU plasma conc (ug/mL)",
+       title = "5-FU plasma concentration",
+       caption = "Replicates Figures 11 and 14 of Correia 2021.")
+```
+
+```{r figure-pk-itz}
+# Replicates Figure 12 / 15 of Correia 2021: itraconazole plasma Cp-time
+# (slow terminal elimination), 100 mg IV over 1 h.
+sim_itz <- rxode2::rxSolve(
+  mod_gem,
+  rxode2::et() |>
+    rxode2::et(amt = 1884, rate = 15.7, cmt = "central") |>
+    rxode2::et(amt = 100, rate = itz_rate(100), cmt = "central_itraconazole") |>
+    rxode2::et(seq(0, 5000, by = 5)),
+  returnType = "data.frame"
+)
+ggplot(sim_itz, aes(time, Cc_itraconazole)) +
+  geom_line(color = "darkorange") +
+  labs(x = "Time (min)", y = "Itraconazole plasma conc (ug/mL)",
+       title = "Itraconazole plasma concentration (100 mg IV over 1 h)",
+       caption = "Replicates Figures 12 and 15 of Correia 2021.")
+```
+
+# PKNCA validation against Tables 3-5 and Figure 16
+
+The STELLA predictions reproduce the WinNonlin PK analysis exactly (Correia 2021
+Figure 16), so NCA of each simulated profile should match the Cmax and AUC in
+Tables 3-5. For a clean two-compartment IV model AUCinf equals Dose / CL.
+
+```{r pknca}
+nca_one <- function(sim, conc_col, drug, dose) {
+  d <- data.frame(id = 1L, time = sim$time, conc = sim[[conc_col]])
+  # rxode2 reports C0 = Dose/Vc at t = 0 for the bolus and 0 for the infusions,
+  # so the simulation's own t = 0 row is the correct AUC anchor -- do not inject
+  # a (0, 0) row.
+  d <- d[!duplicated(d$time), ]
+  stopifnot(!anyNA(d$conc))
+  conc_obj <- PKNCA::PKNCAconc(d, conc ~ time | id)
+  dose_obj <- PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, amt = dose), amt ~ time | id)
+  iv <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                   aucinf.obs = TRUE, half.life = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = iv))$result
+  res$drug <- drug
+  res[, c("drug", "PPTESTCD", "PPORRES")]
+}
+
+# Itraconazole NCA uses the 100 mg profile (the dose at which Table 5 was fitted).
+sim_gem_itz100 <- rxode2::rxSolve(mod_gem, ev_gem(100), returnType = "data.frame")
+
+sim_nca <- dplyr::bind_rows(
+  nca_one(sim_gem, "Cc", "gemcitabine", 1884),
+  nca_one(sim_5fu, "Cc", "5-FU", 900),
+  nca_one(sim_itz, "Cc_itraconazole", "itraconazole", 100)
+)
+
+published <- tibble::tribble(
+  ~drug,          ~cmax,  ~aucinf.obs,
+  "gemcitabine",  4.16,   499.58,
+  "5-FU",         97.14,  1058.81,
+  "itraconazole", 3.88,   437.73
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_nca,
+  reference     = published,
+  by            = "drug",
+  params        = c("cmax", "aucinf.obs"),
+  units         = c(cmax = "ug/mL", aucinf.obs = "ug*min/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published NCA (Correia 2021 Tables 3-5). * differs by >20%.")
+
+# Structural gate: Cmax and AUCinf reproduce the WinNonlin tables.
+pull_nca <- function(drug, code) sim_nca$PPORRES[sim_nca$drug == drug & sim_nca$PPTESTCD == code]
+stopifnot(
+  abs(pull_nca("gemcitabine", "cmax") / 4.16 - 1) < 0.02,
+  abs(pull_nca("gemcitabine", "aucinf.obs") / 499.58 - 1) < 0.02,
+  abs(pull_nca("5-FU", "cmax") / 97.14 - 1) < 0.02,
+  abs(pull_nca("5-FU", "aucinf.obs") / 1058.81 - 1) < 0.02,
+  abs(pull_nca("itraconazole", "cmax") / 3.88 - 1) < 0.02,
+  abs(pull_nca("itraconazole", "aucinf.obs") / 437.73 - 1) < 0.02
+)
+```
+
+# Replicate the cell-growth-inhibition effect curves (Figure 18)
+
+Figure 18 shows how the itraconazole dose shapes the effect-time curve. For each
+anticancer drug the effect holds at its maximum (Top) while the ACD tissue
+concentration is high, then drops once that concentration falls below EC50; after
+the drop the effect equals the itraconazole-dependent Bottom, which is higher for
+higher itraconazole doses because itraconazole is eliminated slowly from tissue.
+
+```{r figure-18-effect}
+eff_curves <- function(ev_fun, mod, tmax, dt) {
+  dplyr::bind_rows(lapply(c(100, 300, 500), function(d) {
+    s <- rxode2::rxSolve(mod, ev_fun(d, tmax = tmax, dt = dt), returnType = "data.frame")
+    stopifnot(!anyNA(s$cell_growth_inhibition))
+    data.frame(time = s$time, effect = s$cell_growth_inhibition,
+               ctissue = s$Ctissue, ctissue_itz = s$Ctissue_itraconazole,
+               itz_dose = factor(paste(d, "mg")))
+  }))
+}
+eff_gem <- eff_curves(ev_gem, mod_gem, 400, 0.5)
+eff_5fu <- eff_curves(ev_5fu, mod_5fu, 200, 0.25)
+
+ggplot(eff_gem, aes(time, effect, color = itz_dose)) +
+  geom_line() +
+  labs(x = "Time (min)", y = "Cell growth inhibition (%)",
+       color = "Itraconazole dose",
+       title = "Gemcitabine + itraconazole effect-time curves",
+       caption = "Replicates Figure 18A of Correia 2021.")
+
+ggplot(eff_5fu, aes(time, effect, color = itz_dose)) +
+  geom_line() +
+  labs(x = "Time (min)", y = "Cell growth inhibition (%)",
+       color = "Itraconazole dose",
+       title = "5-FU + itraconazole effect-time curves",
+       caption = "Replicates Figure 18B of Correia 2021.")
+```
+
+```{r figure-18-tissue}
+# Replicates Figures 18C/D (ACD tissue) and 18E (itraconazole tissue).
+ggplot(subset(eff_gem, itz_dose == "500 mg"), aes(time, ctissue)) +
+  geom_line(color = "steelblue") +
+  labs(x = "Time (min)", y = "Gemcitabine tissue conc (ug/mL)",
+       title = "Gemcitabine tissue concentration",
+       caption = "Replicates Figure 18C of Correia 2021.")
+
+ggplot(eff_gem, aes(time, ctissue_itz, color = itz_dose)) +
+  geom_line() +
+  labs(x = "Time (min)", y = "Itraconazole tissue conc (ug/mL)",
+       color = "Itraconazole dose",
+       title = "Itraconazole tissue concentration",
+       caption = "Replicates Figure 18E of Correia 2021.")
+```
+
+The qualitative behaviour reported by Correia 2021 is reproduced: the effect
+plateaus at the Top values (about 73% for gemcitabine, 59% for 5-FU), and once
+the anticancer drug has washed out of tissue the residual effect rises with
+itraconazole dose.
+
+```{r figure-18-assertions}
+plateau <- function(df, dose, t) {
+  sub <- subset(df, itz_dose == dose)
+  sub$effect[which.min(abs(sub$time - t))]
+}
+# Plateau equals Top (deterministic typical-value solve, so the match is exact).
+stopifnot(
+  abs(plateau(eff_gem, "500 mg", 100) - 72.76) < 0.1,
+  abs(plateau(eff_5fu, "500 mg", 30) - 58.65) < 0.1
+)
+# The effect has dropped off the plateau by the end of each window.
+stopifnot(
+  plateau(eff_gem, "500 mg", 400) < 72.76 - 1,
+  plateau(eff_5fu, "500 mg", 200) < 58.65 - 1
+)
+# Late residual effect increases monotonically with itraconazole dose.
+late_gem <- vapply(c("100 mg", "300 mg", "500 mg"),
+                   function(d) plateau(eff_gem, d, 400), numeric(1))
+late_5fu <- vapply(c("100 mg", "300 mg", "500 mg"),
+                   function(d) plateau(eff_5fu, d, 200), numeric(1))
+stopifnot(all(diff(late_gem) > 0), all(diff(late_5fu) > 0))
+```
+
+# Assumptions and deviations
+
+- **Deterministic model.** Correia 2021 report a single STELLA simulation with
+  no inter-individual variability and no residual error. The models therefore
+  carry no etas; the additive residual SD is fixed at 0 so that the model object
+  is a well-formed `nlmixr2` object, and the vignette simulates typical values
+  via `rxode2::zeroRe()`.
+- **Hill drive written to be finite at zero.** Equation 3 is written in the model
+  as `Ctissue^hill / (Ctissue^hill + ec50^hill)`, which is algebraically
+  identical to the paper's `1 / (1 + (Ctissue / EC50)^(-hill))` but stays finite
+  when the tissue concentration is zero (at the start of the simulation).
+- **EC50 and steepness taken as-run.** For gemcitabine the maintainers used the
+  drive term of Equation 6, `(x / 0.0019)^(-4.67)`: the EC50 is 0.0019 ug/mL,
+  which is the mean of the three (itraconazole 2, 4, 6 uM) dose-response EC50
+  values in Table 1; the "Average" row of Table 1 prints 0.0021, which does not
+  equal that mean and is taken to be a rounding misprint. For 5-FU the
+  maintainers used the drive term of Equation 7, `(x / 0.28)^(-2.62)`: the EC50
+  0.28 ug/mL matches the Table 2 average, and the steepness 2.62 is the
+  Equation 7 exponent (the Table 2 "Average" row prints 2.39).
+- **Concentration units.** Drug amounts are in mg and volumes in mL, giving
+  mg/mL; the model multiplies by 1000 so that concentrations, EC50 and the
+  itraconazole-tissue polynomial driver `x` are all in ug/mL as in the paper
+  (Equations 4-7, Figure 18).
+- **Itraconazole suffix.** The co-administered itraconazole PK states and
+  parameters carry the `itraconazole` sibling-drug suffix, kept distinct from the
+  registered `ohi` suffix for the hydroxy-itraconazole metabolite.
+- **Polynomial coefficients named as a drug effect.** The linear and quadratic
+  itraconazole-tissue-concentration coefficients of the Bottom polynomial
+  (Equations 4 and 5) are named `slope_drug_itraconazole` and
+  `quad_drug_itraconazole`: they are an exposure-response term that scales with
+  concentration and vanishes at zero exposure, so `e0` remains the drug-free
+  baseline.
+- **AUCeffect (Figure 17) not reproduced.** Figure 17 quantifies AUCeffect from
+  the earlier fixed-itraconazole-tissue-concentration study (Correia 2021
+  Section 3.3.3), in which Bottom is a per-curve constant rather than the
+  itraconazole polynomial of Equations 4 and 5. The packaged models implement
+  the polynomial (Figures 4, 5 and 18); the fixed-concentration AUCeffect
+  comparison is out of their scope.
+- **No correction notice** for the article was found as of 2026-12-29.

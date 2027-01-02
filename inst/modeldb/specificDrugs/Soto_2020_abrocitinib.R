@@ -80,7 +80,7 @@ Soto_2020_abrocitinib <- function() {
     # Platelet system parameters (Methods 'PD semimechanistic model'; Table 1).
     lrbase <- log(272); label("Baseline circulating platelet count BASE = CircP0 (1000/uL)") # Table 1 'BASE, x 1,000/uL' = 272 (RSE 1.32%)
     lmtt <- log(197); label("Mean transit time MTT = 4 / ktr (h)") # Table 1 'MTT, hour' = 197 (RSE 5.7%)
-    lgamma <- log(0.314); label("Feedback exponent gamma on (CircP0 / CircP) (unitless)") # Table 1 'gamma' = 0.314 (RSE 10.6%)
+    lpow_feedback <- log(0.314); label("Feedback exponent gamma on (CircP0 / CircP) (unitless)") # Table 1 'gamma' = 0.314 (RSE 10.6%)
 
     # IIV: %CV = sqrt(omega^2) * 100 (Methods 'Random effects model'), so
     # omega^2 = CV^2. BASE 21.2% -> 0.044944; slope 60% -> 0.36;
@@ -97,7 +97,7 @@ Soto_2020_abrocitinib <- function() {
     slope <- exp(lslope + etalslope)
     rbase <- exp(lrbase + etalrbase)
     mtt <- exp(lmtt)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
 
     # Figure 1: MTT = 4 / ktr with three transit compartments; ksyn = ktr and
     # kel(platelets) = ktr.
@@ -110,7 +110,7 @@ Soto_2020_abrocitinib <- function() {
     edrug <- slope * depot_kpd
 
     # Methods 'PD semimechanistic model' equations; Rbd = (CircP0 / CircP)^gamma
-    d/dt(prol) <- ktr * prol * (rbase / circ)^gamma * (1 - edrug) - ktr * prol
+    d/dt(prol) <- ktr * prol * (rbase / circ)^pow_feedback * (1 - edrug) - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
     d/dt(transit3) <- ktr * transit2 - ktr * transit3

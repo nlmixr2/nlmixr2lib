@@ -144,7 +144,7 @@ Clements_2026_belantamab <- function() {
       type = "continuous",
       notes = "Tested on CL, Vc and Vp (Table S2); no significant effect (Results)."
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline serum immunoglobulin G",
       units = "g/L",
       type = "continuous",
@@ -164,7 +164,7 @@ Clements_2026_belantamab <- function() {
       verified = TRUE
     ),
     peripheral1 = list(analyte = "belantamab mafodotin (total)", units = "mg", specimen = "plasma", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "soluble BCMA (total: free + belantamab mafodotin-bound)",
       units = "nM",
       specimen = "serum",
@@ -234,8 +234,8 @@ Clements_2026_belantamab <- function() {
     lkdeg <- log(0.671); label("Free sBCMA degradation rate constant, KDEG (1/day)") # Table 2: KDEG = 0.671 1/day (RSE 9.69%)
     lkd <- log(1.11); label("Belantamab mafodotin-sBCMA equilibrium dissociation constant, KD (nM)") # Table 2: KD = 1.11 'nM/L' (RSE 3.85%)
     lkkill <- log(0.00019); label("Second-order M-protein kill rate constant per unit free drug, KDEATH (1/(nM*day))") # Table 2: KDEATH = 0.00019 1/(nM*day) (RSE 10.3%)
-    lp <- log(0.00319); label("M-protein logistic growth rate constant, KGR (1/day)") # Table 2: KGR = 0.00319 1/day (RSE 17.2%)
-    lkpout <- log(4.45); label("Rate constant for sBCMA diffusion out of the reservoir, KDIFF (1/day)") # Table 2: KDIFF = 4.45 1/day (RSE 9.55%)
+    lkgrow <- log(0.00319); label("M-protein logistic growth rate constant, KGR (1/day)") # Table 2: KGR = 0.00319 1/day (RSE 17.2%)
+    lkout_precursor <- log(4.45); label("Rate constant for sBCMA diffusion out of the reservoir, KDIFF (1/day)") # Table 2: KDIFF = 4.45 1/day (RSE 9.55%)
 
     # ------------------------------------------------------------------
     # Covariate effects -- Clements 2026 Table 2. Continuous covariates
@@ -261,20 +261,20 @@ Clements_2026_belantamab <- function() {
     etalvc ~ 0.06300 # Table 2: BSV CV% VC = 25.5 -> log(1 + 0.255^2)
     etalvp ~ 1.03762 # Table 2: BSV CV% VP = 135 -> log(1 + 1.35^2)
     etalkkill ~ 1.02805 # Table 2: BSV CV% KDEATH = 134 -> log(1 + 1.34^2)
-    etalp ~ 2.38505 # Table 2: BSV CV% KGR = 314 -> log(1 + 3.14^2)
+    etalkgrow ~ 2.38505 # Table 2: BSV CV% KGR = 314 -> log(1 + 3.14^2)
     # The control stream also carries etas on QA, KDEG, KD and KDIFF with
     # variances fixed to 0.0225 (15% CV); Table 2 lists only estimated
     # variances, so these come from the Supporting Information $OMEGA.
     etalq ~ fixed(0.0225) # Supporting Information control stream $OMEGA: 0.0225 FIX ; QA
     etalkdeg ~ fixed(0.0225) # Supporting Information control stream $OMEGA: 0.0225 FIX ; KDEG
     etalkd ~ fixed(0.0225) # Supporting Information control stream $OMEGA: 0.0225 FIX ; KD
-    etalkpout ~ fixed(0.0225) # Supporting Information control stream $OMEGA: 0.0225 FIX ; KDIFF
+    etalkout_precursor ~ fixed(0.0225) # Supporting Information control stream $OMEGA: 0.0225 FIX ; KDIFF
 
     # ------------------------------------------------------------------
     # Residual error: additive on the natural-log scale for every analyte
     # (Table 2 reports the variance; lnorm() takes the SD).
     # ------------------------------------------------------------------
-    expSd_sbcma_free <- 0.65115; label("Free sBCMA residual SD on the log scale (unitless)") # Table 2: residual variance free sBCMA = 0.424 -> sqrt
+    expSd_sbcma_unbound <- 0.65115; label("Free sBCMA residual SD on the log scale (unitless)") # Table 2: residual variance free sBCMA = 0.424 -> sqrt
     expSd_sbcma_complex <- 0.78038; label("Complexed sBCMA residual SD on the log scale (unitless)") # Table 2: residual variance complex sBCMA = 0.609 -> sqrt
     expSd <- 0.36194; label("Total belantamab mafodotin residual SD on the log scale (unitless)") # Table 2: residual variance total belantamab mafodotin = 0.131 -> sqrt
     expSd_mprotein_obs <- 0.32863; label("Serum M-protein residual SD on the log scale (unitless)") # Table 2: residual variance serum M-protein = 0.108 -> sqrt
@@ -296,8 +296,8 @@ Clements_2026_belantamab <- function() {
     kd <- exp(lkd + etalkd)
     kkill <- exp(lkkill + etalkkill) * (SBCMA / 72.85)^cov_sbcma_kkill *
       (1 + cov_dis_emd_kkill * DIS_EMD)
-    p <- exp(lp + etalp)
-    kpout <- exp(lkpout + etalkpout)
+    kgrow <- exp(lkgrow + etalkgrow)
+    kout_precursor <- exp(lkout_precursor + etalkout_precursor)
 
     # 2. Micro-constants. KINT is forced equal to KEL (Results; Figure 2).
     kel <- cl / vc
@@ -312,37 +312,37 @@ Clements_2026_belantamab <- function() {
     # 3. Quasi-equilibrium binding (control stream $DES). ctot is total
     # belantamab mafodotin and cfree the free drug, both nM; total_target
     # is total sBCMA in nM.
-    ctot <- central / vc * 1000 / mw_adc
-    bt <- ctot - total_target - kd
-    cfree <- 0.5 * (bt + sqrt(bt^2 + 4 * kd * ctot))
-    cfree <- max(cfree, 0)
+    Cc_total <- central / vc * 1000 / mw_adc
+    bt <- Cc_total - target_total - kd
+    Cc_unbound <- 0.5 * (bt + sqrt(bt^2 + 4 * kd * Cc_total))
+    Cc_unbound <- max(Cc_unbound, 0)
     mp <- max(mprotein, 0)
 
     # 4. ODEs. The nmol/day binding fluxes are converted back to mg/day for
     # the mg-valued ADC state. Peripheral distribution acts on total drug.
-    d/dt(central) <- -(kel * cfree * vc + kint * total_target * cfree / (kd + cfree) * vc) * mw_adc / 1000 -
+    d/dt(central) <- -(kel * Cc_unbound * vc + kint * target_total * Cc_unbound / (kd + Cc_unbound) * vc) * mw_adc / 1000 -
       k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(total_target) <- kpout * precursor1 - (kint - kdeg) * total_target * cfree / (kd + cfree) -
-      kdeg * total_target
+    d/dt(target_total) <- kout_precursor * precursor1 - (kint - kdeg) * target_total * Cc_unbound / (kd + Cc_unbound) -
+      kdeg * target_total
     # Logistic M-protein growth with the 150 g/L carrying capacity hard-coded
     # in the control stream, and a kill term linear in free drug.
-    d/dt(mprotein) <- p * (1 - mp / 150) * mp - kkill * cfree * mp
-    d/dt(precursor1) <- ksyn * (mp / MCPROT) - kpout * precursor1
+    d/dt(mprotein) <- kgrow * (1 - mp / 150) * mp - kkill * Cc_unbound * mp
+    d/dt(precursor1) <- ksyn * (mp / MCPROT) - kout_precursor * precursor1
 
     # Initial conditions (control stream A_0). The reservoir starts at the
     # baseline sBCMA concentration (Methods, 'Model Finalization'), not at
     # its drug-free steady state KSYN / KDIFF.
-    total_target(0) <- sbcma0
+    target_total(0) <- sbcma0
     mprotein(0) <- MCPROT
     precursor1(0) <- sbcma0
 
     # 5. Observation model (control stream $ERROR). Free and complexed
     # drug and sBCMA are recomputed from the states; free drug is not
     # floored here, matching the control stream.
-    cf_obs <- 0.5 * (bt + sqrt(bt^2 + 4 * kd * ctot))
-    sbcma_cplx_true <- total_target * cf_obs / (kd + cf_obs)
-    sbcma_free_true <- total_target - sbcma_cplx_true
+    Cc_obs_unbound <- 0.5 * (bt + sqrt(bt^2 + 4 * kd * Cc_total))
+    sbcma_cplx_true <- target_total * Cc_obs_unbound / (kd + Cc_obs_unbound)
+    sbcma_true_unbound <- target_total - sbcma_cplx_true
 
     # Assay-dilution correction: on dilution by a factor DIL the complex
     # partly re-equilibrates, a fraction alpha dissociating. Complexed
@@ -351,23 +351,23 @@ Clements_2026_belantamab <- function() {
       alpha10 <- 0
       alpha20 <- 0
     } else {
-      bq10 <- sbcma_free_true + cf_obs + 10 * kd
+      bq10 <- sbcma_true_unbound + Cc_obs_unbound + 10 * kd
       alpha10 <- (-bq10 + sqrt(bq10^2 + 4 * sbcma_cplx_true * (10 - 1) * kd)) / (2 * sbcma_cplx_true)
-      bq20 <- sbcma_free_true + cf_obs + 20 * kd
+      bq20 <- sbcma_true_unbound + Cc_obs_unbound + 20 * kd
       alpha20 <- (-bq20 + sqrt(bq20^2 + 4 * sbcma_cplx_true * (20 - 1) * kd)) / (2 * sbcma_cplx_true)
     }
     sbcma_complex_dil <- sbcma_cplx_true * (1 - alpha10)
-    sbcma_free_dil <- sbcma_free_true + alpha20 * sbcma_cplx_true
+    sbcma_dil_unbound <- sbcma_true_unbound + alpha20 * sbcma_cplx_true
 
     # Lower floors applied before the log transform (control stream):
     # free sBCMA 0.5 nM, complexed sBCMA 0.1 nM, total ADC 1 nM,
     # M-protein 1 g/L.
-    sbcma_free <- max(sbcma_free_dil, 0.5)
+    sbcma_unbound <- max(sbcma_dil_unbound, 0.5)
     sbcma_complex <- max(sbcma_complex_dil, 0.1)
-    Cc <- max(ctot, 1)
+    Cc <- max(Cc_total, 1)
     mprotein_obs <- max(mp, 1)
 
-    sbcma_free ~ lnorm(expSd_sbcma_free)
+    sbcma_unbound ~ lnorm(expSd_sbcma_unbound)
     sbcma_complex ~ lnorm(expSd_sbcma_complex)
     Cc ~ lnorm(expSd)
     mprotein_obs ~ lnorm(expSd_mprotein_obs)

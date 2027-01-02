@@ -604,13 +604,25 @@ dose_df <- events |>
 dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | conditioning + id,
                              doseu = "mg")
 
-# One interval per q12h dosing interval, out to the longest regimen (8 doses).
-intervals <- data.frame(
-  start   = seq(0, 84, by = 12),
-  end     = seq(12, 96, by = 12),
-  cmax    = TRUE,
-  tmax    = TRUE,
-  auclast = TRUE
+# One interval per q12h dosing interval for each conditioning regimen
+# (8 doses for MAC, 6 doses for RIC).
+intervals <- dplyr::bind_rows(
+  data.frame(
+    conditioning = "MAC",
+    start   = seq(0, 84, by = 12),
+    end     = seq(12, 96, by = 12),
+    cmax    = TRUE,
+    tmax    = TRUE,
+    auclast = TRUE
+  ),
+  data.frame(
+    conditioning = "RIC",
+    start   = seq(0, 60, by = 12),
+    end     = seq(12, 72, by = 12),
+    cmax    = TRUE,
+    tmax    = TRUE,
+    auclast = TRUE
+  )
 )
 
 nca_res <- PKNCA::pk.nca(

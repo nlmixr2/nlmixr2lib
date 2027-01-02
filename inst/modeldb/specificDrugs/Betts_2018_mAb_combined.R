@@ -32,6 +32,8 @@ Betts_2018_mAb_combined <- function() {
     notes = "Combined-species jointly-fitted 2-compartment model with allometric scaling on all four disposition parameters (CL, V1, Q, V2). Reference body weight 70 kg (human). Species-representative body weights in the source fit: 70 kg human, 3 kg cynomolgus monkey, 0.02 kg hFcRn Tg32 mouse."
   )
 
+  paper_specific_parameters <- c("allo_v1", "allo_v2")
+
   ini({
     # Structural parameters at 70 kg reference. Betts 2018 Table 4 combined
     # 'Tg32 Mouse, Cyno and Human (n=27 mAbs)' column reports CL, V1, Q, V2 in

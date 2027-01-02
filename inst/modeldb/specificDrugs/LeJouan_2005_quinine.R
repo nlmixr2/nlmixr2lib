@@ -138,7 +138,7 @@ LeJouan_2005_quinine <- function() {
     # not be estimated and was fixed to 0.001/h to be consistent with the
     # available data"). The 37% CV inter-individual variability on b is
     # retained via etalbfu.
-    lbfu <- fixed(log(0.001)) ; label("Slope of fu vs time (1/h)")              # Le Jouan 2005 Table 2: b = 0.001/h (fixed)
+    lslope_fu_time <- fixed(log(0.001)) ; label("Slope of fu vs time (1/h)")              # Le Jouan 2005 Table 2: b = 0.001/h (fixed)
 
     # Inter-individual variability. Le Jouan 2005 Table 2 reports CV%
     # ("Interindividual CV (%)" column). The internal log-normal
@@ -151,7 +151,7 @@ LeJouan_2005_quinine <- function() {
     #   cov(etalcl, etalvc) = 0.64 * sqrt(0.103369 * 0.097490) = 0.064247
     etalcl + etalvc ~ c(log(1 + 0.33^2), 0.64 * sqrt(log(1 + 0.33^2) * log(1 + 0.32^2)), log(1 + 0.32^2))                                  # Le Jouan 2005 Table 2: CL/F CV 33%, V/F CV 32%, corr = 0.64
     etalka          ~ log(1 + 1.13^2)  # Le Jouan 2005 Table 2: Ka CV 113%
-    etalbfu         ~ log(1 + 0.37^2)  # Le Jouan 2005 Table 2: b CV 37% (typical b fixed; only IIV estimated)
+    etalslope_fu_time         ~ log(1 + 0.37^2)  # Le Jouan 2005 Table 2: b CV 37% (typical b fixed; only IIV estimated)
 
     # Residual error. Le Jouan 2005 Methods describes the residual as
     # C_obs = C_pred * exp(epsilon) with var(epsilon) = 0.048 (Table 2:
@@ -172,8 +172,8 @@ LeJouan_2005_quinine <- function() {
     fu_ref <- 0.15
     t_ref  <- 36
     t_max  <- 72
-    bfu    <- exp(lbfu + etalbfu)
-    fu     <- fu_ref + bfu * (min(t, t_max) - t_ref)
+    slope_fu_time    <- exp(lslope_fu_time + etalslope_fu_time)
+    fu     <- fu_ref + slope_fu_time * (min(t, t_max) - t_ref)
 
     # Individual structural PK parameters with the linear-in-WT, linear-
     # in-fu scaling from Table 2. The numeric constants 57 (theta2) and

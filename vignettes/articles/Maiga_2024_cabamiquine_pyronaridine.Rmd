@@ -132,16 +132,16 @@ is `N0 * exp(kgrowth * 72)`. The assay readout adds the baseline offset.
 
 ```{r growth}
 g <- sim_scn(0, 0)
-n0 <- 909
+rbase <- 909
 kg <- 0.015
-cat(sprintf("parasite(72) = %.1f   closed form N0*exp(kgrowth*72) = %.1f\n",
-            tail(g$parasite, 1), n0 * exp(kg * 72)))
+cat(sprintf("parasite(72) = %.1f   closed form N0*exp(kgrow*72) = %.1f\n",
+            tail(g$parasite, 1), rbase * exp(kg * 72)))
 cat(sprintf("readout parasites(0) = %.1f   (N0 + Baseline = %.0f)\n",
             g$parasites[1], 909 + 115))
 
 # Deterministic solve vs its own closed form: tight bound is appropriate.
 stopifnot(
-  abs(tail(g$parasite, 1) - n0 * exp(kg * 72)) < 1e-3,
+  abs(tail(g$parasite, 1) - rbase * exp(kg * 72)) < 1e-3,
   abs(g$parasites[1] - (909 + 115)) < 1e-6
 )
 ```

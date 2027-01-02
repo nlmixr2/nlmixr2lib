@@ -503,7 +503,7 @@ influx is least saturated at 165 min. Even there it is 85% saturated in the
 4 mg/kg arms and 98% in the 40 mg/kg arm.
 
 ```{r saturation}
-c50   <- exp(mod$theta[["lc50"]])
+km_influx_bbb   <- exp(mod$theta[["lkm_influx_bbb"]])
 nstar <- exp(mod$theta[["lnstar_max"]])
 
 sat <- typ_sim |>
@@ -512,8 +512,8 @@ sat <- typ_sim |>
   summarise(
     min_blood             = min(Cc),
     t_at_min_blood        = time[which.min(Cc)],
-    min_saturation_pct    = 100 * min(Cc / (c50 + Cc)),
-    median_saturation_pct = 100 * median(Cc / (c50 + Cc)),
+    min_saturation_pct    = 100 * min(Cc / (km_influx_bbb + Cc)),
+    median_saturation_pct = 100 * median(Cc / (km_influx_bbb + Cc)),
     .groups = "drop"
   )
 knitr::kable(sat, digits = 2)

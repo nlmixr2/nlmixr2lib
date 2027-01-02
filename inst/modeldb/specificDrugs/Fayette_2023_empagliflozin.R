@@ -179,6 +179,8 @@ Fayette_2023_empagliflozin <- function() {
     notes = "Demographics from Appendix S2 Table S2. The model was then used to simulate the phase III target trial (Roden 2013; drug-naive adults, placebo or 10 / 25 mg once daily for 24 weeks)."
   )
 
+  paper_specific_parameters <- c("lhba1c_ratio", "pbo_hba1c", "lkpbo_hba1c")
+
   ini({
     # ---- Structural PK (Table S4 point estimates; reported on the log scale) ----
     # Reference subject: 50-year-old non-Asian male former smoker, BMI 25
@@ -251,7 +253,7 @@ Fayette_2023_empagliflozin <- function() {
     lkout_hba1c <- log(0.000641); label("First-order HbA1c removal rate constant kHbA1c,out (1/h)") # Table S6 'HbA1c elimination' = 0.000641
     lhba1c_ratio <- log(2.23); label("Ratio kHbA1c,in / kHbA1c,out at FPG = 0 (%)") # Table S6 'Ratio KHIN/KHOT' = 2.23
     cov_fpg_hba1c_ratio <- 0.04; label("Exponential effect of observed baseline FPG on kHbA1c,in (L/mmol)") # Table S6 KHINFPGB1 = 0.04
-    gamma_hba1c <- 1.21; label("Power of FPG / baseline FPG driving HbA1c production (unitless)") # Table S6 POWER = 1.21
+    pow_glucose_hba1c <- 1.21; label("Power of FPG / baseline FPG driving HbA1c production (unitless)") # Table S6 POWER = 1.21
     pbo_hba1c <- 0.173; label("Typical amplitude of the placebo stimulation of HbA1c removal (unitless)") # Table S6 PLCBM = 0.173
     lkpbo_hba1c <- log(0.000422); label("Decay rate constant of the placebo effect on HbA1c (1/h)") # Table S6 PLCBT = 0.000422
 
@@ -351,7 +353,7 @@ Fayette_2023_empagliflozin <- function() {
     kpbo_hba1c <- exp(lkpbo_hba1c)
     # The placebo amplitude switches on after the first dose (time 0).
     pbo_i <- (pbo_hba1c + etapbo_hba1c) * (time > 0)
-    d/dt(hba1c) <- kin_hba1c * (glucose / rbase_glucose)^gamma_hba1c -
+    d/dt(hba1c) <- kin_hba1c * (glucose / rbase_glucose)^pow_glucose_hba1c -
       kout_hba1c * (hba1c - hba1c_limit) * (1 + pbo_i * exp(-kpbo_hba1c * time))
     hba1c(0) <- hba1c_ratio + hba1c_limit
 

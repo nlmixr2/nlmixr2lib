@@ -78,7 +78,7 @@ Tang_2023_tenecteplase <- function() {
         "so values are in mL/min/70 kg and are NOT interchangeable with a",
         "BSA-normalized eGFR. The canonical CRCL column already carries",
         "non-BSA-normalized Cockcroft-Gault variants (see the CRCL entry in",
-        "inst/references/covariate-columns.md and the",
+        "data-raw/registers/covariates/ and the",
         "Chen_2023_nemonoxacin.R / Delattre_2010_amikacin.R /",
         "Georges_2009_ceftazidime.R precedents); the per-model",
         "normalization basis is recorded here as that entry requires.",

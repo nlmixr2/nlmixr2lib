@@ -62,10 +62,7 @@ Thorsted_2023_neutrophil_mouse <- function() {
     "log_anc",
     "log_neut_lung"
   )
-  paper_specific_parameters <- c(
-    "lnamp",
-    "lnsw"
-  )
+  paper_specific_parameters <- c("kn_loss", "lung_weight", "ltime_peak_neutrophil_surge")
 
   compartmentData <- list(
     depot = list(analyte = "cyclophosphamide", units = "mg", specimen = "administration site", verified = TRUE),
@@ -154,7 +151,7 @@ Thorsted_2023_neutrophil_mouse <- function() {
     # THETAs for every study).
     ln50_dig <- log(6.55e6); label("Neutrophil concentration giving 50% of the maximum digestion rate; per g lung (cells/g)") # Table 2: N50,dig = 6.55 x 10^6 N/mL, RSE 1.4%
     ln50_phag <- log(1.19e6); label("Neutrophil concentration giving 50% of the maximum phagocytosis rate; per g lung (cells/g)") # Table 2: N50,phag = 1.19 x 10^6 N/mL, RSE 4.3%
-    lpn50 <- log(3.41); label("Phagocytosed-bacteria-to-neutrophil ratio halving the phagocytosis and digestion rates (CFU/cell)") # Table 2: P/N50 = 3.41 CFU/N, RSE 22%
+    lic50_phagocytosed_per_neutrophil <- log(3.41); label("Phagocytosed-bacteria-to-neutrophil ratio halving the phagocytosis and digestion rates (CFU/cell)") # Table 2: P/N50 = 3.41 CFU/N, RSE 22%
     lkm_kill <- log(0.287); label("First-order rate constant of the additional in vivo phagocytic capacity (1/h)") # Table 2: kM,kill = 0.287 1/h, RSE 18%
     lkm_loss <- log(0.0111); label("Time-related decrease in the additional in vivo phagocytic capacity (1/h)") # Table 2: kM,loss = 0.0111 1/h, RSE 45%
 
@@ -168,12 +165,12 @@ Thorsted_2023_neutrophil_mouse <- function() {
 
     # ---- Neutrophil dynamics (Table 2, Final model) ------------------------
     lmtt <- fixed(log(52.8 * (0.025 / 0.295)^0.136)); label("Mean transit time of neutrophil bone-marrow maturation (h)") # Table 2: MTT = 37.7 h (Scaled); Data S2: MTT = 52.8 * (0.025/0.295)**0.136
-    lgamma <- fixed(log(0.149)); label("Feedback exponent on (circ0 / circ) (unitless)") # Table 2: gamma = 0.149, Fixed (rat estimate)
+    lpow_feedback <- fixed(log(0.149)); label("Feedback exponent on (circ0 / circ) (unitless)") # Table 2: gamma = 0.149, Fixed (rat estimate)
     lslope <- log(1.26); label("Linear cyclophosphamide effect on neutrophil progenitors (mL/mg)") # Table 2: DSLP = 1.26 mL/mg, RSE 11%
     lcirc0 <- log(1.69e6); label("Baseline circulating neutrophil count (cells/mL)") # Table 2: Ncirc,T0 = 1.69 x 10^6 N/mL, RSE 0.7%
-    lnamp <- log(44.2); label("Amplitude of the post-inoculation surge in lung neutrophil influx (unitless)") # Table 2: NAMP = 44.2, RSE 24%
-    lnt0 <- log(50.5); label("Time after inoculation of the lung neutrophil influx surge peak (h)") # Table 2: NT0 = 50.5 h, RSE 3.0%
-    lnsw <- log(28.2); label("Width of the lung neutrophil influx surge (h)") # Table 2: NSW = 28.2 h, RSE 14%
+    lsurge_amp <- log(44.2); label("Amplitude of the post-inoculation surge in lung neutrophil influx (unitless)") # Table 2: NAMP = 44.2, RSE 24%
+    ltime_peak_neutrophil_surge <- log(50.5); label("Time after inoculation of the lung neutrophil influx surge peak (h)") # Table 2: NT0 = 50.5 h, RSE 3.0%
+    lsurge_width <- log(28.2); label("Width of the lung neutrophil influx surge (h)") # Table 2: NSW = 28.2 h, RSE 14%
     lung_weight <- fixed(0.175); label("Lung weight converting lung neutrophils per gram to per lung (g)") # Data S2: THETA(15) NLNG = 0.175 FIX; Materials and Methods: approximate C57BL/6 lung weight 0.175 g
 
     # ---- Residual error (log10 transform-both-sides, additive) -------------
@@ -186,13 +183,13 @@ Thorsted_2023_neutrophil_mouse <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     kn_max <- exp(lkn_max)
     n50_dig <- exp(ln50_dig)
     n50_phag <- exp(ln50_phag)
-    pn50 <- exp(lpn50)
+    ic50_phagocytosed_per_neutrophil <- exp(lic50_phagocytosed_per_neutrophil)
     km_kill <- exp(lkm_kill)
     km_loss <- exp(lkm_loss)
 
@@ -203,12 +200,12 @@ Thorsted_2023_neutrophil_mouse <- function() {
 
     mtt <- exp(lmtt)
     ktr <- 4 / mtt
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     slope <- exp(lslope)
     circ0 <- exp(lcirc0)
-    namp <- exp(lnamp)
-    nt0 <- exp(lnt0)
-    nsw <- exp(lnsw)
+    surge_amp <- exp(lsurge_amp)
+    time_peak_neutrophil_surge <- exp(ltime_peak_neutrophil_surge)
+    surge_width <- exp(lsurge_width)
 
     # Time since bacterial inoculation. Data S2 measures the surge and the
     # kM,loss decay from the inoculation time (T - EXTRT, with NT0 + EXTRT);
@@ -228,14 +225,14 @@ Thorsted_2023_neutrophil_mouse <- function() {
 
     # Equations 9-13: Friberg myelosuppression chain, all initialized at circ0.
     deff <- slope * Cc
-    d/dt(prol) <- -ktr * prol + ktr * prol * (1 - deff) * (circ0 / circ)^gamma
+    d/dt(prol) <- -ktr * prol + ktr * prol * (1 - deff) * (circ0 / circ)^pow_feedback
     d/dt(transit1) <- -ktr * transit1 + ktr * prol
     d/dt(transit2) <- -ktr * transit2 + ktr * transit1
     d/dt(transit3) <- -ktr * transit3 + ktr * transit2
     d/dt(circ) <- -ktr * circ + ktr * transit3
 
     # Equation 14: lung neutrophils with the post-inoculation influx surge.
-    surge <- inoculated * namp / (((tsince - nt0) / nsw)^6 + 1)
+    surge <- inoculated * surge_amp / (((tsince - time_peak_neutrophil_surge) / surge_width)^6 + 1)
     d/dt(neut_lung) <- -ktr * neut_lung + ktr * (1 + surge) * circ
 
     prol(0) <- circ0
@@ -248,7 +245,7 @@ Thorsted_2023_neutrophil_mouse <- function() {
     # Equations 4-6 with the lung neutrophil concentration as N.
     pn_ratio <- 0
     if (neut_lung > 0) pn_ratio <- bact_phagocytosed / neut_lung
-    kn_common <- kn_max * exp(-kn_loss * tsince) * (1 - pn_ratio / (pn_ratio + pn50))
+    kn_common <- kn_max * exp(-kn_loss * tsince) * (1 - pn_ratio / (pn_ratio + ic50_phagocytosed_per_neutrophil))
     kn_dig <- kn_common * neut_lung / (neut_lung + n50_dig)
     kn_phag <- kn_common * neut_lung / (neut_lung + n50_phag)
 
@@ -258,9 +255,9 @@ Thorsted_2023_neutrophil_mouse <- function() {
     km <- km_kill * (circ / circ0) * exp(-km_loss * tsince)
 
     bact_ext <- bact_susceptible + bact_resting
-    ksr <- bact_ext * (kgrowth - kdeath) / bmax
+    ksr <- bact_ext * (kgrow - kdeath) / bmax
 
-    d/dt(bact_susceptible) <- -kdeath * bact_susceptible - kn_phag * bact_susceptible - km * bact_susceptible - ksr * bact_susceptible + kgrowth * bact_susceptible
+    d/dt(bact_susceptible) <- -kdeath * bact_susceptible - kn_phag * bact_susceptible - km * bact_susceptible - ksr * bact_susceptible + kgrow * bact_susceptible
     d/dt(bact_resting) <- -kdeath * bact_resting - kn_phag * bact_resting - km * bact_resting + ksr * bact_susceptible
     d/dt(bact_phagocytosed) <- kn_phag * bact_ext - kn_dig * bact_phagocytosed
     d/dt(bact_phagocytosed_mac) <- km * bact_ext - km * bact_phagocytosed_mac

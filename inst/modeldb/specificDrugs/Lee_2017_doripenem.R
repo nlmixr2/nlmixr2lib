@@ -25,7 +25,7 @@ Lee_2017_doripenem <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Lee 2017 Methods (Population PK analysis): CLCR computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized). Table 1 cohort mean 66.7 mL/min (SD 34.4); 250-mg group 38.3 mL/min (SD 10.9); 500-mg group 75.9 mL/min (SD 34.5). Reference value 57 mL/min from the structural-model equation CL = 0.109 x WT x (CLCR/57)^0.688 (Table 2 / Results). Stored under canonical CRCL with raw mL/min per inst/references/covariate-columns.md (CRCL accepts raw Cockcroft-Gault when the source paper does not apply BSA normalization).",
+      notes = "Lee 2017 Methods (Population PK analysis): CLCR computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized). Table 1 cohort mean 66.7 mL/min (SD 34.4); 250-mg group 38.3 mL/min (SD 10.9); 500-mg group 75.9 mL/min (SD 34.5). Reference value 57 mL/min from the structural-model equation CL = 0.109 x WT x (CLCR/57)^0.688 (Table 2 / Results). Stored under canonical CRCL with raw mL/min per data-raw/registers/covariates/ (CRCL accepts raw Cockcroft-Gault when the source paper does not apply BSA normalization).",
       source_name = "CLCR"
     )
   )

@@ -58,7 +58,7 @@ Tikiso_2021_abacavir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (liquid solution)",
-      notes = "Multiplicative effect on the absorption mean transit time MTT relative to the liquid reference; +24.9% (slower absorption) in Tikiso 2021 Table 4. Distinct from the FDC canonical (Wilkins 2008 antitubercular FDC vs SDC); see covariate-columns.md.",
+      notes = "Multiplicative effect on the absorption mean transit time MTT relative to the liquid reference; +24.9% (slower absorption) in Tikiso 2021 Table 4. Distinct from the FDC canonical (Wilkins 2008 antitubercular FDC vs SDC); see data-raw/registers/covariates/.",
       source_name = "FORM_TABLET"
     ),
     MAL_NOURISH = list(
@@ -94,6 +94,8 @@ Tikiso_2021_abacavir <- function() {
     studies = "Pooled analysis of ARROW (Uganda/Zimbabwe; n=41 children on abacavir + EFV), CHAPAS-3 (Uganda/Zambia; n=27 children on abacavir + EFV), DNDi (South Africa; n=87 children on abacavir + LPV/r 4:1 plus rifampicin-based TB treatment), and MATCH (South Africa; n=75 severely malnourished children on abacavir + LPV/r 4:1).",
     notes = "Baseline demographics from Tikiso 2021 Tables 1 and 2. n_subjects = 230 children with 2760 plasma concentrations of which 285 (10.3%) were below the lower limit of quantification (mostly pre-dose). Lower limits of quantification were 0.0243 ug/mL (DNDi) and 0.0238 ug/mL (CHAPAS, MATCH); the ARROW LLOQ was reported separately as 0.0243 ug/mL (LC-MS/MS at the University of Cape Town; HPLC at GlaxoSmithKline for ARROW). Sex breakdown: 109 male and 121 female (52.6% female)."
   )
+
+  paper_specific_parameters <- c("pmage50_mat")
 
   ini({
     # Structural PK parameters. Reference values quoted at 70 kg adult equivalent

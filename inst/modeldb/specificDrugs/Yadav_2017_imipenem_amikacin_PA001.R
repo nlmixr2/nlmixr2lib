@@ -71,6 +71,18 @@ Yadav_2017_imipenem_amikacin_PA001 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "log10mf_ipm",
+    "log10mf_ags",
+    "kc50_ss_ipm",
+    "kc50_ri_ipm",
+    "kc50_ir_ipm",
+    "kc50_ss_ags",
+    "kc50_ri_ags",
+    "kc50_ir_ags",
+    "log10ic50sig"
+  )
+
   ini({
     log10_cfu0   <- 7.78;  label("Initial inoculum (log10 CFU/mL)")                                     # Table 3 footnote b: Log CFU0 = 7.78 (SE 1.8%)
     log10_cfumax <- 9.23;  label("Maximum population size; PLAT half-saturation (log10 CFU/mL)")        # Table 3: CFUmax = 9.23 (SE 0.7%) [strain-shared]

@@ -106,7 +106,7 @@ Robarge_2017_efavirenz <- function() {
     # t_lag2, D2) were estimated in an interim model and then fixed prior to
     # covariate evaluation; the bootstrap median / %RSE columns of Table 2 are
     # blank for these five rows, confirming their fixed status in the final fit.
-    # Wrap each in fixed() per parameter-names.md "Fixed parameters" rules.
+    # Wrap each in fixed() per data-raw/registers/parameters/ "Fixed parameters" rules.
     # ============================================================================
 
     logitfdepot <- fixed(log(0.414 / (1 - 0.414)))

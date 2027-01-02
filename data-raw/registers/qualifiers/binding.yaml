@@ -1,0 +1,10 @@
+names:
+- binding
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: binding.'
+example_models:
+- Betts_2020_PF06804103_human_tmdd.R
+- Bihorel_2026_aflibercept.R
+- Cheah_2016_polymyxin_AB3070294.R
+gloss: process word
+section: Processes

@@ -3,7 +3,7 @@ Attarwala_2023_mRNA3927 <- function() {
   reference <- "Attarwala H, Lumley M, Liang M, Ivaturi V, Senn J. Translational Pharmacokinetic/Pharmacodynamic Model for mRNA-3927, an Investigational Therapeutic for the Treatment of Propionic Acidemia. Nucleic Acid Ther. 2023;33(2):141-147. doi:10.1089/nat.2022.0036"
   vignette <- "Attarwala_2023_mRNA3927"
   paper_specific_compartments <- c("pcc", "pcc_p")
-  paper_specific_parameters <- c("lcl20")
+  paper_specific_parameters <- c("lk_distribution_pcc")
 
   units <- list(
     time = "h",
@@ -64,7 +64,7 @@ Attarwala_2023_mRNA3927 <- function() {
     lcl_plasma1_tissue <- log(19.7);            label("CL12, plasma1 -> tissue clearance; mouse reference (mL/h)")   # Table 1, RSE 23.1%
     lcl_tissue_plasma2 <- log(0.215);           label("CL23, tissue -> plasma2 clearance; mouse reference (mL/h)")   # Table 1, RSE 35.9%
     lcl_plasma2_tissue <- log(2.96);            label("CL32, plasma2 -> tissue clearance; mouse reference (mL/h)")   # Table 1, RSE 48.2%
-    lcl20 <- log(0.136);           label("CL20, tissue elimination clearance; mouse reference (mL/h)")  # Table 1, RSE 3.78%
+    lcl_elimination_tissue <- log(0.136);           label("CL20, tissue elimination clearance; mouse reference (mL/h)")  # Table 1, RSE 3.78%
     lvc   <- fixed(log(2.67));     label("V, distribution volume of plasma1 (= plasma2); mouse (mL)")   # Table 1 footnote f, fixed; both plasma cmts share V
     lvp   <- fixed(log(0.961));    label("V2, distribution volume of tissue; mouse (mL)")               # Table 1 footnote f, fixed
 
@@ -97,7 +97,7 @@ Attarwala_2023_mRNA3927 <- function() {
     lke0    <- log(0.242);   label("ke0, equilibrium rate constant for effect compartment (1/h)")  # Table 1, RSE 3.35%
     lslope  <- log(55.6);    label("Slope, PCC synthesis per unit effect-compartment mRNA ((mg/g/h)/(mg/mL))") # Table 1, RSE 1.93%
     lkdeg   <- log(0.0075);  label("kdeg, PCC protein degradation rate (1/h)")                     # Table 1, RSE 2.82%
-    lkq     <- log(0.00474); label("kq, intercompartmental rate constant for PCC protein (1/h)")   # Table 1, RSE 6.7%
+    lk_distribution_pcc     <- log(0.00474); label("kq, intercompartmental rate constant for PCC protein (1/h)")   # Table 1, RSE 6.7%
 
     # Proportional residual error on liver PCC protein (Table 1, 30.5%, RSE 0.02%).
     propSd_PCC <- 0.305;            label("Proportional residual SD on liver PCC protein (fraction)") # Table 1
@@ -157,7 +157,7 @@ Attarwala_2023_mRNA3927 <- function() {
     cl_plasma1_tissue <- exp(lcl_plasma1_tissue)            * sf_cla
     cl_tissue_plasma2 <- exp(lcl_tissue_plasma2)            * sf_clb
     cl_plasma2_tissue <- exp(lcl_plasma2_tissue + etalcl_plasma2_tissue) * sf_cla
-    cl20 <- exp(lcl20)            * sf_clb
+    cl_elimination_tissue <- exp(lcl_elimination_tissue)            * sf_clb
     vc   <- exp(lvc)              * sf_v
     vp   <- exp(lvp)              * sf_v
 
@@ -165,7 +165,7 @@ Attarwala_2023_mRNA3927 <- function() {
     ke0   <- exp(lke0)
     slope <- exp(lslope)
     kdeg  <- exp(lkdeg)
-    kq    <- exp(lkq)
+    k_distribution_pcc    <- exp(lk_distribution_pcc)
 
     e0_mc2     <- exp(le0_mc2     + etale0_mc2)
     rbase_mc2   <- exp(lrbase_mc2   + etalrbase_mc2)
@@ -193,7 +193,7 @@ Attarwala_2023_mRNA3927 <- function() {
     # 4. PK ODE system (Supp Table S1 part A).
     # ----------------------------------------------------------------------
     d/dt(central)     <- -cl_plasma1_tissue * C1
-    d/dt(peripheral1) <-  cl_plasma1_tissue * C1 - cl_tissue_plasma2 * C2 + cl_plasma2_tissue * C3 - cl20 * C2
+    d/dt(peripheral1) <-  cl_plasma1_tissue * C1 - cl_tissue_plasma2 * C2 + cl_plasma2_tissue * C3 - cl_elimination_tissue * C2
     d/dt(peripheral2) <-  cl_tissue_plasma2 * C2 - cl_plasma2_tissue * C3
 
     # ----------------------------------------------------------------------
@@ -204,8 +204,8 @@ Attarwala_2023_mRNA3927 <- function() {
     #    in the vignette for the supplement-equation typo discussion.
     # ----------------------------------------------------------------------
     d/dt(effect) <- ke0 * (C13 - effect)
-    d/dt(pcc)    <- slope * effect + kq * (pcc_p - pcc) - kdeg * pcc
-    d/dt(pcc_p)  <- kq * (pcc - pcc_p)
+    d/dt(pcc)    <- slope * effect + k_distribution_pcc * (pcc_p - pcc) - kdeg * pcc
+    d/dt(pcc_p)  <- k_distribution_pcc * (pcc - pcc_p)
 
     # ----------------------------------------------------------------------
     # 6. Biomarker outputs (Supp Table S1 part C).

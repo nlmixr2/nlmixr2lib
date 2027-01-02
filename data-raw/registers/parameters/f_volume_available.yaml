@@ -1,0 +1,245 @@
+names:
+- f_volume_available
+type: paper-named-param
+role: 'Fraction of a compartment''s volume that a drug can occupy, in the tumour-immunity
+  platform models where each antibody distributes into the interstitial space of the
+  central, peripheral, tumour and lymph-node compartments: the concentration that
+  drives transport and binding is `amount / (volume * f_volume_available_<place>_<drug>)`.
+  Unitless. Always suffixed with the compartment and then the drug (`f_volume_available_c_nivo`,
+  `f_volume_available_ln_atezo`), using the compartment letters of the model''s other
+  parameters.'
+example_models:
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ma_2020_atezolizumab_cibisatamab_qsp.R
+- RuizMartinez_2022_nivolumab_qsp.R
+- Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+- Yamada_2025_oncolyticVirus_human_qsp.R
+notes: The platform papers write it `gamma_C`, `gamma_P`, `gamma_T`, `gamma_LN`. Not
+  `fvol_<organ>` (organ volume as a fraction of body weight) and not `fvasc_<organ>`
+  (vascular fraction of an organ).
+former_names:
+- name: gamma_c_acd47
+  now: f_volume_available_c_acd47
+  models: 1
+  step: gamma-x
+- name: gamma_c_actla4
+  now: f_volume_available_c_actla4
+  models: 4
+  step: gamma-x
+- name: gamma_c_apd1
+  now: f_volume_available_c_apd1
+  models: 4
+  step: gamma-x
+- name: gamma_c_apdl1
+  now: f_volume_available_c_apdl1
+  models: 4
+  step: gamma-x
+- name: gamma_c_atezo
+  now: f_volume_available_c_atezo
+  models: 3
+  step: gamma-x
+- name: gamma_c_atezolizumab
+  now: f_volume_available_c_atezolizumab
+  models: 1
+  step: gamma-x
+- name: gamma_c_cibis
+  now: f_volume_available_c_cibis
+  models: 2
+  step: gamma-x
+- name: gamma_c_durv
+  now: f_volume_available_c_durv
+  models: 3
+  step: gamma-x
+- name: gamma_c_ent
+  now: f_volume_available_c_ent
+  models: 5
+  step: gamma-x
+- name: gamma_c_ipi
+  now: f_volume_available_c_ipi
+  models: 5
+  step: gamma-x
+- name: gamma_c_nivo
+  now: f_volume_available_c_nivo
+  models: 4
+  step: gamma-x
+- name: gamma_c_pembro
+  now: f_volume_available_c_pembro
+  models: 1
+  step: gamma-x
+- name: gamma_c_teben
+  now: f_volume_available_c_teben
+  models: 1
+  step: gamma-x
+- name: gamma_ln_acd47
+  now: f_volume_available_ln_acd47
+  models: 1
+  step: gamma-x
+- name: gamma_ln_actla4
+  now: f_volume_available_ln_actla4
+  models: 4
+  step: gamma-x
+- name: gamma_ln_apd1
+  now: f_volume_available_ln_apd1
+  models: 4
+  step: gamma-x
+- name: gamma_ln_apdl1
+  now: f_volume_available_ln_apdl1
+  models: 4
+  step: gamma-x
+- name: gamma_ln_atezo
+  now: f_volume_available_ln_atezo
+  models: 3
+  step: gamma-x
+- name: gamma_ln_atezolizumab
+  now: f_volume_available_ln_atezolizumab
+  models: 1
+  step: gamma-x
+- name: gamma_ln_cibis
+  now: f_volume_available_ln_cibis
+  models: 2
+  step: gamma-x
+- name: gamma_ln_durv
+  now: f_volume_available_ln_durv
+  models: 3
+  step: gamma-x
+- name: gamma_ln_ent
+  now: f_volume_available_ln_ent
+  models: 5
+  step: gamma-x
+- name: gamma_ln_ipi
+  now: f_volume_available_ln_ipi
+  models: 5
+  step: gamma-x
+- name: gamma_ln_nivo
+  now: f_volume_available_ln_nivo
+  models: 4
+  step: gamma-x
+- name: gamma_ln_pembro
+  now: f_volume_available_ln_pembro
+  models: 1
+  step: gamma-x
+- name: gamma_ln_teben
+  now: f_volume_available_ln_teben
+  models: 1
+  step: gamma-x
+- name: gamma_p_acd47
+  now: f_volume_available_p_acd47
+  models: 1
+  step: gamma-x
+- name: gamma_p_actla4
+  now: f_volume_available_p_actla4
+  models: 4
+  step: gamma-x
+- name: gamma_p_apd1
+  now: f_volume_available_p_apd1
+  models: 4
+  step: gamma-x
+- name: gamma_p_apdl1
+  now: f_volume_available_p_apdl1
+  models: 4
+  step: gamma-x
+- name: gamma_p_atezo
+  now: f_volume_available_p_atezo
+  models: 3
+  step: gamma-x
+- name: gamma_p_atezolizumab
+  now: f_volume_available_p_atezolizumab
+  models: 1
+  step: gamma-x
+- name: gamma_p_cibis
+  now: f_volume_available_p_cibis
+  models: 2
+  step: gamma-x
+- name: gamma_p_durv
+  now: f_volume_available_p_durv
+  models: 3
+  step: gamma-x
+- name: gamma_p_ent
+  now: f_volume_available_p_ent
+  models: 5
+  step: gamma-x
+- name: gamma_p_ipi
+  now: f_volume_available_p_ipi
+  models: 5
+  step: gamma-x
+- name: gamma_p_nivo
+  now: f_volume_available_p_nivo
+  models: 4
+  step: gamma-x
+- name: gamma_p_pembro
+  now: f_volume_available_p_pembro
+  models: 1
+  step: gamma-x
+- name: gamma_p_teben
+  now: f_volume_available_p_teben
+  models: 1
+  step: gamma-x
+- name: gamma_t_acd47
+  now: f_volume_available_t_acd47
+  models: 1
+  step: gamma-x
+- name: gamma_t_actla4
+  now: f_volume_available_t_actla4
+  models: 4
+  step: gamma-x
+- name: gamma_t_apd1
+  now: f_volume_available_t_apd1
+  models: 4
+  step: gamma-x
+- name: gamma_t_apdl1
+  now: f_volume_available_t_apdl1
+  models: 4
+  step: gamma-x
+- name: gamma_t_atezo
+  now: f_volume_available_t_atezo
+  models: 3
+  step: gamma-x
+- name: gamma_t_atezolizumab
+  now: f_volume_available_t_atezolizumab
+  models: 1
+  step: gamma-x
+- name: gamma_t_cibis
+  now: f_volume_available_t_cibis
+  models: 2
+  step: gamma-x
+- name: gamma_t_durv
+  now: f_volume_available_t_durv
+  models: 3
+  step: gamma-x
+- name: gamma_t_ent
+  now: f_volume_available_t_ent
+  models: 5
+  step: gamma-x
+- name: gamma_t_ipi
+  now: f_volume_available_t_ipi
+  models: 5
+  step: gamma-x
+- name: gamma_t_nivo
+  now: f_volume_available_t_nivo
+  models: 4
+  step: gamma-x
+- name: gamma_t_pembro
+  now: f_volume_available_t_pembro
+  models: 1
+  step: gamma-x
+- name: gamma_t_teben
+  now: f_volume_available_t_teben
+  models: 1
+  step: gamma-x
+- name: leps_ab
+  now: lf_volume_available_tumor_ab
+  models: 3
+  step: greek-letters
+- name: leps_mmae
+  now: lf_volume_available_tumor_mmae
+  models: 1
+  step: greek-letters
+- name: leps_pl
+  now: lf_volume_available_tumor_pl
+  models: 2
+  step: greek-letters
+gloss: canonical fraction of a compartment volume available to a drug
+section: Paper-named mechanistic parameters

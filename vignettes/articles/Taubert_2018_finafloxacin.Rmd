@@ -292,7 +292,7 @@ in the model file rather than tuning parameters.
   two population-specific fractions renally excreted (FER1 = 0.40 healthy,
   FER2 = 0.21 patient). The model file re-parameterises this into the
   canonical lcl_renal + lcl_nonren additive decomposition registered in
-  `parameter-names.md`. Typical CL values at both DIS_HEALTHY levels reproduce
+  `data-raw/registers/parameters/`. Typical CL values at both DIS_HEALTHY levels reproduce
   the paper exactly; the IIV translation is approximated using log-additivity
   (`var(log cl_renal) ~ var(log CL_total) + var(log FER)` under independence
   of the paper's CL_total and FER etas). The healthy-derived combined IIV

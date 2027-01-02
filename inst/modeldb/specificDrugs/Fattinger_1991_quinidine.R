@@ -63,6 +63,8 @@ Fattinger_1991_quinidine <- function() {
     notes = "Demographics from Methods 'Study population' page 280-281. The model was fit by NONMEM using a stepwise covariate-selection procedure (Methods page 281). Bioavailability of oral quinidine sulphate was assumed to be 100% per the abstract item 3 (so CL and V in this file are apparent CL/F and V/F at the quinidine-sulphate reference). External validation in a separate cohort of 30 consecutive patients (median CrCl 48.7 mL/min, range 19.5 to >100 mL/min, no severe HF/LF) showed 28/30 measured concentrations within the 90% prediction interval (page 282)."
   )
 
+  paper_specific_parameters <- c("cov_dis_hf_or_lf_sev_cl_nonren", "ldur_qs", "ldur_qbs")
+
   ini({
     # Final population PK parameters from Table 1 of Fattinger 1991 (page
     # 282). Interindividual variability is reported as coefficient of

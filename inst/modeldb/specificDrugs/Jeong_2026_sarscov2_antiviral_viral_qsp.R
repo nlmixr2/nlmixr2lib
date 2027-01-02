@@ -105,6 +105,8 @@ Jeong_2026_sarscov2_antiviral_viral_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pow_interaction_bliss")
+
   ini({
     # ==================================================================
     # Viral kinetic rates -- fixed from Wang et al. (2020) via Jeong &
@@ -112,11 +114,11 @@ Jeong_2026_sarscov2_antiviral_viral_qsp <- function() {
     # them to per hour (the model integrates over a 96-h window). beta is
     # the same fixed value in every Table 1 row.
     # ==================================================================
-    lbeta <- fixed(log(2e-7 / 24))
+    lkinfect <- fixed(log(2e-7 / 24))
     label("Infection rate constant beta; viral load in arbitrary (unitless) assay units (1/h)") # Table 1: beta = 2e-7/24
-    lp_virus <- fixed(log(5e3 / 24))
+    lprod_virus <- fixed(log(5e3 / 24))
     label("Viral production rate per infected cell, p; viral load in arbitrary (unitless) assay units (1/(cells*h))") # Table 1: p = 5e3/24 (fix)
-    ldelta <- fixed(log(0.5 / 24))
+    lkdeath_infected <- fixed(log(0.5 / 24))
     label("Infected-cell death rate constant delta (1/h)") # Table 1: delta = 0.5/24 (fix)
     lkel_virus <- fixed(log(5 / 24))
     label("Free-virus clearance rate constant c (1/h)") # Table 1: c = 5/24 (fix)
@@ -147,7 +149,7 @@ Jeong_2026_sarscov2_antiviral_viral_qsp <- function() {
     # is the triple C+B+E value; the pairwise values are C+E 2.43,
     # B+E 2.36, C+B 2.77. Set per combination in the vignette.
     # ==================================================================
-    alpha_syn <- 4.37
+    pow_interaction_bliss <- 4.37
     label("Combination interaction exponent (unitless)") # Table 1 (Viral): C+B+E = 4.37
 
     # ==================================================================
@@ -160,22 +162,22 @@ Jeong_2026_sarscov2_antiviral_viral_qsp <- function() {
   })
 
   model({
-    beta <- exp(lbeta)
-    p_virus <- exp(lp_virus)
-    delta <- exp(ldelta)
+    kinfect <- exp(lkinfect)
+    prod_virus <- exp(lprod_virus)
+    kdeath_infected <- exp(lkdeath_infected)
     kel_virus <- exp(lkel_virus)
 
     # Single-drug unaffected fractions at the static applied concentrations
     # (Methods: fu_D = 1 - D^n / (IC50_D^n + D^n)). An absent drug has
     # concentration 0, so its fu is 1 and it leaves beta_eff / p_eff
     # unchanged.
-    fu_camostat <-
+    f_unaffected_camostat <-
       1 - CONC_CAMOSTAT_UM^hill_camostat /
         (ic50_camostat^hill_camostat + CONC_CAMOSTAT_UM^hill_camostat)
-    fu_brequinar <-
+    f_unaffected_brequinar <-
       1 - CONC_BREQUINAR_UM^hill_brequinar /
         (ic50_brequinar^hill_brequinar + CONC_BREQUINAR_UM^hill_brequinar)
-    fu_eidd1931 <-
+    f_unaffected_eidd1931 <-
       1 - CONC_EIDD1931_UM^hill_eidd1931 /
         (ic50_eidd1931^hill_eidd1931 + CONC_EIDD1931_UM^hill_eidd1931)
 
@@ -183,12 +185,12 @@ Jeong_2026_sarscov2_antiviral_viral_qsp <- function() {
     # beta_eff = beta * fu_C^alpha, p_eff = p * (fu_B * fu_E)^alpha).
     # Camostat lowers infectivity; brequinar and EIDD-1931 lower
     # production.
-    beta_eff <- beta * fu_camostat^alpha_syn
-    p_eff <- p_virus * (fu_brequinar * fu_eidd1931)^alpha_syn
+    beta_eff <- kinfect * f_unaffected_camostat^pow_interaction_bliss
+    p_eff <- prod_virus * (f_unaffected_brequinar * f_unaffected_eidd1931)^pow_interaction_bliss
 
     # Target cell-infected cell-virus system (Methods; Wang et al. 2020).
     d/dt(target) <- -beta_eff * target * virus
-    d/dt(infected) <- beta_eff * target * virus - delta * infected
+    d/dt(infected) <- beta_eff * target * virus - kdeath_infected * infected
     d/dt(virus) <- p_eff * infected - kel_virus * virus
     # Viral-load AUC accumulator for the treated-vs-control efficacy ratio.
     d/dt(auc_virus) <- virus

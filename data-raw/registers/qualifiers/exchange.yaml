@@ -1,0 +1,10 @@
+names:
+- exchange
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: exchange.'
+example_models:
+- FDA_2011_eculizumab_prospective.R
+- Ming_2017_alirocumab_qsp.R
+- Sexton_2024_lanadelumab_qsp.R
+gloss: process word
+section: Processes

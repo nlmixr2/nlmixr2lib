@@ -100,9 +100,9 @@ tibble::tribble(
   ~Parameter, ~Symbol, ~`Monotherapy (Table 2)`, ~`Combination (Table 3)`, ~Source,
   "Target-cell max proliferation", "rhoT (1/day)", "2.00", "1.25", "Table 2/3 Average",
   "Infected-cell loss", "delta (1/day)", "0.44", "0.46", "Table 2/3 Average",
-  "Mutation probability", "mu", "6.14e-6", "6.14e-6 (fixed)", "Table 2 / Methods",
-  "Efficacy vs sensitive", "eps_s", "0.99860", "0.99930 (total)", "Table 2/3 Average",
-  "Efficacy vs resistant", "eps_r", "0.011", "0.82 (total)", "Table 2/3 Average",
+  "Mutation probability", "f_virus_resistant", "6.14e-6", "6.14e-6 (fixed)", "Table 2 / Methods",
+  "Efficacy vs sensitive", "efficacy_sensitive", "0.99860", "0.99930 (total)", "Table 2/3 Average",
+  "Efficacy vs resistant", "efficacy_resistant", "0.011", "0.82 (total)", "Table 2/3 Average",
   "Infection rate", "beta (mL/virion/day)", "8.88e-8", "5.49e-8", "Table 2/3 Average",
   "Sensitive virion production", "ps (virions/cell/day)", "47.05", "45.17", "Table 2/3 Average",
   "Relative fitness", "r = pr/ps", "0.83", "0.83 (fixed)", "Table 2 / Methods",
@@ -120,7 +120,7 @@ tibble::tribble(
 Every ODE term carries units of state/day: `beta` [mL/virion/day] x `Vs`
 [virions/mL] x `T` [cells/mL] = cells/mL/day matches `d/dt(infected)`;
 `ps` [virions/cell/day] x `Is` [cells/mL] = virions/mL/day matches
-`d/dt(virus)`; `c` [1/day] x `Vs` [virions/mL] = virions/mL/day. Time is days
+`d/dt(virus)`; `kel_virus` [1/day] x `Vs` [virions/mL] = virions/mL/day. Time is days
 throughout; the fixed constants c and d are already on the day scale.
 
 # Untreated steady-state hold
@@ -130,7 +130,7 @@ coexistence steady state indefinitely -- the initial condition is that steady
 state, so no state should drift.
 
 ```{r steady-state}
-untreated <- mod_mono |> rxode2::ini(eps_s = 0, eps_r = 0)
+untreated <- mod_mono |> rxode2::ini(efficacy_sensitive = 0, efficacy_resistant = 0)
 ev_long <- rxode2::et(seq(0, 200, by = 1))
 ss <- rxode2::rxSolve(rxode2::zeroRe(untreated), ev_long) |> as.data.frame()
 
@@ -162,7 +162,7 @@ initial condition) with each patient's parameters is a strong end-to-end check.
 
 ```{r table2-reproduction}
 pts <- tibble::tribble(
-  ~pt,  ~rhoT, ~delta, ~mu,      ~eps_s,   ~eps_r, ~beta,    ~ps,    ~r,   ~inf_base, ~hep_inc,
+  ~pt,  ~rhoT, ~kdeath_infected, ~f_virus_resistant,      ~efficacy_sensitive,   ~efficacy_resistant, ~beta,    ~ps,    ~r,   ~inf_base, ~hep_inc,
   1002, 1.91,  0.52,   2.68e-6,  0.99943,  0.001,  4.30e-8,  44.36,  0.80, 16,        32,
   1018, 2.38,  0.41,   13.91e-6, 0.99982,  0.036,  0.58e-8,  131.08, 0.70, 16,        11,
   3006, 2.50,  0.50,   5.98e-6,  0.99548,  0.003,  11.21e-8, 6.60,   0.97, 11,        7,
@@ -172,9 +172,9 @@ pts <- tibble::tribble(
 sim_patient <- function(row) {
   m <- mod_mono |>
     rxode2::ini(
-      lrho_t = log(row$rhoT), ldelta = log(row$delta), lmu = log(row$mu),
-      eps_s = row$eps_s, eps_r = row$eps_r, lbetainf = log(row$beta),
-      lp = log(row$ps), r_fit = row$r
+      lkgrow_target = log(row$rhoT), lkdeath_infected = log(row$kdeath_infected), lf_virus_resistant = log(row$f_virus_resistant),
+      efficacy_sensitive = row$efficacy_sensitive, efficacy_resistant = row$efficacy_resistant, lkinfect = log(row$beta),
+      lprod_virus = log(row$ps), r_fit = row$r
     )
   s <- rxode2::rxSolve(rxode2::zeroRe(m), rxode2::et(c(0, 14))) |> as.data.frame()
   n_nt <- 6.5e6
@@ -216,11 +216,11 @@ the two resistance levels Figure 2 uses (V36A/M, ~3.5-fold, r = 0.98; A156V/T,
 ~466-fold, r = 0.45), with the figure-2 system constants.
 
 ```{r figure-2}
-fig2_mod <- function(eps_r, r) {
+fig2_mod <- function(efficacy_resistant, r) {
   mod_mono |>
     rxode2::ini(
-      lmu = log(1e-4), ldelta = log(0.14), lc = log(6.2),
-      eps_s = 0.9997, eps_r = eps_r, r_fit = r
+      lf_virus_resistant = log(1e-4), lkdeath_infected = log(0.14), lkel_virus = log(6.2),
+      efficacy_sensitive = 0.9997, efficacy_resistant = efficacy_resistant, r_fit = r
     )
 }
 grid <- rxode2::et(seq(0, 14, by = 0.1))

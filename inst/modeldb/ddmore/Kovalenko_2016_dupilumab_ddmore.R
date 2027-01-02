@@ -28,8 +28,6 @@ Kovalenko_2016_dupilumab_ddmore <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("k32")
-
   compartmentData <- list(
     depot = list(analyte = "dupilumab", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "dupilumab", units = "mg", specimen = "plasma", verified = FALSE),
@@ -118,8 +116,8 @@ Kovalenko_2016_dupilumab_ddmore <- function() {
     # $OMEGA, so there is no IIV on these.
     # .lst final TH 6 = 0.0475 (vs Table 2 k23 = 0.0652 1/d).
     # .lst final TH 7 = 0.105  (vs Table 2 k32 = 0.129 1/d).
-    k23      <- 0.0475   ; label("Central-to-peripheral rate constant (1/day)")                  # .lst FINAL TH 6 (POPK23)
-    k32      <- 0.105    ; label("Peripheral-to-central rate constant (1/day)")                  # .lst FINAL TH 7 (POPK32)
+    k12      <- 0.0475   ; label("Central-to-peripheral rate constant (1/day)")                  # .lst FINAL TH 6 (POPK23)
+    k21      <- 0.105    ; label("Peripheral-to-central rate constant (1/day)")                  # .lst FINAL TH 7 (POPK32)
 
     # Michaelis-Menten constant (mg/L).  Fixed at 0.01 in the .ctl ($THETA
     # `(0.01 FIXED)`) per the publication, which fixed km at 0.01 mg/L because
@@ -171,9 +169,9 @@ Kovalenko_2016_dupilumab_ddmore <- function() {
     # request AUC at solve time.
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot - kel * central -
-                          k23 * central + k32 * peripheral1 -
+                          k12 * central + k21 * peripheral1 -
                           central * vmax / (km + central / vc)
-    d/dt(peripheral1) <-  k23 * central - k32 * peripheral1
+    d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # Subcutaneous bioavailability.  The .ctl applies F1 = BIO directly with
     # BIO = MU_5 + ETA(5) on the linear scale; ETA(5) is FIXED at 0 in the

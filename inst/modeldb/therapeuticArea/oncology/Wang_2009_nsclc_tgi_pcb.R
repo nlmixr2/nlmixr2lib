@@ -37,8 +37,6 @@ Wang_2009_nsclc_tgi_pcb <- function() {
 
   covariateData <- list()
 
-  paper_specific_parameters <- c("lkgl")
-
   compartmentData <- list(
     shrink = list(
       analyte = "tumor size, exponentially shrinking component (RECIST sum of longest dimensions)",
@@ -81,13 +79,13 @@ Wang_2009_nsclc_tgi_pcb <- function() {
     label("Population median baseline tumor size M_BASE (cm)") # Table 2, row PCB: M_BASE = 9.1 cm (SE 0.33)
     lkse <- log(0.06)
     label("Population median exponential tumor shrinkage rate constant M_SR (1/week)") # Table 2, row PCB: M_SR = 0.06 1/week (SE 0.004)
-    lkgl <- log(0.13)
+    lkgrow_linear <- log(0.13)
     label("Population median linear tumor progression rate M_PR (cm/week)") # Table 2, row PCB: M_PR = 0.13 cm/week (SE 0.02)
 
     # Log-normal inter-patient variability (Eq. 4): omega^2 = log(CV^2 + 1).
     etalrbase ~ log(0.59^2 + 1) # Table 2, row PCB: omega_BASE = 59% (SE 0.04) -> omega^2 = log(0.59^2 + 1) = 0.2987
     etalkse ~ log(0.73^2 + 1)   # Table 2, row PCB: omega_SR = 73% (SE 0.11) -> omega^2 = log(0.73^2 + 1) = 0.4272
-    etalkgl ~ log(1.10^2 + 1)   # Table 2, row PCB: omega_PR = 110% (SE 0.39) -> omega^2 = log(1.10^2 + 1) = 0.7930
+    etalkgrow_linear ~ log(1.10^2 + 1)   # Table 2, row PCB: omega_PR = 110% (SE 0.39) -> omega^2 = log(1.10^2 + 1) = 0.7930
 
     # Exponential residual error (Eq. 5): TSO_i(t) = TS_i(t) * exp(eps_i), eps_i ~ N(0, sigma_TS^2).
     expSd <- sqrt(log(0.15^2 + 1))
@@ -98,11 +96,11 @@ Wang_2009_nsclc_tgi_pcb <- function() {
     # Individual tumor-size parameters (Eq. 4)
     rbase <- exp(lrbase + etalrbase)
     kse <- exp(lkse + etalkse)
-    kgl <- exp(lkgl + etalkgl)
+    kgrow_linear <- exp(lkgrow_linear + etalkgrow_linear)
 
     # Eq. 3: TS_i(t) = BASE_i * exp(-SR_i * t) + PR_i * t, expressed as two ODE states
     d/dt(shrink) <- -kse * shrink
-    d/dt(growth) <- kgl
+    d/dt(growth) <- kgrow_linear
     shrink(0) <- rbase
     growth(0) <- 0
 
@@ -110,7 +108,7 @@ Wang_2009_nsclc_tgi_pcb <- function() {
 
     # Derived week-8 tumor response metrics for coupling to Wang_2009_nsclc_os_1l:
     # PTR_wk8 = (BASE - TS(8)) / BASE (positive = shrinkage); RCFB8_SLD = -PTR_wk8.
-    ts_wk8 <- rbase * exp(-kse * 8) + kgl * 8
+    ts_wk8 <- rbase * exp(-kse * 8) + kgrow_linear * 8
     ptr_wk8 <- (rbase - ts_wk8) / rbase
     rcfb8_sld <- -ptr_wk8
 

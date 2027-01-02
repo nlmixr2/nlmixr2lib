@@ -47,7 +47,19 @@ Sier_2017_estradiol_liverode_pbpk <- function() {
     "e13s_liver",
     "e217bg_liver",
     "nsb_liver",
-    "complex_nsb_liver"
+    "complex_nsb_liver",
+    "shbg_venous",
+    "complex_shbg_venous",
+    "albumin_venous",
+    "complex_albumin_venous",
+    "shbg_arterial",
+    "complex_shbg_arterial",
+    "albumin_arterial",
+    "complex_albumin_arterial",
+    "target_er_liver",
+    "complex_er_liver",
+    "target_er_gonads",
+    "complex_er_gonads"
   )
 
   covariateData <- list(
@@ -181,6 +193,29 @@ Sier_2017_estradiol_liverode_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "k_depot_iv_venous",
+    "kcleh",
+    "kperm_in_liver",
+    "kperm_out_liver",
+    "kperm_in_gonads",
+    "kperm_out_gonads",
+    "f_protein_expression",
+    "abund_comt",
+    "abund_hsd17b1",
+    "abund_hsd17b2",
+    "abund_sult1e1",
+    "abund_sult2a1",
+    "abund_ugt1a1",
+    "abund_ugt1a3",
+    "abund_ugt2b7",
+    "abund_abcg2",
+    "abund_mdr1",
+    "abund_mrp2",
+    "abund_mrp3",
+    "abund_mrp4"
+  )
+
   ini({
     # All values are point values from the paper / Additional file 1 / the
     # authors' BioModels deposit MODEL1711210002; nothing was estimated.
@@ -188,7 +223,7 @@ Sier_2017_estradiol_liverode_pbpk <- function() {
     # E2 input -----------------------------------------------------------
     ksyn_gonads <- fixed(2)
     label("E2 biosynthesis rate into gonad cells (nM/h)") # BioModels MODEL1711210002 'Gonads: E2 Biosynthesis' k1 = 2 times the 1 nM Biosynthesis species
-    kiv <- fixed(250)
+    k_depot_iv_venous <- fixed(250)
     label("First-order delivery rate constant from the i.v. dose compartment to venous blood (1/h)") # Main text Results: 250 h-1; BioModels 'Dose_IV bolus' k1 = 250
     lka <- fixed(log(0.025))
     label("First-order absorption rate constant from the oral dose compartment to the intestine (1/h)") # Main text Results: 0.025 h-1; BioModels 'Dose_oral' k1 = 0.025
@@ -531,7 +566,7 @@ Sier_2017_estradiol_liverode_pbpk <- function() {
     f_shbg_arterial <- kon_shbg * arterial * shbg_arterial - koff_shbg * complex_shbg_arterial
     f_albumin_arterial <- kon_albumin * arterial * albumin_arterial - koff_albumin * complex_albumin_arterial
     f_cleh <- kcleh * kidney
-    f_iv <- kiv * depot_iv
+    f_iv <- k_depot_iv_venous * depot_iv
     f_oral <- ka * depot
 
     # ---- Liver metabolism and transport (nM/h); vNN = Additional file 1 LiverODE reaction ----

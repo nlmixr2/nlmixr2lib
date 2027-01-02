@@ -236,6 +236,8 @@ Glatard_2025_octreotide <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lmatfast", "lmatslow", "lmatir", "logitffast")
+
   ini({
     # ---------------------------------------------------------------
     # Allometric exponents -- Table 3 rows "WT on CL, Q" and

@@ -588,7 +588,7 @@ covariate effects on CL are shared between enantiomers.
 
 * **WAD covariate renamed to canonical PREG.** The source NONMEM
   column is `WAD` (women at delivery, 1 = at delivery). Per
-  `inst/references/covariate-columns.md`, the canonical column for
+  `data-raw/registers/covariates/`, the canonical column for
   the pregnancy-physiology indicator is PREG (1 = pregnant /
   delivery state, 0 = nonpregnant including postpartum). The 8
   postpartum-session re-measurements on the same 8 women set

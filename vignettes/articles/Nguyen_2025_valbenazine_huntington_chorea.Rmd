@@ -880,14 +880,14 @@ This extraction added four entries, each a member of an existing canonical
 family (see the pull-request description for the rationale):
 
 - `htbz` -- metabolite suffix for `[+]`-alpha-dihydrotetrabenazine
-  (`inst/references/compartment-names.md`; direct analogue of `bibf`).
+  (`data-raw/registers/compartments/`; direct analogue of `bibf`).
 - `tmccfb` -- UHDRS Total Maximal Chorea change-from-baseline PD output
-  compartment (`inst/references/compartment-names.md`; follows the `cfb` suffix
+  compartment (`data-raw/registers/compartments/`; follows the `cfb` suffix
   convention of `druglikingvascfb`).
 - `CYP2D6_IM` -- CYP2D6 intermediate-metabolizer indicator
-  (`inst/references/covariate-columns.md`). Required rather than optional here:
+  (`data-raw/registers/covariates/`). Required rather than optional here:
   this paper pools ultra-rapid **with** extensive as the reference, so the
   existing `CYP2D6_EM` cannot be inverted to express it without wrongly applying
   the intermediate-metabolizer reduction to ultra-rapid metabolizers.
 - `AUC_HTBZ` -- daily steady-state metabolite AUC exposure driver
-  (`inst/references/covariate-columns.md`; member of the `AUC_<DRUG>` family).
+  (`data-raw/registers/covariates/`; member of the `AUC_<DRUG>` family).

@@ -4,5 +4,10 @@ type: paper-named-param
 role: Time at which half of [[ec50_time_max]] has been reached, in the same sigmoidal
 example_models: Zhang_2016_burosumab.R
 notes: Named without a `time` infix because `t50` already denotes a time, matching
+former_names:
+- name: lt50
+  now: lec50_t50
+  models: 1
+  step: one-meaning
 gloss: canonical half-time of a sigmoidal-in-time EC50 change
 section: Paper-named mechanistic parameters

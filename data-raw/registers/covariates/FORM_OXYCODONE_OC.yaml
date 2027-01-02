@@ -1,0 +1,19 @@
+names:
+- FORM_OXYCODONE_OC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the oxycodone dose was the original OxyContin extended-release tablet
+  (OC, marketed before the 2010 abuse-deterrent reformulation); 0 = another oral oxycodone
+  formulation. Per-dose-record indicator.
+reference_category: 0 (reformulated OxyContin, ORF, when all three `FORM_OXYCODONE_*`
+  indicators are 0).
+source_aliases:
+- alias: OC
+  note: '`OC` -- formulation label of the sponsor''s Equation 10 and Table 10.'
+  from: bullet
+example_models: FDA_2015_oxycodone.R
+notes: Sibling of `FORM_OXYCODONE_IRLIQUID`, whose Notes apply here; selects the `oc`
+  level.
+gloss: canonical for the original OxyContin extended-release tablet formulation indicator
+section: In-vitro signaling-network perturbation inputs

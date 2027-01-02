@@ -34,11 +34,6 @@ Ye_2017_ethaselen <- function() {
   )
   vignette <- "Ye_2017_ethaselen"
   paper_specific_compartments <- c("trxr", "trxr_ctrl", "tumor_volume")
-  paper_specific_parameters <- c(
-    "llambda0",
-    "llambda1"
-  )
-
   units <- list(
     time = "day",
     dosing = "mg/kg (administered as a per-record DOSE covariate; no PK ODE)",
@@ -107,7 +102,7 @@ Ye_2017_ethaselen <- function() {
     # "d/mm" appears to be a typographical compression of "d/mm^3";
     # the value is reproduced exactly as published. See vignette
     # Errata for the unit reconciliation.
-    lgamma  <- log(0.021)
+    lslope_kin_growth_rate  <- log(0.021)
     label("Linear correction factor on Kin from natural tumor growth rate gamma1 (day/mm^3)")  # Ye 2017 Table 1, gamma1 = 0.021 (RSE 16.5%)
 
     # ---- Sigmoidal Emax effect of dose on Kout (TrxR degradation) --------
@@ -131,9 +126,9 @@ Ye_2017_ethaselen <- function() {
     # X = lambda1 / (2 * lambda0).
     # Table 1: lambda0 = 0.704/day (RSE 31.4%, no IIV);
     # lambda1 = 321 mm^3/day (RSE 11.5%, IIV CV 32.7%).
-    llambda0 <- log(0.704)
+    lkgrow_exponential <- log(0.704)
     label("Exponential growth rate constant lambda0 (1/day)")             # Ye 2017 Table 1, lambda0 = 0.704 (RSE 31.4%)
-    llambda1 <- log(321)
+    lkgrow_linear <- log(321)
     label("Linear growth rate constant lambda1 (mm^3/day)")               # Ye 2017 Table 1, lambda1 = 321 (RSE 11.5%)
 
     # ---- Initial tumor volume --------------------------------------------
@@ -157,7 +152,7 @@ Ye_2017_ethaselen <- function() {
     # omega^2 = log(CV^2 + 1).
     etalkin         ~ 0.01526  # log(0.124^2 + 1); CV = 12.4% (Kin)
     etalrbase       ~ 0.00917  # log(0.096^2 + 1); CV = 9.6%  (Base)
-    etallambda1     ~ log(1 + 0.327^2)  # CV = 32.7% (lambda1)
+    etalkgrow_linear     ~ log(1 + 0.327^2)  # CV = 32.7% (lambda1)
     etalrbase_tumor ~ 0.01996  # log(0.142^2 + 1); CV = 14.2% (W)
     etalec50        ~ 0.03657  # log(0.193^2 + 1); CV = 19.3% (EC50)
 
@@ -181,12 +176,12 @@ Ye_2017_ethaselen <- function() {
     # ---- Individual structural parameters (lognormal IIV where present) --
     kin          <- exp(lkin   + etalkin)
     rbase        <- exp(lrbase + etalrbase)
-    gamma        <- exp(lgamma)
+    slope_kin_growth_rate        <- exp(lslope_kin_growth_rate)
     smax         <- exp(lsmax)
     sc50         <- exp(lsc50)
     hill         <- exp(lhill)
-    lambda0      <- exp(llambda0)
-    lambda1      <- exp(llambda1 + etallambda1)
+    kgrow_exponential      <- exp(lkgrow_exponential)
+    kgrow_linear      <- exp(lkgrow_linear + etalkgrow_linear)
     rbase_tumor  <- exp(lrbase_tumor + etalrbase_tumor)
     emax         <- exp(lemax)
     ec50         <- exp(lec50 + etalec50)
@@ -202,8 +197,8 @@ Ye_2017_ethaselen <- function() {
     # is the natural (undisturbed) tumor growth rate. Used both inside
     # the Kin amplification term (linear correction by tumor growth)
     # and as the production half of the treated-tumor ODE.
-    growth_rate_natural <- (2.0 * lambda0 * lambda1 * tumor_volume) /
-                           (lambda1 + 2.0 * lambda0 * tumor_volume)
+    growth_rate_natural <- (2.0 * kgrow_exponential * kgrow_linear * tumor_volume) /
+                           (kgrow_linear + 2.0 * kgrow_exponential * tumor_volume)
 
     # ---- Kin amplified by natural tumor growth rate (paper text) ---------
     # The paper states "the total TrxR generation rates were affected by
@@ -211,7 +206,7 @@ Ye_2017_ethaselen <- function() {
     # factor gamma1". The form is multiplicative: Kin_eff = Kin * (1 +
     # gamma * growth_rate_natural). See vignette Errata for the choice
     # of multiplicative vs. additive linear correction.
-    kin_eff <- kin * (1.0 + gamma * growth_rate_natural)
+    kin_eff <- kin * (1.0 + slope_kin_growth_rate * growth_rate_natural)
 
     # ---- Sigmoidal Emax effect of current dose on Kout -------------------
     # When DOSE = 0 the numerator DOSE^hill = 0 (hill = 2.29 > 0) so

@@ -124,6 +124,8 @@ Ibrahim_2023_ibrutinib_dbp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ntransit_dbp")
+
   ini({
     # ------------------------------------------------------------------
     # All log-scale THETA values are the final estimates taken verbatim

@@ -99,6 +99,8 @@ Urien_2004_cisplatin <- function() {
     notes = "Demographics from Urien 2004 Table 1 (male/female 25/18). Concomitant chemotherapy (irofulven in 18 patients, 5-FU in 25 patients) was tested as a covariate and not retained. Infusion duration typically 30 min but varied 0.25-1 h across 146 infusions; one to five consecutive daily infusions per evaluation. Modelling software: MP2 nonlinear mixed-effect program (Urien 2004 reference 3)."
   )
 
+  paper_specific_parameters <- c("lclm0_vm")
+
   ini({
     # Unbound platinum, structural parameters - Urien 2004 Table 4 final-model
     # estimates. Typical values hold at the cohort median covariates: BSA = 1.62

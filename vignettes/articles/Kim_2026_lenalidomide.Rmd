@@ -62,7 +62,7 @@ The same information is available programmatically via
 | `etalcl` | 0.189^2 | Table 3 omega CL/F = 18.9% |
 | `etalvc` | 0.308^2 | Table 3 omega V1/F = 30.8% |
 | `propSd`, `addSd` | 0.126, 2.19 ng/mL | Table 3 sigma total-proportional / total-additive |
-| `propSd_Cu`, `addSd_Cu` | 0.125, 1.11 ng/mL | Table 3 sigma unbound-proportional / unbound-additive |
+| `propSd_Cc_unbound`, `addSd_Cc_unbound` | 0.125, 1.11 ng/mL | Table 3 sigma unbound-proportional / unbound-additive |
 | `cl`, `vc` covariate equations | n/a | Results, final-model equations (page 10); CL/F form see Assumptions |
 | `Cc <- Cu / fu` | n/a | Methods, 'Linear Protein Binding' equation (page 5) |
 | Two-compartment ODEs, first-order absorption | n/a | Results 'Structural Base Model Building' |
@@ -163,9 +163,9 @@ stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
 ```{r simulate}
 sim <- rxode2::rxSolve(mod, events = events, keep = c("stratum", "dose", "CRCL", "BSA")) |>
   as.data.frame()
-stopifnot(all(c("Cc", "Cu") %in% names(sim)))
+stopifnot(all(c("Cc", "Cc_unbound") %in% names(sim)))
 # Linear binding: total / unbound is the constant 1 / fu everywhere.
-stopifnot(max(abs(sim$Cu / sim$Cc - 0.614), na.rm = TRUE) < 1e-8)
+stopifnot(max(abs(sim$Cc_unbound / sim$Cc - 0.614), na.rm = TRUE) < 1e-8)
 sim$stratum <- factor(sim$stratum, levels = strata$stratum)
 ```
 
@@ -173,7 +173,7 @@ sim$stratum <- factor(sim$stratum, levels = strata$stratum)
 
 ```{r figure-4, fig.width = 7, fig.height = 4}
 sim |>
-  select(id, time, stratum, Total = Cc, Unbound = Cu) |>
+  select(id, time, stratum, Total = Cc, Unbound = Cc_unbound) |>
   pivot_longer(c(Total, Unbound), names_to = "analyte", values_to = "conc") |>
   mutate(tad = time - 48) |>
   group_by(stratum, analyte, tad) |>
@@ -218,7 +218,7 @@ run_nca <- function(sim, conc_col) {
 }
 
 nca_total <- run_nca(sim, "Cc")
-nca_unbound <- run_nca(sim, "Cu")
+nca_unbound <- run_nca(sim, "Cc_unbound")
 
 # Table 2 reports mean +/- SD, so the simulation is summarised by the mean too.
 mean_by_stratum <- function(res) {

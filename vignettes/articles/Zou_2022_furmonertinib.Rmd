@@ -584,7 +584,7 @@ knitr::kable(
   design" paragraph 3). Because the effect coefficient quantifies the
   high-fat food-specific shift, the packaged model uses the
   `FED_HIGHFAT` canonical covariate rather than the generic `FED`
-  (`inst/references/covariate-columns.md`). Users simulating a light or
+  (`data-raw/registers/covariates/`). Users simulating a light or
   moderate meal should either set `FED_HIGHFAT = 0` or supply an
   interpolated fractional value with clear documentation.
 - **No erratum / corrigendum identified.** A search of the Acta

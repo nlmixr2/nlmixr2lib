@@ -72,7 +72,7 @@ pattern against them (Results, p. 317), so none is in the model.
 | omega_Y^2 (`etalogite0`) | 3.8 | Technical Appendix section 6, p. 322 |
 | gamma_1m, m = 0..4 | 2.3, -3.1, -2.4, -1.4, 0 | Technical Appendix section 6, p. 322 |
 | gamma_2t, t = 3..7 | 0.60, 0.92, 0.57, 0, 0 | Technical Appendix section 6, p. 322 |
-| omega_T^2 (`etalogithaz0`) | 1.7 | Technical Appendix section 6, p. 322 |
+| omega_T^2 (`etalogithaz_base`) | 1.7 | Technical Appendix section 6, p. 322 |
 | Eq. A1.0 proportional-odds model | `g(P(Y_t <= m)) = fp(m) - fd(Ce) - ft(t) eta_Y` | Appendix p. 321 |
 | Eq. A1.1 placebo term | `fp(m) = alpha0 + alpha1 m` (printed with a minus sign) | Appendix p. 321; Methods 3.4 p. 313; see Errata |
 | Eq. A1.3 effect site | `Ce(t) = ke0 int Cp exp(-ke0 (t - x)) dx` | Appendix p. 321 |

@@ -18,7 +18,6 @@ Lestner_2017_amphotericinB_liposomal_rabbit <- function() {
     "doi:10.1128/AAC.00090-17"
   )
   vignette <- "Lestner_2017_amphotericinB_liposomal"
-  paper_specific_parameters <- c("lkvol", "lvfin", "lvini")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   # Lestner 2017 Equations 5-8: X1, X2 are amounts of liposomal amphotericin B
@@ -92,19 +91,19 @@ Lestner_2017_amphotericinB_liposomal_rabbit <- function() {
     label("Central-to-peripheral rate constant Kcp (1/h)") # text: Kcp = 10.37 +/- 0.416 /h
     lk21 <- log(26.09)
     label("Peripheral-to-central rate constant Kpc (1/h)") # text: Kpc = 26.09 +/- 0.96 /h
-    lkvol <- log(0.093)
+    lkdecay_vcentral <- log(0.093)
     label("First-order rate constant K of central-volume contraction (1/h)") # text: K = 0.093 +/- 0.04 /h
-    lvini <- log(4.717)
+    lrbase_vcentral <- log(4.717)
     label("Initial central volume Vini (L)") # text: Vini = 4.717 +/- 0.233 L
-    lvfin <- log(0.003)
+    lksyn_vcentral <- log(0.003)
     label("Final-volume term Vfin in the volume-contraction equation (L)") # text: Vfin = 0.003 +/- 0.002 L
 
     etalcl ~ 0.180262 # SD 0.008 on mean 0.018 -> log(1 + (0.008/0.018)^2)
     etalk12 ~ 0.00160798 # SD 0.416 on mean 10.37 -> log(1 + (0.416/10.37)^2)
     etalk21 ~ 0.00135301 # SD 0.96 on mean 26.09 -> log(1 + (0.96/26.09)^2)
-    etalkvol ~ 0.169736 # SD 0.04 on mean 0.093 -> log(1 + (0.04/0.093)^2)
-    etalvini ~ 0.00243697 # SD 0.233 on mean 4.717 -> log(1 + (0.233/4.717)^2)
-    etalvfin ~ 0.367725 # SD 0.002 on mean 0.003 -> log(1 + (0.002/0.003)^2)
+    etalkdecay_vcentral ~ 0.169736 # SD 0.04 on mean 0.093 -> log(1 + (0.04/0.093)^2)
+    etalrbase_vcentral ~ 0.00243697 # SD 0.233 on mean 4.717 -> log(1 + (0.233/4.717)^2)
+    etalksyn_vcentral ~ 0.367725 # SD 0.002 on mean 0.003 -> log(1 + (0.002/0.003)^2)
 
     # Residual error: Pmetrics weighted each observation by its measured
     # variance; the amphotericin B assay had intra- and interday variation
@@ -118,9 +117,9 @@ Lestner_2017_amphotericinB_liposomal_rabbit <- function() {
     cl <- exp(lcl + etalcl)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
-    kvol <- exp(lkvol + etalkvol)
-    vini <- exp(lvini + etalvini)
-    vfin <- exp(lvfin + etalvfin)
+    kdecay_vcentral <- exp(lkdecay_vcentral + etalkdecay_vcentral)
+    rbase_vcentral <- exp(lrbase_vcentral + etalrbase_vcentral)
+    ksyn_vcentral <- exp(lksyn_vcentral + etalksyn_vcentral)
 
     # Lestner 2017 Equations 5-7. The intravenous injection R1 is applied on
     # the dosing rows (bolus into central). The central elimination rate is
@@ -131,9 +130,9 @@ Lestner_2017_amphotericinB_liposomal_rabbit <- function() {
     # Equation 7, written exactly as published: dX3/dt = -X3 * K + Vfin. The
     # steady-state volume this implies is Vfin / K, not Vfin itself (see the
     # vignette 'Assumptions and deviations').
-    d/dt(vcentral) <- -vcentral * kvol + vfin
+    d/dt(vcentral) <- -vcentral * kdecay_vcentral + ksyn_vcentral
 
-    vcentral(0) <- vini
+    vcentral(0) <- rbase_vcentral
 
     # Lestner 2017 Equation 8: Y1 = X1 / X3 (amount / volume = concentration).
     Cc <- central / vcentral

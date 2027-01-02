@@ -78,11 +78,11 @@ The 70 patients with at least one active fracture or pseudofracture at baseline
 | `etale0`, `etalemax` | CV 14.0%, 32.6% | Table 2 |
 | `propSd_serum_phosphorus` | 13.3% | Table 2 |
 | Emax equation | `Phosphate = Phosphate(0) + Emax * C / (EC50 + C)` | Supplement S1 equation |
-| `lbase` (tvbase) | 1.87 counts | Table 4 |
-| `cov_time_base` (tv-alpha) | -0.0058 per week | Table 4 |
-| `cov_trt_time_base` (tv-beta) | -0.0058 per week | Table 4 |
-| `cov_cavphos_base` (tvdPhos) | -0.26 per mg/dL | Table 4 |
-| `etalbase` (IIV-base) | CV 45.15% | Table 4 |
+| `lrbase` (tvbase) | 1.87 counts | Table 4 |
+| `cov_time_rbase` (tv-alpha) | -0.0058 per week | Table 4 |
+| `cov_trt_time_rbase` (tv-beta) | -0.0058 per week | Table 4 |
+| `cov_cavphos_rbase` (tvdPhos) | -0.26 per mg/dL | Table 4 |
+| `etalrbase` (IIV-base) | CV 45.15% | Table 4 |
 | Poisson model | `Y ~ Poisson(lambda)`, `lambda = base * e^time * e^covariate` | Equations 1-2 |
 | Centre of the serum phosphorus effect | 2.5 mg/dL (lower limit of normal) | Abstract; Discussion |
 | Reference weight | 70 kg | not printed; Lee 2022 |
@@ -106,9 +106,9 @@ text_chk <- tibble::tibble(
     "Typical elimination half-life at 70 kg (day)"
   ),
   model = c(
-    100 * (exp(th[["cov_time_base"]]) - 1),
-    100 * (exp(th[["cov_trt_time_base"]]) - 1),
-    100 * (exp(th[["cov_cavphos_base"]]) - 1),
+    100 * (exp(th[["cov_time_rbase"]]) - 1),
+    100 * (exp(th[["cov_trt_time_rbase"]]) - 1),
+    100 * (exp(th[["cov_cavphos_rbase"]]) - 1),
     exp(th[["lec50"]]) * exp(th[["le0"]])^th[["cov_e0_ec50"]],
     log(2) * exp(th[["lvc"]]) / exp(th[["lcl"]]) / 24
   ),
@@ -118,7 +118,7 @@ text_chk |>
   dplyr::rename("Quantity" = quantity, "Model" = model, "Paper" = paper) |>
   knitr::kable(digits = 2, caption = "Model quantities against the paper's text.")
 
-stopifnot(abs(100 * (exp(th[["cov_cavphos_base"]]) - 1) - (-23)) < 0.5)
+stopifnot(abs(100 * (exp(th[["cov_cavphos_rbase"]]) - 1) - (-23)) < 0.5)
 ```
 
 The serum phosphorus effect gives the 23% reduction per mg/dL that the Abstract
@@ -514,12 +514,12 @@ bl_cav <- exp(th[["le0"]])
 scen <- data.frame(cav = c(2.5, 3.5)) |>
   dplyr::mutate(
     from_bsl = 100 * (1 - exp(
-      (th[["cov_time_base"]] + th[["cov_trt_time_base"]]) * 24 +
-        th[["cov_cavphos_base"]] * (cav - bl_cav)
+      (th[["cov_time_rbase"]] + th[["cov_trt_time_rbase"]]) * 24 +
+        th[["cov_cavphos_rbase"]] * (cav - bl_cav)
     )),
     from_llnorm = 100 * (1 - exp(
-      (th[["cov_time_base"]] + th[["cov_trt_time_base"]]) * 24 +
-        th[["cov_cavphos_base"]] * (cav - 2.5)
+      (th[["cov_time_rbase"]] + th[["cov_trt_time_rbase"]]) * 24 +
+        th[["cov_cavphos_rbase"]] * (cav - 2.5)
     )),
     paper = c(48, 74)
   )

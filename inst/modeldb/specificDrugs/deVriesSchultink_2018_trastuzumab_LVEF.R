@@ -42,7 +42,7 @@ deVriesSchultink_2018_trastuzumab_LVEF <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lthalfrec")
+  paper_specific_parameters <- c("lthalf_recovery_lvef", "llvef0")
 
   compartmentData <- list(
     central = list(analyte = "trastuzumab", units = "mg", specimen = "plasma", verified = FALSE),
@@ -132,7 +132,7 @@ deVriesSchultink_2018_trastuzumab_LVEF <- function() {
     #   LVEF = LVEF0 * (1 - Ceff / (Ceff + EC50))
     # The PD parameters are estimated, not fixed.
     llvef0   <- log(0.599);   label("LVEF baseline; pre-trastuzumab (fraction)")                    # Table 2: LVEF0 = 0.599, RSE 0.6%
-    lthalfrec <- log(67.9);   label("LVEF recovery half-life T1/2rec (day)")                         # Table 2: T1/2rec = 67.9 days, RSE 17.2%
+    lthalf_recovery_lvef <- log(67.9);   label("LVEF recovery half-life T1/2rec (day)")                         # Table 2: T1/2rec = 67.9 days, RSE 17.2%
     lec50    <- log(2.18e5);  label("Trastuzumab effect-compartment sensitivity EC50 (mg/L)")        # Table 2: EC50 = 2.18e5 mg/L, RSE 23.4%
 
     # Covariate effect of TROPONIN_T_MAX (peak post-anthracycline
@@ -208,7 +208,7 @@ deVriesSchultink_2018_trastuzumab_LVEF <- function() {
     # deviations.
     # ---------------------------------------------------------------------
     lvef0   <- exp(llvef0 + etallvef0)
-    krec    <- log(2) / exp(lthalfrec)
+    krec    <- log(2) / exp(lthalf_recovery_lvef)
     ec50_i  <- exp(lec50 + etalec50) *
                  (TROPONIN_T_MAX / 18)^cov_troponin_t_max_ec50
 

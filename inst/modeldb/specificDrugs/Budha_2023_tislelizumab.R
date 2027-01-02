@@ -57,7 +57,7 @@ Budha_2023_tislelizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Exponential effect on Vc for females relative to males (Budha 2023 Equation 6). Renamed from source column SEX (character 'Female'/'Male') to the canonical SEXF per covariate-columns.md.",
+      notes = "Exponential effect on Vc for females relative to males (Budha 2023 Equation 6). Renamed from source column SEX (character 'Female'/'Male') to the canonical SEXF per data-raw/registers/covariates/.",
       source_name = "SEX"
     ),
     ADA_POS = list(
@@ -65,7 +65,7 @@ Budha_2023_tislelizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ADA-negative)",
-      notes = "Exponential effect on CL for ADA-positive patients (Budha 2023 Equation 5). Renamed from source column ADA to the canonical ADA_POS per covariate-columns.md.",
+      notes = "Exponential effect on CL for ADA-positive patients (Budha 2023 Equation 5). Renamed from source column ADA to the canonical ADA_POS per data-raw/registers/covariates/.",
       source_name = "ADA"
     ),
     TUMTP_HODGKIN_CLASSICAL = list(

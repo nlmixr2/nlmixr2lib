@@ -64,13 +64,10 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     "Average_DAR"
   )
   paper_specific_parameters <- c(
-    "eps_adc",
-    "eps_pay",
     "flag_one_cell",
     "flag_recruitment",
     "k_exp",
     "k_lin",
-    "kdc",
     "kon2d",
     "kon3d",
     "pmemb",
@@ -78,7 +75,11 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     "vce_adc",
     "vce_pay",
     "vpe_adc",
-    "vpe_pay"
+    "vpe_pay",
+    "her2_per_cell",
+    "ratio_agneg_agpos",
+    "perm_capillary_adc",
+    "perm_capillary_payload"
   )
 
   covariateData <- list()
@@ -202,13 +203,13 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     label("HER2 net internalization rate (1/h)") # Table D 'kint'
     kdeg <- fixed(0.4572)
     label("Linker cleavage plus antibody degradation rate (1/h)") # Table D 'kdeg'
-    kdc <- fixed(0)
+    kdec <- fixed(0)
     label("Spontaneous linker deconjugation rate (1/h)") # Table D 'kdc'; 0 except Fig 4
 
     # ---- Permeability ----------------------------------------------------
-    p_adc_cap <- fixed(10.8)
+    perm_capillary_adc <- fixed(10.8)
     label("ADC permeability across tumor capillary (um/h)") # Table D 'PA'
-    p_pay_cap <- fixed(3600)
+    perm_capillary_payload <- fixed(3600)
     label("Payload permeability across tumor capillary (um/h)") # Table D 'PE'
     pmemb <- fixed(123.2)
     label("Payload permeability across Ag+ cell membrane (um/h)") # Table D 'PE,c'
@@ -222,11 +223,11 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     label("Capillary radius (um)") # Table D 'Rcap'
     v_tumor_cell <- fixed(2e-12)
     label("Tumor cell volume (L/cell)") # Table D 'Vcell'
-    rho <- fixed(1e6)
+    her2_per_cell <- fixed(1e6)
     label("HER2 target number per cell (molecule/cell)") # Table D 'rho'
-    eps_adc <- fixed(0.24)
+    void_frac_adc <- fixed(0.24)
     label("Tumor void fraction for ADC (fraction)") # Table D 'epsilon_ADC'
-    eps_pay <- fixed(0.44)
+    void_frac_payload <- fixed(0.44)
     label("Tumor void fraction for payload (fraction)") # Table D 'epsilon_E'
 
     # ---- Tumor growth (exponential-linear) -------------------------------
@@ -234,7 +235,7 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     label("Exponential tumor growth rate (1/h)") # Table D 'kd,exp'
     k_lin <- fixed(2.5875e-5)
     label("Linear tumor growth rate (L/h)") # Table D 'kd,lin'; SimBiology value
-    psi <- fixed(20)
+    pow_growth_switch <- fixed(20)
     label("Exponential-to-linear growth switch sharpness (unitless)") # Table D 'psi'
 
     # ---- Cell killing (Hill) and damaged-cell transit --------------------
@@ -261,7 +262,7 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     label("Starting drug-to-antibody ratio (unitless)") # Table D 'gamma0'
     v_tumor_initial <- fixed(0.0016)
     label("Initial tumor volume (L)") # Table D 'Vtu,0'
-    delta <- fixed(4)
+    ratio_agneg_agpos <- fixed(4)
     label("Initial Ag-:Ag+ ratio, bystander models (unitless)") # Table D 'delta'
   })
 
@@ -276,41 +277,41 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     surf_per_cell <- 4 * pi_ * cell_radius^2 # um^2/cell
 
     # --- Cell pools and tumor volume -------------------------------------
-    tot_Agpos <- cell_tu + cell_2_tu + cell_3_tu + cell_4_tu
-    tot_Agneg <- cell_Ag_neg_tu + cell_2_Ag_neg_tu + cell_3_Ag_neg_tu + cell_4_Ag_neg_tu
-    tot_cells <- tot_Agpos + tot_Agneg
-    Vtu <- tot_cells * v_tumor_cell / (1 - eps_pay) # tumor volume (L)
-    tot_surf_Agpos <- surf_per_cell * tot_Agpos
+    Agpos_total <- cell_tu + cell_2_tu + cell_3_tu + cell_4_tu
+    Agneg_total <- cell_Ag_neg_tu + cell_2_Ag_neg_tu + cell_3_Ag_neg_tu + cell_4_Ag_neg_tu
+    cells_total <- Agpos_total + Agneg_total
+    Vtu <- cells_total * v_tumor_cell / (1 - void_frac_payload) # tumor volume (L)
+    surf_Agpos_total <- surf_per_cell * Agpos_total
 
     # --- PK micro-constants ----------------------------------------------
     kel_ADC <- cl_adc / vce_adc
     kel_pay <- cl_pay / vce_pay
 
     # --- Krogh-cylinder plasma<->tumor permeation ------------------------
-    perm_pl_ADC <- 2 * p_adc_cap * r_capillary / r_krogh^2 * (Vtu / vce_adc)
-    perm_tu_ADC <- 2 * p_adc_cap * r_capillary / r_krogh^2 * (1 / eps_adc)
-    perm_pl_pay <- 2 * p_pay_cap * r_capillary / r_krogh^2 * (Vtu / vce_pay)
-    perm_tu_pay <- 2 * p_pay_cap * r_capillary / r_krogh^2 * (1 / eps_pay)
+    perm_pl_ADC <- 2 * perm_capillary_adc * r_capillary / r_krogh^2 * (Vtu / vce_adc)
+    perm_tu_ADC <- 2 * perm_capillary_adc * r_capillary / r_krogh^2 * (1 / void_frac_adc)
+    perm_pl_pay <- 2 * perm_capillary_payload * r_capillary / r_krogh^2 * (Vtu / vce_pay)
+    perm_tu_pay <- 2 * perm_capillary_payload * r_capillary / r_krogh^2 * (1 / void_frac_payload)
 
     # --- Intracellular payload per cell and Hill killing -----------------
     # flag_one_cell guard keeps the Ag- denominator nonzero in the One-Cell
     # Type Model, where no Ag- cells exist (S1 Model File).
     vmax <- exp(lvmax)
     vmax_Agneg <- exp(lvmax_Agneg)
-    Pint_per_cell <- P_int_tu / tot_Agpos
-    Pint_Agneg_per_cell <- P_int_Ag_neg_tu / (tot_Agneg + flag_one_cell)
+    Pint_per_cell <- P_int_tu / Agpos_total
+    Pint_Agneg_per_cell <- P_int_Ag_neg_tu / (Agneg_total + flag_one_cell)
     kill <- vmax * Pint_per_cell^hill_n / (Pint_per_cell^hill_n + ic50^hill_n)
     kill_Agneg <- vmax_Agneg * Pint_Agneg_per_cell^hill_n_Agneg /
       (Pint_Agneg_per_cell^hill_n_Agneg + ic50_agneg^hill_n_Agneg)
 
     # --- Fraction of cells in the terminal damaged stage -----------------
-    frac4 <- cell_4_tu / tot_Agpos
-    frac4_Agneg <- cell_4_Ag_neg_tu / (tot_Agneg + flag_one_cell)
+    frac4 <- cell_4_tu / Agpos_total
+    frac4_Agneg <- cell_4_Ag_neg_tu / (Agneg_total + flag_one_cell)
 
     # --- Exponential-linear growth rate ----------------------------------
-    k_double <- k_exp / (1 + ((k_exp * Vtu) / k_lin)^psi)^(1 / psi)
+    k_double <- k_exp / (1 + ((k_exp * Vtu) / k_lin)^pow_growth_switch)^(1 / pow_growth_switch)
     k_double_Agpos <- (1 - flag_recruitment) * k_double +
-      flag_recruitment * (k_double / delta)
+      flag_recruitment * (k_double / ratio_agneg_agpos)
     # Ag+ growth is driven by its own number (One-Cell / Independent) or by
     # the Ag- cancer-cell number (Recruitment stroma model), S1 Text 1.6.
     growth_drive <- (1 - flag_recruitment) * cell_tu +
@@ -318,8 +319,8 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
 
     # --- Reaction fluxes --------------------------------------------------
     # Target binding: first step (3D) and crosslinking (2D avidity).
-    bind1 <- 2 * kon3d / (Vtu * eps_adc) * A_tu * T_tu - koff * AT_tu
-    bind2 <- kon2d * mol_per_nmol / tot_surf_Agpos * AT_tu * T_tu - 2 * koff * ATT_tu
+    bind1 <- 2 * kon3d / (Vtu * void_frac_adc) * A_tu * T_tu - koff * AT_tu
+    bind2 <- kon2d * mol_per_nmol / surf_Agpos_total * AT_tu * T_tu - 2 * koff * ATT_tu
     # Plasma<->tumor permeation (net into tumor).
     pADC <- perm_pl_ADC * A_ce - perm_tu_ADC * A_tu
     pPay <- perm_pl_pay * P_ce - perm_tu_pay * P_tu
@@ -328,31 +329,31 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     dPay <- q_pay / vce_pay * P_ce - q_pay / vpe_pay * P_pe
     # Payload diffusion across cell membranes (down the concentration gradient).
     memb <- 3 * pmemb / cell_radius *
-      ((1 - eps_pay) * (tot_Agpos / tot_cells) * P_tu / eps_pay - P_int_tu)
+      ((1 - void_frac_payload) * (Agpos_total / cells_total) * P_tu / void_frac_payload - P_int_tu)
     memb_Agneg <- 3 * pmemb_agneg / cell_radius *
-      ((1 - eps_pay) * (tot_Agneg / tot_cells) * P_tu / eps_pay - P_int_Ag_neg_tu)
+      ((1 - void_frac_payload) * (Agneg_total / cells_total) * P_tu / void_frac_payload - P_int_Ag_neg_tu)
 
     # --- PK ODEs (S1 Text 1.5.3) -----------------------------------------
     d/dt(A_ce) <- -pADC - dADC - kel_ADC * A_ce
     d/dt(A_pe) <- dADC
-    d/dt(P_ce) <- -pPay - dPay + kdc * A_ce * Average_DAR - kel_pay * P_ce
-    d/dt(P_pe) <- dPay + kdc * A_pe * Average_DAR
+    d/dt(P_ce) <- -pPay - dPay + kdec * A_ce * Average_DAR - kel_pay * P_ce
+    d/dt(P_pe) <- dPay + kdec * A_pe * Average_DAR
 
     # --- Tumor ADC / target / payload ODEs (S1 Text 1.5.1, 1.6) ----------
     d/dt(A_tu) <- pADC - bind1 +
       frac4 * ktr * (A_int_tu + AT_tu + ATT_tu)
     d/dt(T_tu) <- -bind1 - bind2 + kint * AT_tu + 2 * kint * ATT_tu -
       frac4 * ktr * T_tu +
-      k_double_Agpos * growth_drive * rho / mol_per_nmol
+      k_double_Agpos * growth_drive * her2_per_cell / mol_per_nmol
     d/dt(AT_tu) <- bind1 - bind2 - kint * AT_tu - frac4 * ktr * AT_tu
     d/dt(ATT_tu) <- bind2 - kint * ATT_tu - frac4 * ktr * ATT_tu
     d/dt(A_int_tu) <- kint * AT_tu + kint * ATT_tu - kdeg * A_int_tu -
       frac4 * ktr * A_int_tu
-    d/dt(P_tu) <- pPay + kdc * Average_DAR * (A_tu + AT_tu + ATT_tu) -
+    d/dt(P_tu) <- pPay + kdec * Average_DAR * (A_tu + AT_tu + ATT_tu) -
       memb + frac4 * ktr * P_int_tu -
       memb_Agneg + frac4_Agneg * ktr_agneg * P_int_Ag_neg_tu
     d/dt(P_int_tu) <- kdeg * A_int_tu * Average_DAR + memb -
-      frac4 * ktr * P_int_tu + kdc * A_int_tu * Average_DAR
+      frac4 * ktr * P_int_tu + kdec * A_int_tu * Average_DAR
     d/dt(P_int_Ag_neg_tu) <- memb_Agneg - frac4_Agneg * ktr_agneg * P_int_Ag_neg_tu
 
     # --- Ag+ cell dynamics: kill transit + exponential-linear growth -----
@@ -371,22 +372,22 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     # --- Average DAR decay by linker deconjugation (S1 Text 1.5.2) -------
     # The discrete DAR rise at each dose (S1 Text Eq 13) is a no-op while
     # kdc = 0 (the default), so it is omitted here; see vignette Errata.
-    d/dt(Average_DAR) <- -kdc * Average_DAR
+    d/dt(Average_DAR) <- -kdec * Average_DAR
 
     # --- Initial conditions (S1 Text 1.7) --------------------------------
-    cell_vol_init <- v_tumor_initial * (1 - eps_pay)
-    cell_Agpos_init <- (1 - flag_one_cell) * (1 / (delta + 1)) * (cell_vol_init / v_tumor_cell) +
+    cell_vol_init <- v_tumor_initial * (1 - void_frac_payload)
+    cell_Agpos_init <- (1 - flag_one_cell) * (1 / (ratio_agneg_agpos + 1)) * (cell_vol_init / v_tumor_cell) +
       flag_one_cell * (cell_vol_init / v_tumor_cell)
-    cell_Agneg_init <- (1 - flag_one_cell) * (delta / (delta + 1)) * (cell_vol_init / v_tumor_cell)
+    cell_Agneg_init <- (1 - flag_one_cell) * (ratio_agneg_agpos / (ratio_agneg_agpos + 1)) * (cell_vol_init / v_tumor_cell)
     cell_tu(0) <- cell_Agpos_init
     cell_Ag_neg_tu(0) <- cell_Agneg_init
-    T_tu(0) <- cell_Agpos_init * rho / mol_per_nmol
+    T_tu(0) <- cell_Agpos_init * her2_per_cell / mol_per_nmol
     Average_DAR(0) <- mdar
 
     # --- Derived outputs (deterministic; no residual-error model) --------
     tumor_volume <- Vtu # tumor volume (L)
     Cadc <- A_ce / vce_adc # ADC plasma concentration (nM)
     Cpay <- P_ce / vce_pay # payload plasma concentration (nM)
-    frac_Agpos <- tot_Agpos / tot_cells # Ag+ fraction of all tumor cells
+    frac_Agpos <- Agpos_total / cells_total # Ag+ fraction of all tumor cells
   })
 }

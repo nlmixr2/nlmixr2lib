@@ -203,7 +203,7 @@ Zuo_2024_enfortumab <- function() {
     lq_mmae <- log(14.5); label("MMAE intercompartmental clearance QM (L/h)") # Table 2 final: QM = 14.5 L/h (RSE 0.9%)
     lvp_mmae <- log(58.5); label("MMAE peripheral volume VMP (L)") # Table 2 final: VMP = 58.5 L (RSE 4.3%)
     mdar <- fixed(3.8); label("Drug-to-antibody ratio at the time of dosing DAR0 (unitless)") # Table 2: DAR0 = 3.8 fixed; Figure S1: DAR(t) = 3.8 * exp(-BETA * TAD)
-    lkdar <- log(0.00115); label("Decline rate of the time-varying drug-to-antibody ratio BETA (1/h)") # Table 2 final: BETA = 0.00115 1/h (RSE 6.7%)
+    lkdecay_dar <- log(0.00115); label("Decline rate of the time-varying drug-to-antibody ratio BETA (1/h)") # Table 2 final: BETA = 0.00115 1/h (RSE 6.7%)
 
     # Molecular weights convert the ADC mass eliminated into MMAE mass. Not
     # printed in Zuo 2024; values from Choules 2024 (same sponsor and
@@ -280,7 +280,7 @@ Zuo_2024_enfortumab <- function() {
     vc_mmae <- exp(lvc_mmae + etalvc_mmae) * cov_vc_mmae
     q_mmae <- exp(lq_mmae) * cov_q_mmae
     vp_mmae <- exp(lvp_mmae + etalvp_mmae) * cov_vp_mmae
-    kdar <- exp(lkdar)
+    kdecay_dar <- exp(lkdecay_dar)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -299,7 +299,7 @@ Zuo_2024_enfortumab <- function() {
     if (is.na(tad_dar)) {
       tad_dar <- 0
     }
-    dar <- mdar * exp(-kdar * tad_dar)
+    dar <- mdar * exp(-kdecay_dar * tad_dar)
     form_mmae <- dar * kel * central * mw_mmae / mw
 
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1 -

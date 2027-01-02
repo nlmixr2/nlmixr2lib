@@ -26,7 +26,7 @@ FDA_2024_trastuzumabDeruxtecan_ild <- function() {
     "URL: https://www.accessdata.fda.gov/drugsatfda_docs/nda/2025/761139Orig1s028.pdf"
   )
   vignette <- "FDA_2024_trastuzumabDeruxtecan"
-  paper_specific_parameters <- c("logit_int")
+  paper_specific_parameters <- c("logit_intercept_ild")
   units <- list(
     time = "n/a (static landmark model; no time dimension)",
     dosing = "n/a (no dose events; exposure enters as the AUC_TRASTUZUMAB_DERUXTECAN_SS covariate column)",
@@ -98,7 +98,7 @@ FDA_2024_trastuzumabDeruxtecan_ild <- function() {
   )
 
   ini({
-    logit_int <- -1.3; label("Logit of any-grade ILD at zero age and exposure, Asia outside Japan (unitless)") # review p. 217 'logit(Prob any Grade ILD) = -1.3 ...'
+    logit_intercept_ild <- -1.3; label("Logit of any-grade ILD at zero age and exposure, Asia outside Japan (unitless)") # review p. 217 'logit(Prob any Grade ILD) = -1.3 ...'
     cov_age_logit <- -1.7; label("Change in the ILD logit per unit of age / 62 years (unitless)") # review p. 217 '-1.7*AGE/62'
     cov_europe_logit <- -0.2; label("Shift in the ILD logit for Europe vs Asia outside Japan (unitless)") # review p. 217 '+- 0.2 REGIONEUROPE'
     cov_japan_logit <- 0.2; label("Shift in the ILD logit for Japan vs Asia outside Japan (unitless)") # review p. 217 '+ 0.2 REGIONJAPAN'
@@ -113,7 +113,7 @@ FDA_2024_trastuzumabDeruxtecan_ild <- function() {
 
   model({
     # 16798965 ng*h/mL / 1000 / 24 = 699.957 ug*day/mL
-    logit_ild <- logit_int +
+    logit_ild <- logit_intercept_ild +
       cov_age_logit * AGE / 62 +
       cov_europe_logit * REGION_EUROPE +
       cov_japan_logit * REGION_JAPAN +

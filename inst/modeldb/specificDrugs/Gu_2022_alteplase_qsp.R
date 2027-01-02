@@ -38,20 +38,7 @@ Gu_2022_alteplase_qsp <- function() {
     "pai1",
     "nv_empty"
   )
-  paper_specific_parameters <- c(
-    "bl_ap",
-    "bl_fbg",
-    "bl_mg",
-    "bl_pai",
-    "bl_plg",
-    "bl_pls",
-    "bl_tpa",
-    "k_mg",
-    "k_pai",
-    "kleak",
-    "koff_ap",
-    "vrel"
-  )
+  paper_specific_parameters <- c("k_pai", "kleak", "n_tpa_per_nanovesicle")
 
   units <- list(time = "min", dosing = "mg", concentration = "uM")
 
@@ -120,10 +107,10 @@ Gu_2022_alteplase_qsp <- function() {
     kcat_ap <- fixed(0.004); label("Rate constant of plasmin inactivation within the plasmin-antiplasmin complex (1/s)") # Table B.1 kcat,AP = 0.004 s-1; Eq A13
     kcat_fbg <- fixed(250); label("Catalytic rate constant of plasmin-mediated fibrinogen degradation in plasma (1/s)") # Table B.1 kcat,FBG = 250 s-1; Eq A14
     km_fbg <- fixed(55); label("Michaelis constant of plasmin-mediated fibrinogen degradation in plasma (uM)") # Table B.1 KM,FBG = 55 uM; Eq A14
-    k_mg <- fixed(0.35); label("Second-order rate constant of plasmin inactivation by alpha2-macroglobulin (1/(uM*s))") # Table B.1 kMG = 0.35 uM-1 s-1; Eq A15
+    kinact_plasmin_macroglobulin <- fixed(0.35); label("Second-order rate constant of plasmin inactivation by alpha2-macroglobulin (1/(uM*s))") # Table B.1 kMG = 0.35 uM-1 s-1; Eq A15
     k_pai <- fixed(37); label("Second-order rate constant of tPA inactivation by PAI-1 (1/(uM*s))") # Table B.1 kPAI = 37 uM-1 s-1; Eq A16
     kleak <- fixed(2.946e-9); label("Rate constant of passive tPA leakage from nanovesicles (1/s)") # Table B.1 Kleak = 2.946e-9 s-1; Eq A26
-    vrel <- fixed(3570); label("Molecules of tPA encapsulated per nanovesicle (unitless)") # Table B.1 vrel = 3,570
+    n_tpa_per_nanovesicle <- fixed(3570); label("Molecules of tPA encapsulated per nanovesicle (unitless)") # Table B.1 vrel = 3,570
 
     # ---- Baseline (initial) plasma concentrations: Table B.3
     bl_tpa <- fixed(0.05e-3); label("Baseline plasma tPA concentration (uM)") # Table B.3 CtPA,0 = 0.05e-3 uM
@@ -158,7 +145,7 @@ Gu_2022_alteplase_qsp <- function() {
     koff_ap_m <- koff_ap * 60
     kcat_ap_m <- kcat_ap * 60
     kcat_fbg_m <- kcat_fbg * 60
-    k_mg_m <- k_mg * 60
+    k_mg_m <- kinact_plasmin_macroglobulin * 60
     k_pai_m <- k_pai * 60
     kleak_m <- kleak * 60
 
@@ -175,7 +162,7 @@ Gu_2022_alteplase_qsp <- function() {
     # Molar concentrations (uM). central holds free tPA (mg); central_np holds tPA-NV as
     # mg of encapsulated tPA, and Mw,NV = vrel * Mw,tPA (Table B.3) gives the NV molarity.
     Cc <- central / (vc * mw_tpa)
-    Cc_np <- central_np / (vc * mw_tpa * vrel)
+    Cc_np <- central_np / (vc * mw_tpa * n_tpa_per_nanovesicle)
 
     # Plasma reaction rates (uM/min), Supporting Information Eq A12-A16 and A26
     r_plg <- kcat_plg_m * Cc * plasminogen / (km_plg + plasminogen) # A12: tPA + PLG -> tPA + PLS
@@ -184,7 +171,7 @@ Gu_2022_alteplase_qsp <- function() {
     r_fbg <- kcat_fbg_m * plasmin * fibrinogen / (km_fbg + fibrinogen) # A14: PLS + FBG -> PLS + FDP
     r_mg <- k_mg_m * plasmin * macroglobulin # A15: PLS + MG -> inactive
     r_pai <- k_pai_m * Cc * pai1 # A16: tPA + PAI -> inactive
-    r_leak <- kleak_m * (vrel * Cc_np - Cc) # A26: NV -> vrel tPA + NVemp
+    r_leak <- kleak_m * (n_tpa_per_nanovesicle * Cc_np - Cc) # A26: NV -> vrel tPA + NVemp
 
     # Initial conditions (Eq 16): baseline concentrations; no nanovesicles before dosing
     central(0) <- bl_tpa * vc * mw_tpa
@@ -197,8 +184,8 @@ Gu_2022_alteplase_qsp <- function() {
 
     # Eq 1 (free tPA) and Eq 3-4 (tPA-NV, empty NV), written in mass units for the two
     # dosed states (concentration rates x Vc x Mw). Generation S_i = kel_i * C_i,0 (Eq A31).
-    d/dt(central) <- -kel_tpa * central + (kel_tpa * bl_tpa - r_pai + vrel * r_leak) * vc * mw_tpa
-    d/dt(central_np) <- -kel_np * central_np - r_leak * vc * mw_tpa * vrel
+    d/dt(central) <- -kel_tpa * central + (kel_tpa * bl_tpa - r_pai + n_tpa_per_nanovesicle * r_leak) * vc * mw_tpa
+    d/dt(central_np) <- -kel_np * central_np - r_leak * vc * mw_tpa * n_tpa_per_nanovesicle
     d/dt(nv_empty) <- -kel_np * nv_empty + r_leak
 
     # Eq 2 for the fibrinolytic proteins

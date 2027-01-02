@@ -94,8 +94,8 @@ Sun_2025_hydroxysafflorYellowA_calycosin_rat <- function() {
     # starts from the fitted initial concentrations; it has no dose input.
     lkel <- log(1.570177); label("HSYA first-order elimination rate constant k1 (1/h)") # Table 2, k1, HSYA column
     lkel_calycosin <- log(1.413132); label("Calycosin first-order elimination rate constant k2 (1/h)") # Table 2, k2, CA column
-    ks <- 47.406980; label("Enhancement of HSYA elimination per unit calycosin concentration k~1 (mL/ug/h)") # Table 2, k~1, HSYA column
-    ks_calycosin <- 0.573247; label("Enhancement of calycosin elimination per unit HSYA concentration k~2 (mL/ug/h)") # Table 2, k~2, CA column
+    slope_kel_hsya_per_calycosin <- 47.406980; label("Enhancement of HSYA elimination per unit calycosin concentration k~1 (mL/ug/h)") # Table 2, k~1, HSYA column
+    slope_kel_calycosin_per_hsya <- 0.573247; label("Enhancement of calycosin elimination per unit HSYA concentration k~2 (mL/ug/h)") # Table 2, k~2, CA column
     lc0 <- log(4.441699); label("HSYA initial plasma concentration C10 (ug/mL)") # Table 2, C10, HSYA column
     lc0_calycosin <- log(0.150838); label("Calycosin initial plasma concentration C20 (ug/mL)") # Table 2, C20, CA column
 
@@ -177,8 +177,8 @@ Sun_2025_hydroxysafflorYellowA_calycosin_rat <- function() {
     # States are plasma concentrations (ug/mL); Eq. 1 with C1 = HSYA, C2 = CA.
     central(0) <- c0
     central_calycosin(0) <- c0_calycosin
-    d/dt(central) <- -(kel + ks * central_calycosin) * central
-    d/dt(central_calycosin) <- -(kel_calycosin + ks_calycosin * central) * central_calycosin
+    d/dt(central) <- -(kel + slope_kel_hsya_per_calycosin * central_calycosin) * central
+    d/dt(central_calycosin) <- -(kel_calycosin + slope_kel_calycosin_per_hsya * central) * central_calycosin
 
     # Effect compartments (Eq. 3), one pair per biomarker; initial value 0.
     d/dt(effect_casp9) <- ke0_casp9 * (central - effect_casp9)

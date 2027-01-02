@@ -7,5 +7,10 @@ example_models:
 - Akce_2021_niraparib_thrombocytopenia.R
 - Assmus_2022_emodepside_eye_disorder.R
 - Babel_2026_telisotuzumab_corneal.R
+former_names:
+- name: logite0
+  now: logit_ref
+  models: 2
+  step: short-stems
 gloss: canonical intercept of a logistic exposure-response model
 section: Paper-named mechanistic parameters

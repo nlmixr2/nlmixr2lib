@@ -30,7 +30,7 @@ long-term radiation model (`Cardilin_2019_radiation_radiosensitizer_mouse`,
 also in this library):
 
 * Untreated growth is **exponential**: proliferating cells `V1`
-  (`cycling_cells`) grow at `kg` and leave at `kk` into a three-stage
+  (`cycling_cells`) grow at `kg` and leave at `kdeath` into a three-stage
   natural-death transit chain `V2`-`V4` (`damaged_cells1`-`damaged_cells3`).
 * At each radiation fraction a fraction
   `F(D, C) = 1 - exp[-(1 + a C)(alpha D + beta D^2)]` of the proliferating cells
@@ -77,16 +77,16 @@ Mathematica framework. The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lkgrow` (growth rate kg) | 0.44 1/day | Table 4 |
-| `lkk` (kill rate kk) | 0.3 1/day | Table 4 |
+| `lkdeath` (kill rate kk) | 0.3 1/day | Table 4 |
 | `lv0_study1`, `lv0_study2`, `lv0_study3` (V0) | 26, 44, 22 mm^3 | Table 4 |
-| `lgamma_rad_study1`, `_study2`, `_study3` (gamma) | 0.0027, 0.0044, 0.0022 1/Gy | Table 4 (printed 0.027, 0.044, 0.02; see Assumptions), Results prose, Fig. 5a |
-| `lalpha` (LQ alpha) | 0.06 1/Gy | Table 4 |
+| `lslope_inhibition_rad_study1`, `_study2`, `_study3` (gamma) | 0.0027, 0.0044, 0.0022 1/Gy | Table 4 (printed 0.027, 0.044, 0.02; see Assumptions), Results prose, Fig. 5a |
+| `lradiosensitivity_linear` (LQ alpha) | 0.06 1/Gy | Table 4 |
 | `abratio` (alpha/beta, fixed) | 10 Gy | Methods, "Computational methods" |
 | `cov_cmax_rs1_radkill`, `_rs2_`, `_rs3_` (a) | 0.65, 0.2, 0.14 mL/ug | Table 4 |
 | `cov_cmax_rs1_raddose`, `_rs2_`, `_rs3_` (b) | 0.26, 0.4, 0.16 mL/ug | Table 4 |
 | `radDose` (dose per fraction, fixed input) | 2 Gy | Methods; Table 1 |
-| `etalalpha` | 0.50^2 | Table 4 (BSV 50%, footnote a) |
-| `etalgammaRad` | 0.64^2 | Table 4 (BSV 64%) |
+| `etalradiosensitivity_linear` | 0.50^2 | Table 4 (BSV 50%, footnote a) |
+| `etalslope_inhibition_rad` | 0.64^2 | Table 4 (BSV 64%) |
 | `etalv0` | 0.40^2 | Table 4 (BSV 40%) |
 | `propSd`, `addSd` | 0.35, 4.4 mm^3 | Table 4 |
 | `CMAX_RS1` / `CMAX_RS2` / `CMAX_RS3` | 1-9 ug/mL by group | Table 2 |
@@ -112,9 +112,9 @@ mod_typ <- rxode2::zeroRe(mod)
 # Typical values used by the closed-form checks below (Table 4; gamma as
 # encoded, see Assumptions)
 kgrow <- 0.44
-kk <- 0.3
-alpha <- 0.06
-beta <- alpha / 10
+kdeath <- 0.3
+radiosensitivity_linear <- 0.06
+beta <- radiosensitivity_linear / 10
 gam <- c(study1 = 0.0027, study2 = 0.0044, study3 = 0.0022)
 a_rs <- c(Rs1 = 0.65, Rs2 = 0.2, Rs3 = 0.14)
 b_rs <- c(Rs1 = 0.26, Rs2 = 0.4, Rs3 = 0.16)
@@ -166,7 +166,7 @@ make_events <- function(covs, weeks, obs) {
 
 # Rate of change of the total volume between fractions (sum of the Eqs. 1, 5,
 # 6 right-hand sides with no kill hazard): kg I V1 + kg U1 - kk V4
-dvtot <- function(s) with(s, kgrow * inhib * cycling_cells + kgrow * irrad1 - kk * damaged_cells3)
+dvtot <- function(s) with(s, kgrow * inhib * cycling_cells + kgrow * irrad1 - kdeath * damaged_cells3)
 ```
 
 # Typical tumor trajectories (Figure 4, Figures 10-12)
@@ -191,13 +191,13 @@ ggplot(sim_typ, aes(time, tumor_vol, colour = label)) +
 ```
 
 Untreated tumors grow exponentially at `kg - kk = 0.14` 1/day, a doubling time
-of `r round(log(2) / (kgrow - kk), 2)` days; the paper reports about 5 days
+of `r round(log(2) / (kgrow - kdeath), 2)` days; the paper reports about 5 days
 (Results, "Parameter estimation").
 
 ```{r untreated}
 v_untreated <- sim_typ |> filter(study == 1, label == "Study 1: Vehicle", time %in% c(0, 10))
 growth_rate <- log(v_untreated$tumor_vol[2] / v_untreated$tumor_vol[1]) / 10
-stopifnot(abs(growth_rate - (kgrow - kk)) < 1e-6)
+stopifnot(abs(growth_rate - (kgrow - kdeath)) < 1e-6)
 growth_rate
 ```
 
@@ -210,7 +210,7 @@ only if the quadratic term is ignored (see Assumptions).
 ```{r prose-checks}
 inhib_pct <- function(g, b, C) 100 * g * 60 * (1 + b * C)
 kill_pct <- function(C, quad = TRUE) {
-  100 * (1 - exp(-(1 + a_rs[["Rs1"]] * C) * (alpha * 2 + quad * beta * 4)))
+  100 * (1 - exp(-(1 + a_rs[["Rs1"]] * C) * (radiosensitivity_linear * 2 + quad * beta * 4)))
 }
 prose <- tibble::tribble(
   ~quantity, ~paper, ~model,
@@ -225,7 +225,7 @@ prose <- tibble::tribble(
   "Killed per 2 Gy fraction, linear term only (%)", 11, kill_pct(0, quad = FALSE),
   "Linear term only, Rs1 Cmax 1 (%)", 17, kill_pct(1, quad = FALSE),
   "Linear term only, Rs1 Cmax 9 (%)", 55, kill_pct(9, quad = FALSE),
-  "Untreated doubling time (days)", 5, log(2) / (kgrow - kk)
+  "Untreated doubling time (days)", 5, log(2) / (kgrow - kdeath)
 )
 prose |>
   mutate(model = round(model, 1)) |>
@@ -250,7 +250,7 @@ ev_kill <- bind_rows(
 )
 s_kill <- suppressWarnings(as.data.frame(rxSolve(mod_typ, ev_kill)))
 ratio <- s_kill$cycling_cells[s_kill$id == 1] / s_kill$cycling_cells[s_kill$id == 2]
-expected <- exp(-(1 + a_rs[["Rs1"]] * 9) * (alpha * 2 + beta * 4))
+expected <- exp(-(1 + a_rs[["Rs1"]] * 9) * (radiosensitivity_linear * 2 + beta * 4))
 c(simulated = ratio, closed_form = expected)
 stopifnot(abs(ratio / expected - 1) < 1e-3)
 ```
@@ -266,7 +266,7 @@ study-3 parameters. The maintainers digitized the curve at 8 and 14 ug/mL; at
 `C = 0` it starts at about 143 Gy.
 
 ```{r tse-analytic}
-tse_analytic <- function(C, g, b) (1 - kk / kgrow) / (g * (1 + b * C))
+tse_analytic <- function(C, g, b) (1 - kdeath / kgrow) / (g * (1 + b * C))
 tibble(
   C = c(0, 8, 14),
   fig5a = c(143, 46, 30.5),
@@ -350,7 +350,7 @@ ggplot(curve_grid, aes(C, model, colour = rs)) +
 ## 95% population TSE
 
 For a population percentile, the paper draws 1000 virtual animals from the
-between-subject distributions of `alpha`, `gamma` and `V0` and finds, for each
+between-subject distributions of `radiosensitivity_linear`, `gamma` and `V0` and finds, for each
 total dose, the Cmax that keeps 95% of the tumors from growing at day 60. The
 chunk below uses 200 animals (the same draws at every dose) and reads off the
 total dose at which 95% are in stasis. The abstract quotes 220 Gy for
@@ -362,8 +362,8 @@ asserted.
 set.seed(2023)
 n_vp <- 200
 etas <- data.frame(
-  etalalpha = rnorm(n_vp, 0, 0.5),
-  etalgammaRad = rnorm(n_vp, 0, 0.64),
+  etalradiosensitivity_linear = rnorm(n_vp, 0, 0.5),
+  etalslope_inhibition_rad = rnorm(n_vp, 0, 0.64),
   etalv0 = rnorm(n_vp, 0, 0.4)
 )
 dose_grid <- seq(20, 300, by = 10)
@@ -409,7 +409,7 @@ tuned.
 
 # Visual predictive check and eradication (Figures 10-12, Table 3)
 
-100 virtual animals per arm, with between-subject variability on `alpha`,
+100 virtual animals per arm, with between-subject variability on `radiosensitivity_linear`,
 `gamma` and `V0` and without residual error. A tumor counts as eradicated when
 its total volume is not growing at day 60 (the TSE criterion above).
 
@@ -423,8 +423,8 @@ ev_vpc <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
   make_events(filter(covs_all, arm_id == i), arms$weeks[i], c(seq(0, 140, by = 2), 60))
 })) |> distinct()
 eta_vpc <- data.frame(
-  etalalpha = rnorm(nrow(covs_all), 0, 0.5),
-  etalgammaRad = rnorm(nrow(covs_all), 0, 0.64),
+  etalradiosensitivity_linear = rnorm(nrow(covs_all), 0, 0.5),
+  etalslope_inhibition_rad = rnorm(nrow(covs_all), 0, 0.64),
   etalv0 = rnorm(nrow(covs_all), 0, 0.4)
 )
 sim_vpc <- suppressWarnings(as.data.frame(rxSolve(mod, ev_vpc, params = eta_vpc))) |>

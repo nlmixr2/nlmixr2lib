@@ -21,7 +21,7 @@ You_2026_moxifloxacin_ttp28d <- function() {
   )
 
   # No d/dt() states: ttp is the algebraic prediction (canonical output in
-  # inst/references/compartment-names.md).
+  # data-raw/registers/compartments/).
 
   covariateData <- list(
     LUNG_CAVITY = list(
@@ -120,12 +120,22 @@ You_2026_moxifloxacin_ttp28d <- function() {
     notes = "You 2026 Results 'Clinical Data': 1821 patients in the analysis dataset (scenario A); TTP data from days 0-28 for this model. Demographics are those of the REMoxTB per-protocol population (N = 1548, Gillespie 2014 Table 1) because You 2026 prints no demographics table. Cavitation 71%, current smokers 31%, HIV-positive 7% in that population."
   )
 
+  paper_specific_parameters <- c(
+    "la_exp",
+    "lb_exp",
+    "lb_exp_moxi_e",
+    "lb_exp_moxi_h",
+    "lkrise_ttp",
+    "lkrise_ttp_moxi_e",
+    "lkrise_ttp_moxi_h"
+  )
+
   ini({
     # Supplementary Table S3. Time in days, TTP in hours.
     la_exp <- log(117); label("A_exp, TTP intercept at day 0 (h)") # Table S3 'A_exp 117 (RSE 1.1%)'
-    lalpha_exp <- log(0.0472); label("alpha_exp, rate of TTP rise, control arm (1/day)") # Table S3 'alpha_exp control 0.0472 (RSE 13.3%)'
-    lalpha_exp_moxi_e <- log(0.0441); label("alpha_exp, rate of TTP rise, isoniazid group (moxifloxacin for ethambutol) (1/day)") # Table S3 'alpha_exp isoniazid 0.0441 (RSE 13.2%)'
-    lalpha_exp_moxi_h <- log(0.0599); label("alpha_exp, rate of TTP rise, ethambutol group (moxifloxacin for isoniazid) (1/day)") # Table S3 'alpha_exp ethambutol 0.0599 (RSE 11.3%)'
+    lkrise_ttp <- log(0.0472); label("alpha_exp, rate of TTP rise, control arm (1/day)") # Table S3 'alpha_exp control 0.0472 (RSE 13.3%)'
+    lkrise_ttp_moxi_e <- log(0.0441); label("alpha_exp, rate of TTP rise, isoniazid group (moxifloxacin for ethambutol) (1/day)") # Table S3 'alpha_exp isoniazid 0.0441 (RSE 13.2%)'
+    lkrise_ttp_moxi_h <- log(0.0599); label("alpha_exp, rate of TTP rise, ethambutol group (moxifloxacin for isoniazid) (1/day)") # Table S3 'alpha_exp ethambutol 0.0599 (RSE 11.3%)'
     lb_exp <- log(341); label("B_exp, asymptotic TTP rise above the intercept, control arm (h)") # Table S3 'B_exp control 341 (RSE 8.8%)'
     lb_exp_moxi_e <- log(425); label("B_exp, asymptotic TTP rise, isoniazid group (moxifloxacin for ethambutol) (h)") # Table S3 'B_exp isoniazid 425 (RSE 9.1%)'
     lb_exp_moxi_h <- log(341); label("B_exp, asymptotic TTP rise, ethambutol group (moxifloxacin for isoniazid) (h)") # Table S3 'B_exp ethambutol 341 (RSE 7.2%)'
@@ -147,7 +157,7 @@ You_2026_moxifloxacin_ttp28d <- function() {
 
     # IIV, variances (Table S2/S3 footnotes: omega2 on the variance scale).
     etala_exp ~ 0.0788 # Table S3 'omega2 intercept 0.0788 (RSE 7.2%, shrinkage 18%)'
-    etalalpha_exp ~ 0.34 # Table S3 'omega2 slope 0.34 (RSE 14.8%, shrinkage 44%)'
+    etalkrise_ttp ~ 0.34 # Table S3 'omega2 slope 0.34 (RSE 14.8%, shrinkage 44%)'
     etalb_exp ~ 0.227 # Table S3 'omega2 asymptote 0.227 (RSE 6.4%, shrinkage 31%)'
 
     propSd <- 0.3225; label("Proportional residual error (fraction)") # Table S3 'sigma2 0.104 (RSE 2.5%, shrinkage 12%)', a variance: sqrt(0.104)
@@ -156,9 +166,9 @@ You_2026_moxifloxacin_ttp28d <- function() {
   model({
     ctrl <- 1 - TRT_MOXIFLOXACIN_FOR_ETHAMBUTOL - TRT_MOXIFLOXACIN_FOR_ISONIAZID
 
-    alpha_tv <- exp(lalpha_exp) * ctrl +
-      exp(lalpha_exp_moxi_e) * TRT_MOXIFLOXACIN_FOR_ETHAMBUTOL +
-      exp(lalpha_exp_moxi_h) * TRT_MOXIFLOXACIN_FOR_ISONIAZID
+    alpha_tv <- exp(lkrise_ttp) * ctrl +
+      exp(lkrise_ttp_moxi_e) * TRT_MOXIFLOXACIN_FOR_ETHAMBUTOL +
+      exp(lkrise_ttp_moxi_h) * TRT_MOXIFLOXACIN_FOR_ISONIAZID
     b_tv <- exp(lb_exp) * ctrl +
       exp(lb_exp_moxi_e) * TRT_MOXIFLOXACIN_FOR_ETHAMBUTOL +
       exp(lb_exp_moxi_h) * TRT_MOXIFLOXACIN_FOR_ISONIAZID
@@ -173,7 +183,7 @@ You_2026_moxifloxacin_ttp28d <- function() {
       (1 + cov_ttpbase_alphaexp * (ttpbase_h - 126.8)) *
       (1 + cov_black_alphaexp * RACE_BLACK) *
       (1 + cov_sexf_alphaexp * SEXF) *
-      exp(etalalpha_exp)
+      exp(etalkrise_ttp)
     bexp_i <- b_tv *
       (1 + cov_age_bexp * (AGE - 31.3)) *
       (1 + cov_nocavity_bexp * (1 - LUNG_CAVITY)) *

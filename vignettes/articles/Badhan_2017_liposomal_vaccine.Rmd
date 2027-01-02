@@ -58,7 +58,7 @@ readModelDb("Badhan_2017_liposome_mouse_1cmt")()$population$disease_state
 The injection-site ("central") kinetics were fit with a 1-, 2- or
 3-compartment model (Equations 1-6) and selected by AIC: a 1-compartment model
 for the liposome and a 2-compartment model for the antigen (Table 2). The
-central compartment is the quadriceps site of injection; `k10` is the
+central compartment is the quadriceps site of injection; `kel` is the
 first-order loss from that site and `k12`/`k21` the antigen distribution
 micro-constants. No volume was reported, so the packaged models use an apparent
 volume of 1 and `Cc` is the site-of-injection amount.

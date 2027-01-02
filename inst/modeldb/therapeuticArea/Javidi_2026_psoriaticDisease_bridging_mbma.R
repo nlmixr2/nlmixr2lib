@@ -206,6 +206,30 @@ Javidi_2026_psoriaticDisease_bridging_mbma <- function() {
     notes = "MBMA at the study-arm level. The deucravacitinib psoriatic arthritis phase 2 trial IM011-084 was excluded from the fit and used for external validation (Javidi 2026 Methods 'Model Validations'). Model 1 uses only compounds studied in both indications (12 treatments including placebo; Results 'Data'). Random effects are between-trial (trial-indication-endpoint level), so the model must not be used to simulate individual patients. Fitted with nlme 3.1-160 in R 4.4.1."
   )
 
+  paper_specific_parameters <- c(
+    "plsp_pso",
+    "plsp_psa",
+    "lkpbo_pso",
+    "lkpbo_psa",
+    "deff_psa",
+    "deff_psa_acr20",
+    "deff_ph3_pso",
+    "deff_ph3_psa",
+    "xeff_psa",
+    "xeff_psa_acr20",
+    "xeff_adalimumab",
+    "xeff_apremilast",
+    "xeff_bimekizumab",
+    "xeff_etanercept",
+    "xeff_ixekizumab",
+    "xeff_risankizumab",
+    "xeff_ustekinumab",
+    "lkdrug_psa",
+    "lkdrug_psa_acr20",
+    "lkdrug_bimekizumab",
+    "lkdrug_deucravacitinib"
+  )
+
   ini({
     # ============================================================
     # Placebo component, logit scale (Javidi 2026 Equation 2 and

@@ -1,0 +1,45 @@
+names:
+- lprod_virus
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lprod_virus: Log scale. Virions produced per infected cell per time.
+example_models:
+- Dai_2021_covid19_qsp.R
+- Goeyvaerts_2026_mosnodenvir_vdm.R
+- Goeyvaerts_2026_mosnodenvir_vdm_c1.R
+- Kim_2012_clevudine.R
+- Owens_2024_covid19_treiv.R
+- Rao_2023_covid19_qsp.R
+- Shekhtman_2024_bulevirtide.R
+former_names:
+- name: lpvir
+  now: lprod_virus
+  models: 2
+  step: short-names
+- name: lk1
+  now: lprod_virus
+  models: 2
+  step: short-stems
+- name: lp
+  now: lprod_virus
+  models: 33
+  step: short-stems
+- name: lp_prod
+  now: lprod_virus
+  models: 2
+  step: short-stems
+- name: lp_virus
+  now: lprod_virus
+  models: 13
+  step: short-stems
+- name: lp_virus
+  now: lprod_virus
+  models: 1
+  step: incoming-models
+- name: lrho
+  now: lprod_virus
+  models: 1
+  step: incoming-models
+gloss: virion production rate per infected cell
+section: Parameters shared within one model lineage

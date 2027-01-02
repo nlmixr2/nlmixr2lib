@@ -1,0 +1,10 @@
+names:
+- influx
+type_qualifier: process
+role: Transport into a cell or tissue, usually carrier-mediated (`lcl_<tissue>_influx`).
+example_models:
+- Aulin_2022_ciprofloxacin_pbpk.R
+- Carter_2020_pitavastatin_eltrombopag_pbpk.R
+- Danielak_2020_treosulfan_rat.R
+gloss: process word
+section: Processes

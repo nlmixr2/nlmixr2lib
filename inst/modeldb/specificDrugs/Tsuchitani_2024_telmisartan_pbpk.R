@@ -154,7 +154,25 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     "occupancy_skin",
     "occupancy_adipose"
   )
-  paper_specific_parameters <- c("gamma_ent")
+  paper_specific_parameters <- c(
+    "lr_total",
+    "ratio_glubile_pgp",
+    "f_ugt_duodenum",
+    "f_ugt_jejunum",
+    "f_ugt_ileum",
+    "f_degfeces_duodenum",
+    "f_degfeces_jejunum",
+    "f_degfeces_ileum",
+    "f_degfeces_caecum",
+    "f_degfeces_colon",
+    "at1_central",
+    "at1_liver",
+    "at1_si",
+    "at1_muscle",
+    "at1_skin",
+    "at1_adipose",
+    "sf_transit_intestine"
+  )
 
   # Time in hours. Data S1 works in molar units throughout: the tissue,
   # lumen and enterocyte states hold concentrations in umol/L
@@ -502,9 +520,9 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     # published 91,950 [74,559-106,883] L/h. Km,P-gp and Km,UGT1A3 are
     # already reported in uM and are entered unchanged.
     # =================================================================
-    alpha_transit <- 0.590
+    sf_transit_intestine <- 0.590
     label("Scaling factor applied to every intestinal transit rate constant (unitless)")                   # Table 1 alpha, median 0.590
-    beta_hep <- 0.380
+    f_elimination_liver <- 0.380
     label("Fraction of hepatocyte disposition that is elimination rather than sinusoidal efflux (unitless)")  # Table 1 beta, median 0.380
     lcl_deg_feces <- log(5677)
     label("Total degradation/deconjugation clearance of Tel-GLU in the intestinal lumen (L/h)")            # Table 1 CL_degfeces, median 5677
@@ -528,7 +546,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     label("Passive diffusion clearance across the enterocyte basolateral membrane (L/h)")                  # Table 1 PS_difentBE, median 73.9
     lr_total <- log(13.4)
     label("Total AT1 receptor amount in the body (umol)")                                                  # Table 1 R_total, median 13.4
-    lrdif <- log(0.0600)
+    lratio_ps_dif_active_liver <- log(0.0600)
     label("Ratio of passive influx clearance to OATP1B3 uptake clearance into hepatocytes (unitless)")     # Table 1 R_dif, median 0.0600
     vmax_ratio_ugt <- 0.0100
     label("Intestinal-to-hepatic expression ratio of UGT1A3 (unitless)")                                   # Table 1 VmaxtoliverUGT, median 0.0100
@@ -551,11 +569,11 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     label("Skin-to-blood partition coefficient (unitless)")                                                # Table S6 Kp,skin 0.335
     lpc_gut <- fixed(log(0.284))
     label("Gut-to-blood partition coefficient (unitless)")                                                 # Table S6 Kp,gut 0.284
-    fu_b <- fixed(0.00645)
+    fu_blood <- fixed(0.00645)
     label("Unbound fraction of telmisartan in blood (unitless)")                                           # Table S6 fb = fp/Rb = 0.005/0.775
-    fu_h <- fixed(0.00495)
+    fu_hepatocyte <- fixed(0.00495)
     label("Unbound fraction of telmisartan in hepatocytes (unitless)")                                     # Table S6 fh, measured in this study
-    fu_h_gluc <- fixed(0.0073)
+    fu_hepatocyte_gluc <- fixed(0.0073)
     label("Unbound fraction of Tel-GLU in hepatocytes (unitless)")                                         # Table S6 fh,glu 0.0073
     fu_gut <- fixed(0.0227)
     label("Unbound fraction of telmisartan in enterocytes (unitless)")                                     # Table S6 fgut = fp/Kp,gut = 0.005/0.284
@@ -572,7 +590,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     label("Renal clearance of telmisartan (L/h)")                                                          # Data S1 `CLr=0`
     sf_kp <- fixed(1)
     label("Scaling factor applied to every tissue-to-blood partition coefficient (unitless)")              # Data S1 `SF=1`
-    gamma_ent <- fixed(1)
+    ps_dif_ratio_enterocyte <- fixed(1)
     label("Enterocyte basolateral-to-apical passive diffusion clearance ratio (unitless)")                 # Data S1 `Gammaent=1`
     lumen_ratio <- fixed(1)
     label("Lumen-side surface-area scaling factor for enterocyte diffusion (unitless)")                    # Data S1 `LR=1`
@@ -680,7 +698,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     label("Fraction of luminal microbiota in the caecum (unitless)")                                       # Table S4 Fdegfeces caecum 0.500
     f_degfeces_colon <- fixed(0.500)
     label("Fraction of luminal microbiota in the colon (unitless)")                                        # Table S4 Fdegfeces colon 0.500
-    lk_bile <- fixed(log(0.605))
+    lktr_bile <- fixed(log(0.605))
     label("Transit rate constant through the three-compartment bile chain (1/h)")                          # Table S5 kbile 0.605
     lkfeces_duodenum <- fixed(log(5.12))
     label("Transit rate constant out of the duodenal lumen (1/h)")                                         # Table S5 kfeces duodenum 5.12
@@ -754,14 +772,14 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     ps_dif_eff <- exp(lps_dif_eff)
     ps_dif_ent_be <- exp(lps_dif_ent_be)
     r_total <- exp(lr_total)
-    rdif <- exp(lrdif)
+    ratio_ps_dif_active_liver <- exp(lratio_ps_dif_active_liver)
     koff <- exp(lkoff)
     km_glu_bile <- exp(lkm_glu_bile)
     pc_adipose <- exp(lpc_adipose)
     pc_muscle <- exp(lpc_muscle)
     pc_skin <- exp(lpc_skin)
     pc_gut <- exp(lpc_gut)
-    k_bile <- exp(lk_bile)
+    ktr_bile <- exp(lktr_bile)
     kfeces_duodenum <- exp(lkfeces_duodenum)
     kfeces_jejunum <- exp(lkfeces_jejunum)
     kfeces_ileum <- exp(lkfeces_ileum)
@@ -780,18 +798,18 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     #    Table S10 and reproduce here; see the vignette source-trace
     #    table for the value-by-value comparison.
     # -----------------------------------------------------------------
-    ps_dif_inf <- rdif / (1 + rdif) * clint_hepatic_overall / beta_hep      # Data S1 PSdifinf
-    gamma_hep <- ps_dif_inf / ps_dif_eff                           # Data S1 Gamma
-    vmax_uptake <- km_oatp1b3 / (1 + rdif) * clint_hepatic_overall / beta_hep  # Data S1 VmaxUptake
-    vmax_pgp <- km_pgp * f_bile * clint_hepatic_overall / (1 - beta_hep) *
-      rdif / (1 + rdif) / gamma_hep                              # Data S1 VmaxPgp
-    vmax_ugt <- km_ugt * (1 - f_bile) * clint_hepatic_overall / (1 - beta_hep) *
-      rdif / (1 + rdif) / gamma_hep                              # Data S1 VmaxUGT
+    ps_dif_inf <- ratio_ps_dif_active_liver / (1 + ratio_ps_dif_active_liver) * clint_hepatic_overall / f_elimination_liver      # Data S1 PSdifinf
+    ps_dif_ratio_liver <- ps_dif_inf / ps_dif_eff                           # Data S1 Gamma
+    vmax_uptake <- km_oatp1b3 / (1 + ratio_ps_dif_active_liver) * clint_hepatic_overall / f_elimination_liver  # Data S1 VmaxUptake
+    vmax_pgp <- km_pgp * f_bile * clint_hepatic_overall / (1 - f_elimination_liver) *
+      ratio_ps_dif_active_liver / (1 + ratio_ps_dif_active_liver) / ps_dif_ratio_liver                              # Data S1 VmaxPgp
+    vmax_ugt <- km_ugt * (1 - f_bile) * clint_hepatic_overall / (1 - f_elimination_liver) *
+      ratio_ps_dif_active_liver / (1 + ratio_ps_dif_active_liver) / ps_dif_ratio_liver                              # Data S1 VmaxUGT
     vmax_pgp_ent <- vmax_pgp * vmax_ratio_pgp                      # Data S1 VmaxPgpent
     vmax_ugt_ent <- vmax_ugt * vmax_ratio_ugt                      # Data S1 VmaxUGTent
-    ps_dif_ent_eb <- ps_dif_ent_be / gamma_ent                     # Data S1 PSdifentEB
+    ps_dif_ent_eb <- ps_dif_ent_be / ps_dif_ratio_enterocyte                     # Data S1 PSdifentEB
     vmax_glu_bile <- km_glu_bile * ratio_glubile_pgp * f_bile *
-      clint_hepatic_overall / (1 - beta_hep) * rdif / (1 + rdif) / gamma_hep  # Data S1 Vmaxglubile
+      clint_hepatic_overall / (1 - f_elimination_liver) * ratio_ps_dif_active_liver / (1 + ratio_ps_dif_active_liver) / ps_dif_ratio_liver  # Data S1 Vmaxglubile
 
     # Per-segment volumes. Data S1 writes the hepatic terms as
     # `1 / (0.2 * Vi)` and `1 / (0.2 * Vh)`, i.e. the tabulated total
@@ -841,18 +859,18 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     # -----------------------------------------------------------------
     kon <- koff / kd
 
-    bind_central <- kon * fu_b * central * target_central
-    bind_liver1 <- kon * fu_b * is_liver1 * target_liver1
-    bind_liver2 <- kon * fu_b * is_liver2 * target_liver2
-    bind_liver3 <- kon * fu_b * is_liver3 * target_liver3
-    bind_liver4 <- kon * fu_b * is_liver4 * target_liver4
-    bind_liver5 <- kon * fu_b * is_liver5 * target_liver5
-    bind_duodenum <- kon * fu_b * duodenum_ent * target_duodenum
-    bind_jejunum <- kon * fu_b * jejunum_ent * target_jejunum
-    bind_ileum <- kon * fu_b * ileum_ent * target_ileum
-    bind_muscle <- kon * fu_b * cb_muscle * target_muscle
-    bind_skin <- kon * fu_b * cb_skin * target_skin
-    bind_adipose <- kon * fu_b * cb_adipose * target_adipose
+    bind_central <- kon * fu_blood * central * target_central
+    bind_liver1 <- kon * fu_blood * is_liver1 * target_liver1
+    bind_liver2 <- kon * fu_blood * is_liver2 * target_liver2
+    bind_liver3 <- kon * fu_blood * is_liver3 * target_liver3
+    bind_liver4 <- kon * fu_blood * is_liver4 * target_liver4
+    bind_liver5 <- kon * fu_blood * is_liver5 * target_liver5
+    bind_duodenum <- kon * fu_blood * duodenum_ent * target_duodenum
+    bind_jejunum <- kon * fu_blood * jejunum_ent * target_jejunum
+    bind_ileum <- kon * fu_blood * ileum_ent * target_ileum
+    bind_muscle <- kon * fu_blood * cb_muscle * target_muscle
+    bind_skin <- kon * fu_blood * cb_skin * target_skin
+    bind_adipose <- kon * fu_blood * cb_adipose * target_adipose
 
     unbind_central <- koff * complex_central
     unbind_liver1 <- koff * complex_liver1
@@ -876,54 +894,54 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     #    saturable UGT1A3 glucuronidation, driven by the unbound
     #    hepatocyte concentration.
     # -----------------------------------------------------------------
-    uptake1 <- 0.2 * fu_b * (vmax_uptake / (km_oatp1b3 + fu_b * is_liver1) + ps_dif_inf) * is_liver1
-    uptake2 <- 0.2 * fu_b * (vmax_uptake / (km_oatp1b3 + fu_b * is_liver2) + ps_dif_inf) * is_liver2
-    uptake3 <- 0.2 * fu_b * (vmax_uptake / (km_oatp1b3 + fu_b * is_liver3) + ps_dif_inf) * is_liver3
-    uptake4 <- 0.2 * fu_b * (vmax_uptake / (km_oatp1b3 + fu_b * is_liver4) + ps_dif_inf) * is_liver4
-    uptake5 <- 0.2 * fu_b * (vmax_uptake / (km_oatp1b3 + fu_b * is_liver5) + ps_dif_inf) * is_liver5
+    uptake1 <- 0.2 * fu_blood * (vmax_uptake / (km_oatp1b3 + fu_blood * is_liver1) + ps_dif_inf) * is_liver1
+    uptake2 <- 0.2 * fu_blood * (vmax_uptake / (km_oatp1b3 + fu_blood * is_liver2) + ps_dif_inf) * is_liver2
+    uptake3 <- 0.2 * fu_blood * (vmax_uptake / (km_oatp1b3 + fu_blood * is_liver3) + ps_dif_inf) * is_liver3
+    uptake4 <- 0.2 * fu_blood * (vmax_uptake / (km_oatp1b3 + fu_blood * is_liver4) + ps_dif_inf) * is_liver4
+    uptake5 <- 0.2 * fu_blood * (vmax_uptake / (km_oatp1b3 + fu_blood * is_liver5) + ps_dif_inf) * is_liver5
 
-    efflux1 <- 0.2 * fu_h * ps_dif_eff * int_liver1
-    efflux2 <- 0.2 * fu_h * ps_dif_eff * int_liver2
-    efflux3 <- 0.2 * fu_h * ps_dif_eff * int_liver3
-    efflux4 <- 0.2 * fu_h * ps_dif_eff * int_liver4
-    efflux5 <- 0.2 * fu_h * ps_dif_eff * int_liver5
+    efflux1 <- 0.2 * fu_hepatocyte * ps_dif_eff * int_liver1
+    efflux2 <- 0.2 * fu_hepatocyte * ps_dif_eff * int_liver2
+    efflux3 <- 0.2 * fu_hepatocyte * ps_dif_eff * int_liver3
+    efflux4 <- 0.2 * fu_hepatocyte * ps_dif_eff * int_liver4
+    efflux5 <- 0.2 * fu_hepatocyte * ps_dif_eff * int_liver5
 
-    elim1 <- 0.2 * fu_h * (vmax_pgp / (km_pgp + fu_h * int_liver1) + vmax_ugt / (km_ugt + fu_h * int_liver1)) * int_liver1
-    elim2 <- 0.2 * fu_h * (vmax_pgp / (km_pgp + fu_h * int_liver2) + vmax_ugt / (km_ugt + fu_h * int_liver2)) * int_liver2
-    elim3 <- 0.2 * fu_h * (vmax_pgp / (km_pgp + fu_h * int_liver3) + vmax_ugt / (km_ugt + fu_h * int_liver3)) * int_liver3
-    elim4 <- 0.2 * fu_h * (vmax_pgp / (km_pgp + fu_h * int_liver4) + vmax_ugt / (km_ugt + fu_h * int_liver4)) * int_liver4
-    elim5 <- 0.2 * fu_h * (vmax_pgp / (km_pgp + fu_h * int_liver5) + vmax_ugt / (km_ugt + fu_h * int_liver5)) * int_liver5
+    elim1 <- 0.2 * fu_hepatocyte * (vmax_pgp / (km_pgp + fu_hepatocyte * int_liver1) + vmax_ugt / (km_ugt + fu_hepatocyte * int_liver1)) * int_liver1
+    elim2 <- 0.2 * fu_hepatocyte * (vmax_pgp / (km_pgp + fu_hepatocyte * int_liver2) + vmax_ugt / (km_ugt + fu_hepatocyte * int_liver2)) * int_liver2
+    elim3 <- 0.2 * fu_hepatocyte * (vmax_pgp / (km_pgp + fu_hepatocyte * int_liver3) + vmax_ugt / (km_ugt + fu_hepatocyte * int_liver3)) * int_liver3
+    elim4 <- 0.2 * fu_hepatocyte * (vmax_pgp / (km_pgp + fu_hepatocyte * int_liver4) + vmax_ugt / (km_ugt + fu_hepatocyte * int_liver4)) * int_liver4
+    elim5 <- 0.2 * fu_hepatocyte * (vmax_pgp / (km_pgp + fu_hepatocyte * int_liver5) + vmax_ugt / (km_ugt + fu_hepatocyte * int_liver5)) * int_liver5
 
     # Hepatic P-gp biliary secretion of telmisartan (feeds the bile
     # chain) and UGT1A3 glucuronidation (feeds the Tel-GLU hepatocyte
     # states).
-    pgp_bile <- 0.2 * fu_h * vmax_pgp *
-      (int_liver1 / (km_pgp + fu_h * int_liver1) +
-         int_liver2 / (km_pgp + fu_h * int_liver2) +
-         int_liver3 / (km_pgp + fu_h * int_liver3) +
-         int_liver4 / (km_pgp + fu_h * int_liver4) +
-         int_liver5 / (km_pgp + fu_h * int_liver5))
+    pgp_bile <- 0.2 * fu_hepatocyte * vmax_pgp *
+      (int_liver1 / (km_pgp + fu_hepatocyte * int_liver1) +
+         int_liver2 / (km_pgp + fu_hepatocyte * int_liver2) +
+         int_liver3 / (km_pgp + fu_hepatocyte * int_liver3) +
+         int_liver4 / (km_pgp + fu_hepatocyte * int_liver4) +
+         int_liver5 / (km_pgp + fu_hepatocyte * int_liver5))
 
-    ugt1 <- 0.2 * (vmax_ugt / (km_ugt + fu_h * int_liver1)) * fu_h * int_liver1
-    ugt2 <- 0.2 * (vmax_ugt / (km_ugt + fu_h * int_liver2)) * fu_h * int_liver2
-    ugt3 <- 0.2 * (vmax_ugt / (km_ugt + fu_h * int_liver3)) * fu_h * int_liver3
-    ugt4 <- 0.2 * (vmax_ugt / (km_ugt + fu_h * int_liver4)) * fu_h * int_liver4
-    ugt5 <- 0.2 * (vmax_ugt / (km_ugt + fu_h * int_liver5)) * fu_h * int_liver5
+    ugt1 <- 0.2 * (vmax_ugt / (km_ugt + fu_hepatocyte * int_liver1)) * fu_hepatocyte * int_liver1
+    ugt2 <- 0.2 * (vmax_ugt / (km_ugt + fu_hepatocyte * int_liver2)) * fu_hepatocyte * int_liver2
+    ugt3 <- 0.2 * (vmax_ugt / (km_ugt + fu_hepatocyte * int_liver3)) * fu_hepatocyte * int_liver3
+    ugt4 <- 0.2 * (vmax_ugt / (km_ugt + fu_hepatocyte * int_liver4)) * fu_hepatocyte * int_liver4
+    ugt5 <- 0.2 * (vmax_ugt / (km_ugt + fu_hepatocyte * int_liver5)) * fu_hepatocyte * int_liver5
 
     # Tel-GLU hepatocyte disposition: deconjugation back to telmisartan
     # plus saturable biliary secretion into the Tel-GLU bile chain.
-    glu_out1 <- 0.2 * (cl_deg_liver + vmax_glu_bile / (km_glu_bile + fu_h_gluc * int_liver1_gluc)) * fu_h_gluc * int_liver1_gluc
-    glu_out2 <- 0.2 * (cl_deg_liver + vmax_glu_bile / (km_glu_bile + fu_h_gluc * int_liver2_gluc)) * fu_h_gluc * int_liver2_gluc
-    glu_out3 <- 0.2 * (cl_deg_liver + vmax_glu_bile / (km_glu_bile + fu_h_gluc * int_liver3_gluc)) * fu_h_gluc * int_liver3_gluc
-    glu_out4 <- 0.2 * (cl_deg_liver + vmax_glu_bile / (km_glu_bile + fu_h_gluc * int_liver4_gluc)) * fu_h_gluc * int_liver4_gluc
-    glu_out5 <- 0.2 * (cl_deg_liver + vmax_glu_bile / (km_glu_bile + fu_h_gluc * int_liver5_gluc)) * fu_h_gluc * int_liver5_gluc
+    glu_out1 <- 0.2 * (cl_deg_liver + vmax_glu_bile / (km_glu_bile + fu_hepatocyte_gluc * int_liver1_gluc)) * fu_hepatocyte_gluc * int_liver1_gluc
+    glu_out2 <- 0.2 * (cl_deg_liver + vmax_glu_bile / (km_glu_bile + fu_hepatocyte_gluc * int_liver2_gluc)) * fu_hepatocyte_gluc * int_liver2_gluc
+    glu_out3 <- 0.2 * (cl_deg_liver + vmax_glu_bile / (km_glu_bile + fu_hepatocyte_gluc * int_liver3_gluc)) * fu_hepatocyte_gluc * int_liver3_gluc
+    glu_out4 <- 0.2 * (cl_deg_liver + vmax_glu_bile / (km_glu_bile + fu_hepatocyte_gluc * int_liver4_gluc)) * fu_hepatocyte_gluc * int_liver4_gluc
+    glu_out5 <- 0.2 * (cl_deg_liver + vmax_glu_bile / (km_glu_bile + fu_hepatocyte_gluc * int_liver5_gluc)) * fu_hepatocyte_gluc * int_liver5_gluc
 
-    glu_bile_in <- 0.2 * fu_h_gluc * vmax_glu_bile *
-      (int_liver1_gluc / (km_glu_bile + fu_h_gluc * int_liver1_gluc) +
-         int_liver2_gluc / (km_glu_bile + fu_h_gluc * int_liver2_gluc) +
-         int_liver3_gluc / (km_glu_bile + fu_h_gluc * int_liver3_gluc) +
-         int_liver4_gluc / (km_glu_bile + fu_h_gluc * int_liver4_gluc) +
-         int_liver5_gluc / (km_glu_bile + fu_h_gluc * int_liver5_gluc))
+    glu_bile_in <- 0.2 * fu_hepatocyte_gluc * vmax_glu_bile *
+      (int_liver1_gluc / (km_glu_bile + fu_hepatocyte_gluc * int_liver1_gluc) +
+         int_liver2_gluc / (km_glu_bile + fu_hepatocyte_gluc * int_liver2_gluc) +
+         int_liver3_gluc / (km_glu_bile + fu_hepatocyte_gluc * int_liver3_gluc) +
+         int_liver4_gluc / (km_glu_bile + fu_hepatocyte_gluc * int_liver4_gluc) +
+         int_liver5_gluc / (km_glu_bile + fu_hepatocyte_gluc * int_liver5_gluc))
 
     # -----------------------------------------------------------------
     # 6. Intestinal regional distribution factors.
@@ -999,15 +1017,15 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     # to P-gp and UGT1A3, and regains telmisartan from hepatic
     # deconjugation of Tel-GLU.
     d/dt(int_liver1) <- 1 / v_int_seg *
-      (uptake1 - efflux1 - elim1 + 0.2 * cl_deg_liver * fu_h_gluc * int_liver1_gluc)  # Data S1 y3
+      (uptake1 - efflux1 - elim1 + 0.2 * cl_deg_liver * fu_hepatocyte_gluc * int_liver1_gluc)  # Data S1 y3
     d/dt(int_liver2) <- 1 / v_int_seg *
-      (uptake2 - efflux2 - elim2 + 0.2 * cl_deg_liver * fu_h_gluc * int_liver2_gluc)  # Data S1 y5
+      (uptake2 - efflux2 - elim2 + 0.2 * cl_deg_liver * fu_hepatocyte_gluc * int_liver2_gluc)  # Data S1 y5
     d/dt(int_liver3) <- 1 / v_int_seg *
-      (uptake3 - efflux3 - elim3 + 0.2 * cl_deg_liver * fu_h_gluc * int_liver3_gluc)  # Data S1 y7
+      (uptake3 - efflux3 - elim3 + 0.2 * cl_deg_liver * fu_hepatocyte_gluc * int_liver3_gluc)  # Data S1 y7
     d/dt(int_liver4) <- 1 / v_int_seg *
-      (uptake4 - efflux4 - elim4 + 0.2 * cl_deg_liver * fu_h_gluc * int_liver4_gluc)  # Data S1 y9
+      (uptake4 - efflux4 - elim4 + 0.2 * cl_deg_liver * fu_hepatocyte_gluc * int_liver4_gluc)  # Data S1 y9
     d/dt(int_liver5) <- 1 / v_int_seg *
-      (uptake5 - efflux5 - elim5 + 0.2 * cl_deg_liver * fu_h_gluc * int_liver5_gluc)  # Data S1 y11
+      (uptake5 - efflux5 - elim5 + 0.2 * cl_deg_liver * fu_hepatocyte_gluc * int_liver5_gluc)  # Data S1 y11
 
     # Tel-GLU in the five hepatocyte segments.
     d/dt(int_liver1_gluc) <- 1 / v_int_seg * (ugt1 - glu_out1)              # Data S1 y3G
@@ -1017,14 +1035,14 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     d/dt(int_liver5_gluc) <- 1 / v_int_seg * (ugt5 - glu_out5)              # Data S1 y11G
 
     # Telmisartan bile chain (three transit compartments, amounts).
-    d/dt(ehc1) <- pgp_bile - k_bile * ehc1                                  # Data S1 y18
-    d/dt(ehc2) <- k_bile * (ehc1 - ehc2)                                    # Data S1 y19
-    d/dt(ehc3) <- k_bile * (ehc2 - ehc3)                                    # Data S1 y20
+    d/dt(ehc1) <- pgp_bile - ktr_bile * ehc1                                  # Data S1 y18
+    d/dt(ehc2) <- ktr_bile * (ehc1 - ehc2)                                    # Data S1 y19
+    d/dt(ehc3) <- ktr_bile * (ehc2 - ehc3)                                    # Data S1 y20
 
     # Tel-GLU bile chain (three transit compartments, amounts).
-    d/dt(ehc1_gluc) <- glu_bile_in - k_bile * ehc1_gluc                     # Data S1 y18G
-    d/dt(ehc2_gluc) <- k_bile * (ehc1_gluc - ehc2_gluc)                     # Data S1 y19G
-    d/dt(ehc3_gluc) <- k_bile * (ehc2_gluc - ehc3_gluc)                     # Data S1 y20G
+    d/dt(ehc1_gluc) <- glu_bile_in - ktr_bile * ehc1_gluc                     # Data S1 y18G
+    d/dt(ehc2_gluc) <- ktr_bile * (ehc1_gluc - ehc2_gluc)                     # Data S1 y19G
+    d/dt(ehc3_gluc) <- ktr_bile * (ehc2_gluc - ehc3_gluc)                     # Data S1 y20G
 
     # Small-intestinal lumen, three segments. Each receives bile (the
     # duodenum only), transit from the preceding segment, P-gp efflux
@@ -1033,8 +1051,8 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     # loses drug to transit and to enterocyte uptake. The oral dose
     # enters here.
     d/dt(duodenum_lumen) <- 1 / v_duodenum_lumen *
-      (k_bile * ehc3 -
-         (alpha_transit * kfeces_duodenum * v_duodenum_lumen +
+      (ktr_bile * ehc3 -
+         (sf_transit_intestine * kfeces_duodenum * v_duodenum_lumen +
             lumen_ratio * ps_dif_ent_be * f_dif_duodenum) * duodenum_lumen +
          fu_gut * (vmax_pgp_ent * f_dif_duodenum / (km_pgp + fu_gut * duodenum_ent) +
                      apical_ratio * ps_dif_ent_eb * f_dif_duodenum) * duodenum_ent +
@@ -1042,16 +1060,16 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     f(duodenum_lumen) <- 1 / v_duodenum_lumen
 
     d/dt(jejunum_lumen) <- 1 / v_jejunum_lumen *
-      (alpha_transit * kfeces_duodenum * v_duodenum_lumen * duodenum_lumen -
-         (alpha_transit * kfeces_jejunum * v_jejunum_lumen +
+      (sf_transit_intestine * kfeces_duodenum * v_duodenum_lumen * duodenum_lumen -
+         (sf_transit_intestine * kfeces_jejunum * v_jejunum_lumen +
             lumen_ratio * ps_dif_ent_be * f_dif_jejunum) * jejunum_lumen +
          fu_gut * (vmax_pgp_ent * f_dif_jejunum / (km_pgp + fu_gut * jejunum_ent) +
                      apical_ratio * ps_dif_ent_eb * f_dif_jejunum) * jejunum_ent +
          jejunum_lumen_gluc * cl_deg_feces * f_degfeces_jejunum)            # Data S1 y13
 
     d/dt(ileum_lumen) <- 1 / v_ileum_lumen *
-      (alpha_transit * kfeces_jejunum * v_jejunum_lumen * jejunum_lumen -
-         (alpha_transit * kfeces_ileum * v_ileum_lumen +
+      (sf_transit_intestine * kfeces_jejunum * v_jejunum_lumen * jejunum_lumen -
+         (sf_transit_intestine * kfeces_ileum * v_ileum_lumen +
             lumen_ratio * ps_dif_ent_be * f_dif_ileum) * ileum_lumen +
          fu_gut * (vmax_pgp_ent * f_dif_ileum / (km_pgp + fu_gut * ileum_ent) +
                      apical_ratio * ps_dif_ent_eb * f_dif_ileum) * ileum_ent +
@@ -1061,21 +1079,21 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     # enterocyte secretion, loses it to transit and microbial
     # deconjugation.
     d/dt(duodenum_lumen_gluc) <- 1 / v_duodenum_lumen *
-      (k_bile * ehc3_gluc -
-         alpha_transit * kfeces_duodenum * v_duodenum_lumen * duodenum_lumen_gluc -
+      (ktr_bile * ehc3_gluc -
+         sf_transit_intestine * kfeces_duodenum * v_duodenum_lumen * duodenum_lumen_gluc -
          duodenum_lumen_gluc * cl_deg_feces * f_degfeces_duodenum +
          fu_gut_gluc * duodenum_ent_gluc * cl_glu_ent * f_gluent_duodenum)  # Data S1 y12G
 
     d/dt(jejunum_lumen_gluc) <- 1 / v_jejunum_lumen *
-      (alpha_transit * kfeces_duodenum * v_duodenum_lumen * duodenum_lumen_gluc -
-         alpha_transit * kfeces_jejunum * v_jejunum_lumen * jejunum_lumen_gluc -
+      (sf_transit_intestine * kfeces_duodenum * v_duodenum_lumen * duodenum_lumen_gluc -
+         sf_transit_intestine * kfeces_jejunum * v_jejunum_lumen * jejunum_lumen_gluc -
          jejunum_lumen_gluc * cl_deg_feces * f_degfeces_jejunum +
          fu_gut_gluc * jejunum_ent_gluc * cl_glu_ent * f_gluent_jejunum)    # Data S1 y13G
 
     d/dt(ileum_lumen_gluc) <- 1 / v_ileum_lumen *
-      (alpha_transit * kfeces_jejunum * v_jejunum_lumen * jejunum_lumen_gluc -
+      (sf_transit_intestine * kfeces_jejunum * v_jejunum_lumen * jejunum_lumen_gluc -
          ileum_lumen_gluc * cl_deg_feces * f_degfeces_ileum -
-         alpha_transit * kfeces_ileum * v_ileum_lumen * ileum_lumen_gluc +
+         sf_transit_intestine * kfeces_ileum * v_ileum_lumen * ileum_lumen_gluc +
          fu_gut_gluc * ileum_ent_gluc * cl_glu_ent * f_gluent_ileum)        # Data S1 y14G
 
     # Enterocytes, three segments. Take up drug from the lumen, lose it
@@ -1087,7 +1105,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
          fu_gut * (vmax_pgp_ent * f_dif_duodenum / (km_pgp + fu_gut * duodenum_ent) +
                      apical_ratio * ps_dif_ent_eb * f_dif_duodenum) * duodenum_ent -
          fu_gut * ps_dif_ent_eb * f_dif_duodenum * duodenum_ent +
-         fu_b * ps_dif_ent_be * f_dif_duodenum * duodenum_muc -
+         fu_blood * ps_dif_ent_be * f_dif_duodenum * duodenum_muc -
          fu_gut * vmax_ugt_ent * f_ugt_duodenum / (km_ugt + fu_gut * duodenum_ent) * duodenum_ent +
          unbind_duodenum - bind_duodenum)                                   # Data S1 y21
 
@@ -1096,7 +1114,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
          fu_gut * (vmax_pgp_ent * f_dif_jejunum / (km_pgp + fu_gut * jejunum_ent) +
                      apical_ratio * ps_dif_ent_eb * f_dif_jejunum) * jejunum_ent -
          fu_gut * ps_dif_ent_eb * f_dif_jejunum * jejunum_ent +
-         fu_b * ps_dif_ent_be * f_dif_jejunum * jejunum_muc -
+         fu_blood * ps_dif_ent_be * f_dif_jejunum * jejunum_muc -
          fu_gut * vmax_ugt_ent * f_ugt_jejunum / (km_ugt + fu_gut * jejunum_ent) * jejunum_ent +
          unbind_jejunum - bind_jejunum)                                     # Data S1 y23
 
@@ -1105,7 +1123,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
          fu_gut * (vmax_pgp_ent * f_dif_ileum / (km_pgp + fu_gut * ileum_ent) +
                      apical_ratio * ps_dif_ent_eb * f_dif_ileum) * ileum_ent -
          fu_gut * ps_dif_ent_eb * f_dif_ileum * ileum_ent +
-         fu_b * ps_dif_ent_be * f_dif_ileum * ileum_muc -
+         fu_blood * ps_dif_ent_be * f_dif_ileum * ileum_muc -
          fu_gut * vmax_ugt_ent * f_ugt_ileum / (km_ugt + fu_gut * ileum_ent) * ileum_ent +
          unbind_ileum - bind_ileum)                                         # Data S1 y25
 
@@ -1127,15 +1145,15 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     d/dt(duodenum_muc) <- 1 / v_duodenum_muc *
       (q_duodenum_muc * (central - duodenum_muc) +
          fu_gut * ps_dif_ent_eb * f_dif_duodenum * duodenum_ent -
-         fu_b * ps_dif_ent_be * f_dif_duodenum * duodenum_muc)              # Data S1 y22
+         fu_blood * ps_dif_ent_be * f_dif_duodenum * duodenum_muc)              # Data S1 y22
     d/dt(jejunum_muc) <- 1 / v_jejunum_muc *
       (q_jejunum_muc * (central - jejunum_muc) +
          fu_gut * ps_dif_ent_eb * f_dif_jejunum * jejunum_ent -
-         fu_b * ps_dif_ent_be * f_dif_jejunum * jejunum_muc)                # Data S1 y24
+         fu_blood * ps_dif_ent_be * f_dif_jejunum * jejunum_muc)                # Data S1 y24
     d/dt(ileum_muc) <- 1 / v_ileum_muc *
       (q_ileum_muc * (central - ileum_muc) +
          fu_gut * ps_dif_ent_eb * f_dif_ileum * ileum_ent -
-         fu_b * ps_dif_ent_be * f_dif_ileum * ileum_muc)                    # Data S1 y26
+         fu_blood * ps_dif_ent_be * f_dif_ileum * ileum_muc)                    # Data S1 y26
 
     # Serosa (the non-absorptive limb of the segregated-flow intestine).
     d/dt(serosa) <- 1 / v_serosa * (q_serosa * (central - cb_serosa))       # Data S1 y27
@@ -1151,24 +1169,24 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     # Caecum and colon: transit only, with microbial interconversion
     # between telmisartan and Tel-GLU, then irreversible faecal output.
     d/dt(caecum_lumen) <- 1 / v_caecum_lumen *
-      (alpha_transit * kfeces_ileum * v_ileum_lumen * ileum_lumen +
+      (sf_transit_intestine * kfeces_ileum * v_ileum_lumen * ileum_lumen +
          caecum_lumen_gluc * cl_deg_feces * f_degfeces_caecum -
-         alpha_transit * kfeces_caecum * v_caecum_lumen * caecum_lumen)     # Data S1 y29
+         sf_transit_intestine * kfeces_caecum * v_caecum_lumen * caecum_lumen)     # Data S1 y29
     d/dt(colon_lumen) <- 1 / v_colon_lumen *
-      (alpha_transit * kfeces_caecum * v_caecum_lumen * caecum_lumen +
+      (sf_transit_intestine * kfeces_caecum * v_caecum_lumen * caecum_lumen +
          colon_lumen_gluc * cl_deg_feces * f_degfeces_colon -
-         alpha_transit * colon_lumen * v_colon_lumen * kfeces_colon)        # Data S1 y34
-    d/dt(a_feces) <- alpha_transit * colon_lumen * v_colon_lumen * kfeces_colon  # Data S1 y35
+         sf_transit_intestine * colon_lumen * v_colon_lumen * kfeces_colon)        # Data S1 y34
+    d/dt(a_feces) <- sf_transit_intestine * colon_lumen * v_colon_lumen * kfeces_colon  # Data S1 y35
 
     d/dt(caecum_lumen_gluc) <- 1 / v_caecum_lumen *
-      (alpha_transit * kfeces_ileum * v_ileum_lumen * ileum_lumen_gluc -
-         alpha_transit * kfeces_caecum * v_caecum_lumen * caecum_lumen_gluc -
+      (sf_transit_intestine * kfeces_ileum * v_ileum_lumen * ileum_lumen_gluc -
+         sf_transit_intestine * kfeces_caecum * v_caecum_lumen * caecum_lumen_gluc -
          caecum_lumen_gluc * cl_deg_feces * f_degfeces_caecum)              # Data S1 y29G
     d/dt(colon_lumen_gluc) <- 1 / v_colon_lumen *
-      (alpha_transit * kfeces_caecum * v_caecum_lumen * caecum_lumen_gluc -
+      (sf_transit_intestine * kfeces_caecum * v_caecum_lumen * caecum_lumen_gluc -
          colon_lumen_gluc * cl_deg_feces * f_degfeces_colon -
-         alpha_transit * colon_lumen_gluc * v_colon_lumen * kfeces_colon)   # Data S1 y34G
-    d/dt(a_feces_gluc) <- alpha_transit * colon_lumen_gluc * v_colon_lumen * kfeces_colon  # Data S1 y35G
+         sf_transit_intestine * colon_lumen_gluc * v_colon_lumen * kfeces_colon)   # Data S1 y34G
+    d/dt(a_feces_gluc) <- sf_transit_intestine * colon_lumen_gluc * v_colon_lumen * kfeces_colon  # Data S1 y35G
 
     # Cumulative blood AUC and urinary output (the latter is
     # identically zero because cl_r is fixed to zero).

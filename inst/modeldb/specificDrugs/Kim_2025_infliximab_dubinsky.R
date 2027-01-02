@@ -48,7 +48,7 @@ Kim_2025_infliximab_dubinsky <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ADA-negative)",
-      notes = "Linear fractional effect on CL: CL *= (1 + 0.231 * ADA_POS), i.e. +23.1% clearance when ADA-positive. Source paper labels this covariate 'ATI' (antibodies toward infliximab); renamed to canonical ADA_POS per covariate-columns.md. Time-varying in the Kim 2025 validation dataset. Kim 2025 showed (Figure 3) that assuming every patient to be ATI-positive improved predictive performance for the five ATI-carrying models, which they attributed to a positive bias inherent in the population PK models.",
+      notes = "Linear fractional effect on CL: CL *= (1 + 0.231 * ADA_POS), i.e. +23.1% clearance when ADA-positive. Source paper labels this covariate 'ATI' (antibodies toward infliximab); renamed to canonical ADA_POS per data-raw/registers/covariates/. Time-varying in the Kim 2025 validation dataset. Kim 2025 showed (Figure 3) that assuming every patient to be ATI-positive improved predictive performance for the five ATI-carrying models, which they attributed to a positive bias inherent in the population PK models.",
       source_name = "ATI"
     )
   )

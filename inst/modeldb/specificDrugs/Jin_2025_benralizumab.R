@@ -390,7 +390,7 @@ Jin_2025_benralizumab <- function() {
     # own IIV: a reference value, a study MI-CP220 value, and an AMES study
     # value. A subject belongs to exactly one of the three strata, so the
     # strata are mutually exclusive in model(). Stratum-suffixed parameter
-    # names follow parameter-names.md "Stratum-suffixed parameters".
+    # names follow data-raw/registers/parameters/ "Stratum-suffixed parameters".
     # ------------------------------------------------------------------------
     lfdepot         <- log(0.539);  label("Absolute subcutaneous bioavailability Fa1, reference studies (fraction)")  # Jin 2025 Resource 10, "Fa1 (fraction)" = 0.539 (RSE 2.28%)
     lfdepot_micp220 <- log(0.457);  label("Absolute subcutaneous bioavailability, study MI-CP220 (fraction)")         # Jin 2025 Resource 10, "Fa1S220 (fraction)" = 0.457 (RSE 3.69%)

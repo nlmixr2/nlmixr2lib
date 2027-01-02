@@ -338,7 +338,7 @@ stopifnot(
 # Probability of target attainment
 
 The targets are 50% fT>MIC for sulbactam and fAUC/MIC >= 10 for durlobactam,
-evaluated on the unbound concentration `Cu` over the same 24-h window.
+evaluated on the unbound concentration `Cc_unbound` over the same 24-h window.
 
 ```{r pta}
 mics <- c(2, 4, 8, 16, 32)
@@ -350,7 +350,7 @@ sim_win <- sim |>
 fauc_ind <- sim_win |>
   group_by(drug, scenario, id) |>
   summarise(
-    fauc = sum(diff(time) * (head(Cu, -1) + tail(Cu, -1)) / 2),
+    fauc = sum(diff(time) * (head(Cc_unbound, -1) + tail(Cc_unbound, -1)) / 2),
     .groups = "drop"
   )
 
@@ -358,10 +358,10 @@ fauc_ind <- sim_win |>
 # MIC approximates fT>MIC.
 ft_ind <- sim_win |>
   filter(time < win_end) |>
-  select(drug, scenario, id, Cu) |>
+  select(drug, scenario, id, Cc_unbound) |>
   tidyr::expand_grid(mic = mics) |>
   group_by(drug, scenario, id, mic) |>
-  summarise(ft_above = mean(Cu > mic), .groups = "drop")
+  summarise(ft_above = mean(Cc_unbound > mic), .groups = "drop")
 
 pta_ind <- ft_ind |>
   left_join(fauc_ind, by = c("drug", "scenario", "id")) |>

@@ -157,7 +157,7 @@ Cao_2025_busulfan <- function() {
     # Fat-mass fractions defining parameter-specific normal fat mass. Estimated
     # here (unlike Lawson 2022, which fixed them a priori from McCune 2014).
     ffat_cl <- 0.905;  label("Fraction of fat mass contributing to NFM on CL and Q (unitless)")                  # Table 2 / Text S2 $THETA(5)
-    ffat_vc <- 0.687;  label("Fraction of fat mass contributing to NFM on Vc and Vp (unitless)")                 # Table 2 / Text S2 $THETA(6)
+    ffat_v <- 0.687;  label("Fraction of fat mass contributing to NFM on Vc and Vp (unitless)")                 # Table 2 / Text S2 $THETA(6)
 
     # Sigmoid maturation of CL on postmenstrual age (Equation 1).
     tm50_mat <- 45.0;  label("Postmenstrual age at which CL maturation reaches 50% of the adult value (week)")  # Table 2 / Text S2 $THETA(7)
@@ -215,9 +215,9 @@ Cao_2025_busulfan <- function() {
     # NFMSTD_V).
     fat        <- WT - FFM
     nfm_cl     <- FFM + ffat_cl * fat
-    nfm_v      <- FFM + ffat_vc * fat
+    nfm_v      <- FFM + ffat_v * fat
     nfm_std_cl <- 56.1 + ffat_cl * (70 - 56.1)
-    nfm_std_v  <- 56.1 + ffat_vc * (70 - 56.1)
+    nfm_std_v  <- 56.1 + ffat_v * (70 - 56.1)
 
     # Theory-based allometric exponents: 0.75 on the flow terms, 1 on the volumes.
     size_cl <- (nfm_cl / nfm_std_cl)^0.75

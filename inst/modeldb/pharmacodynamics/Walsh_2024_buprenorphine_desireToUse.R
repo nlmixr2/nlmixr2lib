@@ -83,6 +83,8 @@ Walsh_2024_buprenorphine_desireToUse <- function() {
     notes = "Baseline demographics from Supplementary Table S1; observation counts from Supplementary Table S2 (desire to use: 692 PD records, 328 + 364 across the 24 mg and 32 mg arms). Study NCT02611752. No covariate analysis is reported for this endpoint (the Methods covariate screen applies to the drug liking IC50 only). Estimation used FOCEI in NONMEM 7.5."
   )
 
+  paper_specific_compartments <- c("desiretousevas")
+
   ini({
     # =====================================================================
     # Structural parameters. Walsh 2024 Supplementary Table S3 ("Parameter
@@ -125,7 +127,7 @@ Walsh_2024_buprenorphine_desireToUse <- function() {
     # large negative lambda, is bounded above by -1/lambda = 0.0775 while
     # remaining unbounded below -- producing the strong left skew the paper
     # describes for a baseline sitting near the top of the VAS range.
-    lambda_base <- -12.9
+    boxcox_logitrbase <- -12.9
     label("Box-Cox shape parameter for the baseline IIV distribution (unitless)")
     # Walsh 2024 Table S3: Baseline Box-Cox shape parameter = -12.9 (RSE 4.91%).
 
@@ -207,7 +209,7 @@ Walsh_2024_buprenorphine_desireToUse <- function() {
     # from the logit scale bounded (-1, 101). At eta = 0 the Box-Cox term
     # is 0 and base = expit(logit(92.5, -1, 101), -1, 101) = 92.5.
     # -------------------------------------------------------------------
-    etabase_bc <- (exp(etalogitrbase)^lambda_base - 1) / lambda_base
+    etabase_bc <- (exp(etalogitrbase)^boxcox_logitrbase - 1) / boxcox_logitrbase
     rbase       <- expit(logitrbase + etabase_bc, -1, 101)
 
     # -------------------------------------------------------------------

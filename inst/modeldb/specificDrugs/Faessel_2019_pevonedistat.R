@@ -139,7 +139,7 @@ Faessel_2019_pevonedistat <- function() {
     ),
     # The three CONMED_* names below are well-formed members of the auto-approved
     # CONMED_<INN> family but are deliberately NOT added to
-    # inst/references/covariate-columns.md: Faessel 2019 screened and rejected all
+    # data-raw/registers/covariates/: Faessel 2019 screened and rejected all
     # three, they are never referenced in model(), and registering a canonical for a
     # negative screen would be register pollution. Register them if a later paper
     # retains one.

@@ -7,7 +7,7 @@ Hazendonk_2016_factor_viii <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("theta_bdp")
+  paper_specific_parameters <- c("f_underread_bdd")
 
   compartmentData <- list(
     central = list(analyte = "factor viii", units = "IU", specimen = "plasma", verified = FALSE),
@@ -88,7 +88,7 @@ Hazendonk_2016_factor_viii <- function() {
 
     # B-domain-deleted product multiplicative correction on the predicted
     # concentration (paper equation: C_pred,bdp = C_pred * (1 - theta_bdp)).
-    theta_bdp <- 0.34; label("Fractional under-prediction of plasma concentration for B-domain-deleted FVIII products (unitless)") # Hazendonk 2016 Table 4: theta B-domain deleted = 0.34 (RSE 13%)
+    f_underread_bdd <- 0.34; label("Fractional under-prediction of plasma concentration for B-domain-deleted FVIII products (unitless)") # Hazendonk 2016 Table 4: theta B-domain deleted = 0.34 (RSE 13%)
 
     # Covariate coefficients (estimated). Values encode the paper's Table 5
     # equation form; see model() for how they combine with the covariates.
@@ -152,7 +152,7 @@ Hazendonk_2016_factor_viii <- function() {
     # (1 - theta_bdp * FORM_FVIII_BDD) applies the B-domain-deleted-product
     # under-detection correction; equals 1 for full-length / plasma-derived
     # products and (1 - 0.34) = 0.66 for BDD products (Hazendonk 2016 Methods).
-    Cc <- (central / vc / 1000) * (1 - theta_bdp * FORM_FVIII_BDD)
+    Cc <- (central / vc / 1000) * (1 - f_underread_bdd * FORM_FVIII_BDD)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

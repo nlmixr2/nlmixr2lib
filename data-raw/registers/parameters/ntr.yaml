@@ -22,5 +22,58 @@ notes: '`ntr` is the canonical name for new extractions. Do NOT use `lnn` / `nn`
   `Smythe_2013_gatifloxacin.R`) still carry `lnn` / `nn` and are not retrofitted.
   Distinct from `ktr`, which is the per-compartment rate, and from `mtt`, which is
   the mean time through the whole chain.'
+former_names:
+- name: ln1
+  now: lntr
+  models: 1
+  step: one-meaning
+- name: ln2
+  now: lntr_depot2
+  models: 1
+  step: one-meaning
+- name: lnc
+  now: lntr
+  models: 1
+  step: short-names
+- name: lnn1
+  now: lntr_release_first
+  models: 1
+  step: short-names
+- name: lnn2
+  now: lntr_release_second
+  models: 1
+  step: short-names
+- name: lnn3
+  now: lntr_release_third
+  models: 1
+  step: short-names
+- name: lntr1
+  now: lntr
+  models: 1
+  step: short-names
+- name: lntr1
+  now: lntr_early
+  models: 1
+  step: short-names
+- name: lntr1
+  now: lntr_fast
+  models: 2
+  step: short-names
+- name: lntr1
+  now: lntr_slow
+  models: 2
+  step: short-names
+- name: lntr2
+  now: lntr_fast
+  models: 2
+  step: short-names
+- name: lntr2
+  now: lntr_late
+  models: 1
+  step: short-names
+- name: lntr2
+  now: lntr_slow
+  models: 2
+  step: short-names
 gloss: canonical transit-chain length
 section: Paper-named mechanistic parameters

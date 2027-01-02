@@ -18,7 +18,7 @@ Delattre_2010_amikacin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 55.5 mL/min (population median, Delattre 2010 Table 1). The effect is applied to CL as a divisive normalization (CRCL / 55.5) inside an additive linear covariate term: TVCL = exp(lcl) + cov_crcl_cl * (CRCL / 55.5).",
+      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 55.5 mL/min (population median, Delattre 2010 Table 1). The effect is applied to CL as a divisive normalization (CRCL / 55.5) inside an additive linear covariate term: TVCL = exp(lcl) + cov_crcl_cl * (CRCL / 55.5).",
       source_name = "CLCR"
     )
   )

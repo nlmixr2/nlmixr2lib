@@ -125,7 +125,7 @@ Song_2014_edoxaban <- function() {
 
     # Structural PD parameters -- dynamic binding model (Song 2014 p. 912-913, Table 2; SAEM estimation)
     lkd        <- log(9.04);  label("Equilibrium dissociation constant KD for edoxaban binding to intrinsic FXa (ng/mL)") # Table 2: KD = 9.04 ng/mL (RSE 4.55%)
-    lk2        <- log(0.220); label("Dissociation rate constant Koff for edoxaban-FXa complex (1/h)")                 # Table 2: Koff = 0.220 /h (RSE 8.55%)
+    lkoff        <- log(0.220); label("Dissociation rate constant Koff for edoxaban-FXa complex (1/h)")                 # Table 2: Koff = 0.220 /h (RSE 8.55%)
 
     # Inter-individual variability -- diagonal omega matrix (Song 2014 p. 912 and Table 2).
     # Table 2 reports % CV for log-normal parameters; omega^2 = log(1 + CV^2).
@@ -161,8 +161,8 @@ Song_2014_edoxaban <- function() {
 
     # 3. Individual PD binding parameters (Song 2014 p. 912-913: Kon = Koff / KD)
     kd <- exp(lkd + etalkd)
-    k2 <- exp(lk2)
-    k1 <- k2 / kd
+    koff <- exp(lkoff)
+    k1 <- koff / kd
 
     # 4. Two-compartment oral PK ODE system with absorption lag
     d/dt(depot)       <- -ka * depot
@@ -177,8 +177,8 @@ Song_2014_edoxaban <- function() {
     # 5. Dynamic binding PD ODE system (Song 2014 p. 912)
     # target  = free unbound active intrinsic FXa (% of normal human plasma)
     # complex = bound inactive FXa* (% of normal human plasma)
-    d/dt(target)  <- -k1 * target * Cc + k2 * complex
-    d/dt(complex) <-  k1 * target * Cc - k2 * complex
+    d/dt(target)  <- -k1 * target * Cc + koff * complex
+    d/dt(complex) <-  k1 * target * Cc - koff * complex
     target(0)  <- 100
     complex(0) <- 0
 

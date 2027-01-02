@@ -104,6 +104,8 @@ Ribba_2024_parkinson_updrs2 <- function() {
     notes = "Supplementary Table 1: 401 PPMI PD participants contributing 5,795 longitudinal MDS-UPDRS part II observations over a mean duration of 7.5 years (SD 3.1) at a mean sampling interval of 6.7 months (SD 5.0). Externally evaluated against the PASADENA Phase 2 placebo arm (n = 105, 829 observations over 1 year). In the exploratory SCM (Results p. 1228; Supplement p. 6), baseline MDS-UPDRS part III was significant on S0 (beta = 0.2, 95% CI 0.1-0.4, dOFV = -37, reducing S0 IIV from 69% to 61%), but re-estimated covariate-model parameters and covariate centring/scaling were not published, so the complete Table 1 model is packaged."
   )
 
+  paper_specific_compartments <- c("updrs_part2_natural")
+
   ini({
     # Structural parameters -- Ribba 2024 Table 1 (MDS-UPDRS part II) and Results p. 1229
     lrbase <- log(5.5); label("Log baseline MDS-UPDRS part II score S0; points (unitless)") # Table 1 part II: S0 = 5.5 (95% CI 5.0-5.9)

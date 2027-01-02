@@ -67,13 +67,10 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     "xi_nk_tumour"
   )
   paper_specific_parameters <- c(
-    "av",
+    "avidity_factor",
     "kinup",
-    "koff_il2v",
-    "koff_pd1",
     "koutup",
     "nblood",
-    "ntum",
     "r_blood_ipc",
     "r_blood_ppc",
     "r_tum_ipc",
@@ -82,8 +79,8 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     "recycling_multiplier_pd1",
     "rnk_blood_ipc",
     "rnk_tum_ipc",
-    "rpi",
-    "rpp"
+    "distance_pd1_il2v",
+    "distance_pd1_pd1"
   )
 
   compartmentData <- list(
@@ -150,7 +147,7 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     label("On-rate of a single-arm PD-1 binding event (1/nM/s)")
     kon_il2v <- c(0, 1.12e-4) # Table S2: konI = 1.12e-4 1/nM/s, 'Fit using in-vitro data'
     label("On-rate of IL-2v binding (1/nM/s)")
-    av <- c(0, 0.0139) # Table S2: Av = 0.0139 (unitless), 'Fit using in-vitro data'
+    avidity_factor <- c(0, 0.0139) # Table S2: Av = 0.0139 (unitless), 'Fit using in-vitro data'
     label("Geometric avidity modulation factor (unitless)")
     v_blood <- c(0, 2.39) # Table S2: Vblood = 2.39 L, 'Fit using clinical data'
     label("Volume of distribution in blood (L)")
@@ -166,15 +163,15 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     # ================= Fixed geometry parameters (Table S2) =================
     rcell <- fixed(3) # Table S2: rcell = 3 um, source '[6]' (Tasnim 2018)
     label("Cell radius (um)")
-    rpp <- fixed(0.0125) # Table S2: rpp = 0.0125 um, 'in-house data'
+    distance_pd1_pd1 <- fixed(0.0125) # Table S2: rpp = 0.0125 um, 'in-house data'
     label("Mean distance between the two PD-1 binders on the molecule (um)")
-    rpi <- fixed(0.0147) # Table S2: rpi = 0.0147 um, 'in-house data'
+    distance_pd1_il2v <- fixed(0.0147) # Table S2: rpi = 0.0147 um, 'in-house data'
     label("Mean distance between a PD-1 binder and the IL-2v binder (um)")
 
     # ================= Fixed cell densities (Table S2) =================
     nblood <- fixed(2.5e11) # Table S2: Nblood = 2.5e11 /L (PD-1+/IL2b+ cells per L of blood incl. lymphoid organs), 'Estimated'
     label("PD-1+/IL-2Rb+ cell density in blood (1/L)")
-    ntum <- fixed(7e8) # Table S2: Ntum = 7e8 /L, 'Estimated from histology slides'
+    cell_density_pd1_tumor <- fixed(7e8) # Table S2: Ntum = 7e8 /L, 'Estimated from histology slides'
     label("PD-1+/IL-2Rb+ cell density in tumour tissue (1/L)")
 
     # ================= Fixed receptor counts (Table S2) =================
@@ -227,10 +224,10 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     # Table S2 gives cell densities per litre; 1 L = 1e15 um^3. APP uses the
     # PD-1/PD-1 distance rpp, API the PD-1/IL-2v distance rpi. Evaluated per
     # compartment from its own cell density.
-    APP_blood <- 3 / (2 * (nblood / 1e15) * SA * rpp)
-    API_blood <- 3 / (2 * (nblood / 1e15) * SA * rpi)
-    APP_tum <- 3 / (2 * (ntum / 1e15) * SA * rpp)
-    API_tum <- 3 / (2 * (ntum / 1e15) * SA * rpi)
+    APP_blood <- 3 / (2 * (nblood / 1e15) * SA * distance_pd1_pd1)
+    API_blood <- 3 / (2 * (nblood / 1e15) * SA * distance_pd1_il2v)
+    APP_tum <- 3 / (2 * (cell_density_pd1_tumor / 1e15) * SA * distance_pd1_pd1)
+    API_tum <- 3 / (2 * (cell_density_pd1_tumor / 1e15) * SA * distance_pd1_il2v)
 
     # ---- on/off rates converted from 1/s to 1/h (3600 s per hour) ----
     konPh <- kon_pd1 * 3600
@@ -242,21 +239,21 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     # konPeffP = Av*APP*konP (second PD-1 given PD-1 bound);
     # konIeffP = Av*API*konP (PD-1 given IL-2v bound);
     # konPeffI = Av*API*konI (IL-2v given PD-1 bound).
-    konPeffP_blood <- av * APP_blood * konPh
-    konIeffP_blood <- av * API_blood * konPh
-    konPeffI_blood <- av * API_blood * konIh
-    konPeffP_tum <- av * APP_tum * konPh
-    konIeffP_tum <- av * API_tum * konPh
-    konPeffI_tum <- av * API_tum * konIh
+    konPeffP_blood <- avidity_factor * APP_blood * konPh
+    konIeffP_blood <- avidity_factor * API_blood * konPh
+    konPeffI_blood <- avidity_factor * API_blood * konIh
+    konPeffP_tum <- avidity_factor * APP_tum * konPh
+    konIeffP_tum <- avidity_factor * API_tum * konPh
+    konPeffI_tum <- avidity_factor * API_tum * konIh
 
     # ---- molar receptor baselines (Eq. 1: receptors/cell * cells/L / NA,
     # expressed in nM so * 1e9 mol->nmol) ----
     ri_bt0 <- r_blood_ipc * nblood / NAv * 1e9
     rp_bt0 <- r_blood_ppc * nblood / NAv * 1e9
     ri_bn0 <- rnk_blood_ipc * nblood / NAv * 1e9
-    ri_tt0 <- r_tum_ipc * ntum / NAv * 1e9
-    rp_tt0 <- r_tum_ppc * ntum / NAv * 1e9
-    ri_tn0 <- rnk_tum_ipc * ntum / NAv * 1e9
+    ri_tt0 <- r_tum_ipc * cell_density_pd1_tumor / NAv * 1e9
+    rp_tt0 <- r_tum_ppc * cell_density_pd1_tumor / NAv * 1e9
+    ri_tn0 <- rnk_tum_ipc * cell_density_pd1_tumor / NAv * 1e9
 
     # ---- IL-2R turnover-in rates: kinI = koutI * RI(t=0) holds each
     # population's free-IL-2R baseline before drug (Table S2 kinI row). ----

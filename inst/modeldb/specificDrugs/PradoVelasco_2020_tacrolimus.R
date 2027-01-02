@@ -174,6 +174,8 @@ PradoVelasco_2020_tacrolimus <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lclabs", "lcirc_night_ratio", "ltcirc_shift")
+
   ini({
     # Disposition (Table 3, 'Disposition parameters')
     lcl <- log(5.41); label("Systemic clearance, daytime value (L/h)") # Table 3 'thetaCl' = 5.41 (RSE 5.7%)

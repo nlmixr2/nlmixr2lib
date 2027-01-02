@@ -28,7 +28,7 @@ Karakitsios_2024_pyrazinamide_mouse_pbpk <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
   dosing <- c("depot", "central")
 
-  paper_specific_parameters <- c("ph_ew")
+  paper_specific_parameters <- c("ph_ew", "lfnifu_lesion")
 
   compartmentData <- list(
     depot = list(analyte = "pyrazinamide", units = "mg", specimen = "administration site", verified = TRUE),
@@ -79,9 +79,9 @@ Karakitsios_2024_pyrazinamide_mouse_pbpk <- function() {
     # 3. Species-related lung physiology for the mouse (Table S2).
     # =====================================================================
     q_lung     <- fixed(14.01 * 60) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S2 mouse blood flow rate = 14.01 mL/min
-    v_pb      <- fixed(0.03135)    ; label("Volume of pulmonary blood VPB (mL)")            # Table S2 mouse volume of pulmonary blood = 0.03135 mL
-    v_ew      <- fixed(0.019155)   ; label("Volume of lung extracellular water VEW (mL)")   # Table S2 mouse extracellular volume of lung tissue = 0.019155 mL
-    v_iw      <- fixed(0.099495)   ; label("Volume of lung intracellular water VIW (mL)")   # Table S2 mouse intracellular volume of lung tissue = 0.099495 mL
+    v_pulmonary_blood      <- fixed(0.03135)    ; label("Volume of pulmonary blood VPB (mL)")            # Table S2 mouse volume of pulmonary blood = 0.03135 mL
+    v_lung_extracellular_water      <- fixed(0.019155)   ; label("Volume of lung extracellular water VEW (mL)")   # Table S2 mouse extracellular volume of lung tissue = 0.019155 mL
+    v_lung_intracellular_water      <- fixed(0.099495)   ; label("Volume of lung intracellular water VIW (mL)")   # Table S2 mouse intracellular volume of lung tissue = 0.099495 mL
     sa_cells  <- fixed(0.05)       ; label("Surface area of lung cells SAcells (m^2)")      # Table S2 mouse surface area of lung cells = 0.05 m^2
     ph_plasma <- fixed(7.391)      ; label("Plasma pH (unitless)")                          # Table S2 mouse pH plasma = 7.391
     ph_ew     <- fixed(7.4)        ; label("Lung extracellular-water pH (unitless)")        # Table S2 mouse pH EW-Lung = 7.4
@@ -130,7 +130,7 @@ Karakitsios_2024_pyrazinamide_mouse_pbpk <- function() {
     # 3. Lung constants (instantaneous PB-EW equilibrium; PS in mL/h).
     kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bpr)
     ps_cells <- perm_cells * sa_cells * 1e4
-    v_ew_eff <- v_ew + v_pb / kewb
+    v_ew_eff <- v_lung_extracellular_water + v_pulmonary_blood / kewb
 
     cblood <- central / vc * bpr
     jcells <- ps_cells * (lung_ew * fni_ew - fu_iw * lung_iw * fni_iw)
@@ -139,7 +139,7 @@ Karakitsios_2024_pyrazinamide_mouse_pbpk <- function() {
     #    UNBOUND EW concentration; lung_iw holds the TOTAL IW concentration.
     d/dt(lung_ew) <- fu_ew / v_ew_eff *
       (q_lung * cblood - q_lung * lung_ew / (fu_ew * kewb) - jcells)
-    d/dt(lung_iw) <- jcells / v_iw
+    d/dt(lung_iw) <- jcells / v_lung_intracellular_water
 
     # 5. Cellular lesion, equation (10).
     d/dt(lesion) <- rate_lesion * (lung_ew * fni_ew - fnifu_lesion * lesion)
@@ -149,8 +149,8 @@ Karakitsios_2024_pyrazinamide_mouse_pbpk <- function() {
 
     c_lung_ew <- lung_ew / fu_ew
     c_lung_pb <- c_lung_ew / kewb
-    c_lung <- (c_lung_pb * v_pb + c_lung_ew * v_ew + lung_iw * v_iw) /
-      (v_pb + v_ew + v_iw)
+    c_lung <- (c_lung_pb * v_pulmonary_blood + c_lung_ew * v_lung_extracellular_water + lung_iw * v_lung_intracellular_water) /
+      (v_pulmonary_blood + v_lung_extracellular_water + v_lung_intracellular_water)
     c_lesion <- lesion
   })
 }

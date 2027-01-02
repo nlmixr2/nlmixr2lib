@@ -207,6 +207,8 @@ Ravva_2015_varenicline <- function() {
     )
   )
 
+  paper_specific_compartments <- c("smokingurges")
+
   ini({
     # ------------------------------------------------------------------
     # Varenicline PK layer.

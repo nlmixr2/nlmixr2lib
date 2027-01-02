@@ -55,10 +55,7 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
   # compartments; see the vignette "Assumptions and deviations" section for
   # the naming proposal left for the register maintainer.
   paper_specific_compartments <- c("erfe", "erfe_base", "erfe_induced")
-  paper_specific_parameters <- c(
-    "lmch",
-    "lrm"
-  )
+  paper_specific_parameters <- c("lmch", "amplification_bfue_cfue", "amplification_cfue_erythroblast")
 
   compartmentData <- list(
     central = list(analyte = "epoetin alfa", units = "mIU/kg", specimen = "plasma", verified = TRUE),
@@ -130,21 +127,21 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     lt_precursor_lifespan        <- log(20.7);    label("Mean lifespan of erythroid precursor cells T (h)")              # Table 1: T 20.7 h (RSE 8.5%)
     lrbase_rbc <- log(6.15);    label("Baseline red blood cell count RBC0 (1e12 cells/L)")             # Table 1: RBC0 6.15 (RSE 0.9%)
     lmch       <- log(20.2);    label("Mean corpuscular hemoglobin MCH (pg/cell)")                     # Table 1: MCH 20.2 pg cell-1 (RSE 0.9%)
-    lgamma     <- log(3.9);     label("RBC feedback exponent gamma on (RBC0 / RBC) (unitless)")        # Table 1: gamma 3.9 (RSE 19.9%)
+    lpow_feedback     <- log(3.9);     label("RBC feedback exponent gamma on (RBC0 / RBC) (unitless)")        # Table 1: gamma 3.9 (RSE 19.9%)
     lslope     <- log(0.0106);  label("Linear rHuEPO stimulation of progenitor input KEPO (mL/mIU)")   # Table 1: K EPO 0.0106 (RSE 19.2%)
 
     # Structural amplification factors: the number of CFU-E produced by one
     # BFU-E (AMPN) and the number of erythroblasts produced by one CFU-E
     # (AMPC). Both assumed equal to 2^5 = 32 by the authors, i.e. fixed.
-    ampn <- fixed(32);          label("BFU-E to CFU-E amplification factor AMPN (cells/cell)")         # Methods after eq 11: AMPN = AMPC = 2^5
-    ampc <- fixed(32);          label("CFU-E to erythroblast amplification factor AMPC (cells/cell)")  # Methods after eq 11: AMPN = AMPC = 2^5
+    amplification_bfue_cfue <- fixed(32);          label("BFU-E to CFU-E amplification factor AMPN (cells/cell)")         # Methods after eq 11: AMPN = AMPC = 2^5
+    amplification_cfue_erythroblast <- fixed(32);          label("CFU-E to erythroblast amplification factor AMPC (cells/cell)")  # Methods after eq 11: AMPN = AMPC = 2^5
 
     # =================================================================
     # ERYTHROFERRONE -- estimated (Zhang 2025 Table 1)
     # =================================================================
     lkout  <- log(2.82);   label("First-order elimination rate constant of circadian ERFE Kout (1/h)")     # Table 1: K out 2.82 h-1 (RSE 18.8%)
-    lrm    <- log(7.25);   label("Mesor (mean baseline) of the ERFE circadian rhythm RM (ng/mL)")          # Table 1: RM 7.25 ng mL-1 (RSE 8.6%)
-    lra    <- log(2.51);   label("Amplitude of the ERFE circadian rhythm RA (ng/mL)")                      # Table 1: RA 2.51 ng mL-1 (RSE 15.9%)
+    lrbase_erfe    <- log(7.25);   label("Mesor (mean baseline) of the ERFE circadian rhythm RM (ng/mL)")          # Table 1: RM 7.25 ng mL-1 (RSE 8.6%)
+    lamp_erfe    <- log(2.51);   label("Amplitude of the ERFE circadian rhythm RA (ng/mL)")                      # Table 1: RA 2.51 ng mL-1 (RSE 15.9%)
     ltacro <- log(14.9);   label("Acrophase (peak time) of the ERFE circadian rhythm tpeak (h)")           # Table 1: t peak 14.9 h (RSE 4%)
     lemax  <- log(47.2);   label("Maximum ERFE induction by rHuEPO per erythroblast Emax ((ng/mL)/(1e12 cells/L))")  # Table 1: E max 47.2 (RSE 37.5%)
     lec50  <- log(1360);   label("rHuEPO concentration giving 50% of maximum ERFE induction EC50 (mIU/mL)")  # Table 1: EC 50 1360 mIU mL-1 (RSE 69.9%)
@@ -183,12 +180,12 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     t_precursor_lifespan    <- exp(lt_precursor_lifespan)
     rbc0  <- exp(lrbase_rbc)
     mch   <- exp(lmch)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     slope <- exp(lslope)
 
     kout  <- exp(lkout)
-    rm    <- exp(lrm)
-    ra    <- exp(lra)
+    rbase_erfe    <- exp(lrbase_erfe)
+    amp_erfe    <- exp(lamp_erfe)
     tacro <- exp(ltacro)
     emax  <- exp(lemax)
     ec50  <- exp(lec50)
@@ -205,7 +202,7 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     # equal to T. That choice makes kIN0 exactly equal to precursor1(0) / T,
     # i.e. it closes the progenitor balance at the paper's own printed
     # initial conditions. Documented in the vignette Errata.
-    kin0 <- rbc0 / ((mtt_rbc + t_precursor_lifespan) * ampn * ampc)
+    kin0 <- rbc0 / ((mtt_rbc + t_precursor_lifespan) * amplification_bfue_cfue * amplification_cfue_erythroblast)
 
     # Baseline erythroblast pool. The paper writes precursor3(0) = RET0 but
     # never reports RET0; the zero-net-flux steady state of eq 8,
@@ -234,9 +231,9 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     #    stimulated linearly by rHuEPO and damped by the RBC feedback.
     # ---------------------------------------------------------------
     d/dt(precursor1)   <- kin0 * (1 + slope * Cc) *
-                          (rbc0 / erythrocytes)^gamma - precursor1 / t_precursor_lifespan
-    d/dt(precursor2)   <- ampn * precursor1 / t_precursor_lifespan - precursor2 / t_precursor_lifespan
-    d/dt(precursor3)   <- ampc * precursor2 / t_precursor_lifespan - precursor3 / t_precursor_lifespan
+                          (rbc0 / erythrocytes)^pow_feedback - precursor1 / t_precursor_lifespan
+    d/dt(precursor2)   <- amplification_bfue_cfue * precursor1 / t_precursor_lifespan - precursor2 / t_precursor_lifespan
+    d/dt(precursor3)   <- amplification_cfue_erythroblast * precursor2 / t_precursor_lifespan - precursor3 / t_precursor_lifespan
     d/dt(precursor4)   <- precursor3 / t_precursor_lifespan - precursor4 / t_precursor_lifespan
     d/dt(erythrocytes) <- precursor4 / t_precursor_lifespan - erythrocytes / mtt_rbc
 
@@ -257,8 +254,8 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     #    kout is reported, and setting kout,ERFE = kout is what makes the
     #    cosinor an exact solution of eq 18.
     # ---------------------------------------------------------------
-    kcine <- kout * rm + kout * ra * cos(wcirc * (t - tacro)) -
-             wcirc * ra * sin(wcirc * (t - tacro))
+    kcine <- kout * rbase_erfe + kout * amp_erfe * cos(wcirc * (t - tacro)) -
+             wcirc * amp_erfe * sin(wcirc * (t - tacro))
     d/dt(erfe_base) <- kcine - kout * erfe_base
 
     # ---------------------------------------------------------------
@@ -284,14 +281,14 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     #    Total circulating cells partition into reticulocytes and mature
     #    erythrocytes, so precursor4(0) + erythrocytes(0) = RBC0.
     # ---------------------------------------------------------------
-    precursor1(0)   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * ampc * ampn)
-    precursor2(0)   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * ampc)
+    precursor1(0)   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * amplification_cfue_erythroblast * amplification_bfue_cfue)
+    precursor2(0)   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * amplification_cfue_erythroblast)
     precursor3(0)   <- ret0
     precursor4(0)   <- rbc0 * t_precursor_lifespan / (mtt_rbc + t_precursor_lifespan)
     erythrocytes(0) <- rbc0 - rbc0 * t_precursor_lifespan / (mtt_rbc + t_precursor_lifespan)
 
-    erfe_base(0)    <- rm + ra * cos(wcirc * (0 - tacro))
-    erfe(0)         <- rm + ra * cos(wcirc * (0 - tacro))
+    erfe_base(0)    <- rbase_erfe + amp_erfe * cos(wcirc * (0 - tacro))
+    erfe(0)         <- rbase_erfe + amp_erfe * cos(wcirc * (0 - tacro))
 
     # ---------------------------------------------------------------
     # 8. Observations and residual error (Zhang 2025 Methods,

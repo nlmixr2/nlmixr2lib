@@ -10,7 +10,7 @@ Khan_2015_ciprofloxacin <- function() {
   )
   vignette <- "Khan_2015_ciprofloxacin"
   paper_specific_compartments <- c("bact_s", "bact_r", "bact_spe", "bact_np", "bact_rpe", "bact_nppe")
-  paper_specific_parameters <- c("lgam")
+  paper_specific_parameters <- c("lec502", "lmut_raw", "lksnc_max", "lknc_factor", "lratio50_ec50", "ltmtime")
 
   units <- list(time = "h", dosing = "mg/L", concentration = "log CFU/mL")
   ddmore_id <- "DDMODEL00000225"
@@ -65,7 +65,7 @@ Khan_2015_ciprofloxacin <- function() {
       units = "(categorical)",
       type = "categorical",
       reference_category = "202",
-      notes = "Per-tube fixed covariate. The DDMORE bundle's cipro_simulated.csv ships only CONMED_STR_CC=202; cipro202.csv and cipro378.csv carry the real-data fits for those two strains. Any CONMED_STR_CC value outside {347, 202, 378, 534, 625, 693, 707} drives the strain cascade in `model()` to ec50 = 0, which is intentionally unsafe (drug effect would diverge); guard the input data accordingly. In vitro experimental-design column, not a population-PK covariate; not added to the canonical inst/references/covariate-columns.md register. Units: integer code.",
+      notes = "Per-tube fixed covariate. The DDMORE bundle's cipro_simulated.csv ships only CONMED_STR_CC=202; cipro202.csv and cipro378.csv carry the real-data fits for those two strains. Any CONMED_STR_CC value outside {347, 202, 378, 534, 625, 693, 707} drives the strain cascade in `model()` to ec50 = 0, which is intentionally unsafe (drug effect would diverge); guard the input data accordingly. In vitro experimental-design column, not a population-PK covariate; not added to the canonical data-raw/registers/covariates/ register. Units: integer code.",
       source_name = "CONMED_STR_CC"
     ),
     CONMED_CAB_CC = list(
@@ -123,7 +123,7 @@ Khan_2015_ciprofloxacin <- function() {
     lec50_625  <- fixed(log(1.0))        ; label("EC50 for E. coli LM625 (mg/L)")                                                              # .mod $THETA(7) = (0, 1.0) FIX
     lec50_693  <- fixed(log(31.0))       ; label("EC50 for E. coli LM693 (mg/L)")                                                              # .mod $THETA(8) = (0, 31) FIX
     lec50_707  <- fixed(log(92.0))       ; label("EC50 for E. coli LM707 (mg/L)")                                                              # .mod $THETA(9) = (0, 92) FIX
-    lgam       <- log(1.98)              ; label("Hill coefficient for drug-effect Emax curve (unitless)")                                     # .mod $THETA(10) = (0.5, 1.98); init 1.98
+    lhill       <- log(1.98)              ; label("Hill coefficient for drug-effect Emax curve (unitless)")                                     # .mod $THETA(10) = (0.5, 1.98); init 1.98
 
     # Density-dependent active -> resting transition (proportionality
     # constant). PC is the .mod's THETA(11) raw value; the .mod multiplies
@@ -132,7 +132,7 @@ Khan_2015_ciprofloxacin <- function() {
 
     # Pre-existing resistant subpopulation (subpop 2): independent growth
     # rate kgs2 and EC50 ec502; seeded at MUT * 1e-6 of the baseline.
-    lkgs2      <- log(0.344)             ; label("Growth rate of pre-existing resistant subpopulation kgs2 (1/h)")                              # .mod $THETA(12) = (0.18, 0.344); init 0.344
+    lkgrow_resistant_preexisting      <- log(0.344)             ; label("Growth rate of pre-existing resistant subpopulation kgs2 (1/h)")                              # .mod $THETA(12) = (0.18, 0.344); init 0.344
     lec502     <- log(1.25)              ; label("EC50 of pre-existing resistant subpopulation EC502 (mg/L)")                                   # .mod $THETA(13) = (0, 1.25); init 1.25
     lmut_raw   <- log(0.81)              ; label("Raw pre-existing resistant fraction MUT; multiplied by 1e-6 in model() to give a unitless seed fraction (unitless)") # .mod $THETA(14) = (0, 0.81); init 0.81
 
@@ -141,7 +141,7 @@ Khan_2015_ciprofloxacin <- function() {
     # the active pool when drug pressure relaxes.
     lksnc_max  <- log(5.83)              ; label("Maximum rate of active -> non-colony-forming transition kSNc,max (1/h)")                      # .mod $THETA(15) = (0, 5.83); init 5.83
     lknc_factor <- log(0.17)             ; label("NC -> active transition rate factor sfNcS; multiplies EC50/CONMED_CAB_CC to give 1/h (unitless)")        # .mod $THETA(16) = (0, 0.17); init 0.17
-    lgam_nc    <- fixed(log(20))         ; label("Hill exponent for active -> NC transition (unitless)")                                        # .mod $THETA(17) = (0, 20) FIX
+    lhill_nc    <- fixed(log(20))         ; label("Hill exponent for active -> NC transition (unitless)")                                        # .mod $THETA(17) = (0, 20) FIX
     lratio50_ec50      <- log(0.24)              ; label("Fold-EC50 ratio at which active -> NC transition is 50% saturated (unitless)")                # .mod $THETA(18) = (0, 0.24); init 0.24
 
     # Model-time gate: active -> NC transition switches off after tmtime
@@ -162,15 +162,15 @@ Khan_2015_ciprofloxacin <- function() {
 
     # Back-transformed structural parameters.
     kgrow_susceptible        <- exp(lkgrow_susceptible)
-    kgs2       <- exp(lkgs2)
+    kgrow_resistant_preexisting       <- exp(lkgrow_resistant_preexisting)
     emax       <- exp(lemax)
-    gam        <- exp(lgam)
+    hill        <- exp(lhill)
     ec502      <- exp(lec502)
     pc         <- exp(lpc_raw)   * 1e-7
     mut        <- exp(lmut_raw)
     ksnc_max   <- exp(lksnc_max)
     knc_factor <- exp(lknc_factor)
-    gam_nc     <- exp(lgam_nc)
+    hill_nc     <- exp(lhill_nc)
     ratio50_ec50       <- exp(lratio50_ec50)
     tmtime     <- exp(ltmtime)
 
@@ -191,16 +191,16 @@ Khan_2015_ciprofloxacin <- function() {
     # since gam > 0 always (lower bound 0.5 in the .mod), CONMED_CAB_CC^gam is
     # exactly 0 at CONMED_CAB_CC = 0 and the +1e-30 below avoids 0/0 only at the
     # double-zero limit.
-    drugs  <- emax * CONMED_CAB_CC^gam / (ec50^gam  + CONMED_CAB_CC^gam + 1e-30)
-    drugs2 <- emax * CONMED_CAB_CC^gam / (ec502^gam + CONMED_CAB_CC^gam + 1e-30)
+    drugs  <- emax * CONMED_CAB_CC^hill / (ec50^hill  + CONMED_CAB_CC^hill + 1e-30)
+    drugs2 <- emax * CONMED_CAB_CC^hill / (ec502^hill + CONMED_CAB_CC^hill + 1e-30)
 
     # Active -> non-colony-forming (NC) transition rates, drug-driven
     # via a Hill curve in fold-EC50 with exponent gam_nc and half-max
     # at fold-ratio tr50.
-    ksnc_1 <- ksnc_max * (CONMED_CAB_CC / ec50 )^gam_nc /
-              ((CONMED_CAB_CC / ec50 )^gam_nc + ratio50_ec50^gam_nc + 1e-30)
-    ksnc_2 <- ksnc_max * (CONMED_CAB_CC / ec502)^gam_nc /
-              ((CONMED_CAB_CC / ec502)^gam_nc + ratio50_ec50^gam_nc + 1e-30)
+    ksnc_1 <- ksnc_max * (CONMED_CAB_CC / ec50 )^hill_nc /
+              ((CONMED_CAB_CC / ec50 )^hill_nc + ratio50_ec50^hill_nc + 1e-30)
+    ksnc_2 <- ksnc_max * (CONMED_CAB_CC / ec502)^hill_nc /
+              ((CONMED_CAB_CC / ec502)^hill_nc + ratio50_ec50^hill_nc + 1e-30)
 
     # NC -> active transition rates: fast when drug is gone, asymptote
     # to 0 when CONMED_CAB_CC >> EC50. The .mod adds 1e-10 to the denominator to
@@ -217,8 +217,8 @@ Khan_2015_ciprofloxacin <- function() {
     # Density-dependent active -> resting flux. The .mod uses
     # PC * (A1+A2+A3+A4+A5+A6); SR2 = SR (same rate for both
     # subpopulations); RS / RS2 = 0 (no resting -> active flux).
-    total_bact <- bact_s + bact_r + bact_spe + bact_np + bact_rpe + bact_nppe
-    sr  <- pc * total_bact
+    bact_total <- bact_s + bact_r + bact_spe + bact_np + bact_rpe + bact_nppe
+    sr  <- pc * bact_total
     sr2 <- sr
 
     # Per-tube baseline bacterial count (log scale -> linear via exp).
@@ -236,7 +236,7 @@ Khan_2015_ciprofloxacin <- function() {
     # term (kk + drugs) as the active subpopulation they came from.
     d/dt(bact_s)    <- kgrow_susceptible  * bact_s   - (kk + drugs)  * bact_s   - sr  * bact_s   + knc_s_1 * bact_np   - ksnc_1 * bact_s   * flag
     d/dt(bact_r)    <- -kk  * bact_r   + sr  * bact_s
-    d/dt(bact_spe)  <- kgs2 * bact_spe - (kk + drugs2) * bact_spe - sr2 * bact_spe + knc_s_2 * bact_nppe - ksnc_2 * bact_spe * flag
+    d/dt(bact_spe)  <- kgrow_resistant_preexisting * bact_spe - (kk + drugs2) * bact_spe - sr2 * bact_spe + knc_s_2 * bact_nppe - ksnc_2 * bact_spe * flag
     d/dt(bact_np)   <- ksnc_1 * bact_s   * flag - knc_s_1 * bact_np   - (kk + drugs)  * bact_np
     d/dt(bact_rpe)  <- -kk  * bact_rpe + sr2 * bact_spe
     d/dt(bact_nppe) <- ksnc_2 * bact_spe * flag - knc_s_2 * bact_nppe - (kk + drugs2) * bact_nppe

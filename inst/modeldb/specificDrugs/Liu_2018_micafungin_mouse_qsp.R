@@ -22,13 +22,20 @@ Liu_2018_micafungin_mouse_qsp <- function() {
   vignette <- "Liu_2018_pneumocystis_qsp"
 
   # The two Pneumocystis life-cycle stages are paper-mechanistic states with no
-  # canonical analogue in inst/references/compartment-names.md: `trophic` is the
+  # canonical analogue in data-raw/registers/compartments/: `trophic` is the
   # vegetative, actively proliferating trophic form and `asci` the
   # non-proliferating ascus (cyst) form the echinocandins target.
   paper_specific_compartments <- c("trophic", "asci")
   paper_specific_parameters <- c(
-    "kat",
-    "lkdt"
+    "k_asci_trophic",
+    "sf_ka_depot_loss",
+    "sf_peripheral1_rate",
+    "kstro",
+    "kdtro",
+    "k_trophic_asci",
+    "kdasci",
+    "trophic0",
+    "asci0"
   )
 
   units <- list(
@@ -112,11 +119,11 @@ Liu_2018_micafungin_mouse_qsp <- function() {
     label("Peripheral tissue to plasma transfer rate constant KTP (1/h)")  # Table 1
     lkel <- fixed(log(0.06))
     label("Plasma decay rate constant KdP (1/h)")  # Table 1
-    lkdt <- fixed(log(0.06))
+    lkel_peripheral1 <- fixed(log(0.06))
     label("Peripheral tissue decay rate constant KdT (1/h)")  # Table 1
-    rap <- fixed(1)
+    sf_ka_depot_loss <- fixed(1)
     label("Administration-compartment scaling factor RAP (unitless)")  # Table 1
-    rtp <- fixed(0.4)
+    sf_peripheral1_rate <- fixed(0.4)
     label("Peripheral tissue scaling factor RTP (unitless)")  # Table 1
 
     # ==================================================================
@@ -141,9 +148,9 @@ Liu_2018_micafungin_mouse_qsp <- function() {
     label("Trophic form proliferation rate KsTro (1/day)")  # Table 4
     kdtro <- fixed(1e-7)
     label("Trophic form second-order death rate KdTro (1/day/organism)")  # Table 4
-    kta <- fixed(0.1)
+    k_trophic_asci <- fixed(0.1)
     label("Trophic form to asci transformation rate KTA (1/day)")  # Table 4
-    kat <- fixed(0.1)
+    k_asci_trophic <- fixed(0.1)
     label("Asci to trophic form transformation rate KAT (1/day)")  # Table 4
     kdasci <- fixed(2e-12)
     label("Asci death rate KdAsci (1/day)")  # Table 4
@@ -196,13 +203,13 @@ Liu_2018_micafungin_mouse_qsp <- function() {
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     kel <- exp(lkel)
-    kdt <- exp(lkdt)
+    kel_peripheral1 <- exp(lkel_peripheral1)
 
-    d/dt(depot) <- (-rap * ka * depot) * hrday
+    d/dt(depot) <- (-sf_ka_depot_loss * ka * depot) * hrday
     d/dt(central) <- (ka * depot - (k12 + kel) * central +
       k21 * peripheral1) * hrday
-    d/dt(peripheral1) <- (rtp * (-k21 * peripheral1 + k12 * central) -
-      kdt * peripheral1) * hrday
+    d/dt(peripheral1) <- (sf_peripheral1_rate * (-k21 * peripheral1 + k12 * central) -
+      kel_peripheral1 * peripheral1) * hrday
 
     # The plasma state IS the plasma concentration: the module carries no
     # volume, and a dose is given as an initial concentration increment
@@ -226,7 +233,7 @@ Liu_2018_micafungin_mouse_qsp <- function() {
     # ==================================================================
     echieff <- Cc^hill / (Cc^hill + ec50^hill)
     vdasci <- kdasci + emax * echieff
-    vta <- kta * (1 - echieff)
+    vta <- k_trophic_asci * (1 - echieff)
 
     # ==================================================================
     # Two-stage Pneumocystis life cycle -- Liu 2018 Table 4 / Equations (d)
@@ -235,8 +242,8 @@ Liu_2018_micafungin_mouse_qsp <- function() {
     # second order (logistic crowding); the asci loss term is first order.
     # ==================================================================
     d/dt(trophic) <- kstro * trophic - kdtro * trophic * trophic -
-      vta * trophic + kat * asci
-    d/dt(asci) <- vta * trophic - kat * asci - vdasci * asci
+      vta * trophic + k_asci_trophic * asci
+    d/dt(asci) <- vta * trophic - k_asci_trophic * asci - vdasci * asci
 
     trophic(0) <- trophic0
     asci(0) <- asci0

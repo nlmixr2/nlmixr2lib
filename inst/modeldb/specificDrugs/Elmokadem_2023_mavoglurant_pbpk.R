@@ -272,7 +272,7 @@ Elmokadem_2023_mavoglurant_pbpk <- function() {
 
     # Fraction unbound in blood; hepatic elimination is defined on unbound
     # drug in blood because the partition coefficients are tissue:plasma.
-    fub <- fu / bpr
+    fu_blood <- fu / bpr
 
     # ---- 3. Tissue concentrations -----------------------------------------
     # c_<organ> is the total tissue concentration; the well-stirred venous
@@ -322,7 +322,7 @@ Elmokadem_2023_mavoglurant_pbpk <- function() {
       q_pancreas * c_pancreas / kp_pancreas +
       q_stomach  * c_stomach  / kp_stomach +
       q_gut      * c_gut      / kp_gut -
-      clint * fub * c_liver / kp_liver -
+      clint * fu_blood * c_liver / kp_liver -
       q_liver * c_liver / kp_liver
 
     # Arterial blood is fed only by the lung.

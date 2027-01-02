@@ -66,6 +66,8 @@ Chang_2021_natalizumab_relapse <- function() {
     notes = "Relapse: new or recurrent neurologic symptoms not associated with fever or infection, lasting at least 24 hours, with specified increases in Expanded Disability Status Scale score (RESTORE protocol, Chang 2021 Methods). External validation against REFINE (NCT01405820) every-4-week (n = 51) and every-12-week (n = 45) arms through week 24 (Chang 2021 Table 1)."
   )
 
+  paper_specific_parameters <- c("logit_relapse_ro0")
+
   ini({
     # Chang 2021 Results, Modeling Results: 'For the model of relapse
     # probability, the estimates (+/- SE) for the model parameter were

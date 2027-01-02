@@ -36,7 +36,7 @@ both, so all four outputs come from one model:
 
 | Output | Meaning | Units |
 |---|---|---|
-| `Cunbound` | unbound plasma lidocaine, `central / vc` | mg/L |
+| `Cc_unbound` | unbound plasma lidocaine, `central / vc` | mg/L |
 | `Cc` | total plasma lidocaine, `Cunbound / fu` with `fu = 1 / (1 + aag / kaag)` | mg/L |
 | `aag` | plasma alpha-1-acid glycoprotein (an ODE state) | umol/L |
 | `score` | VAS pain score at rest | cm (0-10) |
@@ -85,7 +85,7 @@ more digits, the code value is used.
 | `lvc_aag` | 3.5 L/70 kg, held constant | Table 2 V_AAG |
 | `lthalf_stim` | 34.64 h | Table 2 t1/2 |
 | `lslope_stim` | 11.9 | Code 1 `POPSLOPE`; Table 2 Slope 12 |
-| `lkaag` (KD) | 2.98 umol/L | Table 2 KD |
+| `lkd_aag` (KD) | 2.98 umol/L | Table 2 KD |
 | `ltm50_kin_aag`, `lhill_kin_aag` | 32 weeks, 8.94; held constant | Code 1 `POPPMA50`, `POPHILL` |
 | `le0` | 10 cm, held constant | Table 3 E0 |
 | `lec50` | 0.206 mg/L, held constant | Code 2 `POP_C50`; Table 3 C50 0.21 |
@@ -97,7 +97,7 @@ more digits, the code value is used.
 | `etaltm50_kin_aag` | 0.018, held constant | Code 1 `PPVPMA50` |
 | `etalec50`, `etalogitemax`, `etalhill_pain`, `etalt50_pain` | 0.255, 0.470, 0.074, 9.89 | Code 2 `$OMEGA`; Table 3 %PPV |
 | `propSd`, `addSd` (total) | 0.271, 0.0419 mg/L | Code 1 `CV_LTOT`, `SD_LTOT` |
-| `propSd_Cunbound`, `addSd_Cunbound` | 0.26, 0.0304 mg/L | Code 1 `CV_LUN`, `SD_LUN` |
+| `propSd_Cc_unbound`, `addSd_Cc_unbound` | 0.26, 0.0304 mg/L | Code 1 `CV_LUN`, `SD_LUN` |
 | `propSd_aag` | sqrt(0.0372) | Code 1 `$SIGMA` ERRCV (variance) |
 | `propSd_score`, `addSd_score` | 0.462, 0.127 cm | Code 2 `CV_PDE`, `SD_PDE` |
 | `ka = log(2) / tabs` | n/a | Methods Eq. 1 |
@@ -179,7 +179,7 @@ sim <- rxode2::rxSolve(
 # output (a non-integer power of a negative value) does not; check every
 # simulated column used below.
 stopifnot(
-  all(is.finite(sim$Cunbound)),
+  all(is.finite(sim$Cc_unbound)),
   all(is.finite(sim$Cc)),
   all(is.finite(sim$score))
 )
@@ -206,7 +206,7 @@ typ_solve <- function(rate_mgkgh, route = "depot_ip", wt = 70, t_end = 72) {
   )
   # Simulated columns used below are finite.
   stopifnot(
-    all(is.finite(s$Cunbound)),
+    all(is.finite(s$Cc_unbound)),
     all(is.finite(s$Cc)),
     all(is.finite(s$aag)),
     all(is.finite(s$score))
@@ -222,8 +222,8 @@ cl_typ <- 121
 css_ip <- 0.664 * 2 * 70 / cl_typ
 css_iv <- 2 * 70 / cl_typ
 aag0 <- ss_ip$aag[ss_ip$time == 0]
-c200_ip <- ss_ip$Cunbound[ss_ip$time == 200]
-c200_iv <- ss_iv$Cunbound[ss_iv$time == 200]
+c200_ip <- ss_ip$Cc_unbound[ss_ip$time == 200]
+c200_iv <- ss_iv$Cc_unbound[ss_iv$time == 200]
 
 data.frame(
   Check = c("AAG at time 0 (umol/L)", "Unbound Css, IP 2 mg/kg/h (mg/L)", "Unbound Css, IV 2 mg/kg/h (mg/L)"),
@@ -254,7 +254,7 @@ fig4 <- bind_rows(lapply(c(1, 1.5, 2, 2.5), typ_solve)) |>
   filter(time <= 72)
 
 fig4 |>
-  select(time, rate_mgkgh, `Unbound lidocaine (mg/L)` = Cunbound, `Pain score (VAS cm)` = score) |>
+  select(time, rate_mgkgh, `Unbound lidocaine (mg/L)` = Cc_unbound, `Pain score (VAS cm)` = score) |>
   pivot_longer(-c(time, rate_mgkgh)) |>
   ggplot(aes(time, value, colour = factor(rate_mgkgh))) +
   geom_line() +
@@ -268,7 +268,7 @@ fig4 |>
 ```{r figure-4cd, fig.width = 7, fig.height = 4}
 fig4 |>
   filter(rate_mgkgh == 2) |>
-  select(time, `Unbound (mg/L)` = Cunbound, `Total (mg/L)` = Cc, `AAG (umol/L)` = aag) |>
+  select(time, `Unbound (mg/L)` = Cc_unbound, `Total (mg/L)` = Cc, `AAG (umol/L)` = aag) |>
   pivot_longer(-time) |>
   ggplot(aes(time, value, linetype = name)) +
   geom_line() +
@@ -292,7 +292,7 @@ t_first <- function(time, x, thr, below = FALSE) {
 fig4_times <- fig4 |>
   group_by(rate_mgkgh) |>
   summarise(
-    t_c50 = t_first(time, Cunbound, 0.21),
+    t_c50 = t_first(time, Cc_unbound, 0.21),
     t_score5 = t_first(time, score, 5, below = TRUE),
     .groups = "drop"
   ) |>
@@ -311,14 +311,14 @@ d72 <- fig4 |> filter(rate_mgkgh == 2, time == 72)
 data.frame(
   Quantity = c("Unbound lidocaine (mg/L)", "Total lidocaine (mg/L)", "AAG (umol/L)"),
   `Figure 4D, 72 h` = c(0.77, 4.65, 15.3),
-  Simulated = c(d72$Cunbound, d72$Cc, d72$aag),
+  Simulated = c(d72$Cc_unbound, d72$Cc, d72$aag),
   check.names = FALSE
 ) |>
   knitr::kable(digits = 2)
 
 stopifnot(
   # Unbound plateau in Figure 4D; a wrong CL, F or dose moves it by tens of percent.
-  abs(d72$Cunbound / 0.77 - 1) < 0.05,
+  abs(d72$Cc_unbound / 0.77 - 1) < 0.05,
   # AAG and total depend on the stimulus and turnover constants; Figure 4D
   # was read by eye, so the bound is wider.
   abs(d72$aag / 15.3 - 1) < 0.15,
@@ -333,7 +333,7 @@ stopifnot(
 
 ```{r figure-3, fig.width = 7, fig.height = 6}
 vpc <- sim |>
-  select(id, time, arm, `Unbound lidocaine (mg/L)` = Cunbound, `Total lidocaine (mg/L)` = Cc, `Pain score (VAS cm)` = score) |>
+  select(id, time, arm, `Unbound lidocaine (mg/L)` = Cc_unbound, `Total lidocaine (mg/L)` = Cc, `Pain score (VAS cm)` = score) |>
   pivot_longer(-c(id, time, arm)) |>
   group_by(time, arm, name) |>
   summarise(
@@ -377,7 +377,7 @@ run_nca <- function(conc_col) {
   intervals <- data.frame(start = 0, end = 48, cmax = TRUE, tmax = TRUE, auclast = TRUE)
   PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
 }
-nca_unbound <- run_nca("Cunbound")
+nca_unbound <- run_nca("Cc_unbound")
 nca_total <- run_nca("Cc")
 
 summarise_nca <- function(res) {

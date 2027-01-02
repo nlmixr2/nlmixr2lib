@@ -91,9 +91,6 @@ Hazra_2008_methylprednisolone_ureacycle_qsp <- function() {
     "b0_otc_cinf",
     "b0_tat_bolus",
     "b0_tat_cinf",
-    "gam_asl",
-    "gam_cebp",
-    "gam_odc",
     "kdgr_alt",
     "kdgr_arg",
     "kdgr_asl",
@@ -130,11 +127,6 @@ Hazra_2008_methylprednisolone_ureacycle_qsp <- function() {
     "sbs_alt",
     "sbs_cps",
     "sbs_otc",
-    "sc50_arg",
-    "sc50_aspat",
-    "sc50_ass",
-    "sc50_gdh",
-    "sc50_mdh",
     "sdrn_alt",
     "sdrn_arg",
     "sdrn_cps",
@@ -446,7 +438,7 @@ Hazra_2008_methylprednisolone_ureacycle_qsp <- function() {
     ke_odc <- fixed(0.05) ; label("ODC biosignal transduction rate (1/h)")  # Table 3 'ke' ODC = 0.05
     kdgr_odc <- fixed(0.146) ; label("ODC mRNA loss rate (1/h)")  # Table 3 'kdgr,Enz' ODC = 0.146
     s_odc <- fixed(0.06) ; label("ODC linear stimulation constant by DR(N) (1/(fmol/mg))")  # Table 3 'S' ODC = 0.06
-    gam_odc <- fixed(13.6) ; label("ODC biosignal amplification (Hill) coefficient (unitless)")  # Table 3 'gamma' ODC = 13.6
+    hill_odc <- fixed(13.6) ; label("ODC biosignal amplification (Hill) coefficient (unitless)")  # Table 3 'gamma' ODC = 13.6
     ic50_odc <- fixed(66.1) ; label("ODC biosignal for 50% inhibition of synthesis (fmol/mg)")  # Table 3 'IC50' ODC = 66.1
     sf_odc <- fixed(0.70) ; label("ODC chronic scaling factor (unitless)")  # Table 3 'SF' ODC = 0.70
     b0_odc_bolus <- fixed(1.0) ; label("ODC mRNA baseline, acute (unitless)")  # Table 3 'Enzm0,acute' ODC = 1 (fixed)
@@ -455,7 +447,7 @@ Hazra_2008_methylprednisolone_ureacycle_qsp <- function() {
     ke_asl <- fixed(0.026) ; label("ASL biosignal transduction rate (1/h)")  # Table 3 'ke' ASL = 0.026
     kdgr_asl <- fixed(0.413) ; label("ASL mRNA loss rate (1/h)")  # Table 3 'kdgr,Enz' ASL = 0.413
     s_asl <- fixed(0.009) ; label("ASL linear stimulation constant by DR(N) (1/(fmol/mg))")  # Table 3 'S' ASL = 0.009
-    gam_asl <- fixed(3.8) ; label("ASL biosignal amplification (Hill) coefficient (unitless)")  # Table 3 'gamma' ASL = 3.8
+    hill_asl <- fixed(3.8) ; label("ASL biosignal amplification (Hill) coefficient (unitless)")  # Table 3 'gamma' ASL = 3.8
     ic50_asl <- fixed(76.0) ; label("ASL biosignal for 50% inhibition of synthesis (fmol/mg)")  # Table 3 'IC50' ASL = 76.0
     sf_asl <- fixed(1.5) ; label("ASL chronic scaling factor (unitless)")  # Table 3 'SF' ASL = 1.5
     b0_asl <- fixed(1.0) ; label("ASL mRNA baseline (unitless)")  # Table 3 'Enzm0' ASL = 1 (fixed, acute and chronic)
@@ -463,7 +455,7 @@ Hazra_2008_methylprednisolone_ureacycle_qsp <- function() {
     ke_cebp <- fixed(0.1) ; label("CEBP-beta biosignal transduction rate (1/h)")  # Table 3 'ke' CEBP = 0.1 (fixed)
     kdgr_cebp <- fixed(0.074) ; label("CEBP-beta mRNA loss rate (1/h)")  # Table 3 'kdgr,Enz' CEBP = 0.074
     s_cebp <- fixed(0.04) ; label("CEBP-beta linear stimulation constant by DR(N) (1/(fmol/mg))")  # Table 3 'S' CEBP = 0.04
-    gam_cebp <- fixed(5.2) ; label("CEBP-beta biosignal amplification (Hill) coefficient (unitless)")  # Table 3 'gamma' CEBP = 5.2
+    hill_cebp <- fixed(5.2) ; label("CEBP-beta biosignal amplification (Hill) coefficient (unitless)")  # Table 3 'gamma' CEBP = 5.2
     ic50_cebp <- fixed(70.4) ; label("CEBP-beta biosignal for 50% inhibition of synthesis (fmol/mg)")  # Table 3 'IC50' CEBP = 70.4
     sf_cebp <- fixed(1.1) ; label("CEBP-beta chronic scaling factor (unitless)")  # Table 3 'SF' CEBP = 1.1
     b0_cebp <- fixed(1.0) ; label("CEBP-beta mRNA baseline (unitless)")  # Table 3 'Enzm0' CEBP = 1 (fixed)
@@ -593,19 +585,19 @@ Hazra_2008_methylprednisolone_ureacycle_qsp <- function() {
     b0_odc <- b0_odc_bolus * (1 - reg) + b0_odc_cinf * reg
     d/dt(bs_odc) <- ke_odc * (drn - bs_odc)
     d/dt(mrna_odc) <- ksyn_odc * (1 + s_odc * drn) *
-      (1 - bs_odc^gam_odc / (ic50_odc^gam_odc + bs_odc^gam_odc)) - kdgr_odc * mrna_odc
+      (1 - bs_odc^hill_odc / (ic50_odc^hill_odc + bs_odc^hill_odc)) - kdgr_odc * mrna_odc
     mrna_odc(0) <- b0_odc
 
     ksyn_asl <- kdgr_asl * b0_asl
     d/dt(bs_asl) <- ke_asl * (drn - bs_asl)
     d/dt(mrna_asl) <- ksyn_asl * (1 + s_asl * drn) *
-      (1 - bs_asl^gam_asl / (ic50_asl^gam_asl + bs_asl^gam_asl)) - kdgr_asl * mrna_asl
+      (1 - bs_asl^hill_asl / (ic50_asl^hill_asl + bs_asl^hill_asl)) - kdgr_asl * mrna_asl
     mrna_asl(0) <- b0_asl
 
     ksyn_cebp <- kdgr_cebp * b0_cebp
     d/dt(bs_cebp) <- ke_cebp * (drn - bs_cebp)
     d/dt(mrna_cebp) <- ksyn_cebp * (1 + s_cebp * drn) *
-      (1 - bs_cebp^gam_cebp / (ic50_cebp^gam_cebp + bs_cebp^gam_cebp)) - kdgr_cebp * mrna_cebp
+      (1 - bs_cebp^hill_cebp / (ic50_cebp^hill_cebp + bs_cebp^hill_cebp)) - kdgr_cebp * mrna_cebp
     mrna_cebp(0) <- b0_cebp
 
     # ===================== Class 3 genes: Models D and E =====================

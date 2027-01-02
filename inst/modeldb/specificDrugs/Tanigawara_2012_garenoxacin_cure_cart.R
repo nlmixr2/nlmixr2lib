@@ -63,6 +63,8 @@ Tanigawara_2012_garenoxacin_cure_cart <- function() {
     )
   )
 
+  paper_specific_parameters <- c("aucmic_unbound_split")
+
   ini({
     # Tanigawara 2012 Table 6, 'Logistic regression analysis by categorical
     # value'; the indicator is 1 for fAUC0-24/MIC > 28 h and 0 otherwise
@@ -70,22 +72,22 @@ Tanigawara_2012_garenoxacin_cure_cart <- function() {
     # expit(-0.4055) = 0.400 (2/5) and expit(-0.4055 + 2.8214) = 0.918
     # (56/61).
     logit_ref <- -0.4055; label("Logit of clinical cure at fAUC0-24/MIC <= 28 h (unitless)") # Table 6 categorical model: intercept -0.4055 (SE 0.9129)
-    cov_faucmic28_success <- 2.8214; label("Log-odds increment of clinical cure for fAUC0-24/MIC > 28 h (unitless)") # Table 6 categorical model: coefficient 2.8214 (SE 1.0253), odds ratio 16.80, p = 0.0059
+    cov_aucmic28_unbound_success <- 2.8214; label("Log-odds increment of clinical cure for fAUC0-24/MIC > 28 h (unitless)") # Table 6 categorical model: coefficient 2.8214 (SE 1.0253), odds ratio 16.80, p = 0.0059
 
     # CART split, a fixed breakpoint of the categorical regression rather
     # than one of its estimated coefficients.
-    faucmic_split <- fixed(28); label("CART-derived fAUC0-24/MIC split (h)") # Table 6 footnote b and Results: 'an fAUC0-24/MIC ratio > 28 h was found to be a statistically significant (p = 0.0059) predictor'
+    aucmic_unbound_split <- fixed(28); label("CART-derived fAUC0-24/MIC split (h)") # Table 6 footnote b and Results: 'an fAUC0-24/MIC ratio > 28 h was found to be a statistically significant (p = 0.0059) predictor'
 
     fu <- fixed(0.25); label("Unbound fraction of garenoxacin in serum (fraction)") # Discussion: 'The serum protein binding of garenoxacin is 75%'
 
     addSd_prob_clinical_success <- fixed(0.001); label("Placeholder additive residual SD on the clinical-cure probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
   model({
-    faucmic <- fu * AUC_GARENOXACIN / MIC
+    aucmic_unbound <- fu * AUC_GARENOXACIN / MIC
     above_split <- 0
-    if (faucmic > faucmic_split) above_split <- 1
+    if (aucmic_unbound > aucmic_unbound_split) above_split <- 1
 
-    logit_clinical_success <- logit_ref + cov_faucmic28_success * above_split
+    logit_clinical_success <- logit_ref + cov_aucmic28_unbound_success * above_split
     prob_clinical_success <- expit(logit_clinical_success)
 
     prob_clinical_success ~ add(addSd_prob_clinical_success)

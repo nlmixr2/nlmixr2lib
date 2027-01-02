@@ -36,14 +36,7 @@ Lee_2023_tripegfilgrastim <- function() {
   vignette <- "Lee_2023_tripegfilgrastim"
 
   paper_specific_compartments <- c("depot_kpd_chemotherapy", "endogenous_gcsf")
-  paper_specific_parameters <- c(
-    "lfsc",
-    "lgam",
-    "lkc",
-    "lksc",
-    "lstm1",
-    "lstm2"
-  )
+  paper_specific_parameters <- c("lk_elimination_circ", "lsf_receptor_anc")
 
   units <- list(
     time = "h",
@@ -264,15 +257,15 @@ Lee_2023_tripegfilgrastim <- function() {
     # pediatric chemotherapy cohort, so lvd / lkd carry the PATIENT
     # typical values and cov_hv_* shift them to the healthy-adult values.
     # -----------------------------------------------------------------
-    lfsc      <- fixed(log(1))                ; label("Log FSC; subcutaneous bioavailability (fraction)")                                          # Lee 2023 Table 2 (Fsc = 1, no RSE reported) and Results 'Population PK-PD model' ('The bioavailability after subcutaneous administration of tripegfilgrastim was fixed to 1')
+    lfdepot      <- fixed(log(1))                ; label("Log FSC; subcutaneous bioavailability (fraction)")                                          # Lee 2023 Table 2 (Fsc = 1, no RSE reported) and Results 'Population PK-PD model' ('The bioavailability after subcutaneous administration of tripegfilgrastim was fixed to 1')
 
-    lksc      <- log(0.027)                   ; label("Log KSC (first-order SC absorption rate) at AGE 18.5 y (1/h)")                                  # Lee 2023 Table 2 (Ksc = 0.027, RSE 6.1%)
-    cov_age_ksc <- -0.97                        ; label("Exponent of the power relationship between AGE / 18.5 y and KSC (unitless)")                               # Lee 2023 Table 2 (Age effect - beta_Ksc = -0.97, RSE 13.4%) and Equation 7
+    lka      <- log(0.027)                   ; label("Log KSC (first-order SC absorption rate) at AGE 18.5 y (1/h)")                                  # Lee 2023 Table 2 (Ksc = 0.027, RSE 6.1%)
+    cov_age_ka <- -0.97                        ; label("Exponent of the power relationship between AGE / 18.5 y and KSC (unitless)")                               # Lee 2023 Table 2 (Age effect - beta_Ksc = -0.97, RSE 13.4%) and Equation 7
 
     lvd       <- log(12.7)                    ; label("Log VD/F (apparent volume of distribution) -- pediatric-patient reference (L)")                 # Lee 2023 Table 2 (Vd/F pediatric patients = 12.7 L, RSE 9.2%)
     cov_hv_vd   <- log(4.7 / 12.7)              ; label("Log shift on VD/F for healthy adults; VD healthy / VD pediatric (unitless)")                              # Lee 2023 Table 2 (Vd/F healthy adults = 4.7 L, RSE 9.2%) and Equation 4
 
-    lcld      <- log(0.18)                    ; label("Log CL/F (ANC-independent linear apparent clearance) (L/h)")                                    # Lee 2023 Table 2 (CL/F = 0.18, RSE 10.8%)
+    lcl_linear      <- log(0.18)                    ; label("Log CL/F (ANC-independent linear apparent clearance) (L/h)")                                    # Lee 2023 Table 2 (CL/F = 0.18, RSE 10.8%)
 
     lkd       <- log(16.2)                    ; label("Log KD (tripegfilgrastim-G-CSF receptor dissociation constant) -- pediatric-patient reference (ug/L)") # Lee 2023 Table 2 (Kd pediatric patients = 16.2 ug/L, RSE 26.7%)
     cov_hv_kd   <- log(42.2 / 16.2)             ; label("Log shift on KD for healthy adults; KD healthy / KD pediatric (unitless)")                                # Lee 2023 Table 2 (Kd healthy adults = 42.2 ug/L, RSE 26.7%) and Equation 5
@@ -283,15 +276,15 @@ Lee_2023_tripegfilgrastim <- function() {
     # -----------------------------------------------------------------
     # Granulopoiesis parameters.
     # -----------------------------------------------------------------
-    lkp       <- log(0.083)                   ; label("Log KP (G-CSF receptor production rate) at NEUT 0 (ug/L/h)")                                    # Lee 2023 Table 2 (Kp = 0.083, RSE 14.4%)
-    cov_neut_kp <- 0.56                         ; label("Coefficient of the exponential relationship between NEUT / 2106 cells/uL and KP (unitless)")               # Lee 2023 Table 2 (Baseline ANC effect - beta_Kp = 0.56, RSE 13.1%) and Equation 8
+    lkin_precursor1       <- log(0.083)                   ; label("Log KP (G-CSF receptor production rate) at NEUT 0 (ug/L/h)")                                    # Lee 2023 Table 2 (Kp = 0.083, RSE 14.4%)
+    cov_neut_kin_precursor1 <- 0.56                         ; label("Coefficient of the exponential relationship between NEUT / 2106 cells/uL and KP (unitless)")               # Lee 2023 Table 2 (Baseline ANC effect - beta_Kp = 0.56, RSE 13.1%) and Equation 8
 
     lktr      <- fixed(log(0.033))            ; label("Log KTR (bone-marrow receptor transit rate); the literature value (1/h)")            # Lee 2023 Table 2 (Ktr = 0.033, no RSE reported) and Methods 'Population PK-PD model development' ('The transit rate between the receptor compartments in the bone marrow was fixed to a literature value of 0.033 h-1, as 5 days have been reported for the maturation and migration of neutrophils'); note 4 transits / 120 h = 0.0333
-    lkc       <- fixed(log(0.1155))           ; label("Log KC (elimination rate of neutrophils from blood into tissues) (1/h)")               # Lee 2023 Appendix S1 Monolix code comment ('KC ... (fixed to 0.1155 h-1)'); Methods reports 0.116 h-1 and Table 2 rounds to 0.12; 0.1155 = ln(2)/6 h for the stated 6-hour blood half-life
-    lsr       <- log(0.54)                    ; label("Log SR (scaling factor between receptor concentration and ANC) (g/10^9 cells)")             # Lee 2023 Table 2 (Scale = 0.54, RSE 8.5%)
+    lk_elimination_circ       <- fixed(log(0.1155))           ; label("Log KC (elimination rate of neutrophils from blood into tissues) (1/h)")               # Lee 2023 Appendix S1 Monolix code comment ('KC ... (fixed to 0.1155 h-1)'); Methods reports 0.116 h-1 and Table 2 rounds to 0.12; 0.1155 = ln(2)/6 h for the stated 6-hour blood half-life
+    lsf_receptor_anc       <- log(0.54)                    ; label("Log SR (scaling factor between receptor concentration and ANC) (g/10^9 cells)")             # Lee 2023 Table 2 (Scale = 0.54, RSE 8.5%)
 
-    lstm1     <- log(14.4)                    ; label("Log STM1; stimulation of the G-CSF receptor production rate (not stated)")                                  # Lee 2023 Table 2 (STM1 = 14.4, RSE 13.5%)
-    lstm2     <- log(13.8)                    ; label("Log STM2; stimulation of the bone-marrow receptor transit rate (not stated)")                               # Lee 2023 Table 2 (STM2 = 13.8, RSE 7.4%)
+    lemax_kin_precursor1     <- log(14.4)                    ; label("Log STM1; stimulation of the G-CSF receptor production rate (not stated)")                                  # Lee 2023 Table 2 (STM1 = 14.4, RSE 13.5%)
+    lemax_ktr     <- log(13.8)                    ; label("Log STM2; stimulation of the bone-marrow receptor transit rate (not stated)")                               # Lee 2023 Table 2 (STM2 = 13.8, RSE 7.4%)
 
     # -----------------------------------------------------------------
     # Endogenous G-CSF turnover and ANC negative feedback. All fixed:
@@ -299,8 +292,8 @@ Lee_2023_tripegfilgrastim <- function() {
     # self-regulating endogenous component was applied ... Therefore, we
     # fixed those parameters to the literature value.'
     # -----------------------------------------------------------------
-    lgam      <- fixed(log(0.145))            ; label("Log GAM; exponent of the baseline-ANC-to-ANC negative-feedback term (unitless)")                 # Lee 2023 Results ('The negative feedback function is governed by gamma parameter, which was fixed to 0.145', ref 32); Table 2 rounds to 0.15
-    lgcsf0    <- fixed(log(0.0243))           ; label("Log GCSF0 (baseline endogenous G-CSF concentration) (ug/L)")                           # Lee 2023 Results ('baseline endogenous G-CSF concentration (0.0243 ug/L)', ref 27 Quartino 2014); Table 2 rounds to 0.024
+    lpow_feedback      <- fixed(log(0.145))            ; label("Log GAM; exponent of the baseline-ANC-to-ANC negative-feedback term (unitless)")                 # Lee 2023 Results ('The negative feedback function is governed by gamma parameter, which was fixed to 0.145', ref 32); Table 2 rounds to 0.15
+    lrbase_gcsf    <- fixed(log(0.0243))           ; label("Log GCSF0 (baseline endogenous G-CSF concentration) (ug/L)")                           # Lee 2023 Results ('baseline endogenous G-CSF concentration (0.0243 ug/L)', ref 27 Quartino 2014); Table 2 rounds to 0.024
     lkel_endo <- fixed(log(0.592))            ; label("Log KEL (nonspecific linear elimination rate of endogenous G-CSF) (1/h)")              # Lee 2023 Results ('nonspecific linear elimination rate constant (0.592 h-1)', ref 27 Quartino 2014); Table 2 rounds to 0.59
     lkin_endo <- fixed(log(0.498))            ; label("Log KIN (zero-order production rate of endogenous G-CSF) (ug/L/h)")                    # Lee 2023 Results ('The endogenous G-CSF is explained with zero-order production rate (0.498 ug/L/h)', ref 27 Quartino 2014); Table 2 rounds to 0.5
 
@@ -322,13 +315,13 @@ Lee_2023_tripegfilgrastim <- function() {
     # sqrt(exp(0.57^2) - 1) = 0.626. ini() takes variances, so each entry
     # is omega^2.
     # -----------------------------------------------------------------
-    etalksc       ~ 0.39^2                                                                                                                            # Lee 2023 Table 2 (Omega Ksc = 0.39, RSE 12.8%)
+    etalka       ~ 0.39^2                                                                                                                            # Lee 2023 Table 2 (Omega Ksc = 0.39, RSE 12.8%)
     etalvd        ~ 0.39^2                                                                                                                            # Lee 2023 Table 2 (Omega Vd/F = 0.39, RSE 15.1%)
-    etalcld       ~ 0.5^2                                                                                                                             # Lee 2023 Table 2 (Omega CL/F = 0.5, RSE 15%)
-    etalkp        ~ 0.17^2                                                                                                                            # Lee 2023 Table 2 (Omega Kp = 0.17, RSE 41.8%)
+    etalcl_linear       ~ 0.5^2                                                                                                                             # Lee 2023 Table 2 (Omega CL/F = 0.5, RSE 15%)
+    etalkin_precursor1        ~ 0.17^2                                                                                                                            # Lee 2023 Table 2 (Omega Kp = 0.17, RSE 41.8%)
     etalkd        ~ 1.3^2                                                                                                                             # Lee 2023 Table 2 (Omega Kd = 1.3, RSE 12.5%)
-    etalstm1      ~ 0.67^2                                                                                                                            # Lee 2023 Table 2 (Omega STM1 = 0.67, RSE 18.3%)
-    etalstm2      ~ 0.11^2                                                                                                                            # Lee 2023 Table 2 (Omega STM2 = 0.11, RSE 34.6%)
+    etalemax_kin_precursor1      ~ 0.67^2                                                                                                                            # Lee 2023 Table 2 (Omega STM1 = 0.67, RSE 18.3%)
+    etalemax_ktr      ~ 0.11^2                                                                                                                            # Lee 2023 Table 2 (Omega STM2 = 0.11, RSE 34.6%)
     etalkint      ~ 0.56^2                                                                                                                            # Lee 2023 Table 2 (Omega Kint = 0.56, RSE 26%)
     etaltlag_chem ~ 0.57^2                                                                                                                            # Lee 2023 Table 2 (Omega Lag = 0.57, RSE 22.1%); Results reports the corresponding CV as 62.6%
     etalkel_chem  ~ fixed(0.26^2)                                                                                                                     # Lee 2023 Table 2 (Omega Kchemo = 0.26, no RSE); Results: 'Random effects were all estimated except for Kchemo and CHMslope, which were with the reported value' (Melhem 2018 reports 0.259)
@@ -352,24 +345,24 @@ Lee_2023_tripegfilgrastim <- function() {
     # KSC carries the AGE power effect, KINT the WT power effect, KP the
     # NEUT exponential effect, and VD / KD the DIS_HEALTHY shift.
     # -----------------------------------------------------------------
-    fsc      <- exp(lfsc)
-    ksc      <- exp(lksc + etalksc) * (AGE / 18.5) ^ cov_age_ksc
+    fdepot      <- exp(lfdepot)
+    ka      <- exp(lka + etalka) * (AGE / 18.5) ^ cov_age_ka
     vd       <- exp(lvd + cov_hv_vd * DIS_HEALTHY + etalvd)
-    cld      <- exp(lcld + etalcld)
+    cl_linear      <- exp(lcl_linear + etalcl_linear)
     kd       <- exp(lkd + cov_hv_kd * DIS_HEALTHY + etalkd)
     kint     <- exp(lkint + etalkint) * (WT / 55.1) ^ cov_wt_kint
 
     # Equation 8 normalises baseline ANC as a ratio inside the exponent
     # (NEUT / 2106), not as a centred deviation.
-    kp       <- exp(lkp + etalkp) * exp(cov_neut_kp * (NEUT / 2106))
+    kin_precursor1       <- exp(lkin_precursor1 + etalkin_precursor1) * exp(cov_neut_kin_precursor1 * (NEUT / 2106))
     ktr      <- exp(lktr)
-    kc       <- exp(lkc)
-    sr       <- exp(lsr)
-    stm1     <- exp(lstm1 + etalstm1)
-    stm2     <- exp(lstm2 + etalstm2)
+    k_elimination_circ       <- exp(lk_elimination_circ)
+    sf_receptor_anc       <- exp(lsf_receptor_anc)
+    emax_kin_precursor1     <- exp(lemax_kin_precursor1 + etalemax_kin_precursor1)
+    emax_ktr     <- exp(lemax_ktr + etalemax_ktr)
 
-    gam      <- exp(lgam)
-    gcsf0    <- exp(lgcsf0)
+    pow_feedback      <- exp(lpow_feedback)
+    rbase_gcsf    <- exp(lrbase_gcsf)
     kel_endo <- exp(lkel_endo)
     kin_endo <- exp(lkin_endo)
 
@@ -381,7 +374,7 @@ Lee_2023_tripegfilgrastim <- function() {
     # Drug elimination micro-constant. CL/F acts on FREE drug only; bound
     # drug is removed by receptor internalisation (KINT).
     # -----------------------------------------------------------------
-    ke_drug  <- cld / vd
+    ke_drug  <- cl_linear / vd
 
     # -----------------------------------------------------------------
     # Quasi-equilibrium binding (Lee 2023 Appendix S1 EQUATION block).
@@ -408,8 +401,8 @@ Lee_2023_tripegfilgrastim <- function() {
     # transit (ST2) by the bound fraction of the receptor pool. Both
     # exogenous drug (RDC) and endogenous G-CSF (REC) contribute.
     # -----------------------------------------------------------------
-    st1      <- 1 + stm1 * ((rdc + rec) / trc)
-    st2      <- 1 + stm2 * ((rdc + rec) / trc)
+    st1      <- 1 + emax_kin_precursor1 * ((rdc + rec) / trc)
+    st2      <- 1 + emax_ktr * ((rdc + rec) / trc)
 
     # -----------------------------------------------------------------
     # Chemotherapy KPD: the zero-order output rate DCHM = KCHM * CHM is
@@ -422,8 +415,8 @@ Lee_2023_tripegfilgrastim <- function() {
     # ANC negative feedback FB = (RB0 / RB)^GAM, where RB0 = KP / KC is
     # the individual's own circulating-receptor baseline.
     # -----------------------------------------------------------------
-    circ0    <- kp / kc
-    fb       <- (circ0 / circ) ^ gam
+    circ0    <- kin_precursor1 / k_elimination_circ
+    fb       <- (circ0 / circ) ^ pow_feedback
 
     # -----------------------------------------------------------------
     # ODE system (Lee 2023 Appendix S1 EQUATION block).
@@ -437,14 +430,14 @@ Lee_2023_tripegfilgrastim <- function() {
     #   circ                   : RB, circulating blood receptors (ug/L)
     #   depot_kpd_chemotherapy : CHM, KPD chemotherapy amount (mg)
     # -----------------------------------------------------------------
-    d/dt(depot)                  <- -ksc * depot
-    d/dt(central)                <-  ksc * depot - ke_drug * (fdc * vd) - kint * (rdc * vd)
+    d/dt(depot)                  <- -ka * depot
+    d/dt(central)                <-  ka * depot - ke_drug * (fdc * vd) - kint * (rdc * vd)
     d/dt(endogenous_gcsf)        <-  kin_endo - kel_endo * (fec * vd) - kint * (rec * vd)
-    d/dt(precursor1)             <-  kp * st1 * fb            - ktr * st2 * precursor1
+    d/dt(precursor1)             <-  kin_precursor1 * st1 * fb            - ktr * st2 * precursor1
     d/dt(precursor2)             <-  ktr * st2 * precursor1   - (ktr * st2 + stm_chem) * precursor2
     d/dt(precursor3)             <-  ktr * st2 * precursor2   - ktr * st2 * precursor3
     d/dt(precursor4)             <-  ktr * st2 * precursor3   - ktr * st2 * precursor4
-    d/dt(circ)                   <-  ktr * st2 * precursor4   - kc * circ
+    d/dt(circ)                   <-  ktr * st2 * precursor4   - k_elimination_circ * circ
     d/dt(depot_kpd_chemotherapy) <- -kel_chem * depot_kpd_chemotherapy
 
     # -----------------------------------------------------------------
@@ -452,17 +445,17 @@ Lee_2023_tripegfilgrastim <- function() {
     # starts at its unstimulated steady state; the endogenous G-CSF
     # compartment starts at the fixed literature baseline GCSF0.
     # -----------------------------------------------------------------
-    precursor1(0)       <- kp / ktr
-    precursor2(0)       <- kp / ktr
-    precursor3(0)       <- kp / ktr
-    precursor4(0)       <- kp / ktr
-    circ(0)             <- kp / kc
-    endogenous_gcsf(0)  <- gcsf0
+    precursor1(0)       <- kin_precursor1 / ktr
+    precursor2(0)       <- kin_precursor1 / ktr
+    precursor3(0)       <- kin_precursor1 / ktr
+    precursor4(0)       <- kin_precursor1 / ktr
+    circ(0)             <- kin_precursor1 / k_elimination_circ
+    endogenous_gcsf(0)  <- rbase_gcsf
 
     # -----------------------------------------------------------------
     # Bioavailability and the chemotherapy effect lag.
     # -----------------------------------------------------------------
-    f(depot)                     <- fsc
+    f(depot)                     <- fdepot
     alag(depot_kpd_chemotherapy) <- tlag_chem
 
     # -----------------------------------------------------------------
@@ -472,7 +465,7 @@ Lee_2023_tripegfilgrastim <- function() {
     # -----------------------------------------------------------------
     Cc  <- fdc + fec
     Cc  ~ prop(propSd) + add(addSd)
-    ANC <- 1000 * (circ / sr)
+    ANC <- 1000 * (circ / sf_receptor_anc)
     ANC ~ lnorm(expSd_ANC)
   })
 }

@@ -1,0 +1,305 @@
+---
+title: "Gamithromycin PK/PD against Haemophilus parasuis in piglet serum (Zhou 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gamithromycin PK/PD against Haemophilus parasuis in piglet serum (Zhou 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zhou 2020 (Zhou YF et al., BMC Vet Res 16:81, doi:10.1186/s12917-020-02300-y)
+studied **gamithromycin**, a long-acting veterinary macrolide, against
+*Haemophilus parasuis* in piglets. Six piglets received 6.0 mg/kg
+intravenously, intramuscularly and subcutaneously; the serum pharmacokinetics
+were analysed non-compartmentally only (WinNonlin, Table 1), so no PK model can
+be packaged. The quantitative model of the paper is the ex vivo PK/PD
+integration: serum taken 0-96 h after the intramuscular dose was inoculated
+with *H. parasuis* LM15 (serotype 5), and the 24 h change in log10 CFU/mL was
+fitted against the AUC24h/MIC of the sample with a sigmoid Emax model (Methods;
+Table 3):
+
+`E = E0 + (Emax - E0) * C^N / (EC50^N + C^N)`
+
+E0 is the change in drug-free serum and Emax the effect approached at
+saturating exposure, the canonical roles, so the file uses them directly as
+`e0` and `emax`.
+
+In the ex vivo design each sample holds one concentration C for the 24 h
+incubation, so the covariate `AUC_GAMITHROMYCIN` is `24 * C` (mg*h/L) and the
+index is `AUC_GAMITHROMYCIN / mic`, with the serum MIC of LM15, 0.031 mg/L
+(Results and Figure 4 caption).
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Zhou_2020_gamithromycin_pkpd_serum"))
+```
+
+# Population
+
+Six healthy castrated crossbred piglets (Duroc x Landrace x Yorkshire;
+14.5-18.6 kg; about 1.5-2.0 months old) received gamithromycin 6.0 mg/kg by
+each route in a three-period Latin-square crossover with 7-day washouts. The ex
+vivo killing curves (Figure 4b) used serum collected from 0 to 96 h after the
+intramuscular dose, inoculated with about 10^6 CFU/mL of *H. parasuis* LM15 and
+counted over 24 h. That strain has an MIC of 0.25 mg/L in Haemophilus test
+medium (HTM) broth and 0.031 mg/L in porcine serum. The sigmoid Emax model was
+fitted per piglet; Table 3 reports the mean (SD, range) of the six fits. No
+animal covariate enters the model, so no virtual cohort is needed; every
+simulation below is a deterministic typical-value solve.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Sigmoid Emax equation | `E = E0 + (Emax - E0)*C^N/(EC50^N + C^N)` | Methods, 'In vitro and ex vivo antimicrobial activities and PK/PD modeling' |
+| Index `C` | AUC24h/MIC; AUC = sample concentration x 24 h | Methods (same section); Figure 5 axis |
+| `e0` | 0.91 log10 CFU/mL | Table 3, 'E0' |
+| `emax` | -4.68 log10 CFU/mL | Table 3, 'Emax' |
+| `lec50` | log(24.3 h) | Table 3, 'EC50' |
+| `hill` | 4.37 | Table 3, 'Slope (N)' |
+| `mic` | 0.031 mg/L (fixed) | Results, 'In vitro susceptibility testing'; Figure 4 caption |
+| `log10_cfu0` | 6 log10 CFU/mL (fixed) | Methods, ex vivo inoculum 10^6 CFU/mL |
+| `addSd` | 0 (fixed) | not reported (R^2 = 0.97 only) |
+
+# Ex vivo sigmoid Emax model
+
+## Table 3 parameters and target indices
+
+Table 3 prints `Emax - E0 = -5.59` next to the two parameters, and the
+AUC24h/MIC giving no net change (E = 0, bacteriostatic), a 3-log10 kill
+(E = -3, bactericidal) and a 4-log10 kill (E = -4, eradication). The solve
+below runs the packaged model over a fine grid of exposures and interpolates
+the simulated 24 h change at each target.
+
+```{r targets}
+grid_aucmic <- exp(seq(log(0.1), log(1000), length.out = 2000))
+mic <- 0.031
+cfu0 <- 6
+change_24h <- function(aucmic) {
+  ev <- data.frame(
+    id = seq_along(aucmic), time = 24, evid = 0, amt = 0, cmt = "bacteria",
+    AUC_GAMITHROMYCIN = aucmic * mic
+  )
+  sim <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  # Use the state itself: log_cfu carries a 1-CFU/mL floor that would bias
+  # the change at the deepest kill.
+  log10(sim$bacteria) - cfu0
+}
+dE <- change_24h(grid_aucmic)
+
+targets <- tibble::tribble(
+  ~effect, ~E, ~published,
+  "Bacteriostatic", 0, 15.8,
+  "Bactericidal", -3, 30.3,
+  "Eradication", -4, 41.2
+) |>
+  dplyr::mutate(
+    model = approx(dE, grid_aucmic, xout = E, ties = mean)$y,
+    pct_diff = 100 * (model - published) / published
+  )
+
+targets |>
+  dplyr::mutate(model = round(model, 2), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    "Effect" = effect, "Target E (log10 CFU/mL)" = E,
+    "Published AUC24h/MIC (h)" = published, "Model AUC24h/MIC (h)" = model,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Table 3 target indices, published (mean of six per-piglet values) versus solved from the packaged model.")
+```
+
+```{r targets-check}
+ini_vals <- mod$theta
+closed_form <- 0.91 - 5.59 * grid_aucmic^4.37 / (24.3^4.37 + grid_aucmic^4.37)
+stopifnot(
+  # Table 3 prints Emax - E0 = -5.59; the two transcribed values give it
+  # exactly.
+  abs((ini_vals[["emax"]] - ini_vals[["e0"]]) - (-5.59)) < 1e-9,
+  # The simulation agrees with the closed-form sigmoid at every grid point
+  # (same parameters on both sides, so the bound is numerical).
+  max(abs(dE - closed_form)) < 1e-4,
+  # The mean parameters reproduce the mean per-piglet targets within 10%
+  # (see below for why they cannot match exactly).
+  all(abs(targets$pct_diff) < 10)
+)
+```
+
+The mean parameters give the bactericidal target to within
+`r round(abs(targets$pct_diff[targets$E == -3]), 1)`% and the other two to
+within `r round(max(abs(targets$pct_diff[targets$E != -3])), 1)`%. They are not
+expected to match exactly: Table 3 reports the mean of six per-piglet
+parameter sets and, separately, the mean of six per-piglet targets, and the
+target of the mean parameters is not the mean of the per-piglet targets when
+the Hill coefficient ranges from 2.69 to 8.34.
+
+## The drawn curve of Figure 5
+
+The solid line of Figure 5 was digitised by the maintainers (axis-calibrated
+pixel positions; about 0.02 log10 and 1% in AUC/MIC precision). Its lower
+plateau, -4.67 log10, is the Table 3 Emax. Its upper plateau is about +1.26
+log10, not the Table 3 E0 of +0.91, and it crosses 0, -3 and -4 log10 at about
+12.6, 32.2 and 43.2 h. The drawn line is therefore a single fit to the pooled
+samples of Figure 5, not the curve of the mean per-piglet parameters. The
+packaged model uses the printed Table 3 parameters, since no parameter set for
+the drawn line is given.
+
+```{r fig5-drawn}
+fig5_drawn <- data.frame(
+  aucmic = c(1, 3, 10, 20, 30, 50, 100, 300),
+  drawn = c(1.20, 1.05, 0.35, -1.14, -2.72, -4.30, -4.66, -4.67)
+)
+fig5_drawn$table3 <- change_24h(fig5_drawn$aucmic)
+fig5_drawn |>
+  dplyr::mutate(table3 = round(table3, 2), diff = round(table3 - drawn, 2)) |>
+  dplyr::rename(
+    "AUC24h/MIC (h)" = aucmic, "Figure 5 drawn line" = drawn,
+    "Model (Table 3)" = table3, "Model - drawn" = diff
+  ) |>
+  knitr::kable(caption = "24 h change in log10 CFU/mL: Figure 5's drawn line (digitised) versus the packaged Table 3 model.")
+```
+
+```{r fig5-drawn-check}
+hi <- fig5_drawn$aucmic >= 100
+stopifnot(
+  # Both curves share the Table 3 Emax plateau.
+  all(abs(fig5_drawn$table3[hi] - fig5_drawn$drawn[hi]) < 0.1),
+  # Elsewhere they differ by at most about 0.45 log10 (largest at 10 h, where
+  # the drawn line has already left its higher upper plateau).
+  all(abs(fig5_drawn$table3[!hi] - fig5_drawn$drawn[!hi]) < 0.6)
+)
+```
+
+```{r fig5, fig.cap = "Replicates Figure 5 of Zhou 2020: 24 h change in H. parasuis count in ex vivo serum versus AUC24h/MIC. Solid line: the packaged model (Table 3 parameters). Points: Figure 5's drawn line, digitised. Dotted lines mark the bacteriostatic, bactericidal and eradication levels."}
+curve <- data.frame(aucmic = grid_aucmic, change = dE)
+ggplot(curve, aes(aucmic, change)) +
+  geom_line(linewidth = 1, colour = "steelblue") +
+  geom_point(data = fig5_drawn, aes(aucmic, drawn), shape = 1, size = 2.5, colour = "firebrick") +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dotted", colour = "grey50") +
+  scale_x_log10() +
+  coord_cartesian(ylim = c(-6, 2)) +
+  labs(x = "AUC24h/MIC (h)", y = "Change in log10 CFU/mL over 24 h") +
+  theme_bw()
+```
+
+## Ex vivo kill at the serum sample concentrations (compare Figure 4b)
+
+Figure 4b labels each ex vivo serum curve with its sampling time and its mean
+gamithromycin concentration. The index of each sample, `24 * C / 0.031`, falls
+on the clusters of points along the Figure 5 axis. The 24 h counts were read
+from the figure by the maintainers (axis-calibrated pixels, about 0.15 log10
+precision), against a start of about 6.3 log10 CFU/mL. Samples from 2, 6 and 12
+h are at the 40 CFU/mL detection limit (1.6 log10) at 24 h, so their observed
+change is a floor.
+
+```{r fig4b}
+fig4b <- data.frame(
+  sample_h = c(0, 96, 72, 36, 24, 12, 6, 2),
+  conc = c(0, 0.007, 0.016, 0.031, 0.058, 0.121, 0.242, 0.485),
+  observed = c(7.25, 7.05, 6.45, 3.5, 1.9, 1.6, 1.6, 1.6) - 6.3
+)
+fig4b$auc24 <- 24 * fig4b$conc
+fig4b$aucmic <- fig4b$auc24 / mic
+fig4b$model <- change_24h(fig4b$aucmic)
+fig4b |>
+  dplyr::select(sample_h, conc, auc24, aucmic, observed, model) |>
+  dplyr::mutate(
+    aucmic = round(aucmic, 1), observed = round(observed, 2), model = round(model, 2)
+  ) |>
+  dplyr::rename(
+    "Sample time (h)" = sample_h, "Serum conc. (mg/L)" = conc,
+    "AUC_GAMITHROMYCIN (mg*h/L)" = auc24, "AUC24h/MIC (h)" = aucmic,
+    "Figure 4b change (digitised)" = observed, "Model change" = model
+  ) |>
+  knitr::kable(caption = "24 h change in log10 CFU/mL for each mean serum sample of Figure 4b: digitised versus predicted from the packaged model.")
+```
+
+```{r fig4b-check}
+stopifnot(
+  # Every mean sample is on the same side of zero in the model as in Figure
+  # 4b: growth in the 0, 72 and 96 h sera, net kill from 36 h and earlier.
+  all(sign(fig4b$model) == sign(fig4b$observed)),
+  # The drug-free control matches e0, and the samples at or above 24 h of
+  # AUC24h/MIC sit on the kill plateau, within 0.3 log10.
+  abs(fig4b$model[1] - fig4b$observed[1]) < 0.3,
+  all(abs(fig4b$model[fig4b$sample_h <= 24] - fig4b$observed[fig4b$sample_h <= 24]) < 0.3)
+)
+```
+
+The model matches the direction of every sample, the drug-free growth and
+the kill plateau. It predicts about one log10 less kill than the mean curve
+shows for the 36 h sample (AUC24h/MIC = 24 h, at EC50), where the curve is
+steepest and the six per-piglet fits differ most (EC50 19.5-29.9 h).
+
+## Dose equation
+
+The paper converts the bactericidal target into a 3-day dose with
+`Dose = Cl x SF x MIC / (fu x F)`, where `SF` is the target AUC24h/MIC divided
+by 24 h. Its inputs can be checked by arithmetic:
+
+```{r dose}
+dose_checks <- data.frame(
+  quantity = c("Cl/F over 3 days (L/kg)", "Scaling factor SF"),
+  computed = c(0.91 * 72, 30.3 / 24),
+  published = c(65.5, 1.26)
+)
+knitr::kable(
+  dose_checks |>
+    dplyr::mutate(computed = signif(computed, 3)) |>
+    dplyr::rename("Quantity" = quantity, "Computed" = computed, "Published" = published),
+  caption = "Arithmetic behind the dose prediction, recomputed from the paper's inputs (Table 1 IM Cl/F 0.91 L/kg/h)."
+)
+stopifnot(all(abs(dose_checks$computed / dose_checks$published - 1) < 0.01))
+```
+
+The Monte Carlo dose distribution (Figure 6) and the PK/PD cutoff (Table 4)
+are not packaged: they draw Cl, F and the MIC from distributions whose shape
+parameters the paper does not print ("All PK parameters were assumed to be
+normally distributed"), so they cannot be reproduced.
+
+# PKNCA
+
+No PKNCA check is run. The model file has no PK component: the paper's PK
+analysis is non-compartmental (WinNonlin, Table 1) and fits no compartmental
+model, so there is no packaged concentration-time profile to analyse. The
+model's input, `AUC_GAMITHROMYCIN`, is a static-sample exposure.
+
+# Assumptions and deviations
+
+* **Mean parameters versus mean targets.** Table 3 gives means of six
+  per-piglet fits. The packaged model uses the mean parameters, which give the
+  three mean targets to within 10% (16.7, 29.5 and 38.2 h against 15.8, 30.3
+  and 41.2 h) but not exactly. Users who need the paper's target values should
+  take them from Table 3 rather than from the model.
+* **Drawn curve of Figure 5.** The drawn line starts at about +1.26 log10
+  rather than +0.91 and is a pooled fit; the model uses the printed parameters
+  unchanged.
+* **MIC.** The ex vivo index uses the LM15 serum MIC of 0.031 mg/L, which
+  reproduces the Figure 5 axis from the Figure 4b concentrations. The
+  geometric-mean serum MIC of 19 isolates (0.06 mg/L, Table 2) and the HTM MIC
+  (0.25 mg/L) are not the index denominator.
+* **Starting inoculum.** The Methods give 10^6 CFU/mL; the Figure 4b curves
+  start nearer 6.3 log10. The model predicts a 24 h change, which does not
+  depend on the start.
+* **Within-window time course.** The paper fitted only the 24 h change. The
+  model spreads it uniformly over the window
+  (`d/dt(bacteria) = ln(10) * E/24 * bacteria`), so it gives only the 24 h
+  endpoint, not the shape of the curves in Figure 4b.
+* **No variability or residual error.** Table 3 gives the SD of the six
+  per-piglet estimates but no between-animal variance model or residual error.
+  The model is typical-value only, with `addSd` fixed at 0.
+* **Not packaged.** The in vitro broth time-kill curves (Figure 4a), the
+  post-antibiotic effects (Figure 3) and the MIC distribution (Figure 2) were
+  not modelled as equations with parameters; the Monte Carlo dose and cutoff
+  analyses cannot be reproduced from what is printed.
+* **Literature check.** No erratum or correction was found for Zhou 2020
+  (Europe PMC, searched 2026-12-26).

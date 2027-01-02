@@ -349,8 +349,13 @@ scen$CL_published <- published_cl(
 )
 
 mod_typ <- rxode2::zeroRe(rxode2::rxode(mod), "omega")
-ev_typ <- scen |>
-  dplyr::mutate(time = 0, amt = 1000, evid = 1L, rate = 2000, cmt = "central")
+ev_typ <- dplyr::bind_rows(
+  scen |>
+    dplyr::mutate(time = 0, amt = 1000, evid = 1L, rate = 2000, cmt = "central"),
+  scen |>
+    dplyr::mutate(time = 1, amt = NA_real_, evid = 0L, rate = NA_real_, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
 sim_typ <- rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame")
 
 cl_model <- sim_typ |>

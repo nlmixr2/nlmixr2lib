@@ -68,7 +68,7 @@ included.
 | `WTE` (body weight at study entry, kg) | `WT` (Mo 2018 covariates are time-fixed at study entry) |
 | `TUMR` (baseline tumor size, mm; RECIST v1.1 sum of diameters) | `TUMSZ` |
 
-See `inst/references/covariate-columns.md` for the canonical register.
+See `data-raw/registers/covariates/` for the canonical register.
 
 ## Population
 

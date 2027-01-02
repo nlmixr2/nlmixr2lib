@@ -37,8 +37,6 @@ Krishnan_2021_docetaxel <- function() {
   # of a patient; see the model() comment for why this replaces the source
   # stream's one ODE per lesion slot.
   paper_specific_compartments <- c("auc_kpd_resist")
-  paper_specific_parameters <- c("lres")
-
   compartmentData <- list(
     depot_kpd = list(
       analyte = "docetaxel",
@@ -162,7 +160,7 @@ Krishnan_2021_docetaxel <- function() {
     lkkill_lymph_node <- log(0.00101)
     label("Docetaxel tumor kill rate constant kDRUG, lymph nodes (1/(mg*week))") # Table 2: kDRUG,Lymph nodes = 0.00101 (RSE 28%)
 
-    lres <- log(0.126)
+    lkdecay_drug_effect <- log(0.126)
     label("Resistance-appearance rate constant lambda, all organs (1/week)") # Table 2: lambda = 0.126 /week (RSE 26%)
 
     lrbase_lung <- log(19.1)
@@ -190,7 +188,7 @@ Krishnan_2021_docetaxel <- function() {
     # 62%), not with sqrt(exp(omega^2) - 1). Variances below are (CV/100)^2.
     etalkgrow ~ 1.8225 # Table 2: IIV kGROW 135% CV (RSE 15%); 1.35^2
     etalkkill ~ 0.1849 # Table 2: IIV kDRUG 43% CV (RSE 19%); 0.43^2
-    etalres ~ 0.3969 # Table 2: IIV lambda 63% CV (RSE 16%); 0.63^2
+    etalkdecay_drug_effect ~ 0.3969 # Table 2: IIV lambda 63% CV (RSE 16%); 0.63^2
     etalrbase ~ 0.0961 # Table 2: IIV LD0 31% CV (RSE 14%); 0.31^2
     etalkel ~ 0.3844 # Table 2: IIV kKPD 62% CV (RSE 16%); 0.62^2
 
@@ -236,7 +234,7 @@ Krishnan_2021_docetaxel <- function() {
     #    lesion-level eta, whose variance depends on the organ.
     kgrow <- exp(lkgrow_site + etalkgrow)
     kkill <- exp(lkkill_site + etalkkill)
-    res <- exp(lres + etalres)
+    kdecay_drug_effect <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
     kel <- exp(lkel + etalkel)
     rbase <- exp(lrbase_site + etalrbase +
       etalrbase_lesion * (1 - site_other) + etalrbase_lesion_other * site_other)
@@ -252,7 +250,7 @@ Krishnan_2021_docetaxel <- function() {
     # The integral does not depend on the lesion, so one shared state replaces
     # the source stream's 29 lesion-slot ODEs (one per organ x lesion number)
     # without approximation. Time zero is the first docetaxel dose.
-    d/dt(auc_kpd_resist) <- depot_kpd * exp(-res * t)
+    d/dt(auc_kpd_resist) <- depot_kpd * exp(-kdecay_drug_effect * t)
 
     # 5. Observation: diameter of the record's lesion; additive error on the
     #    log scale.

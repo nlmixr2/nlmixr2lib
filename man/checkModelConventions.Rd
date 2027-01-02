@@ -23,22 +23,23 @@ Invisibly, a `data.frame` with one row per issue and columns
 \description{
 Parses a model and reports deviations from the nlmixr2lib conventions
 documented in `vignettes/create-model-library.Rmd` and the
-`inst/references/*.md` registers (especially
-`inst/references/covariate-columns.md`). The checker inspects:
+`data-raw/registers/` registers (especially
+`data-raw/registers/covariates/`). The checker inspects:
 file-level metadata (description, reference, units, covariateData);
 parameter names (log-prefix PK params, `eta`-prefix IIV, `propSd`/`addSd`
 residual error); that every `ini()` fixed effect is registered in
-`inst/references/parameter-names.md`, by name or by a registered stem
-(`lkkill_docetaxel` is a member of `lkkill`); names that predate this rule
-are listed in `inst/references/unregistered-parameter-names.txt` and are
-reported at severity `"info"`, any other unregistered name is an error
+`data-raw/registers/parameters/`, by name or by a registered stem
+(`lkkill_docetaxel` is a member of `lkkill`); a name that one paper alone
+uses is declared in the model's `paper_specific_parameters` and reported at
+severity `"info"`, any other unregistered name is an error
 (category `unregistered_parameter`); that a parameter name writes an organ,
 tissue or barrier in full (`v_blood`, not `vbc`) and does not number a depot
 (`lka_depot2`, not `lka2`) (category `abbreviated_parameter`); parameter
 labels, each of which must end in a readable
 unit in parentheses (`"Clearance (L/h)"`; grammar in the "Parameter label
-units" section of `inst/references/parameter-names.md`); covariates
-(canonical register, units,
+units" section of `data-raw/registers/parameters/_preamble.md`); covariates
+(a registered column, or an upper-case column that one paper alone uses and
+whose `covariateData` entry gives its description, units and type; units;
 declared aliases); in a template, any symbol read but never defined;
 compartment names; the observation variable (`Cc`); a syntactic
 dosing-vs-concentration unit cross-check; that every dose-history call

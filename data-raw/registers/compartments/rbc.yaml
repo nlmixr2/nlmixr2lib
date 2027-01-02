@@ -1,0 +1,10 @@
+names:
+- rbc
+role: 'Red blood cells as a matrix: the erythrocyte space that drug partitions into. The registered
+  short form. A model of the cell population itself uses `erythrocytes`.'
+example_models:
+- Agergaard_2025_tacrolimus.R
+- Agoram_2006_darbepoetin_alfa_cia_hemoglobin.R
+- Berton_2024_pregnancy_physiology.R
+gloss: 'place word: rbc'
+section: Body fluids, matrices and excreta

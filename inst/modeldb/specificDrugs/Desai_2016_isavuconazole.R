@@ -20,7 +20,7 @@ Desai_2016_isavuconazole <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (healthy or moderate; paired with HEPIMP_MOD so all-zero on both indicators selects the healthy reference)",
-      notes = "Classification scheme: Child-Pugh Class A (composite score 5-6 across bilirubin, albumin, prothrombin time). Desai 2016 used Child-Pugh A for the mild stratum (Methods 'Subjects'; Table 3 reports mild Child-Pugh scores 5.18-5.75 across the two source studies). Renamed from the paper's liver-function index HEP1 to canonical HEPIMP_MILD per inst/references/covariate-columns.md.",
+      notes = "Classification scheme: Child-Pugh Class A (composite score 5-6 across bilirubin, albumin, prothrombin time). Desai 2016 used Child-Pugh A for the mild stratum (Methods 'Subjects'; Table 3 reports mild Child-Pugh scores 5.18-5.75 across the two source studies). Renamed from the paper's liver-function index HEP1 to canonical HEPIMP_MILD per data-raw/registers/covariates/.",
       source_name = "HEP1"
     ),
     HEPIMP_MOD = list(
@@ -28,7 +28,7 @@ Desai_2016_isavuconazole <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (healthy or mild; paired with HEPIMP_MILD so all-zero on both indicators selects the healthy reference)",
-      notes = "Classification scheme: Child-Pugh Class B (composite score 7-9 across bilirubin, albumin, prothrombin time). Desai 2016 used Child-Pugh B for the moderate stratum (Methods 'Subjects'; Table 3 reports moderate Child-Pugh scores 7.43-8.31 across the two source studies). Renamed from the paper's liver-function index HEP2 to canonical HEPIMP_MOD per inst/references/covariate-columns.md.",
+      notes = "Classification scheme: Child-Pugh Class B (composite score 7-9 across bilirubin, albumin, prothrombin time). Desai 2016 used Child-Pugh B for the moderate stratum (Methods 'Subjects'; Table 3 reports moderate Child-Pugh scores 7.43-8.31 across the two source studies). Renamed from the paper's liver-function index HEP2 to canonical HEPIMP_MOD per data-raw/registers/covariates/.",
       source_name = "HEP2"
     ),
     BMI = list(
@@ -72,8 +72,8 @@ Desai_2016_isavuconazole <- function() {
     # form for these three named parameters is
     #   ka(t) = kamax * (1 - exp(-(ra * tad)^gam1))
     # See Assumptions and deviations in the vignette.
-    lra    <- log(0.653);  label("Weibull-absorption rate-scaling parameter (1/h)")  # Desai 2016 Table 4: theta_5 (RA) = 0.653 1/h
-    lgam1  <- log(4.57);   label("Weibull-absorption shape / sigmoidicity parameter (unitless)")  # Desai 2016 Table 4: theta_6 (GAM1) = 4.57
+    lrate_weibull    <- log(0.653);  label("Weibull-absorption rate-scaling parameter (1/h)")  # Desai 2016 Table 4: theta_5 (RA) = 0.653 1/h
+    lshape_weibull  <- log(4.57);   label("Weibull-absorption shape / sigmoidicity parameter (unitless)")  # Desai 2016 Table 4: theta_6 (GAM1) = 4.57
     lkamax <- log(0.86);   label("Weibull-absorption asymptotic maximum absorption rate constant (1/h)")  # Desai 2016 Table 4: theta_7 (KAMAX) = 0.86 1/h
 
     # Bioavailability anchor. Desai 2016 Table 4 reports F1 = 1.00 (fixed). The
@@ -105,9 +105,9 @@ Desai_2016_isavuconazole <- function() {
     # impairment strata (paper's exp(eta_jCL) form); same for Q.
     etalcl    ~ log(1 + 0.4347^2)  # 43.47% CV. Desai 2016 Table 4 Variability section
     etalvc    ~ log(1 + 0.2123^2)  # 21.23% CV. Desai 2016 Table 4 Variability section
-    etalra    ~ 0.10070  # 32.55% CV; omega^2 = log(1 + 0.3255^2). Desai 2016 Table 4 Variability section
+    etalrate_weibull    ~ 0.10070  # 32.55% CV; omega^2 = log(1 + 0.3255^2). Desai 2016 Table 4 Variability section
     etalkamax ~ log(1 + 0.3178^2)  # 31.78% CV. Desai 2016 Table 4 Variability section
-    etalgam1  ~ log(1 + 0.3807^2)  # 38.07% CV. Desai 2016 Table 4 Variability section
+    etalshape_weibull  ~ log(1 + 0.3807^2)  # 38.07% CV. Desai 2016 Table 4 Variability section
     etalvp    ~ log(1 + 0.2705^2)  # 27.05% CV. Desai 2016 Table 4 Variability section
     etalq     ~ log(1 + 0.3646^2)  # 36.46% CV. Desai 2016 Table 4 Variability section
 
@@ -139,11 +139,11 @@ Desai_2016_isavuconazole <- function() {
     # handles IV-only subjects (no PO dose) where tad(depot) is NaN before any
     # dose and would otherwise propagate as NaN through the entire ODE; same
     # pattern as Cirincione_2017_exenatide.R and Horita_2018_rifampicin.R.
-    ra    <- exp(lra    + etalra)
-    gam1  <- exp(lgam1  + etalgam1)
+    rate_weibull    <- exp(lrate_weibull    + etalrate_weibull)
+    shape_weibull  <- exp(lshape_weibull  + etalshape_weibull)
     kamax <- exp(lkamax + etalkamax)
     ka <- 0.0
-    if (tad(depot) >= 0.0) ka <- kamax * (1 - exp(-(ra * tad(depot))^gam1))
+    if (tad(depot) >= 0.0) ka <- kamax * (1 - exp(-(rate_weibull * tad(depot))^shape_weibull))
 
     kel <- cl / vc
     k12 <- q  / vc

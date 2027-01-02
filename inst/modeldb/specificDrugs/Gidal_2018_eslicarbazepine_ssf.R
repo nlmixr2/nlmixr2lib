@@ -194,6 +194,8 @@ Gidal_2018_eslicarbazepine_ssf <- function() {
     )
   )
 
+  paper_specific_compartments <- c("lnssf")
+
   ini({
     # ==================================================================
     # Gidal 2018 Appendix S1 Table S-7 and Equations E-7, E-8, E-9:

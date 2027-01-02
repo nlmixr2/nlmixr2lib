@@ -6,5 +6,14 @@ example_models:
 - Choi_2021_doxorubicin_mouse.R
 - Eigenmann_2017_erlotinib_gefitinib_mouse.R
 - Hoeben_2026_calaspargasePegol_human_tgi.R
+former_names:
+- name: lk3
+  now: ldamage_transit
+  models: 1
+  step: one-meaning
+- name: lkk
+  now: ldamage_transit
+  models: 3
+  step: one-meaning
 gloss: canonical log-transformed transit rate constant through damaged-cell compartments
 section: Paper-named mechanistic parameters

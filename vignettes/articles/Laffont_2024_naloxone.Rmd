@@ -56,11 +56,11 @@ collects them for review.
 | `lvp` (Vp/F)         | `fixed(log(102))` L    | Table 2 (fixed to value from Yassen et al. 2007 ref 30) |
 | `lka` (KA)           | `log(0.998)` 1/h       | Table 2 (first-order absorption rate constant) |
 | `ld2` (D2)           | `log(0.689)` h         | Table 2 (zero-order absorption duration) |
-| `lfk0` (FK0)         | `log(0.183)`           | Table 2 (fraction of dose with zero-order absorption) |
+| `lf_zero_order` (FK0)         | `log(0.183)`           | Table 2 (fraction of dose with zero-order absorption) |
 | `lalag1` (ALAG1)     | `log(0.0717)` h        | Table 2 (first-order absorption lag time) |
 | `etalcl` IIV         | `log(1 + 0.391^2)`     | Table 2: IIV CL/F = 39.1 %CV |
 | `etalvc` IIV         | `log(1 + 2.40^2)`      | Table 2: IIV Vc/F = 240 %CV |
-| `etalfk0` IIV        | `log(1 + 1.51^2)`      | Table 2: IIV FK0 = 151 %CV |
+| `etalf_zero_order` IIV        | `log(1 + 1.51^2)`      | Table 2: IIV FK0 = 151 %CV |
 | `propSd` (residual)  | `0.323`                | Table 2: sigma^2 = 0.104 (32.3 %CV); scale not stated (see Assumptions and deviations) |
 | Structure            | n/a                    | Section 3.1 Pharmacokinetic submodels: 2-compartment with linear elimination, parallel zero-order plus first-order absorption with lag on the first-order component |
 

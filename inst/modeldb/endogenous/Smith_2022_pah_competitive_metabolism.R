@@ -81,6 +81,8 @@ Smith_2022_pah_competitive_metabolism <- function() {
     )
   )
 
+  paper_specific_parameters <- c("clint2_bap", "clint2_dbc", "ki_dbc_bap", "ki_bap_dbc")
+
   ini({
     # ---- In vitro Michaelis-Menten-clearance parameters (Table 3) ---------
     # Fit to the 'Michaelis-Menten clearance' model (Eq. 2), the BIC-best
@@ -110,7 +112,7 @@ Smith_2022_pah_competitive_metabolism <- function() {
     label("Ki for BaP inhibiting DBC metabolism (uM)") # Table 4, substrate DBC / inhibitor BaP Ki 0.061 (0.041-0.12)
 
     # ---- In vitro incubation condition -----------------------------------
-    cmic <- fixed(2.0)
+    prot_inc <- fixed(2.0)
     label("Microsomal protein concentration in the incubation (mg/mL)") # Methods 2.2: microsomes 2.0 mg/mL
   })
 
@@ -132,7 +134,7 @@ Smith_2022_pah_competitive_metabolism <- function() {
     # Substrate disappearance in the closed incubation. The per-mg rate
     # (nmol/min/mg) times the microsomal protein concentration (mg/mL) gives a
     # concentration rate (nmol/mL/min = uM/min).
-    d/dt(bap) <- -cmic * rate_bap
-    d/dt(dbc) <- -cmic * rate_dbc
+    d/dt(bap) <- -prot_inc * rate_bap
+    d/dt(dbc) <- -prot_inc * rate_dbc
   })
 }

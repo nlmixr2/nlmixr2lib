@@ -120,7 +120,7 @@ Silvola_2025_gabapentin_mpr <- function() {
     # Table 2 'CL/F (L/h)' = 15.6 (RSE 15%)
     lvc <- log(284); label("Apparent central volume of distribution, V2/F (L)")
     # Table 2 'V2/F (L)' = 284 (RSE 31%)
-    lcmpr <- log(0.401); label("Milk-to-plasma concentration ratio (unitless)")
+    lratio_milk_plasma <- log(0.401); label("Milk-to-plasma concentration ratio (unitless)")
     # Table 2 'MPR' = 0.401 (RSE 12%)
 
     # Between-subject variability: exponential, Table 2 omega^2 are variances.
@@ -128,7 +128,7 @@ Silvola_2025_gabapentin_mpr <- function() {
     # because the authors kept BSV on CL/F and V/F 'but not ka' (Results 3.1).
     etalcl ~ 0.0249 # Table 2 omega^2 CL/F = 0.0249 (RSE 51%, shrinkage 35.11%)
     etalvc ~ 0.163 # Table 2 omega^2 V2/F = 0.163 (RSE 49%, shrinkage 6.19%)
-    etalcmpr ~ 0.153 # Table 2 omega^2 MPR = 0.153 (RSE 43%, shrinkage 25.64%)
+    etalratio_milk_plasma ~ 0.153 # Table 2 omega^2 MPR = 0.153 (RSE 43%, shrinkage 25.64%)
 
     # Residual error: proportional on both outputs, Data S1 $ERROR
     # Y = IPRED*(1 + EPS(1)) plasma and Y = IPRED*(1 + EPS(2)) milk.
@@ -145,7 +145,7 @@ Silvola_2025_gabapentin_mpr <- function() {
     kel <- cl / vc
     karatio <- exp(lkaratio)
     ka <- karatio * kel
-    cmpr <- exp(lcmpr + etalcmpr)
+    ratio_milk_plasma <- exp(lratio_milk_plasma + etalratio_milk_plasma)
 
     # Data S1 $DES: DADT(1) = -KA*A(1); DADT(2) = KA*A(1) - KE*A(2).
     d/dt(depot) <- -ka * depot
@@ -155,7 +155,7 @@ Silvola_2025_gabapentin_mpr <- function() {
     # ng/mL, which is 1000 x mg/L).
     Cc <- central / vc
     # Data S1 $ERROR: IPRED(milk) = (A(2)/S2)*MPR, i.e. a concentration ratio.
-    Cmilk <- cmpr * Cc
+    Cmilk <- ratio_milk_plasma * Cc
 
     Cc ~ prop(propSd)
     Cmilk ~ prop(propSd_Cmilk)

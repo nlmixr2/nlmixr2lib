@@ -81,7 +81,7 @@ authors themselves published:
   dataset-construction step adds a "label for Chinese and ROW populations
   (POP=2 is Region X, POP=1 is non-Region X)". The covariate is therefore
   registered as the canonical `REGION_CHINA`, with this provenance recorded in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.
 
 # Source trace
 

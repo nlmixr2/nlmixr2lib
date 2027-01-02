@@ -255,7 +255,7 @@ Onita_2025_sulbactam <- function() {
     #    Cu on a dense steady-state grid.
     # ------------------------------------------------------------
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ prop(propSd)
   })
 }

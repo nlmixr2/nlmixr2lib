@@ -69,7 +69,7 @@ Matcha_2025_amikacin <- function() {
         "Time-varying. The canonical PNA column is in MONTHS, but the",
         "published equation takes PNA in DAYS, so model() converts with",
         "PNA_days = PNA * 30.4375 (the same reparameterisation precedent",
-        "recorded for Zhao 2018 in covariate-columns.md). PNA is not a",
+        "recorded for Zhao 2018 in data-raw/registers/covariates/). PNA is not a",
         "direct covariate on any PK parameter: it drives the age-typical",
         "reference creatinine SCrmean (Matcha 2025 Eq. 8, from Wang 2019),",
         "which is the numerator of the renal-function ratio on CL. This is",

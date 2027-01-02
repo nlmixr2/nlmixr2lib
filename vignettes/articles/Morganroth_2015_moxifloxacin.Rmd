@@ -366,7 +366,7 @@ with lower moxifloxacin concentration)" (Methods "Sample size").
   regressand of Equation 1. `checkModelConventions()` flags this with
   a soft WARN because only the absolute `QTc` / `QTcF` / `QTcS` names
   are registered as canonical PD-output compartments (see
-  `inst/references/compartment-names.md`). Renaming the output to
+  `data-raw/registers/compartments/`). Renaming the output to
   `QTcF` would be misleading because absolute QTcF (typically 400-450
   ms in healthy subjects; see the packaged `Shin_2006_quinidine_QT`
   and `Fostvedt_2021_glasdegib_QTcF` models) has an entirely

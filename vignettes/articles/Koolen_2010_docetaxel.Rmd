@@ -72,7 +72,7 @@ collects each equation / parameter and its source location for review.
 
 | Equation / parameter        | Value             | Source location |
 |-----------------------------|-------------------|------------------|
-| `lcli0` (CLi,0)             | 113 L/h           | Table 2, "CL i,0" row, Final model column |
+| `lclint_uninhibited` (CLi,0)             | 113 L/h           | Table 2, "CL i,0" row, Final model column |
 | `lvc_iv` (V_central_iv)     | 9.8 L             | Table 2, "V2 (iv)" row, Final model column |
 | `lvc_oral` (V_central_po)     | 44.0 L            | Table 2, "V2 (po)" row, Final model column |
 | `lq` (Q1)                   | 6.9 L/h           | Table 2, "Q1" row, Final model column |
@@ -83,7 +83,7 @@ collects each equation / parameter and its source location for review.
 | `q_liver` (Q_hep, fixed)       | 80 L/h            | Table 2, "Q (Hepatic blood flow, fixed)" row |
 | `lfdepot` (F_doc)           | 0.19              | Table 2, "F1" row, Final model column |
 | `cov_rtv_fdepot`              | log(0.39/0.19)    | Table 2, "F_RTV" row paired with F1 |
-| `lki` (Ki)                  | 0.028 ug/mL       | Table 2, "K i" row, Final model column |
+| `lki_ritonavir` (Ki)                  | 0.028 ug/mL       | Table 2, "K i" row, Final model column |
 | `lcl_rtv` (CL/F RTV)        | 10.5 L/h FIXED    | Kappelhoff 2005 Table 2 (Koolen 2010 ref [8]) |
 | `lvc_rtv` (V/F RTV)         | 96.6 L FIXED      | Kappelhoff 2005 Table 2 (Koolen 2010 ref [8]) |
 | `lka_rtv` (ka RTV)          | 0.871 1/h FIXED   | Kappelhoff 2005 Table 2 (Koolen 2010 ref [8]) |
@@ -370,7 +370,7 @@ cmp |>
   RUV envelope by 63 / 32 for observation records satisfying
   `ROUTE_IV == 0` and `tad < 4 h`.
 - **`ROUTE_IV` reference category is oral, not SC.** The canonical
-  `ROUTE_IV` in `inst/references/covariate-columns.md` historically used SC as
+  `ROUTE_IV` in `data-raw/registers/covariates/` historically used SC as
   the 0-reference category (Yu 2022, Zierhut 2008, Wang 2021, Fiedler-Kelly
   2019). The Koolen 2010 paper pools IV and oral docetaxel cohorts; the
   packaged model uses `ROUTE_IV = 0` for oral docetaxel and `ROUTE_IV = 1`

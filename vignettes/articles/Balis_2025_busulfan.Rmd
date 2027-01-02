@@ -102,16 +102,16 @@ tab3 <- tibble::tribble(
   mutate(BSA = (cl_lh / cl_lhm2 + v_l / v_lm2) / 2)
 
 tvcl <- 4.42; tvv <- 14.4; bsa_ref <- 0.81
-e_cl <- 1.14; e_v <- 1.33
+e_cl <- 1.14; cov_v <- 1.33
 
 forms <- tab3 |>
   mutate(
     cl_power = tvcl * (BSA / bsa_ref)^e_cl,
     cl_lin   = tvcl * (1 + e_cl * (BSA - bsa_ref)),
     cl_exp   = tvcl * exp(e_cl * (BSA - bsa_ref)),
-    v_power  = tvv  * (BSA / bsa_ref)^e_v,
-    v_lin    = tvv  * (1 + e_v  * (BSA - bsa_ref)),
-    v_exp    = tvv  * exp(e_v  * (BSA - bsa_ref))
+    v_power  = tvv  * (BSA / bsa_ref)^cov_v,
+    v_lin    = tvv  * (1 + cov_v  * (BSA - bsa_ref)),
+    v_exp    = tvv  * exp(cov_v  * (BSA - bsa_ref))
   )
 
 pct <- function(model, reported) round(100 * (model - reported) / reported, 1)

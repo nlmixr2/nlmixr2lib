@@ -92,7 +92,7 @@ value. They are collected here.
 | mouse ALK | `ltumor_exp_growth`, `ltumor_lin_growth` | 0.006515 1/h, 3.17 mm^3/h | Table 1, ALK column |
 | mouse ALK | `lkkill`, `lkc50` | 0.092 1/h, 1674 ng/mL | Table 1, ALK column |
 | mouse ALK | `ldamage_transit`, `lrbase_tumor` | 0.0524 1/h, 200 mm^3 | Table 1, ALK column |
-| mouse (both) | `psi` | 20 (`fixed`) | Table 1 (FIX) |
+| mouse (both) | `pow_growth_switch` | 20 (`fixed`) | Table 1 (FIX) |
 | mouse (both) | `propSd_tumor_vol` | 0 (`fixed`) | Not reported |
 | mouse (both) | tumor ODEs | n/a | Methods S1 Eq1-7; Figure 1B |
 | human projection | `lka` | 0.341 1/h (`fixed`) | Table 2 (FIX); Methods S1 monkey Ka |

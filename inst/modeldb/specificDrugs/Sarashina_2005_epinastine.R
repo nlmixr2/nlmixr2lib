@@ -35,7 +35,7 @@ Sarashina_2005_epinastine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (tablet)",
-      notes = "Per-subject formulation. Tablet is the reference (theta9 multiplier = 1); dry syrup increases CL/F by a factor of 1.06 (theta9). The covariate-columns register names tablet as one common comparator; document the reference here. Paediatric patients all received dry syrup; healthy adults received either tablet or dry syrup depending on the trial.",
+      notes = "Per-subject formulation. Tablet is the reference (theta9 multiplier = 1); dry syrup increases CL/F by a factor of 1.06 (theta9). The covariate register names tablet as one common comparator; document the reference here. Paediatric patients all received dry syrup; healthy adults received either tablet or dry syrup depending on the trial.",
       source_name = "FORM"
     )
   )

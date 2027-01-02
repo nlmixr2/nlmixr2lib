@@ -48,6 +48,8 @@ Hennig_2015_phenytoin <- function() {
     notes = "Hennig 2015 Table 1 baseline demographics. 11 patients aged <2 years, 11 patients 2-11 years, 10 patients >11 years (boys/girls 21/11). Albumin range 11.0-48.0 g/L (mean 35.0, SD 9.3); 70 percent of patients had a change in serum albumin during the study with mean (range) absolute change of 26 percent (2-54). Total of 292 paired phenytoin concentrations: 146 protein-unbound + 146 protein-bound. Fosphenytoin not used in the study (not registered in Australia at the time)."
   )
 
+  paper_specific_parameters <- c("lratio_bound_unbound")
+
   ini({
     # Structural PK parameters - Hennig 2015 Table 2 final-model column.
     # Reference body weight 70 kg; concentration in mg/L, time in hours.
@@ -55,15 +57,15 @@ Hennig_2015_phenytoin <- function() {
     lvc  <- log(447);  label("Volume of distribution for unbound phenytoin at 70 kg (L)")  # Table 2: V2 = 447 L/70 kg
     lvp  <- fixed(log(2.8));        label("Volume of distribution for bound phenytoin at 70 kg, plasma albumin volume (L)")  # Table 2: V3 = 2.8 L/70 kg, fixed
     lka  <- fixed(log(0.225));      label("First-order oral absorption rate constant (1/h)")  # Methods p359 / Table 2: ka = 0.225 1/h, fixed after sensitivity analysis
-    lpub <- log(8.23); label("Unbound-bound partition coefficient at reference albumin 35 g/L (unitless)")  # Table 2: PUB = 8.23 at ALB = 35 g/L
-    lteq <- fixed(log(1.1e-4));     label("Half-life of unbound-bound equilibration, 0.4 s (h)")  # Methods p358: Teq fixed to 0.4 s = 1.1e-4 h
+    lratio_bound_unbound <- log(8.23); label("Unbound-bound partition coefficient at reference albumin 35 g/L (unitless)")  # Table 2: PUB = 8.23 at ALB = 35 g/L
+    lthalf_binding_equilibration <- fixed(log(1.1e-4));     label("Half-life of unbound-bound equilibration, 0.4 s (h)")  # Methods p358: Teq fixed to 0.4 s = 1.1e-4 h
     logitfdepot <- log(0.63 / (1 - 0.63));  label("Logit-transformed oral bioavailability; logit-scale; F = 0.63 (unitless)")  # Table 2: F1 = 63 percent (logit-transformed in NONMEM run186 to keep F in [0,1])
 
     # Covariate effects
     cov_wt_cl   <- fixed(0.75); label("Allometric exponent on CL (unitless)")  # Methods p357 and p360 final equation: CL_i = CL * (WT/70)^0.75
     cov_wt_vc   <- fixed(1);    label("Allometric exponent on V2 (unitless)")  # Methods p360: V2_i = V2 * (WT/70)
     cov_wt_vp   <- fixed(1);    label("Allometric exponent on V3 (unitless)")  # Methods p360: V3_i = 2.8 * (WT/70)
-    cov_alb_pub <- 0.00737;     label("Linear slope of PUB on (ALB - 35) (1/(g/L))")   # Table 2 and equation p360: PUB = 8.23 * (1 + 0.00737 * (ALB - 35))
+    cov_alb_ratio_bound_unbound <- 0.00737;     label("Linear slope of PUB on (ALB - 35) (1/(g/L))")   # Table 2 and equation p360: PUB = 8.23 * (1 + 0.00737 * (ALB - 35))
 
     # IIV. Hennig 2015 reports CV percent equivalent to 100 * sqrt(omega^2) for
     # log-normal etas; values below are omega^2 derived from Table 2 final-model
@@ -71,7 +73,7 @@ Hennig_2015_phenytoin <- function() {
     etalcl         ~ 0.2275  # Table 2 IIV CL = 47.7 percent CV
     etalvc         ~ 0.7174  # Table 2 IIV V2 = 84.7 percent CV
     etalka         ~ 3.27    # Table 2 IIV ka = 180.8 percent CV (typical ka fixed; IIV estimated)
-    etalpub        ~ 0.0098  # Table 2 IIV PUB = 9.9 percent CV
+    etalratio_bound_unbound        ~ 0.0098  # Table 2 IIV PUB = 9.9 percent CV
     etalogitfdepot ~ 3.30    # NONMEM run186 OMEGA on the logit-F eta; paper Table 2 reports the back-transformed effective IIV F = 87.7 percent CV via the propagation IIV_F (CV) ~ sqrt(F * (1 - F)) * omega_F * 100
 
     # Residual error. The original NONMEM model used two independent proportional
@@ -93,12 +95,12 @@ Hennig_2015_phenytoin <- function() {
     vc  <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp  <- exp(lvp)          * (WT / 70)^cov_wt_vp
     ka  <- exp(lka + etalka)
-    teq <- exp(lteq)
-    keq <- log(2) / teq
+    thalf_binding_equilibration <- exp(lthalf_binding_equilibration)
+    keq <- log(2) / thalf_binding_equilibration
     q   <- vp * keq
 
     # Albumin effect on the partition coefficient (linear about reference 35 g/L)
-    pub <- exp(lpub + etalpub) * (1 + cov_alb_pub * (ALB - 35))
+    ratio_bound_unbound <- exp(lratio_bound_unbound + etalratio_bound_unbound) * (1 + cov_alb_ratio_bound_unbound * (ALB - 35))
 
     # Logit-transformed bioavailability (kept in [0, 1] regardless of eta value).
     # Split the mu-reference onto its own line so nlmixr2 recognises etalogitfdepot
@@ -133,7 +135,7 @@ Hennig_2015_phenytoin <- function() {
     # `peripheral1` -- so there is no total to form as `Cc <- Cu + Cb` the way
     # `Bausch_2024_cefazolin` does.
     Cc <- central / vc
-    Cb <- (peripheral1 / vp) * pub
+    Cb <- (peripheral1 / vp) * ratio_bound_unbound
 
     Cc ~ prop(propSd_Cc)
     Cb ~ prop(propSd_Cb)

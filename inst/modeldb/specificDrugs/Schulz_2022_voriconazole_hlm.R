@@ -115,8 +115,8 @@ Schulz_2022_voriconazole_hlm <- function() {
 
     # Equation (8): well-stirred liver model, hepatic plasma clearance in
     # mL/min. Section 3.3: 227.
-    clint_hep_ub <- fu / bpr * clint_hep_invivo
-    cl_hep <- q_liver * clint_hep_ub / (q_liver + clint_hep_ub)
+    clint_hep_unbound <- fu / bpr * clint_hep_invivo
+    cl_hep <- q_liver * clint_hep_unbound / (q_liver + clint_hep_unbound)
 
     vNoxide ~ add(addSd)
   })

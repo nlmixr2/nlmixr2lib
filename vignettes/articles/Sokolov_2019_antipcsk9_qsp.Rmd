@@ -70,7 +70,7 @@ Every model equation and every `ini()` value, with the exact source location.
 |---|---|
 | Plasma PCSK9 turnover (drug free) | Main text equation 1 |
 | LDL-C turnover, VLDL-C driven production, LDL-receptor driven clearance | Main text equation 2 |
-| LDL-receptor ratio with PCSK9 (power `n1`) and LDL-C (power `n2`) feedback | Main text equation 3 |
+| LDL-receptor ratio with PCSK9 (power `n1`) and LDL-C (power `pow_ldlr_degradation_ldlc`) feedback | Main text equation 3 |
 | Lp(a) with parallel LDL-receptor dependent and independent clearance | Main text equation 4 |
 | Triglyceride as a VLDL / LDL weighted ratio to baseline | Main text equation 5 |
 | HDL-C inversely related to triglyceride (CETP action) | Main text equation 6 (**corrected**, see Errata) |
@@ -492,8 +492,8 @@ hdl_check <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
   tibble::tibble(
     Regimen = regimens$label[i],
     `LDL-C nadir (%)` = st[["trough"]],
-    `HDL-C, corrected (%)` = 100 * (-bl$lamtg * (tg - 1)),
-    `HDL-C, as printed (%)` = 100 * ((1 - bl$lamtg * u) - 1)
+    `HDL-C, corrected (%)` = 100 * (-bl$slope_hdlc_triglyceride * (tg - 1)),
+    `HDL-C, as printed (%)` = 100 * ((1 - bl$slope_hdlc_triglyceride * u) - 1)
   )
 }))
 knitr::kable(hdl_check, digits = 1, caption = "Equation 6: the corrected reading reproduces the paper's stated +5% to +10% HDL-C rise; the printed reading gives a decrease of the wrong sign and magnitude.")

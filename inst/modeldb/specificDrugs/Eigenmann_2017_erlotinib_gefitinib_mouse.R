@@ -148,6 +148,8 @@ Eigenmann_2017_erlotinib_gefitinib_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lgrowth_ratio_resistant", "drug_slope_resistant")
+
   ini({
     # --- PK: one-compartment oral model (Eigenmann 2017 Table 2) -------------
     # ka was fixed for both drugs; ke and V were estimated in the earlier PK

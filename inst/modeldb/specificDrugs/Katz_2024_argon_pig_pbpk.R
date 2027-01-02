@@ -24,10 +24,7 @@ Katz_2024_argon_pig_pbpk <- function() {
   # (Table 1 lists 'Fat (poorly perfused)' as NA for the pig); the state keeps
   # the name it has in the human siblings.
   paper_specific_compartments <- c("a_fat_richly_perfused")
-  paper_specific_parameters <- c(
-    "conc_air_pct",
-    "f_shunt"
-  )
+  paper_specific_parameters <- c("conc_air_pct", "f_shunt", "pressure_total")
 
   covariateData <- list()
 
@@ -126,7 +123,7 @@ Katz_2024_argon_pig_pbpk <- function() {
     label("Fraction of cardiac output shunted past gas exchange (fraction)") # Katz 2015 Eq. 1 and text: '10 % of the cardiac output was shunted past the lung'
 
     # Ideal-gas conversion of the inspired volume fraction -- Katz 2015 Eq. 2.
-    p_total <- fixed(101325)
+    pressure_total <- fixed(101325)
     label("Total (ambient) pressure (Pa)") # Katz 2015 Eq. 2 text: 'Ptotal = 1 atm = 1.01325 x 10^5 Pa'
     gas_constant <- fixed(8314.4621)
     label("Universal gas constant (Pa*L/(mol*K))") # Katz 2015 Eq. 2 text: 'R = 8 314.4621 Pa. L. mol-1. K-1'
@@ -172,7 +169,7 @@ Katz_2024_argon_pig_pbpk <- function() {
     # Inspired concentration (umol/L), Katz 2015 Eq. 2, during the window.
     inh_on <- 0
     if (t < inhale_time) inh_on <- 1
-    c_inhaled <- conc_air_pct / 100 * p_total / (gas_constant * temp_k) * 1e6 * inh_on
+    c_inhaled <- conc_air_pct / 100 * pressure_total / (gas_constant * temp_k) * 1e6 * inh_on
 
     c_arterial <- a_arterial / v_arterial
     c_venous <- a_venous / v_venous

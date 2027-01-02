@@ -84,8 +84,8 @@ vandenHeuvel_2026_oxaliplatin <- function() {
     # Residual error (Appendix $SIGMA variances; SD = sqrt(variance))
     propSd <- 0.2383; label("Proportional residual error on total oxaliplatin Cc (fraction)") # Appendix $SIGMA 0.0568 'PROP ERR BOUND' -> sqrt = 0.2383; Table 5 'Bound Proportional' 23.8%
     addSd <- 0.1830; label("Additive residual error on total oxaliplatin Cc (mg/L)") # Appendix $SIGMA 0.0335 'ADD ERR BOUND' -> sqrt = 0.1830; Table 5 'Bound Additive' 0.2 ug/mL
-    propSd_Cu <- 0.1735; label("Proportional residual error on unbound oxaliplatin Cu (fraction)") # Appendix $SIGMA 0.0301 'PROP ERR UNBOUND' -> sqrt = 0.1735; Table 5 'Unbound Proportional' 17.3%
-    addSd_Cu <- 0.1273; label("Additive residual error on unbound oxaliplatin Cu (mg/L)") # Appendix $SIGMA 0.0162 'ADD ERR UNBOUND' -> sqrt = 0.1273; Table 5 'Unbound Additive' 0.1 ug/mL
+    propSd_Cc_unbound <- 0.1735; label("Proportional residual error on unbound oxaliplatin Cu (fraction)") # Appendix $SIGMA 0.0301 'PROP ERR UNBOUND' -> sqrt = 0.1735; Table 5 'Unbound Proportional' 17.3%
+    addSd_Cc_unbound <- 0.1273; label("Additive residual error on unbound oxaliplatin Cu (mg/L)") # Appendix $SIGMA 0.0162 'ADD ERR UNBOUND' -> sqrt = 0.1273; Table 5 'Unbound Additive' 0.1 ug/mL
   })
 
   model({
@@ -115,11 +115,11 @@ vandenHeuvel_2026_oxaliplatin <- function() {
 
     # Cu: unbound (ultrafiltrate) concentration, CU = F in the code.
     # Cc: total plasma concentration, CTOT = CU + CBOUND.
-    Cu <- central / vc
-    Cbound <- bmax_pb * Cu / (kd_pb + Cu)
-    Cc <- Cu + Cbound
+    Cc_unbound <- central / vc
+    Cc_bound <- bmax_pb * Cc_unbound / (kd_pb + Cc_unbound)
+    Cc <- Cc_unbound + Cc_bound
 
     Cc ~ add(addSd) + prop(propSd)
-    Cu ~ add(addSd_Cu) + prop(propSd_Cu)
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)
   })
 }

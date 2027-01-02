@@ -59,8 +59,8 @@ collects them in one place for review.
 | `llag` (first-order lag) | log(2.0 h) | Kim 2017 Table 2 (bootstrap median 2.0, CI 1.4-2.5) |
 | `logitf_zero_order` (zero-order fraction proportionality) | qlogis(0.642) | Kim 2017 Table 2 |
 | `fhealthy` (F in healthy, fixed) | 0.18 | Kim 2017 Methods citing Kim 2008 (their ref [4]) |
-| `il1` (mild-impairment F increment) | 0.0873 | Kim 2017 Table 2 |
-| `il2` (moderate-impairment F increment) | 0.896 | Kim 2017 Table 2 |
+| `cov_hepimp_mild_fdepot` (mild-impairment F increment) | 0.0873 | Kim 2017 Table 2 |
+| `cov_hepimp_modsev_fdepot` (moderate-impairment F increment) | 0.896 | Kim 2017 Table 2 |
 | `etalcl` (omega^2) | log(1 + 0.399^2) | Kim 2017 Table 2: 39.9 % CV |
 | `etalvc` (omega^2) | log(1 + 1.214^2) | Kim 2017 Table 2: 121.4 % CV |
 | `etalka` (omega^2) | log(1 + 0.635^2) | Kim 2017 Table 2: 63.5 % CV |

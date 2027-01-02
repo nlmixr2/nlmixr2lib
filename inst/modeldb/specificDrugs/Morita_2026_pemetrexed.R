@@ -137,6 +137,8 @@ Morita_2026_pemetrexed <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lcurv_decline", "lcurv_recovery", "ltnadir_anc")
+
   ini({
     # Typical values at BUN = 15.2 mg/dL, no RAS inhibitor, AUC0-24 <= 175 ug*h/mL.
     lcurv_decline <- log(0.334)

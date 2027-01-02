@@ -1,0 +1,24 @@
+names:
+- lrt50
+- rt50
+type: paper-named-param
+role: 'Log of the time to recover 50% of a drug''s maximum effect on a biomarker,
+  i.e. the half-point on the TIME axis of a sigmoid recovery
+  `biomarker = floor + rec_max * t^hill / (rt50^hill + t^hill)`; `lrt50` is the
+  `ini()` form and `rt50` the bare value inside `model()`, in the model''s time
+  unit. The matching exponential IIV is `etalrt50`.'
+source_aliases:
+- alias: RT50
+  note: '`RT50` -- Zhu 2019 Equation 1 and Results ''Platelet Response'', the time
+    (54.8 h) to recover 50% of the maximum antiplatelet drug effect on ADP-induced
+    platelet aggregation.'
+  from: bullet
+example_models: Zhu_2019_ticagrelor_platelet.R
+notes: 'Minted per the canonical-name ruling of 2026-12-29 for Zhu 2019. Distinct
+  from `let50` / `et50` (time to half-maximal RISE of a placebo / drug time course,
+  e.g. Boucher 2018, Briggs 2023), which measures onset rather than recovery; from
+  `lt50max` (age or time at half of the maximum change of a disease-progression
+  sigmoid); and from `cl_t50` / `ec50_t50` (half-times of a time-varying clearance
+  or EC50). Pairs with `lrec_max` and the floor-level `lrmax_platelet_aggregation`.'
+gloss: canonical log-transformed time to 50% recovery of a drug effect
+section: Paper-named mechanistic parameters

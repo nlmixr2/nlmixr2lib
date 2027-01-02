@@ -19,6 +19,8 @@ example_models:
 - Schindler_2017_axitinib_biomarkers_sld.R
 - Schindler_2017_axitinib_dbp.R
 - Schindler_2017_axitinib_os.R
+- Rini_2013_axitinib_pfs.R
+- Rini_2013_axitinib_os.R
 notes: 'Reference: enters saturable Imax / Emax forms `AUC_AXITINIB / (AUC50 + AUC_AXITINIB)`,
   a slope-parameterised Emax `Emax * S0 * AUC / (Emax + S0 * AUC)`, and a linear term
   on the logit of a dropout probability. Half-maximal values observed: 354 (VEGF),

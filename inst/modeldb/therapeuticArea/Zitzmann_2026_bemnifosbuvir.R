@@ -81,7 +81,7 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkappa")
+  paper_specific_parameters <- c("lsf_kdeg_vrna", "lk_assembly_secretion")
 
   population <- list(
     species = "human",
@@ -101,35 +101,35 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     # Viral-kinetic parameters (Table S6, model M42; days throughout)
     lrbase <- log(10^6.2)
     label("Baseline (pre-treatment) HCV RNA V0 (IU/mL)") # Table S6: V0 = 10^6.2 [10^6.0, 10^6.4] IU/mL
-    ldelta <- log(0.44)
+    lkdeath_infected <- log(0.44)
     label("Loss rate of infected cells delta (1/day)") # Table S6: delta = 0.44 [0.36, 0.54] 1/d
     lkel_virus <- log(12.31)
     label("Plasma virion clearance rate c (1/day)") # Table S6: c = 12.31 [10.43, 14.53] 1/d
-    ltau <- log(0.22)
+    ltlag_effect <- log(0.22)
     label("Pharmacological delay tau before the drug effect starts (day)") # Table S6: tau_v = 0.22 [0.20, 0.24] days
-    lalpha_r <- fixed(log(40))
+    lkprod_vrna <- fixed(log(40))
     label("Maximum intracellular HCV RNA production rate alpha_R; RNA (copies/day)") # Table S6: alpha_R = 40 (Fixed); Methods: 'alpha_R = 40 viral RNA copies/d ... fixed based on previous studies'
-    lrho <- fixed(log(8.18))
+    lk_assembly_secretion <- fixed(log(8.18))
     label("Virion assembly and secretion rate rho (1/day)") # Table S6: rho = 8.18 1/d (Fixed)
-    lmu <- fixed(log(1))
+    lkdeg_vrna <- fixed(log(1))
     label("Baseline intracellular HCV RNA degradation rate mu (1/day)") # Table S6: mu = 1 1/d (Fixed)
 
     # Modes of action (Table S6 / Table S4 model 42 / Table 2 best-fitting row)
-    logiteps_alpha <- logit(0.882)
+    logitefficacy_rna_production <- logit(0.882)
     label("Drug effectiveness in blocking HCV RNA production eps_alpha, 150 mg/day (fraction)") # Table S6: eps_alpha 150 mg/day = 0.882 [0.675, 0.964]
-    cov_dose_bemnifosbuvir_mgd300_eps_alpha <- logit(0.988) - logit(0.882)
+    cov_dose_bemnifosbuvir_mgd300_efficacy_rna_production <- logit(0.988) - logit(0.882)
     label("Logit-scale shift of eps_alpha for 300 vs 150 mg/day (unitless)") # Table S6: eps_alpha 300 mg/day = 0.988 [0.950, 0.997] (p = 0.012)
-    cov_dose_bemnifosbuvir_mgd600_eps_alpha <- logit(0.995) - logit(0.882)
+    cov_dose_bemnifosbuvir_mgd600_efficacy_rna_production <- logit(0.995) - logit(0.882)
     label("Logit-scale shift of eps_alpha for 600 vs 150 mg/day (unitless)") # Table S6: eps_alpha 600 mg/day = 0.995 [0.989, 0.998] (p = 5.9e-6)
-    logiteps_s <- logit(0.949)
+    logitefficacy_assembly_secretion <- logit(0.949)
     label("Drug effectiveness in blocking virion assembly/secretion eps_s, all doses (fraction)") # Table S6: eps_s = 0.949 [0.888, 0.977] (dose-independent)
-    lkappa <- log(1.050)
+    lsf_kdeg_vrna <- log(1.050)
     label("Drug-induced enhancement factor kappa of intracellular HCV RNA degradation, 150 mg/day (unitless)") # Table S6: kappa 150 mg/day = 1.050 [1.014, 1.177]
-    cov_dose_bemnifosbuvir_mgd300_kappa <- log(1.488) - log(1.050)
+    cov_dose_bemnifosbuvir_mgd300_sf_kdeg_vrna <- log(1.488) - log(1.050)
     label("Log-scale shift of kappa for 300 vs 150 mg/day (unitless)") # Table S6: kappa 300 mg/day = 1.488 [1.212, 2.115] (p = 3.9e-4)
-    cov_dose_bemnifosbuvir_mgd600_kappa <- log(2.689) - log(1.050)
+    cov_dose_bemnifosbuvir_mgd600_sf_kdeg_vrna <- log(2.689) - log(1.050)
     label("Log-scale shift of kappa for 600 vs 150 mg/day (unitless)") # Table S6: kappa 600 mg/day = 2.689 [1.935, 4.031] (p = 3.3e-9)
-    gamma_rc <- fixed(0)
+    kdeg_rc_drug <- fixed(0)
     label("Drug-induced replication-template decay rate gamma (1/day)") # Table S4 model 42: gamma = 0 (supplement: 'no drug-induced decay of the replication template (gamma = 0)')
 
     # ALT sub-model (Table S6)
@@ -144,10 +144,10 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     # eps_alpha, eps_s, delta and kappa (Figure 5) and individual baselines
     # for V0 and A0 (Figures 2-3); no variance is reported.
     etalrbase ~ fixed(0)
-    etaldelta ~ fixed(0)
-    etalogiteps_alpha ~ fixed(0)
-    etalogiteps_s ~ fixed(0)
-    etalkappa ~ fixed(0)
+    etalkdeath_infected ~ fixed(0)
+    etalogitefficacy_rna_production ~ fixed(0)
+    etalogitefficacy_assembly_secretion ~ fixed(0)
+    etalsf_kdeg_vrna ~ fixed(0)
     etalrbase_alt ~ fixed(0)
 
     # Residual error (Methods): constant error on log10 HCV RNA and
@@ -165,18 +165,18 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     dose600 <- (DOSE_BEMNIFOSBUVIR_MGD == 600)
 
     v0 <- exp(lrbase + etalrbase)
-    delta <- exp(ldelta + etaldelta)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     kel_virus <- exp(lkel_virus)
-    tau <- exp(ltau)
-    alpha_r <- exp(lalpha_r)
-    rho <- exp(lrho)
-    mu <- exp(lmu)
-    eps_alpha <- expit(logiteps_alpha + cov_dose_bemnifosbuvir_mgd300_eps_alpha * dose300 +
-      cov_dose_bemnifosbuvir_mgd600_eps_alpha * dose600 + etalogiteps_alpha)
-    eps_s <- expit(logiteps_s + etalogiteps_s)
-    kappa <- exp(lkappa + cov_dose_bemnifosbuvir_mgd300_kappa * dose300 +
-      cov_dose_bemnifosbuvir_mgd600_kappa * dose600 + etalkappa)
-    gamma <- gamma_rc
+    tlag_effect <- exp(ltlag_effect)
+    kprod_vrna <- exp(lkprod_vrna)
+    k_assembly_secretion <- exp(lk_assembly_secretion)
+    kdeg_vrna <- exp(lkdeg_vrna)
+    efficacy_rna_production <- expit(logitefficacy_rna_production + cov_dose_bemnifosbuvir_mgd300_efficacy_rna_production * dose300 +
+      cov_dose_bemnifosbuvir_mgd600_efficacy_rna_production * dose600 + etalogitefficacy_rna_production)
+    efficacy_assembly_secretion <- expit(logitefficacy_assembly_secretion + etalogitefficacy_assembly_secretion)
+    sf_kdeg_vrna <- exp(lsf_kdeg_vrna + cov_dose_bemnifosbuvir_mgd300_sf_kdeg_vrna * dose300 +
+      cov_dose_bemnifosbuvir_mgd600_sf_kdeg_vrna * dose600 + etalsf_kdeg_vrna)
+    kdeg_rc <- kdeg_rc_drug
 
     kin_alt <- exp(lkin_alt)
     kout_alt <- exp(lkout_alt)
@@ -185,27 +185,27 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     # Eq. (1) and the definitions under it: N is the pre-treatment
     # steady-state intracellular-RNA scaling, A_R the residual RNA production
     # rate and B the on-treatment intracellular RNA loss rate.
-    n_ss <- rho * (alpha_r + delta) / (delta * (rho + mu + delta))
-    a_r <- alpha_r * (1 - eps_alpha)
-    b_rna <- rho * (1 - eps_s) + kappa * mu
-    pref <- (1 - eps_s) * kel_virus * rho / n_ss
-    term3 <- a_r / ((b_rna - gamma) * delta * (kel_virus - delta - gamma))
-    term2 <- (n_ss / rho - a_r / ((b_rna - gamma) * delta)) / (kel_virus - b_rna - delta)
+    n_ss <- k_assembly_secretion * (kprod_vrna + kdeath_infected) / (kdeath_infected * (k_assembly_secretion + kdeg_vrna + kdeath_infected))
+    a_r <- kprod_vrna * (1 - efficacy_rna_production)
+    b_rna <- k_assembly_secretion * (1 - efficacy_assembly_secretion) + sf_kdeg_vrna * kdeg_vrna
+    pref <- (1 - efficacy_assembly_secretion) * kel_virus * k_assembly_secretion / n_ss
+    term3 <- a_r / ((b_rna - kdeg_rc) * kdeath_infected * (kel_virus - kdeath_infected - kdeg_rc))
+    term2 <- (n_ss / k_assembly_secretion - a_r / ((b_rna - kdeg_rc) * kdeath_infected)) / (kel_virus - b_rna - kdeath_infected)
     c3_vl <- pref * term3
     c2_vl <- pref * term2
     c1_vl <- 1 - c2_vl - c3_vl
 
     # Viral load is V0 until the pharmacological delay has elapsed; the three
     # coefficients sum to 1, so the solution is continuous at t = tau.
-    t_eff <- (t - tau) * (t > tau)
-    vl <- v0 * (c1_vl * exp(-kel_virus * t_eff) + c2_vl * exp(-(b_rna + delta) * t_eff) +
-      c3_vl * exp(-(gamma + delta) * t_eff))
+    t_eff <- (t - tlag_effect) * (t > tlag_effect)
+    vl <- v0 * (c1_vl * exp(-kel_virus * t_eff) + c2_vl * exp(-(b_rna + kdeath_infected) * t_eff) +
+      c3_vl * exp(-(kdeg_rc + kdeath_infected) * t_eff))
 
     # Eq. (3): ALT relaxes from A0 to the uninfected level s / c_A as
     # infected cells are lost. The equation carries no delay term.
     alt_n <- kin_alt / kout_alt
-    alt <- alt_n * (1 - (a0 - alt_n) / (alt_n * (kout_alt - delta)) *
-      (delta * exp(-kout_alt * t) - kout_alt * exp(-delta * t)))
+    alt <- alt_n * (1 - (a0 - alt_n) / (alt_n * (kout_alt - kdeath_infected)) *
+      (kdeath_infected * exp(-kout_alt * t) - kout_alt * exp(-kdeath_infected * t)))
 
     log10_viral_load <- log10(vl)
     lnalt <- log(alt)

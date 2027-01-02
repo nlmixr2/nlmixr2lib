@@ -114,7 +114,7 @@ Ojara_2024_lamivudine <- function() {
     # fast the milk concentration equilibrates; ppc sets the level it
     # equilibrates to, i.e. the milk-to-plasma concentration ratio.
     lke0 <- log(0.245); label("Plasma-to-breast-milk equilibration rate constant Kcb (1/h)") # Table 2: Kcb 0.245 1/h (12.0% RSE); bootstrap median 0.251 (0.185-0.311)
-    lppc <- log(1.77); label("Milk-to-plasma concentration ratio Rcb (unitless)")            # Table 2: Rcb 1.77 (6.00% RSE); bootstrap median 1.76 (1.58-1.95)
+    lratio_milk_plasma <- log(1.77); label("Milk-to-plasma concentration ratio Rcb (unitless)")            # Table 2: Rcb 1.77 (6.00% RSE); bootstrap median 1.76 (1.58-1.95)
 
     # Interindividual variability. The Table 2 footnote defines the reported
     # %CV as "100 * sqrt(omega^2)", i.e. omega itself expressed as a
@@ -133,7 +133,7 @@ Ojara_2024_lamivudine <- function() {
     # %RSE, as a derived quantity would be.
     etalcl + etalvc ~ c(0.043681,
                         0.06706392, 0.583696)                                                # Table 2: IIV CL 20.9% CV (16.0% RSE), IIV Vc 76.4% CV (35.0% RSE), corr(CL,Vc) = 0.420
-    etalppc ~ 0.025281                                                                       # Table 2: IIV Rcb 15.9% CV (19.0% RSE) -> 0.159^2
+    etalratio_milk_plasma ~ 0.025281                                                                       # Table 2: IIV Rcb 15.9% CV (19.0% RSE) -> 0.159^2
 
     # No IIV on ka. Results: "The available data did not support estimation of
     # interindividual variability on the absorption rate, resulting into a high
@@ -158,7 +158,7 @@ Ojara_2024_lamivudine <- function() {
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     ke0 <- exp(lke0)
-    ppc <- exp(lppc + etalppc)
+    ratio_milk_plasma <- exp(lratio_milk_plasma + etalratio_milk_plasma)
 
     # 2. Micro-constant.
     kel <- cl / vc
@@ -178,7 +178,7 @@ Ojara_2024_lamivudine <- function() {
     # right-hand side is zero, so the average milk concentration equals ppc
     # times the average plasma concentration -- which is exactly the paper's
     # Equation 4 (ConcMilk = Rcb * ConcAve) used to derive the infant dose.
-    d/dt(milk) <- ke0 * (ppc * Cc - milk)
+    d/dt(milk) <- ke0 * (ratio_milk_plasma * Cc - milk)
 
     # 5. Observations and residual error.
     Cmilk <- milk

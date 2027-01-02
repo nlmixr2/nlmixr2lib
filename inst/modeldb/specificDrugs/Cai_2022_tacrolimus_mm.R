@@ -95,6 +95,8 @@ Cai_2022_tacrolimus_mm <- function() {
     notes = "Cai 2022 Table 1 (demographics) and Table 2 (genotypes). Same 176-patient, 906-trough dataset as the companion theory-based model Cai_2022_tacrolimus.R."
   )
 
+  paper_specific_compartments <- c("daily_dose")
+
   ini({
     lvmax <- log(6.62); label("Maximum steady-state daily dosing rate Vm (mg/day)") # Table 4 Vm = 6.62 mg/day (RSE 5.2%)
     lkm <- log(6.46); label("Steady-state trough at half of Vm, Km, at POD 15, HCT 31%, TBIL 58.25 umol/L, CYP3A5 nonexpresser, no triazole antifungal (ng/mL)") # Table 4 Km = 6.46 ng/mL (RSE 14%)

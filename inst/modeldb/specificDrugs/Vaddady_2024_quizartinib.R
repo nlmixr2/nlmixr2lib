@@ -203,6 +203,8 @@ Vaddady_2024_quizartinib <- function() {
     notes = "Baseline demographics are Vaddady 2024 Table 2; the study inventory (13 studies: nine Phase 1, two Phase 2, two Phase 3, including the Phase 3 QuANTUM-First trial AC220-A-U302 and the Phase 3 R/R trial QuANTUM-R / AC220-007) is Table 1. Seven of the 13 studies were also used in the earlier healthy-volunteer / R/R AML analysis. Missing covariates were imputed with the median (continuous) or most common category (categorical). Fitted in NONMEM 7.4.4 with FOCE+I; the quizartinib model used ADVAN12 TRANS4 and the AC886 model a six-compartment ADVAN13. The AC886 model was fitted sequentially, with individual quizartinib parameters fixed to their empirical Bayes estimates from the final quizartinib model; this model file expresses the two moieties as one joint hierarchical model so that both can be simulated together."
   )
 
+  paper_specific_parameters <- c("fmet_base")
+
   ini({
     # ------------------------------------------------------------------
     # QUIZARTINIB (PARENT) STRUCTURAL PARAMETERS

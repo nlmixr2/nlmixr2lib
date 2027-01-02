@@ -89,13 +89,13 @@ estimated value equals the "Observed value - Median" column of Table 1.
 | `lq` (Q) | 5.46 L/h | Text S1 `$THETA` 3; Table 1 |
 | `lkup` (k_uptake) | 0.00952 1/h, fixed | Text S1 `$THETA` 4 (FIX); Table S1 (Waldmann 1990) |
 | `lvendosome` (V_D) | 0.138 L | Text S1 `$THETA` 5; Table 1 |
-| `lkrec` (k_recycle) | 0.00107 1/h | Text S1 `$THETA` 6; Table 1 |
+| `lk_recycling_fcrn` (k_recycle) | 0.00107 1/h | Text S1 `$THETA` 6; Table 1 |
 | `lkint` (k_int) | 0.375 1/h | Text S1 `$THETA` 7 (estimated, not FIX); Table 1 |
 | `lc_il7r_t` (R_tot) | 1360 pmol/L, fixed | Text S1 `$THETA` 8 (FIX); Table S1 (Monti 2013 Figure 3E) |
 | `lvabs_im` (V_I, IM) | 442 L | Text S1 `$THETA` 11; Table 1 |
 | `lvabs_sc` (V_I, SC) | 1680 L | Text S1 `$THETA` 12; Table 1 |
 | `c_fcrn_t` (FcRn) | 91,950,000 pmol/L, fixed | Text S1 `$PK`; Table S1 (Barber 2023) |
-| `fr_recycle` (FR) | 0.715, fixed | Text S1 `$PK`; Table S1 (Zhao 2013, Garg 2007) |
+| `f_recycling_central` (FR) | 0.715, fixed | Text S1 `$PK`; Table S1 (Zhao 2013, Garg 2007) |
 | `koff_fcrn`, `kon_fcrn` | 12.132 1/h, 4.068e-4 L/pmol/h | Text S1 `$PK` (`KOFF1`, `KON1`); Methods 2.1 (biolayer interferometry) |
 | `koff_il7r`, `kon_il7r` | 59.76 1/h, 2.0196e-3 L/pmol/h | Text S1 `$PK` (`KOFF2`, `KON2`) |
 | `etalcl` | 0.347 (64.4 % CV) | Text S1 `$OMEGA` 1; Table 1 |
@@ -147,7 +147,7 @@ ui_mb <- rxode2::rxode2(mod) |>
   rxode2::model(
     {
       d/dt(auc_central) <- Cc
-      d/dt(eliminated) <- kel * c_free * vc + kint * c_cpx * vc
+      d/dt(eliminated) <- kel * Cc_unbound * vc + kint * c_cpx * vc
     },
     append = TRUE
   )
@@ -170,9 +170,9 @@ checks <- typ_mb |>
     mass_balance_relerr = max(abs(
       (abs_site + central + endosome + eliminated) / f_in - 1
     )),
-    qss_central_relerr = max(abs((c_free + c_cpx) / c_tot - 1)),
-    qss_endosome_relerr = max(abs((a_free + a_cpx) / a_tot - 1)),
-    max_free_over_total = max(c_free / c_tot),
+    qss_central_relerr = max(abs((Cc_unbound + c_cpx) / Cc_total - 1)),
+    qss_endosome_relerr = max(abs((a_unbound + a_cpx) / a_total - 1)),
+    max_free_over_total = max(Cc_unbound / Cc_total),
     remaining_at_30000h = last(abs_site + central + endosome) / f_in
   )
 tibble(check = names(checks), value = formatC(unlist(checks), format = "g", digits = 3)) |>

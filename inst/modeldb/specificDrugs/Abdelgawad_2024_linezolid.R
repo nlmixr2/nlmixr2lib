@@ -41,7 +41,7 @@ Abdelgawad_2024_linezolid <- function() {
   # comment "A(3) IS ACTUALLY CONC IN EFFECT CMT", i.e. the Sheiner effect
   # compartment integrates a concentration directly
   # (dA(3)/dt = KE0*(PPC*C2 - A(3))), so its units are mg/L and not mg.
-  paper_specific_parameters <- c("csf_total_protein_breakpoint")
+  paper_specific_parameters <- c("csf_protein_total_breakpoint")
 
   compartmentData <- list(
     depot = list(
@@ -220,7 +220,7 @@ Abdelgawad_2024_linezolid <- function() {
     # (breakpoint - 0) = 1 / 1.18 = 0.847. See the model() block for the
     # resulting expression and the vignette Errata for the printed-equation
     # discrepancy.
-    csf_total_protein_breakpoint <- 1.18
+    csf_protein_total_breakpoint <- 1.18
     label("CSF total protein breakpoint at which PPC reaches PPCmax (g/L)")                      # Table 2 CSF protein max 1.18 (.730-1.90) [RSE 24.4%]; THETA 14
     cov_ffm_vmax <- fixed(0.75)
     label("Allometric exponent of fat-free mass on Vmax (unitless)")                             # Results PK Modeling allometric scaling; control stream $PK ALLMCL_FFM = (FFM/45)**0.75
@@ -322,7 +322,7 @@ Abdelgawad_2024_linezolid <- function() {
     # is definitive and the paper's own text (a 3% rise in PPC per
     # 0.1 mg/mL of CSF protein: 0.365 / 1.18 * 0.1 = 0.0309) corroborates
     # the form used here. See the vignette Errata.
-    kp_csf <- exp(lkp_csf) * min(CSF_TPRO / csf_total_protein_breakpoint, 1)
+    kp_csf <- exp(lkp_csf) * min(CSF_TPRO / csf_protein_total_breakpoint, 1)
 
     # 4. ODE system. Plasma concentration drives the saturable elimination
     # and the CSF effect compartment.

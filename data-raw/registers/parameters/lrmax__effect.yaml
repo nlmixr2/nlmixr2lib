@@ -8,7 +8,7 @@ role: >-
   `model()`. The token is the effect or biomarker the paper names
   (`lrmax_platelet_aggregation`, `lrmax_gastric_ph`, `lrmax_dopaminergic_input`).
 example_models:
-- Jost_2023_aspirin_platelet.R
+- Abuhelwa_2022_ketamine_hr.R
 notes: >-
   Registered as a shape rather than an enumeration because the token is the
   paper's own biomarker label and not a member of a closed set. Twelve members

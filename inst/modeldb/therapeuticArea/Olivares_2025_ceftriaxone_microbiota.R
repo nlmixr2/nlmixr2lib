@@ -40,12 +40,7 @@ Olivares_2025_ceftriaxone_microbiota <- function() {
     "charcoal",
     "SI"
   )
-  paper_specific_parameters <- c(
-    "lkad",
-    "lkcharc",
-    "lkct",
-    "lkt_dav"
-  )
+  paper_specific_parameters <- c("lk_adsorption_charcoal", "lkcharc", "lkt_dav")
 
   compartmentData <- list(
     central = list(analyte = "ceftriaxone", units = "mg", specimen = "plasma", verified = TRUE),
@@ -117,18 +112,18 @@ Olivares_2025_ceftriaxone_microbiota <- function() {
     # SD of the exponential random effect, entered here as variances.
     # ------------------------------------------------------------------
     lvc <- log(4.69); label("Central volume of distribution (L)")  # Table S1 V_CRO = 4.69 (r.s.e. 2.4%)
-    lke <- log(0.17); label("Extraintestinal elimination rate from central (1/h)")  # Table S1 ke_CRO = 0.17 (2.3%)
+    lkel <- log(0.17); label("Extraintestinal elimination rate from central (1/h)")  # Table S1 ke_CRO = 0.17 (2.3%)
     lk12 <- log(0.53); label("Central-to-peripheral transfer rate (1/h)")  # Table S1 k12_CRO = 0.53 (4.4%)
     lk21 <- log(0.47); label("Peripheral-to-central transfer rate (1/h)")  # Table S1 k21_CRO = 0.47 (3.8%)
-    lkct <- log(0.00030); label("Central-to-intestinal-tract elimination rate (1/h)")  # Table S1 kct_CRO = 0.00030 (50.1%)
-    lkt <- log(0.14); label("Inter-transit rate between intestinal compartments (1/h)")  # Table S1 kt_CRO = 0.14 (17.6%)
-    lkf <- log(0.10); label("Elimination rate from the lower intestinal tract (1/h)")  # Table S1 kf_CRO = 0.10 (18.1%)
+    lk_central_transit1 <- log(0.00030); label("Central-to-intestinal-tract elimination rate (1/h)")  # Table S1 kct_CRO = 0.00030 (50.1%)
+    lktr_intestine <- log(0.14); label("Inter-transit rate between intestinal compartments (1/h)")  # Table S1 kt_CRO = 0.14 (17.6%)
+    lkfeces <- log(0.10); label("Elimination rate from the lower intestinal tract (1/h)")  # Table S1 kf_CRO = 0.10 (18.1%)
 
     # DAV132 activated-charcoal sub-model, fixed from Khoudour et al.
     # (reference 12). Inert unless charcoal is dosed.
     lkt_dav <- fixed(log(0.102)); label("DAV132 transit delivery rate (1/h)")  # Table S1 kt_DAV132 = 0.102 (fixed)
     lkcharc <- fixed(log(0.046)); label("Activated-charcoal elimination rate (1/h)")  # Table S1 kcharc = 0.046 (fixed)
-    lkad <- log(0.000044); label("Ceftriaxone adsorption rate onto charcoal (1/(mg*h))")  # Table S1 kad_CRO = 0.000044 (54.8%)
+    lk_adsorption_charcoal <- log(0.000044); label("Ceftriaxone adsorption rate onto charcoal (1/(mg*h))")  # Table S1 kad_CRO = 0.000044 (54.8%)
 
     # Shannon-index indirect-response model (Supplementary Table S4; SI0 and
     # kout shared across antibiotics, Emax and EC50 ceftriaxone-specific).
@@ -139,15 +134,15 @@ Olivares_2025_ceftriaxone_microbiota <- function() {
 
     # IIV (exponential; variance = reported SD^2)
     etalvc ~ 0.0144  # Table S1 SD(V_CRO) = 0.12 (15.7%)
-    etalke ~ 0.0121  # Table S1 SD(ke_CRO) = 0.11 (15.7%)
+    etalkel ~ 0.0121  # Table S1 SD(ke_CRO) = 0.11 (15.7%)
     etalk12 ~ 0.0144  # Table S1 SD(k12_CRO) = 0.12 (37.8%)
     etalk21 ~ 0.0144  # Table S1 SD(k21_CRO) = 0.12 (54.3%)
-    etalkct ~ 7.4529  # Table S1 SD(kct_CRO) = 2.73 (13.5%)
-    etalkt ~ 0.7225  # Table S1 SD(kt_CRO) = 0.85 (21.7%)
-    etalkf ~ 0.1225  # Table S1 SD(kf_CRO) = 0.35 (50.7%)
+    etalk_central_transit1 ~ 7.4529  # Table S1 SD(kct_CRO) = 2.73 (13.5%)
+    etalktr_intestine ~ 0.7225  # Table S1 SD(kt_CRO) = 0.85 (21.7%)
+    etalkfeces ~ 0.1225  # Table S1 SD(kf_CRO) = 0.35 (50.7%)
     etalkt_dav ~ fixed(0.1156)  # Table S1 SD(kt_DAV132) = 0.34, from Khoudour et al.
     etalkcharc ~ fixed(2.0164)  # Table S1 SD(kcharc) = 1.42, from Khoudour et al.
-    etalkad ~ 3.4969  # Table S1 SD(kad_CRO) = 1.87 (27.9%)
+    etalk_adsorption_charcoal ~ 3.4969  # Table S1 SD(kad_CRO) = 1.87 (27.9%)
     etalrbase ~ 0.0121  # Table S4 SD(SI0) = 0.11 (8.4%)
     etalkout ~ 0.1521  # Table S4 SD(kout_S) = 0.39 (27.9%)
     etalemax ~ 1.44  # Table S4 SD(Emax_CRO) = 1.20 (21.9%)
@@ -166,27 +161,27 @@ Olivares_2025_ceftriaxone_microbiota <- function() {
 
     # Individual parameters
     vc <- exp(lvc + etalvc)
-    ke <- exp(lke + etalke)
+    kel <- exp(lkel + etalkel)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
-    kct <- exp(lkct + etalkct)
-    kt <- exp(lkt + etalkt)
-    kf <- exp(lkf + etalkf)
+    k_central_transit1 <- exp(lk_central_transit1 + etalk_central_transit1)
+    ktr_intestine <- exp(lktr_intestine + etalktr_intestine)
+    kfeces <- exp(lkfeces + etalkfeces)
     kt_dav <- exp(lkt_dav + etalkt_dav)
     kcharc <- exp(lkcharc + etalkcharc)
-    kad <- exp(lkad + etalkad)
+    k_adsorption_charcoal <- exp(lk_adsorption_charcoal + etalk_adsorption_charcoal)
     rbase <- exp(lrbase + etalrbase)
     kout <- exp(lkout + etalkout)
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50)
 
     # Ceftriaxone disposition and intestinal transit to feces
-    d/dt(central) <- k21 * peripheral1 - (ke + k12 + kct) * central
+    d/dt(central) <- k21 * peripheral1 - (kel + k12 + k_central_transit1) * central
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(transit1) <- kct * central - kt * transit1
-    d/dt(transit2) <- kt * transit1 - kt * transit2
-    d/dt(transit3) <- kt * transit2 - kt * transit3
-    d/dt(feces) <- kt * transit3 - kf * feces - kad * charcoal * feces
+    d/dt(transit1) <- k_central_transit1 * central - ktr_intestine * transit1
+    d/dt(transit2) <- ktr_intestine * transit1 - ktr_intestine * transit2
+    d/dt(transit3) <- ktr_intestine * transit2 - ktr_intestine * transit3
+    d/dt(feces) <- ktr_intestine * transit3 - kfeces * feces - k_adsorption_charcoal * charcoal * feces
 
     # DAV132 activated-charcoal delivery and elimination (inert unless dosed)
     d/dt(dav_transit1) <- -kt_dav * dav_transit1

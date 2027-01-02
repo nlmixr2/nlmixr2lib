@@ -101,7 +101,7 @@ comment naming its source location. The table below collects them.
 | `etab1_pr` | 9.90 | Rohatagi 2008 Table 3, intersubject variability omega^2 (SE 1.21) |
 | `P = 1 - exp(-h * dT)`; `h = h0 * lambda^PR`; `T50 = log(2)/h` | n/a | Rohatagi 2008 equations 10, 11, 12 |
 | `lh0_remd` | log(2.08) | Rohatagi 2008 Table 4, h0 = 2.08 1/h (SE 0.21) |
-| `lambda_remd` | 0.201 | Rohatagi 2008 Table 4, lambda (SE 0.011) |
+| `ratio_haz_remd_pain_relief` | 0.201 | Rohatagi 2008 Table 4, lambda (SE 0.011) |
 | `P(MPR) = P0 + (Pmax - P0) * Dose/(Dose + D50PMPR)` | n/a | Rohatagi 2008 equation 13 |
 | `logitp0_mpr` | qlogis(0.16) | Rohatagi 2008 Table 5, P0 = 16% (95% CI 10, 26) |
 | `logitpmax_mpr` | qlogis(0.72) | Rohatagi 2008 Table 5, Pmax = 72% (95% CI 59, 83) |
@@ -360,7 +360,7 @@ ui <- rxode2::rxode(mod)
 theta <- setNames(ui$iniDf$est, ui$iniDf$name)
 
 h0     <- exp(theta[["lh0_remd"]])
-lambda <- theta[["lambda_remd"]]
+lambda <- theta[["ratio_haz_remd_pain_relief"]]
 
 haz_tab <- tidyr::crossing(
   PR    = 0:4,
@@ -529,7 +529,7 @@ conc_obj <- PKNCA::PKNCAconc(
 )
 
 dose_df <- events |>
-  dplyr::filter(evid == 1) |>
+  dplyr::filter(evid == 1, dose_mg > 0) |>
   dplyr::select(id, time, amt, treatment)
 
 dose_obj <- PKNCA::PKNCAdose(

@@ -421,7 +421,7 @@ or the covariate effects.
   found at the time of extraction.
 - **Concomitant atazanavir indicator.** A new canonical covariate
   `CONMED_ATAZANAVIR` was registered alongside this model in
-  `inst/references/covariate-columns.md`. The full INN spelling
+  `data-raw/registers/covariates/`. The full INN spelling
   (rather than the natural HIV abbreviation `ATV`) was chosen so the
   column name does not collide with the legacy atorvastatin slot in
   the `CONMED_<drug>_DOSE` family (now also spelled out as

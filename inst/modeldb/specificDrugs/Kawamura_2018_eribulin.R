@@ -32,8 +32,6 @@ Kawamura_2018_eribulin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkprol")
-
   compartmentData <- list(
     central = list(analyte = "Eribulin", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "Eribulin", units = "mg", specimen = "plasma", verified = FALSE),
@@ -135,10 +133,10 @@ Kawamura_2018_eribulin <- function() {
     # PD layer -- Friberg-style myelosuppression model estimated on the 401-
     # patient cohort by Kawamura 2018. Final parameter estimates from Table 2.
     # =========================================================================
-    lkprol <- log(0.0377); label("Kprol: neutrophil proliferation rate constant (1/h)")           # Kawamura 2018 Table 2: tvKprol = 0.0377 (bootstrap 95% CI 0.0303-0.0472)
+    lkgrow <- log(0.0377); label("Kprol: neutrophil proliferation rate constant (1/h)")           # Kawamura 2018 Table 2: tvKprol = 0.0377 (bootstrap 95% CI 0.0303-0.0472)
     lmtt   <- log(104.5);  label("MTT: mean transit time through neutrophil maturation chain (h)") # Kawamura 2018 Table 2: tvMTT   = 104.5  (bootstrap 95% CI 82.1-124.1)
     lkout  <- log(0.0295); label("Kout: circulating-neutrophil elimination rate constant (1/h)")  # Kawamura 2018 Table 2: tvKout  = 0.0295 (bootstrap 95% CI 0.0142-0.0489)
-    lgamma <- log(0.203);  label("Gamma: feedback exponent on (BNEU/circ) (unitless)")            # Kawamura 2018 Table 2: tvGamma = 0.203  (bootstrap 95% CI 0.157-0.239)
+    lpow_feedback <- log(0.203);  label("Gamma: feedback exponent on (BNEU/circ) (unitless)")            # Kawamura 2018 Table 2: tvGamma = 0.203  (bootstrap 95% CI 0.157-0.239)
     lslope <- log(0.0413); label("Slope: linear drug-effect coefficient on eribulin concentration (mL/ng)") # Kawamura 2018 Table 2: tvSlope = 0.0413 (bootstrap 95% CI 0.0320-0.0496)
 
     # Covariate effects on PD parameters -- Kawamura 2018 Table 2 (point estimates) and
@@ -147,15 +145,15 @@ Kawamura_2018_eribulin <- function() {
     #   Kprol = tvKprol * (ALB/4)^thetaALBKprol * (1 + BNEU3 * thetaBNEU3Kprol)
     #   Kout  = tvKout  * (ALB/4)^thetaALBKout
     # where BNEU3 = 1 if baseline NEUT < 3000 cells/uL, else 0.
-    cov_alb_kprol   <- -0.759; label("Power exponent of ALB on Kprol; negative -> low albumin raises Kprol (unitless)") # Kawamura 2018 Table 2: thetaALBKprol  = -0.759 (bootstrap 95% CI -1.110 to -0.427)
+    cov_alb_kgrow   <- -0.759; label("Power exponent of ALB on Kprol; negative -> low albumin raises Kprol (unitless)") # Kawamura 2018 Table 2: thetaALBKprol  = -0.759 (bootstrap 95% CI -1.110 to -0.427)
     cov_alb_mtt     <-  0.605; label("Power exponent of ALB on MTT; positive -> low albumin shortens MTT (unitless)")    # Kawamura 2018 Table 2: thetaALBMTT    =  0.605 (bootstrap 95% CI 0.278 to 0.973)
     cov_alb_kout    <-  0.357; label("Power exponent of ALB on Kout; positive -> low albumin lowers Kout (unitless)")    # Kawamura 2018 Table 2: thetaALBKout   =  0.357 (bootstrap 95% CI -0.144 to 0.950; CI crosses zero)
-    cov_bneu3_kprol <-  0.0704; label("Additive multiplier of (NEUT<3000) on Kprol via (1 + BNEU3*theta) (unitless)")    # Kawamura 2018 Table 2: thetaBNEU3Kprol =  0.0704 (bootstrap 95% CI 0.0432 to 0.0953)
+    cov_bneu3_kgrow <-  0.0704; label("Additive multiplier of (NEUT<3000) on Kprol via (1 + BNEU3*theta) (unitless)")    # Kawamura 2018 Table 2: thetaBNEU3Kprol =  0.0704 (bootstrap 95% CI 0.0432 to 0.0953)
 
     # IIV -- Kawamura 2018 Table 2 reports omega^2 directly as variances on the
     # log-eta scale (parameters are log-transformed structural thetas, IIV is
     # exp(eta) multiplicative). No IIV reported on MTT or Gamma.
-    etalkprol ~ 0.00417  # Kawamura 2018 Table 2: omega2_Kprol = 0.00417
+    etalkgrow ~ 0.00417  # Kawamura 2018 Table 2: omega2_Kprol = 0.00417
     etalkout  ~ 0.374    # Kawamura 2018 Table 2: omega2_Kout  = 0.374
     etalslope ~ 0.163    # Kawamura 2018 Table 2: omega2_slope = 0.163
 
@@ -197,10 +195,10 @@ Kawamura_2018_eribulin <- function() {
     # ---- PD individual parameters with covariate effects ----
     # BNEU3 binary indicator: 1 if baseline NEUT below the 3000 cells/uL threshold, else 0.
     bneu3  <- (NEUT < 3000)
-    kprol  <- exp(lkprol + etalkprol) * (alb_gdL/4)^cov_alb_kprol * (1 + bneu3 * cov_bneu3_kprol)
+    kgrow  <- exp(lkgrow + etalkgrow) * (alb_gdL/4)^cov_alb_kgrow * (1 + bneu3 * cov_bneu3_kgrow)
     mtt    <- exp(lmtt)               * (alb_gdL/4)^cov_alb_mtt
     kout   <- exp(lkout  + etalkout)  * (alb_gdL/4)^cov_alb_kout
-    gamma  <- exp(lgamma)
+    pow_feedback  <- exp(lpow_feedback)
     slope  <- exp(lslope + etalslope)
     ktr    <- 4 / mtt
 
@@ -233,7 +231,7 @@ Kawamura_2018_eribulin <- function() {
     #   circ = Neu (circulating neutrophils, observed)
     # Feedback term uses the per-subject baseline neutrophil count NEUT (paper's
     # BNEU) in the ratio (BNEU/Neu)^Gamma.
-    d/dt(precursor1) <- kprol * precursor1 * (1 - edrug) * (NEUT / circ)^gamma - ktr * precursor1
+    d/dt(precursor1) <- kgrow * precursor1 * (1 - edrug) * (NEUT / circ)^pow_feedback - ktr * precursor1
     d/dt(precursor2) <- ktr   * precursor1 - ktr * precursor2
     d/dt(precursor3) <- ktr   * precursor2 - ktr * precursor3
     d/dt(precursor4) <- ktr   * precursor3 - ktr * precursor4

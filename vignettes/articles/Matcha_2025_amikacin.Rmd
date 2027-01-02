@@ -901,7 +901,7 @@ stopifnot(all(ceilings$ceiling_pct > 40), all(ceilings$ceiling_pct < 50))
   canonical `PNA` covariate column in nlmixr2lib is in months, so the model file
   converts internally with `PNA_days = PNA * 30.4375`, following the
   reparameterisation precedent recorded for Zhao 2018 in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.
 * **Eq. 8 is not monotone below 1.16 days.** The reference-creatinine equation
   has an interior minimum at `PNA = (0.14545 / 0.13482)^2` = 1.164 days, so
   between the cohort's earliest sampling time (0.62 days) and that point

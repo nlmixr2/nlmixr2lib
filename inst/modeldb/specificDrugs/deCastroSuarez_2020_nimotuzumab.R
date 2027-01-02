@@ -56,6 +56,8 @@ deCastroSuarez_2020_nimotuzumab <- function() {
     notes = "All 422 serum nimotuzumab concentrations were quantifiable (none below LOQ). Concentrations measured by ELISA capturing nimotuzumab via recombinant EGFR extracellular domain. Covariate search (body weight, height, age, BSA, CrCL, serum creatinine, total kidney volume, total cyst volume, sex, race) found no covariate statistically significant on any PK parameter; the model is therefore reported without covariate effects."
   )
 
+  paper_specific_parameters <- c("lperipheral1_receptor_total")
+
   ini({
     # Structural PK parameters - Castro-Suarez 2020 Table 2 (final model). Reference body weight 65 kg.
     lcl    <- log(9.64e-3); label("Linear (non-target-mediated) clearance CL at typical mediator A3 = 1 (L/h)") # Castro-Suarez 2020 Table 2: CL = 9.64e-3 L/h
@@ -66,8 +68,8 @@ deCastroSuarez_2020_nimotuzumab <- function() {
     # QSS TMDD parameters - shared Kss in both compartments, separate Rtot / Rtotp.
     lkss   <- log(15.5);    label("Quasi-steady-state binding constant of nimotuzumab to EGFR, Kss (mg/L)")        # Castro-Suarez 2020 Table 2: Kss = 15.5 mg/L
     lkint  <- log(4.94e-3); label("First-order internalization rate of nimotuzumab-EGFR complex, kint (1/h)")     # Castro-Suarez 2020 Table 2: kint = 4.94e-3 1/h
-    lrtot  <- log(1.05e-2); label("Apparent EGFR concentration in central compartment, Rtot (mg/L)")              # Castro-Suarez 2020 Table 2: Rtot = 1.05e-2 mg/L
-    lrtotp <- log(956);     label("Apparent EGFR concentration in peripheral compartment, Rtotp (mg/L)")          # Castro-Suarez 2020 Table 2: Rtotp = 956 mg/L
+    ltarget_total  <- log(1.05e-2); label("Apparent EGFR concentration in central compartment, Rtot (mg/L)")              # Castro-Suarez 2020 Table 2: Rtot = 1.05e-2 mg/L
+    lperipheral1_receptor_total <- log(956);     label("Apparent EGFR concentration in peripheral compartment, Rtotp (mg/L)")          # Castro-Suarez 2020 Table 2: Rtotp = 956 mg/L
 
     # Mediator turnover parameters - sigmoid Emax stimulation of non-specific CL by free central nimotuzumab.
     # Hill coefficient gamma is fixed at 1 (it appears in equation (3) of the paper but is absent from
@@ -75,13 +77,13 @@ deCastroSuarez_2020_nimotuzumab <- function() {
     # ksyn = kout * A3(0) = kout so kin and kout share the same value.
     lkout  <- log(1.33e-2); label("First-order degradation rate of mediator, kout; kin = kout x A3(0) = kout (1/h)") # Castro-Suarez 2020 Table 2: kout = 1.33e-2 1/h
     lsmax  <- log(3.18);    label("Maximal stimulation of non-specific CL by mediator, Smax (unitless)")          # Castro-Suarez 2020 Table 2: Smax = 3.18
-    ls50   <- log(8.57);    label("Free nimotuzumab concentration achieving half of Smax, S50 (mg/L)")             # Castro-Suarez 2020 Table 2: S50 = 8.57 mg/L
+    lec50_mediator_synthesis   <- log(8.57);    label("Free nimotuzumab concentration achieving half of Smax, S50 (mg/L)")             # Castro-Suarez 2020 Table 2: S50 = 8.57 mg/L
 
     # Inter-individual variability - statistically significant only on Rtotp and Kout. Exponential
     # (log-normal) IIV. omega^2 = log(CV^2 + 1):
     #   135% CV -> omega^2 = log(1.35^2 + 1) = 1.0376
     #   197% CV -> omega^2 = log(1.97^2 + 1) = 1.5853
-    etalrtotp ~ log(1 + 1.35^2)  # Castro-Suarez 2020 Table 2: Rtotp IIV 135% CV (eta-shrinkage 14%)
+    etalperipheral1_receptor_total ~ log(1 + 1.35^2)  # Castro-Suarez 2020 Table 2: Rtotp IIV 135% CV (eta-shrinkage 14%)
     etalkout  ~ 1.5853  # Castro-Suarez 2020 Table 2: Kout  IIV 197% CV (eta-shrinkage 21%)
 
     # Residual error: additive on the log-transformed observations, reported
@@ -100,11 +102,11 @@ deCastroSuarez_2020_nimotuzumab <- function() {
     vp    <- exp(lvp)
     kss   <- exp(lkss)
     kint  <- exp(lkint)
-    rtot  <- exp(lrtot)
-    rtotp <- exp(lrtotp + etalrtotp)
+    target_total  <- exp(ltarget_total)
+    peripheral1_receptor_total <- exp(lperipheral1_receptor_total + etalperipheral1_receptor_total)
     kout  <- exp(lkout  + etalkout)
     smax  <- exp(lsmax)
-    s50   <- exp(ls50)
+    ec50_mediator_synthesis   <- exp(lec50_mediator_synthesis)
 
     # kin from steady-state condition on the mediator (Castro-Suarez 2020 §2.3, equation (3) initial
     # conditions): A3(0) = 1 and dA3/dt = 0 at baseline imply kin = kout * A3(0) = kout.
@@ -122,16 +124,16 @@ deCastroSuarez_2020_nimotuzumab <- function() {
     # Free concentration cfree solves: ctot = cfree + R * cfree / (Kss + cfree), giving the closed form
     #   cfree = 0.5 * ((ctot - R - Kss) + sqrt((ctot - R - Kss)^2 + 4 * Kss * ctot))
     # which is the standard QSS-TMDD algebraic free-drug solution (Gibiansky et al. 2008).
-    ctot1 <- central / vc
-    disc1 <- ctot1 - rtot - kss
-    c1f   <- 0.5 * (disc1 + sqrt(disc1 * disc1 + 4 * kss * ctot1))
+    Cc_total <- central / vc
+    disc1 <- Cc_total - target_total - kss
+    Cc_unbound   <- 0.5 * (disc1 + sqrt(disc1 * disc1 + 4 * kss * Cc_total))
 
-    ctot2 <- peripheral1 / vp
-    disc2 <- ctot2 - rtotp - kss
-    c2f   <- 0.5 * (disc2 + sqrt(disc2 * disc2 + 4 * kss * ctot2))
+    peripheral1_total <- peripheral1 / vp
+    disc2 <- peripheral1_total - peripheral1_receptor_total - kss
+    peripheral1_unbound   <- 0.5 * (disc2 + sqrt(disc2 * disc2 + 4 * kss * peripheral1_total))
 
     # Internalized (bound) drug amount in central compartment, used by the kint elimination term.
-    bound1 <- vc * rtot * c1f / (kss + c1f)
+    central_bound <- vc * target_total * Cc_unbound / (kss + Cc_unbound)
 
     # ---- ODEs (Castro-Suarez 2020 equations (1)-(3)) ----
     # central tracks the TOTAL nimotuzumab amount in central compartment (mg); the dose enters here.
@@ -139,16 +141,16 @@ deCastroSuarez_2020_nimotuzumab <- function() {
     # Distribution between central <-> peripheral is on FREE drug only.
     # kint elimination is on the bound complex amount in central; no kint elimination from peripheral
     # (paper §2.3: "No elimination process of the complex was assumed from the peripheral compartment").
-    d/dt(central)     <- -cl * effect * c1f - q * c1f + q * c2f - kint * bound1
-    d/dt(peripheral1) <-  q * c1f - q * c2f
+    d/dt(central)     <- -cl * effect * Cc_unbound - q * Cc_unbound + q * peripheral1_unbound - kint * central_bound
+    d/dt(peripheral1) <-  q * Cc_unbound - q * peripheral1_unbound
 
     # Mediator (effect): zero-order synthesis kin stimulated by a sigmoid Emax of free central drug
     # (gamma fixed at 1 -> hyperbolic Emax), and first-order degradation by kout.
-    d/dt(effect)      <-  kin * (1 + smax * c1f / (s50 + c1f)) - kout * effect
+    d/dt(effect)      <-  kin * (1 + smax * Cc_unbound / (ec50_mediator_synthesis + Cc_unbound)) - kout * effect
 
     # Observation: total nimotuzumab concentration in serum (free + EGFR-bound), measured by the
     # receptor-binding ELISA. Total = ctot1 by construction of the QSS solution.
-    Cc <- ctot1
+    Cc <- Cc_total
     Cc ~ lnorm(expSd)
   })
 }

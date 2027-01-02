@@ -340,7 +340,7 @@ Chen_2021_lorlatinib <- function() {
     # confounding effect observed between BWT and sex." The NONMEM
     # control stream ListS1 encodes these as fixed literal exponents
     # (no THETA slot). Wrapped in fixed() per fixed-parameter
-    # conventions (parameter-names.md 'Fixed parameters').
+    # conventions (data-raw/registers/parameters/ 'Fixed parameters').
     # ---------------------------------------------------------------------
     cov_wt_cl <- fixed(0.75) ; label("Body-weight allometric exponent on CL (unitless)")                                                        # Chen 2021 NONMEM ListS1: TVCLI = THETA(1)*(BWT/70)**0.75; TVCLMX = THETA(9)*(BWT/70)**0.75
     cov_wt_vc <- fixed(1.0)  ; label("Body-weight allometric exponent on V2 (unitless)")                                                        # Chen 2021 NONMEM ListS1: TVV2 = THETA(2)*(BWT/70)

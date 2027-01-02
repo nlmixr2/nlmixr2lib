@@ -98,13 +98,13 @@ collected here.
 | PD `etalkin + etalkout + etalimax` | variances 0.087, 0.155, 0.163; correlations -0.0544, 0.528, -0.219 | Table S17 footnote |
 | PD `propSd_chmwk` | 0.449 | Table S17 'Proportional Error (%)' |
 | PK/PD equations | one compartment, first-order absorption; `d/dt(chmwk) = Kin (1 - Imax C^g/(IC50^g + C^g)) - Kout chmwk` | Main text Results; Table S17 |
-| Rate `lbase` | log(2.01) | Table S18 'Intercept' |
-| Rate `cov_haerate_bl_base` | 0.697 | Table S18 'Effect HAE Frequency at Baseline on Intercept' |
+| Rate `lrbase` | log(2.01) | Table S18 'Intercept' |
+| Rate `cov_haerate_bl_rbase` | 0.697 | Table S18 'Effect HAE Frequency at Baseline on Intercept' |
 | Rate `slope_pbo` | -0.0824 1/month | Table S18 'Placebo Effect' |
 | Rate `emax` | -3.74 | Table S18 'Emax' |
 | Rate `lec50` | log(4.03 ug/mL) | Table S18 'EC50' |
 | Rate `lkdelay` | log(0.613 1/month) | Table S18 'Delay (month-1)' |
-| Rate `etalbase`, `etaemax` | 0.3057, 1.704 | Table S18 IIV 59.8%, 212.0% as log(1 + CV^2) |
+| Rate `etalrbase`, `etaemax` | 0.3057, 1.704 | Table S18 IIV 59.8%, 212.0% as log(1 + CV^2) |
 | Rate equation | see "Monthly attack rate" below | Main text Results; reconstructed |
 | Attack-free `e0`, `emax`, `lec50`, `hill` | 14.0 d, 104.2 d, log(562.1), 2.95 | Table S22; Equation 2 |
 | Concomitant-medication logits | see the model files | Digitised from Figures S42-S44 |

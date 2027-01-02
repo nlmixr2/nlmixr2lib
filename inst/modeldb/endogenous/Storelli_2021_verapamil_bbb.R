@@ -39,7 +39,7 @@ Storelli_2021_verapamil_bbb <- function() {
   # `central` is the canonical blood/plasma compartment (held as a forcing
   # function). The four brain microvascular endothelial cell (BMEC) and
   # brain states have no canonical analogue in the register, so each is
-  # declared paper-specific (see inst/references/compartment-names.md,
+  # declared paper-specific (see data-raw/registers/compartments/,
   # "Paper-specific compartments").
   paper_specific_compartments <- c(
     "apical_membrane",
@@ -47,8 +47,6 @@ Storelli_2021_verapamil_bbb <- function() {
     "basal_membrane",
     "brain"
   )
-  paper_specific_parameters <- c("cli")
-
   compartmentData <- list(
     central = list(
       analyte = "verapamil (total blood)",
@@ -92,16 +90,16 @@ Storelli_2021_verapamil_bbb <- function() {
 
   ini({
     # ---- Unbound fractions and blood-to-plasma ratio (Table S1) ----
-    fu_p <- fixed(0.12)
+    fu_plasma <- fixed(0.12)
     label("Fraction unbound in plasma (unitless)")
     # Table S1, verapamil fu,p = 0.12
     bpr <- fixed(0.65)
     label("Blood-to-plasma concentration ratio (unitless)")
     # Table S1, verapamil B:P = 0.65
-    fu_m <- fixed(0.0005)
+    fu_membrane <- fixed(0.0005)
     label("Fraction unbound in the BMEC membranes (unitless)")
     # Table S1, verapamil fu,m = 0.0005 (mean of in vitro estimates, Table 2)
-    fu_c <- fixed(0.033)
+    fu_cellular <- fixed(0.033)
     label("Fraction unbound in the BMEC intracellular compartment (unitless)")
     # Table S1, verapamil fu,cell = 0.033 (measured by ultrafiltration)
     fu_brain <- fixed(0.053)
@@ -109,7 +107,7 @@ Storelli_2021_verapamil_bbb <- function() {
     # Table S1, verapamil fu,brain = 0.053 (measured, lysosomal-trapping corrected)
 
     # ---- In vivo (IVIV-extrapolated) clearances (Table 2, mean) ----
-    cli <- fixed(179)
+    ps_dif_bbb <- fixed(179)
     label("In vivo passive unbound diffusion clearance into/out of the membranes, CLi = CLo (mL/min)")
     # Table 2, verapamil IVIV-extrapolated CLi = 179 mL/min (CLo = CLi, Eq 7)
     cl_pgp <- fixed(1014)
@@ -135,29 +133,29 @@ Storelli_2021_verapamil_bbb <- function() {
     v_bm <- 0.05 * v_c
     # Passive diffusion into and out of the membranes are equal in vivo
     # (no microvilli on the luminal BBB membrane; Methods).
-    clo <- cli
+    clo <- ps_dif_bbb
 
     # ---- Unbound concentrations driving each flux ----
     # Unbound plasma concentration = total blood conc / B:P * fu,p.
-    Cu_blood <- central * fu_p / bpr
-    Cu_am <- apical_membrane * fu_m / v_am
-    Cu_c <- cellular * fu_c / v_c
-    Cu_bm <- basal_membrane * fu_m / v_bm
-    Cu_brain <- brain * fu_brain / v_brain
+    c_blood_unbound <- central * fu_plasma / bpr
+    c_apical_membrane_unbound <- apical_membrane * fu_membrane / v_am
+    c_cellular_unbound <- cellular * fu_cellular / v_c
+    c_basal_membrane_unbound <- basal_membrane * fu_membrane / v_bm
+    c_brain_unbound <- brain * fu_brain / v_brain
 
     # ---- ODEs (supplementary differential equations) ----
     # Blood is a forcing function held at the dosed concentration.
     d/dt(central) <- 0
     d/dt(apical_membrane) <-
-      cli * (Cu_blood + Cu_c) - 2 * clo * Cu_am - cl_pgp * Cu_am
+      ps_dif_bbb * (c_blood_unbound + c_cellular_unbound) - 2 * clo * c_apical_membrane_unbound - cl_pgp * c_apical_membrane_unbound
     d/dt(cellular) <-
-      -2 * cli * Cu_c + clo * (Cu_am + Cu_bm)
+      -2 * ps_dif_bbb * c_cellular_unbound + clo * (c_apical_membrane_unbound + c_basal_membrane_unbound)
     d/dt(basal_membrane) <-
-      cli * (Cu_c + Cu_brain) - 2 * clo * Cu_bm
+      ps_dif_bbb * (c_cellular_unbound + c_brain_unbound) - 2 * clo * c_basal_membrane_unbound
     d/dt(brain) <-
-      clo * Cu_bm - cli * Cu_brain
+      clo * c_basal_membrane_unbound - ps_dif_bbb * c_brain_unbound
 
     # ---- Output: steady-state unbound brain-to-plasma ratio ----
-    Kpuu <- Cu_brain / Cu_blood
+    Kpuu <- c_brain_unbound / c_blood_unbound
   })
 }

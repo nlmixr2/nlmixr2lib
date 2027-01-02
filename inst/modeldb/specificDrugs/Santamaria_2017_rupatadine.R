@@ -106,7 +106,7 @@ Santamaria_2017_rupatadine <- function() {
     # is carried by cov_wt_cl, which in this model has units of L/h rather than
     # the dimensionless exponent it carries in allometric models. This
     # positive-intercept-plus-covariate-term encoding is the form prescribed by
-    # inst/references/parameter-names.md ('Covariate-expression shape tokens',
+    # data-raw/registers/parameters/ ('Covariate-expression shape tokens',
     # <param>_int entry); the precedent in the registry is
     # Blair_2004_raltitrexed.R (cl <- (exp(lcl) + cov_crcl_cl * CRCL) * exp(etalcl)).
     lcl <- log(225)

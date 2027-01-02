@@ -98,6 +98,6 @@ Wilson_2024_phenoxymethylpenicillin <- function() {
     # Output equation Y(1) = X(2) / V: total serum concentration.
     Cc <- central / vc
     # Free serum concentration used for the fT > MIC target attainment.
-    Cu <- Cc * fu
+    Cc_unbound <- Cc * fu
   })
 }

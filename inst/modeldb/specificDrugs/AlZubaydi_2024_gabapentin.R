@@ -159,7 +159,7 @@ AlZubaydi_2024_gabapentin <- function() {
         "against the covariate model, i.e. no improvement.",
         "Table 1: 26 of 82 (31.7%) with type 2 diabetes, determined from",
         "admission notes. Name is a documentation-only placeholder; it is not",
-        "a ratified canonical in inst/references/covariate-columns.md because",
+        "a ratified canonical in data-raw/registers/covariates/ because",
         "the paper publishes no point estimate for the effect."
       ),
       source_name = "Type 2 diabetes"

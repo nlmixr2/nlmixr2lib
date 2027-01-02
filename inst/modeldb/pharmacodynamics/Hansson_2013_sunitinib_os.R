@@ -94,9 +94,9 @@ Hansson_2013_sunitinib_os <- function() {
     # ----------------------------------------------------------------------
 
     # Weibull scale (lambda).
-    llam_haz  <- log(0.0079 / 168); label("Weibull baseline-hazard scale lambda; Hansson 2013 Table 2 row 'lambda (/week) = 0.0079' (1/h)") # Table 2 lambda = 0.0079/week (RSE 55%); converted /168 -> 4.7024e-5 /h
+    lhaz_rate  <- log(0.0079 / 168); label("Weibull baseline-hazard scale lambda; Hansson 2013 Table 2 row 'lambda (/week) = 0.0079' (1/h)") # Table 2 lambda = 0.0079/week (RSE 55%); converted /168 -> 4.7024e-5 /h
     # Weibull shape (alpha).
-    lalfa_haz <- log(1.15);         label("Weibull baseline-hazard shape alpha; Hansson 2013 Table 2 row 'alpha' (unitless)")              # Table 2 alpha = 1.15 (RSE 9.1%)
+    lhaz_shape <- log(1.15);         label("Weibull baseline-hazard shape alpha; Hansson 2013 Table 2 row 'alpha' (unitless)")              # Table 2 alpha = 1.15 (RSE 9.1%)
 
     # Log-linear hazard modulators.
     cov_neut_haz     <- 4.76;     label("Hazard log-linear coefficient on ANC; Hansson 2013 Table 2 row 'beta1 ANC (l/.10^9)' (L/10^9 cells)") # Table 2 beta1 ANC = 4.76 (RSE 31%)
@@ -106,10 +106,10 @@ Hansson_2013_sunitinib_os <- function() {
     # Censoring Weibull (used for forward dropout simulation). Fixed in
     # this model file (the paper does not report estimated uncertainty in
     # a way that would parameterise the dropout sub-model separately;
-    # values are point-only). Wrapped in fixed() per parameter-names.md
+    # values are point-only). Wrapped in fixed() per data-raw/registers/parameters/
     # 'Fixed parameters' guidance.
-    llamcens_haz  <- fixed(log(0.0019 / 168)); label("Censoring Weibull scale lambda_cens; Hansson 2013 Table 2 row 'lambda_cens (/week) = 0.0019' (1/h)") # Table 2 lambda_cens = 0.0019/week (RSE 6.6%); converted /168 -> 1.131e-5 /h
-    lalfacens_haz <- fixed(log(1.27));         label("Censoring Weibull shape alpha_cens; Hansson 2013 Table 2 row 'alpha_cens' (unitless)")               # Table 2 alpha_cens = 1.27 (RSE 44%)
+    lhaz_rate_cens  <- fixed(log(0.0019 / 168)); label("Censoring Weibull scale lambda_cens; Hansson 2013 Table 2 row 'lambda_cens (/week) = 0.0019' (1/h)") # Table 2 lambda_cens = 0.0019/week (RSE 6.6%); converted /168 -> 1.131e-5 /h
+    lhaz_shape_cens <- fixed(log(1.27));         label("Censoring Weibull shape alpha_cens; Hansson 2013 Table 2 row 'alpha_cens' (unitless)")               # Table 2 alpha_cens = 1.27 (RSE 44%)
 
     # ----------------------------------------------------------------------
     # IIV. The paper does not report estimated IIV for the OS hazard
@@ -128,17 +128,17 @@ Hansson_2013_sunitinib_os <- function() {
 
   model({
     # Back-transformed structural parameters
-    lam_haz       <- exp(llam_haz)
-    alfa_haz      <- exp(lalfa_haz)
-    lamcens_haz   <- exp(llamcens_haz)
-    alfacens_haz  <- exp(lalfacens_haz)
+    haz_rate       <- exp(lhaz_rate)
+    haz_shape      <- exp(lhaz_shape)
+    haz_rate_cens   <- exp(lhaz_rate_cens)
+    haz_shape_cens  <- exp(lhaz_shape_cens)
 
     # Weibull baseline hazard with log-linear covariate modulators.
     # The DEL = 1e-6 small-time offset keeps the (lam * t)^(alpha - 1) term
     # finite at t = 0 without affecting the integrated cumulative hazard.
     # Mirrors the Zecchin_2016_survival convention.
     del <- 1e-6
-    hazard <- lam_haz * alfa_haz * (lam_haz * (t + del))^(alfa_haz - 1) *
+    hazard <- haz_rate * haz_shape * (haz_rate * (t + del))^(haz_shape - 1) *
       exp(cov_neut_haz * NEUT + cov_dbprel_haz * DBP_REL + cov_tumor_haz * TUMSZ)
 
     # Cumulative hazard and survival probability (death).
@@ -147,7 +147,7 @@ Hansson_2013_sunitinib_os <- function() {
     sur          <- exp(-cumhaz)
 
     # Censoring Weibull (no covariate modulators).
-    hazard_cens <- lamcens_haz * alfacens_haz * (lamcens_haz * (t + del))^(alfacens_haz - 1)
+    hazard_cens <- haz_rate_cens * haz_shape_cens * (haz_rate_cens * (t + del))^(haz_shape_cens - 1)
     d/dt(cumhaz_cens) <- hazard_cens
     cumhaz_cens(0)    <- 0
     sur_cens          <- exp(-cumhaz_cens)

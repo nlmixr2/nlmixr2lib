@@ -239,7 +239,7 @@ Passey_2011_tacrolimus <- function() {
     # reference (implicit factor of 1.0). Encoded with two paired binary
     # indicators (CYP3A5_STAR1_HET, CYP3A5_STAR1_HOM) following the
     # SLCO1B1_HAP15_HET / SLCO1B1_HAP15_HOM precedent in
-    # inst/references/covariate-columns.md. Table 3 reports the original
+    # data-raw/registers/covariates/. Table 3 reports the original
     # NONMEM point estimate 1.70 with RSE 3.99% for *1/*3 (bootstrap
     # median 1.69); the published final-model equation in the abstract /
     # Results uses the bootstrap-median 1.69. The original-estimate 1.70

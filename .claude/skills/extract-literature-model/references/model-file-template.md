@@ -5,7 +5,7 @@ Copy this skeleton into `inst/modeldb/<category>/<FirstAuthor>_<Year>_<drug>.R` 
 Related references:
 - `compartment-names.md`, `parameter-names.md` — naming rules.
 - `nonmem-translation.md` — load only when the source is a NONMEM control stream.
-- `covariate-columns.md` (in `inst/references/`) — required register of covariate column names.
+- `data-raw/registers/covariates/` — required register of covariate column names.
 - `verification-checklist.md` — run through after first pass.
 
 ```r
@@ -206,7 +206,7 @@ ini({
   lcl <- log(0.225) ; label("Clearance (L/day)")
 
   # author correspondence (J. Almquist email 2026-04-29);
-  # see tracking/operator_followups.md F12
+  # see author_queries/Almquist_2022_anifrolumab.yaml item q1
   lkdeg <- log(0.0231) ; label("Receptor degradation rate (1/day)")
 
   # operator-extracted from Figure 2 (digitised); ±10% uncertainty

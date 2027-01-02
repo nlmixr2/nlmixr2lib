@@ -44,7 +44,7 @@ Saravanakumar_2026_plozalizumab_human <- function() {
 
     # Residual error -- Equations 23-24, proportional.
     propSd <- 0.16; label("Proportional residual error, plozalizumab concentration (fraction)") # Table S5 PK 'Proportional error (%)' 16
-    propSd_freeCCR2 <- 0.23; label("Proportional residual error, unbound CCR2 (fraction)") # Table S5 RO 'Proportional error (%)' 23
+    propSd_CCR2_unbound <- 0.23; label("Proportional residual error, unbound CCR2 (fraction)") # Table S5 RO 'Proportional error (%)' 23
   })
 
   model({
@@ -65,11 +65,11 @@ Saravanakumar_2026_plozalizumab_human <- function() {
     # Equations 21-22: concentration and unbound CCR2 (MESF); RO (%) is the
     # fractional loss of unbound receptor (Figure 4B).
     Cc <- central / vc
-    freeCCR2 <- rbase_target * (1 - imax * Cc / (ic50 + Cc))
-    RO <- 100 * (1 - freeCCR2 / rbase_target)
+    CCR2_unbound <- rbase_target * (1 - imax * Cc / (ic50 + Cc))
+    RO <- 100 * (1 - CCR2_unbound / rbase_target)
 
     # Equations 23-24
     Cc ~ prop(propSd)
-    freeCCR2 ~ prop(propSd_freeCCR2)
+    CCR2_unbound ~ prop(propSd_CCR2_unbound)
   })
 }

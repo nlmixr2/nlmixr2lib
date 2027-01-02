@@ -50,6 +50,8 @@ Chiesa_2020_treosulfan_success <- function() {
     notes = "Prospective phase II trial, follow-up at least 1 year (median 16 months). The probability of success was fitted to the binary outcome with a generalised linear model in R; logit, probit and complementary log-log links were compared and the complementary log-log had the lowest AIC (Results). Bootstrap (10,000 samples) median of the AUC maximising success 4,876 mg*h/L (95% CI 1,623-10,839)."
   )
 
+  paper_specific_parameters <- c("cloglog_ref")
+
   ini({
     # Linear predictor (Methods): rho = b0 + b1 * logAUC + b2 * logAUC^2,
     # complementary log-log link, so prob = 1 - exp(-exp(rho)). The

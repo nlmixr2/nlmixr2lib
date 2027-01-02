@@ -1,0 +1,361 @@
+---
+title: "Glioblastoma tumor-immune dynamics (Anderson 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Glioblastoma tumor-immune dynamics (Anderson 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Anderson_2023_glioblastoma_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Anderson_2023_glioblastoma_qsp"))$description`
+* Article: <https://doi.org/10.1007/s00285-023-02027-y>
+* Authors' model code: <https://github.com/stepien-lab/glioma-Tcell-MDSC> (MATLAB, v1.0.0)
+
+This is a quantitative systems pharmacology (QSP) model of the glioblastoma
+(GBM) tumor microenvironment. Three coupled ordinary differential equations
+track the glioma cell count (`glioma`), the activated CD3+ T cell count
+(`tcell`) and the monocytic myeloid-derived suppressor cell count (`mdsc`).
+The model is *treatment-free*: no drug is administered. Its purpose is to
+identify therapeutic targets, and the paper's bifurcation analysis points to
+the T-cell kill rate, the PD-L1-PD-1 immune checkpoint and MDSC suppression of
+T cells as the levers that can drive the system to the tumor-free equilibrium.
+
+# Population
+
+The model was fit to a single preclinical murine study. CCR2(RFP/WT) /
+CX3CR1(GFP/WT) mice were orthotopically implanted with 35,000 KR158B glioma
+cells into the right cerebral hemisphere. At days 7, 13, 20, 24, 27 and 34
+after implantation, 1-4 mice were euthanized and the glioma, T cell and MDSC
+counts were quantified from 2D immunofluorescence sections, then converted to
+whole-tumor 3D counts assuming a spherical tumor at 10^8 cells/cm^3 (Online
+Resource 1, Sect. 2.1). The 13 structural parameters were estimated by an
+Approximate Bayesian Computation (ABC) rejection method: one million parameter
+sets were sampled uniformly from literature-derived ranges (Table 1), about
+44,000 were accepted against per-cell-type relative-error thresholds, and the
+posterior summary statistics (Table 2) were computed from the smallest-25%
+error subset.
+
+The same information is available programmatically via the model's
+`population` metadata
+(`readModelDb("Anderson_2023_glioblastoma_qsp")()$population`).
+
+# Source trace
+
+Model equations are Eqs (1a-1c) of Anderson 2023; the typical-value parameters
+below are the posterior **means** of Table 2, which are the values the paper
+simulates as its mean trajectory in Fig. 5a. Each `ini()` entry in
+`inst/modeldb/therapeuticArea/Anderson_2023_glioblastoma_qsp.R` carries the
+same provenance as an in-file comment.
+
+| Parameter | Value | Source location |
+|-----------|-------|-----------------|
+| `kgrow_glioma` | 0.272 /day | Table 2 mean (lambda_C) |
+| `popmax_glioma` | 1.87e7 cell | Table 2 mean (Cmax) |
+| `eta_kill` | 1.84e-7 /day/cell | Table 2 mean (eta) |
+| `a_tcell` | 2.48e6 cell/day | Table 2 mean (a_T) |
+| `s_tcell` | 5.73e6 /day/cell | Table 2 mean (s_T) |
+| `slope_inhibition_pdl1_pd1` | 0.223 /cell^2 | Table 2 mean (rho) |
+| `ratio_pdl1_glioma_tcell` | 37.5 (unitless) | Table 2 mean (epsilon_C) |
+| `r_mdsc` | 2.85e-5 /day/cell | Table 2 mean (r) |
+| `d_tcell` | 0.402 /day | Table 2 mean (d_T) |
+| `s_mdsc` | 0.0492 /day | Table 2 mean (s_M) |
+| `vmax_mdsc_expansion` | 2.52e8 cell/day | Table 2 mean (alpha) |
+| `q_mdsc` | 5.09e10 cell | Table 2 mean (q) |
+| `d_mdsc` | 0.258 /day | Table 2 mean (d_M) |
+| `glioma0` | 35,000 cell | Numerical simulations; C(0) = 35,000 |
+| `d/dt(glioma)` | n/a | Eq (1a) |
+| `d/dt(tcell)` | n/a | Eq (1b) |
+| `d/dt(mdsc)` | n/a | Eq (1c) |
+
+## Dimensional analysis
+
+Every state is an absolute cell count and time is in days, so each ODE term
+must evaluate to cells/day:
+
+| Term | Units | Result |
+|------|-------|--------|
+| `kgrow_glioma * glioma * (1 - glioma/popmax_glioma)` | (1/day)(cell)(unitless) | cell/day |
+| `eta_kill * tcell * glioma` | (1/day/cell)(cell)(cell) | cell/day |
+| `a_tcell` | cell/day | cell/day |
+| `s_tcell * tcell * glioma` | (1/day/cell)(cell)(cell) | cell/day |
+| `slope_inhibition_pdl1_pd1 * tcell * (tcell + ratio_pdl1_glioma_tcell*glioma)` | (1/cell^2)(cell)(cell) | unitless |
+| `r_mdsc * tcell * mdsc` | (1/day/cell)(cell)(cell) | cell/day |
+| `d_tcell * tcell` | (1/day)(cell) | cell/day |
+| `s_mdsc * glioma` | (1/day)(cell) | cell/day |
+| `vmax_mdsc_expansion * glioma/(q_mdsc + glioma)` | (cell/day)(unitless) | cell/day |
+| `d_mdsc * mdsc` | (1/day)(cell) | cell/day |
+
+The PD-L1-PD-1 inhibition denominator `1 + slope_inhibition_pdl1_pd1*tcell*(tcell + ratio_pdl1_glioma_tcell*glioma)`
+is unitless, as required for a saturating fraction, so the T-cell
+activation/stimulation term keeps units of cell/day. All terms are consistent.
+
+# Numerical simulation (typical values)
+
+The deterministic typical-value trajectory solves the model from the implanted
+tumor (`glioma = 35,000`, `tcell = 0`, `mdsc = 0`) over 40 days.
+
+```{r typical}
+mod <- readModelDb("Anderson_2023_glioblastoma_qsp")
+ev <- rxode2::et(seq(0, 40, by = 0.25))
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")
+
+# A failed solve returns NA for every state; fail here rather than let a later
+# summary hide it.
+stopifnot(!anyNA(typ$glioma), !anyNA(typ$tcell), !anyNA(typ$mdsc))
+```
+
+```{r fig5-data}
+# Whole-tumor cell-count averages per day, from the authors' deposited data
+# (Online Resource 2, "AVERAGES" blocks). T cells were countable only on days
+# 7, 24, 27 and 34.
+obs <- dplyr::bind_rows(
+  tibble(state = "glioma", day = c(7, 13, 20, 24, 27, 34),
+         count = c(135472, 2346065, 2738529, 1966951, 2554722, 3604055)),
+  tibble(state = "tcell", day = c(7, 24, 27, 34),
+         count = c(66132, 1648322, 5531328, 1440667)),
+  tibble(state = "mdsc", day = c(7, 13, 20, 24, 27, 34),
+         count = c(4913, 318640, 153378, 426057, 332806, 465179))
+)
+```
+
+```{r fig5-typical-plot}
+# Replicates the red "mean / fit" trajectory of Figure 5a of Anderson 2023,
+# overlaid with the experimental averages.
+typ_long <- typ |>
+  tidyr::pivot_longer(c(glioma, tcell, mdsc), names_to = "state", values_to = "count")
+state_labels <- c(glioma = "Glioma cells (C)", tcell = "T cells (T)", mdsc = "MDSCs (M)")
+
+ggplot(typ_long, aes(time, count)) +
+  geom_line(colour = "firebrick", linewidth = 1) +
+  geom_point(data = obs, aes(day, count), colour = "black") +
+  facet_wrap(~state, scales = "free_y", labeller = labeller(state = state_labels)) +
+  labs(
+    x = "Time (days)", y = "Cell count",
+    title = "Figure 5a - typical-value trajectory vs. experimental averages",
+    caption = "Replicates the mean trajectory of Figure 5a of Anderson 2023."
+  )
+```
+
+```{r fig5-regression-gate}
+# Deterministic regression gate. A transcription error in any parameter moves
+# this by tens of percent; the self-consistent solve is reproducible across
+# rxode2 builds, so a tight bound is appropriate.
+glioma_d40 <- typ$glioma[typ$time == 40]
+stopifnot(abs(glioma_d40 / 1.680e7 - 1) < 0.02)
+# The tumor grows toward, but stays below, the carrying capacity Cmax.
+stopifnot(all(typ$glioma <= 1.87e7 * (1 + 1e-6)))
+```
+
+# Positivity and boundedness (Theorems 1-2)
+
+Anderson 2023 proves that solutions starting from non-negative initial
+conditions stay non-negative and remain bounded. The typical-value solve
+honours both.
+
+```{r positivity}
+stopifnot(
+  all(typ$glioma >= 0),
+  all(typ$tcell >= 0),
+  all(typ$mdsc >= 0)
+)
+```
+
+# Tumor-free equilibrium is invariant (Theorem 5)
+
+With no glioma cells the tumor cannot reappear: `glioma = 0` is an invariant
+manifold (`d/dt(glioma) = 0` when `glioma = 0`), on which the T cell pool
+settles to its tumor-free level and MDSCs vanish. Starting from `glioma0 = 0`
+the glioma state stays exactly zero and the other two states reach a steady
+state.
+
+```{r tumor-free}
+tf <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), ev,
+  params = data.frame(glioma0 = 0), returnType = "data.frame"
+)
+stopifnot(
+  max(abs(tf$glioma)) == 0,          # glioma = 0 is exactly invariant
+  all(tf$mdsc >= 0),                 # no MDSC source without a tumor
+  tf$mdsc[tf$time == 40] < 1e-6,     # MDSCs decay to zero
+  # T cells have equilibrated: the last-5-day change is negligible.
+  abs(tf$tcell[tf$time == 40] - tf$tcell[tf$time == 35]) < 1e-3
+)
+```
+
+# Therapeutic targets (Figure 2 bifurcation)
+
+The paper's central result is that only four parameters can drive the tumor to
+extinction: the tumor growth rate `kgrow_glioma`, the T-cell kill rate `eta_kill`,
+the PD-L1-PD-1 inhibition `slope_inhibition_pdl1_pd1` and the MDSC suppression of T cells
+`r_mdsc`. Immunotherapy that raises the effective kill rate (anti-PD-1 /
+anti-PD-L1, which relieves checkpoint inhibition; anti-MDSC agents, which
+relieve `r_mdsc`) collapses the tumor. The checks below reproduce that message
+against the baseline tumorous trajectory.
+
+```{r bifurcation}
+day40 <- function(p) {
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, params = as.data.frame(p),
+                       returnType = "data.frame")
+  stopifnot(!anyNA(s$glioma))
+  s$glioma[s$time == 40]
+}
+
+base_d40 <- day40(data.frame(glioma0 = 35000))
+
+# Enhancing T-cell killing (e.g. relieving immunosuppression) drives the tumor
+# far below its untreated day-40 burden.
+kill_d40 <- day40(data.frame(eta_kill = 1.84e-7 * 20))
+
+# Removing both immunosuppressive mechanisms (ideal checkpoint + MDSC blockade)
+# drives the tumor toward the tumor-free equilibrium.
+free_d40 <- day40(data.frame(slope_inhibition_pdl1_pd1 = 0, r_mdsc = 0))
+
+stopifnot(
+  base_d40 > 1e7,                      # untreated: tumorous
+  kill_d40 < base_d40 / 1e3,           # 20x kill rate: tumor collapses
+  free_d40 < 1                         # no immunosuppression: essentially cleared
+)
+```
+
+# Stochastic cohort (Figure 5a mean)
+
+Anderson 2023 Fig. 5a plots the mean of 10,000 trajectories sampled from the
+ABC posterior distributions (Table 2). The maintainers reproduce this with 200
+parameter sets drawn from the same fitted distributions (200 per the package's
+cohort-size cap; the mean is well-resolved at that size). Rate constants are
+strictly non-negative by definition, so any draw with a non-positive value is
+rejected and redrawn (the Logistic and Normal fits have unbounded left tails).
+
+```{r cohort}
+# Base-R draws are reproducible across machines (unlike rxode2's per-thread
+# RNG), so the cohort and the assertions on it are machine-independent.
+set.seed(20231213)
+n_sub <- 200
+
+draw_sets <- function(k) {
+  data.frame(
+    kgrow_glioma   = rgamma(k, shape = 5.40, scale = 0.050),   # Table 2: Gamma(5.40, 0.050)
+    popmax_glioma = rlogis(k, 1.74e7, 8.89e6),                # Table 2: Logistic(1.74e7, 8.89e6)
+    eta_kill   = rweibull(k, shape = 0.999, scale = 1.84e-7), # Table 2: Weibull(1.84e-7, 0.999)
+    a_tcell    = rlogis(k, 2.48e6, 8.80e5),                # Table 2: Logistic(2.48e6, 8.80e5)
+    s_tcell    = runif(k, 1e2, 1e7),                       # Table 2: Uniform(1e2, 1e7)
+    slope_inhibition_pdl1_pd1     = rexp(k, 1 / 0.223),                       # Table 2: Exponential(mean 0.223)
+    ratio_pdl1_glioma_tcell  = rexp(k, 1 / 37.5),                        # Table 2: Exponential(mean 37.5)
+    r_mdsc     = rgamma(k, shape = 0.801, scale = 3.56e-5),# Table 2: Gamma(0.801, 3.56e-5)
+    d_tcell    = rweibull(k, shape = 1.81, scale = 0.447), # Table 2: Weibull(0.447, 1.81)
+    s_mdsc     = runif(k, 0, 0.1),                         # Table 2: Uniform(0, 0.1)
+    vmax_mdsc_expansion = rlogis(k, 2.52e8, 7.82e7),                # Table 2: Logistic(2.52e8, 7.82e7)
+    q_mdsc     = runif(k, 1e9, 1e11),                      # Table 2: Uniform(1e9, 1e11)
+    d_mdsc     = rnorm(k, 0.258, 0.143)                    # Table 2: Normal(0.258, 0.143)
+  )
+}
+has_nonpos <- function(df) apply(df, 1, function(r) any(r <= 0))
+
+pars <- draw_sets(n_sub)
+while (any(has_nonpos(pars))) {
+  idx <- which(has_nonpos(pars))
+  pars[idx, ] <- draw_sets(length(idx))
+}
+stopifnot(!any(has_nonpos(pars)))
+pars$glioma0 <- 35000
+pars$id <- seq_len(n_sub)
+```
+
+```{r cohort-solve}
+ev_day <- rxode2::et(seq(0, 40, by = 1))
+# The sampled sets are physiologically extreme in the tails; a handful may fail
+# to solve. Declare that around the one solve, count failures, and keep the
+# rest (well under 5%).
+old_opts <- options(nlmixr2lib.expectFailedSubjects = TRUE)
+coh <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_day, params = pars,
+                       returnType = "data.frame")
+options(old_opts)
+
+failed <- unique(coh$sim.id[is.na(coh$glioma)])
+stopifnot(length(failed) / n_sub < 0.05)
+coh_ok <- coh[!coh$sim.id %in% failed, ]
+stopifnot(!anyNA(coh_ok$glioma))
+
+coh_mean <- coh_ok |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    glioma = mean(glioma), tcell = mean(tcell), mdsc = mean(mdsc),
+    .groups = "drop"
+  )
+```
+
+```{r fig5-cohort-plot}
+coh_long <- coh_mean |>
+  tidyr::pivot_longer(c(glioma, tcell, mdsc), names_to = "state", values_to = "count")
+
+ggplot(coh_long, aes(time, count)) +
+  geom_line(colour = "firebrick", linewidth = 1) +
+  geom_point(data = obs, aes(day, count), colour = "black") +
+  facet_wrap(~state, scales = "free_y", labeller = labeller(state = state_labels)) +
+  labs(
+    x = "Time (days)", y = "Mean cell count",
+    title = "Figure 5a - posterior-cohort mean vs. experimental averages",
+    caption = "Replicates Figure 5a of Anderson 2023 (mean of 200 posterior draws)."
+  )
+```
+
+```{r cohort-gate}
+# Soft, machine-independent checks: the mean trajectory is finite and positive,
+# the tumor grows over the study window, and day-34 mean glioma is within a
+# broad factor of the experimental day-34 average (3.6e6). The envelope is wide
+# because the posterior spans more than an order of magnitude; this is the
+# paper's own observation that the mean captures the data within one SD.
+glioma34 <- coh_mean$glioma[coh_mean$time == 34]
+stopifnot(
+  all(is.finite(coh_mean$glioma)),
+  all(coh_mean$glioma > 0),
+  coh_mean$glioma[coh_mean$time == 34] > coh_mean$glioma[coh_mean$time == 7],
+  glioma34 > 1e6, glioma34 < 3e7
+)
+```
+
+# Assumptions and deviations
+
+- **Typical values are the Table 2 posterior means.** Anderson 2023 reports
+  posterior *distributions* from the ABC method, not a single point estimate.
+  The maintainers encode the Table 2 means as the typical values because those
+  are the values the paper itself simulates as the mean trajectory in Fig. 5a
+  (the red "fit solution" curve in the deposited `GBMnumsim.m`, produced from
+  `meanparam`).
+- **No between-subject variability or residual error is encoded.** The source
+  quantifies parameter uncertainty as posterior distributions over the whole
+  population, not as between-subject variance or a residual-error magnitude for
+  any of the three observed cell counts, so the packaged model is
+  deterministic. The stochastic cohort above draws structural parameters from
+  the Table 2 fitted distributions to reproduce Fig. 5a; it is a
+  posterior-parameter ensemble, not an IIV simulation.
+- **Rate-constant draws are rejected and redrawn when non-positive.** The
+  Table 2 Logistic and Normal fits have unbounded left tails, but every rate
+  constant is non-negative by definition, so draws with a non-positive value
+  are rejected and redrawn rather than clamped (clamping would distort the
+  sampled distribution).
+- **The model is treatment-free.** No drug PK is included. The therapeutic
+  scenarios in the bifurcation section modulate the structural parameters
+  directly (raising the kill rate, removing immunosuppression) to reproduce the
+  paper's Fig. 2 message; they are not a dose-response model of any specific
+  agent.
+- **Experimental data were taken from the authors' deposited spreadsheet**
+  (Online Resource 2, the per-day "AVERAGES" blocks) and converted from 2D
+  immunofluorescence counts to whole-tumor 3D counts by the authors' spherical
+  assumption (Online Resource 1, Sect. 2.1).
+- **Model structure was cross-checked against the authors' MATLAB code**
+  (`GBMFunc.m`, <https://github.com/stepien-lab/glioma-Tcell-MDSC>, v1.0.0).
+  The printed Eqs (1a-1c) and the code agree exactly; no discrepancy was found.
+- No correction or erratum notice was found for this article as of 2026-12-30.

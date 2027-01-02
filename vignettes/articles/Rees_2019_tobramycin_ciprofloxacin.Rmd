@@ -107,12 +107,12 @@ parameters and equations across the four strains.
 | `mgt_ss` (min; shared with IR) | 50.9 | 55.9 | 115 | 124 | Table 2, `1/k12,SS` and `1/k12,IR` (footnote 1) |
 | `mgt_ri` (min) | 340 | 254 | 327 | 141 | Table 2, `1/k12,RI` |
 | `log10mf_tob` (unitless) | -3.68 | -3.93 | -3.3 | -4.81 | Table 2, `Log10 MFTOB` (seeds `RI1(0)`) |
-| `log10mf_cip` (unitless) | -7.68 | -8.39 | -5.79 | -7.47 | Table 2, `Log10 MFCIP` (seeds `IR1(0)`) |
+| `log10_mut_ciprofloxacin` (unitless) | -7.68 | -8.39 | -5.79 | -7.47 | Table 2, `Log10 MFCIP` (seeds `IR1(0)`) |
 | `kmax_tob_ss` (1/h) | 12.2 | 10.8 | 5.18 | 3.26 | Table 2, `Kmax,SS,TOB` |
 | `kmax_tob_ri` (1/h) | 0.251 | 0.305 | 0.354 | 0.60 | Table 2, `Kmax,RI,TOB` |
 | `kmax_tob_ir` (1/h) | 1.17 | 0.367 | 0.690 | 5.02 | Table 2, `Kmax,IR,TOB` |
 | `kc50_tob` (mg/L, shared) | 3.68 | -- | 53.4 | 18.5 | Table 2, `KC50,TOB` |
-| `kc50_ss_tob` / `kc50_ri_tob` / `kc50_ir_tob` (mg/L) | -- | 2.11 / 7.33 / 4.50 | -- | -- | Table 2, `KC50,TOB` (footnotes 2, 3, 4) |
+| `kc50_ss_tobramycin` / `kc50_ri_tobramycin` / `kc50_ir_tobramycin` (mg/L) | -- | 2.11 / 7.33 / 4.50 | -- | -- | Table 2, `KC50,TOB` (footnotes 2, 3, 4) |
 | `hill_tob` (unitless) | 0.790 | -- (1 implicit) | -- (1 implicit) | -- (1 implicit) | Table 2, `HILLTOB` (footnote 5, PAO1 only) |
 | `kmax_cip_ss` (1/h) | 16.4 | 17.1 | 2.43 | 5.11 | Table 2, `Kmax,SS,CIP` |
 | `kmax_cip_ri` (1/h) | 0.392 | 0.307 | 0.730 | 1.14 | Table 2, `Kmax,RI,CIP` |

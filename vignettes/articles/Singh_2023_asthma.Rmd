@@ -87,7 +87,7 @@ mean of 1.9 and a median of 1.8 (5th-95th percentiles 0.6-3.6).
 | **Exacerbation model** | | | |
 | Hazard form (product of `1 + theta * x` factors, seasonal sine) | `hazard` | footnote equation | Table 1 footnote |
 | Survival from cumulative hazard | `cumhaz`, `sur` | $S = e^{-H}$ | standard; Fig. 2 '1-year probability' |
-| Base hazard (FP, reference covariates) | `llam_haz` | log(0.188) per year | Table 1 |
+| Base hazard (FP, reference covariates) | `lhaz_rate` | log(0.188) per year | Table 1 |
 | ACQ-5 effect (centred at 2) | `cov_acq5_bl_haz` | 0.207 | Table 1 |
 | Female sex | `cov_sexf_haz` | 0.327 | Table 1 |
 | BMI (centred at 27.6) | `cov_bmi_haz` | 0.0279 | Table 1 |
@@ -130,7 +130,7 @@ error and a tight bound is correct.
 th <- tte$theta
 # Covariate part of the hazard (1/year), built from the model's own parameters.
 h_cov <- function(d) {
-  exp(th[["llam_haz"]]) *
+  exp(th[["lhaz_rate"]]) *
     (1 + th[["cov_smoke_former_haz"]] * d$SMOKE_FORMER) *
     (1 + th[["cov_smoke_current_haz"]] * d$SMOKE_CURRENT) *
     (1 + th[["cov_bmi_haz"]] * (d$BMI - 27.6)) *

@@ -12,7 +12,7 @@ source_aliases:
 example_models:
 - Tran_2026_pioglitazone_alt_mbma.R
 - Tran_2026_pioglitazone_ast_mbma.R
-notes: Kept distinct from `lgamma` (Friberg feedback and TGI growth exponents), `lhill`
+notes: Kept distinct from `lgamma` (TGI growth exponents), `pow_feedback` (Friberg feedback exponent), `lhill`
   (sigmoid Emax exponent) and `lgam1` (Weibull-absorption shape, which raises the
   product `ra * t` rather than `t` alone). The `w` prefix ties it to `lwamp_<output>`
   and `lwlambda_<stratum>`.

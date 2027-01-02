@@ -177,6 +177,8 @@ Ooi_2026_elafibranor_alptb <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lthalfrec_alp", "lthalfrec_tbili", "lpbo_alp", "lpbo_tbili")
+
   ini({
     # ==================================================================
     # BASELINES AND TURNOVER -- Table 2 (final joint ALP-TB model)

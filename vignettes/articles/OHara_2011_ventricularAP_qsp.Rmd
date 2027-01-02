@@ -390,9 +390,9 @@ derivative, and compartment volume ratio.
 
 ```{r charge-conservation}
 th <- ui$theta
-vcell <- 1000 * th["pi_ord"] * th["cell_rad"]^2 * th["cell_len"]
-Ageo <- 2 * th["pi_ord"] * th["cell_rad"]^2 + 2 * th["pi_ord"] * th["cell_rad"] * th["cell_len"]
-Acap <- th["rcg"] * Ageo
+vcell <- 1000 * th["const_pi"] * th["cell_rad"]^2 * th["cell_len"]
+Ageo <- 2 * th["const_pi"] * th["cell_rad"]^2 + 2 * th["const_pi"] * th["cell_rad"] * th["cell_len"]
+Acap <- th["ratio_area_capacitive_geometric"] * Ageo
 vmyo <- th["f_vmyo"] * vcell
 vnsr <- th["f_vnsr"] * vcell
 vjsr <- th["f_vjsr"] * vcell
@@ -602,12 +602,12 @@ block), BaCl2 (`90% IK1` block), ryanodine (`90% RyR` block), and mexiletine
 ev_blk <- make_pace_ev(cl = 1000, n_beats = 20L, save_last_n = 1L)
 blk_defs <- list(
   "Control" = numeric(0),
-  "E-4031 (70% IKr block)" = c(gkr = 0.3 * 0.046),
-  "HMR-1556 (90% IKs block)" = c(gks = 0.1 * 0.0034),
-  "Nisoldipine (90% ICaL block)" = c(pca = 0.1 * 0.0001),
-  "BaCl2 (90% IK1 block)" = c(gk1 = 0.1 * 0.1908),
+  "E-4031 (70% IKr block)" = c(conductance_ikr = 0.3 * 0.046),
+  "HMR-1556 (90% IKs block)" = c(conductance_iks = 0.1 * 0.0034),
+  "Nisoldipine (90% ICaL block)" = c(permeability_ical = 0.1 * 0.0001),
+  "BaCl2 (90% IK1 block)" = c(conductance_ik1 = 0.1 * 0.1908),
   "Ryanodine (90% RyR block)" = c(a_rel_factor = 0.1 * 0.5),
-  "Mexiletine (90% late INa block)" = c(gnal = 0.1 * 0.0075)
+  "Mexiletine (90% late INa block)" = c(conductance_ina_late = 0.1 * 0.0075)
 )
 
 blk_sims <- lapply(names(blk_defs), function(nm) {
@@ -685,7 +685,7 @@ last_ctrl$time <- last_ctrl$time - 149 * 4000
 last_ctrl$Regimen <- "Control (CL = 4000 ms)"
 
 sim_ead_dof <- as.data.frame(rxode2::rxSolve(
-  ui, ev_ead, params = with_params(stim_cl = 4000, gkr = 0.15 * 0.046),
+  ui, ev_ead, params = with_params(stim_cl = 4000, conductance_ikr = 0.15 * 0.046),
   rtol = 1e-7, atol = 1e-9, maxsteps = 2e6
 ))
 last_dof <- sim_ead_dof[sim_ead_dof$time >= 149 * 4000, ]
@@ -725,7 +725,7 @@ ggplot(dplyr::filter(ead_df, time <= 1600), aes(x = time, y = Vm, colour = Regim
   1. `tau_h,slow` uses `0.009794` (`model.m` L105, `main.cpp` L405; Text S1 p. 6 prints `0.009764`).
   2. `tau_a` uses `18.4099` and `29.3814` (`model.m` L143, `main.cpp` L445; Text S1 p. 8 rounds to `18.41` and `29.38`).
   3. `tau_i,slow` uses `1.780e-8` (`model.m` L152, `main.cpp` L458; Text S1 p. 8 prints `1.7808e-8`).
-  4. Cylindrical cell geometry (`vcell`, `Ageo`) uses literal `pi_ord = 3.14` (`model.m` L18-19, `main.cpp` L150-151).
+  4. Cylindrical cell geometry (`vcell`, `Ageo`) uses literal `const_pi = 3.14` (`model.m` L18-19, `main.cpp` L150-151).
 * **Errata and publisher notices (checked 2026-12-19).**
   1. PLOS Publisher's Note (2011-09-14) corrected three Text S1 typos: `IKur` replaced by `IKb` in `d[K+]i/dt`, `INa + INaL` meaning `INa,fast + INa,late` in `d[Na+]i/dt`, and `GNaCa` units corrected to `uC/uF`. All three were already correct in the official code and are used here.
   2. PLOS Publisher's Note (2012-11-28) confirmed that the final model uses fixed `Aff = 0.6` (matching Text S1 and official code); only one subplot of Figure 1C had plotted an earlier formulation.

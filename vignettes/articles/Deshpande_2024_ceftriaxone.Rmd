@@ -92,7 +92,7 @@ Each model's `population` metadata holds the same information, for example
 | One-compartment prior, 30-min infusion (human) | -- | Supplementary Methods, Ceftriaxone clinical dose selection |
 | `lcl`, `lvc` (human) | log(1.29), log(12.91) | Supplementary Methods, 'total clearance 1.29 L/hr (9%) and volume of 12.91 L (17.43%)' |
 | `etalcl`, `etalvc` (human) | 0.00807, 0.0300 | the same CVs, as log(1 + CV^2) |
-| `lrelf` (human) | log(12.18), fixed | Methods, 'assuming an ELF-to-plasma ratio of 12.18' |
+| `lratio_elf_plasma` (human) | log(12.18), fixed | Methods, 'assuming an ELF-to-plasma ratio of 12.18' |
 | Residual errors (all four) | 0, fixed | not reported |
 
 # Bacterial growth and kill in the HFS-MAC (Table 1)

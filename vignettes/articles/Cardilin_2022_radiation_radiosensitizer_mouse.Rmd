@@ -87,17 +87,17 @@ table below collects them.
 | LQ surviving fraction with `(1 + a_j C_j)` | -- | Eq. 3 |
 | Initial conditions `V_i(0) = V0 (kk/kg)^(i-1)` | -- | Eq. 4 |
 | Total volume = sum of six states | -- | Eq. 5 |
-| `lp` (kg) | 0.50 /day | Table 2 |
+| `lkgrow` (kg) | 0.50 /day | Table 2 |
 | `lkdeath` (kk) | 0.34 /day | Table 2 |
 | `lrbase` (V0) | 26.0 mm^3 | Table 2 |
-| `lalpha` (alpha) | 0.11 /Gy | Table 2 |
+| `lradiosensitivity_linear` (alpha) | 0.11 /Gy | Table 2 |
 | `abratio` (alpha/beta, fixed) | 10 Gy | Methods, Computational methods |
 | beta (derived = alpha/abratio) | 0.011 /Gy^2 | Table 2 (0.011) |
 | `lb_rad_compounda1` / `_compounda2` / `_compounda3` (a1-a3) | 0.27 / 0.038 / 0.028 mL/ug | Table 2 |
 | `lkel_compounda1` / `_compounda2` / `_compounda3` (ke) | 0.092 / 0.35 / 0.27 /h (x 24 -> /day) | Table 1 |
 | `lvc_compounda1` / `_compounda2` / `_compounda3` (V) | 110 / 12 / 2.6 L/kg | Table 1 |
 | `radDose` (fixed, experimental input) | 2 Gy | Methods, Experimental data |
-| `etalp` / `etalrbase` | 7% / 53% (variances 0.0049 / 0.2809) | Table 2, values interchanged (see Assumptions) |
+| `etalkgrow` / `etalrbase` | 7% / 53% (variances 0.0049 / 0.2809) | Table 2, values interchanged (see Assumptions) |
 | `etalkel_compound*` | 63% / 18% / 6% | Table 1 |
 | `etalvc_compound*` | 26% / 14% / 2% | Table 1 |
 | `propSd_tumor_vol` | 0.28 | Table 2 (sigma_V 28.0%) |
@@ -300,10 +300,10 @@ radiation parameters:
 
 ```{r closed-form}
 th <- setNames(mod_ui$iniDf$est, mod_ui$iniDf$name)
-kg <- exp(th[["lp"]])
+kg <- exp(th[["lkgrow"]])
 kk <- exp(th[["lkdeath"]])
-alpha <- exp(th[["lalpha"]])
-beta <- alpha / th[["abratio"]]
+radiosensitivity_linear <- exp(th[["lradiosensitivity_linear"]])
+beta <- radiosensitivity_linear / th[["abratio"]]
 a_j <- c(A1 = exp(th[["lb_rad_compounda1"]]), A2 = exp(th[["lb_rad_compounda2"]]),
          A3 = exp(th[["lb_rad_compounda3"]]))
 
@@ -311,7 +311,7 @@ a_j <- c(A1 = exp(th[["lb_rad_compounda1"]]), A2 = exp(th[["lb_rad_compounda2"]]
 # shrinks V1 by the fraction rho per interval T at radiosensitizer
 # concentration C.
 tse_dose <- function(C, a, rho = 0, T = 1) {
-  A <- alpha * (1 + a * C)
+  A <- radiosensitivity_linear * (1 + a * C)
   B <- beta * (1 + a * C)
   (-A + sqrt(A^2 + 4 * B * ((kg - kk) * T - log(1 - rho)))) / (2 * B)
 }
@@ -354,7 +354,7 @@ solve_v1 <- function(rad) {
 }
 sf_model <- solve_v1(TRUE) / solve_v1(FALSE)
 c_irr <- 100 / 110
-sf_eq3 <- exp(-(1 + a_j[["A1"]] * c_irr) * (alpha * 2 + beta * 2^2))
+sf_eq3 <- exp(-(1 + a_j[["A1"]] * c_irr) * (radiosensitivity_linear * 2 + beta * 2^2))
 c(model = sf_model, eq3 = sf_eq3)
 stopifnot(abs(sf_model / sf_eq3 - 1) < 1e-3)
 ```
@@ -434,9 +434,9 @@ three compounds are equally toxic. When A1 is ten times as toxic
 (`q_1 = 10`), A2 and A3 cost less.
 
 ```{r fig6}
-psi_lin <- function(s, a, q = 1, p = 100, rho = 0) {
+psi_lin <- function(s, a, q = 1, kgrow = 100, rho = 0) {
   C <- 25 * s / (1 - s)
-  p * tse_dose(C, a, rho = rho) + q * C
+  kgrow * tse_dose(C, a, rho = rho) + q * C
 }
 cost_grid <- expand.grid(s = seq(0, 0.9, by = 0.005), compound = names(a_j),
                          scenario = c("Equal toxicity", "A1 toxicity x 10"),
@@ -515,7 +515,7 @@ vpc_q <- sim_vpc |>
   summarise(p10 = quantile(tumor_vol, 0.1), p50 = median(tumor_vol),
             p90 = quantile(tumor_vol, 0.9), .groups = "drop")
 ggplot(vpc_q, aes(time)) +
-  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", alpha = 0.25) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", radiosensitivity_linear = 0.25) +
   geom_line(aes(y = p50), colour = "steelblue4") +
   facet_wrap(~arm) +
   coord_cartesian(ylim = c(0, 1500)) +
@@ -564,7 +564,7 @@ the 10th/90th percentiles of 200 mice: their sampling error is a few percent,
 while the two BSV assignments differ several-fold.
 
 ```{r bsv-check}
-mod_printed <- mod |> ini(etalp ~ 0.2809, etalrbase ~ 0.0049)
+mod_printed <- mod |> ini(etalkgrow ~ 0.2809, etalrbase ~ 0.0049)
 ev_veh <- make_arm(1, n = n_vpc, id_offset = 0, obs_times = c(0, 7, 20))
 vehicle_q <- function(m, label) {
   rxSolve(m, ev_veh, returnType = "data.frame") |>

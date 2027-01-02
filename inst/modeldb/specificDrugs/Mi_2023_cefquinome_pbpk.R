@@ -44,10 +44,10 @@ Mi_2023_cefquinome_pbpk <- function() {
   # bookkeeping sink with no feedback into the dynamics; it exists so the
   # published mass-balance identity (S1 Text, {Mass balance equations})
   # can be checked. There is no canonical compartment for a biliary
-  # elimination sink in inst/references/compartment-names.md, so it is
+  # elimination sink in data-raw/registers/compartments/, so it is
   # declared here rather than silently extending the register.
   paper_specific_compartments <- c("bile")
-  paper_specific_parameters <- c("lkdiss")
+  paper_specific_parameters <- c("lk_depot2_depot")
 
   # Time in hours, doses in mg (the paper prescribes mg/kg; the vignette
   # multiplies by WT), concentrations in ug/mL. States hold amounts in mg
@@ -139,7 +139,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     lka <- log(7)
     label("Absorption rate constant Kim, injection site to venous blood (1/h)")            # Mi 2023 Table 3 (Kim = 7 /h, Model fitting); S1 Text `Kim = 7`
 
-    lkdiss <- log(0.05)
+    lk_depot2_depot <- log(0.05)
     label("Dissolution rate constant Kdiss, slow depot to injection site (1/h)")           # Mi 2023 Table 3 (Kdiss = 0.05 /h, Model fitting); S1 Text `Kdiss = 0.05`
 
     frac <- 0.1
@@ -190,7 +190,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     lk_tissue_isf <- log(2.60)
     label("Lung tissue to interstitial fluid transfer KTI; printed as 1/h (L/h)")          # Mi 2023 Table 3 (KTI = 2.60); S1 Text `KTI = 2.6`
 
-    lfb_lung <- log(0.30)
+    lf_lung_bound <- log(0.30)
     label("Fraction of cefquinome bound to lung tissue protein PT (unitless)")             # Mi 2023 Table 3 (PT = 0.3, Model fitting); Discussion "PT was defined as 0.3 for the final model". The S1 Text lung equations call this quantity `PBtissue`, which is never assigned in the code; see vignette Errata E3
 
     # ---------------------------------------------------------------
@@ -271,7 +271,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     # Mi 2023 Table 4 (KTI, Lognormal, CV 0.3)
     etalcl_renal ~ fixed(0.0861777)
     # Mi 2023 Table 4 (KurineC, Lognormal, CV 0.3)
-    etalfb_lung ~ fixed(0.0861777)
+    etalf_lung_bound ~ fixed(0.0861777)
     # Mi 2023 Table 4 (PT, Lognormal, CV 0.3)
 
     # ---------------------------------------------------------------
@@ -332,7 +332,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     # Individual chemical-specific parameters
     # =================================================================
     ka <- exp(lka)
-    kdiss <- exp(lkdiss)
+    k_depot2_depot <- exp(lk_depot2_depot)
 
     kp_liver <- exp(lkp_liver + etalkp_liver)
     kp_kidney <- exp(lkp_kidney + etalkp_kidney)
@@ -344,7 +344,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     k_isf_blood <- exp(lk_isf_blood)
     k_isf_tissue <- exp(lk_isf_tissue + etalk_isf_tissue)
     k_tissue_isf <- exp(lk_tissue_isf + etalk_tissue_isf)
-    fb_lung <- exp(lfb_lung + etalfb_lung)
+    f_lung_bound <- exp(lf_lung_bound + etalf_lung_bound)
 
     # Per-kg clearances scaled to the individual (L/h).
     cl_renal <- exp(lcl_renal + etalcl_renal) * WT
@@ -355,7 +355,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     # =================================================================
     c_venous <- venous / v_venous                     # S1 Text `CV = AV/Vven`
     c_arterial <- arterial / v_arterial               # S1 Text `CA = AA/Vart`
-    c_arterial_free <- c_arterial * fu                # S1 Text `CAfree = CA*(1-PB)`
+    c_arterial_unbound <- c_arterial * fu                # S1 Text `CAfree = CA*(1-PB)`
 
     # Emergent venous concentrations leaving each perfusion-limited
     # organ, S1 Text `CVL = AL/(VL*PL)` and siblings.
@@ -392,7 +392,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     # S1 Text `KIB*ALUI/VLUI`
     r_isf_tissue <- k_isf_tissue * is_lung / v_is_lung
     # S1 Text `KIT*ALUI/VLUI`
-    r_tissue_isf <- k_tissue_isf * (int_lung * (1 - fb_lung) / v_int_lung)
+    r_tissue_isf <- k_tissue_isf * (int_lung * (1 - f_lung_bound) / v_int_lung)
     # S1 Text `KTI*(ALUT*(1-PBtissue)/VLUT)`
 
     # =================================================================
@@ -402,8 +402,8 @@ Mi_2023_cefquinome_pbpk <- function() {
     # (S1 Text `Amtsiteim`) and `depot2` the slow-release depot
     # (S1 Text `DOSEppgim`). The dose is split between them by the
     # bioavailability terms below rather than by an in-ODE input rate.
-    d/dt(depot2) <- -kdiss * depot2
-    d/dt(depot) <- kdiss * depot2 - r_absorb
+    d/dt(depot2) <- -k_depot2_depot * depot2
+    d/dt(depot) <- k_depot2_depot * depot2 - r_absorb
 
     # Venous blood receives every organ's venous outflow plus the
     # absorbed intramuscular drug, S1 Text
@@ -418,13 +418,13 @@ Mi_2023_cefquinome_pbpk <- function() {
 
     # Arterial blood is fed by the lung and drained by the tissues, which
     # take only unbound drug, S1 Text `RA = QC*(CVLu-CAfree)`.
-    d/dt(arterial) <- q_co * (cv_lung - c_arterial_free)
+    d/dt(arterial) <- q_co * (cv_lung - c_arterial_unbound)
 
     # Perfusion-limited, well-stirred organs.
-    d/dt(liver) <- q_liver * (c_arterial_free - cv_liver) - r_bile
-    d/dt(kidney) <- q_kidney * (c_arterial_free - cv_kidney) - r_renal
-    d/dt(muscle) <- q_muscle * (c_arterial_free - cv_muscle)
-    d/dt(other) <- q_other * (c_arterial_free - cv_other)
+    d/dt(liver) <- q_liver * (c_arterial_unbound - cv_liver) - r_bile
+    d/dt(kidney) <- q_kidney * (c_arterial_unbound - cv_kidney) - r_renal
+    d/dt(muscle) <- q_muscle * (c_arterial_unbound - cv_muscle)
+    d/dt(other) <- q_other * (c_arterial_unbound - cv_other)
 
     # Permeability-limited lung: vascular blood -> interstitial fluid ->
     # tissue, S1 Text `RLUB`, `RLUI`, `RLUT`.
@@ -463,7 +463,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     Cisf_lung <- c_is_lung
     # Unbound arterial concentration, the other %fT>MIC driver
     # (S1 Text Eq 5 evaluates T>MIC on CAfree).
-    Cfree <- c_arterial_free
+    Carterial_unbound <- c_arterial_unbound
 
     Cc ~ prop(propSd)
   })

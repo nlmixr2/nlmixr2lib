@@ -70,7 +70,7 @@ Dao_2022_imipenem <- function() {
         "DAYS, centred on 21 days -- Zhang 2025 Table 1 reports the cohort",
         "PNA as 21 days (range 2.1-153) and Table 3's formula reads",
         "(1 + 0.22 * (PNA - 21) / 21). The canonical PNA column carries",
-        "MONTHS per inst/references/covariate-columns.md, so model()",
+        "MONTHS per data-raw/registers/covariates/, so model()",
         "recovers days with pna_days <- PNA * 30.4375 before forming the",
         "centred term, leaving the printed constants 0.22 and 21 exactly",
         "as the review gives them. This is the same reparameterisation",
@@ -147,7 +147,7 @@ Dao_2022_imipenem <- function() {
       description = "Postmenstrual age",
       units = "weeks",
       type = "continuous",
-      notes = "Screened, not retained (Zhang 2025 Table 3); gestational age and postnatal age were retained separately instead. Cohort median 31 weeks, range 25.6-48.3 (Table 1). Not a registered canonical in inst/references/covariate-columns.md; recorded here as documentation only, since it is never referenced in model()."
+      notes = "Screened, not retained (Zhang 2025 Table 3); gestational age and postnatal age were retained separately instead. Cohort median 31 weeks, range 25.6-48.3 (Table 1). Not a registered canonical in data-raw/registers/covariates/; recorded here as documentation only, since it is never referenced in model()."
     ),
     SGA = list(
       description = "Small for gestational age",

@@ -21,10 +21,7 @@ ParraGuillen_2013_il12 <- function() {
   )
   vignette <- "ParraGuillen_2013_tumor_immunotherapy"
   paper_specific_compartments <- c("vac", "tran", "svac", "reg", "tumor_size")
-  paper_specific_parameters <- c(
-    "lk3",
-    "llam"
-  )
+  paper_specific_parameters <- c("lkkill", "ltumor_lin_growth", "lk_turnover_reg", "lreg50")
 
   units <- list(
     time = "day",
@@ -108,11 +105,11 @@ ParraGuillen_2013_il12 <- function() {
     lrbase  <- log(1.16e-6); label("Initial tumor size Ts0 at cell inoculation (mm)")                 # Table I row 'Ts0' (IL-12 column)
 
     # Linear (zero-order) tumor growth rate -- re-estimated for MC38
-    llam    <- log(0.335);   label("Zero-order tumor growth rate lambda (mm/day)")                  # Table I row 'lambda' (IL-12 column)
+    ltumor_lin_growth    <- log(0.335);   label("Zero-order tumor growth rate lambda (mm/day)")                  # Table I row 'lambda' (IL-12 column)
 
     # Shared first-order rate constant for plasmid kinetics, transit, and
     # relapser-population SVAC turnover -- re-estimated for IL-12.
-    lk1     <- log(0.189);   label("First-order rate constant k1 for plasmid kinetics (1/day)")    # Table I row 'k1' (IL-12 column)
+    lktr     <- log(0.189);   label("First-order rate constant k1 for plasmid kinetics (1/day)")    # Table I row 'k1' (IL-12 column)
 
     # k3, k4, gamma, and P(1) were held FIXED at the CyaA-E7 estimates when
     # fitting the IL-12 cohort because the MC38 dataset does not support
@@ -120,15 +117,15 @@ ParraGuillen_2013_il12 <- function() {
     # subsection p. 800: 'estimating those parameters dependent upon the
     # tumour cell line (Ts0, lambda and REG50) or upon the immunotherapeutic
     # agent (k1) together with the corresponding inter-animal variability').
-    lk3     <- fixed(log(1.08));    label("Vaccine efficacy second-order rate constant k3 -- from CyaA-E7 fit (1/day)")   # Table I row 'k3' (IL-12 column = '1.08 FIX')
-    lk4     <- fixed(log(0.0390));  label("First-order regulator dynamics rate k4 -- from CyaA-E7 fit (1/day)")           # Table I row 'k4' (IL-12 column = '0.0390 FIX')
+    lkkill     <- fixed(log(1.08));    label("Vaccine efficacy second-order rate constant k3 -- from CyaA-E7 fit (1/day)")   # Table I row 'k3' (IL-12 column = '1.08 FIX')
+    lk_turnover_reg     <- fixed(log(0.0390));  label("First-order regulator dynamics rate k4 -- from CyaA-E7 fit (1/day)")           # Table I row 'k4' (IL-12 column = '0.0390 FIX')
     lhill   <- fixed(log(5.24));    label("Hill steepness gamma for REG inhibition; from CyaA-E7 fit (unitless)")         # Table I row 'gamma' (IL-12 column = '5.24 FIX')
 
     # Regulator half-inhibition amount -- re-estimated for MC38
     lreg50  <- log(2.08);    label("Regulator amount at half inhibition REG50 (mm)")                  # Table I row 'REG50' (IL-12 column)
 
     # IAV -- re-estimated for IL-12 cohort
-    etallam   ~ 0.037249   # IAV 19.3 % (Table I row 'lambda', IL-12):   0.193^2
+    etaltumor_lin_growth   ~ 0.037249   # IAV 19.3 % (Table I row 'lambda', IL-12):   0.193^2
     etalreg50 ~ 0.130321   # IAV 36.1 % (Table I row 'REG50',  IL-12):   0.361^2
 
     # Residual error: log-additive (NONMEM 'additive on the logarithmic
@@ -139,28 +136,28 @@ ParraGuillen_2013_il12 <- function() {
   model({
     # 1. Individual typical-value parameters
     rbase  <- exp(lrbase)
-    lam    <- exp(llam + etallam)
-    k1     <- exp(lk1)
-    k3     <- exp(lk3)
-    k4     <- exp(lk4)
+    tumor_lin_growth    <- exp(ltumor_lin_growth + etaltumor_lin_growth)
+    ktr     <- exp(lktr)
+    kkill     <- exp(lkkill)
+    k_turnover_reg     <- exp(lk_turnover_reg)
     reg50  <- exp(lreg50 + etalreg50)
     hill   <- exp(lhill)
 
     # 2. Mixture-gated SVAC degradation rate (Eq. 3). For responders
     # (MIX_VAC_RELAPSE = 0) k2 = 0; for relapsers (MIX_VAC_RELAPSE = 1)
     # k2 = k1.
-    k2 <- MIX_VAC_RELAPSE * k1
+    kdeg_svac <- MIX_VAC_RELAPSE * ktr
 
     # 3. Hill-function inhibition of vaccine efficacy by the regulator (Eq. 4
     # bracketed factor)
     inh    <- reg50^hill / (reg50^hill + reg^hill)
 
     # 4. ODE system (Eqs. 1-5 of Parra-Guillen 2013, IL-12 applicability fit)
-    d/dt(vac)        <- -k1 * vac                              # Eq. 1
-    d/dt(tran)       <-  k1 * vac  - k1 * tran                 # Eq. 2
-    d/dt(svac)       <-  k1 * tran - k2 * svac                 # Eq. 3
-    d/dt(tumor_size) <-  lam - k3 * inh * tumor_size * svac    # Eq. 4
-    d/dt(reg)        <-  k4 * tumor_size - k4 * reg            # Eq. 5
+    d/dt(vac)        <- -ktr * vac                              # Eq. 1
+    d/dt(tran)       <-  ktr * vac  - ktr * tran                 # Eq. 2
+    d/dt(svac)       <-  ktr * tran - kdeg_svac * svac                 # Eq. 3
+    d/dt(tumor_size) <-  tumor_lin_growth - kkill * inh * tumor_size * svac    # Eq. 4
+    d/dt(reg)        <-  k_turnover_reg * tumor_size - k_turnover_reg * reg            # Eq. 5
 
     # 5. Initial conditions at tumor cell inoculation
     tumor_size(0) <- rbase

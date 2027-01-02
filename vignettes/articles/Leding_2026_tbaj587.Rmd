@@ -152,7 +152,7 @@ Table 1 and is wrong. The parameters are named `fm_m2` / `fm_m3` (rather than
 the `clrat_<metab>` canonical used when a formation arm genuinely sits
 *alongside* the elimination arm) precisely because the denominator each one
 divides is the parent's whole clearance; see the `fm_<pathway>` entry in
-`inst/references/parameter-names.md`.
+`data-raw/registers/parameters/`.
 
 # Units: a molar model validated against a mass-unit table
 

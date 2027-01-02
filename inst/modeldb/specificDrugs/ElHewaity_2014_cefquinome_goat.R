@@ -93,7 +93,7 @@ ElHewaity_2014_cefquinome_goat <- function() {
     lka <- log(0.93)
     label("First-order intramuscular absorption rate constant Kab (1/h)") # El-Hewaity 2014 Table 1, goat 1st day, Kab = 0.93 +/- 0.015 1/h
 
-    logitffo <- qlogis(1 - 0.30389)
+    logitf_first_order <- qlogis(1 - 0.30389)
     label("Logit of the fraction of the dose absorbed first-order from depot (unitless)") # DERIVED from El-Hewaity 2014 Table 1 goat 1st day: 1 - ffo = (B - A) / (B - A x Kel / Kab) = 0.70 / 2.30351
 
     # El-Hewaity 2014 estimated no population model and reported no
@@ -107,7 +107,7 @@ ElHewaity_2014_cefquinome_goat <- function() {
     cl <- exp(lcl)
     vc <- exp(lvc)
     ka <- exp(lka)
-    ffo <- expit(logitffo)
+    f_first_order <- expit(logitf_first_order)
 
     kel <- cl / vc
 
@@ -118,8 +118,8 @@ ElHewaity_2014_cefquinome_goat <- function() {
     # cmt = "depot" (fraction ffo, absorbed at ka) and one on
     # cmt = "central" (fraction 1 - ffo, appearing at once). Together they
     # reproduce the A != B curve-stripped equation of Table 1.
-    f(depot) <- ffo
-    f(central) <- 1 - ffo
+    f(depot) <- f_first_order
+    f(central) <- 1 - f_first_order
 
     # mg/kg divided by L/kg gives mg/L = ug/mL.
     Cc <- central / vc

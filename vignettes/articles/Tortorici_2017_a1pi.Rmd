@@ -115,7 +115,7 @@ indices to `theta5` and `theta4` / `omega4`.)
 | `etalc_pbo` (IIV log-scale SD on placebo-arm exposure) | 0.0662 (var 0.00438244) | 0.07 (var 0.0049) | Rogers 2016 Table 2 omega1 (95% CI 0.0155-0.2831); Tortorici 2017 Table 2 omega1 |
 | `expSd` (residual log-scale SD on Cc)  | 0.1480 | 0.15 | Rogers 2016 Table 2 sigma (95% CI 0.1308-0.1675); Tortorici 2017 Table 2 sigma |
 | Exposure-response structural form | n/a | n/a | Tortorici 2017 Eqs. 7-10 (pp. 2389-2390); Rogers 2016 Methods |
-| `bld` (pre-treatment lung density intercept) | 46.8898 g/L | 46.89 g/L | Rogers 2016 Table 3 theta1 (95% CI 44.5295-49.2501); Tortorici 2017 Table 3 theta1 |
+| `rbase_lung_density` (pre-treatment lung density intercept) | 46.8898 g/L | 46.89 g/L | Rogers 2016 Table 3 theta1 (95% CI 44.5295-49.2501); Tortorici 2017 Table 3 theta1 |
 | `dpr_pbo` (placebo-arm lung-density decline rate) | -2.1789 g/L/year | -2.18 g/L/year | Rogers 2016 Table 3 theta2 (95% CI -2.6142 to -1.7436); Tortorici 2017 Table 3 theta2 |
 | `cov_cc_dpr` (A1-PI exposure effect on decline rate) | 0.0625 (g/L/year)/(umol/L) | 0.06 (g/L/year)/(umol/L) | Rogers 2016 Table 3 theta3 (95% CI 0.0147-0.1103); Tortorici 2017 Table 3 theta3 |
 | `dpr_phase2` (RAPID-OLE phase increment on decline rate) | 0.2025 g/L/year | 0.20 g/L/year | Rogers 2016 Table 3 theta5 (95% CI -0.970 to 0.7020); Tortorici 2017 Table 3 theta4 |

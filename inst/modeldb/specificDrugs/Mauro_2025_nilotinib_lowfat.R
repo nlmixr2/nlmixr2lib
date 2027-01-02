@@ -266,7 +266,7 @@ Mauro_2025_nilotinib_lowfat <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability of the capsule reference at 400 mg fasted (fraction)") # Suppl. Info F1 equations: F1_capsule = 1 * (DOSE/400)^theta10, i.e. F1 is anchored at 1 for the capsule reference dose
 
     # ---- Secondary depot: delayed late re-absorption ----
-    lka2 <- log(0.141); label("First-order absorption rate constant from the secondary depot (1/h)") # Suppl. Table 3: absorption from secondary depot = 0.141 1/h (RSE 6.16%, 95% CI 0.124-0.158)
+    lka_depot2 <- log(0.141); label("First-order absorption rate constant from the secondary depot (1/h)") # Suppl. Table 3: absorption from secondary depot = 0.141 1/h (RSE 6.16%, 95% CI 0.124-0.158)
     ltlag2 <- log(4.72); label("Absorption lag time of the secondary depot (h)") # Suppl. Table 3: absorption lag re-absorbed from secondary depot = 4.72 h (RSE 5.58%, 95% CI 4.21-5.24)
     lfdepot2 <- log(1 - 0.890); label("Fraction of F1 that is re-absorbed through the secondary depot (fraction)") # Suppl. Table 3: fraction re-absorbed from secondary depot (proportional) = -0.890 (RSE 0.681%, 95% CI -0.901 to -0.878), i.e. 1 - 0.890 = 0.110 of F1
 
@@ -402,7 +402,7 @@ Mauro_2025_nilotinib_lowfat <- function() {
     d1 <- exp(ld1) * (1 + cov_form_tablet_d1 * tab) *
       (1 + tab * d1_tab_food + cap * d1_cap_food)
     tlag <- exp(ltlag) * (1 + tab * tlag_tab_food + cap * tlag_cap_food)
-    ka2 <- exp(lka2)
+    ka_depot2 <- exp(lka_depot2)
     tlag2 <- exp(ltlag2)
     fdepot2 <- exp(lfdepot2)
 
@@ -412,8 +412,8 @@ Mauro_2025_nilotinib_lowfat <- function() {
     k21 <- q / vp
 
     # ---- 5. ODE system ----
-    d/dt(depot2) <- -ka2 * depot2
-    d/dt(central) <- ka2 * depot2 - kel * central - k12 * central + k21 * peripheral1
+    d/dt(depot2) <- -ka_depot2 * depot2
+    d/dt(central) <- ka_depot2 * depot2 - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # ---- 6. Dose routing ----

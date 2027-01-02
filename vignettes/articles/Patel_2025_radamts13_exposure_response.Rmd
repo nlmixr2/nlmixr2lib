@@ -133,22 +133,22 @@ Supplementary Information.
 
 | Parameter | Thrombocytopenia | Elevated LDH | Source location |
 |---|---|---|---|
-| `b1` | 1.40 (log), 4.05 untransformed | -0.886 (log), 0.412 untransformed | Table S5, "B1" |
+| `lrbase_count` | 1.40 (log), 4.05 untransformed | -0.886 (log), 0.412 untransformed | Table S5, "B1" |
 | `emax_count` | 0.918 | n/a | Table S5, "Emax"; Results "Emax: 91.8% reduction" |
 | `ec50` | 0.0149 IU/mL | n/a | Table S5, "EC50"; Results "ECave50: 0.0149 IU/mL" |
-| `gamma` | 2.58 | n/a | Table S5, "Gamma"; Results "gamma: 2.58" |
+| `hill` | 2.58 | n/a | Table S5, "Gamma"; Results "gamma: 2.58" |
 | `slope_cav` | n/a | -5.12 per IU/mL | Table S5, "Slope" |
-| `etab1` | 3.67 (var) | 1.81 (var) | Table S5, "BSV on B1" |
+| `etalrbase_count` | 3.67 (var) | 1.81 (var) | Table S5, "BSV on B1" |
 
 ## Repeated time-to-event models (Table S6)
 
 | Parameter | Thrombocytopenia | Elevated LDH | Source location |
 |---|---|---|---|
-| `llambda0` | log(0.0349) per day | log(0.00923) per day | Table S6, "Lambda0" |
+| `lhaz_base` | log(0.0349) per day | log(0.00923) per day | Table S6, "Lambda0" |
 | `emax_haz` | -3.71 | -2.84 | Table S6, "Emax" |
 | `ec50` | 0.0113 IU/mL | 0.0133 IU/mL | Table S6, "EC50 (IU/mL)" |
-| `gamma` | 2.58, fixed | 2.58, fixed | Table S6, "Gamma ... Fixed" |
-| `etallambda0` | 1.0946 (var) | 0.9018 (var) | Table S6, "IIV Lambda0" 141% / 121% CV, back-transformed via the Table S6 note |
+| `hill` | 2.58, fixed | 2.58, fixed | Table S6, "Gamma ... Fixed" |
+| `etalhaz_base` | 1.0946 (var) | 0.9018 (var) | Table S6, "IIV Lambda0" 141% / 121% CV, back-transformed via the Table S6 note |
 | Constant baseline hazard, sigmoid Emax on the log hazard | | | Supplementary Methods S1, "Longitudinal repeated time-to-event exposure-response modeling" |
 
 # Part 1 - Population PK

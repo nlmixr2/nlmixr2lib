@@ -168,6 +168,10 @@ Gidal_2018_eslicarbazepine_weekly_seizures <- function() {
     )
   )
 
+  paper_specific_compartments <- c("seizweek")
+
+  paper_specific_parameters <- c("f_time", "f_zeroinfl")
+
   ini({
     # ==================================================================
     # Gidal 2018 Appendix S1 Table S-9 and Equations E-11, E-12, E-13:

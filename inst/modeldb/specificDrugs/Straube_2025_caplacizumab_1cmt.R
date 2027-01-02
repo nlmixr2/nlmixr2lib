@@ -59,7 +59,7 @@ Straube_2025_caplacizumab_1cmt <- function() {
 
     # Drug-target binding. Both koff and Kd were fixed from Glassman and
     # Muzykantov, so kon = koff/Kd is derived in model() (Equation 7).
-    lk2    <- fixed(log(83.76));   label("Dissociation (off) rate constant of drug-target binding (1/day)")  # Table 2 footnote a: koff fixed at 83.76 1/day from Glassman and Muzykantov
+    lkoff    <- fixed(log(83.76));   label("Dissociation (off) rate constant of drug-target binding (1/day)")  # Table 2 footnote a: koff fixed at 83.76 1/day from Glassman and Muzykantov
     lkd    <- fixed(log(0.0036));  label("Equilibrium dissociation constant; Kd = koff/kon (nM)")     # Table 2 footnote a: Kd fixed at 0.0036 nM from Glassman and Muzykantov. Table 2 reports the derived kon = koff/Kd = 2.3e4 1/(nM*day)
 
     # Target turnover (Figure 1): ksyn = keR*Rb, baseline Rb = ksyn/keR.
@@ -72,14 +72,14 @@ Straube_2025_caplacizumab_1cmt <- function() {
     # Deterministic typical-value fit: no IIV and no residual error reported.
     vc    <- exp(lvc)
     cl    <- exp(lcl)
-    k2    <- exp(lk2)
+    koff    <- exp(lkoff)
     kd    <- exp(lkd)
     rbase_target <- exp(lrbase_target)
     kdeg  <- exp(lkdeg)
     kint  <- exp(lkint)
 
     kel  <- cl / vc      # keD = CL/Vc
-    k1   <- k2 / kd      # kon = koff/Kd (Equation 7)
+    k1   <- koff / kd      # kon = koff/Kd (Equation 7)
     ksyn <- kdeg * rbase_target # ksyn = keR*Rb (Figure 1)
 
     # Mager-Jusko TMDD system, Straube 2025 Equation (2), intravenous dosing
@@ -87,17 +87,17 @@ Straube_2025_caplacizumab_1cmt <- function() {
     # concentrations (D, R, DR in nM); the states below hold the corresponding
     # AMOUNTS in nmol within the central volume vc, so every concentration is
     # state/vc and each bimolecular term carries one 1/vc.
-    d/dt(central) <- -k1 * central * target / vc + k2 * complex - kel * central
-    d/dt(target)  <- -k1 * central * target / vc + k2 * complex + ksyn * vc - kdeg * target
-    d/dt(complex) <-  k1 * central * target / vc - k2 * complex - kint * complex
+    d/dt(central) <- -k1 * central * target / vc + koff * complex - kel * central
+    d/dt(target)  <- -k1 * central * target / vc + koff * complex + ksyn * vc - kdeg * target
+    d/dt(complex) <-  k1 * central * target / vc - koff * complex - kint * complex
 
     # Equation (3): the target starts at its drug-free steady state Rb.
     target(0) <- rbase_target * vc
 
     # Observations. Figure 5b plots total drug (DT) and the FTBR (Equation 28).
     Cc          <- (central + complex) / vc
-    totalTarget <- (target + complex) / vc
-    freeTarget  <- target / vc
-    ftbr        <- freeTarget / rbase_target
+    target_total <- (target + complex) / vc
+    target_unbound  <- target / vc
+    ftbr        <- target_unbound / rbase_target
   })
 }

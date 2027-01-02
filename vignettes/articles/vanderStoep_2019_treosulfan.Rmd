@@ -727,7 +727,7 @@ the gate that would catch a structural error.
   0.1 years old.
 
 - **`PAGE` is carried in weeks, not the register-default months.** The
-  `PAGE` canonical in `inst/references/covariate-columns.md` defaults to months
+  `PAGE` canonical in `data-raw/registers/covariates/` defaults to months
   but explicitly provides for models whose source equations are written in
   weeks. TM50 = 38 weeks only makes sense on the week scale. The model file
   declares `units = "weeks"` in its `covariateData$PAGE` entry.

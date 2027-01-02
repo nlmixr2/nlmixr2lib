@@ -57,10 +57,7 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     "auc_plasma",
     "auc_plasma_pup"
   )
-  paper_specific_parameters <- c(
-    "lkefflux",
-    "lkunabs"
-  )
+  paper_specific_parameters <- c("lk_ptc_plasma", "lkunabs", "lpmilk_m", "lkmilk0", "lkdif_pup", "lk_stomach_liver")
 
   compartmentData <- list(
     stomach = list(analyte = "PFOS", units = "mg", specimen = "administration site", verified = TRUE),
@@ -145,7 +142,7 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     # ---------------------------------------------------------------------
     lfu <- fixed(log(0.00373148)); label("Free fraction of PFOS in dam plasma (unitless)")  # LFit_R calibrated 'Free' = 0.00373148 (Table 2 rat lactating 0.0037)
 
-    lk0     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # RMod LRatPBPK 'K0C' = 1
+    lk_stomach_liver     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # RMod LRatPBPK 'K0C' = 1
     lka   <- fixed(log(2.12));    label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # RMod LRatPBPK 'KabsC' = 2.12
     lkunabs <- fixed(log(7.05e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # RMod LRatPBPK 'KunabsC' = 7.05e-5
     lkst     <- fixed(log(1.4));     label("Gastric emptying rate constant GEC (1/h/kg^0.25)")              # RMod LRatPBPK 'GEC' = 1.4
@@ -170,8 +167,8 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     lkm_apical           <- fixed(log(278));     label("Dam Michaelis constant, apical transporters (mg/L)")              # RMod LRatPBPK 'Km_apical' = 278
     lrafbaso             <- fixed(log(1.90));    label("Relative activity factor, basolateral transporters (unitless)")   # RMod LRatPBPK 'RAFbaso' = 1.90
     lrafapi              <- fixed(log(4.15));    label("Relative activity factor, apical transporters (unitless)")        # RMod LRatPBPK 'RAFapi' = 4.15
-    lkdif                <- fixed(log(5.1e-4));  label("Dam diffusion rate, kidney blood to proximal tubule cells (L/h)") # RMod LRatPBPK 'Kdif' = 5.1e-4
-    lkefflux             <- fixed(log(2.09));    label("Dam efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # RMod LRatPBPK 'KeffluxC' = 2.09
+    lps_dif_proximal_tubule                <- fixed(log(5.1e-4));  label("Dam diffusion rate, kidney blood to proximal tubule cells (L/h)") # RMod LRatPBPK 'Kdif' = 5.1e-4
+    lk_ptc_plasma             <- fixed(log(2.09));    label("Dam efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # RMod LRatPBPK 'KeffluxC' = 2.09
 
     # ---- Nursing-pup chemical parameters ----
     lfu_pup       <- fixed(log(0.022));   label("Free fraction of PFOS in pup plasma (unitless)")            # RMod LRatPBPK 'Free_pup' = 0.022
@@ -191,7 +188,7 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     # 0. Back-transforms
     # =====================================================================
     fu       <- exp(lfu)
-    K0C      <- exp(lk0)
+    K0C      <- exp(lk_stomach_liver)
     KabsC    <- exp(lka)
     KunabsC  <- exp(lkunabs)
     GEC      <- exp(lkst)
@@ -212,8 +209,8 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     Km_apical <- exp(lkm_apical)
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
-    Kdif      <- exp(lkdif)
-    KeffluxC  <- exp(lkefflux)
+    Kdif      <- exp(lps_dif_proximal_tubule)
+    KeffluxC  <- exp(lk_ptc_plasma)
     fu_pup    <- exp(lfu_pup)
     PL_pup    <- exp(lkp_liver_pup)
     PK_pup    <- exp(lkp_kidney_pup)
@@ -377,8 +374,8 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     # =====================================================================
     # 4. Concentrations (mg/L)
     # =====================================================================
-    CPlas_free <- plasma / VPlas
-    CPlas      <- CPlas_free / fu
+    CPlas_unbound <- plasma / VPlas
+    CPlas      <- CPlas_unbound / fu
     CKb        <- kidney_blood / VKb
     CVK        <- CKb
     CKid       <- CKb * PK
@@ -394,8 +391,8 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     CRest      <- rest / VRest
     CVRest     <- CRest / PRest
 
-    CPlas_free_pup <- plasma_pup / (VPlas_pup_W + 1e-7)
-    CPlas_pup      <- CPlas_free_pup / fu_pup
+    CPlas_pup_unbound <- plasma_pup / (VPlas_pup_W + 1e-7)
+    CPlas_pup      <- CPlas_pup_unbound / fu_pup
     CL_pup         <- liver_pup / (VL_pup_W + 1e-7)
     CVL_pup        <- CL_pup / PL_pup
     CKb_pup        <- kidney_blood_pup / (VKb_pup_W + 1e-7)

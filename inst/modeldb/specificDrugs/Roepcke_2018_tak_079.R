@@ -36,7 +36,7 @@ Roepcke_2018_tak_079 <- function() {
     depot = list(analyte = "TAK-079", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "TAK-079", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "TAK-079", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "CD38", units = "mg", specimen = "lymph", verified = FALSE),
+    target_total = list(analyte = "CD38", units = "mg", specimen = "lymph", verified = FALSE),
     nkcell = list(analyte = "NK-cells", units = "mg", specimen = "lymph", verified = FALSE),
     precursor1 = list(analyte = "B-cell precursors", units = "mg", specimen = "not applicable", verified = FALSE),
     precursor2 = list(analyte = "B-cell precursors", units = "mg", specimen = "not applicable", verified = FALSE),
@@ -253,10 +253,10 @@ Roepcke_2018_tak_079 <- function() {
     d/dt(central)      <-  ka * depot -
                           k12 * central + k21 * peripheral1 -
                           kel * central -
-                          kint * total_target * central / (kss + conc)
+                          kint * target_total * central / (kss + conc)
     d/dt(peripheral1)  <-  k12 * central - k21 * peripheral1
-    d/dt(total_target) <-  ksyn - kdeg * total_target -
-                          (kint - kdeg) * total_target * conc / (kss + conc)
+    d/dt(target_total) <-  ksyn - kdeg * target_total -
+                          (kint - kdeg) * target_total * conc / (kss + conc)
 
     # SC bioavailability applied to the depot. IV dosing goes directly to
     # central (F is not applied). No lag time was estimated in the paper.
@@ -264,7 +264,7 @@ Roepcke_2018_tak_079 <- function() {
 
     # Receptor steady-state initial condition (Berkeley Madonna
     # `init rtot = RBASE = KSYN/KDEG`).
-    total_target(0) <- ksyn / kdeg
+    target_total(0) <- ksyn / kdeg
 
     # PK observation.
     Cc <- conc

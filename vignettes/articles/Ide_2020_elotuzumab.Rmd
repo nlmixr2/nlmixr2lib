@@ -134,7 +134,7 @@ S2; ODE structure is from Ide 2020 supplement 7 NONMEM control stream.
 | `lvp` (VP_REF, L)                    | log(2.01)                   | Table 2, "VPREF, L = 2.01" |
 | `lvmax` (VMAX_REF, μg/mL/day)        | log(12.2)                   | Table 2, "Vmax,REF, μg/mL/day = 12.2"; reference includes MCPROT = 0 g/dL (supplement S2 abbreviation list) |
 | `lkm` (KM, μg/mL)                    | log(298)                    | Table 2, "KM, μg/mL = 298" |
-| `lrmax` (RMAX, μg/mL)                | log(832)                    | Table 2, "RMAX, μg/mL = 832" |
+| `lrbase_target_peripheral1` (RMAX, μg/mL)                | log(832)                    | Table 2, "RMAX, μg/mL = 832" |
 | `lkirrev` (KINT_REF, /day/(μg/mL))     | log(0.207e-3)               | Table 2, "KINT, 10⁻³/day/μg/mL = 0.207"; reference includes Ld coadministration |
 | `cov_wt_cl`, `cov_wt_vc`, `cov_wt_q`, `cov_wt_vp` | 1.33, 0.348, 0.75 (FIXED), 0.623 | Table 2, CLWT / VCWT / QWT / VPWT |
 | `cov_age_cl`, `cov_crcl_cl`, `cov_ldh_cl`, `cov_alb_cl` | 0.179, 0.121, 0.0816, -0.346 | Table 2, CLAGE / CLeGFR / CLLDH / CLALB |
@@ -150,7 +150,7 @@ S2; ODE structure is from Ide 2020 supplement 7 NONMEM control stream.
 | `cov_mcprot_vmax`                      | 0.277                       | Table 2, VMAXMCPROT = 0.277 (un-log-transformed; coefficient of MCPROT in g/dL inside exp(·)) |
 | ω² CL / VC / Q / VP / Rmax / KINT / KM | 0.156 / 0.0355 / 0.427 / 0.137 / 0.193 / 1.84 / 0.392 | Table 2, Interindividual variability |
 | ω² VMAX                              | 1e-4 (FIXED)                | Table 2, footnote d |
-| `sdL`, `sdH`, `sd50` (residual SD)   | 2.78, 0.0984, 5.56          | Table 2, Intraindividual variability |
+| `sdL`, `sdH`, `conc_sd_resid_50` (residual SD)   | 2.78, 0.0984, 5.56          | Table 2, Intraindividual variability |
 | `d/dt(central)` ODE                  | -kel·c - k12·c + k21·p - Vmax·c/(Cc+Km) | Supplement 7 `$DES`: `DADT(1) = -K12*A(1) + K21*A(2) - K10*A(1) - VMAX*A(1)/(CONC1+KM)` |
 | `d/dt(peripheral1)` ODE              | k12·c - k21·p - kirrev·p·target | Supplement 7 `$DES`: `DADT(2) = K12*A(1) - K21*A(2) - KINT*A(2)*A(3)` |
 | `d/dt(target)` ODE                   | -kirrev · Cp · target         | Supplement 7 `$DES`: `DADT(3) = -KINT*A(2)/VP*A(3)`; supplement S2 footnote on units |

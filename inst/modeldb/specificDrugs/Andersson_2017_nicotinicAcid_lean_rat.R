@@ -44,7 +44,15 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     "regulator_nefa",
     "niac_action_nefa"
   )
-  paper_specific_parameters <- c("lsynt")
+  paper_specific_parameters <- c(
+    "tidle_pump",
+    "lkoutr_insulin",
+    "lkoutr_nefa",
+    "lkn_nefa",
+    "ln50_nefa",
+    "sloss_nefa",
+    "lcoef_diffusion_pump"
+  )
 
   compartmentData <- list(
     pump = list(
@@ -155,7 +163,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     # Vmax1 were estimated; the remaining PK parameters were taken from
     # Tapani et al. (ref 23), so they are fixed() here.
     lka <- log(4.27); label("First-order absorption rate from the s.c. depot ka (1/h)") # Table 2: ka = 4.27 (RSE 13%)
-    ldelta_pump <- log(77.4); label("Lumped catheter diffusion parameter delta of the pump erf input (min^0.5/h)") # Table 2: delta = 77.4 (RSE 15%)
+    lcoef_diffusion_pump <- log(77.4); label("Lumped catheter diffusion parameter delta of the pump erf input (min^0.5/h)") # Table 2: delta = 77.4 (RSE 15%)
     tidle_pump <- fixed(10080); label("Pump inactivation time t0 before infusion start; 7 days, entered in minutes (min)") # Eq. 5 text: t0 = 7 days; minutes per Fig. 7a, see vignette
     lvmax <- log(2.64); label("Maximal elimination rate, pathway 1 Vmax1 (umol/kg/h)") # Table 2: Vmax1 = 2.64 (RSE 12%)
     lkm <- fixed(log(0.235)); label("Michaelis constant, pathway 1 Km1 (umol/L)") # Table 2: Km1 = 0.235 (literature)
@@ -164,7 +172,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     lvc <- fixed(log(0.393)); label("Plasma volume of distribution Vp (L/kg)") # Table 2: Vp = 0.393 (literature)
     lvp <- fixed(log(0.172)); label("Tissue volume of distribution Vt (L/kg)") # Table 2: Vt = 0.172 (literature)
     lq <- fixed(log(0.0511)); label("Inter-compartmental distribution Cld (L/kg/h)") # Table 2: Cld = 0.0511 (literature)
-    lsynt <- fixed(log(0.213)); label("Endogenous NiAc synthesis Synt (umol/kg/h)") # Table 2: Synt = 0.213 (literature)
+    lksyn_nicotinic_acid <- fixed(log(0.213)); label("Endogenous NiAc synthesis Synt (umol/kg/h)") # Table 2: Synt = 0.213 (literature)
 
     # Insulin model (Table 2, lean)
     lrbase_insulin <- log(0.188); label("Baseline insulin I0 (nmol/L)") # Table 2: I0 = 0.188 (RSE 9.7%)
@@ -185,14 +193,14 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     lkoutr_nefa <- log(0.965); label("Integral gain of the insulin-driven FFA regulator koutRF (L/nmol/h)") # Table 2: koutRF = 0.965 (RSE 29%)
     lkn_nefa <- log(0.00654); label("Turnover rate of the NiAc action compartment for FFA kNF (1/h)") # Table 2: kNF = 0.00654 (RSE 65%)
     ln50_nefa <- log(3.05); label("Potency of the NiAc action compartment for FFA N50F (umol/L)") # Table 2: N50F = 3.05 (RSE 160%)
-    lgam_nefa <- fixed(log(1)); label("Hill coefficient of the FFA efficacy loss phi (unitless)") # Table 2: phi = 1 (fixed)
+    lhill_loss_nefa <- fixed(log(1)); label("Hill coefficient of the FFA efficacy loss phi (unitless)") # Table 2: phi = 1 (fixed)
     sloss_nefa <- 0.807; label("Long-term NiAc efficacy loss on FFA SNF (fraction)") # Table 2: SNF = 0.807 (RSE 190%)
 
     # Between-subject variability: Table 2 footnote a gives CV% = 100*sqrt(omega^2),
     # so omega^2 = (CV/100)^2.
     etalka ~ 0.641601 # Table 2: BSV ka 80.1%
     etalvmax ~ 0.874225 # Table 2: BSV Vmax1 93.5%
-    etalsynt ~ 0.444889 # Table 2: BSV Synt 66.7%
+    etalksyn_nicotinic_acid ~ 0.444889 # Table 2: BSV Synt 66.7%
     etalrbase_insulin ~ 0.243049 # Table 2: BSV I0 49.3%
     etalic50_insulin ~ 1.2321 # Table 2: BSV IC50NI 111%
     etalktol_insulin ~ 0.881721 # Table 2: BSV ktolI 93.9%
@@ -209,7 +217,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
   model({
     # Individual parameters (log-normal BSV)
     ka <- exp(lka + etalka)
-    delta_pump <- exp(ldelta_pump)
+    coef_diffusion_pump <- exp(lcoef_diffusion_pump)
     vmax <- exp(lvmax + etalvmax)
     km <- exp(lkm)
     vmax2 <- exp(lvmax2)
@@ -217,7 +225,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     vc <- exp(lvc)
     vp <- exp(lvp)
     q <- exp(lq)
-    synt <- exp(lsynt + etalsynt)
+    ksyn_nicotinic_acid <- exp(lksyn_nicotinic_acid + etalksyn_nicotinic_acid)
 
     rbase_insulin <- exp(lrbase_insulin + etalrbase_insulin)
     kout_insulin <- exp(lkout_insulin)
@@ -234,7 +242,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     koutr_nefa <- exp(lkoutr_nefa)
     kn_nefa <- exp(lkn_nefa)
     n50_nefa <- exp(ln50_nefa)
-    gam_nefa <- exp(lgam_nefa)
+    hill_loss_nefa <- exp(lhill_loss_nefa)
 
     # Steady-state relations (Appendix 2, Eqs. 39 and 41; regulator set
     # points from Eqs. 13 and 24)
@@ -250,7 +258,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     # the 7-day pump inactivation time entered in minutes (see vignette).
     kpump <- 1000
     tpump <- tafd(pump)
-    fpump <- erf(tpump * delta_pump / sqrt(tidle_pump))
+    fpump <- erf(tpump * coef_diffusion_pump / sqrt(tidle_pump))
     if (is.na(tpump)) fpump <- 0
 
     # NiAc disposition (Eqs. 1-2); i.v. doses go straight into `central`.
@@ -258,7 +266,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     Ct <- peripheral1 / vp
     d/dt(pump) <- -kpump * pump
     d/dt(depot) <- fpump * kpump * pump - ka * depot
-    d/dt(central) <- ka * depot + synt -
+    d/dt(central) <- ka * depot + ksyn_nicotinic_acid -
       vmax * Cc / (km + Cc) - vmax2 * Cc / (km_pathway2 + Cc) -
       q * Cc + q * Ct
     d/dt(peripheral1) <- q * Cc - q * Ct
@@ -266,9 +274,9 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     # Endogenous NiAc steady state (Appendix 2, Eqs. 33-37): positive root of
     # a*C^2 + b*C + c = 0 with alpha = Synt. Because a < 0 and c > 0 the
     # positive root is (-b - sqrt(b^2 - 4ac)) / (2a).
-    aq <- synt - vmax - vmax2
-    bq <- synt * (km + km_pathway2) - vmax * km_pathway2 - vmax2 * km
-    cq <- synt * km * km_pathway2
+    aq <- ksyn_nicotinic_acid - vmax - vmax2
+    bq <- ksyn_nicotinic_acid * (km + km_pathway2) - vmax * km_pathway2 - vmax2 * km
+    cq <- ksyn_nicotinic_acid * km * km_pathway2
     cp0 <- (-bq - sqrt(bq * bq - 4 * aq * cq)) / (2 * aq)
     central(0) <- cp0 * vc
     peripheral1(0) <- cp0 * vp
@@ -288,8 +296,8 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     regulator_insulin(0) <- 1
 
     # FFA (Eqs. 20-27) with dynamic NiAc efficacy
-    eff_nefa <- imax_nefa * (1 - sloss_nefa * niac_action_nefa^gam_nefa /
-      (n50_nefa^gam_nefa + niac_action_nefa^gam_nefa))
+    eff_nefa <- imax_nefa * (1 - sloss_nefa * niac_action_nefa^hill_loss_nefa /
+      (n50_nefa^hill_loss_nefa + niac_action_nefa^hill_loss_nefa))
     inh_nefa <- 1 - eff_nefa * Cc^hill_nefa /
       (ic50_nefa^hill_nefa + Cc^hill_nefa)
     d/dt(nefa) <- kin_nefa * regulator_nefa * inh_nefa *

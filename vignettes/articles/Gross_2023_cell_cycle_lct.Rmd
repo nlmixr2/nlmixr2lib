@@ -24,8 +24,8 @@ counted the cells in G1 and in S-G2 phase every 30 min (AU565) or 2 h (the
 other lines). A linear chain trick (LCT) model describes the cell cycle: G1 is
 split into 8 and S-G2 into 20 sequential subphases so that phase durations are
 gamma distributed, and the subphases are grouped into 4 parts per phase, each
-with its own progression rate (`alpha1`-`alpha4` in G1, `beta1`-`beta4` in
-S-G2) and death rate (`gamma11`-`gamma14`, `gamma21`-`gamma24`). Cells leaving
+with its own progression rate (`k_progression_g1_part1`-`k_progression_g1_part4` in G1, `k_progression_sg2_part1`-`k_progression_sg2_part4` in
+S-G2) and death rate (`kdeath_g1_part1`-`kdeath_g1_part4`, `kdeath_sg2_part1`-`kdeath_sg2_part4`). Cells leaving
 the last S-G2 subphase divide into two G1 cells. Every rate is a Hill function
 of the medium drug concentration, from its untreated value (death rates are 0
 untreated) to its value at a saturating concentration.
@@ -94,7 +94,7 @@ The metadata are in `readModelDb("Gross_2023_cellcycle_au565")()$population`.
 
 Each per-drug block is `[EC50, k, Emax of alpha1-alpha4, beta1-beta4, Emax of
 gamma11-gamma14, gamma21-gamma24]`, and the last eight values of each vector
-are the untreated `alpha1`-`alpha4`, `beta1`-`beta4`.
+are the untreated `k_progression_g1_part1`-`k_progression_g1_part4`, `k_progression_sg2_part1`-`k_progression_sg2_part4`.
 
 # Helper functions
 
@@ -119,8 +119,8 @@ drugCov <- c(
   palbociclib = "CONC_PALBOCICLIB_NM", dactolisib = "CONC_DACTOLISIB_NM",
   trametinib = "CONC_TRAMETINIB_NM"
 )
-progNames <- c(paste0("alpha", 1:4), paste0("beta", 1:4))
-deathNames <- c(paste0("gamma1", 1:4), paste0("gamma2", 1:4))
+progNames <- c(paste0("k_progression_g1_part", 1:4), paste0("k_progression_sg2_part", 1:4))
+deathNames <- c(paste0("kdeath_g1_part", 1:4), paste0("kdeath_sg2_part", 1:4))
 
 modelTheta <- function(modName) {
   ini <- rxode2::rxode2(readModelDb(modName))$iniDf

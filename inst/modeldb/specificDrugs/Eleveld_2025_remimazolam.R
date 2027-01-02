@@ -27,7 +27,7 @@ Eleveld_2025_remimazolam <- function() {
     sep = " "
   )
   vignette <- "Eleveld_2025_remimazolam"
-  paper_specific_parameters <- c("f_venonly_etalcl")
+  paper_specific_parameters <- c("f_venonly_etalcl", "lfven_delay")
   units <- list(
     time = "min",
     dosing = "mg (remimazolam)",

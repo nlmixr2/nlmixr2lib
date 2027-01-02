@@ -79,7 +79,7 @@ str(mod$population)
 | Occasion switch `expit(t - 30)` | -- | supplement ODE component (`NNN` = 1, `TCL50` = 30) and WinBUGS `Vc[i]` |
 | IIV covariance (CL, Q, V1, V2) | see model | Table 2S, Omega posterior means |
 | `expSd` | 0.275 | Table 2S, sigma C |
-| `nu` | 1.75 | Table 2S, nu |
+| `dof_resid` | 1.75 | Table 2S, nu |
 
 The variances reproduce the coefficients of variation quoted in the Results
 (56, 83, 152 and 68% for CL, Q, V1 and V2) and the Q-V1 correlation of 0.7:
@@ -437,7 +437,7 @@ stopifnot(
   scale with scale 0.275 and 1.75 degrees of freedom, encoded as
   `lnorm(expSd) + dt(nu)`. With fewer than 2 degrees of freedom the residual
   variance is infinite, so simulated observations (`sim`) have very heavy
-  tails; summarise them with medians and percentiles, not means. `nu` is the
+  tails; summarise them with medians and percentiles, not means. `dof_resid` is the
   paper's name for the degrees of freedom, so `checkModelConventions()` warns
   that it is not one of the canonical residual-error names.
 - **Covariate screen.** Sex, dose, infusion duration and PRISM score were

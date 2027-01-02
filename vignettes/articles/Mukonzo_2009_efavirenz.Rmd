@@ -58,7 +58,7 @@ comment. The table below collects the entries in one place for review.
 | `lvc` (Vc/F) | 19.1 L | Table 3, Vc/F row (95% CI 7.46, 30.7) |
 | `lvp` (Vp/F at male reference) | 155 L | Table 3, Vp/F row (95% CI 131, 179) |
 | `lq` (Q/F) | 13.7 L/h | Table 3, Q/F row (95% CI 6.1, 21.3) |
-| `ld` (zero-order duration D) | 1.07 h | Table 3, D row (95% CI 0.758, 1.38) |
+| `ld1` (zero-order duration D) | 1.07 h | Table 3, D row (95% CI 0.758, 1.38) |
 | `lfdepot` (Frel at wild-type ABCB1) | 1 (fixed) | Table 3, Frel = 1 FIX |
 | `cov_2b6_6_cl` (multiplicative shift in CL/F for homozygous CYP2B6\*6) | -0.209 | Table 3, Effect of CYP2B6\*6 row (95% CI -0.386, -0.032) |
 | `cov_2b6_11_cl` (multiplicative shift in CL/F for homozygous CYP2B6\*11) | -0.199 | Table 3, Effect of CYP2B6\*11 row (95% CI -0.329, -0.0691) |

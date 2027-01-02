@@ -6,5 +6,10 @@ example_models:
 - Choi_2021_doxorubicin_mouse.R
 - Eigenmann_2017_erlotinib_gefitinib_mouse.R
 - Hoeben_2026_calaspargasePegol_human_tgi.R
+former_names:
+- name: lk2
+  now: ldrug_slope
+  models: 1
+  step: numbered-series
 gloss: canonical log-transformed linear drug-induced cell-kill potency constant
 section: Paper-named mechanistic parameters

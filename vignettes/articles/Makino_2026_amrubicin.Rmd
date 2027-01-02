@@ -81,7 +81,7 @@ which the BSA effects are centred.
 | BSA centring value | 1.688 m^2 | Makino 2026 Results (mean BSA) |
 | Friberg chain, 4 transits, `MMT = (n + 1) / Ktr`, `Kprol = Kcirc = Ktr` | -- | Makino 2026 Figure 1; Makino 2019 Section 2.5 |
 | Drug effect `Slope * C_AMROH`, feedbacks on proliferation and MMT | -- | Makino 2026 Figure 1; Makino 2019 Section 2.5 |
-| `lcirc0`, `lmtt`, `lgamma`, `lgamma_mtt`, `lslope` | 3.7, 180.5 h, 0.4, 0.2, 45.9 L/umol | Makino 2026 Table 1B |
+| `lcirc0`, `lmtt`, `lpow_feedback`, `lpow_feedback_mtt`, `lslope` | 3.7, 180.5 h, 0.4, 0.2, 45.9 L/umol | Makino 2026 Table 1B |
 | `cov_ecog_ge1_mtt`, form `exp(covPS * PS)` | -0.2 | Table 1B and its equation image |
 | PK IIV (CLp, Vp, CLm, Vm, CL2, V2, CL3, V3) | 19.5, 39.8, 22.1, 25.6, 6.9, 15.5, 35.2, 34.7% CV | Makino 2026 Table 1C |
 | CV to variance, `CV = sqrt(exp(omega^2) - 1)` | -- | Table 1C footnote |
@@ -407,7 +407,7 @@ ggplot(vpc, aes(x)) +
   prints (0.522 m^2) cannot be reconciled with the 1.21-1.97 m^2 range, so the
   virtual cohort uses 0.19 m^2.
 * **Rounded estimates.** Makino 2026 Table 1 prints the covariate exponents,
-  `gamma`, `gamma_m` and the PS effect to one decimal place; they are used as
+  `pow_feedback`, `gamma_m` and the PS effect to one decimal place; they are used as
   printed.
 * **Second feedback.** Figure 1 shows the feedback `(Circ0 / Circ)^gamma_m`
   acting on MMT, after Quartino et al. (2014). It is applied to the transit

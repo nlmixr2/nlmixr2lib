@@ -410,7 +410,7 @@ stochastic simulation).
   package. The excess-weight model requires the additional covariates
   WT_for_age_and_length and WT_excess (computed via Eqs. 3-5 using the
   CDC BMI-for-age growth chart at BMI z-score = 0), which are not
-  currently in `inst/references/covariate-columns.md`; if a downstream
+  currently in `data-raw/registers/covariates/`; if a downstream
   user needs the excess-weight parameterisation, a sibling
   `vanRongen_2017_midazolam_excessweight.R` model file should be added
   with those covariates ratified canonically first.

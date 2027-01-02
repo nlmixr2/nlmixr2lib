@@ -108,6 +108,8 @@ Zvada_2010_rifapentine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lcl1", "lt_switch", "lcl1_desrpt", "lcl2_desrpt", "lt_switch_desrpt")
+
   ini({
     # =========================================================================
     # Rifapentine (parent) structural parameters - one-compartment model with

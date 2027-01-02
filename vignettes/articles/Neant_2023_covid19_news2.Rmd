@@ -30,7 +30,7 @@ DisCoVeRy trial (standard of care with or without remdesivir). Viral load
 follows a target-cell limited model with an eclipse phase and separate
 infectious / noninfectious virion pools; the normalised viral load drives an
 effect compartment, and NEWS-2 is a Hill function of the log10 effect-compartment
-viral load. Remdesivir reduces viral production by a fraction `eps`.
+viral load. Remdesivir reduces viral production by a fraction `efficacy`.
 
 The paper reports four fits of this structure, each a separate model here:
 
@@ -72,12 +72,12 @@ of the four fits are collected below; random-effect SDs are on the log scale
 |-----------|----------------|--------------------|-------------------|----------------|
 | `R0` (SD) | 6.71 (0.50, held) | 7.31 (0.50) | 7.60 (0.50) | 6.17 (0.50) |
 | `delta` < 65 / >= 65 y (1/day) (SD) | 0.84 / 0.74 (0.30) | 0.75 / 0.70 (0.17) | 0.63 / 0.62 (0.18) | 0.89 / 0.80 (0.32) |
-| `p` (virions/cell/day) (SD) | 1.56e5 (1.56) | 3.06e6 (0.14) | 2.55e3 (1.35) | 1.42e5 (1.70) |
+| `prod_virus` (virions/cell/day) (SD) | 1.56e5 (1.56) | 3.06e6 (0.14) | 2.55e3 (1.35) | 1.42e5 (1.70) |
 | `ke0` < 65 / >= 65 y (1/day) (SD) | 0.82 / 0.37 (1.42) | 0.52 / 0.33 (1.34) | 1.1 / 0.29 (1.65) | 1 / 0.29 (1.61) |
 | `n` Hill (SD) | 1 (0.23) | 1.44 (0.34) | 0.94 (1.15) | 0.98 (0.28) |
 | `LVL50` (log10 copies/10^4 cells) (SD) | 4.81 (0.72) | 6.07 (0.52) | 3.33 (0.77) | 4.43 (0.72) |
 | `N0` (logit SD) | 0.86 (3.35) | 1.5 (1.63) | 1.15 (3.78) | 0.8 (3.33) |
-| `eps` (logit SD) | 22% (2.43) | 78% (1.81) | 15% (0.8) | n/a |
+| `efficacy` (logit SD) | 22% (2.43) | 78% (1.81) | 15% (0.8) | n/a |
 | Additive error, log10 viral load | 1.23 | 1.19 | 1.02 | 1.34 |
 | Additive / proportional error, NEWS-2 | 1.53 / 0.04 | 1.47 / 0.05 | 1.59 / 0.03 | 1.56 / 0.04 |
 
@@ -87,10 +87,10 @@ of the four fits are collected below; random-effect SDs are on the log scale
 | `beta = R0 * c * delta / (p * T0 * mu)` | n/a | Methods, definition of R0 |
 | `d/dt(effect) = ke0 * Vobs - ke0 * effect` | k1e = ke0 | Equation 2 and the k1e = ke0 assumption |
 | `news2 = N0 + (20 - N0) * log10(E)^n / (log10(E)^n + LVL50^n)` | maximum 20 | Equation 3 |
-| `k`, `c`, `mu` | 4 /day, 10 /day, 1e-4 | Methods, 'Assumptions on parameter values' |
+| `k`, `c`, `f_virus_infectious` | 4 /day, 10 /day, 1e-4 | Methods, 'Assumptions on parameter values' |
 | `T0`, initial conditions | 4e6 cells; I1 = 0, I2 = 1, Vi = Vni = 0 | Methods, 'Assumptions on parameter values' |
 | `f` (`fscale`) | 2.5e-6 | Methods: 10^-3 x 10^4 / (4 x 10^6) |
-| Incubation period `tinc` | median 5 days, SD 0.125 | Methods (prior on the time of infection) |
+| Incubation period `tdelay_symptom_onset` | median 5 days, SD 0.125 | Methods (prior on the time of infection) |
 | `N0` bounds | 0 to 3, logit-normal | Methods and Table 2 footnote |
 
 # Typical trajectories
@@ -202,10 +202,10 @@ eta <- matrix(rnorm(n_pat * nrow(omega)), n_pat) %*% chol(omega)
 colnames(eta) <- rownames(omega)
 
 age_ge65 <- rbinom(n_pat, 1, 0.475)
-tinc <- 5 * exp(eta[, "etaltinc"])
+tdelay_symptom_onset <- 5 * exp(eta[, "etaltdelay_symptom_onset"])
 onset_to_rand <- qgamma(runif(n_pat, 0, pgamma(20, shape = 10, scale = 0.93)),
                         shape = 10, scale = 0.93)
-trand <- round((tinc + onset_to_rand) * 10) / 10
+trand <- round((tdelay_symptom_onset + onset_to_rand) * 10) / 10
 
 efficacy <- c(0, 0.8, 0.9, 0.99, 0.999)
 fig2_grid <- seq(0, 65, by = 0.1)
@@ -214,7 +214,7 @@ ev_fig2 <- dplyr::bind_rows(lapply(seq_along(efficacy), function(k) {
   tidyr::expand_grid(pat = seq_len(n_pat), time = fig2_grid) |>
     dplyr::mutate(
       id = (k - 1L) * n_pat + pat,
-      efficacy = efficacy[k],
+      efficacy_scen = efficacy[k],
       trand = trand[pat],
       AGE_GE65 = age_ge65[pat],
       TRT_REMDESIVIR = as.integer(efficacy[k] > 0 & time >= trand[pat] - 1e-8),
@@ -229,12 +229,12 @@ ev_fig2 <- dplyr::bind_rows(lapply(seq_along(efficacy), function(k) {
 params_fig2 <- dplyr::bind_rows(lapply(seq_along(efficacy), function(k) {
   data.frame(id = (k - 1L) * n_pat + seq_len(n_pat), eta,
              check.names = FALSE) |>
-    dplyr::mutate(logiteps = qlogis(max(efficacy[k], 0.5)), etalogiteps = 0)
+    dplyr::mutate(logitefficacy = qlogis(max(efficacy[k], 0.5)), etalogitefficacy = 0)
 }))
 
 sim_fig2 <- rxode2::rxSolve(
   rxode2::zeroRe(mod), events = ev_fig2, params = params_fig2,
-  keep = c("efficacy", "trand"), covsInterpolation = "locf",
+  keep = c("efficacy_scen", "trand"), covsInterpolation = "locf",
   returnType = "data.frame"
 )
 # Simulated columns used below are finite.
@@ -250,7 +250,7 @@ stopifnot(
 outcome <- sim_fig2 |>
   dplyr::group_by(id) |>
   dplyr::summarise(
-    efficacy = efficacy[1],
+    efficacy = efficacy_scen[1],
     at_rand = which.min(abs(time - trand[1])),
     vl_rand = log10_viral_load[at_rand],
     news2_rand = news2[at_rand],
@@ -403,8 +403,8 @@ params_no_ke0 <- params_fig2 |>
   dplyr::filter(id <= n_pat) |>
   dplyr::mutate(etalke0 = 0)
 sim_no_ke0 <- rxode2::rxSolve(
-  rxode2::zeroRe(mod), events = dplyr::filter(ev_fig2, efficacy == 0),
-  params = params_no_ke0, keep = c("efficacy", "trand"),
+  rxode2::zeroRe(mod), events = dplyr::filter(ev_fig2, efficacy_scen == 0),
+  params = params_no_ke0, keep = c("efficacy_scen", "trand"),
   covsInterpolation = "locf", returnType = "data.frame"
 )
 # Simulated columns used below are finite.
@@ -615,7 +615,7 @@ gains reproduced above.
 * **Time axis.** Model time is days since infection, with one productively
   infected cell at time 0. The paper estimated each patient's infection time
   with a log-normal incubation-period prior (median 5 days, SD 0.125); this is
-  carried as `tinc` with a non-estimated random effect, and the output
+  carried as `tdelay_symptom_onset` with a non-estimated random effect, and the output
   `tsymptom = time - tinc` gives days since symptom onset. Event tables must
   place randomisation and treatment on the days-since-infection axis.
 * **Remdesivir indicator.** `TRT_REMDESIVIR` is time-varying: 1 only while

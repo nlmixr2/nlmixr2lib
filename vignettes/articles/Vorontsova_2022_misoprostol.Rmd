@@ -83,7 +83,7 @@ below collects them in one place for review.
 | `lvc` (log V/Fb)                                           | log(610) L        | Table 2 V/Fb row                           |
 | `lvmax` (log Vmax/Fb)                                      | log(5.45) pg/mL/h | Table 2 Vmax/Fb row (units interpreted; see Assumptions and deviations) |
 | `lkm` (log Km)                                             | log(2.5) pg/mL    | Table 2 Km row (units interpreted; see Assumptions and deviations) |
-| `lfvb` (log F_v/b)                                         | log(2.3)          | Table 2 F_v/b row                          |
+| `lfdepot_vaginal` (log F_v/b)                                         | log(2.3)          | Table 2 F_v/b row                          |
 | `lka_buccal_25`                                            | log(0.709) 1/h    | Table 2 ka (buccal, 25 microgram) row      |
 | `lka_buccal_50`                                            | log(0.537) 1/h    | Table 2 ka (buccal, 50 microgram) row      |
 | `lka_vaginal_25`                                           | log(0.464) 1/h    | Table 2 ka (vaginal, 25 microgram) row     |
@@ -91,7 +91,7 @@ below collects them in one place for review.
 | `etalcl` (IIV variance on log CL)                          | 0.602             | Table 2 Omega block 'CL'                   |
 | `etalvc` (IIV variance on log V)                           | 1.55              | Table 2 Omega block 'V'                    |
 | `etalka` (IIV variance on log ka)                          | 0.0599            | Table 2 Omega block 'ka'                   |
-| `etaiov_fvb_1`, `etaiov_fvb_2` (IOV variance on log F_v/b) | 0.0848 (each)     | Table 2 Omega block 'IOV'                  |
+| `etaiov_fdepot_vaginal_1`, `etaiov_fdepot_vaginal_2` (IOV variance on log F_v/b) | 0.0848 (each)     | Table 2 Omega block 'IOV'                  |
 | `propSd` (proportional residual error)                     | sqrt(0.262)       | Table 2 Sigma 'PROP' (variance)            |
 | Reference route for F (buccal = 1)                         | fixed             | Results paragraph 1 ('F_b, assumed to be one') |
 | Reference AUC0-4h buccal (paper median)                    | 16.5 pg h/mL      | Abstract; Results paragraph 3              |
@@ -412,7 +412,7 @@ Interpretation:
 * **Inter-occasion variability** on F_v/b is estimated as a single variance
   (Table 2 Omega block, IOV = 0.0848), applied per dose event via the
   standard NONMEM `$OMEGA BLOCK(1) SAME` convention. In nlmixr2 this is
-  encoded as two etas (`etaiov_fvb_1`, `etaiov_fvb_2`) with occasion 2's
+  encoded as two etas (`etaiov_fdepot_vaginal_1`, `etaiov_fdepot_vaginal_2`) with occasion 2's
   variance fixed equal to occasion 1's, matching the pattern used in
   `Jonsson_2011_ethambutol.R` and `Aregbe_2012_alvespimycin.R`.
 * **BMI, maternal age, gestational age, and race** were screened as

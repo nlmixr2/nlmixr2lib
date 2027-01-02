@@ -69,7 +69,7 @@ Mainou 2026 rescales `T` and `I` by the initial target-cell number `T0`
 fixes the target-cell death rate `d = 0.01/day`. The viral production rate `p`
 and `T0` are structurally unidentifiable, so only the composite `pT0 = p*T0` is
 estimated. Five parameters are estimated by fitting plasma viral load: the
-mass-action infectivity `beta`, the infected-cell death rate `delta`, the
+mass-action infectivity `beta`, the infected-cell death rate `kdeath_infected`, the
 composite `pT0`, the virion clearance rate `c` (fixed at the population level to
 3, 6 or 12/day across the ensemble; 3/day in the packaged model, with
 between-subject variability retained), and `tstart`, the onset of exponential
@@ -99,7 +99,7 @@ consistent with the rounded main-text Table 2.
 
 | Parameter | Value | Scale / distribution | Source |
 |-----------|-------|----------------------|--------|
-| `ldelta` (delta) | 0.17 /day | log-normal, SD(log) 0.867 | Table S7 (111AC1), Table 2 |
+| `lkdeath_infected` (delta) | 0.17 /day | log-normal, SD(log) 0.867 | Table S7 (111AC1), Table 2 |
 | `log10pt0` | 6.416 | Normal, SD 0.21 | Table S7 (111AC1), Table 2 |
 | `rebound_log10pt0` | -2.107 | additive on log10(pT0) | Table S7 (111AC1), Table 2 (-2.1) |
 | `lc` (c) | 3 /day (fixed pop) | log-normal BSV, SD(log) 1.909 | Methods 2.3; Table S7 (111AC1) |
@@ -205,10 +205,10 @@ derive <- function(rb) {
   pt0 <- 10^(tv[["log10pt0"]] + tv[["cov_viral_rebound_log10pt0"]] * rb)
   beta <- 10^(tv[["log10beta"]] + tv[["cov_viral_rebound_log10beta"]] * rb)
   c <- exp(tv[["lkel_virus"]])
-  delta <- exp(tv[["ldelta"]])
+  kdeath_infected <- exp(tv[["lkdeath_infected"]])
   data.frame(
     phase = ifelse(rb == 0, "Acute infection", "Viral rebound"),
-    pT0 = pt0, beta = beta, R0 = pt0 * beta / (c * delta)
+    pT0 = pt0, beta = beta, R0 = pt0 * beta / (c * kdeath_infected)
   )
 }
 r0tab <- rbind(derive(0), derive(1))

@@ -9,7 +9,7 @@ Naik_2013_peginesatide <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lcf")
+  paper_specific_parameters <- c("lk_drift_hgb", "lhgbbl", "lconc_prior_esa")
 
   compartmentData <- list(
     depot = list(analyte = "peginesatide", units = "ug", specimen = "administration site", verified = FALSE),
@@ -155,21 +155,21 @@ Naik_2013_peginesatide <- function() {
     lec50  <- log(401)     ; label("Concentration for 50% of maximum stimulatory effect (ng/mL)")           # Naik 2013 Table 7
     lemax  <- log(0.542)   ; label("Maximum stimulatory effect of peginesatide on K0 (unitless)")           # Naik 2013 Table 7
     lmtt   <- log(1640)    ; label("Mean red-blood-cell lifespan; hours ~ 68.3 days (h)")                       # Naik 2013 Table 7
-    lmtp   <- log(462)     ; label("Mean transit time for progenitor cells; hours ~ 19.3 days (h)")             # Naik 2013 Table 7
-    lrsa   <- log(0.153)   ; label("Residual prior-ESA effective concentration; paper symbol RSA (ng/mL)")   # Naik 2013 Table 7
-    lcf    <- log(2.75e-4) ; label("Correction factor for empirical Hgb drift at reference age 58 (1/h)")    # Naik 2013 Table 7
+    lmtt_precursor   <- log(462)     ; label("Mean transit time for progenitor cells; hours ~ 19.3 days (h)")             # Naik 2013 Table 7
+    lconc_prior_esa   <- log(0.153)   ; label("Residual prior-ESA effective concentration; paper symbol RSA (ng/mL)")   # Naik 2013 Table 7
+    lk_drift_hgb    <- log(2.75e-4) ; label("Correction factor for empirical Hgb drift at reference age 58 (1/h)")    # Naik 2013 Table 7
 
     # PD covariate effects (Naik 2013 eq 16, 17)
     cov_esad_lhgbbl <- -4.49e-7 ; label("Log-scale slope of (ESAD-7996) on HgbBL (1/(U/week))")  # Naik 2013 Table 7 / eq 16
-    cov_age_lcf     <- -0.00314 ; label("Log-scale slope of (AGE-58) on CF (1/year)")                  # Naik 2013 Table 7 / eq 17
+    cov_age_lk_drift_hgb     <- -0.00314 ; label("Log-scale slope of (AGE-58) on CF (1/year)")                  # Naik 2013 Table 7 / eq 17
 
     # === PD IIV (Naik 2013 Table 7) ===
     # Diagonal Omega (no cross-correlations reported); v^2 values are variances on
     # log-transformed parameters. EC50 and CF have very high IIV (CV 298.7% and 325.6%).
-    etalrsa   ~ 0.0130
+    etalconc_prior_esa   ~ 0.0130
     etalec50  ~ 8.92      # IIV 298.7% CV
     etalhgbbl ~ 0.00485
-    etalcf    ~ 10.6      # IIV 325.6% CV
+    etalk_drift_hgb    ~ 10.6      # IIV 325.6% CV
 
     # === PD residual error (Naik 2013 Table 7) ===
     # 's2 (additive component) = 0.00478', so additive SD ~ 0.0691 g/dL
@@ -240,22 +240,22 @@ Naik_2013_peginesatide <- function() {
     hgbbl <- exp(lhgbbl + etalhgbbl + cov_esad_lhgbbl * (ESAD - 7996) * esadf)
 
     # CF (Naik 2013 eq 17): exponential covariate on (AGE - 58).
-    cf <- exp(lcf + etalcf + cov_age_lcf * (AGE - 58))
+    k_drift_hgb <- exp(lk_drift_hgb + etalk_drift_hgb + cov_age_lk_drift_hgb * (AGE - 58))
 
     # Other PD parameters (Naik 2013 Table 7; no covariate effects in the final model).
     ec50 <- exp(lec50 + etalec50)
     emax <- exp(lemax)
     mtt  <- exp(lmtt)
-    mtp  <- exp(lmtp)
-    rsa  <- exp(lrsa + etalrsa)
+    mtt_precursor  <- exp(lmtt_precursor)
+    conc_prior_esa  <- exp(lconc_prior_esa + etalconc_prior_esa)
 
     # LIDR rate constants. K1 = 1/MTP (progenitor first-order transit); KT = NRBC/MTT
     # with NRBC = 7 aging stages so each stage has mean residence MTT/7. K0 is
     # calibrated from the baseline hemoglobin (Naik 2013 eq 8): the (1 + Emax * RSA /
     # (EC50 + RSA)) factor captures the residual prior-ESA stimulation at baseline.
-    k1      <- 1 / mtp
+    k1      <- 1 / mtt_precursor
     kt      <- 7 / mtt
-    k0_stim <- 1 + emax * rsa / (ec50 + rsa)
+    k0_stim <- 1 + emax * conc_prior_esa / (ec50 + conc_prior_esa)
     k0      <- hgbbl / mtt * k0_stim                # g/dL/h
 
     # Peginesatide stimulation of progenitor production (paper eq 1 STM term).
@@ -266,7 +266,7 @@ Naik_2013_peginesatide <- function() {
     # empirically account for the downward shift in hemoglobin levels during
     # trial"; implemented here as exp(-CF * t). See vignette Assumptions and
     # deviations for the OCR-degraded equation 1 interpretation.
-    int_t <- exp(-cf * t)
+    int_t <- exp(-k_drift_hgb * t)
 
     # ODEs.
     d/dt(precursor1) <- k0 * stm - k1 * int_t * precursor1
@@ -281,7 +281,7 @@ Naik_2013_peginesatide <- function() {
     # Steady-state initial conditions consistent with K0 calibration (Naik 2013
     # eq 6-7). With INT(0) = 1 and Cc(0) = 0 the production-clearance balance
     # gives PRC(0) = K0 * MTP and RBC_j(0) = HgbBL / 7 for j = 1..7.
-    precursor1(0) <- k0 * mtp
+    precursor1(0) <- k0 * mtt_precursor
     precursor2(0) <- hgbbl / 7
     precursor3(0) <- hgbbl / 7
     precursor4(0) <- hgbbl / 7

@@ -60,7 +60,7 @@ Por_2021_imipenem <- function() {
         "UNIT CONVERSION. Por 2021 models albumin in g/dL (Table 1 'Albumin",
         "(g/dL)'; reference 2.7 g/dL, the cohort median, range 1.5-3.5",
         "g/dL; Results, Patient Demographics). The canonical ALB column is",
-        "SI g/L per inst/references/covariate-columns.md, so model()",
+        "SI g/L per data-raw/registers/covariates/, so model()",
         "converts with alb_gdL <- ALB * 0.1 before forming the ratio.",
         "Enters Vc with exponent -1.17 and Vp with exponent -3.68 (Table",
         "2). The Vp exponent is steep: halving albumin multiplies Vp by",

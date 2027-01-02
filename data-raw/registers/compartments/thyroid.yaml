@@ -1,0 +1,9 @@
+names:
+- thyroid
+role: Thyroid gland tissue.
+example_models:
+- Bagga_2023_thyroidHormones_pbk.R
+- Bigonne_2025_bisphenolA_pbpk.R
+- Decrane_2023_oxyfluorfen_human.R
+gloss: 'place word: thyroid'
+section: Whole-organ and tissue places

@@ -448,7 +448,7 @@ Mouton_2025_cefuroxime <- function() {
     #    unbound FRACTION, where it is wanted, is Cu / Cc for Cc > 0.
     bind_a <- 23.47 - Cc + 1 / 0.02126
     bind_b <- -Cc / 0.02126
-    Cu     <- (sqrt(bind_a^2 - 4 * bind_b) - bind_a) / 2
+    Cc_unbound     <- (sqrt(bind_a^2 - 4 * bind_b) - bind_a) / 2
 
     # 7. Residual error, on the total concentration.
     Cc ~ prop(propSd)

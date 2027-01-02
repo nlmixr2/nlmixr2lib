@@ -31,5 +31,14 @@ notes: 'Distinct from `lcl` (total clearance already inclusive of binding) and f
   but there it denotes the internalisation clearance of a drug-target complex (L/day)
   and is *not* an unbound intrinsic clearance; that model predates this entry and
   is not retrofitted here.'
+former_names:
+- name: lcli0
+  now: lclint_uninhibited
+  models: 1
+  step: short-names
+- name: p_clmet
+  now: clint_hepatic_metabolism_perpetrator
+  models: 1
+  step: short-stems
 gloss: canonical unbound intrinsic clearance
 section: Paper-named mechanistic parameters

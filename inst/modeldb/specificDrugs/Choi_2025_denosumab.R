@@ -109,7 +109,7 @@ Choi_2025_denosumab <- function() {
       specimen = "serum",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "RANKL",
       units = "nmol/L",
       specimen = "serum",
@@ -272,7 +272,7 @@ Choi_2025_denosumab <- function() {
 
     # 4. Initial conditions: pre-dose target and BMD turnover are at steady
     #    state and no drug-bound target is present (Choi 2025, Eqs 7 and 9).
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
     BMD_LS(0) <- rbase_bmd
 
     # 5. Quasi-steady-state binding in the central compartment.
@@ -280,10 +280,10 @@ Choi_2025_denosumab <- function() {
     #    the ECLIA assay reports and the state Choi 2025 Eq 2 integrates. cfree
     #    is the positive root of the QSS binding quadratic (Eq 6) and complex is
     #    the bound target (Eq 5).
-    ctot <- central / vc
-    qssdisc <- ctot - total_target - kss
-    cfree <- 0.5 * (qssdisc + sqrt(qssdisc * qssdisc + 4 * kss * ctot))
-    complex <- total_target * cfree / (kss + cfree)
+    Cc_total <- central / vc
+    qssdisc <- Cc_total - target_total - kss
+    Cc_unbound <- 0.5 * (qssdisc + sqrt(qssdisc * qssdisc + 4 * kss * Cc_total))
+    complex <- target_total * Cc_unbound / (kss + Cc_unbound)
 
     # 6. ODE system.
     #    Eq 2 is printed with the (CL + Q) * C and Q * Ap/Vp terms lacking the
@@ -293,24 +293,24 @@ Choi_2025_denosumab <- function() {
     #    restores dimensional consistency and reproduces the two-compartment QSS
     #    TMDD form of Gibiansky et al. 2008 that Choi 2025 cite for this model.
     d/dt(depot) <- -ka * depot  # Eq 1
-    d/dt(central) <- ka * depot - (cl + q) * cfree +
+    d/dt(central) <- ka * depot - (cl + q) * Cc_unbound +
       q * (peripheral1 / vp) - kint * complex * vc  # Eq 2 (x VC)
-    d/dt(peripheral1) <- q * (cfree - peripheral1 / vp)  # Eq 3
-    d/dt(total_target) <- ksyn - kdeg * total_target -
+    d/dt(peripheral1) <- q * (Cc_unbound - peripheral1 / vp)  # Eq 3
+    d/dt(target_total) <- ksyn - kdeg * target_total -
       (kint - kdeg) * complex  # Eq 4
 
     # 7. Indirect response: free denosumab inhibits the BMD loss rate constant
     #    through a sigmoid Imax function (Eq 8). max(cfree, 0): past washout,
     #    integration noise can take cfree slightly negative, where the
     #    non-integer power is NaN.
-    cfree_pos <- max(cfree, 0)
+    Cc_pos_unbound <- max(Cc_unbound, 0)
     d/dt(BMD_LS) <- kin -
-      kout * (1 - imax * cfree_pos^hill / (ic50^hill + cfree_pos^hill)) * BMD_LS
+      kout * (1 - imax * Cc_pos_unbound^hill / (ic50^hill + Cc_pos_unbound^hill)) * BMD_LS
 
     # 8. Observations. Cc is the total serum denosumab concentration; BMD_LS is
     #    itself the ODE state, so event-table observation rows use
     #    cmt = "central" for PK and cmt = "BMD_LS" for BMD.
-    Cc <- ctot
+    Cc <- Cc_total
     Cc ~ add(addSd) + prop(propSd)  # Eq 12
     BMD_LS ~ add(addSd_BMD_LS)  # Eq 13
   })

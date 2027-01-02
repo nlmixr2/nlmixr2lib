@@ -355,7 +355,7 @@ approximately constant across the 1-18 mg/m^2 range.
   PBL-specific, the tumor PD model is documented in the source-paper trace but
   is not packaged in this model file. A follow-up extraction adding a parallel
   tumor PD output would also need a new tumor-PARP covariate canonical name in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.
 
 - **Allometric / demographic covariates not retained.** Wang 2015 tested age,
   gender, weight, BSA, serum creatinine, AST, ALT, and disease stage as

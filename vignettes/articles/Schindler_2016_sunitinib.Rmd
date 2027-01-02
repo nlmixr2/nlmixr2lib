@@ -186,7 +186,7 @@ p_suv <- sim_suv_long |>
             q95 = quantile(suvmax, 0.95),
             .groups = "drop") |>
   ggplot(aes(x = time / 24, y = med)) +
-  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), slope_progression_suvmax = 0.25) +
   geom_line() +
   facet_wrap(~lesion, ncol = 5) +
   labs(x = "Time (days)", y = "Simulated SUVmax",
@@ -200,7 +200,7 @@ p_sld <- sim_stage2 |>
             q95 = quantile(sld, 0.95),
             .groups = "drop") |>
   ggplot(aes(x = time / 24, y = med)) +
-  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), slope_progression_suvmax = 0.25) +
   geom_line() +
   labs(x = "Time (days)", y = "Simulated SLD (mm)",
        title = "Sum-of-longest-diameters trajectory",
@@ -215,7 +215,7 @@ p_haz <- sim_stage2 |>
             q95 = quantile(cum_hazard, 0.95),
             .groups = "drop") |>
   ggplot(aes(x = time / 24, y = med, colour = endpoint, fill = endpoint)) +
-  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.20, colour = NA) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), slope_progression_suvmax = 0.20, colour = NA) +
   geom_line() +
   labs(x = "Time (days)", y = "Cumulative hazard",
        title = "OS and dropout cumulative hazards",

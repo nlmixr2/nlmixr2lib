@@ -53,13 +53,13 @@ Per Bisaso 2014 Methods "Model evaluation," the data were randomly split into a 
 | Eq. 5 (Q(t) logistic transition) | n/a (structural)                       | Bisaso 2014 Methods "Model development"; analytical solution of `dQ/dt = R Q (1 - Q/Qss)`|
 | Eq. 6 (dX/dt = Q(t) - K X)       | n/a (structural)                       | Bisaso 2014 Methods "Model development"                                               |
 | Eq. 7 / 8 (X(0) = Q0 / K)        | n/a (definition)                       | Bisaso 2014 Methods "Model development"                                               |
-| `lq0` -> `Q0` (HIV-only ref)     | 0.1248 g/dL/day                        | Bisaso 2014 Table 3 row 'Q 0 (HIV only)'                                              |
-| `cov_tb_pos_q0`                    | -0.308                                 | Bisaso 2014 Table 3 derived: 0.0864 / 0.1248 - 1 (paper text reports as 44.2% lower relative to TB-HIV) |
-| `cov_snp_abcb1_rs1045642_q0`       | +0.167                                 | Bisaso 2014 Table 3 derived: 0.1008 / 0.0864 - 1 (paper text reports as 16% higher)   |
-| `lqss` -> `Qss`                  | 0.1464 g/dL/day                        | Bisaso 2014 Table 3 row 'Q ss (g/dl/day)'                                             |
+| `lksyn_baseline` -> `Q0` (HIV-only ref)     | 0.1248 g/dL/day                        | Bisaso 2014 Table 3 row 'Q 0 (HIV only)'                                              |
+| `cov_tb_pos_ksyn_baseline`                    | -0.308                                 | Bisaso 2014 Table 3 derived: 0.0864 / 0.1248 - 1 (paper text reports as 44.2% lower relative to TB-HIV) |
+| `cov_snp_abcb1_rs1045642_ksyn_baseline`       | +0.167                                 | Bisaso 2014 Table 3 derived: 0.1008 / 0.0864 - 1 (paper text reports as 16% higher)   |
+| `lksyn_steady_state` -> `Qss`                  | 0.1464 g/dL/day                        | Bisaso 2014 Table 3 row 'Q ss (g/dl/day)'                                             |
 | `lR` -> `R`                      | 0.0072 1/day                           | Bisaso 2014 Table 3 row 'R (1/day)'                                                   |
 | `lK` -> `K` (fixed)              | 0.0336 1/day (t1/2 = 20.6 days)        | Bisaso 2014 Table 3 row 'K (1/day) ... FIX'; Methods "Data analysis" (fixed to literature half-life)|
-| `etalq0` (IIV variance)          | 0.02225 = log(0.15^2 + 1) (15.0% CV)   | Bisaso 2014 Table 3 row 'IIV_Q 0 (%CV) = 15.0'                                        |
+| `etalksyn_baseline` (IIV variance)          | 0.02225 = log(0.15^2 + 1) (15.0% CV)   | Bisaso 2014 Table 3 row 'IIV_Q 0 (%CV) = 15.0'                                        |
 | `propSd`                         | 0.182 (18.2% CV)                       | Bisaso 2014 Table 3 row 'Residual error (proportional) (%CV) = 18.2'                  |
 
 ## Units of every term in the ODE
@@ -68,7 +68,7 @@ Dimensional analysis is mandatory for endogenous / mechanistic models. The singl
 
 | Term                              | Units              | Calculation                                                |
 |-----------------------------------|--------------------|------------------------------------------------------------|
-| `Qt`                              | g/dL/day           | `q0` (g/dL/day) * dimensionless logistic factor            |
+| `Qt`                              | g/dL/day           | `ksyn_baseline` (g/dL/day) * dimensionless logistic factor            |
 | `K * central`                     | g/dL/day           | (1/day) * (g/dL) = g/dL/day                                |
 | **RHS sum** for `d/dt(central)`   | **g/dL/day**       | matches LHS d(g/dL)/dt -> consistent                       |
 | Initial `central(0) <- q0 / K`    | (g/dL/day) / (1/day) = g/dL | matches state units                                       |
@@ -182,7 +182,7 @@ ggplot(sim_typ, aes(time, Cc, colour = cohort)) +
 
 # VPC-style cohort simulation (replicates Figure 3 trend)
 
-Figure 3 of Bisaso 2014 is a VPC stratified by TB disease status (upper panel) and by ABCB1 c.3435C>T genotype (lower panel) with `n = 1000` simulated datasets. Reproducing the VPC envelope qualitatively in nlmixr2lib requires a stochastic simulation that draws random `etalq0` effects (the only IIV in the final model). The cohort below uses the published full-cohort split (n = 158 TB-HIV, n = 104 HIV-only; ABCB1 carriers at the published rates of 28% TB-HIV, 17% HIV-only).
+Figure 3 of Bisaso 2014 is a VPC stratified by TB disease status (upper panel) and by ABCB1 c.3435C>T genotype (lower panel) with `n = 1000` simulated datasets. Reproducing the VPC envelope qualitatively in nlmixr2lib requires a stochastic simulation that draws random `etalksyn_baseline` effects (the only IIV in the final model). The cohort below uses the published full-cohort split (n = 158 TB-HIV, n = 104 HIV-only; ABCB1 carriers at the published rates of 28% TB-HIV, 17% HIV-only).
 
 ```{r vpc-cohort}
 set.seed(20140903L)  # paper acceptance date 3 September 2014

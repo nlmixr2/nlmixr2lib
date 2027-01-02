@@ -49,7 +49,7 @@ variable with
 $$P(\text{PPPASI} = k/10) = B\!\left(\tfrac{k+1}{721}\right) - B\!\left(\tfrac{k}{721}\right),$$
 
 where `B` is the CDF of a beta distribution with mean `mu` and precision
-`tau` (shape parameters `mu * tau` and `(1 - mu) * tau`). The mean is
+`precision_pppasi` (shape parameters `mu * tau` and `(1 - mu) * tau`). The mean is
 
 $$\text{logit}(\mu) = \text{logit}(\mu_b) - P_{max}\left(1 - e^{-k_p t}\right) - DE\,(1 - R(t)) + k_{dspg}\,t,$$
 
@@ -96,7 +96,7 @@ collected here.
 | `etalcl + etalvc`, `etalka` | 0.126736, 0.083133, 0.078400; 1.6641 | Yao 2018 Table 4 (IIV 35.6%, 28.0%, 129%; correlation 0.834) |
 | `propSd`, `addSd` | 0.200, 0.00289 ug/mL (fixed) | Yao 2018 Table 4 |
 | PK structure and covariates | n/a | Iwaki 2021 Methods, "Population PK Modeling" |
-| `ltau` (PhiBeta) | log(64.7) | Iwaki 2021 Table 1; Supplemental `THETA(1)` |
+| `lprecision_pppasi` (PhiBeta) | log(64.7) | Iwaki 2021 Table 1; Supplemental `THETA(1)` |
 | `logitrbase` (mu_b) | logit(0.356) | Iwaki 2021 Table 1; Supplemental `THETA(2)` |
 | `lpmax` (Fp, Pmax) | log(1.55) | Iwaki 2021 Table 1; Supplemental `THETA(3)` |
 | `lkplacebo` (kp) | log(0.004 1/day) | Iwaki 2021 Table 1; Supplemental `THETA(4)` |

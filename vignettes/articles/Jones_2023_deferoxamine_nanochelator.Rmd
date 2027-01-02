@@ -1,0 +1,323 @@
+---
+title: "Deferoxamine nanochelator (Jones 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Deferoxamine nanochelator (Jones 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Jones_2023_deferoxamine_nanochelator"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Jones_2023_deferoxamine_nanochelator"))$description`
+* Article: <https://doi.org/10.1021/acsomega.3c02570>
+
+Jones, Zeng and Kim describe a renally cleared, deferoxamine-based
+**nanochelator** (DFO-NP) developed to replace the cumbersome daily infusions of
+native deferoxamine for iron-overload therapy. A three-compartment mammillary
+disposition model (fitted in rats by Kang et al. 2019) is combined with a
+saturable subcutaneous (SC) absorption model, and simple allometric scaling is
+used to predict the pharmacokinetics in mice (for validation) and in humans (for
+first-in-human dose scouting).
+
+This package ships a single model that carries the rat reference parameters and
+performs the allometric scaling internally from a body-weight covariate (`WT`),
+so one model object reproduces the rat, mouse and human columns of the paper's
+Tables 1-3.
+
+# Model structure
+
+Compartments and the drug flows between them:
+
+* `central` (serum), `peripheral1` (tissue): reversible first-order exchange
+  (`K12`, `K21`).
+* `tubular` (kidney): filled from `central` (`K13`), returns to `central` by a
+  **capacity-limited** reabsorption (`Vmax_recycle`, `Km_recycle`), and is
+  eliminated first-order (`K30`). Elimination occurs only from this compartment,
+  so clearance is effectively renal.
+* `depot` (SC injection site) and `lymph`: after an SC dose the drug leaves the
+  depot by a slow first-order path into the lymph (`K45_1`) and from the lymph
+  into central (`K51_1`), and in parallel by a **capacity-limited** direct
+  absorption into central (`Vmax_abs`, `Km_abs`).
+
+An IV dose is given into `central`; an SC dose into `depot`.
+
+# Allometric scaling
+
+The paper relates each model parameter `Y` to body weight `W` by the power law
+`Y = a * W^b` (Methods, Eq 1), with fixed theoretical exponents:
+
+* volumes: `b = 1`
+* capacity terms (`Vmax`): `b = 0.75`
+* first-order rate constants: `b = -0.25`
+* Michaelis-Menten `Km` (a concentration): not scaled.
+
+The packaged model holds the rat reference values (`W = 0.350 kg`) and applies
+`(WT / 0.350)^b` in `model()`. Setting `WT` to 0.035 kg (CD-1 mouse) or 70 kg
+(human) recovers the mouse and human parameter columns exactly.
+
+```{r scaling-check}
+mod <- readModelDb("Jones_2023_deferoxamine_nanochelator")
+
+# Reproduce selected human (70 kg) values from Table 3 by scaling the rat values.
+rat <- c(V1 = 0.0169, Vmax_recycle = 5.58, K30 = 2.56)
+human_scaled <- c(
+  V1           = rat[["V1"]]           * (70 / 0.350)^1,     # b = 1
+  Vmax_recycle = rat[["Vmax_recycle"]] * (70 / 0.350)^0.75,  # b = 0.75
+  K30          = rat[["K30"]]          * (70 / 0.350)^(-0.25) # b = -0.25
+)
+published_human <- c(V1 = 3.39, Vmax_recycle = 297, K30 = 0.685) # Table 3
+round(rbind(scaled = human_scaled, published = published_human), 3)
+stopifnot(all(abs(human_scaled - published_human) / published_human < 0.01))
+```
+
+# Population
+
+The structural model and rat parameters come from a Sprague-Dawley rat study
+(reference weight 0.350 kg; Kang et al. 2019). Validation PK was generated in
+male CD-1 mice (30-35 g) dosed IV (0.3 and 2 umol/kg) or SC (3.3 and 10
+umol/kg). Human predictions use a 70 kg reference subject and SC doses of
+2.5-75 umol/kg (on a nanoparticle basis). DFO-NP targets secondary iron overload
+(e.g. transfusion-dependent thalassemia). The population metadata are available
+via `readModelDb("Jones_2023_deferoxamine_nanochelator")()$population`.
+
+# Source trace
+
+Every `ini()` value is a fixed parameter inherited from Kang et al. 2019 and
+reproduced in Jones 2023 Tables 1-3. The allometric exponents are stated in the
+Methods.
+
+| Equation / parameter | Rat value | Source location |
+|----------------------|-----------|-----------------|
+| `lvc` (V1, central volume) | 0.0169 L | Tables 1, 3 (`V1`) |
+| `lvp` (V2, peripheral volume) | 0.0486 L | Tables 1, 3 (`V2`) |
+| `lv_tubular` (V3, tubular volume) | 0.00253 L | Tables 1, 3 (`V3`) |
+| `lv_depot` (V4, SC volume) | 0.0157 L | Tables 2, 3 (`V4`) |
+| `lk_central_peripheral1` (K12) | 1.40 /h | Tables 1, 3 (`K12`) |
+| `lk_peripheral1_central` (K21) | 0.489 /h | Tables 1, 3 (`K21`) |
+| `lk_central_tubular` (K13) | 7.33 /h | Tables 1, 3 (`K13`) |
+| `lk_tubular_elimination` (K30) | 2.56 /h | Tables 1, 3 (`K30`) |
+| `lk_depot_lymph` (K45_1) | 0.0302 /h | Tables 2, 3 (`K45_1`) |
+| `lk_lymph_central` (K51_1) | 1.27e-4 /h | Tables 2, 3 (`K51_1`) |
+| `lvmax_recycle` (Vmax_recycle) | 5.58 umol/h | Tables 1, 3 (`Vmax_recycle`) |
+| `lkm_recycle` (Km_recycle) | 464 uM | Tables 1, 3 (`Km_recycle`) |
+| `lvmax_abs` (Vmax_abs) | 0.510 umol/h | Tables 2, 3 (`Vmax_abs`) |
+| `lkm_abs` (Km_abs) | 174 uM | Tables 2, 3 (`Km_abs`) |
+| `wt_ref` (reference weight) | 0.350 kg | Methods (rat body mass used for scaling) |
+| Allometric exponents (1, 0.75, -0.25) | n/a | Methods ("Allometric Scaling of Model-Based PK Parameters") |
+| ODE structure | n/a | Figures 1A, 2A; Kang et al. 2019 |
+
+# Simulation helper
+
+The model is deterministic (no IIV, no residual error), so all simulations use
+the typical-value prediction. A small helper builds a single-species event table
+and solves it.
+
+```{r sim-helper}
+# One profile: species body weight `wt` (kg), route "central" (IV) or "depot"
+# (SC), dose in umol/kg, over a time grid `tmax`/`dt`. `fbio` scales the
+# administered amount to apply a bioavailability assumption (SC human runs).
+simulate_profile <- function(wt, route, dose_umol_per_kg, tmax, dt = tmax / 400,
+                             fbio = 1, label = "") {
+  amt <- dose_umol_per_kg * wt * fbio
+  ev <- rxode2::et(amt = amt, cmt = route)
+  ev <- rxode2::et(ev, seq(0, tmax, by = dt))
+  ev <- as.data.frame(ev)
+  ev$WT <- wt
+  sim <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  stopifnot(!anyNA(sim$Cc))
+  sim$label <- label
+  sim$route <- ifelse(route == "central", "IV", "SC")
+  sim
+}
+```
+
+# Replicate Figure 1 (mouse IV)
+
+Predicted serum DFO-NP concentrations in CD-1 mice (0.035 kg) after IV doses of
+0.3 and 2 umol/kg, over 4 h. The paper compared these predictions against
+measured data and reported goodness of fit of R-squared = 0.835 (0.3 umol/kg)
+and 0.570 (2 umol/kg); the observed data are not reproduced here.
+
+```{r figure-1}
+mouse_iv <- bind_rows(
+  simulate_profile(0.035, "central", 0.3, tmax = 4, label = "0.3 umol/kg"),
+  simulate_profile(0.035, "central", 2.0, tmax = 4, label = "2 umol/kg")
+)
+ggplot(mouse_iv, aes(time, Cc, colour = label)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Serum DFO-NP (uM)", colour = "IV dose",
+    title = "Figure 1 (B, C) - predicted mouse IV PK",
+    caption = "Replicates the predicted curves of Figure 1 of Jones 2023."
+  )
+```
+
+# Replicate Figure 2 (mouse SC)
+
+Predicted serum concentrations after SC doses of 3.3 and 10 umol/kg in mice,
+over 8 h.
+
+```{r figure-2}
+mouse_sc <- bind_rows(
+  simulate_profile(0.035, "depot", 3.3, tmax = 8, label = "3.3 umol/kg"),
+  simulate_profile(0.035, "depot", 10, tmax = 8, label = "10 umol/kg")
+)
+ggplot(mouse_sc, aes(time, Cc, colour = label)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (h)", y = "Serum DFO-NP (uM)", colour = "SC dose",
+    title = "Figure 2 (B, C) - predicted mouse SC PK",
+    caption = "Replicates the predicted curves of Figure 2 of Jones 2023."
+  )
+```
+
+# Replicate Figure 3 (human SC single dose)
+
+Predicted human (70 kg) PK after a single SC bolus of DFO-NP at the equimolar
+dose (12.3 umol/kg on a nanoparticle basis), over 96 h. Following the paper, a
+conservative 50% SC bioavailability is assumed for the human predictions (the
+lowest value measured in the animal studies); this is applied at the dose, not
+as a model parameter.
+
+```{r figure-3}
+human_sc <- simulate_profile(70, "depot", 12.3, tmax = 96, fbio = 0.50,
+                             label = "12.3 umol/kg SC (F = 0.5)")
+ggplot(human_sc, aes(time, Cc)) +
+  geom_line(linewidth = 0.8, colour = "#1f78b4") +
+  labs(
+    x = "Time (h)", y = "Serum DFO-NP (uM)",
+    title = "Figure 3 (A) - predicted human SC PK (equimolar dose)",
+    caption = "Replicates the predicted DFO-NP curve of Figure 3 of Jones 2023."
+  )
+```
+
+# PKNCA validation: SC bioavailability
+
+The paper's one tabulated NCA result is the SC bioavailability in mice, computed
+as the ratio of AUC after an SC dose to the AUC after a matched IV dose: 0.90 at
+3.3 umol/kg and 1.0 at 10 umol/kg. The packaged model reproduces this: because
+no drug is lost from the depot or lymph compartments, essentially the whole SC
+dose eventually reaches the central compartment, but a fraction is diverted into
+the very slowly released lymph pool, so the SC AUC over a practical window is
+slightly below the IV AUC - most so at the lower dose, where the saturable
+direct-absorption path is less efficient.
+
+```{r pknca}
+# Matched IV and SC profiles over a common 48 h window for each dose.
+bioavail_window <- 48
+make_pair <- function(dose) {
+  bind_rows(
+    simulate_profile(0.035, "central", dose, tmax = bioavail_window,
+                     label = paste0(dose, " umol/kg")),
+    simulate_profile(0.035, "depot", dose, tmax = bioavail_window,
+                     label = paste0(dose, " umol/kg"))
+  )
+}
+nca_in <- bind_rows(make_pair(3.3), make_pair(10)) |>
+  mutate(group = paste(label, route))
+
+stopifnot(
+  !anyNA(nca_in$Cc),
+  all(nca_in$Cc >= -1e-6 * max(nca_in$Cc))
+)
+
+# One subject id per (dose, route) group.
+nca_in <- nca_in |>
+  mutate(id = as.integer(factor(group)))
+
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc ~ time | group + id)
+
+dose_df <- nca_in |>
+  group_by(group, id, label, route) |>
+  summarise(time = 0, .groups = "drop") |>
+  mutate(amt = as.numeric(sub(" .*", "", label)) * 0.035)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id)
+
+intervals <- data.frame(start = 0, end = bioavail_window, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+auc <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "auclast") |>
+  left_join(distinct(nca_in, group, label, route), by = "group") |>
+  select(label, route, auclast = PPORRES) |>
+  pivot_wider(names_from = route, values_from = auclast) |>
+  mutate(
+    bioavailability_pred = SC / IV,
+    bioavailability_pub = c("3.3 umol/kg" = 0.90, "10 umol/kg" = 1.0)[label]
+  )
+auc |>
+  rename(
+    "SC dose"                 = label,
+    "AUClast IV (uM*h)"       = IV,
+    "AUClast SC (uM*h)"       = SC,
+    "Predicted bioavailability" = bioavailability_pred,
+    "Published bioavailability" = bioavailability_pub
+  ) |>
+  knitr::kable(digits = 3, caption = "SC bioavailability (AUClast SC / IV over 48 h) vs Jones 2023.")
+
+# The predicted bioavailability should sit close to the published values and
+# below 1 (the finite-window lymph-release deficit). Loose structural bounds.
+stopifnot(
+  all(auc$bioavailability_pred > 0.80 & auc$bioavailability_pred <= 1.02),
+  abs(auc$bioavailability_pred[auc$label == "3.3 umol/kg"] - 0.90) < 0.10
+)
+```
+
+# Exposure gain of the human nanochelator dose
+
+The paper's central translational claim is that an equimolar SC bolus of DFO-NP
+greatly extends the duration of exposure relative to native deferoxamine. As a
+simple internal check, the simulated time above a 1 uM serum threshold (a
+clinically relevant iron-chelation benchmark cited by the authors) is long for
+the equimolar human dose.
+
+```{r duration}
+time_above <- with(human_sc, {
+  above <- Cc >= 1
+  if (!any(above)) 0 else max(time[above]) - min(time[above])
+})
+cat(sprintf("Predicted duration above 1 uM (human, 12.3 umol/kg SC): %.0f h\n",
+            time_above))
+stopifnot(time_above > 24) # sustained multi-day exposure, per Figure 3
+```
+
+# Assumptions and deviations
+
+- **Structural source.** The ODE structure and the rat parameter values
+  originate from Kang et al. 2019 (Nat Commun). Jones 2023 reproduces every
+  parameter in Tables 1-3 and the connectivity in Figures 1A and 2A, so the
+  model is fully specified without the upstream paper; the maintainers built it
+  from the Jones 2023 tables and figures.
+- **Single model, scaled internally.** Rather than ship three species-specific
+  files, the maintainers encoded the paper's allometric equation
+  (`Y = a * W^b`) directly, with the rat column as the reference and `WT` as the
+  scaling covariate. The `scaling-check` chunk confirms this reproduces the
+  published human column to within 1%.
+- **Fixed parameters.** No parameter is estimated in Jones 2023; all are
+  inherited from the rat fit and scaled, so every `ini()` entry is `fixed()` and
+  the model carries no IIV or residual error.
+- **SC bioavailability.** The model structure routes 100% of an SC dose to
+  central eventually (no loss term on `depot` or `lymph`), so the predicted
+  bioavailability approaches 1 at long times; over a practical window it is
+  slightly below 1 because of the very slow lymph-release pool, matching the
+  measured 0.90-1.0. For the human simulations the paper imposed a conservative
+  50% bioavailability assumption, which the maintainers apply by scaling the
+  administered amount (`fbio = 0.5`) rather than as a model parameter.
+- **Observed data not reproduced.** The measured mouse concentrations behind the
+  R-squared goodness-of-fit values (Figures 1-2) and the published native-DFO
+  comparator curve (Figure 3) are not digitised here; the vignette shows the
+  packaged model's predictions, which are the quantity the paper's figures plot.
+- **No correction notice** for this article was found as of 2026-12-30.

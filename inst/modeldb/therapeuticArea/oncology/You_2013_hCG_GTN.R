@@ -53,6 +53,8 @@ You_2013_hCG_GTN <- function() {
     notes = "Model parameters in Table 2 estimated from the 418-patient Model data set (195 MTX-resistant, 223 MTX-sensitive); a separate 382-patient Test set validated the predictive 20.44 IU/L hCGres threshold. NONMEM v7 with M3 likelihood for BLQ (< 2 IU/L) hCG measurements over treatment days 0-50; titres beyond day 50 or after second-line switch were censored. Precision of estimates computed from a 100-resampling bootstrap (Table 2 footnote a)."
   )
 
+  paper_specific_parameters <- c("hcg0_pop")
+
   ini({
     # Typical-value hCG0 (initial decline amplitude, IU/L). Linear scale because
     # the IIV is implemented via a Box-Cox transformed eta (Table 2 footnote b),

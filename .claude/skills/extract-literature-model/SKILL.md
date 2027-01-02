@@ -44,7 +44,8 @@ Each reference is loaded just in time. Most tasks load only the "Always" set plu
 - `references/replicate-author-structure.md` — standing default policy on multi-model handling (N files vs 1 file, always 1 vignette per paper) with worked examples.
 
 **Always — load by phase:**
-- `references/compartment-names.md`, `references/parameter-names.md`, `data-raw/registers/covariates/`, `references/model-file-template.md` — Phase 3 (drafting the model file). `parameter-names.md` is also the canonical home for author-surname normalization and fixed-parameter encoding rules. `data-raw/registers/covariates/` is installed with the package so `checkModelConventions()` parses it at runtime.
+- `data-raw/registers/compartments/`, `data-raw/registers/parameters/`, `data-raw/registers/covariates/` — Phase 3, and the authoritative answer to "does this name already exist?". One YAML file per entry; all three are installed with the package, so `checkModelConventions()` parses them at runtime and a name absent from them fails the convention check unless the model declares it as its own (`paper_specific_parameters`, `paper_specific_compartments`, or a complete `covariateData` entry). Search them; do not read them whole (each holds hundreds to thousands of entries).
+- `references/compartment-names.md`, `references/parameter-names.md`, `references/model-file-template.md` — Phase 3 (drafting the model file). These are the naming CONVENTIONS — the spelling rule, transform prefixes, covariate-effect forms, paper-specific declarations — not the list of registered names; the registers above are the list. `parameter-names.md` is also the canonical home for author-surname normalization and fixed-parameter encoding rules.
 - `references/verification-checklist.md` — Phase 4 (verifying the first-pass implementation).
 - `references/vignette-template.md` — Phase 5 (drafting the validation vignette).
 - `references/known-vignette-failure-patterns.md` — Phase 5 step 2 (before running the render gate). Catalogue of the recurring vignette-render failures that have shipped because the gate was skipped, fabricated, or run with events too simple to exercise the failure. Read this before your render, not after CI fails.
@@ -230,9 +231,33 @@ so the model errors at load and its vignette dies at render, not at write time.
 
 This bites **eta / omega lines specifically**, because those conventionally
 carry no `label()` and are exactly where an author wants to quote a source
-table's row name (`$OMEGA`, "eta CL variance", "POPIIV KA 34.6%"). Lines that
-do carry a `label()` are unaffected — rxode2 does not promote a comment when a
-label is already present.
+table's row name (`$OMEGA`, "eta CL variance", "POPIIV KA 34.6%").
+
+**A `label()` protects the line only when it is written in double quotes.**
+Against `label('…')` in single quotes the comment wins and becomes the label:
+
+```r
+# WRONG - the comment replaces the label, which is silently discarded
+lq <- fixed(log(3)) ; label('Intercompartmental clearance (L/h)') # Table 2 Q fixed
+
+# RIGHT
+lq <- fixed(log(3)) ; label("Intercompartmental clearance (L/h)") # Table 2 Q fixed
+```
+
+Measured on rxode2 5.1.8 with `sys.source(keep.source = TRUE)`: the
+single-quoted line resolves to the label "Table 2 Q fixed", the double-quoted
+one keeps its own text. So a single-quoted label does not merely fail to
+protect the line — it hands the parameter the comment as its label, which then
+trips the unit check ("has no readable unit") and, on a `fixed()` line, the
+redundancy check below.
+
+This is invisible under plain `Rscript`, where `keep.source` is `FALSE`,
+comments are never promoted and a single-quoted label resolves correctly. The
+package's own per-model check and `buildModelDb()` both run that way; the
+shard tests and `R CMD check` keep the source, so the failure appears only
+there. To reproduce a suspected case locally, load the file the way the suite
+does — `sys.source(file, envir = env, keep.source = TRUE)` under
+`options(keep.source = TRUE)` — before calling `checkModelConventions()`.
 
 The enumerating test `no ini() line carries a quoted trailing comment rxode2
 would promote into a broken label` in `tests/testthat/test-checkModelConventions.R`
@@ -246,6 +271,31 @@ rather than only in the test.
 
 Wrap fixed values in `fixed()` in `ini()` for ALL parameter types (structural THETAs, allometric exponents, IIVs, residual error, covariate effects). The `log()` goes **inside** `fixed()` for log-transformed parameters (`lcl <- fixed(log(2))`, never `log(fixed(2))`). Failing to encode the fixed status loses load-bearing provenance — a downstream user cannot tell whether the value was estimated or held constant.
 
+**Do not write the word "fixed" in the label of a `fixed()` parameter, or in a
+trailing comment that will become its label.** `fixed()` is the
+machine-readable statement; `checkModelConventions()` raises the
+error-severity `fixed_label_redundant` when the label says it again. Keep the
+provenance and drop the word — "fixed from Rizk 2015" becomes "from Rizk 2015".
+
+Only the whole word "fixed" is matched, in any case
+(`nlmixr2lib:::.redundantFixedPattern`), so the source's own abbreviations are
+safe and should be kept: `# $OMEGA 0.09 FIX`, `# Table 2 Q1 (fix)` and
+`# fix=true` all pass, while "Fixed" and "FIXED" do not. "Fixed effect",
+"fixed dose" and "fixed dosing" are exempted as terms that modify something
+other than this parameter's estimation status. This is why the library carries
+thousands of `FIX` comments without a finding.
+
+The trap is an eta line, which conventionally carries no `label()`, so its
+comment becomes the label under a source-keeping load:
+
+```r
+# WRONG - the comment becomes the label and says "Fixed" beside fixed()
+etalcl ~ fixed(0.6241) # Table 5 IIV 79% Fixed; 0.79^2
+
+# RIGHT
+etalcl ~ fixed(0.6241) # Table 5 IIV 79%; 0.79^2
+```
+
 See `references/parameter-names.md` § "Fixed parameters" for source signals (prose, NONMEM `FIX` flag, allometric exponents without uncertainty, F1 anchors, upstream-inherited parameters) and encoding examples. When in doubt — a $THETA reported with an RSE of 0% but no FIX flag, or a parameter reported to three decimal places with no uncertainty — sidecar-ask the operator before guessing.
 
 Follow `references/compartment-names.md` and `references/parameter-names.md` strictly. The quick-reference rules:
@@ -255,15 +305,23 @@ Follow `references/compartment-names.md` and `references/parameter-names.md` str
 - Residual error: `propSd`, `addSd`, `expSd`. Multi-output: `propSd_<output>`, `addSd_<output>`, etc.
 - Compartments: `depot`, `central`, `peripheral1`, `peripheral2`, `effect`, `target`, `complex`, `csf`, `isf`, etc. Observation: `Cc`.
 
-**Stop-and-ask before introducing any new canonical parameter or compartment name.** The authoritative lists live in `references/parameter-names.md` (~263 lines covering structural PK params, transform prefixes, IIV/eta names, residual error, covariate-effect parameters, file-level metadata) and `references/compartment-names.md` (~71 lines covering canonical compartments and drug-suffix patterns). Treat these the same way as `data-raw/registers/covariates/`:
+**Stop-and-ask before introducing any new canonical parameter or compartment name.**
+
+Two different things, and do not confuse them:
+
+- **What is already registered** is `data-raw/registers/parameters/` and `data-raw/registers/compartments/` — one YAML file per entry. These are authoritative, they are what `checkModelConventions()` enforces at runtime, and they are the only place a name's existence can be checked. Grep them before proposing anything: `grep -rl '^- <name>$' data-raw/registers/parameters/`.
+- **How to spell and mint a name** is `references/parameter-names.md` and `references/compartment-names.md` — the spelling rule, transform prefixes, covariate-effect forms, paper-specific declarations, fixed-parameter encoding, author-surname normalization. These carry conventions, not the list; they name example entries only to illustrate a rule, and a name absent from them may still be registered.
+
+Check the register for existence and the reference for form. A name that is in the register needs no sidecar however unfamiliar it looks, and a name that is absent is new however natural it looks. Treat the registers the same way as `data-raw/registers/covariates/`:
 
 - If the paper's local name is just notation for an existing canonical (e.g., paper uses `Kel`, canonical is `kel`; paper uses `V1/V2/V3`, canonical is `vc/vp/vp2`), translate to canonical and proceed — no sidecar needed for trivial casing or notation differences explicitly covered by the references.
-- If the paper introduces a structural concept that ISN'T in the references at all (e.g., a new clearance component suffix, a new compartment role, a new transform prefix), **sidecar-ask before writing the model file**. Propose the new canonical name with: its role (one sentence), its source-paper local name(s) it would replace, why it isn't an alias of an existing canonical, and any cross-precedent in the existing registered models (cite filenames). Wait for operator approval before committing the model file and the new entry to `parameter-names.md` / `compartment-names.md`.
+- If the paper introduces a structural concept that ISN'T in the references at all (e.g., a new clearance component suffix, a new compartment role, a new transform prefix), **sidecar-ask before writing the model file**. Propose the new canonical name with: its role (one sentence), its source-paper local name(s) it would replace, why it isn't an alias of an existing canonical, and any cross-precedent in the existing registered models (cite filenames). Wait for operator approval before committing the model file and the new entry, which is a YAML file in the register directory (see the paragraph below), never an edit to `parameter-names.md` or `compartment-names.md`.
 - Do NOT pick a "seems obvious" extension silently (e.g., choosing `kel_distinct_<suffix>` when nothing in the registry uses that pattern, or registering `compartment_NN` numbered names instead of role-based names). Even when the new name looks like a natural extension of an existing one, file the sidecar so the operator can decide whether it's actually a new canonical or a synonym of something that already exists.
-- After the operator approves, the new entry is committed alongside the model file in the same PR. Write the entry as a YAML file in the register directory, named for the entry's first canonical name (`A1PI` -> `data-raw/registers/covariates/A1PI.yaml`), with characters a filename cannot carry replaced by `_`. Validate it against that directory's `_schema.yaml` -- `required:` lists the fields an entry must carry and `permitted:` the only ones it may -- then rebuild with `Rscript -e 'devtools::load_all("."); source("data-raw/build-registers.R"); buildAllRegisters()'`. Do not hand-edit `inst/references/*.md`: those are frozen snapshots that nothing reads. Give it a one-paragraph `description` and record the founding model in `example_models`. Do not add a change-log or history section — `git log` is the record.
+- After the operator approves, the new entry is committed alongside the model file in the same PR. Write the entry as a YAML file in the register directory, named for the entry's first canonical name (`A1PI` -> `data-raw/registers/covariates/A1PI.yaml`), with characters a filename cannot carry replaced by `_`. Validate it against that directory's `_schema.yaml` -- `required:` lists the fields an entry must carry and `permitted:` the only ones it may -- then rebuild with `Rscript -e 'devtools::load_all("."); source("data-raw/build-registers.R"); buildAllRegisters()'`. Give it a one-paragraph `description` and record the founding model in `example_models`. Do not add a change-log or history section — `git log` is the record.
+- **If your branch modified `inst/references/covariate-columns.md`, `parameter-names.md` or `compartment-names.md`, the entry has to be re-filed.** Those files have been removed; the register is one YAML file per entry under `data-raw/registers/<register>/`. `git rm` the markdown, write the entry as YAML by the rules above, and rebuild. Do not restore the markdown to settle a merge: a file that passes your own checks is not the same as an entry that is registered, and restoring it undoes the replacement for every later branch.
 - **Shape-validated families are exempt from the sidecar but NOT from the documentation.** A few canonical families are validated by regex rather than by an enumerated list, so a well-formed member passes `checkModelConventions()` the moment you write it and needs no operator approval. `prob_<endpoint>` -- the landmark exposure-response probability output -- is the current example (`conv$probOutputRegex`, `^prob_[a-z](_?[a-z0-9]+)*$`; see `references/compartment-names.md` section "Observation variable"). **The missing gate is not permission to skip the register entry.** Still write the per-endpoint entry to `data-raw/registers/compartments/` in the same PR, as documentation of what the endpoint means clinically and how it differs from a same-named measured state -- the regex cannot carry that, and a reviewer cannot reconstruct it from the name. Operator ruling 2026-09-11.
 
-Covariate columns must use the canonical names in `data-raw/registers/covariates/` (one YAML file per entry, so reading a single entry is cheap -- there is no whole-file read to avoid any more; the 1.1 MB single-document register it replaced is the frozen `inst/references/covariate-columns.md`, which nothing reads). While reading the paper you identified the covariates it uses; resolve them **all at once** in a single batched pre-brief rather than a lookup per name (resolve parameter and compartment names the same way, with `parameter` / `compartment`, instead of reading those reference files in full):
+Covariate columns must use the canonical names in `data-raw/registers/covariates/` (one YAML file per entry, so reading a single entry is cheap). While reading the paper you identified the covariates it uses; resolve them **all at once** in a single batched pre-brief rather than a lookup per name (resolve parameter and compartment names the same way, with `parameter` / `compartment`, instead of reading those reference files in full):
 
 ```bash
 Rscript "$NLI/prebrief.R" covariate "body weight" "serum albumin" "creatinine clearance"
@@ -320,11 +378,47 @@ When any uncertainty remains, ask the user using this format:
 
 Never silently resolve ambiguity. Never tune parameter values to match a validation target.
 
-**Missing-parameter / author-correspondence pathway.** If a parameter you need to populate the model is **not present anywhere on disk** (not in the main paper, not in any supplement, not in any associated regulatory review), do not substitute a training-data value or a "typical" textbook value. Sidecar-ask:
+**Missing-parameter pathway.** If a parameter you need to populate the model is **not present anywhere on disk** (not in the main paper, not in any supplement, not in any associated regulatory review), do not substitute a training-data value or a "typical" textbook value.
 
-> Parameter `<name>` (e.g. `kdeg`, `V_DXd`) is required for the <full-TMDD / payload-PK / structural> model but is not reported in any source on disk for <paper>. Options: (A) draft an author-correspondence email and pause this task pending reply (operator handles the email), (B) approximate with <QSS / steady-state / fixed-from-class> and document the approximation in vignette Errata, (C) skip this paper. Which applies?
+**The default is to ship, not to pause** (operator rulings of 2026-12-19 and 2026-12-28). Work down this order and only sidecar-ask when it runs out:
 
-Operator-followup tracking: unresolved-parameter cases are recorded in `tracking/operator_followups.md` (the `F1`, `F2`, ... numbered register) so the operator can batch-send author emails. When a reply arrives with a numeric value, the operator records it in the followups file; this skill does NOT email authors.
+1. **Back-solve from the paper's own printed numbers** -- a figure, a results table, a stated derived
+   quantity -- when the back-solve reproduces the paper's own results. Encode it, record the
+   derivation in the vignette's Assumptions, and add a register item.
+2. **A documented approximation** (QSS, steady state, a value the paper says it fixed from a source it
+   cites) with the approximation in the vignette's Errata and a register item.
+3. **`fixed(0)` with an Errata entry** where the missing quantity is an unreported IIV or residual
+   error and the structural values are present. Never invent a variance.
+4. **Hold** only when nothing of the model ships without the value: a missing functional form or
+   centring value the source does not print, or a value no reading of the paper pins. Then record the
+   query and pause.
+
+A skip is for a near-total reporting gap or a blocker that is not an obtainable document, not for one
+missing parameter.
+
+When the order above does not decide it, sidecar-ask:
+
+> Parameter `<name>` (e.g. `kdeg`, `V_DXd`) is required for the <full-TMDD / payload-PK / structural> model but is not reported in any source on disk for <paper>. Options: (A) ship with <the back-solve / the approximation / fixed(0)>, documented in vignette Errata, plus a register item, (B) hold the model and pause pending a reply, because <what does not ship without the value>, (C) skip this paper. Which applies?
+
+**Author-query register.** Record the question in the per-paper register at
+`/home/bill/gitlab/nlmixr2lib_ingestion/author_queries/<FirstAuthor>_<Year>_<topic>.yaml` --
+one file per paper, 2,000+ of them, with `README.md` giving the format. Append an item to
+`items` with the next free `id` (`q1`, `q2`, ...) and add the matching row to `index.csv`.
+A file may already exist for the paper; append to it rather than starting a second one.
+
+Each item needs `kind`, and the choice matters beyond bookkeeping:
+
+- `omission` -- a value the paper simply does not report. Goes to the corresponding author.
+- `error` -- a misprint, an internal contradiction, or a printed value the paper's own
+  results refute. Carries `error_confidence: high | medium`. Only errors may later go to a
+  journal's editors, which is why the distinction is load-bearing rather than cosmetic.
+
+Also set `question`, `evidence` (what in the source shows it), `meanwhile` (what the model
+does in the absence of an answer), `model_state`, `sources` and `status: open`.
+
+**Add items; never send them.** Queries go to authors in bulk after the backlog, and to
+editors only on a separate, slower tier. Writing to the register IS the whole task --
+do not email anyone, and do not ask the operator to email one paper on its own.
 
 **Non-paper provenance — annotate inline.** When a parameter value did not come from the paper's text or tables (e.g. the operator read it off a graphical figure, an author supplied it via email correspondence, or it was carried from an upstream-task model file), record the provenance as an inline comment on the parameter line. See `references/model-file-template.md` § "Documenting non-paper-derived parameter values" for the comment forms. This is mandatory for any parameter not from the paper text/tables. The vignette's Assumptions and deviations / Errata section must also list the non-paper provenance (see `references/vignette-template.md`).
 
@@ -446,7 +540,7 @@ For papers that describe endogenous turnover, steady-state-balance, or mechanist
 
 3. Run `nlmixr2lib::buildModelDb()` to regenerate `data/modeldb.rda` and `inst/modeldb.rds`. Confirm the new model appears in `modellib()`. **When verifying in R, do `devtools::load_all(".")` first so `modellib()` reads the worktree's in-development package, not the stale system install** — see `references/verification-checklist.md` § "Verifying against the worktree's nlmixr2lib" for why a bare `library(nlmixr2lib)` can return a misleading `FALSE`. (`load_all()` is required in every fresh `Rscript` session for this reason; that is correct setup, not overhead.)
 
-   **Run `devtools::document()` at most once, at the very end** — after the model file and vignette are final, just before the final `devtools::check()`. Roxygen reprocesses the whole package on every call, so running it inside the edit/fix loop is wasted work; the model and vignette do not need re-documenting after each tweak.
+   **Run `devtools::document()` at most once, at the very end** — after the model file and vignette are final, just before the final test run (step 6). Roxygen reprocesses the whole package on every call, so running it inside the edit/fix loop is wasted work; the model and vignette do not need re-documenting after each tweak.
 
 4. Run the convention lint and review the output:
 
@@ -481,16 +575,30 @@ For papers that describe endogenous turnover, steady-state-balance, or mechanist
 
    See `references/verification-checklist.md` for the full ASCII substitution table when anything matches.
 
-6. Run `devtools::check()`. Vignettes must build cleanly. Capture the output and read the **filtered** view — a full check log is ~1,000–5,000 lines and gets re-read every turn:
+6. Run the tests that exercise your model. **Do not run a full `devtools::check()`** — one new
+   model file does not need one, and on a shared machine a full check is minutes of CPU that
+   other extractions are waiting for. Steps 2-5 already cover what a check would catch here: the
+   render gate builds the vignette, `buildModelDb()` rebuilds the registry, the convention lint
+   runs `checkModelConventions()`, and the ASCII gate covers the one R CMD check WARNING a model
+   file can raise on its own. CI runs the complete check on every platform, and the consolidation
+   merge re-renders every vignette as a hard gate.
+
+   The corpus-wide model tests iterate `modellib()`, so they include your model as soon as
+   `buildModelDb()` has run. Run those, plus any test file named for this model:
 
    ```bash
-   Rscript --vanilla -e 'devtools::check(args = "--no-build-vignettes", error_on = "never")' 2>&1 | tee /tmp/check.log
-   Rscript --vanilla .claude/skills/extract-literature-model/scripts/filter-r-log.R /tmp/check.log
+   ~/src/claude-setup/bin/rtest.sh test . \
+     --filter '(modeldb|checkModelConventions|checkNamingRegisters|collate|<FirstAuthor>_<Year>_<drug>)'
    ```
 
-   Read the filtered errors/warnings/NOTEs; open `/tmp/check.log` only if the summary is insufficient.
+   `rtest.sh` keeps everything R printed in a log and prints only the counts and each failure with
+   its file and line, so a full run costs a screen of text rather than thousands of lines; read a
+   line range of the log when one failure needs more. Never run `devtools::test()` bare.
 
-   A C-level segfault (`*** caught segfault ***`) during `check()` or vignette rendering is a red flag — it indicates a broken R / rxode2 / nlmixr2 install in the environment, not a model-file problem. Stop, sidecar-ask the operator to investigate and fix the environment, and do not work around it with `--no-build-vignettes` or similar flags.
+   A broad change — a sweep across many models, a register migration, a consolidation merge — is a
+   different case and still takes the full check. This step is scoped to adding one model.
+
+   A C-level segfault (`*** caught segfault ***`) during the tests or vignette rendering is a red flag — it indicates a broken R / rxode2 / nlmixr2 install in the environment, not a model-file problem. Stop, sidecar-ask the operator to investigate and fix the environment, and do not work around it with `--no-build-vignettes` or similar flags.
 7. Add a short, single-line `NEWS.md` entry under the current development
    version. The goal is a scannable changelog — the model file and vignette
    already contain the full detail, so NEWS should only mention:

@@ -153,8 +153,8 @@ Busse_2021_piperacillin <- function() {
     # output, so the Cu terms carry the same values.
     propSd <- 0.102; label("Proportional residual error, total plasma Cc (fraction)") # Table S2 'proportional, plasma' = 10.2% CV (RSE 11.0%)
     addSd <- 0.115; label("Additive residual error, total plasma Cc (mg/L)") # Table S2 'additive, plasma' = 0.115 mg/L (RSE 26.0%)
-    propSd_Cu <- 0.102; label("Proportional residual error, unbound plasma Cu (fraction)") # Table S2 'proportional, plasma' = 10.2% CV (shared with total plasma)
-    addSd_Cu <- 0.115; label("Additive residual error, unbound plasma Cu (mg/L)") # Table S2 'additive, plasma' = 0.115 mg/L (shared with total plasma)
+    propSd_Cc_unbound <- 0.102; label("Proportional residual error, unbound plasma Cu (fraction)") # Table S2 'proportional, plasma' = 10.2% CV (shared with total plasma)
+    addSd_Cc_unbound <- 0.115; label("Additive residual error, unbound plasma Cu (mg/L)") # Table S2 'additive, plasma' = 0.115 mg/L (shared with total plasma)
     propSd_Cmd <- 0.226; label("Proportional residual error, microdialysate Cmd (fraction)") # Table S2 'proportional, micrdialysis' = 22.6% CV (RSE 5.00%)
     propSd_Crd_ratio <- fixed(0.0290); label("Proportional residual error, retrodialysis ratio Crd_ratio (fraction)") # Table S2 'proportional, retrodialysis' = 2.90% CV, footnote 6 'Fixed to interassay variability'
   })
@@ -187,8 +187,8 @@ Busse_2021_piperacillin <- function() {
     d/dt(peripheral2) <- k13 * central - k31 * peripheral2
 
     # Plasma: unbound concentration, and total via linear binding
-    Cu <- central / vc
-    Cc <- Cu / fu
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound / fu
 
     # Subcutaneous adipose interstitial fluid: Cisf = TF * C2 (Figure 1)
     Cisf <- ratio_isf_peripheral1 * peripheral1 / vp
@@ -209,7 +209,7 @@ Busse_2021_piperacillin <- function() {
     Crd_ratio <- 1 - rr_md
 
     Cc ~ add(addSd) + prop(propSd)
-    Cu ~ add(addSd_Cu) + prop(propSd_Cu)
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)
     Cmd ~ prop(propSd_Cmd)
     Crd_ratio ~ prop(propSd_Crd_ratio)
   })

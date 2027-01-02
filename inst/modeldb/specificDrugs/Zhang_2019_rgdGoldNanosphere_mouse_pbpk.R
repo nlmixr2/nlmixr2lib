@@ -38,7 +38,7 @@ Zhang_2019_rgdGoldNanosphere_mouse_pbpk <- function() {
   units <- list(time = "h", dosing = "%ID", concentration = "%ID/mL")
   dosing <- "venous"
 
-  paper_specific_parameters <- c("bv_tumor")
+  paper_specific_parameters <- c("bv_tumor", "bv_other")
 
   compartmentData <- list(
     venous = list(

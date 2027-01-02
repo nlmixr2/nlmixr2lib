@@ -141,7 +141,7 @@ Huh_2025_ritlecitinib_lymphocytes <- function() {
     cov_age_circ0 <- -0.153; label("Power exponent of AGE/45 on circ0 (unitless)") # Table 2: Effect of Age on Circ 0 = -0.153 (95% CI -0.192 to -0.107); Results: circ0 = population circ0 x (Age/45 years)^-0.153
     cov_sexf_circ0 <- 0.0609; label("Fractional effect of female sex on circ0 (unitless)") # Table 2: Effect of Female on Circ 0 = 0.0609 (95% CI 0.0244-0.0968); Results: 'female patients have 6% higher baseline'
     lmtt <- log(3.12); label("Mean transit time through the three-transit maturation chain MTT (day)") # Table 2: MTT = 3.12 days (95% CI 1.94-3.23)
-    lgamma <- log(0.0154); label("Feedback exponent gamma on (circ0/circ) (unitless)") # Table 2: gamma = 0.0154 (95% CI 0.00911-0.0165)
+    lpow_feedback <- log(0.0154); label("Feedback exponent gamma on (circ0/circ) (unitless)") # Table 2: gamma = 0.0154 (95% CI 0.00911-0.0165)
     lemax <- fixed(log(1)); label("Maximum fractional inhibition of proliferation Emax at the population circ0 (unitless)") # Table 2: Emax = 1 fix
     cov_circ0_emax <- -1.6; label("Power exponent of the individual circ0 / population circ0 on Emax (unitless)") # Table 2: Effect of Circ 0 on E max = -1.6 (95% CI -1.85 to -1.39); Results: Emax = population Emax x (circ0/population circ0)^-1.6
     lec50 <- log(25800); label("Plasma ritlecitinib concentration giving half of Emax, EC50 (ng/mL)") # Table 2: EC 50 = 25,800 ng/mL (95% CI 24,400-40,300)
@@ -194,7 +194,7 @@ Huh_2025_ritlecitinib_lymphocytes <- function() {
     # the reference-subject value, not the covariate-adjusted typical value.
     emax <- exp(lemax) * (circ0 / circ0_pop)^cov_circ0_emax
     ec50 <- exp(lec50)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
 
     # ntrans = 3 (fixed): ktr = kprol = kcirc = (ntrans + 1)/MTT; MTT in days.
     mtt <- exp(lmtt) * 24
@@ -202,7 +202,7 @@ Huh_2025_ritlecitinib_lymphocytes <- function() {
 
     # Supplement 2 $DES: IF (EDRUG.GT.1) EDRUG = 1.
     edrug <- min(emax * Cc / (ec50 + Cc), 1)
-    feedback <- (circ0 / circ)^gamma
+    feedback <- (circ0 / circ)^pow_feedback
 
     d/dt(prol) <- ktr * prol * (1 - edrug) * feedback - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1

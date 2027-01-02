@@ -73,9 +73,9 @@ by `readModelDb()` and then inspect `$population`).
 | `cov_wt_vc` (allometric exponent on Vc, fixed) | 1.0 | Table 3 "Power term for weight on central compartment volume = 1.00 Fixed" |
 | `cov_high_vp_vp` = log(23.5) | 3.157 | Table 3 (peripheral compartment multiplier for Study 2 = 23.5) |
 | Absorption mixture: Group 1 (97 %) lagged + faster ka; Group 2 (3 %) no-lag + slower ka | structural | Methods, equation (1.4); Results paragraph 1 |
-| `lka1` (ka Group 1) | 1.77 /h | Table 3 |
+| `lka_lagged` (ka Group 1) | 1.77 /h | Table 3 |
 | `ltlag` (lag time Group 1) | 0.821 h | Table 3 |
-| `lka2` (ka Group 2) | 0.361 /h | Table 3 |
+| `lka_nolagged` (ka Group 2) | 0.361 /h | Table 3 |
 | Lag time Group 2 | 0 (fixed) | Table 3 |
 | Mixing logit P1; P(Group 1) = 1 / (1 + exp(P1)) | -3.47 -> P(Group 1) = 0.970 | Table 3 (mixing fraction was 97% into group 1 and 3% into group 2) |
 | Bioavailability: F1 = (1 - F1max x Dose / (Dose + D50)) x (1 + theta_food x FED) | structural | Methods, equation (1.1) |

@@ -161,19 +161,19 @@ Schneider_2019_bevacizumab_pemetrexed_cisplatin_human <- function() {
     label("Pemetrexed peripheral volume, from Latz 2006 (L)") # Table 2 and param.R v2_pem = 3.38 L
 
     # ---- Human pharmacodynamics (Table 2; Supplement 3 param.R and alt-model.txt)
-    lalpha <- fixed(log(0.0284))
+    lkgrow_gompertz <- fixed(log(0.0284))
     label("Human NSCLC Gompertz proliferation rate alpha, from Bilous 2018 (1/day)") # Table 2 and param.R alpha = 0.0284 /day
-    lbeta <- fixed(log(1.03e-3))
+    lkdecay_growth <- fixed(log(1.03e-3))
     label("Human NSCLC Gompertz deceleration rate beta, from Bilous 2018 (1/day)") # Table 2 and param.R beta = 1.03e-3 /day
-    lgamma <- fixed(log(35.7))
+    lkkill <- fixed(log(35.7))
     label("Combined pemetrexed/cisplatin log-kill potency gamma, taken from mouse fit (mL/(mg*day))") # Table 2 and param.R gamma = 35.7
-    ldelta <- fixed(log(3.73))
+    lslope_vascular_normalization_bevacizumab <- fixed(log(3.73))
     label("Bevacizumab vascular-normalization synergy delta, taken from mouse fit (mL/mg)") # Table 2 and param.R delta = 3.73
-    ltau <- fixed(log(1.19))
+    ltlag_vascular_normalization <- fixed(log(1.19))
     label("Vascular-normalization delay tau, taken from mouse fit (day)") # Table 2 tau = 1.19 days; param.R tau = 0.119 * 10
     lrbase_tumor <- fixed(log(3))
     label("Initial tumor volume at day 0 V0, assumed (cm^3)") # Table 2 and param.R V0 = 3 cm^3
-    lkk <- fixed(log(0.3))
+    ldamage_transit <- fixed(log(0.3))
     label("Damaged-cell transit rate constant k, taken from mouse fit (1/day)") # param.R kk = 0.3 /day; Table 2 prints 0.3 with unit typo 'days'
     vcell <- fixed(0.01)
     label("Gompertz reference volume Vc as coded in alt-model.txt (cm^3)") # Supplement 3 alt-model.txt Vc = 10E-3 (= 0.01); Table 2 prints 10E-3 mm3/cell
@@ -201,13 +201,13 @@ Schneider_2019_bevacizumab_pemetrexed_cisplatin_human <- function() {
     vp_pemetrexed <- exp(lvp_pemetrexed)
 
     # 2. Fixed human PD parameters
-    alpha <- exp(lalpha)
-    beta <- exp(lbeta)
-    gamma <- exp(lgamma)
-    delta <- exp(ldelta)
-    tau <- exp(ltau)
+    kgrow_gompertz <- exp(lkgrow_gompertz)
+    kdecay_growth <- exp(lkdecay_growth)
+    kkill <- exp(lkkill)
+    slope_vascular_normalization_bevacizumab <- exp(lslope_vascular_normalization_bevacizumab)
+    tlag_vascular_normalization <- exp(ltlag_vascular_normalization)
     rbase_tumor <- exp(lrbase_tumor)
-    kk <- exp(lkk)
+    damage_transit <- exp(ldamage_transit)
 
     # 3. Human PK ODEs (2-cmt IV; alt-model.txt)
     d/dt(central_bevacizumab) <- -(cl_bevacizumab / vc_bevacizumab + k12_bevacizumab) * central_bevacizumab +
@@ -232,18 +232,18 @@ Schneider_2019_bevacizumab_pemetrexed_cisplatin_human <- function() {
 
     # 4. Tumor growth inhibition ODEs (alt-model.txt)
     Cc_cyto <- Cc_cisplatin + Cc_pemetrexed
-    vascular_quality <- 1 + delta * Cc_bevacizumab
-    kill_rate <- gamma * vascular_quality * Cc_cyto
+    vascular_quality <- 1 + slope_vascular_normalization_bevacizumab * Cc_bevacizumab
+    kill_rate <- kkill * vascular_quality * Cc_cyto
 
-    d/dt(cycling_cells) <- (alpha - beta * log(cycling_cells / vcell)) * cycling_cells - kill_rate * cycling_cells
-    d/dt(damaged_cells1) <- kill_rate * cycling_cells - kk * damaged_cells1
-    d/dt(damaged_cells2) <- kk * (damaged_cells1 - damaged_cells2)
-    d/dt(damaged_cells3) <- kk * (damaged_cells2 - damaged_cells3)
+    d/dt(cycling_cells) <- (kgrow_gompertz - kdecay_growth * log(cycling_cells / vcell)) * cycling_cells - kill_rate * cycling_cells
+    d/dt(damaged_cells1) <- kill_rate * cycling_cells - damage_transit * damaged_cells1
+    d/dt(damaged_cells2) <- damage_transit * (damaged_cells1 - damaged_cells2)
+    d/dt(damaged_cells3) <- damage_transit * (damaged_cells2 - damaged_cells3)
 
     cycling_cells(0) <- rbase_tumor
 
     # 5. Vascular-normalization delay implemented as IV lag on bevacizumab (alt-model.txt)
-    alag(central_bevacizumab) <- tau
+    alag(central_bevacizumab) <- tlag_vascular_normalization
 
     # 6. Total tumor volume (cm^3)
     tumor_vol <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3

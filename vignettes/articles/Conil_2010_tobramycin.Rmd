@@ -422,7 +422,7 @@ knitr::kable(
 
 - **`CRCL` source column is `COCK` (raw Cockcroft-Gault, not
   BSA-normalized).** The canonical `CRCL` column in
-  `inst/references/covariate-columns.md` accepts raw Cockcroft-Gault
+  `data-raw/registers/covariates/` accepts raw Cockcroft-Gault
   mL/min as one valid form; precedent is `Delattre_2010_amikacin.R`,
   another aminoglycoside ICU model with the same source-assay
   convention. The per-model `covariateData[[CRCL]]$units = "mL/min"`
@@ -434,7 +434,7 @@ knitr::kable(
   mL/min/1.73 m^2) listed in the canonical entry -- the units differ.
 
 - **`HT` source column is `HEIG`.** The canonical `HT` column in
-  `inst/references/covariate-columns.md` already records the Naik
+  `data-raw/registers/covariates/` already records the Naik
   2016, Zhang 2018, and Angeli 2016 precedents for linear-additive
   centered effects. Reference 172 cm matches Conil 2010 Methods
   "Simulation and dosage regimen propositions". Height was retained

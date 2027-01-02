@@ -440,7 +440,7 @@ fmol/10^6 cells, mean 90.7).
 * **CRCL covariate.** The paper used Cockcroft-Gault creatinine clearance
   (raw mL/min, not BSA-normalized) entered as a power on CL/F and Vc/F. The
   CRCL canonical column is documented as BSA-normalized in
-  `inst/references/covariate-columns.md`; this extraction uses the raw
+  `data-raw/registers/covariates/`; this extraction uses the raw
   Cockcroft-Gault value per the CLCR source-alias precedent in
   `Delattre_2010_amikacin.R`. The centering value (108 mL/min) is the
   pooled-cohort median from Baheti 2011 Table 1.

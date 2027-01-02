@@ -79,7 +79,7 @@ below collects them in one place for review.
 | `lq2` (basal Q2/F)               | 0.769 L/h       | Table 2, theta_Q2 |
 | `lka` (Ka)                       | 1.02 1/h        | Table 2, theta_Ka |
 | `ld1` (D1)                 | 1.22 h          | Table 2, theta_D1 |
-| `lfcap` (F1, capsule vs tablet)  | 0.896           | Table 2, theta_F1 |
+| `lfdepot_capsule` (F1, capsule vs tablet)  | 0.896           | Table 2, theta_F1 |
 | `allo_cl` (WGT exponent on CL/Q) | 0.75 (fixed)    | Table 2, equation for CL/F and Q/F covariate model |
 | `cov_wt_vc_vp` (WGT exponent on V)     | 1.0 (fixed)     | Table 2, equation for V/F covariate model |
 | `cov_cyp3a4_ind_cl`                | log(1.30)       | Table 2, theta_INDU |
@@ -537,7 +537,7 @@ covariate set.
 * **F1 IIV applies only to capsule.** The 30.2 percent CV IIV on F1
   multiplies the capsule-arm bioavailability only. Tablet subjects
   (`FORM_CAPSULE = 0`) have F = 1 with no eta contribution; the
-  `etalfcap` term is structurally inactive for the tablet arm.
+  `etalfdepot_capsule` term is structurally inactive for the tablet arm.
 * **Race distribution and other tested-but-not-significant covariates.**
   Gupta 2016 evaluated race, sex, age, ECOG performance status, renal
   function (CRCL and CTCAE grades), liver-function markers ALT / AST /
@@ -548,7 +548,7 @@ covariate set.
   not stratify by these factors; simulated exposures correspond to a
   covariate-matched mix.
 * **New canonicals introduced by this extraction.** Two new entries are
-  proposed in `inst/references/covariate-columns.md`: `ALP` (general
+  proposed in `data-raw/registers/covariates/`: `ALP` (general
   scope; alkaline phosphatase continuous concentration) and
   `CONMED_CYP3A4_IND` (general scope; concomitant CYP3A4 inducer indicator,
   sibling to the existing `CONMED_CYP3A4_INH`). The `FORM_CAPSULE` entry is

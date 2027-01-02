@@ -63,13 +63,13 @@ Agyeman_2022_covid19_si_neant <- function() {
   ini({
     lrbase <- log(1.89e8)
     label("Viral load at symptom onset V(0) (copies/mL)") # Table S3, SI column: V(0) = 1.89 x 10^8 copies/ml (RSE 2.4%)
-    ldelta <- log(0.85)
+    lkel_virus <- log(0.85)
     label("Overall viral elimination rate delta (1/day)") # Table S3, SI column: delta = 0.85 1/day (RSE 32.5%)
 
     # Section 2.3: log-normal IIV on every estimated parameter; variances not
     # reported in the paper or Supporting Information, so held at zero.
     etalrbase ~ fixed(0)
-    etaldelta ~ fixed(0)
+    etalkel_virus ~ fixed(0)
 
     # Section 2.3: additive (normal) residual error on the log-transformed viral
     # load; magnitude not reported, so held at zero.
@@ -79,10 +79,10 @@ Agyeman_2022_covid19_si_neant <- function() {
 
   model({
     rbase <- exp(lrbase + etalrbase)
-    delta <- exp(ldelta + etaldelta)
+    kel_virus <- exp(lkel_virus + etalkel_virus)
 
     # Equation 1
-    d/dt(virus) <- -delta * virus
+    d/dt(virus) <- -kel_virus * virus
     virus(0) <- rbase
 
     log10_viral_load <- log10(virus)

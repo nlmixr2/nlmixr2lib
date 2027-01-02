@@ -1,0 +1,448 @@
+---
+title: "RC-106 U87 GBM spheroids (Aiello 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{RC-106 U87 GBM spheroids (Aiello 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Aiello_2025_rc106_invitro"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Aiello_2025_rc106_invitro"))$description`
+* Abstract: [PAGE 33 (2025) Abstr 11317](https://www.page-meeting.org/?abstract=11317)
+
+# Population
+
+The study evaluated RC-106, an investigational sigma-receptor modulator, in 3D
+in vitro tumor spheroids generated from the U87 human glioblastoma (GBM) cell
+line and seeded in ultra-low attachment (ULA) plates (University of Pavia,
+Italy). For model development, spheroids were left untreated (control) or
+exposed to constant RC-106 well concentrations of 10, 13, 17, 20, and 30 uM
+and monitored for 35 days via bright-field microscopy. Bright-field masks were
+segmented with a neural network and processed by 3D rendering to reconstruct
+spheroid volume, and histological sections collected across conditions informed
+an exponential density-versus-time model used to convert spheroid volumes into
+temporal cell-count profiles. An independent prior experiment at 10, 20, and
+30 uM over 22 days served as an external validation dataset. Cell-count profiles
+were fitted using a naive pooled approach in Monolix (with R and Python
+preprocessing); the number of replicate spheroids per concentration arm is not
+stated in the abstract.
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Aiello_2025_rc106_invitro"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Aiello_2025_rc106_invitro.R`.
+The tables below summarize the parameters, equations, and dimensional checks.
+
+## Parameters
+
+| Model parameter | Paper symbol | Value (RSE%) | Units | Source location |
+|---|---|---|---|---|
+| `ltsmax` | `Zmax` | `35176.44` (0.998%) | `cells` (`[N]`) | PAGE 33 (2025) Abstr 11317, Results |
+| `ltumor_exp_growth` | `beta` | `0.31` (2.97%) | `1/day` | PAGE 33 (2025) Abstr 11317, Results |
+| `lrbase` | `W0` | `4140` (3.76%) | `cells` (`[N]`) | PAGE 33 (2025) Abstr 11317, Results |
+| `ldamage_transit` | `k1` | `0.74` (7.32%) | `1/day` | PAGE 33 (2025) Abstr 11317, Results |
+| `ldrug_slope` | `k2` | `0.014` (1.03%) | `1/(uM*day)` | PAGE 33 (2025) Abstr 11317, Results (printed with Italian `giorni` for days) |
+| `addSd_cells` | combined residual `a` | `fixed(0)` | `cells` | Methods note combined residual error; estimate not reported |
+| `propSd_cells` | combined residual `b` | `fixed(0)` | `fraction` | Methods note combined residual error; estimate not reported |
+
+## Equations and dimensional analysis
+
+The abstract describes a logistic growth model for control spheroids coupled
+to a linear RC-106 concentration-proportional kill term and a three-compartment
+damaged-cell transit chain citing Simeoni et al. (2004). Following the general
+Simeoni-Magni structure (`d/dt(x1) = [f(w)/w] * x1 - k2 * C * x1`), the system
+is encoded with total spheroid cell count `cells = cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3`:
+
+| Term / ODE | Expression | Term units |
+|---|---|---|
+| State `cycling_cells` (`x1`) | `cycling_cells(0) = rbase` | `cells` |
+| States `damaged_cells1..3` (`x2..x4`) | `damaged_cells{1,2,3}(0) = 0` | `cells` |
+| Observable `cells` (`w`) | `cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3` | `cells` |
+| Drug kill rate `killRate` | `drugSlope * CONC_RC106_UM` | `(1/(uM*day)) * uM = 1/day` |
+| Logistic proliferation | `tumorExpGrowth * (1 - cells / tsmax) * cycling_cells` | `(1/day) * 1 * cells = cells/day` |
+| `d/dt(cycling_cells)` | `tumorExpGrowth * (1 - cells / tsmax) * cycling_cells - killRate * cycling_cells` | `cells/day` |
+| `d/dt(damaged_cells1)` | `killRate * cycling_cells - damageTransit * damaged_cells1` | `cells/day` |
+| `d/dt(damaged_cells2)` | `damageTransit * (damaged_cells1 - damaged_cells2)` | `cells/day` |
+| `d/dt(damaged_cells3)` | `damageTransit * (damaged_cells2 - damaged_cells3)` | `cells/day` |
+
+# Simulation across tested RC-106 concentrations
+
+Because the published fit is a naive pooled model with no random effects and
+unreported residual error magnitudes (`fixed(0)`), each tested RC-106 well
+concentration defines one deterministic spheroid trajectory over the 35-day
+experimental horizon (and encompasses the 22-day external validation horizon at
+10, 20, and 30 uM).
+
+```{r simulate}
+mod <- readModelDb("Aiello_2025_rc106_invitro")
+
+arms <- tibble::tibble(
+  id = 1:6,
+  CONC_RC106_UM = c(0, 10, 13, 17, 20, 30),
+  treatment = factor(
+    c("Control (0 uM)", "10 uM", "13 uM", "17 uM", "20 uM", "30 uM"),
+    levels = c("Control (0 uM)", "10 uM", "13 uM", "17 uM", "20 uM", "30 uM")
+  )
+)
+
+events <- arms |>
+  tidyr::crossing(time = seq(0, 35, by = 0.25)) |>
+  dplyr::mutate(
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "cycling_cells"
+  ) |>
+  dplyr::arrange(id, time)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "CONC_RC106_UM"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$cells),
+  all(sim$cells >= -1e-6 * max(sim$cells)),
+  all(sim$cells <= 35176.44 * (1 + 1e-6))
+)
+```
+
+```{r figure-cell-counts, fig.width = 7, fig.height = 4.5}
+ggplot(sim, aes(x = time, y = cells, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 35176.44, linetype = "dotted", color = "grey40") +
+  geom_hline(yintercept = 4140, linetype = "dashed", color = "grey60") +
+  geom_vline(xintercept = 22, linetype = "dotdash", color = "grey50") +
+  annotate("text", x = 1.5, y = 35176.44, label = "Zmax = 35,176", vjust = -0.5, hjust = 0, size = 3) +
+  annotate("text", x = 1.5, y = 4140, label = "W0 = 4,140", vjust = -0.5, hjust = 0, size = 3) +
+  annotate("text", x = 22.4, y = 31000, label = "Day 22 validation", hjust = 0, size = 3, color = "grey35") +
+  scale_y_continuous(labels = function(x) format(x, big.mark = ",", scientific = FALSE)) +
+  labs(
+    x = "Time (day)",
+    y = "Total spheroid cell count (cells)",
+    color = "RC-106 arm",
+    title = "U87 GBM spheroid cell-count trajectories under RC-106 exposure",
+    caption = "Typical-value predictions from Aiello 2025 (PAGE 33 Abstr 11317) over 0-35 days."
+  ) +
+  theme_bw()
+```
+
+```{r figure-compartments, fig.width = 7, fig.height = 4}
+sim_long <- sim |>
+  dplyr::filter(CONC_RC106_UM %in% c(17, 30)) |>
+  dplyr::select(time, treatment, cycling_cells, damaged_cells1, damaged_cells2, damaged_cells3) |>
+  tidyr::pivot_longer(
+    cols = c(cycling_cells, damaged_cells1, damaged_cells2, damaged_cells3),
+    names_to = "compartment",
+    values_to = "count"
+  ) |>
+  dplyr::mutate(
+    compartment = factor(
+      compartment,
+      levels = c("cycling_cells", "damaged_cells1", "damaged_cells2", "damaged_cells3"),
+      labels = c("Proliferating (x1)", "Damaged stage 1 (x2)", "Damaged stage 2 (x3)", "Damaged stage 3 (x4)")
+    )
+  )
+
+ggplot(sim_long, aes(x = time, y = count, color = compartment)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~treatment, scales = "free_y") +
+  scale_y_continuous(labels = function(x) format(x, big.mark = ",", scientific = FALSE)) +
+  labs(
+    x = "Time (day)",
+    y = "Cell count per compartment (cells)",
+    color = "State",
+    title = "Proliferating and damaged-cell transit compartments",
+    caption = "Sub-threshold (17 uM < CT = 22.14 uM) reaches a reduced plateau; supra-threshold (30 uM > CT) regresses toward zero."
+  ) +
+  theme_bw()
+```
+
+# Mechanistic and mathematical verification
+
+Because the abstract reports parameter estimates without raw digitizable plots
+or NCA tables, verification checks four mathematical properties of the encoded
+ODE system: (1) exact agreement of the untreated control arm with the closed-form
+logistic solution, (2) convergence to the analytical steady-state equilibria and
+eradication threshold `CT = beta / k2`, (3) zero net flux across all four
+compartments at steady state, and (4) strict monotonic inhibition of spheroid
+cell count with increasing RC-106 concentration.
+
+## Closed-form control logistic check
+
+At `CONC_RC106_UM = 0`, no cells enter the damaged transit chain
+(`damaged_cells1 == damaged_cells2 == damaged_cells3 == 0`), and `cells(t)`
+reduces to the closed-form Verhulst logistic trajectory:
+
+$$w(t) = \frac{Z_{\max}}{1 + \left(\frac{Z_{\max}}{W_0} - 1\right) e^{-\beta t}}$$
+
+```{r check-logistic}
+zmax <- 35176.44
+beta <- 0.31
+w0 <- 4140
+k1 <- 0.74
+k2 <- 0.014
+
+ctrl <- sim |>
+  dplyr::filter(CONC_RC106_UM == 0) |>
+  dplyr::mutate(
+    analytic = zmax / (1 + (zmax / w0 - 1) * exp(-beta * time)),
+    rel_err = abs(cells - analytic) / analytic,
+    max_damaged = pmax(abs(damaged_cells1), abs(damaged_cells2), abs(damaged_cells3))
+  )
+
+# Measured ~1e-10 relative error at rtol = 1e-10, atol = 1e-12; bound at 1e-7.
+stopifnot(
+  max(ctrl$rel_err) < 1e-7,
+  max(ctrl$max_damaged) < 1e-10
+)
+
+cat(sprintf(
+  "Control logistic check: max relative error = %.2e, max damaged state = %.2e\n",
+  max(ctrl$rel_err), max(ctrl$max_damaged)
+))
+```
+
+## Threshold concentration, steady-state equilibrium, and flux balance
+
+For a constant well concentration `C`, proliferating cells have net initial
+growth rate `beta - k2 * C`. The eradication threshold concentration is
+`CT = beta / k2 = 0.31 / 0.014 = 22.14 uM`:
+
+* For `0 <= C < CT`, total cell count approaches `w_ss = Zmax * (1 - k2 * C / beta)`,
+  with `x1_ss = w_ss / (1 + 3 * k2 * C / k1)` and
+  `x2_ss = x3_ss = x4_ss = (k2 * C / k1) * x1_ss`.
+* For `C >= CT` (including the tested `30 uM` arm), `w_ss = 0`.
+
+```{r check-steady-state}
+ct_um <- beta / k2
+
+events_long <- arms |>
+  tidyr::crossing(time = c(0, 100, 200)) |>
+  dplyr::mutate(
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "cycling_cells"
+  ) |>
+  dplyr::arrange(id, time)
+
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = events_long,
+  keep = c("treatment", "CONC_RC106_UM"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 200) |>
+  dplyr::mutate(
+    w_ss_analytic = ifelse(CONC_RC106_UM < ct_um, zmax * (1 - k2 * CONC_RC106_UM / beta), 0),
+    x1_ss_analytic = w_ss_analytic / (1 + 3 * k2 * CONC_RC106_UM / k1),
+    xd_ss_analytic = (k2 * CONC_RC106_UM / k1) * x1_ss_analytic,
+    flux_x1 = beta * (1 - cells / zmax) * cycling_cells - k2 * CONC_RC106_UM * cycling_cells,
+    flux_x2 = k2 * CONC_RC106_UM * cycling_cells - k1 * damaged_cells1,
+    flux_x3 = k1 * (damaged_cells1 - damaged_cells2),
+    flux_x4 = k1 * (damaged_cells2 - damaged_cells3),
+    max_abs_flux = pmax(abs(flux_x1), abs(flux_x2), abs(flux_x3), abs(flux_x4)),
+    abs_err_w = abs(cells - w_ss_analytic)
+  )
+
+# Sub-threshold arms (0-20 uM) equilibrate well before day 200 (20 uM has the
+# slowest net relaxation rate beta - k2 * 20 = 0.03 1/day, so exp(-0.03*200) ~ 2.5e-3).
+# Bound relative error at 1e-2 on 20 uM and 1e-4 on 0-17 uM, and < 1e-2 cells at 30 uM.
+sub_fast <- sim_ss |> dplyr::filter(CONC_RC106_UM <= 17)
+sub_20 <- sim_ss |> dplyr::filter(CONC_RC106_UM == 20)
+supra_30 <- sim_ss |> dplyr::filter(CONC_RC106_UM == 30)
+
+stopifnot(
+  nrow(sub_fast) == 4L,
+  nrow(sub_20) == 1L,
+  nrow(supra_30) == 1L,
+  all(sub_fast$abs_err_w / sub_fast$w_ss_analytic < 1e-4),
+  all(sub_20$abs_err_w / sub_20$w_ss_analytic < 1e-2),
+  all(supra_30$cells < 1e-2),
+  all(sub_fast$max_abs_flux < 1e-2)
+)
+
+sim_ss |>
+  dplyr::transmute(
+    treatment,
+    CONC_RC106_UM,
+    cells_day200 = round(cells, 2),
+    w_ss_analytic = round(w_ss_analytic, 2),
+    x1_day200 = round(cycling_cells, 2),
+    x1_ss_analytic = round(x1_ss_analytic, 2),
+    max_abs_flux = signif(max_abs_flux, 3)
+  ) |>
+  dplyr::rename(
+    "Treatment arm" = treatment,
+    "RC-106 (uM)" = CONC_RC106_UM,
+    "Simulated cells (day 200)" = cells_day200,
+    "Analytical w_ss (cells)" = w_ss_analytic,
+    "Simulated x1 (day 200)" = x1_day200,
+    "Analytical x1_ss (cells)" = x1_ss_analytic,
+    "Max |d/dt| at day 200 (cells/day)" = max_abs_flux
+  ) |>
+  knitr::kable(
+    caption = sprintf(
+      "Steady-state equilibrium and flux-balance verification at day 200 (eradication threshold CT = beta/k2 = %.2f uM).",
+      ct_um
+    )
+  )
+```
+
+## Monotonic concentration-response and PKNCA summary
+
+We summarize spheroid cell-count dynamics over both the 22-day external
+validation window and the 35-day model-development window using PKNCA
+(`auclast`, `cmax`, `cmin`) alongside day-22 and day-35 tumor growth
+inhibition (`TGI% = 100 * (1 - cells_treated / cells_control)`).
+
+```{r pknca-summary}
+sim_day22 <- sim |>
+  dplyr::filter(time == 22) |>
+  dplyr::arrange(CONC_RC106_UM)
+sim_day35 <- sim |>
+  dplyr::filter(time == 35) |>
+  dplyr::arrange(CONC_RC106_UM)
+
+stopifnot(
+  nrow(sim_day22) == 6L,
+  nrow(sim_day35) == 6L,
+  all(diff(sim_day22$cells) < 0),
+  all(diff(sim_day35$cells) < 0)
+)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim |> dplyr::select(id, time, cells, treatment),
+  cells ~ time | treatment + id
+)
+
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(22, 35),
+  cmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, end, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+ctrl_22 <- sim_day22$cells[sim_day22$CONC_RC106_UM == 0]
+ctrl_35 <- sim_day35$cells[sim_day35$CONC_RC106_UM == 0]
+
+endpoints <- dplyr::bind_rows(
+  sim_day22 |>
+    dplyr::transmute(
+      treatment,
+      end = 22,
+      cells_end = cells,
+      tgi_pct = 100 * (1 - cells / ctrl_22)
+    ),
+  sim_day35 |>
+    dplyr::transmute(
+      treatment,
+      end = 35,
+      cells_end = cells,
+      tgi_pct = 100 * (1 - cells / ctrl_35)
+    )
+)
+
+summary_tbl <- nca_wide |>
+  dplyr::left_join(endpoints, by = c("treatment", "end")) |>
+  dplyr::arrange(end, treatment) |>
+  dplyr::mutate(
+    end = paste0("0-", end, " days"),
+    cmax = round(cmax, 1),
+    cmin = round(cmin, 1),
+    cells_end = round(cells_end, 1),
+    auclast = round(auclast, 0),
+    tgi_pct = round(tgi_pct, 1)
+  ) |>
+  dplyr::select(end, treatment, cmax, cmin, cells_end, auclast, tgi_pct)
+
+summary_tbl |>
+  dplyr::rename(
+    "Window" = end,
+    "Treatment arm" = treatment,
+    "Peak count (cells)" = cmax,
+    "Minimum count (cells)" = cmin,
+    "End-of-window count (cells)" = cells_end,
+    "AUClast (cells*day)" = auclast,
+    "TGI at window end (%)" = tgi_pct
+  ) |>
+  knitr::kable(
+    caption = "PKNCA exposure-response summary and end-of-window tumor growth inhibition across RC-106 concentrations."
+  )
+```
+
+# Assumptions and deviations
+
+* **Conference abstract source**: The source document is PAGE 33 (2025)
+  Abstract 11317; full manuscript equations, replicate spheroid counts, and
+  observed-versus-predicted plots are not published in the abstract. A
+  literature check as of December 2026 identified no full-length journal
+  article or correction notice superseding the abstract.
+* **Logistic crowding argument in the Simeoni ODE**: The abstract specifies
+  logistic growth for control spheroids, an RC-106 antitumor effect
+  proportional to well concentration, and a three-compartment transit chain of
+  progressive cell damage citing Simeoni et al. (2004), without printing the
+  differential equations. Following the standard Simeoni-Magni coupling
+  `d/dt(x1) = [f(w)/w] * x1 - k2 * C * x1` with `f(w) = beta * w * (1 - w / Zmax)`,
+  the logistic saturation factor `(1 - cells / tsmax)` uses total spheroid cell
+  count `cells = cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3`.
+  This keeps `cells(t) <= Zmax` invariant for all `CONC_RC106_UM >= 0` and
+  guarantees monotonically decreasing steady-state spheroid size with
+  increasing drug concentration. Using only `cycling_cells / tsmax` in the
+  saturation factor is an alternative reading that matches the same control
+  curve and eradication threshold (`CT = 22.14 uM`), but predicts higher
+  steady-state total cell counts at intermediate concentrations (and an
+  unphysical overshoot above `Zmax` at low concentrations because damaged cells
+  do not count toward carrying capacity).
+* **Unreported combined residual error parameters**: The abstract states that a
+  combined residual error model was applied in Monolix, but does not report the
+  additive or proportional error estimates or specify Monolix's `combined1`
+  versus `combined2` formulation. Both `addSd_cells` and `propSd_cells` are
+  encoded as `fixed(0)` with `+ combined1()`, so simulations yield
+  deterministic typical-value profiles.
+* **No inter-spheroid variability (IIV)**: The abstract explicitly states that
+  temporal cell-count profiles were modeled using a naive pooled approach; no
+  `eta` random-effect parameters are included.
+* **Printed unit typos in the abstract**: In the PAGE abstract text, `beta` is
+  typeset with `&szlig;` and unit `[?day?^(-1)]`, and `k2` is printed with
+  Italian `[?(uMgiorni)?^(-1)]` ("giorni" = days). These are encoded in
+  standard English units as `1/day` and `1/(uM*day)`, respectively.
+* **Upstream cell-density conversion model**: The abstract notes an exponential
+  cell-density model derived from histological sections to convert bright-field
+  spheroid volumes to cell counts; its parameters are not reported, so this
+  packaged model implements the cell-count TGI model directly (`W0` and `Zmax`
+  in cells).
+* **Constant well concentration**: RC-106 exposure is supplied as the constant
+  well-concentration covariate `CONC_RC106_UM` (uM), assuming no drug
+  degradation or pharmacokinetic washout during the experiment.

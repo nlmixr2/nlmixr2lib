@@ -13,8 +13,8 @@ Xia_2024_warfarin <- function() {
   vignette <- "Xia_2024_warfarin"
   paper_specific_compartments <- c("coag_s1", "coag_s2", "coag_s3", "coag_l1", "coag_l2", "coag_l3")
   paper_specific_parameters <- c(
-    "lmtt1",
-    "lmtt2"
+    "lmtt_coag_fast",
+    "lmtt_coag_slow"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
@@ -131,8 +131,8 @@ Xia_2024_warfarin <- function() {
     lvc           <- fixed(log(14.3))   ; label("Apparent volume of distribution V/F at effect site (L)")             # Xia 2024 Table 3 (fixed, Hamberg literature value)
     lemax         <- fixed(log(1))      ; label("Maximum anticoagulant effect Emax; 1 = 100% (fraction)")              # Xia 2024 supplement Section 1.1 (fixed)
     lhill        <- fixed(log(1.39))   ; label("Hill coefficient gamma for the sigmoid Emax effect (unitless)")      # Xia 2024 Table 3 (fixed)
-    lmtt1         <- fixed(log(27.2))   ; label("Mean transit time of fast coagulation-factor chain MTT1 (h)")        # Xia 2024 Table 3 (fixed)
-    lmtt2         <- fixed(log(110.9))  ; label("Mean transit time of slow coagulation-factor chain MTT2 (h)")        # Xia 2024 Table 3 (fixed)
+    lmtt_coag_fast         <- fixed(log(27.2))   ; label("Mean transit time of fast coagulation-factor chain MTT1 (h)")        # Xia 2024 Table 3 (fixed)
+    lmtt_coag_slow         <- fixed(log(110.9))  ; label("Mean transit time of slow coagulation-factor chain MTT2 (h)")        # Xia 2024 Table 3 (fixed)
     linrmax       <- fixed(log(20))     ; label("Maximum INR increment above baseline (unitless)")                    # Xia 2024 Table 3 / supplement Section 1.1 (fixed)
 
     # ---- PD parameters (re-estimated for Han Chinese cohort) ----
@@ -163,8 +163,8 @@ Xia_2024_warfarin <- function() {
     vc      <- exp(lvc)
     emax    <- exp(lemax)
     hill <- exp(lhill)
-    mtt1    <- exp(lmtt1)
-    mtt2    <- exp(lmtt2)
+    mtt_coag_fast    <- exp(lmtt_coag_fast)
+    mtt_coag_slow    <- exp(lmtt_coag_slow)
     inrmax  <- exp(linrmax)
 
     # Individual typical EC50 from VKORC1 genotype (G allele dosage + complementary A count)
@@ -186,8 +186,8 @@ Xia_2024_warfarin <- function() {
     e_anticoag <- emax * cdr^hill / (ec50^hill + cdr^hill)
 
     # Hamberg transit-chain rate constants: ktr = N / MTT_total with N = 3 transit compartments
-    ktr_s <- 3 / mtt1
-    ktr_l <- 3 / mtt2
+    ktr_s <- 3 / mtt_coag_fast
+    ktr_l <- 3 / mtt_coag_slow
 
     # ODE system
     d/dt(depot_kpd)   <- -kel * depot_kpd

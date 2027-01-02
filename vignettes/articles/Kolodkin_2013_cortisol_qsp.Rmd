@@ -124,7 +124,7 @@ below collect them in one place.
 | `km_l2` | 15000 nM | BIOMD0000000576 re19 / re32 `Kms2` |
 | `kcat_dex`, `km_dex` | 0.00425 /min, 23000 nM | Table S1/S5 v32 |
 | `cortisone` | 24 nM | BIOMD0000000576 species `Cortisone` (Table S4/S8 print 23; Errata) |
-| `kf_cort_syn`, `kb_cort_syn` | 0.016, 0.016 /min | Table S1/S5 v42 |
+| `k_cortisone_cort`, `k_cort_cortisone` | 0.016, 0.016 /min | Table S1/S5 v42 |
 | `kin_cort`, `kout_cort`, `kdist_cort` | 1000, 1000, 1000 /min | Table S1/S5 `V_cortisolTransport`, `V_cort_distribution` |
 | `kon_cbg`, `koff_cbg` | 60 /(nM min), 270 /min | Table S1/S5 `V_cort_CBG` |
 | `kon_alb`, `koff_alb` | 60 /(nM min), 9e5 /min | Table S1/S5 `V_cort_albumin` |

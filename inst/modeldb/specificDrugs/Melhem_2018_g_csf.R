@@ -36,14 +36,7 @@ Melhem_2018_g_csf <- function() {
   vignette <- "Melhem_2018_g_csf"
 
   paper_specific_compartments <- c("depot_kpd_chemotherapy", "depot_kpd_corticosteroid")
-  paper_specific_parameters <- c(
-    "lbsld",
-    "lfsc",
-    "lkc",
-    "lksc",
-    "lstm1",
-    "lstm2"
-  )
+  paper_specific_parameters <- c("lcrt50", "lsf_receptor_anc")
 
   units <- list(
     time = "h",
@@ -209,20 +202,20 @@ Melhem_2018_g_csf <- function() {
     # -----------------------------------------------------------------
     # PK structural parameters -- filgrastim reference values
     # -----------------------------------------------------------------
-    lfsc         <- fixed(log(1))              ; label("Log FSC (subcutaneous bioavailability) for filgrastim; reference (fraction)")                                       # Melhem 2018 Table 2 (FSC FIL = 1, Fixed)
-    cov_peg_fsc    <- log(0.646 / 1)             ; label("Log shift on FSC for pegfilgrastim; FSC PEG / FSC FIL (unitless)")                                                  # Melhem 2018 Table 2 (FSC PEG = 0.646, RSE 4%)
+    lfdepot         <- fixed(log(1))              ; label("Log FSC (subcutaneous bioavailability) for filgrastim; reference (fraction)")                                       # Melhem 2018 Table 2 (FSC FIL = 1, Fixed)
+    cov_peg_fdepot    <- log(0.646 / 1)             ; label("Log shift on FSC for pegfilgrastim; FSC PEG / FSC FIL (unitless)")                                                  # Melhem 2018 Table 2 (FSC PEG = 0.646, RSE 4%)
 
-    lksc         <- log(0.123)                 ; label("Log KSC (SC absorption rate) for filgrastim (1/h)")                                                      # Melhem 2018 Table 2 (KSC FIL = 0.123, RSE 3%)
-    cov_peg_ksc    <- log(0.0188 / 0.123)        ; label("Log shift on KSC for pegfilgrastim; KSC PEG / KSC FIL (unitless)")                                                 # Melhem 2018 Table 2 (KSC PEG = 0.0188, RSE 2%)
+    lka         <- log(0.123)                 ; label("Log KSC (SC absorption rate) for filgrastim (1/h)")                                                      # Melhem 2018 Table 2 (KSC FIL = 0.123, RSE 3%)
+    cov_peg_ka    <- log(0.0188 / 0.123)        ; label("Log shift on KSC for pegfilgrastim; KSC PEG / KSC FIL (unitless)")                                                 # Melhem 2018 Table 2 (KSC PEG = 0.0188, RSE 2%)
 
     lvd          <- log(3.12)                  ; label("Log VD (volume of distribution) for filgrastim at WT 70 kg (L)")                                          # Melhem 2018 Table 2 (VD FIL = 3.12 L, RSE 4%)
     cov_peg_vd     <- log(5.76 / 3.12)           ; label("Log shift on VD for pegfilgrastim; VD PEG / VD FIL (unitless)")                                                    # Melhem 2018 Table 2 (VD PEG = 5.76, RSE 3%)
     cov_wt_vd      <- 0.943                      ; label("Allometric exponent on VD relative to WT / 70 kg (unitless)")                                                       # Melhem 2018 Table 2 (Weight effect - beta_VD = 0.943, RSE 11%; estimated with 95% CI 0.747-1.14)
 
-    lcld         <- log(0.833)                 ; label("Log CLD (linear clearance) for filgrastim at WT 70 kg (L/h)")                                             # Melhem 2018 Table 2 (CLD FIL = 0.833, RSE 4%)
-    cov_peg_cld    <- log(0.362 / 0.833)         ; label("Log shift on CLD for pegfilgrastim; CLD PEG / CLD FIL (unitless)")                                                 # Melhem 2018 Table 2 (CLD PEG = 0.362, RSE 4%)
-    cov_wt_cld     <- 0.641                      ; label("Allometric exponent on CLD relative to WT / 70 kg (unitless)")                                                       # Melhem 2018 Table 2 (Weight effect - beta_CLD = 0.641, RSE 16%; estimated with 95% CI 0.445-0.84)
-    cov_peg300_cld <- log(0.107 / 0.362)         ; label("Log shift on CLD for pegfilgrastim 300 ug/kg cohort; CLD PEG300 / CLD PEG (unitless)")                              # Melhem 2018 Table 2 (CLD PEG 300 ug/kg = 0.107, RSE 15%)
+    lcl_linear         <- log(0.833)                 ; label("Log CLD (linear clearance) for filgrastim at WT 70 kg (L/h)")                                             # Melhem 2018 Table 2 (CLD FIL = 0.833, RSE 4%)
+    cov_peg_cl_linear    <- log(0.362 / 0.833)         ; label("Log shift on CLD for pegfilgrastim; CLD PEG / CLD FIL (unitless)")                                                 # Melhem 2018 Table 2 (CLD PEG = 0.362, RSE 4%)
+    cov_wt_cl_linear     <- 0.641                      ; label("Allometric exponent on CLD relative to WT / 70 kg (unitless)")                                                       # Melhem 2018 Table 2 (Weight effect - beta_CLD = 0.641, RSE 16%; estimated with 95% CI 0.445-0.84)
+    cov_peg300_cl_linear <- log(0.107 / 0.362)         ; label("Log shift on CLD for pegfilgrastim 300 ug/kg cohort; CLD PEG300 / CLD PEG (unitless)")                              # Melhem 2018 Table 2 (CLD PEG 300 ug/kg = 0.107, RSE 15%)
 
     lkd          <- log(0.0237)                ; label("Log KD (dissociation constant of drug-receptor complex) for filgrastim (nM)")                             # Melhem 2018 Table 2 (KD FIL = 0.0237, RSE 8%)
     cov_peg_kd     <- log(0.0959 / 0.0237)       ; label("Log shift on KD for pegfilgrastim; KD PEG / KD FIL (unitless)")                                                    # Melhem 2018 Table 2 (KD PEG = 0.0959, RSE 5%)
@@ -230,19 +223,19 @@ Melhem_2018_g_csf <- function() {
     # -----------------------------------------------------------------
     # Granulopoiesis parameters (drug-shared)
     # -----------------------------------------------------------------
-    lkp          <- log(0.0276)                ; label("Log KP (receptor production rate) (nM/h)")                                                                # Melhem 2018 Table 2 (KP = 0.0276, RSE 1%)
+    lksyn_gcsfr          <- log(0.0276)                ; label("Log KP (receptor production rate) (nM/h)")                                                                # Melhem 2018 Table 2 (KP = 0.0276, RSE 1%)
     lktr         <- fixed(log(4 / 120))        ; label("Log KTR (bone-marrow transit rate); (5-day maturation time) (1/h)")                      # Melhem 2018 Table 2 (KTR = 0.033) and Methods 'Neutrophil maturation'
-    lkc          <- fixed(log(0.12))           ; label("Log KC (blood neutrophil elimination rate); (6-hour blood half-life) (1/h)")              # Melhem 2018 Table 2 (KC = 0.12) and Results 'Covariate analysis'
-    lsr          <- fixed(log(0.059))          ; label("Log SR (receptor / ANC scaling factor) -- preliminary-run estimate (nM/(10^9 cells/L))")       # Melhem 2018 Table 2 (SR = 0.059) and Results 'Model development'
+    lkel_circ          <- fixed(log(0.12))           ; label("Log KC (blood neutrophil elimination rate); (6-hour blood half-life) (1/h)")              # Melhem 2018 Table 2 (KC = 0.12) and Results 'Covariate analysis'
+    lsf_receptor_anc          <- fixed(log(0.059))          ; label("Log SR (receptor / ANC scaling factor) -- preliminary-run estimate (nM/(10^9 cells/L))")       # Melhem 2018 Table 2 (SR = 0.059) and Results 'Model development'
 
-    lstm1        <- log(7.53)                  ; label("Log STM1; max stimulation of receptor production (unitless)")                                                       # Melhem 2018 Table 2 (STM1 = 7.53, RSE 2%)
-    lstm2        <- log(3.89)                  ; label("Log STM2 (max stimulation of transit rate) -- patient reference (unitless)")                                         # Melhem 2018 Table 2 (STM2 PT = 3.89, RSE 2%)
-    cov_hv_stm2    <- log(5.21 / 3.89)           ; label("Log shift on STM2 for healthy volunteers; STM2 HV / STM2 PT (unitless)")                                            # Melhem 2018 Table 2 (STM2 HV = 5.21, RSE 4%)
+    lemax_receptor_production        <- log(7.53)                  ; label("Log STM1; max stimulation of receptor production (unitless)")                                                       # Melhem 2018 Table 2 (STM1 = 7.53, RSE 2%)
+    lemax_transit_rate        <- log(3.89)                  ; label("Log STM2 (max stimulation of transit rate) -- patient reference (unitless)")                                         # Melhem 2018 Table 2 (STM2 PT = 3.89, RSE 2%)
+    cov_hv_emax_transit_rate    <- log(5.21 / 3.89)           ; label("Log shift on STM2 for healthy volunteers; STM2 HV / STM2 PT (unitless)")                                            # Melhem 2018 Table 2 (STM2 HV = 5.21, RSE 4%)
 
     lkint        <- log(0.113)                 ; label("Log KINT (drug-receptor complex internalisation rate); patient reference (1/h)")                        # Melhem 2018 Table 2 (KINT PT = 0.113, RSE 4%)
     cov_hv_kint    <- log(0.197 / 0.113)         ; label("Log shift on KINT for healthy volunteers; KINT HV / KINT PT (unitless)")                                            # Melhem 2018 Table 2 (KINT HV = 0.197, RSE 7%)
 
-    lbsld        <- log(0.003)                 ; label("Log BSLD (baseline endogenous G-CSF concentration) (nM)")                                                 # Melhem 2018 Table 2 (BSLD = 0.003, RSE 3%)
+    lrbase_gcsf        <- log(0.003)                 ; label("Log BSLD (baseline endogenous G-CSF concentration) (nM)")                                                 # Melhem 2018 Table 2 (BSLD = 0.003, RSE 3%)
 
     # -----------------------------------------------------------------
     # KPD lag times and elimination rates
@@ -262,16 +255,16 @@ Melhem_2018_g_csf <- function() {
     # parentheses; the parameter itself is the SD, not the variance).
     # ini() variances are therefore SD^2.
     # -----------------------------------------------------------------
-    etalfsc      ~ 0.440^2                                                                                                                                        # Melhem 2018 Table 2 (Omega FSC = 0.440, RSE 5%)
-    etalksc      ~ 0.225^2                                                                                                                                        # Melhem 2018 Table 2 (Omega KSC = 0.225, RSE 5%)
+    etalfdepot      ~ 0.440^2                                                                                                                                        # Melhem 2018 Table 2 (Omega FSC = 0.440, RSE 5%)
+    etalka      ~ 0.225^2                                                                                                                                        # Melhem 2018 Table 2 (Omega KSC = 0.225, RSE 5%)
     etalvd       ~ 0.282^2                                                                                                                                        # Melhem 2018 Table 2 (Omega VD = 0.282, RSE 7%)
-    etalcld      ~ 0.370^2                                                                                                                                        # Melhem 2018 Table 2 (Omega CLD = 0.370, RSE 6%)
-    etalkp       ~ 0.265^2                                                                                                                                        # Melhem 2018 Table 2 (Omega KP = 0.265, RSE 5%)
+    etalcl_linear      ~ 0.370^2                                                                                                                                        # Melhem 2018 Table 2 (Omega CLD = 0.370, RSE 6%)
+    etalksyn_gcsfr       ~ 0.265^2                                                                                                                                        # Melhem 2018 Table 2 (Omega KP = 0.265, RSE 5%)
     etalkd       ~ 0.726^2                                                                                                                                        # Melhem 2018 Table 2 (Omega KD = 0.726, RSE 5%)
-    etalstm1     ~ 0.315^2                                                                                                                                        # Melhem 2018 Table 2 (Omega STM1 = 0.315, RSE 5%)
-    etalstm2     ~ 0.273^2                                                                                                                                        # Melhem 2018 Table 2 (Omega STM2 = 0.273, RSE 5%)
+    etalemax_receptor_production     ~ 0.315^2                                                                                                                                        # Melhem 2018 Table 2 (Omega STM1 = 0.315, RSE 5%)
+    etalemax_transit_rate     ~ 0.273^2                                                                                                                                        # Melhem 2018 Table 2 (Omega STM2 = 0.273, RSE 5%)
     etalkint     ~ 0.570^2                                                                                                                                        # Melhem 2018 Table 2 (Omega KINT = 0.570, RSE 5%)
-    etalbsld     ~ 0.260^2                                                                                                                                        # Melhem 2018 Table 2 (Omega BSLD = 0.260, RSE 12%)
+    etalrbase_gcsf     ~ 0.260^2                                                                                                                                        # Melhem 2018 Table 2 (Omega BSLD = 0.260, RSE 12%)
     etaltlag_cort ~ 0.698^2                                                                                                                                       # Melhem 2018 Table 2 (Omega LAG8 = 0.698, RSE 12%)
     etaltlag_chem ~ 0.110^2                                                                                                                                       # Melhem 2018 Table 2 (Omega LAG9 = 0.110, RSE 4%)
     etalcrt50    ~ 1.180^2                                                                                                                                        # Melhem 2018 Table 2 (Omega CRT50 = 1.180, RSE 15%)
@@ -300,21 +293,21 @@ Melhem_2018_g_csf <- function() {
     # (DOSE_PEG_300UGKG, only meaningful when FORM_GCSF_PEG = 1).
     # STM2 / KINT carry the healthy-volunteer shift (DIS_HEALTHY).
     # -----------------------------------------------------------------
-    fsc      <- exp(lfsc + cov_peg_fsc * FORM_GCSF_PEG + etalfsc)
-    ksc      <- exp(lksc + cov_peg_ksc * FORM_GCSF_PEG + etalksc)
+    fdepot      <- exp(lfdepot + cov_peg_fdepot * FORM_GCSF_PEG + etalfdepot)
+    ka      <- exp(lka + cov_peg_ka * FORM_GCSF_PEG + etalka)
     vd       <- exp(lvd  + cov_peg_vd  * FORM_GCSF_PEG + etalvd)  * (WT / 70) ^ cov_wt_vd
-    cld      <- exp(lcld + cov_peg_cld * FORM_GCSF_PEG + cov_peg300_cld * DOSE_PEG_300UGKG + etalcld) * (WT / 70) ^ cov_wt_cld
+    cl_linear      <- exp(lcl_linear + cov_peg_cl_linear * FORM_GCSF_PEG + cov_peg300_cl_linear * DOSE_PEG_300UGKG + etalcl_linear) * (WT / 70) ^ cov_wt_cl_linear
     kd       <- exp(lkd  + cov_peg_kd  * FORM_GCSF_PEG + etalkd)
 
-    kp       <- exp(lkp + etalkp)
+    ksyn_gcsfr       <- exp(lksyn_gcsfr + etalksyn_gcsfr)
     ktr      <- exp(lktr)
-    kc       <- exp(lkc)
-    sr       <- exp(lsr)
+    kel_circ       <- exp(lkel_circ)
+    sf_receptor_anc       <- exp(lsf_receptor_anc)
 
-    stm1     <- exp(lstm1 + etalstm1)
-    stm2     <- exp(lstm2 + cov_hv_stm2 * DIS_HEALTHY + etalstm2)
+    emax_receptor_production     <- exp(lemax_receptor_production + etalemax_receptor_production)
+    emax_transit_rate     <- exp(lemax_transit_rate + cov_hv_emax_transit_rate * DIS_HEALTHY + etalemax_transit_rate)
     kint     <- exp(lkint + cov_hv_kint * DIS_HEALTHY + etalkint)
-    bsld     <- exp(lbsld + etalbsld)
+    rbase_gcsf     <- exp(lrbase_gcsf + etalrbase_gcsf)
 
     tlag_cort <- exp(ltlag_cort + etaltlag_cort)
     tlag_chem <- exp(ltlag_chem + etaltlag_chem)
@@ -329,7 +322,7 @@ Melhem_2018_g_csf <- function() {
     # (KINT), following Melhem 2018 Methods 'G-CSF PK disposition model'
     # and supplement Equations.
     # -----------------------------------------------------------------
-    ke_drug  <- cld / vd
+    ke_drug  <- cl_linear / vd
 
     # -----------------------------------------------------------------
     # Quasi-equilibrium quadratic binding (Melhem 2018 supplement MLXTRAN
@@ -363,8 +356,8 @@ Melhem_2018_g_csf <- function() {
     # expressions reduce to ST1 = 1 + STM1 * (RDC/TRC) and
     # ST2 = 1 + STM2 * (RDC/TRC); when crtm = 1 (full corticosteroid
     # stimulation), ST1 = 1 + STM1 and ST2 = 1 + STM2.
-    st1      <- 1 + stm1 * ((1 - crtm) * (rdc / trc) + crtm)
-    st2      <- 1 + stm2 * ((1 - crtm) * (rdc / trc) + crtm)
+    st1      <- 1 + emax_receptor_production * ((1 - crtm) * (rdc / trc) + crtm)
+    st2      <- 1 + emax_transit_rate * ((1 - crtm) * (rdc / trc) + crtm)
 
     # -----------------------------------------------------------------
     # ODE system (Melhem 2018 supplement 'EQUATION' block).
@@ -378,13 +371,13 @@ Melhem_2018_g_csf <- function() {
     #   depot_kpd_corticosteroid  : CRT, KPD corticosteroid amount (mg)
     #   depot_kpd_chemotherapy    : CHM, KPD chemotherapy amount (mg)
     # -----------------------------------------------------------------
-    d/dt(depot)                    <- -ksc * depot
-    d/dt(central)                  <-  ksc * depot - ke_drug * (fdc * vd) - kint * (rdc * vd)
-    d/dt(precursor1)               <-  kp * st1                        - ktr * st2 * precursor1
+    d/dt(depot)                    <- -ka * depot
+    d/dt(central)                  <-  ka * depot - ke_drug * (fdc * vd) - kint * (rdc * vd)
+    d/dt(precursor1)               <-  ksyn_gcsfr * st1                        - ktr * st2 * precursor1
     d/dt(precursor2)               <-  ktr * st2 * precursor1          - (ktr * st2 + stm_chem) * precursor2
     d/dt(precursor3)               <-  ktr * st2 * precursor2          - ktr * st2 * precursor3
     d/dt(precursor4)               <-  ktr * st2 * precursor3          - ktr * st2 * precursor4
-    d/dt(circ)                     <-  ktr * st2 * precursor4          - kc * circ
+    d/dt(circ)                     <-  ktr * st2 * precursor4          - kel_circ * circ
     d/dt(depot_kpd_corticosteroid) <- -kel_cort * depot_kpd_corticosteroid
     d/dt(depot_kpd_chemotherapy)   <- -kel_chem * depot_kpd_chemotherapy
 
@@ -395,16 +388,16 @@ Melhem_2018_g_csf <- function() {
     # so that with ST1 = ST2 = 1 (no drug binding, no corticosteroid) and
     # STM = 0 (no chemotherapy) each dS/dt = 0.
     # -----------------------------------------------------------------
-    precursor1(0)               <- kp / ktr
-    precursor2(0)               <- kp / ktr
-    precursor3(0)               <- kp / ktr
-    precursor4(0)               <- kp / ktr
-    circ(0)                     <- kp / kc
+    precursor1(0)               <- ksyn_gcsfr / ktr
+    precursor2(0)               <- ksyn_gcsfr / ktr
+    precursor3(0)               <- ksyn_gcsfr / ktr
+    precursor4(0)               <- ksyn_gcsfr / ktr
+    circ(0)                     <- ksyn_gcsfr / kel_circ
 
     # -----------------------------------------------------------------
     # Bioavailability of the SC depot and KPD absorption lags.
     # -----------------------------------------------------------------
-    f(depot)                        <- fsc
+    f(depot)                        <- fdepot
     alag(depot_kpd_corticosteroid)  <- tlag_cort
     alag(depot_kpd_chemotherapy)    <- tlag_chem
 
@@ -420,9 +413,9 @@ Melhem_2018_g_csf <- function() {
     # compartment-slot renumbering that an observable-named event can
     # otherwise cause does not occur.
     # -----------------------------------------------------------------
-    Cc  <- fdc + bsld
+    Cc  <- fdc + rbase_gcsf
     Cc  ~ lnorm(expSd)
-    ANC <- circ / sr
+    ANC <- circ / sf_receptor_anc
     ANC ~ lnorm(expSd_ANC)
   })
 }

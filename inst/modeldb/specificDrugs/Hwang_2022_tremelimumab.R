@@ -34,7 +34,7 @@ Hwang_2022_tremelimumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (tremelimumab monotherapy)",
-      notes = "Hwang 2022 NONMEM control-stream column COMB selects between monotherapy and combination-with-durvalumab values of the time-varying-CL Tmax and lambda parameters via IF(COMB.EQ.0) / IF(COMB.EQ.1) (supplement Supplementary Results, Final-model NONMEM control stream). Stored under the canonical COMBO_DURVA per inst/references/covariate-columns.md.",
+      notes = "Hwang 2022 NONMEM control-stream column COMB selects between monotherapy and combination-with-durvalumab values of the time-varying-CL Tmax and lambda parameters via IF(COMB.EQ.0) / IF(COMB.EQ.1) (supplement Supplementary Results, Final-model NONMEM control stream). Stored under the canonical COMBO_DURVA per data-raw/registers/covariates/.",
       source_name = "COMB"
     )
   )

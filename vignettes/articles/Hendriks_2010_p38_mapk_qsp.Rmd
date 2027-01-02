@@ -1,0 +1,376 @@
+---
+title: "p38-MK2-ATF2 substrate-selective inhibition (Hendriks 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{p38-MK2-ATF2 substrate-selective inhibition (Hendriks 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Hendriks, Seidl and Chabot (*BMC Syst Biol* 2010; 4:23;
+[doi:10.1186/1752-0509-4-23](https://doi.org/10.1186/1752-0509-4-23);
+PMCID PMC2850882) built a cell-free mass-action kinetic model of the p38 MAP
+kinase phosphorylating two competing substrates, the kinase MK2 and the
+transcription factor ATF2, to ask whether a "substrate-selective" p38 inhibitor
+(one with a lower IC50 for MK2 than for ATF2 in separate assays) retains its
+selectivity when both substrates are present. It does not: an excess of MK2
+over active p38 sequesters the enzyme into an inactive p38-MK2-inhibitor
+complex, and a second mechanism in which MK2 leaves p38 catalytically altered
+toward ATF2 adds to the effect. These are the paper's "two additive
+mechanisms".
+
+The model is deposited as SBML (Additional file 3) and as a Jacobian/Numerica
+model (Additional file 4), each containing a family of submodels: the base
+competitive model, five alternate mechanisms for the MK2-induced inhibition of
+ATF2, and the inhibitor models. The maintainers ported every distinct reaction
+network, taking fixed parameter values from the Jacobian `main` parameter set,
+which is the model that generated the figures.
+
+```{r models}
+mods <- c(
+  "Hendriks_2010_p38_base_qsp",
+  "Hendriks_2010_p38_substrate_inhibition_qsp",
+  "Hendriks_2010_p38_pmk2_binds_atf2_qsp",
+  "Hendriks_2010_p38_altered_qsp",
+  "Hendriks_2010_p38_inhibitor_atpcomp_qsp",
+  "Hendriks_2010_p38_inhibitor_noncomp_qsp",
+  "Hendriks_2010_p38_inhibitor_atpcomp_altered_qsp",
+  "Hendriks_2010_p38_inhibitor_noncomp_altered_qsp"
+)
+knitr::kable(data.frame(model = mods))
+```
+
+* Citation: `r readModelDb("Hendriks_2010_p38_base_qsp")()$reference`
+
+# Population
+
+This is a cell-free biochemical assay, not a clinical or animal study: there is
+no population to sample. The reaction uses recombinant human proteins (active
+p38 MKK6-activated in-house, ATF2 Santa Cruz SC-4007, MK2 Upstate 14-349) in a
+defined HEPES/MgCl2 buffer at 37 C (Methods, Biochemical Assay). The dual
+substrate assay conditions are 0.5 nM active p38, 100 nM ATF2, 10 nM MK2 and
+50 uM ATP; single-substrate assays omit one substrate. Phospho-MK2 is read at
+30 min and phospho-ATF2 at 120 min to keep each within the linear range.
+
+```{r population}
+str(readModelDb("Hendriks_2010_p38_base_qsp")()$population)
+```
+
+# Source trace
+
+All rate laws are mass action; every reversible binding has `kr = KD * kf`. The
+fixed values are the as-run Jacobian `main` parameter set (Additional file 4),
+which differs from the literature affinities tabulated in Table 2 of the paper
+(see *Assumptions and deviations*).
+
+| Quantity | Symbol | Value | Source |
+| --- | --- | --- | --- |
+| p38-ATP forward rate | `kon_atp` | 0.01 /(nM s) | SBML `kf_ATP`; diffusion-limited 1e7 /M/s |
+| p38-ATP dissociation | `kd_atp` | 23000 nM | Jacobian `P_KD_ATP` |
+| p38-ATF2 forward rate | `kon_atf2` | 0.001 /(nM s) | SBML `kf_ATF2`; 1e6 /M/s |
+| p38-ATF2 dissociation | `kd_atf2` | 6200 nM | Jacobian `P_KD_ATF2` |
+| p38-MK2 forward rate | `kon_mk2` | 0.001 /(nM s) | SBML `kf_MK2`; 1e6 /M/s |
+| p38-MK2 dissociation | `kd_mk2` | 6.3 nM | Jacobian `P_KD_MK2` |
+| p38-ATF2 catalysis | `kcat_atf2` | 1.1 /s | Jacobian `P_kc_p38ATF2` |
+| p38-MK2 catalysis | `kcat_mk2` | 0.33 /s | Jacobian `P_kc_p38MK2` |
+| Inhibitor dissociation (KI) | `kd_inh` | 1 nM | Jacobian `P_KD_i`; text KI = 1 nM |
+| Inhibitor selectivity | `f_sel` | 0.99 | Jacobian `P_f`; text f = 0.99 |
+| p38* altered ATF2 dissociation | `kd_post_atf2` | 62000 nM | Jacobian `P_KD_postATF2` = 10 x `kd_atf2` |
+| p38* altered ATP dissociation | `kd_post_atp` | 230000 nM | Jacobian `P_KD_postATP` = 10 x `kd_atp` |
+| p38* altered ATF2 catalysis | `kcat_post_atf2` | 0.11 /s | Jacobian `P_kc_postp38ATF2` = `kcat_atf2`/10 |
+| Initial p38 / ATF2 / MK2 / ATP | `ic_*` | 0.5 / 100 / 10 / 50000 nM | Jacobian `IC_*` |
+
+# Simulation helper
+
+The initial concentrations and the inhibitor selectivity are model parameters
+(`ic_p38`, `ic_atp`, `ic_mk2`, `ic_atf2`, `ic_inh`, `f_sel`), so a single
+`rxSolve()` with a parameter override runs any assay condition. Each model is
+deterministic (no IIV, no residual error), so a single solve is the typical
+value.
+
+```{r helper}
+# Assay time points (seconds): phospho-MK2 at 30 min, phospho-ATF2 at 120 min.
+t_mk2 <- 1800
+t_atf2 <- 7200
+tgrid <- sort(unique(c(seq(0, 7200, by = 60), t_mk2, t_atf2)))
+
+run <- function(model, ...) {
+  ov <- list(...)
+  s <- rxode2::rxSolve(modellib(model), rxode2::et(tgrid),
+    params = unlist(ov), atol = 1e-10, rtol = 1e-8
+  )
+  stopifnot(!anyNA(s$mk2p), !anyNA(s$atf2p))
+  # Relative floor with a small absolute term so a run with a substrate
+  # switched off (max signal 0) tolerates sub-nanomolar solver noise.
+  stopifnot(all(s$mk2p >= -1e-6 * (max(s$mk2p) + 1)), all(s$atf2p >= -1e-6 * (max(s$atf2p) + 1)))
+  as.data.frame(s)
+}
+sig <- function(df, col, t) df[[col]][which.min(abs(df$time - t))]
+```
+
+# Figure 3 - the base competitive model
+
+In the dual-substrate assay the base model phosphorylates MK2 fast and nearly
+completely while ATF2 phosphorylation is slow and roughly linear (Figure 3B).
+Adding ATF2 does not change phospho-MK2 and adding MK2 barely changes
+phospho-ATF2 in this purely competitive model - which is exactly why it could
+not reproduce the strong experimental MK2-induced inhibition of ATF2.
+
+```{r fig3}
+base_dual <- run("Hendriks_2010_p38_base_qsp")
+base_atf2only <- run("Hendriks_2010_p38_base_qsp", ic_mk2 = 0)
+
+ggplot(base_dual, aes(time / 60)) +
+  geom_line(aes(y = mk2p / 10, colour = "phospho-MK2 / 10 nM")) +
+  geom_line(aes(y = atf2p / 100, colour = "phospho-ATF2 / 100 nM")) +
+  labs(x = "Time (min)", y = "Fraction of substrate phosphorylated", colour = NULL) +
+  theme_bw()
+```
+
+```{r fig3-checks}
+# phospho-MK2 is near-complete by 120 min; phospho-ATF2 lags well behind.
+stopifnot(sig(base_dual, "mk2p", t_mk2) / 10 > 0.4) # ~0.59 at 30 min
+stopifnot(sig(base_dual, "mk2p", t_atf2) / 10 > 0.9) # near-complete at 120 min
+stopifnot(sig(base_dual, "atf2p", t_atf2) / 100 < 0.4) # ATF2 still far from complete
+# Pure competition: MK2 has essentially no effect on phospho-ATF2 here.
+stopifnot(abs(sig(base_dual, "atf2p", t_atf2) - sig(base_atf2only, "atf2p", t_atf2)) < 2)
+```
+
+# Figure 6 - five alternate mechanisms
+
+Each alternate mechanism is simulated in the dual assay and compared with the
+single-substrate assay (ATF2 only). The read-out is total phosphorylated
+substrate. The altered-p38 model carries mechanism #4 (KD_ATF2 raised 10-fold)
+by default; mechanisms #3 and #5 are obtained by overriding one post-state
+parameter.
+
+```{r fig6}
+scen <- tribble(
+  ~label, ~model, ~ov,
+  "#1 substrate inhibition", "Hendriks_2010_p38_substrate_inhibition_qsp", list(),
+  "#2 pMK2 binds ATF2", "Hendriks_2010_p38_pmk2_binds_atf2_qsp", list(),
+  "#3 KD,ATP altered", "Hendriks_2010_p38_altered_qsp", list(kd_post_atp = 230000, kd_post_atf2 = 6200),
+  "#4 KD,ATF2 altered", "Hendriks_2010_p38_altered_qsp", list(),
+  "#5 kcat altered", "Hendriks_2010_p38_altered_qsp", list(kcat_post_atf2 = 0.11, kd_post_atf2 = 6200)
+)
+
+summ <- lapply(seq_len(nrow(scen)), function(i) {
+  dual <- do.call(run, c(list(scen$model[i]), scen$ov[[i]]))
+  single <- do.call(run, c(list(scen$model[i]), c(scen$ov[[i]], list(ic_mk2 = 0))))
+  data.frame(
+    mechanism = scen$label[i],
+    pMK2_dual = sig(dual, "mk2p", t_mk2),
+    pATF2_single = sig(single, "atf2p", t_atf2),
+    pATF2_dual = sig(dual, "atf2p", t_atf2)
+  )
+}) |> bind_rows()
+summ$pATF2_dual_over_single <- summ$pATF2_dual / summ$pATF2_single
+base_pmk2 <- sig(base_dual, "mk2p", t_mk2)
+knitr::kable(summ, digits = 3)
+```
+
+```{r fig6-checks}
+m <- function(lbl) summ[summ$mechanism == lbl, ]
+# Mechanism #1 lowers overall phospho-MK2 (one reason it is ruled out).
+stopifnot(m("#1 substrate inhibition")$pMK2_dual < 0.98 * base_pmk2)
+# Mechanism #2 leaves phospho-MK2 unchanged and barely touches phospho-ATF2
+# (ruled out: insufficient magnitude).
+stopifnot(abs(m("#2 pMK2 binds ATF2")$pMK2_dual - base_pmk2) < 0.02 * base_pmk2)
+stopifnot(m("#2 pMK2 binds ATF2")$pATF2_dual_over_single > 0.9)
+# Mechanisms #4 and #5 strongly inhibit phospho-ATF2 while sparing phospho-MK2
+# (the mechanisms consistent with the data); #3 is weaker.
+stopifnot(m("#4 KD,ATF2 altered")$pATF2_dual_over_single < 0.35)
+stopifnot(m("#5 kcat altered")$pATF2_dual_over_single < 0.35)
+stopifnot(m("#3 KD,ATP altered")$pATF2_dual_over_single > m("#4 KD,ATF2 altered")$pATF2_dual_over_single)
+stopifnot(abs(m("#4 KD,ATF2 altered")$pMK2_dual - base_pmk2) < 0.02 * base_pmk2)
+```
+
+## MK2 dose-dependence (Figure 4a / Figure 6 column 3)
+
+For the consistent mechanisms, increasing MK2 progressively inhibits ATF2
+phosphorylation; for mechanism #2 it does not.
+
+```{r fig6-mk2dr}
+mk2_levels <- c(0, 0.1, 0.32, 1, 3.2, 10, 32, 100)
+mk2dr <- lapply(c("#4 KD,ATF2 altered", "#2 pMK2 binds ATF2"), function(lbl) {
+  i <- which(scen$label == lbl)
+  vapply(mk2_levels, function(mk2) {
+    d <- do.call(run, c(list(scen$model[i]), c(scen$ov[[i]], list(ic_mk2 = mk2))))
+    sig(d, "atf2p", t_atf2)
+  }, numeric(1)) -> y
+  data.frame(mechanism = lbl, mk2 = mk2_levels, atf2p = y)
+}) |> bind_rows()
+
+ggplot(mk2dr, aes(mk2 + 0.01, atf2p, colour = mechanism)) +
+  geom_line() +
+  geom_point() +
+  scale_x_log10() +
+  labs(x = "[MK2] (nM)", y = "phospho-ATF2 (nM) at 120 min", colour = NULL) +
+  theme_bw()
+```
+
+```{r fig6-mk2dr-checks}
+m4 <- mk2dr[mk2dr$mechanism == "#4 KD,ATF2 altered", ]
+m2 <- mk2dr[mk2dr$mechanism == "#2 pMK2 binds ATF2", ]
+# At the 10 nM assay MK2 level, mechanism #4 already inhibits phospho-ATF2
+# strongly while mechanism #2 is near-flat (insufficient magnitude).
+stopifnot(m4$atf2p[m4$mk2 == 10] < 0.3 * m4$atf2p[m4$mk2 == 0])
+stopifnot(m2$atf2p[m2$mk2 == 10] > 0.9 * m2$atf2p[m2$mk2 == 0])
+# Across the whole series mechanism #4 is far steeper than mechanism #2.
+stopifnot(m4$atf2p[m4$mk2 == 100] / m4$atf2p[m4$mk2 == 0] <
+  0.5 * m2$atf2p[m2$mk2 == 100] / m2$atf2p[m2$mk2 == 0])
+```
+
+# Figure 10 - classical vs substrate-selective inhibitors
+
+An inhibitor is simulated across a concentration series in the single-substrate
+and dual-substrate assays, for a classical inhibitor (`f_sel = 0`) and a
+substrate-selective inhibitor (`f_sel = 0.99`), using the ATP-competitive
+sequestration model. Each dose-response is normalised to its own no-inhibitor
+signal and the IC50 is the concentration giving 50% signal. The paper's central
+predictions are that the phospho-ATF2 IC50 left-shifts from the single to the
+dual assay - modestly for the classical inhibitor and far more for the
+substrate-selective inhibitor (which is weak against ATF2 on its own but
+becomes potent once MK2 lets it sequester p38), while the phospho-MK2 IC50 is
+unchanged.
+
+```{r fig10}
+mod <- "Hendriks_2010_p38_inhibitor_atpcomp_qsp"
+inh_grid <- 10^seq(-3, 5, length.out = 30) # nM
+
+# IC50 (nM) from the normalised dose-response, by log-linear interpolation.
+ic50 <- function(readout, t, f, mk2, atf2) {
+  s0 <- sig(run(mod, ic_inh = 0, f_sel = f, ic_mk2 = mk2, ic_atf2 = atf2), readout, t)
+  frac <- vapply(inh_grid, function(x) {
+    sig(run(mod, ic_inh = x, f_sel = f, ic_mk2 = mk2, ic_atf2 = atf2), readout, t) / s0
+  }, numeric(1))
+  below <- which(frac <= 0.5)[1]
+  if (is.na(below) || below == 1) {
+    return(NA_real_)
+  }
+  x1 <- log10(inh_grid[below - 1])
+  x2 <- log10(inh_grid[below])
+  10^(x1 + (0.5 - frac[below - 1]) * (x2 - x1) / (frac[below] - frac[below - 1]))
+}
+
+tab <- tribble(
+  ~inhibitor, ~readout, ~assay, ~f, ~mk2, ~atf2,
+  "classical", "phospho-ATF2", "single", 0, 0, 100,
+  "classical", "phospho-ATF2", "dual", 0, 10, 100,
+  "selective", "phospho-ATF2", "single", 0.99, 0, 100,
+  "selective", "phospho-ATF2", "dual", 0.99, 10, 100,
+  "classical", "phospho-MK2", "single", 0, 10, 0,
+  "classical", "phospho-MK2", "dual", 0, 10, 100,
+  "selective", "phospho-MK2", "single", 0.99, 10, 0,
+  "selective", "phospho-MK2", "dual", 0.99, 10, 100
+)
+tab$ic50_nM <- vapply(seq_len(nrow(tab)), function(i) {
+  ro <- if (tab$readout[i] == "phospho-ATF2") "atf2p" else "mk2p"
+  t <- if (ro == "atf2p") t_atf2 else t_mk2
+  ic50(ro, t, tab$f[i], tab$mk2[i], tab$atf2[i])
+}, numeric(1))
+knitr::kable(tab, digits = 3)
+```
+
+```{r fig10-checks}
+g <- function(inh, r, a) tab$ic50_nM[tab$inhibitor == inh & tab$readout == r & tab$assay == a]
+# Phospho-ATF2 IC50 left-shifts single -> dual for both inhibitors.
+stopifnot(g("classical", "phospho-ATF2", "dual") <= g("classical", "phospho-ATF2", "single"))
+stopifnot(g("selective", "phospho-ATF2", "dual") < g("selective", "phospho-ATF2", "single"))
+# The selective inhibitor is weak against ATF2 on its own but its left-shift is
+# far larger than the classical inhibitor's (loss of substrate-selectivity).
+stopifnot(g("selective", "phospho-ATF2", "single") > 20 * g("classical", "phospho-ATF2", "single"))
+cl_shift <- g("classical", "phospho-ATF2", "single") / g("classical", "phospho-ATF2", "dual")
+sel_shift <- g("selective", "phospho-ATF2", "single") / g("selective", "phospho-ATF2", "dual")
+stopifnot(sel_shift > 2 * cl_shift)
+# Phospho-MK2 IC50 is unchanged between single and dual assays for both.
+stopifnot(abs(log10(g("classical", "phospho-MK2", "dual") / g("classical", "phospho-MK2", "single"))) < 0.1)
+stopifnot(abs(log10(g("selective", "phospho-MK2", "dual") / g("selective", "phospho-MK2", "single"))) < 0.1)
+```
+
+## The two additive mechanisms
+
+The paper's title refers to two mechanisms that together erase the
+differentiation of substrate-selective inhibitors: inhibitor-driven
+sequestration of p38 (above) and the MK2-induced alteration of p38 activity
+toward ATF2 (Figure 6). The combined `..._altered_p38_qsp` models carry both.
+At a fixed inhibitor concentration in the dual assay, adding the MK2-alteration
+mechanism inhibits phospho-ATF2 more than sequestration alone.
+
+```{r additive}
+fixed_inh <- 1 # nM
+atf2_seq <- sig(run("Hendriks_2010_p38_inhibitor_atpcomp_qsp", ic_inh = fixed_inh), "atf2p", t_atf2)
+atf2_both <- sig(run("Hendriks_2010_p38_inhibitor_atpcomp_altered_qsp", ic_inh = fixed_inh), "atf2p", t_atf2)
+c(sequestration_only = atf2_seq, both_mechanisms = atf2_both)
+stopifnot(atf2_both < atf2_seq)
+```
+
+## ATP-competitive and non-competitive inhibitors agree
+
+The paper found ATP-competitive and ATP-non-competitive inhibitors
+"qualitatively indistinguishable". At the standard dual-assay inhibitor
+concentration the two inhibitor families give phospho-ATF2 and phospho-MK2
+within a small tolerance, with and without the added MK2-alteration mechanism.
+
+```{r competitive-noncompetitive}
+pairs <- tribble(
+  ~atp_comp, ~noncomp,
+  "Hendriks_2010_p38_inhibitor_atpcomp_qsp", "Hendriks_2010_p38_inhibitor_noncomp_qsp",
+  "Hendriks_2010_p38_inhibitor_atpcomp_altered_qsp", "Hendriks_2010_p38_inhibitor_noncomp_altered_qsp"
+)
+cmp <- lapply(seq_len(nrow(pairs)), function(i) {
+  a <- run(pairs$atp_comp[i], ic_inh = 1)
+  b <- run(pairs$noncomp[i], ic_inh = 1)
+  data.frame(
+    model = pairs$atp_comp[i],
+    atf2p_atpcomp = sig(a, "atf2p", t_atf2), atf2p_noncomp = sig(b, "atf2p", t_atf2),
+    mk2p_atpcomp = sig(a, "mk2p", t_mk2), mk2p_noncomp = sig(b, "mk2p", t_mk2)
+  )
+}) |> bind_rows()
+knitr::kable(cmp, digits = 3)
+# Same sign and same order of magnitude for both inhibitor families.
+stopifnot(all(cmp$atf2p_atpcomp > 0), all(cmp$atf2p_noncomp > 0))
+stopifnot(all(abs(log10(cmp$atf2p_noncomp / cmp$atf2p_atpcomp)) < 1))
+stopifnot(all(abs(log10(cmp$mk2p_noncomp / cmp$mk2p_atpcomp)) < 1))
+```
+
+# Assumptions and deviations
+
+* **As-run parameter values, not Table 2.** The fixed rate constants are the
+  Jacobian `main` parameter set from the authors' deposit (Additional file 4),
+  which is the model that produced the figures. These differ from the
+  literature affinities tabulated in Table 2 (KD_ATP 67 uM vs 23 uM, KD_ATF2
+  38 uM vs 6.2 uM, KD_MK2 20 nM vs 6.3 nM, kcat_ATF2 1.2 vs 1.1 /s, kcat_MK2
+  0.17/2.4 vs 0.33 /s). Following the deposit over the printed table reproduces
+  the published simulations; the divergence is recorded on every parameter
+  comment.
+* **Total-phosphorylated read-outs.** The assay antibodies detect phospho-MK2
+  and phospho-ATF2 whether free or bound, so each model exposes `mk2p` and
+  `atf2p` as the sum over every species carrying the phospho moiety, matching
+  the deposit `report_*` variables. For the base, altered-p38 and inhibitor
+  models this equals the free phospho species; for the substrate-inhibition and
+  phospho-MK2-binds-ATF2 mechanisms it adds the re-bound complexes.
+* **Forward rates are diffusion-limited.** Binding `kon` values are fixed at the
+  diffusion limit the paper assumed (1e6 /M/s for ATF2 and MK2, 1e7 /M/s for ATP
+  and inhibitor); only the dissociation constants are informative, and `kr` is
+  recovered as `KD * kf` inside `model()`.
+* **Deterministic.** The models carry no inter-individual variability and no
+  residual error; a biochemical assay has none.
+* **Expanded multi-phosphorylation-site model not packaged.** Supplementary
+  Figures S1 and S2 explore a model with multiple ATF2 and MK2 phosphorylation
+  sites, deposited only as a MATLAB SimBiology model (Additional files 5 and 6)
+  with no printed equations or parameter table. Its qualitative conclusion
+  (more MK2 sites than ATF2 sites can itself create apparent substrate
+  selectivity, but does not change the sequestration conclusion) is unchanged
+  by the single-site models packaged here, so it was not ported.

@@ -853,7 +853,7 @@ stopifnot(
   twice. They are declared via `paper_specific_etas` and
   `paper_specific_residual_sds`.
 * `STUDY_SPD555303` is a new member of the accepted `STUDY_<id>` covariate
-  family, registered in `inst/references/covariate-columns.md`.
+  family, registered in `data-raw/registers/covariates/`.
 * Because the two absorption windows carry *different* fixed IIVs (Table 3 gives
   separate values for Ka1 and Ka2), the conditional assignment of `ka` inside
   `model()` is not mu-referenced, and rxode2 emits "some etas defaulted to

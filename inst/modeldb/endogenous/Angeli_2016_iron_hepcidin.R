@@ -92,6 +92,8 @@ Angeli_2016_iron_hepcidin <- function() {
     notes = "Multicenter observational HEPMEN study (Methods p. 491). 514 paired iron + hepcidin measurements across six fasting morning blood samples per subject spaced over a single menstrual cycle. Sixty-one percent took daily oral contraceptives. Baseline demographics in Angeli 2016 Table I; baseline biological covariates measured at the last cycle visit (end-of-cycle) and used as per-subject reference values in the covariate model."
   )
 
+  paper_specific_parameters <- c("lkloss", "ldur_rebound")
+
   ini({
     # ----- Iron turnover parameters (Table III, 'Model with covariates' column) -----
     lksyn_iron  <- log(7.57);       label("Iron zero-order synthesis rate constant (umol/L/day)")  # Angeli 2016 Table III (with covariates); paper symbol ksynI
@@ -105,10 +107,10 @@ Angeli_2016_iron_hepcidin <- function() {
     lkrel_hep   <- log(0.28);       label("Hepcidin post-menses synthesis increment, active during the rebound window (nmol/L/day)")  # Angeli 2016 Table III (with covariates); paper symbol krelH
 
     # ----- Iron -> hepcidin coupling (linear multiplicative around iron baseline) -----
-    lalpha      <- log(0.03);       label("Linear coupling factor: fractional sensitivity of hepcidin synthesis to (Ir - Ir0) (not stated)")  # Angeli 2016 Table III (with covariates); paper symbol alpha
+    lslope_iron_hepcidin      <- log(0.03);       label("Linear coupling factor: fractional sensitivity of hepcidin synthesis to (Ir - Ir0) (not stated)")  # Angeli 2016 Table III (with covariates); paper symbol alpha
 
     # ----- Rebound window duration -----
-    ldrel       <- log(5.74);       label("Duration of the post-menses synthesis-rebound window; starting at day 2 of the cycle (day)")  # Angeli 2016 Table III (with covariates); paper symbol drel
+    ldur_rebound       <- log(5.74);       label("Duration of the post-menses synthesis-rebound window; starting at day 2 of the cycle (day)")  # Angeli 2016 Table III (with covariates); paper symbol drel
 
     # ----- Covariate effects (Table V; encoded as fixed structural effects per the paper's stepwise selection) -----
     # All continuous-covariate effects are exponents in a power-law multiplier on the rate
@@ -131,7 +133,7 @@ Angeli_2016_iron_hepcidin <- function() {
     etalksyn_hep  ~ 0.0560   # 24% CV: log(1 + 0.24^2)
     etalkout_hep  ~ log(1 + 0.57^2)  # 57% CV
     etalkrel_hep  ~ log(1 + 1.03^2)  # 103% CV
-    etalalpha     ~ 0.5636   # 87% CV: log(1 + 0.87^2)
+    etalslope_iron_hepcidin     ~ 0.5636   # 87% CV: log(1 + 0.87^2)
     # Note: koutI IIV was removed from the final model with covariates (0%, Table III);
     # drel had no IIV in any model. Both are intentionally omitted from this block.
 
@@ -169,8 +171,8 @@ Angeli_2016_iron_hepcidin <- function() {
     kout_hep_typ <- exp(lkout_hep + etalkout_hep) * (SCORE_HIGHAM / tHIGHAM)^cov_higham_kout_hep * (FERRITIN_BL / tFERRITIN)^cov_ferritin_bl_kout_hep
     krel_hep_typ <- exp(lkrel_hep + etalkrel_hep) * (HT / tHT)^cov_ht_krel_hep * (FERRITIN_BL / tFERRITIN)^cov_ferritin_bl_krel_hep
 
-    drel_typ  <- exp(ldrel)
-    alpha_typ <- exp(lalpha + etalalpha)
+    drel_typ  <- exp(ldur_rebound)
+    alpha_typ <- exp(lslope_iron_hepcidin + etalslope_iron_hepcidin)
 
     # ----- Iron baseline (used as the reference point for the iron -> hepcidin coupling) -----
     # Drug-free steady state of the iron equation when neither menses-loss nor rebound is active.

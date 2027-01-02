@@ -14,12 +14,10 @@ Papachristos_2020_bevacizumab_qss <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lbm0")
-
   compartmentData <- list(
     central = list(analyte = "bevacizumab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "bevacizumab", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "VEGF-A", units = "mg", specimen = "plasma", verified = FALSE)
+    target_total = list(analyte = "VEGF-A", units = "mg", specimen = "plasma", verified = FALSE)
   )
 
   covariateData <- list(
@@ -75,7 +73,7 @@ Papachristos_2020_bevacizumab_qss <- function() {
 
     # Target turnover (free VEGF-A)
     lkout <- log(0.116);  label("First-order elimination rate constant of free VEGF-A (1/day)")              # Table 2 row Koutpop
-    lbm0  <- log(0.0137); label("Baseline (pre-dose) free VEGF-A concentration for a wild-type adult (nM)")   # Table 2 row BM0pop (= 616.5 ng/L)
+    lrbase_vegfa  <- log(0.0137); label("Baseline (pre-dose) free VEGF-A concentration for a wild-type adult (nM)")   # Table 2 row BM0pop (= 616.5 ng/L)
 
     # Binding (QSS dissociation constant; same units as ctot, ttot)
     lkss  <- log(135);    label("Quasi-steady-state dissociation constant for bevacizumab-VEGF-A binding (nM)")  # Table 2 row KSSpop
@@ -86,14 +84,14 @@ Papachristos_2020_bevacizumab_qss <- function() {
 
     # SNP effects on Kss and BM0
     cov_vegfa_rs699947_kss <-  1.22;  label("VEGF-A rs699947 mutant effect on log-Kss (unitless)")                   # Table 2 row "VEGF-A rs699947 mutant on KSS"
-    cov_vegfa_rs699947_bm0 <- -0.851; label("VEGF-A rs699947 mutant effect on log-BM0 (unitless)")                   # Table 2 row "VEGF-A rs699947 mutant on BM0"
+    cov_vegfa_rs699947_rbase_vegfa <- -0.851; label("VEGF-A rs699947 mutant effect on log-BM0 (unitless)")                   # Table 2 row "VEGF-A rs699947 mutant on BM0"
 
     # IIV (exponential model; correlation rho(CL,Q) = -0.999 -> cov = -0.999 * 0.309 * 0.201 = -0.06205)
     etalcl + etalq ~ c(0.09548,
                        -0.06205, 0.04040)  # Table 2 omega_CL = 0.309, omega_Q = 0.201, p(Q,CL) = -0.999
     etalvc  ~ 0.02856  # Table 2 omega_V1 = 0.169
     etalvp  ~ 0.30803  # Table 2 omega_V2 = 0.555
-    etalbm0 ~ 0.05760  # Table 2 omega_BM0 = 0.24
+    etalrbase_vegfa ~ 0.05760  # Table 2 omega_BM0 = 0.24
 
     # Residual error (proportional, two outputs)
     propSd <- 0.253; label("Proportional residual error for bevacizumab (fraction)")  # Table 2 row sigma_BEVA
@@ -121,11 +119,11 @@ Papachristos_2020_bevacizumab_qss <- function() {
     q    <- exp(lq + etalq)
     vp   <- exp(lvp + etalvp)
     kout <- exp(lkout)
-    bm0  <- exp(lbm0 + cov_vegfa_rs699947_bm0 * SNP_VEGFA_RS699947 + etalbm0)
+    rbase_vegfa  <- exp(lrbase_vegfa + cov_vegfa_rs699947_rbase_vegfa * SNP_VEGFA_RS699947 + etalrbase_vegfa)
     kss  <- exp(lkss + cov_vegfa_rs699947_kss * SNP_VEGFA_RS699947)
 
     # Zero-order target synthesis (kin = kout * BM0 at steady state with no drug)
-    kin  <- kout * bm0
+    kin  <- kout * rbase_vegfa
 
     # Complex elimination rate equals free-drug clearance per paper section 2.3
     # ("the elimination clearance of the bevacizumab-VEGF-A complex... was set equal to
@@ -135,37 +133,37 @@ Papachristos_2020_bevacizumab_qss <- function() {
     # ---- QSS algebra (Gibiansky et al. 2008) ----
     # central tracks TOTAL bevacizumab amount (free + complex) in nmol;
     # total_target tracks TOTAL free+bound VEGF-A concentration in Vc (nM).
-    ctot <- central / vc
-    ttot <- total_target
+    Cc_total <- central / vc
+    target_conc_total <- target_total
 
     # Numerically stable discriminant: (Ctot + Ttot + Kss)^2 - 4 Ctot Ttot
     #                                 = (Ctot - Ttot)^2 + 2 (Ctot + Ttot) Kss + Kss^2
-    qss_disc <- (ctot - ttot)^2 + 2 * (ctot + ttot) * kss + kss^2
-    complex  <- ((ctot + ttot + kss) - sqrt(qss_disc)) / 2
-    cfree    <- ctot - complex
-    tfree    <- ttot - complex
+    qss_disc <- (Cc_total - target_conc_total)^2 + 2 * (Cc_total + target_conc_total) * kss + kss^2
+    complex  <- ((Cc_total + target_conc_total + kss) - sqrt(qss_disc)) / 2
+    Cc_unbound    <- Cc_total - complex
+    target_conc_unbound    <- target_conc_total - complex
 
     # ---- Dosing: convert mg input to nmol via bioavailability multiplier ----
     f(central) <- nmol_per_mg_bev
 
     # ---- ODEs ----
     # Central drug (free + complex; complex eliminated at rate kint * V1; peripheral has no binding)
-    d/dt(central)     <- -cl * cfree - q * cfree + q * (peripheral1 / vp) - kint * complex * vc
-    d/dt(peripheral1) <-               q * cfree - q * (peripheral1 / vp)
+    d/dt(central)     <- -cl * Cc_unbound - q * Cc_unbound + q * (peripheral1 / vp) - kint * complex * vc
+    d/dt(peripheral1) <-               q * Cc_unbound - q * (peripheral1 / vp)
     # Total target (free + complex; only present in central per QSS-TMDD convention)
-    d/dt(total_target) <- kin - kout * tfree - kint * complex
-    total_target(0)    <- bm0  # steady-state baseline (no drug -> tfree = bm0, complex = 0)
+    d/dt(target_total) <- kin - kout * target_conc_unbound - kint * complex
+    target_total(0)    <- rbase_vegfa  # steady-state baseline (no drug -> tfree = bm0, complex = 0)
 
     # ---- Observations ----
     # Bevacizumab observation: total drug concentration in mg/L
     # nM -> mg/L conversion: c_nM * MW_BEV (g/mol) * 1e-9 (g/ng/L conversion not needed here)
     #   1 nM = 1e-9 mol/L * MW (g/mol) = MW * 1e-9 g/L = MW / 1e6 mg/L
-    Cc <- ctot * mw_bev / 1e6
+    Cc <- Cc_total * mw_bev / 1e6
     Cc ~ prop(propSd)
 
     # Free VEGF-A observation: ng/L (paper unit)
     # 1 nM = MW (g/mol) * 1e-9 g/L = MW ng/L
-    Cv <- tfree * mw_vegf
+    Cv <- target_conc_unbound * mw_vegf
     Cv ~ prop(propSd_Cv)
   })
 }

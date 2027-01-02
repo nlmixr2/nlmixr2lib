@@ -45,6 +45,8 @@ Dunn_2025_tranexamicAcid <- function() {
     notes = "Pooled population PK dataset from four trials in pregnant participants receiving TXA at the time of caesarean delivery. Pregnancy status is fixed at 100% (all subjects pregnant); see Dunn 2025 Table 1 for the per-study demographic breakdown. Routes of administration carried in the dosing dataset via the rxode2 cmt column: 'central' for IV (bolus or infusion), 'depot_im' for IM, 'depot_oral' for oral. IM bioavailability was held at 1.0 because the typical estimate approached unity (Dunn 2025 Results, Structural PK Model)."
   )
 
+  paper_specific_parameters <- c("llag_oral")
+
   ini({
     # Structural parameters from Dunn 2025 Table 2 Final PK Model. All clearances
     # and volumes are reported for a typical participant of 80 kg actual body weight.

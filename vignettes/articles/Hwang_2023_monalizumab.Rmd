@@ -431,7 +431,7 @@ final model" (Discussion, p. 826).
   a former smoker, the reference category. Setting both indicators to
   1 simultaneously is invalid (a subject is exactly one of never /
   former / current). The new canonical entries are documented in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.
 - **Sex encoding.** Hwang 2023 Table 2 reports the V1 coefficient for
   women (0.111). The packaged model stores sex under the canonical
   `SEXF` column (1 = female, 0 = male). The paper's reference

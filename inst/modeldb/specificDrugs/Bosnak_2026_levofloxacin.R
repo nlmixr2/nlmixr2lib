@@ -237,7 +237,7 @@ Bosnak_2026_levofloxacin <- function() {
     #    fAUC0-24/MIC target; the S2 code integrates it in its own fAUCtau
     #    table output.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ prop(propSd)
   })
 }

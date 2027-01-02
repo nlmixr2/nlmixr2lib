@@ -44,9 +44,32 @@ Riggs_2014_empagliflozin <- function() {
   )
   paper_specific_compartments <- c("hba1c")
   paper_specific_parameters <- c(
-    "beta_fpg",
+    "ratio_c50star_auc50_fpg",
     "lkfpgout",
-    "lkhba1cout"
+    "lkhba1cout",
+    "luge_base",
+    "lf_uge_base_b",
+    "lf_uge_base_c",
+    "lf_gamma_base_c",
+    "lf_umax_c",
+    "lustim50",
+    "lf_ustim50_c",
+    "pow_fpg",
+    "lc50star",
+    "lf_c50star_c",
+    "lf_c50star_e",
+    "fpg_base_a",
+    "fpg_base_b",
+    "fpg_base_c",
+    "fpg_base_d",
+    "fpg_base_e",
+    "lkhba1cin",
+    "sf_eta_khba1cout",
+    "lhba1c_base",
+    "lhba1c_base_c",
+    "lhba1c_base_d",
+    "lhba1c_base_e",
+    "lpow_uge_base"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -298,10 +321,10 @@ Riggs_2014_empagliflozin <- function() {
     lf_uge_base_b <- log(0.320); label("Multiplicative factor on baseline UGE for study B; log scale (unitless)")  # Table 2 theta_20 = 0.320 (18.6 pct RSE)
     lf_uge_base_c <- log(0.632); label("Multiplicative factor on baseline UGE for study C; log scale (unitless)")  # Table 2 theta_16 = 0.632 (51.3 pct RSE)
 
-    lgamma_base    <- log(5.31); label("Exponent gamma_base of (FPG/8) in the UGE baseline term (unitless)")        # Table 2 theta_13 = 5.31 (5.22 pct RSE)
+    lpow_uge_base    <- log(5.31); label("Exponent gamma_base of (FPG/8) in the UGE baseline term (unitless)")        # Table 2 theta_13 = 5.31 (5.22 pct RSE)
     lf_gamma_base_c <- log(1.16); label("Multiplicative factor on gamma_base for study C; log scale (unitless)")   # Table 2 theta_17 = 1.16 (118 pct RSE)
 
-    lumax    <- log(121)  ; label("Maximal drug-related 24 h UGE increase Umax (g/day)")            # Table 2 theta_10 = 121 (1.04 pct RSE)
+    lemax_uge    <- log(121)  ; label("Maximal drug-related 24 h UGE increase Umax (g/day)")            # Table 2 theta_10 = 121 (1.04 pct RSE)
     lf_umax_c <- log(1.11); label("Multiplicative factor on Umax for study C; log scale (unitless)")               # Table 2 theta_14 = 1.11 (177 pct RSE)
 
     lustim50    <- log(0.590); label("Ustim50: value of FPG * STIM giving half of Umax (mmol/L)")        # Table 2 theta_11 = 0.590 (69.8 pct RSE)
@@ -321,8 +344,8 @@ Riggs_2014_empagliflozin <- function() {
     # 0.158, and 498/0.795 = 626.4 vs a reported 626.
     # ================================================================
     emax_trunc <- 0.0701 ; label("Truncated maximal fractional FPG reduction Emax,truncated (unitless)")     # Table 2 theta_6 = 0.0701 (18.2 pct RSE)
-    beta_fpg   <- 0.795  ; label("Reparameterisation constant beta_FPG,stimulation (unitless)")              # Table 2 theta_8 = 0.795 (30.4 pct RSE)
-    gamma_fpg  <- 1.47   ; label("Exponent gamma_FPG,stimulation of (baseline FPG / 8) on the maximal stimulation (unitless)")  # Table 2 theta_9 = 1.47 (30.8 pct RSE)
+    ratio_c50star_auc50_fpg   <- 0.795  ; label("Reparameterisation constant beta_FPG,stimulation (unitless)")              # Table 2 theta_8 = 0.795 (30.4 pct RSE)
+    pow_fpg  <- 1.47   ; label("Exponent gamma_FPG,stimulation of (baseline FPG / 8) on the maximal stimulation (unitless)")  # Table 2 theta_9 = 1.47 (30.8 pct RSE)
 
     lc50star     <- fixed(log(498)); label("C*50: reparameterised half-maximal exposure constant; studies A + B + D (nmol*h/L)") # Table 2 theta_7 = 498, RSE reported as FIXED
     lf_c50star_c <- log(0.169)     ; label("Multiplicative factor on C*50 for study C; log scale (unitless)")  # Table 2 theta_19 = 0.169 (22.8 pct RSE)
@@ -347,7 +370,7 @@ Riggs_2014_empagliflozin <- function() {
     lkhba1cout <- log(0.167 / 168) ; label("First-order HbA1c removal rate constant kHbA1c,out (1/h)")   # Table 2 theta_26 = 0.167 week^-1 -> /168 h per week
     lkhba1cin  <- log(0.078 / 168) ; label("HbA1c production rate constant kHbA1c,in; FPG (%/h/(mmol/L))")  # Table 2 theta_27 = 0.078 pct week^-1 mmol/L^-1 -> /168
     hba1c_limit <- 3.34 ; label("HbA1c physiologic limit parameter HbA1c,limit (%)")   # Table 2 theta_22 = 3.34 pct (bootstrap median 3.52)
-    eta_share   <- 2.7  ; label("Shared-eta scaling: eta on kHbA1c,out equals theta_29 times the eta on kHbA1c,in (unitless)")  # Table 2 theta_29 = 2.7 (bootstrap median 2.59)
+    sf_eta_khba1cout   <- 2.7  ; label("Shared-eta scaling: eta on kHbA1c,out equals theta_29 times the eta on kHbA1c,in (unitless)")  # Table 2 theta_29 = 2.7 (bootstrap median 2.59)
 
     # Baseline HbA1c is study-specific. Study B carries the un-suffixed
     # name so that the IIV below pairs with a fixed effect of the same
@@ -439,8 +462,8 @@ Riggs_2014_empagliflozin <- function() {
                       lf_uge_base_b * STUDY_EMPA_B +
                       lf_uge_base_c * STUDY_EMPA_C +
                       etaluge_base)
-    gamma_base <- exp(lgamma_base + lf_gamma_base_c * STUDY_EMPA_C)
-    umax       <- exp(lumax       + lf_umax_c       * STUDY_EMPA_C)
+    pow_uge_base <- exp(lpow_uge_base + lf_gamma_base_c * STUDY_EMPA_C)
+    emax_uge       <- exp(lemax_uge       + lf_umax_c       * STUDY_EMPA_C)
     ustim50    <- exp(lustim50    + lf_ustim50_c    * STUDY_EMPA_C)
 
     # ---- STIM function (Equation 2) ----
@@ -452,10 +475,10 @@ Riggs_2014_empagliflozin <- function() {
     # reparameterisation. For the reference studies these evaluate to
     # 0.1583 and 626.4, matching the Table 2 'Calculated parameters'
     # rows (0.158 and 626); for study C 106 and for study E 1210.
-    emax_fpg <- (beta_fpg + 1) / beta_fpg * emax_trunc
-    auc50    <- c50star / beta_fpg
+    emax_fpg <- (ratio_c50star_auc50_fpg + 1) / ratio_c50star_auc50_fpg * emax_trunc
+    auc50    <- c50star / ratio_c50star_auc50_fpg
 
-    stim <- (fpg_base / ref_fpg)^gamma_fpg * emax_fpg * auc / (auc50 + auc)
+    stim <- (fpg_base / ref_fpg)^pow_fpg * emax_fpg * auc / (auc50 + auc)
 
     # ---- FPG turnover (Equation 3) ----
     # STIM sits on the kFPG,out arrow in the Figure 3 schematic and the
@@ -482,8 +505,8 @@ Riggs_2014_empagliflozin <- function() {
     # of the Results narrative (72 and 75 g per 24 h at 10 and 25 mg for a
     # baseline FPG of 8 mmol/L), while the baseline term alone is the
     # placebo relationship of Figure 4.
-    uge_baseline <- uge_base * (glucose / ref_fpg)^gamma_base
-    uge_drug     <- glucose * umax * stim / (ustim50 + glucose * stim)
+    uge_baseline <- uge_base * (glucose / ref_fpg)^pow_uge_base
+    uge_drug     <- glucose * emax_uge * stim / (ustim50 + glucose * stim)
     uge          <- uge_baseline + uge_drug
 
     # ---- HbA1c turnover (Equation 4) ----
@@ -491,7 +514,7 @@ Riggs_2014_empagliflozin <- function() {
     # The eta on kHbA1c,out is theta_29 times the eta on kHbA1c,in
     # (Table 2 theta_29 = 2.7), not an independent random effect.
     khba1cin  <- exp(lkhba1cin  + etalkhba1cin)
-    khba1cout <- exp(lkhba1cout + eta_share * etalkhba1cin)
+    khba1cout <- exp(lkhba1cout + sf_eta_khba1cout * etalkhba1cin)
     d/dt(hba1c) <- khba1cin * glucose - khba1cout * hba1c * (1 - hba1c_limit / hba1c)
     hba1c(0)    <- hba1c_base
 

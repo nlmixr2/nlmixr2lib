@@ -51,7 +51,7 @@ collects them in one place.
 | Equation / parameter | Final value | Source location |
 |----------------------|-------------|-----------------|
 | `lka`   (Ka intramuscular)             | 0.65 1/h  | Table 1 |
-| `lka2`  (Ka intranasal)                | 1.52 1/h  | Table 1 |
+| `lka_depot2`  (Ka intranasal)                | 1.52 1/h  | Table 1 |
 | `lcl`   (Clearance)                    | 91 L/h    | Table 1 |
 | `lvc`   (Central volume V2)            | 2.87 L    | Table 1 |
 | `lvp`   (First peripheral volume V3)   | 1.49 L    | Table 1 |

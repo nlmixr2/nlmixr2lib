@@ -50,7 +50,7 @@ Xu_2023_MBG453 <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no spartalizumab coadministration; the reference complement in Xu 2023 is the union of sabatolimab monotherapy and sabatolimab + hypomethylating-agent combination)",
-      notes = "Exponential effect on CL (Xu 2023 Table 1 row beta_CL,HASPDR = 0.0194, NS p = 0.7). Renamed from the source column HASPDR (the supplement Appendix S2 documents the column as 'this patient HAS received PDR001 [spartalizumab, anti PD-1 mAb]') to the canonical CONMED_SPART per covariate-columns.md.",
+      notes = "Exponential effect on CL (Xu 2023 Table 1 row beta_CL,HASPDR = 0.0194, NS p = 0.7). Renamed from the source column HASPDR (the supplement Appendix S2 documents the column as 'this patient HAS received PDR001 [spartalizumab, anti PD-1 mAb]') to the canonical CONMED_SPART per data-raw/registers/covariates/.",
       source_name = "HASPDR"
     )
   )

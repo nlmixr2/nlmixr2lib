@@ -109,7 +109,7 @@ are therefore `sqrt(variance)`.
 | `lq2_ceftaroline` (Q2c) | 18.6 L/h (13.7, 25.3) | Suppl. Table 1, theta18 |
 | `lvp2_ceftaroline` (Vp2c) | 6.76 L (5.71, 8) | Suppl. Table 1, theta19 |
 | `lcl_hemodialysis_ceftaroline` (CLdial) | 9.97 L/h, fixed | Suppl. Table 1, theta14 |
-| `lrelf` (PCELF) | 0.193 (0.161, 0.226) | Suppl. Table 1, theta17; main text Results quotes (0.171, 0.215) |
+| `lratio_elf_plasma` (PCELF) | 0.193 (0.161, 0.226) | Suppl. Table 1, theta17; main text Results quotes (0.171, 0.215) |
 | `cov_wt_cl_q` | 0.75, fixed | Suppl. Table 1, `(WT/70)^0.75` rows |
 | `cov_wt_vc_vp` | 1, fixed | Suppl. Table 1, `(WT/70)^1` rows |
 | `cov_crcl_cl_ceftaroline` | 0.508, fixed | Suppl. Table 1, theta11 |
@@ -119,7 +119,7 @@ are therefore `sqrt(variance)`.
 | `cov_rrt_hemodial_status_cl_ceftaroline` | 0.372, fixed | Suppl. Table 1, theta12 (source `ESRD`) |
 | IIV block (CLcf, Vccf, CLc, Vcc) | 4x4 lower triangle | Suppl. Table 1, "Inter-individual variability" |
 | `etalvp_ceftaroline` | 0.02 (%CV 14.1) | Suppl. Table 1, VAR(Vp1c) |
-| `etalrelf` | 0.128 (%CV 35.8) | Suppl. Table 1, VAR(PCELF) |
+| `etalratio_elf_plasma` | 0.128 (%CV 35.8) | Suppl. Table 1, VAR(PCELF) |
 | `propSd` / `addSd` | 0.2565 / 0.0487 mg/L | Suppl. Table 1, propCF 0.0658 / addCF 0.00237 |
 | `propSd_ceftaroline` / `addSd_ceftaroline` | 0.0528 / 0.102 mg/L | Suppl. Table 1, propC 0.00279 / addC 0.0105 |
 | `propSd_Celf` | 0.0632, fixed | Suppl. Table 1, propELF 0.004 |
@@ -572,7 +572,7 @@ penetration it implies is `PCELF / (1 - 0.20)`.
 # relf is returned as a column by rxSolve; in the omega = NA typical solve it is
 # exactly the tabulated PCELF, so this reads the packaged value back rather than
 # restating it.
-pc_elf <- unique(round(sim_typical$relf, 10))
+pc_elf <- unique(round(sim_typical$ratio_elf_plasma, 10))
 stopifnot(length(pc_elf) == 1L)
 fu <- 0.8   # unbound fraction in plasma; 20% protein binding (paper Methods, ref 13)
 

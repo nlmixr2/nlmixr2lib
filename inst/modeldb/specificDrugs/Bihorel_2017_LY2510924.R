@@ -97,6 +97,8 @@ Bihorel_2017_LY2510924 <- function() {
     notes = "Demographics from Table 1. 767 LY2510924 plasma samples from 147 patients entered the PK analysis and 1,042 CD34+ cell counts from 227 patients entered the PK/PD analysis; patients with only a baseline CD34+ measurement were included in the PK/PD but not the PK analysis. No patient developed anti-drug antibodies. Baseline CD34+ cell count overall mean 1.8 cells/uL (SD 1.6, range 0-13, n = 211)."
   )
 
+  paper_specific_parameters <- c("lkpc_cell", "lkcp_cell", "lk_signal_buildup")
+
   ini({
     # ---------------------------------------------------------------- PK ----
     # Eq. 1 -- apparent elimination clearance is a DECREASING sigmoid function
@@ -139,7 +141,7 @@ Bihorel_2017_LY2510924 <- function() {
     label("Maximum fractional stimulation of CD34+ cell mobilisation by LY2510924, Smax (unitless)") # Table 2, Smax = 13.1 (%SEM 14.4)
     lec50 <- log(6.87)
     label("LY2510924 concentration giving half-maximal stimulation of mobilisation, SC50 (ng/mL)") # Table 2, SC50 = 6.87 ng/mL (%SEM 45.1)
-    lksig <- log(0.00804)
+    lk_signal_buildup <- log(0.00804)
     label("First-order build-up rate of the empirical Study CXAC signal, Kt (1/h)") # Table 2, Kt = 0.00804 1/h (%SEM 15.5)
     lsstim_signal_mob <- log(5.63)
     label("Stimulatory factor of the empirical signal on CD34+ mobilisation, alpha (unitless)") # Table 2, alpha = 5.63 (%SEM 18.2)
@@ -221,7 +223,7 @@ Bihorel_2017_LY2510924 <- function() {
     kout <- exp(lkout + etalkout)
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50 + etalec50)
-    ksig <- exp(lksig)
+    k_signal_buildup <- exp(lk_signal_buildup)
     sstim_signal_mob <- exp(lsstim_signal_mob)
 
     # Table 2 prints the unit of Kpc as '1000000/h', i.e. the tabulated 42.4 is
@@ -255,7 +257,7 @@ Bihorel_2017_LY2510924 <- function() {
     # correctly elsewhere in the same display equation ('Kin - Kpc', '1 - S'),
     # so this is the paper's typo and not a glyph artefact. See vignette Errata.
     d/dt(circ) <- mobilisation * precursor1 - (kcp_cell + kout) * circ
-    d/dt(signal) <- ksig * STUDY_CXAC * (1 - signal)
+    d/dt(signal) <- k_signal_buildup * STUDY_CXAC * (1 - signal)
 
     # Drug-free steady state assumed before the first dose (Eq. 5 initial
     # conditions). Note P(0) uses the UNSTIMULATED Kpc.

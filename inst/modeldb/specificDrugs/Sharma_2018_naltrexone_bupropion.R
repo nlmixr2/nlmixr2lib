@@ -72,6 +72,8 @@ Sharma_2018_naltrexone_bupropion <- function() {
     notes = "Baseline characteristics per Sharma 2018 Table 1 (pooled across all six trials and stratified per trial). For model development only 5 trials (1, 2, 4, 5, 6) were used; trial NB-301 (study 3) was held out as the external evaluation dataset and is reported only as a validation cohort (Sharma 2018 Methods -- 'For model development only 5 studies were used, and BW data from study NB-301 were kept aside as external model evaluation data set'). 21,488 observed BW measurements over 20-65 weeks. All subjects received lifestyle intervention (hypocaloric diet -500 to -1500 kcal/day plus increased physical activity >= 30-min walk x 3/week). The original analysis was run in Monolix 4.3.3 (SAEM)."
   )
 
+  paper_specific_parameters <- c("lk_loss_lsi", "ldstim")
+
   ini({
     # ----- Structural parameters (Sharma 2018 Table 2, "DTPD Model" column, nondiabetic / White-Asian reference) -----
 
@@ -80,11 +82,11 @@ Sharma_2018_naltrexone_bupropion <- function() {
     label("First-order BW loss rate constant kout for nondiabetic reference (1/week)")  # Sharma 2018 Table 2 DTPD column, nondiabetic subjects: 0.0543 [RSE 3%]
 
     # LSI inverse-Bateman onset rate constant (per week).
-    lkrel <- log(0.0344)
+    lkonset_lsi <- log(0.0344)
     label("LSI onset rate constant krel (1/week)")  # Sharma 2018 Table 2 DTPD column: 0.0344 [RSE 6%]
 
     # LSI inverse-Bateman loss rate constant (per week).
-    lkde <- log(0.0792)
+    lk_loss_lsi <- log(0.0792)
     label("LSI loss rate constant kde (1/week)")  # Sharma 2018 Table 2 DTPD column: 0.0792 [RSE 2%]
 
     # Maximal fractional increase in kout from lifestyle intervention, White / Asian reference.
@@ -144,7 +146,7 @@ Sharma_2018_naltrexone_bupropion <- function() {
     # Variance on the log scale: omega^2 = log(CV^2 + 1).
     # Per Sharma 2018 Results 'Population Dose- and Time-Dependent Pharmacodynamic Model': "IIV was added exponentially on all final model parameter estimates except on kde and kpro because no IIV was tested statistically significant on these parameters." kde and kpro therefore have no eta.
     etalkout      ~ log(0.038^2 + 1)   # 3.8% CV  -> 0.001443  # Sharma 2018 Table 2 DTPD IIV kout: 3.8% [RSE 4%]
-    etalkrel      ~ log(1.77^2 + 1)    # 177% CV  -> 1.41908   # Sharma 2018 Table 2 DTPD IIV krel: 177% [RSE 3%]
+    etalkonset_lsi      ~ log(1.77^2 + 1)    # 177% CV  -> 1.41908   # Sharma 2018 Table 2 DTPD IIV krel: 177% [RSE 3%]
     etaldstim     ~ log(0.177^2 + 1)   # 17.7% CV -> 0.030840  # Sharma 2018 Table 2 DTPD IIV DSTIM: 17.7% [RSE 3%]
     etalemax      ~ log(0.526^2 + 1)   # 52.6% CV -> 0.244338  # Sharma 2018 Table 2 DTPD IIV Emax: 52.6% [RSE 13%]
     etalet50      ~ log(0.125^2 + 1)   # 12.5% CV -> 0.015511  # Sharma 2018 Table 2 DTPD IIV T50: 12.5% [RSE 6%]
@@ -171,8 +173,8 @@ Sharma_2018_naltrexone_bupropion <- function() {
 
     # ----- Typical-value parameters with covariate modulation (linear-fraction multiplicative) -----
     kout_tv   <- exp(lkout)  * (1 + cov_t2dm_kout * DIS_DIAB)
-    krel_tv   <- exp(lkrel)
-    kde_tv    <- exp(lkde)
+    krel_tv   <- exp(lkonset_lsi)
+    kde_tv    <- exp(lk_loss_lsi)
     dstim_tv  <- exp(ldstim) * (1 + cov_race_black_dstim * RACE_BLACK) *
                                (1 + cov_race_other_dstim * RACE_OTHER)
     emax_tv   <- exp(lemax)  * (1 + cov_t2dm_emax * DIS_DIAB)
@@ -185,8 +187,8 @@ Sharma_2018_naltrexone_bupropion <- function() {
 
     # ----- Individual parameters (log-normal IIV; kde and kpro carry no eta per the source) -----
     kout    <- kout_tv    * exp(etalkout)
-    krel    <- krel_tv    * exp(etalkrel)
-    kde     <- kde_tv
+    konset_lsi    <- krel_tv    * exp(etalkonset_lsi)
+    k_loss_lsi     <- kde_tv
     dstim   <- dstim_tv   * exp(etaldstim)
     emax    <- emax_tv    * exp(etalemax)
     et50    <- et50_tv    * exp(etalet50)
@@ -209,7 +211,7 @@ Sharma_2018_naltrexone_bupropion <- function() {
     # Equals 0 at t = 0 (no LSI effect at study entry), rises to a peak around t = ln(kde/krel) /
     # (kde - krel) (= ~18.6 weeks at typical values 0.0792 / 0.0344), then decays as the
     # diet-and-exercise effect dissipates.
-    lsi <- (kde / (kde - krel)) * (exp(-krel * t) - exp(-kde * t))
+    lsi <- (k_loss_lsi / (k_loss_lsi - konset_lsi)) * (exp(-konset_lsi * t) - exp(-k_loss_lsi * t))
 
     # ----- Drug effect (Sharma 2018 Eq. 4 inner) -----
     # E_DTPD = (Emax * t / (t + ET50)) * (NAL/(ED50_NAL + NAL) + BUP/(ED50_BUP + BUP))     [kg]

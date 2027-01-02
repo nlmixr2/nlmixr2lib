@@ -128,27 +128,27 @@ cat("QL = QLA + QPV holds in all four columns; f_liver = 1 / 0.81 / 0.65 / 0.53\
 ## `fu,b = fu,p / Rb` across all analytes (Eq S8)
 
 Table 2 tabulates `fu,b` while the Results text quotes the plasma free fraction
-`fu,p`. Each model file stores `fu_p` and derives `fu_b`; the two readings must
+`fu,p`. Each model file stores `fu_plasma` and derives `fu_b`; the two readings must
 agree through Eq S8 for every analyte. This is the check that confirmed the
 `fu,b` column is blood-based rather than a second plasma value.
 
 ```{r gate-fub, echo = TRUE}
 fub_tab2 <- tibble::tribble(
   ~analyte,                  ~model,                       ~par,          ~fu_b_table2,
-  "enalapril",               "Luo_2024_enalapril_pbpk",     "fu_p",        0.74,
-  "enalaprilat",             "Luo_2024_enalapril_pbpk",     "fu_p_enaat",  0.68,
-  "benazepril",              "Luo_2024_benazepril_pbpk",    "fu_p",        0.03,
-  "benazeprilat",            "Luo_2024_benazepril_pbpk",    "fu_p_benat",  0.05,
-  "cilazapril",              "Luo_2024_cilazapril_pbpk",    "fu_p",        0.70,
-  "cilazaprilat",            "Luo_2024_cilazapril_pbpk",    "fu_p_cilat",  0.76,
-  "perindopril",             "Luo_2024_perindopril_pbpk",   "fu_p",        0.40,
-  "perindoprilat",           "Luo_2024_perindopril_pbpk",   "fu_p_perat",  0.85,
-  "temocapril",              "Luo_2024_temocapril_pbpk",    "fu_p",        0.30,
-  "temocaprilat",            "Luo_2024_temocapril_pbpk",    "fu_p_temat",  0.025,
-  "oseltamivir",             "Luo_2024_oseltamivir_pbpk",   "fu_p",        0.58,
-  "oseltamivir carboxylate", "Luo_2024_oseltamivir_pbpk",   "fu_p_oselc",  0.97,
-  "flumazenil",              "Luo_2024_flumazenil_pbpk",    "fu_p",        0.60,
-  "remimazolam",             "Luo_2024_remimazolam_pbpk",   "fu_p",        0.08
+  "enalapril",               "Luo_2024_enalapril_pbpk",     "fu_plasma",        0.74,
+  "enalaprilat",             "Luo_2024_enalapril_pbpk",     "fu_plasma_enaat",  0.68,
+  "benazepril",              "Luo_2024_benazepril_pbpk",    "fu_plasma",        0.03,
+  "benazeprilat",            "Luo_2024_benazepril_pbpk",    "fu_plasma_benat",  0.05,
+  "cilazapril",              "Luo_2024_cilazapril_pbpk",    "fu_plasma",        0.70,
+  "cilazaprilat",            "Luo_2024_cilazapril_pbpk",    "fu_plasma_cilat",  0.76,
+  "perindopril",             "Luo_2024_perindopril_pbpk",   "fu_plasma",        0.40,
+  "perindoprilat",           "Luo_2024_perindopril_pbpk",   "fu_plasma_perat",  0.85,
+  "temocapril",              "Luo_2024_temocapril_pbpk",    "fu_plasma",        0.30,
+  "temocaprilat",            "Luo_2024_temocapril_pbpk",    "fu_plasma_temat",  0.025,
+  "oseltamivir",             "Luo_2024_oseltamivir_pbpk",   "fu_plasma",        0.58,
+  "oseltamivir carboxylate", "Luo_2024_oseltamivir_pbpk",   "fu_plasma_oselc",  0.97,
+  "flumazenil",              "Luo_2024_flumazenil_pbpk",    "fu_plasma",        0.60,
+  "remimazolam",             "Luo_2024_remimazolam_pbpk",   "fu_plasma",        0.08
 )
 
 theta_of <- function(m) {
@@ -159,7 +159,7 @@ thetas <- lapply(setNames(nm = unique(fub_tab2$model)), theta_of)
 
 fub_tab2$fu_b_model <- mapply(function(m, p) {
   th <- thetas[[m]]
-  bpr_name <- if (p == "fu_p") "bpr" else sub("^fu_p", "bpr", p)
+  bpr_name <- if (p == "fu_plasma") "bpr" else sub("^fu_plasma", "bpr", p)
   round(th[[p]] / th[[bpr_name]], 4)
 }, fub_tab2$model, fub_tab2$par)
 

@@ -34,7 +34,7 @@ Green_2003_enoxaparin <- function() {
         "LBW_male (kg)   = 1.1  * WT - 120 * (WT/HT)^2;",
         "LBW_female (kg) = 1.07 * WT - 148 * (WT/HT)^2",
         "(WT in kg, HT in cm). Stored under canonical LBM (lean body mass) per",
-        "inst/references/covariate-columns.md; LBW and LBM refer to the same quantity.",
+        "data-raw/registers/covariates/; LBW and LBM refer to the same quantity.",
         "Sex is implicit in the LBM derivation; the paper notes that LBW alone outperformed",
         "sex-only and (sex + size) covariate models on CL."
       ),

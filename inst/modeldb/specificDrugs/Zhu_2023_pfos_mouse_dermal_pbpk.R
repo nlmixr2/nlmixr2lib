@@ -37,13 +37,7 @@ Zhu_2023_pfos_mouse_dermal_pbpk <- function() {
   dosing <- "chamber"
 
   paper_specific_compartments <- c("plasma", "lung", "rest", "filtrate", "chamber")
-  paper_specific_parameters <- c(
-    "kvol",
-    "perfused_frac",
-    "permeability_skin",
-    "qfilc",
-    "tmc"
-  )
+  paper_specific_parameters <- c("kloss_chamber", "perfused_frac", "permeability_skin", "qfilc")
 
   compartmentData <- list(
     plasma = list(analyte = "PFOS", units = "ng", specimen = "plasma", verified = TRUE),
@@ -93,11 +87,11 @@ Zhu_2023_pfos_mouse_dermal_pbpk <- function() {
     fu    <- fixed(4.30e-2)  ; label("Free fraction of PFOS in plasma (unitless)")           # Table S7 PFOS 4.30E-2
     kbile  <- fixed(1.00e-2)  ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Table S7 PFOS dermal 1.00E-2
     kurine_scaled <- fixed(10.59)    ; label("Urinary elimination rate constant (1/h/g^-0.25)")      # Table S7 PFOS 10.59
-    tmc     <- fixed(1.20e5)   ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Table S7 PFOS 1.20E+05
+    vmax_renal_reabsorption_scaled     <- fixed(1.20e5)   ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Table S7 PFOS 1.20E+05
     km_renal_reabsorption      <- fixed(1.67e4)   ; label("Renal transporter affinity constant (ng/mL)")          # Table S7 PFOS 1.67E+04
     permeability_skin      <- fixed(1.33e-5)  ; label("Dermal permeability coefficient (cm/h)")               # Table S7 PFOS 1.33E-5
     sa_skin      <- fixed(0.164)    ; label("Exposed dermal surface area (cm^2)")                    # Table S6 SA = 0.164
-    kvol    <- fixed(3.23e-7)  ; label("Chamber loss (sebum) rate constant (1/h)")             # Table S7 PFOS 3.23E-7
+    kloss_chamber    <- fixed(3.23e-7)  ; label("Chamber loss (sebum) rate constant (1/h)")             # Table S7 PFOS 3.23E-7
 
     bw     <- fixed(33)     ; label("Body weight (g)")                              # Table S6 BW = 33 (this study)
     qcc    <- fixed(16.5)   ; label("Cardiac output (mL/h/g^0.75)")                 # Table S6 QCC (Brown et al.)
@@ -136,7 +130,7 @@ Zhu_2023_pfos_mouse_dermal_pbpk <- function() {
     VRest <- (perfused_frac - (fvol_plasma + fvol_liver + fvol_kidney + fvol_lung + fvol_skin + fvol_stomach + fvol_small_intestine)) * bw
     Kbile  <- kbile * bw^(-0.25)
     Kurine <- kurine_scaled * bw^(-0.25)
-    Tm     <- tmc * bw^0.75
+    Tm     <- vmax_renal_reabsorption_scaled * bw^0.75
     PL     <- exp(lkp_liver)
     PK     <- exp(lkp_kidney)
     PLung  <- exp(lkp_lung)
@@ -152,7 +146,7 @@ Zhu_2023_pfos_mouse_dermal_pbpk <- function() {
     Crest  <- rest / VRest
 
     d/dt(chamber)  <- permeability_skin * sa_skin * (Cskin / PDerCha - chamber / v_chamber) -
-                      kvol * chamber
+                      kloss_chamber * chamber
     d/dt(skin)     <- QSkin * (CA * fu - Cskin * fu / PDer) +
                       permeability_skin * sa_skin * (chamber / v_chamber - Cskin / PDerCha)
     d/dt(liver)    <- QL * (CA * fu - Cliver * fu / PL) - Kbile * liver

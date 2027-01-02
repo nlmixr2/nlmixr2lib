@@ -594,7 +594,7 @@ stopifnot(abs(typ$vss / f_in / 1774 - 1) < 0.03)
   are used rather than the paper's two-significant-figure hour roundings.
 * **Route encoding.** `ROUTE_ORAL` was registered as a new canonical covariate
   column under the `ROUTE_*` family policy in
-  `inst/references/covariate-columns.md`. Intravenous doses are distinguished
+  `data-raw/registers/covariates/`. Intravenous doses are distinguished
   from intranasal ones by the dose record's `cmt` (they are placed directly into
   `central`) rather than by a second indicator column, so a single binary
   covariate covers the three-route design.

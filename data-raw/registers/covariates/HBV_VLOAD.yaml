@@ -1,0 +1,33 @@
+names:
+- HBV_VLOAD
+type: continuous
+scope: general
+scope_qualifier: baseline plasma HBV DNA is the standard disease-burden covariate
+  of chronic hepatitis B antiviral PK/PD and exposure-response analyses.
+units: copies/mL
+description: 'Baseline (pre-treatment) plasma hepatitis B virus DNA concentration,
+  measured by a quantitative nucleic-acid assay. Carried as the CONTINUOUS concentration
+  on the LINEAR scale even when a model consumes it log-transformed, so that the
+  transform stays visible in `model()` rather than being baked into the dataset. The
+  HBV member of the `<VIRUS>_VLOAD` family (`HIV_VLOAD`, `HCV_VLOAD`, `HEV_VLOAD`).
+  Units: copies/mL, the scale of the older HBV assays and of the founding model;
+  current assays report IU/mL (about 5.6 to 5.8 copies per IU for the Roche COBAS
+  assays). Document the assay and any conversion per model in `covariateData[[HBV_VLOAD]]$units`
+  and `$notes`.'
+source_aliases:
+- alias: Baseline Viral Load
+  note: '`Baseline Viral Load` -- FDA 2014 entecavir BPCA pharmacometrics review,
+    Table 7 equation, printed as "Baseline Viral Load (Log10 (Copies/mL))"; the model
+    takes `log10(HBV_VLOAD)` and divides it by `ALT`.'
+  from: bullet
+example_models:
+- FDA_2014_entecavir_pd.R
+notes: 'Reference: a subject-level baseline concentration. In the founding model it
+  enters as the uncentred ratio `(log10(HBV_VLOAD) / ALT)^exponent` on the maximal
+  HBV DNA decline. Mean baselines in the founding review were 8.7 log10 copies/mL
+  (treatment-naive children) and 8.1 log10 copies/mL (treatment-naive adults). As
+  for the rest of the family, never carry a log10 value in this column; `SARS_VLOAD`
+  is the one member carried on the log10 scale. Distinct from `HBSAG_BL_LOG10`, the
+  baseline hepatitis B surface antigen (a protein marker, not viral DNA).'
+gloss: canonical for baseline plasma hepatitis B virus DNA
+section: Infectious disease

@@ -788,5 +788,5 @@ stopifnot(
   than absorbed by widening the target band. The infant, child and adolescent
   bands do reproduce the paper's claim.
 * **New canonical name.** The 6-MAM metabolite suffix `6mam` is introduced by
-  this extraction and registered in `inst/references/compartment-names.md`
+  this extraction and registered in `data-raw/registers/compartments/`
   alongside the already-registered `morphine` suffix.

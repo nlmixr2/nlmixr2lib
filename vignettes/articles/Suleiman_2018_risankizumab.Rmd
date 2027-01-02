@@ -73,7 +73,7 @@ file; the table below collects them in one place.
 
 | Source column | Canonical column used here |
 | --- | --- |
-| `WT` (kg) | `WT` (kg; per `covariate-columns.md`) |
+| `WT` (kg) | `WT` (kg; per `data-raw/registers/covariates/`) |
 | `ALB` (g/L) | `ALB` (g/L; canonical general-scope) |
 
 ## Virtual population

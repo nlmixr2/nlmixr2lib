@@ -814,7 +814,7 @@ than corrected by adjusting the cohort until the numbers agree.
   excludes zero. The published point estimate is carried unchanged.
 * **New canonical covariate.** `CUM_FLUID_BAL_PCT` (cumulative fluid balance as
   a percentage of admission body weight) is registered by this extraction in
-  `inst/references/covariate-columns.md`. It is deliberately not folded into the
+  `data-raw/registers/covariates/`. It is deliberately not folded into the
   perioperative `PFA` / `PFA_NET_RATE` family: those are intra-operative
   volumes and rates in mL and mL/h, and are not interconvertible with a
   percentage of admission weight accumulated over an ICU stay.

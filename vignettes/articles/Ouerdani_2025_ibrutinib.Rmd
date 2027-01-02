@@ -165,19 +165,19 @@ typ <- dplyr::bind_rows(lapply(seq_len(nrow(typ_grid)), function(i) {
     m, make_events(1L, g$dose, dose_times, obs_times, g$FED),
     addlKeepsCov = FALSE
   ))
-  cbind(g, s[, c("time", "Cc", "Cu_nM", "target", "ro")])
+  cbind(g, s[, c("time", "Cc", "Cc_unbound_nM", "target", "ro")])
 }))
 ```
 
 ```{r fig2, fig.width = 7, fig.height = 5}
 fig2 <- typ |>
   dplyr::filter(FED == 0L) |>
-  dplyr::select(dose, half_life, time, Cu_nM, target) |>
-  tidyr::pivot_longer(c(Cu_nM, target)) |>
+  dplyr::select(dose, half_life, time, Cc_unbound_nM, target) |>
+  tidyr::pivot_longer(c(Cc_unbound_nM, target)) |>
   dplyr::filter(name == "target" | half_life == 60) |>
   dplyr::mutate(
     series = dplyr::if_else(
-      name == "Cu_nM", "Ibrutinib (unbound)",
+      name == "Cc_unbound_nM", "Ibrutinib (unbound)",
       paste0("Free BTK (half-life ", half_life, " h)")
     ),
     panel = paste(dose, "mg QD 7 days")
@@ -209,15 +209,15 @@ s1 <- typ |>
   dplyr::filter(time == 168) |>
   dplyr::left_join(s1_pub, by = c("dose", "half_life")) |>
   dplyr::mutate(
-    ratio = Cu_nM / target,
-    ibr_pct = 100 * (Cu_nM / ibr_pub - 1),
+    ratio = Cc_unbound_nM / target,
+    ibr_pct = 100 * (Cc_unbound_nM / ibr_pub - 1),
     btk_pct = 100 * (target / btk_pub - 1)
   )
 s1 |>
   dplyr::arrange(FED, half_life, dose) |>
   dplyr::transmute(
     FED, half_life, dose,
-    ibr_sim = signif(Cu_nM, 3), ibr_pub, ibr_pct = round(ibr_pct, 1),
+    ibr_sim = signif(Cc_unbound_nM, 3), ibr_pub, ibr_pct = round(ibr_pct, 1),
     btk_sim = signif(target, 3), btk_pub, btk_pct = round(btk_pct, 1),
     ratio_sim = round(ratio, 1), ratio_pub
   ) |>

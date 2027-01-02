@@ -108,7 +108,7 @@ Sharma_2018_SHetA2_dog <- function() {
     # be loaded by zeroing out lka2 / re-fitting locally as needed.
     # --------------------------------------------------------------
     lka     <- log(1.12)    ; label("Absorption rate from G2 at 100 mg/kg PO (1/h)")              # Table 3: kA = 1.12 at 100 mg/kg (CV 43%)
-    lka2    <- log(0.929)   ; label("Absorption rate from G7 at 100 mg/kg PO (1/h)")             # Table 3: kA2 = 0.929 at 100 mg/kg (CV 281%)
+    lka_transit6    <- log(0.929)   ; label("Absorption rate from G7 at 100 mg/kg PO (1/h)")             # Table 3: kA2 = 0.929 at 100 mg/kg (CV 281%)
     lktr    <- log(0.532)   ; label("GI transit rate constant kAT; common across segments (1/h)")     # Table 3: kAT = 0.532 at 100 mg/kg (CV 35%)
     lfdepot <- log(0.112)   ; label("Bioavailability F at 100 mg/kg PO; dose-dependent (fraction)")   # Table 3: F = 11.2% at 100 mg/kg (CV 16%)
 
@@ -124,7 +124,7 @@ Sharma_2018_SHetA2_dog <- function() {
   model({
     # 1. Individual parameters (typical-value model; no eta).
     ka     <- exp(lka)
-    ka2    <- exp(lka2)
+    ka_transit6    <- exp(lka_transit6)
     ktr    <- exp(lktr)
     cl     <- exp(lcl)
     vc     <- exp(lvc)
@@ -147,8 +147,8 @@ Sharma_2018_SHetA2_dog <- function() {
     d/dt(transit3)    <-  ktr * transit2  - ktr * transit3
     d/dt(transit4)    <-  ktr * transit3  - ktr * transit4
     d/dt(transit5)    <-  ktr * transit4  - ktr * transit5
-    d/dt(transit6)    <-  ktr * transit5  - (ktr + ka2) * transit6
-    d/dt(central)     <-  ka  * transit1  + ka2 * transit6 -
+    d/dt(transit6)    <-  ktr * transit5  - (ktr + ka_transit6) * transit6
+    d/dt(central)     <-  ka  * transit1  + ka_transit6 * transit6 -
                           (cl + q) / vc * central + q / vp * peripheral1
     d/dt(peripheral1) <-  q / vc * central - q / vp * peripheral1
 

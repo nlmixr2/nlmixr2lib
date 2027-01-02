@@ -42,7 +42,7 @@ Lyauk_2021_degarelix_ipss_bi_giiv_drift <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lthalfrec")
+  paper_specific_parameters <- c("lthalf_placebo")
 
   population <- list(
     species = "human",
@@ -58,12 +58,14 @@ Lyauk_2021_degarelix_ipss_bi_giiv_drift <- function() {
     notes = "Ferring phase II trial CS36 (NCT00947882): placebo n = 98, 10 mg n = 101, 20 mg n = 99, 30 mg n = 105. IPSS recorded at baseline and days 14, 30, 61, 91, 121, 152 and 182. Demographics are from Lyauk 2020 (AAPS J 22:115, Table I), which analysed the same data set."
   )
 
+  paper_specific_compartments <- c("ipssprobit")
+
   ini({
     probitrbase <- 0.108
     label("Baseline IPSS on the latent probit scale; z-score (unitless)") # Table I IPSS-C 'Baseline' = 0.108 (RSE 18.1%); Supplement 3.1 $THETA 1 = 0.108
     pmax <- -0.29
     label("Maximal placebo effect on the latent probit scale; z-score (unitless)") # Table I IPSS-C 'Asymptote' = -0.29 (RSE 10.6%); Supplement 3.1 $THETA 3 = -0.29
-    lthalfrec <- log(17.8)
+    lthalf_placebo <- log(17.8)
     label("Half-life to reach the maximal placebo effect, Tprog (day)") # Table I IPSS-C 'Progression half-life' = 17.8 (RSE 18.5%); Supplement 3.1 $THETA 4 = 17.8
     slope_placebo <- fixed(0)
     label("Typical linear drift of the latent value; z-score per day (1/day)") # Supplement 3.1 code 'SLPREL=ETA(3)': drift carries no THETA
@@ -79,7 +81,7 @@ Lyauk_2021_degarelix_ipss_bi_giiv_drift <- function() {
     # for the drift block (see vignette).
     etaprobitrbase ~ 0.0777 # Supplement 3.1 $OMEGA IIV_BASE = 0.0777; Table I IIV 'Baseline' = 27.9%
     etapmax + etaslope_placebo ~ c(0.12, 6.858e-7, 4e-12) # Supplement 3.1 $OMEGA IIV_ASY = 0.12 (Table I 34.6%); Table I 'Drift' = 0.0002% (0.000002^2) and 'Asymptote-Drift correlation' = 99% (0.99 * sqrt(0.12) * 0.000002)
-    etalthalfrec ~ 0.518 # Supplement 3.1 $OMEGA IIV_TPROG = 0.518; Table I IIV 'Progression half-life' = 72%
+    etalthalf_placebo ~ 0.518 # Supplement 3.1 $OMEGA IIV_TPROG = 0.518; Table I IIV 'Progression half-life' = 72%
     etaRUV ~ 0.406 # Supplement 3.1 $OMEGA 'g() function IIV parameter' = 0.406; Table I IIV 'Standard deviation BI (g())' = 63.7%
   })
 
@@ -88,7 +90,7 @@ Lyauk_2021_degarelix_ipss_bi_giiv_drift <- function() {
     # ETA, TPROG = THETA * EXP(ETA), SLPREL = ETA)
     rbase_i <- probitrbase + etaprobitrbase
     pmax_i <- pmax + etapmax
-    thalfrec <- exp(lthalfrec + etalthalfrec)
+    thalf_placebo <- exp(lthalf_placebo + etalthalf_placebo)
     drift <- slope_placebo + etaslope_placebo
 
     # Offset drug effect for every post-dose record of a degarelix-arm subject
@@ -96,7 +98,7 @@ Lyauk_2021_degarelix_ipss_bi_giiv_drift <- function() {
     if (ON_TREATMENT == 1 && t > 0) drug <- cov_on_treatment_ipssprobit
 
     # Latent value (Supplement 3.1 IPRED); time in days since the dose
-    ipssprobit <- rbase_i + pmax_i * (1 - exp(-log(2) / thalfrec * t)) + drift * t + drug
+    ipssprobit <- rbase_i + pmax_i * (1 - exp(-log(2) / thalf_placebo * t)) + drift * t + drug
 
     # The 36 IPSS categories 0-35 have probit cut-offs qnorm((1:35) / 36), so
     # the integer score is floor(36 * pnorm(ipssprobit + g * eps)). ipss is

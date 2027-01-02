@@ -491,7 +491,7 @@ value of 80 / 160 / 320 ug*h/mL.
 
 - **Three new canonical covariates ratified alongside this extraction.**
   `DIS_SEPSIS`, `DIS_EDEMA`, and `DIS_BURN_RECENT` are added to
-  `inst/references/covariate-columns.md`. The Han 2013 source column
+  `data-raw/registers/covariates/`. The Han 2013 source column
   names `SEPS`, `EDEM`, and `TBI` are recorded as aliases in each
   respective entry. The `TBI` alias carries an explicit note that this
   Han 2013 column does NOT denote traumatic brain injury -- it is a

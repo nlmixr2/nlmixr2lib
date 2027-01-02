@@ -165,7 +165,7 @@ Weber_2025_meropenem <- function() {
     vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # Total clearance as a single gated assignment (see the RRT_CRRT_ACTIVE
-    # entry of covariate-columns.md): the SLEDD arm adds to the renal arm
+    # entry of data-raw/registers/covariates/): the SLEDD arm adds to the renal arm
     # only while a session runs.
     cl <- cl_renal + RRT_CRRT_ACTIVE * cl_crrt
     kel <- cl / vc

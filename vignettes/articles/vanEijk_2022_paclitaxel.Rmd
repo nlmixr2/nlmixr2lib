@@ -65,15 +65,15 @@ re-estimating it.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lra_dose1` = log(1/ALPHA) | ALPHA 1.68 h | van Eijk Table 1, ALPHA 1st daily dose |
-| `lra_dose2` = log(1/ALPHA) | ALPHA 1.97 h | Table 1, ALPHA 2nd daily dose |
-| `lgam1_sol` / `lgam1_asd` | BETA 2.53 / 3.57 | Table 1, BETA drinking solution / tablet+capsule |
+| `lrate_weibull_dose1` = log(1/ALPHA) | ALPHA 1.68 h | van Eijk Table 1, ALPHA 1st daily dose |
+| `lrate_weibull_dose2` = log(1/ALPHA) | ALPHA 1.97 h | Table 1, ALPHA 2nd daily dose |
+| `lshape_weibull_sol` / `lshape_weibull_asd` | BETA 2.53 / 3.57 | Table 1, BETA drinking solution / tablet+capsule |
 | `lfdepot` | 1 (fixed) | Table 1, rF drinking solution 1 FIX |
 | `cov_form_tablet_fdepot` / `cov_form_capsule_fdepot` | 0.97 / 0.46 | Table 1, rF tablet / rF capsule |
 | `cov_dose2_fdepot` | 0.59 | Table 1, rF 2nd/1st |
 | `lclint` | 746 L/h | Table 1, CL int0 |
 | `limax` | 570 L/h | Table 1, I max |
-| `lki` | 375 ng/mL | Table 1, KI |
+| `lki_ritonavir` | 375 ng/mL | Table 1, KI |
 | `q_liver`, `v_liver`, `fu` | 80 L/h, 1 L, 0.13 (fixed) | Methods, Pharmacokinetic model (refs 31-33) |
 | `lvc`, `lq`, `lvp` | 128 L, 33.4 L/h, 375 L | Table 1 |
 | `lrbase` | 43.8 ng/mL/10^6 platelets | Table 2, E BASE |
@@ -82,7 +82,7 @@ re-estimating it.
 | `lmat_rtv`, `lcvabs_rtv` | 8.45 h, 1.23 | Yu 2020 Table 2, MAT and CV |
 | `lcl_rtv`, `lvc_rtv`, `lq_rtv`, `lvp_rtv` | 7.72 L/h, 23 L, 3.99 L/h, 17.9 L | Yu 2020 Table 2 |
 | `lfdepot2_rtv`, `lftab_rtv` | 2.25, 1.06 | Yu 2020 Table 2, F2nd/1st,rtv and Ftablet/capsule |
-| BSV `etalra`, `etalclint`, `etalvc`, `etalfdepot` | 35.1, 25.1, 53.8, 38.2 CV% | Table 1 |
+| BSV `etalrate_weibull`, `etalclint`, `etalvc`, `etalfdepot` | 35.1, 25.1, 53.8, 38.2 CV% | Table 1 |
 | BOV `etaiov_lfdepot_1/2` | 45.8 CV% | Table 1 |
 | BSV `etalrbase` | 28.2 CV% | Table 2 |
 | ritonavir BSV and within-subject etas | 12.8-93.5 CV% | Yu 2020 Table 2 |

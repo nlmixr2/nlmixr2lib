@@ -95,7 +95,7 @@ Variances in `ini()` are the squares of the reported SD of the log-parameter.
 | `lkel` (keL, 1/day) | 0.0800 | 0.0698 | Table 2 'keL' |
 | `lkint` (keLR, 1/day) | 0.372 | 0.320 | Table 2 'keLR' |
 | `lksyn` (ksyn, nM/day) | 5.76 (HDS = No) | 4.97 | Table 2 'ksyn' |
-| `lr0` (R0, nM) | 2.43 | 2.28 | Table 2 'R0' |
+| `lrbase_target` (R0, nM) | 2.43 | 2.28 | Table 2 'R0' |
 | `lkon` (kon, 1/nM/day) | 57.9 (fixed) | 57.9 (fixed) | Table S11 'kon'; Methods (Biacore) |
 | `lkoff` (koff, 1/day) | 106 (fixed) | 106 (fixed) | Table S11 'koff'; Methods (Biacore) |
 | `cov_wt_vc` | 0.724 | 0.787 | Table 2 'Vc ~ weight' |
@@ -103,7 +103,7 @@ Variances in `ini()` are the squares of the reported SD of the log-parameter.
 | `etalvc` (SD) | 0.108 | 0.241 | Table 2 'SD(ln[Vc])' |
 | `etalkint` (SD) | 0.356 | 0.271 | Table 2 'SD(ln[keLR])' |
 | `etalksyn` (SD) | 0.616 | 0.354 | Table 2 'SD(ln[ksyn])' |
-| `etalr0` (SD) | 0.277 | 0.214 | Table 2 'SD(ln[R0])' |
+| `etalrbase_target` (SD) | 0.277 | 0.214 | Table 2 'SD(ln[R0])' |
 | `etalkel` (SD) | 0.164 | 0.242 | Table 2 'SD(ln[keL])' |
 | `etalka` (SD) | -- | 0.578 | Table 2 'SD(ln[ka])' |
 | `etalktr` (SD) | -- | 1.01 | Table 2 'SD(ln[ktr])' |
@@ -174,7 +174,7 @@ ev_nodrug <- rxode2::et(seq(0, 168, by = 7), cmt = "central") |>
   as.data.frame() |>
   dplyr::mutate(dvid = 1L, WT = 50, CONMED_STATIN_HI = 1)
 ss_ped <- rxode2::rxSolve(rxode2::zeroRe(mod_ped), ev_nodrug, returnType = "data.frame")
-r0_ped <- exp(ui_ped$theta[["lr0"]])
+r0_ped <- exp(ui_ped$theta[["lrbase_target"]])
 stopifnot(max(abs(ss_ped$Ctarget / r0_ped - 1)) < 1e-4, max(abs(ss_ped$Cc)) < 1e-8)
 range(ss_ped$Ctarget)
 ```

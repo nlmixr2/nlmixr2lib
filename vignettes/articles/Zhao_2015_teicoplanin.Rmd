@@ -372,7 +372,7 @@ knitr::kable(tailored, caption = "Patient-tailored daily dose recovered from the
   of 464.1 mL/min is also consistent with the BSA-normalised eGFR scale
   typical of pediatric Schwartz-formula values when serum creatinine is
   low. The packaged model stores CRCL in mL/min/1.73 m^2 (canonical
-  units in `inst/references/covariate-columns.md`) and the
+  units in `data-raw/registers/covariates/`) and the
   `covariateData[[CRCL]]$notes` field records the unit clarification.
 - **Fixed allometric exponents.** The four allometric exponents in the
   model (1 for Vc and Vp, 0.75 for Q and CL) were fixed a priori per

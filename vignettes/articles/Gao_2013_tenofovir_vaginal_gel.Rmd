@@ -41,7 +41,7 @@ rxode2::rxode(mod)$reference
 
 No subjects were fitted. The geometry and the diffusion / partition parameters
 come from in vitro and ex vivo human cervico-vaginal tissue measurements; the
-three first-order loss-rate constants (`kD`, `kB`, `kL`) were fitted by the
+three first-order loss-rate constants (`kD`, `kB`, `kel`) were fitted by the
 authors (Nelder-Mead) to single-dose human vaginal PK from the CONRAD study
 (Schwartz 2011), and the model was then compared against the MTN-001
 daily-dosing biopsy data.
@@ -99,15 +99,15 @@ combined 3 mm depth) concentrations, and the plasma concentration `Cc`.
 | Interface and zero-flux boundary conditions | -- | -- | Eq. 2a-g |
 | Blood mass balance | -- | -- | Eq. 3a |
 | Net surface area | `sa_mucosa` | 100 cm^2 | Methods (Geometry) |
-| Gel half-thickness | `hG` | 0.04 cm | Table 1 |
-| Epithelium thickness | `hE` | 0.02 cm | Table 1 |
-| Stroma thickness | `hS` | 0.28 cm | Table 1 |
-| Gel diffusion coefficient | `DG` | 6e-6 cm^2/s | Table 1 |
-| Epithelium diffusion coefficient | `DE` | 5e-8 cm^2/s | Table 1 |
-| Stroma diffusion coefficient | `DS` | 5e-8 cm^2/s | Table 1 |
+| Gel half-thickness | `thickness_gel_half_layer` | 0.04 cm | Table 1 |
+| Epithelium thickness | `thickness_epithelium` | 0.02 cm | Table 1 |
+| Stroma thickness | `thickness_stroma` | 0.28 cm | Table 1 |
+| Gel diffusion coefficient | `diffusivity_gel` | 6e-6 cm^2/s | Table 1 |
+| Epithelium diffusion coefficient | `diffusivity_epithelium` | 5e-8 cm^2/s | Table 1 |
+| Stroma diffusion coefficient | `diffusivity_stroma` | 5e-8 cm^2/s | Table 1 |
 | Gel dilution / leakage loss | `kD` | 0.551 1/h | Table 1 (fitted) |
 | Stroma-to-blood loss | `kB` | 0.122 1/h | Table 1 (fitted) |
-| Blood loss | `kL` | 1.19 1/h | Table 1 (fitted) |
+| Blood loss | `kel` | 1.19 1/h | Table 1 (fitted) |
 | Loaded gel concentration | `C0` | 1e7 ng/mL | Table 1 (see Errata) |
 | Blood volume of distribution | `VB` | 75 L | Table 1 |
 
@@ -230,7 +230,7 @@ ggplot(pf, aes(depth, conc, colour = time)) +
 # Table 3: effect of epithelial thickness
 
 Thicker epithelium delays delivery to the stroma, so `tmax` increases strongly
-with `hE`. The article couples each epithelial thickness to a change in gel
+with `thickness_epithelium`. The article couples each epithelial thickness to a change in gel
 dilution: the text states "kD halved for he = 100 um and doubled for he = 400
 um", but its own Table 3 `tmax` values are reproduced only with the **opposite**
 pairing (he = 100 um with `kD` doubled, he = 400 um with `kD` halved), which is
@@ -238,8 +238,8 @@ what the summary sentence "as epithelial thickness increases and vaginal fluid
 dilution decreases" describes. We use the data-consistent pairing.
 
 ```{r table3}
-variant <- function(hE, k_gel_dilution) {
-  s <- solve_std(params = c(hE = hE, k_gel_dilution = k_gel_dilution))
+variant <- function(thickness_epithelium, k_gel_dilution) {
+  s <- solve_std(params = c(thickness_epithelium = thickness_epithelium, k_gel_dilution = k_gel_dilution))
   st <- nca_summary(s, "Cstroma")
   c(tmax = unname(st["tmax"]), Cmax = unname(st["Cmax"]))
 }

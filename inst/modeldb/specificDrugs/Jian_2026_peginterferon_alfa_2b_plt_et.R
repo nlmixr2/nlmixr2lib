@@ -30,7 +30,7 @@ Jian_2026_peginterferon_alfa_2b_plt_et <- function() {
   compartmentData <- list(
     depot = list(analyte = "peginterferon alfa-2b", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(analyte = "peginterferon alfa-2b", units = "ug", specimen = "plasma", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "type I interferon receptor (IFNAR)",
       units = "ug/L",
       specimen = "not applicable",
@@ -93,7 +93,7 @@ Jian_2026_peginterferon_alfa_2b_plt_et <- function() {
     lkint <- fixed(log(0.0827)); label("Internalization rate constant of the drug-receptor complex (1/h)") # Jian 2025 Table 2 final model kint = 0.0827 /h
     lkdeg <- fixed(log(0.544)); label("First-order IFN-receptor degradation rate constant (1/h)") # Jian 2025 Table 2 final model kdeg = 0.544 /h (fixed there too)
     lkd <- fixed(log(0.0493)); label("Quasi-equilibrium dissociation constant KD (ug/L)") # Jian 2025 Table 2 final model KD = 0.0493 ug/L (fixed there too)
-    lkdes <- fixed(log(0.0068)); label("Exponential decay rate of IFN-receptor synthesis kR (1/day)") # Jian 2025 Table 2 final model kR = 0.0068 /day; /24 applied in model()
+    lkdecay_ksyn <- fixed(log(0.0068)); label("Exponential decay rate of IFN-receptor synthesis kR (1/day)") # Jian 2025 Table 2 final model kR = 0.0068 /day; /24 applied in model()
     cov_crcl_cl <- fixed(0.00504); label("Linear coefficient of CrCL on CL/F, centred at 110.38 mL/min (1/(mL/min))") # Jian 2025 Table 2 = 0.00504; linear form per the Jian 2025 Data S2 control stream
     cov_chb_ka <- fixed(-0.405); label("Linear fractional effect of CHB disease status on ka (unitless)") # Jian 2025 Table 2 theta CHB on ka = -0.405
 
@@ -113,7 +113,7 @@ Jian_2026_peginterferon_alfa_2b_plt_et <- function() {
     # the CHB estimate (Table 2).
     lrbase <- log(764); label("Baseline platelet count PLT0, ET real-world median (10^9/L)") # Jian 2026 Results 'Extrapolation of the PK/PD relationship': ET median PLT 764 x10^9/L (= Table 1 RWD median 764); replaces the CHB Table 2 PLT0 of 180
     lmtt <- log(279); label("Mean transit time MTT = 4 / ktr (h)") # Jian 2026 Table 2 PLT model: MTT = 279 h (RSE 2.1%; bootstrap median 279, 95% CI 270-288)
-    lgamma <- fixed(log(0.23)); label("Feedback exponent gamma on (PLT0 / PLT) (unitless)") # Jian 2026 Table 2 PLT model: gamma = 0.23 fixed (footnote a: fixed from literature, refs 25-26)
+    lpow_feedback <- fixed(log(0.23)); label("Feedback exponent gamma on (PLT0 / PLT) (unitless)") # Jian 2026 Table 2 PLT model: gamma = 0.23 fixed (footnote a: fixed from literature, refs 25-26)
     lemax <- log(0.197); label("Maximum fractional inhibition of stem-cell proliferation Emax (unitless)") # Jian 2026 Table 2 PLT model: Emax = 0.197 (RSE 8.9%; bootstrap median 0.196, 95% CI 0.167-0.228)
     lec50 <- log(4010); label("Total Pegbing concentration at half-maximal inhibition EC50 (pg/mL)") # Jian 2026 Table 2 PLT model: EC50 = 4,010 pg/mL (RSE 22.6%; bootstrap median 3,971, 95% CI 2,415-5,562)
 
@@ -140,29 +140,29 @@ Jian_2026_peginterferon_alfa_2b_plt_et <- function() {
     kint <- exp(lkint + etalkint)
     kdeg <- exp(lkdeg)
     kd <- exp(lkd)
-    kdes <- exp(lkdes)
+    kdecay_ksyn <- exp(lkdecay_ksyn)
 
     # Receptor synthesis decays from the start of treatment (Jian 2025 Data
     # S2: KSYN = REC0*KDEG*EXP(-THETA(9)*TIME)); kdes is per day, t in hours.
-    ksyn <- kdeg * rbase_target * exp(-kdes * t / 24)
+    ksyn <- kdeg * rbase_target * exp(-kdecay_ksyn * t / 24)
 
-    ctot <- central / vc
-    qecore <- ctot - total_target - kd
-    cfree <- 0.5 * (qecore + sqrt(qecore * qecore + 4 * kd * ctot))
-    bound <- ctot - cfree
+    Cc_total <- central / vc
+    qecore <- Cc_total - target_total - kd
+    Cc_unbound <- 0.5 * (qecore + sqrt(qecore * qecore + 4 * kd * Cc_total))
+    Cc_bound <- Cc_total - Cc_unbound
 
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl * cfree - kint * bound * vc
-    d/dt(total_target) <- ksyn - kdeg * total_target - (kint - kdeg) * bound
-    total_target(0) <- rbase_target
+    d/dt(central) <- ka * depot - cl * Cc_unbound - kint * Cc_bound * vc
+    d/dt(target_total) <- ksyn - kdeg * target_total - (kint - kdeg) * Cc_bound
+    target_total(0) <- rbase_target
 
     # Total plasma Pegbing (the ELISA-measured quantity of Jian 2025), ug/L.
-    Cc <- ctot
+    Cc <- Cc_total
 
     # ================= Platelet layer (Jian 2026 Supplementary Method 1) =
     rbase <- exp(lrbase + etalrbase)
     mtt <- exp(lmtt)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     emax <- exp(lemax)
     ec50 <- exp(lec50 + etalec50)
 
@@ -177,7 +177,7 @@ Jian_2026_peginterferon_alfa_2b_plt_et <- function() {
     edrug <- 1 - emax * cpg / (ec50 + cpg)
 
     # Eqs. 1-5 (Eq. 5 prints dPLT/dt on the left for the Circ state).
-    d/dt(prol) <- ktr * prol * (rbase / circ)^gamma * edrug - ktr * prol
+    d/dt(prol) <- ktr * prol * (rbase / circ)^pow_feedback * edrug - ktr * prol
     d/dt(transit1) <- ktr * (prol - transit1)
     d/dt(transit2) <- ktr * (transit1 - transit2)
     d/dt(transit3) <- ktr * (transit2 - transit3)

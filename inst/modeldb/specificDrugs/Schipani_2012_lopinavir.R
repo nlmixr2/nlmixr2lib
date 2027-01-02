@@ -34,7 +34,7 @@ Schipani_2012_lopinavir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (521TT homozygous wild-type)",
-      notes = "Time-fixed germline genotype. Schipani 2012 genotyped only the SLCO1B1 521T>C (rs4149056) SNP and did not phase the 388A>G (rs2306283) variant, so *5 (521T>C alone) and *15 (388A>G + 521T>C) carriers are pooled in this indicator; recorded under SLCO1B1_HAP15_HET per the canonical's documented pooling rule for Ide-style extractions (see inst/references/covariate-columns.md). Paper effect equation (p. 1311): CL = CL0 + theta_HET * HET + theta_HOM * HOM, with HET = 1 for 521TC. Distribution in the Liverpool cohort (Methods p. 863): 73 of 375 (19.5%) heterozygous 521TC.",
+      notes = "Time-fixed germline genotype. Schipani 2012 genotyped only the SLCO1B1 521T>C (rs4149056) SNP and did not phase the 388A>G (rs2306283) variant, so *5 (521T>C alone) and *15 (388A>G + 521T>C) carriers are pooled in this indicator; recorded under SLCO1B1_HAP15_HET per the canonical's documented pooling rule for Ide-style extractions (see data-raw/registers/covariates/). Paper effect equation (p. 1311): CL = CL0 + theta_HET * HET + theta_HOM * HOM, with HET = 1 for 521TC. Distribution in the Liverpool cohort (Methods p. 863): 73 of 375 (19.5%) heterozygous 521TC.",
       source_name = "HET (= 1 for 521TC)"
     ),
     SLCO1B1_HAP15_HOM = list(

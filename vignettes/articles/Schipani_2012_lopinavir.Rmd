@@ -49,7 +49,7 @@ that distinguishes the *5 and *15 haplotypes was not phased, so the
 packaged model records 521C-carrier status under the canonical
 `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM` indicators with the documented
 *5+*15 pooling rule (see the H3 entries in
-`inst/references/covariate-columns.md`).
+`data-raw/registers/covariates/`).
 
 The same information is available programmatically via
 `readModelDb("Schipani_2012_lopinavir")$population`.
@@ -328,7 +328,7 @@ ordering is the load-bearing genotype-effect signature of the paper.
   documented pooling rule in the canonical's notes (Ide-style
   extractions that pool *5 with *15 should record their values under
   these canonicals with the pooling rule noted -- see the H3 entries
-  in `inst/references/covariate-columns.md`). Effect magnitudes
+  in `data-raw/registers/covariates/`). Effect magnitudes
   therefore reflect 521C-carrier status, not strictly *15 haplotype
   carriers.
 - **Body weight as time-fixed.** The Liverpool TDM registry data

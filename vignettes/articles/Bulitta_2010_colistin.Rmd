@@ -54,7 +54,7 @@ The structural model (Bulitta 2010 Figure 1) has three pieces:
    R = least-susceptible) plus a lag compartment that initially holds the
    susceptible cells. The lag compartment has no growth and no natural death
    but IS subject to colistin killing and signal-molecule inhibition; a
-   first-order rate constant `klag` transfers cells from the lag compartment
+   first-order rate constant `kgrow_lag` transfers cells from the lag compartment
    into the replicating susceptible compartment. Each replicating
    subpopulation X (in S, I, R) grows via a saturable Michaelis-Menten-style
    function with maximal velocity VGmax_X and half-saturation density CFUm,
@@ -98,7 +98,7 @@ for those strains).
 | t1/2(kg,low CFU)_I | `t12_kg_low_i` | 28.7 | 21.7 | 24.8 | min | Table 1 |
 | t1/2(kg,low CFU)_R | `t12_kg_low_r` | 62.4 | 86.8 | 76.2 | min | Table 1 |
 | kd (FIXED)         | `kd_nat`       | 0.3 | 0.3 | 0.3 | 1/h | Table 1 footnote (a) |
-| t1/2(klag)         | `t12_klag`     | 1.31 | 1.36 | 0.967 | h | Table 1 |
+| t1/2(klag)         | `thalf_grow_lag`     | 1.31 | 1.36 | 0.967 | h | Table 1 |
 | log10 POPmax       | `log10_popmax` | 9.59 | 9.68 | 9.16 | log10 CFU/mL | Table 1 |
 | log10 CFUo (10^6)  | `log10_cfu0`   | 6.17 | 6.35 | 6.17 | log10 CFU/mL | Table 1 (Log10 CFUo,6) |
 | log10 FrI          | `log10_fr_i`   | -3.43 | -3.97 | -4.93 | log10 fraction | Table 1 |
@@ -113,9 +113,9 @@ for those strains).
 | Kd Cations (FIXED) | `kdiss_cation` | 200 | 200 | 200 | umol/L | Methods + Table 1 footnote (g) |
 | Kd Colistin (FIXED)| `kdiss_colistin` | 0.3 | 0.3 | 0.3 | umol/L | Methods + Table 1 footnote (g) |
 | Mm colistin (FIXED)| `mw_colistin`  | 1.163 | 1.163 | 1.163 | mg/umol | Methods, after Eq. 1 |
-| k2S                | `lk2s`         | 5.72 | 7.88 | 10.4 | L/(mg*h) | Table 1 |
-| k2I                | `lk2i`         | 0.369 | 0.627 | 0.522 | L/(mg*h) | Table 1 |
-| k2R                | `lk2r`         | 0.00210 | 0.00573 | 0.00312 | L/(mg*h) | Table 1 |
+| k2S                | `lkkill_bact_s`         | 5.72 | 7.88 | 10.4 | L/(mg*h) | Table 1 |
+| k2I                | `lkkill_bact_i`         | 0.369 | 0.627 | 0.522 | L/(mg*h) | Table 1 |
+| k2R                | `lkkill_bact_r`         | 0.00210 | 0.00573 | 0.00312 | L/(mg*h) | Table 1 |
 | Residual SD_CFU    | `addSd`        | 0.474 | 0.478 | 0.478 | log10 CFU/mL | Table 1 footnote (h) |
 
 Governing equations (Bulitta 2010 Eqs. 1-10) implemented in `model()`:

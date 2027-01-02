@@ -51,7 +51,7 @@ Every parameter and equation traces back to either the Asimus 2007 plasma re-est
 | `lka = log(0.09)` -- k_a (1/h) | 0.09 | Asimus 2007 Table 2 (RSE 13%) |
 | `lvc = log(26.1)` -- V_S (L) | 26.1 | Asimus 2007 Table 2 (RSE 15%) |
 | `lkdeg = log(log(2)/94)` -- k_ENZ (1/h) | 0.00737 | Asimus 2007 Table 2: t_half_ENZ = 94 h (RSE 27%) |
-| `lkpout = log(1/2.0)` -- k_PRE (1/h) | 0.5 | Asimus 2007 Table 2: MIT = 2.0 h (RSE 43%) |
+| `lkout_precursor = log(1/2.0)` -- k_PRE (1/h) | 0.5 | Asimus 2007 Table 2: MIT = 2.0 h (RSE 43%) |
 | `s_ind = 0.045` -- S_IND (mL/ng) | 0.045 | Asimus 2007 Table 2: S_IND = 0.045 ('1/ng' as printed; see Assumptions and deviations below) |
 | `fu = fixed(0.14)` -- f_u | 0.14 (fixed) | Asimus 2007 Table 2 (FIXED); Gordi 2005 ref [18] |
 | `v_liver = fixed(1)` -- V_H (L) | 1 (fixed) | Gordi 2005 Methods and Figure 2 caption (V_H fixed at 1 L) |
@@ -63,13 +63,13 @@ Every parameter and equation traces back to either the Asimus 2007 plasma re-est
 | ODE: `d/dt(depot) = -ka * depot` | -- | Gordi 2005 implicit gut absorption (Eq. 1 source) |
 | ODE: `d/dt(liver) = ka * depot - Q_H * C_H + k_SH * central` | -- | Gordi 2005 Eq. 1 |
 | ODE: `d/dt(central) = Q_H * F_H * C_H - k_SH * central` | -- | Gordi 2005 Eq. 6 |
-| ODE: `d/dt(precursor1) = kdeg * (1 + s_ind * C_H_ngmL) - kpout * precursor1` | -- | Gordi 2005 Eq. 10 (with the concentration-based interpretation of S_IND; see Assumptions and deviations) |
-| ODE: `d/dt(enzyme) = kpout * precursor1 - kdeg * enzyme` | -- | Gordi 2005 Eq. 11 |
+| ODE: `d/dt(precursor1) = kdeg * (1 + s_ind * C_H_ngmL) - kout_precursor * precursor1` | -- | Gordi 2005 Eq. 10 (with the concentration-based interpretation of S_IND; see Assumptions and deviations) |
+| ODE: `d/dt(enzyme) = kout_precursor * precursor1 - kdeg * enzyme` | -- | Gordi 2005 Eq. 11 |
 | Time-varying intrinsic clearance: `cl_int_t = vmax * enzyme / (km + C_H)` | -- | Gordi 2005 Eq. 2 rewritten in V_max parameterisation |
 | Well-stirred extraction: `E_H = cl_int_t * fu / (Q_H + cl_int_t * fu)` | -- | Gordi 2005 Eq. 3 |
 | Hepatic escape fraction: `F_H = 1 - E_H` | -- | Gordi 2005 Eq. 5 |
 | `k_SH = Q_H / V_S` | -- | Gordi 2005 'transfer rate constant kSH of artemisinin from the sampling compartment to the hepatic compartment was estimated as QH/VS' |
-| Initial condition `precursor1(0) = kdeg / kpout` | -- | Gordi 2005: 'The amount of precursor in the preinduced state was set to k_ENZ / k_PRE' |
+| Initial condition `precursor1(0) = kdeg / kout_precursor` | -- | Gordi 2005: 'The amount of precursor in the preinduced state was set to k_ENZ / k_PRE' |
 | Initial condition `enzyme(0) = 1` | -- | Gordi 2005: 'The amount of enzyme was set to 1 for the preinduced state' |
 | Plasma concentration scaling `Cc = central / vc * 1000` (mg/L -> ng/mL) | -- | Asimus 2007 Table 1 sampling reported in ng/mL; conversion routine matching Birgersson 2016 artemisinin sibling extraction |
 

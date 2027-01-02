@@ -1,0 +1,9 @@
+names:
+- cytosol
+role: The cytosolic space within a cell or tissue.
+example_models:
+- Aulin_2022_ciprofloxacin_pbpk.R
+- Cruikshank_2026_estradiol_qsp.R
+- Kolli_2022_chloroquine_mouse_ipml.R
+gloss: 'place word: cytosol'
+section: Sub-organ and subcellular spaces

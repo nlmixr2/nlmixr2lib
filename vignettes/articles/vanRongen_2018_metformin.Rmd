@@ -318,7 +318,7 @@ several apparent absorption outliers), not percentile-based envelopes.
   `c(White = 100)`.
 - **WT_excess and WT_for_age_and_length not in covariate register.** The
   alternative "Excess weight covariate model" requires these two
-  covariates which are not present in `inst/references/covariate-columns.md`.
+  covariates which are not present in `data-raw/registers/covariates/`.
   This file does not register them because it implements the linear-TBW
   form which only needs the canonical `WT`. If the excess-weight form
   is ever extracted, the two covariates must be added to the register

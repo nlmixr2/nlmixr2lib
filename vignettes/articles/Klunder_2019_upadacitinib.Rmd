@@ -69,7 +69,7 @@ were estimated (each has a %RSE and a bootstrap 95% CI), so none is wrapped in
 | `lvp` | 68.0 L | Table 3, `Vp/F (L)` (%RSE 7.2) |
 | `lka_er` | 0.0523 1/h | Table 3, `Extended-release Ka (1/h)` (%RSE 6.0) |
 | `ltlag_er` | 0.154 h | Table 3, `Extended-release absorption lag time (h)` (%RSE 7.7) |
-| `logitffo` | logit(0.255) | Complement of Table 3, `Fraction of extended-release dose absorbed through zero-order process (%)` = 74.5 (%RSE 1.7) |
+| `logitf_first_order` | logit(0.255) | Complement of Table 3, `Fraction of extended-release dose absorbed through zero-order process (%)` = 74.5 (%RSE 1.7) |
 | `ld2` | 3.29 h | Table 3, `Zero-order infusion duration (h)` (%RSE 1.7) |
 | `lka_ir` | 2.77 1/h | Table 3, `Immediate-release Ka (1/h)` (%RSE 7.4) |
 | `ltlag_ir` | 0.200 h | Table 3, `Immediate-release absorption lag time (h)` (%RSE 3.9) |

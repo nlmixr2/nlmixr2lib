@@ -78,10 +78,10 @@ Chen_2014_nab_paclitaxel <- function() {
     lvp   <- log(1650);   label("V2: first peripheral volume of distribution (L)")                       # Table 2: V2 = 1650 L (95% CI 1396-1935; RSE 7.9%)
     lvp2  <- log(75.4);   label("V3: second peripheral volume of distribution (L)")                      # Table 2: V3 = 75.4 L (95% CI 59.8-99.1; RSE 11.7%)
     lq2   <- log(41.6);   label("Q2: linear intercompartmental clearance central<->peripheral2 (L/h)")   # Table 2: Q2 = 41.6 L/h (95% CI 35.1-50.0; RSE 8.5%)
-    lvmtr <- log(325000); label("VMTR: maximum saturable distribution rate central<->peripheral1 (ug/h)") # Table 2: VMTR = 325000 ug/h (95% CI 190694-540445; RSE 25.8%)
-    lkmtr <- log(4260);   label("KMTR: concentration at half-maximal distribution rate (ug/L)")          # Table 2: KMTR = 4260 ug/L (95% CI 2210-7910; RSE 33.1%)
+    lvmax_peripheral1 <- log(325000); label("VMTR: maximum saturable distribution rate central<->peripheral1 (ug/h)") # Table 2: VMTR = 325000 ug/h (95% CI 190694-540445; RSE 25.8%)
+    lkm_peripheral1 <- log(4260);   label("KMTR: concentration at half-maximal distribution rate (ug/L)")          # Table 2: KMTR = 4260 ug/L (95% CI 2210-7910; RSE 33.1%)
     lvmax <- log(8070);   label("VMEL: maximum elimination rate from central compartment (ug/h)")        # Table 2: VMEL = 8070 ug/h (95% CI 6500-9836; RSE 10.1%)
-    lkmel <- log(40.2);   label("KMEL: concentration at half-maximal elimination rate (ug/L)")           # Table 2: KMEL = 40.2 ug/L (95% CI 24.9-58.9; RSE 20.0%)
+    lkm_elimination <- log(40.2);   label("KMEL: concentration at half-maximal elimination rate (ug/L)")           # Table 2: KMEL = 40.2 ug/L (95% CI 24.9-58.9; RSE 20.0%)
 
     # ---- Covariate effects on PK ----
     # Albumin on VMEL: power model centred at the PK-population median albumin 3.9 g/dL
@@ -99,7 +99,7 @@ Chen_2014_nab_paclitaxel <- function() {
     # The 16.7% IIV on the WB / plasma ratio is not encoded here -- see population$notes.
     etalvc   ~ log(1 + 0.467^2)
     etalvp   ~ log(1 + 0.255^2)
-    etalvmtr ~ log(1 + 0.267^2)
+    etalvmax_peripheral1 ~ log(1 + 0.267^2)
     etalvmax ~ log(1 + 0.223^2)
 
     # ---- PK residual error (Chen 2014 Table 2 'Residual variability' block) ----
@@ -120,7 +120,7 @@ Chen_2014_nab_paclitaxel <- function() {
     lmtt    <- log(117);     label("MTT: mean transit time Prol->Circ (h)")                                # Table 2: MTT = 117 h (95% CI 109-125; RSE 3.4%)
     lslope  <- log(0.00253); label("Slope: linear drug-effect slope on proliferation (1/(ng/mL))")          # Table 2: Slope = 0.00253 ng/mL^-1 (95% CI 0.00216-0.00290; RSE 7.47%)
     lrbase   <- log(4.28);    label("BASE: baseline circulating ANC (10^9 cells/L)")                        # Table 2: Baseline ANC = 4.28 x 10^9/L (95% CI 3.94-4.62; RSE 4.09%)
-    lgamma  <- log(0.187);   label("gamma: feedback exponent on (BASE / Circ) (unitless)")                 # Table 2: Feedback parameter = 0.187 (95% CI 0.171-0.203; RSE 4.44%)
+    lpow_feedback  <- log(0.187);   label("gamma: feedback exponent on (BASE / Circ) (unitless)")                 # Table 2: Feedback parameter = 0.187 (95% CI 0.171-0.203; RSE 4.44%)
 
     # ---- Covariate effects on PD ----
     # Age on Slope: dichotomous AGE >= 65 indicator, multiplicative form
@@ -166,10 +166,10 @@ Chen_2014_nab_paclitaxel <- function() {
     vp   <- exp(lvp   + etalvp)
     vp2  <- exp(lvp2)
     q2   <- exp(lq2)
-    vmtr <- exp(lvmtr + etalvmtr)
-    kmtr <- exp(lkmtr)
+    vmax_peripheral1 <- exp(lvmax_peripheral1 + etalvmax_peripheral1)
+    km_peripheral1 <- exp(lkm_peripheral1)
     vmax <- exp(lvmax + etalvmax) * (alb_gdL / 3.9)^cov_alb_vmax
-    kmel <- exp(lkmel)
+    km_elimination <- exp(lkm_elimination)
 
     # Concentrations driving the saturable processes (ug/L = ng/mL)
     Cc  <- central     / vc
@@ -178,11 +178,11 @@ Chen_2014_nab_paclitaxel <- function() {
 
     # Saturable Michaelis-Menten flux from central to peripheral1 (mass conservation: the
     # symmetric reverse flux is VMTR * Cp1 / (KMTR + Cp1)).
-    rate_mtr_out <- vmtr * Cc  / (kmtr + Cc)
-    rate_mtr_in  <- vmtr * Cp1 / (kmtr + Cp1)
+    rate_mtr_out <- vmax_peripheral1 * Cc  / (km_peripheral1 + Cc)
+    rate_mtr_in  <- vmax_peripheral1 * Cp1 / (km_peripheral1 + Cp1)
 
     # Saturable Michaelis-Menten elimination from central
-    rate_elim <- vmax * Cc / (kmel + Cc)
+    rate_elim <- vmax * Cc / (km_elimination + Cc)
 
     # Linear intercompartmental flux central <-> peripheral2 (Q2 in L/h)
     rate_q2_out <- q2 * Cc
@@ -197,7 +197,7 @@ Chen_2014_nab_paclitaxel <- function() {
     mtt   <- exp(lmtt   + etalmtt)
     slope <- exp(lslope + etalslope) * (1 + cov_age_slope * age_gte65)
     rbase  <- exp(lrbase  + etalrbase)  * (alb_gdL / 4.0)^cov_alb_rbase
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
 
     # Transit-rate constant for the Friberg chain: KTR = (n + 1) / MTT with n = 3
     ktr <- 4 / mtt
@@ -208,7 +208,7 @@ Chen_2014_nab_paclitaxel <- function() {
     edrug <- slope * Cc
 
     # Feedback from circulating cells (Friberg 2002 form)
-    feedback <- (rbase / circ)^gamma
+    feedback <- (rbase / circ)^pow_feedback
 
     # ---- PD ODE system (Friberg 2002 myelosuppression chain) ----
     # precursor1 = Prol (proliferating pool); precursor2..4 = M1..M3 (maturation chain).

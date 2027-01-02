@@ -335,7 +335,7 @@ Galileya_2023_pyrazinamide <- function() {
     alag(depot) <- tlag
 
     Cc <- central / vc * cov_assay_lab_india_cc^ASSAY_LAB_INDIA
-    addSd_tot <- addSd + cov_sample_predose_addsd * SAMPLE_PREDOSE
-    Cc ~ add(addSd_tot) + prop(propSd)
+    addSd_total <- addSd + cov_sample_predose_addsd * SAMPLE_PREDOSE
+    Cc ~ add(addSd_total) + prop(propSd)
   })
 }

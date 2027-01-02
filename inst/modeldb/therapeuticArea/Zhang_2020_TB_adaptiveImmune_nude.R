@@ -22,7 +22,7 @@ Zhang_2020_TB_adaptiveImmune_nude <- function() {
     "doi:10.1128/AAC.01727-19."
   )
   vignette <- "Zhang_2020_TB_adaptiveImmune"
-  paper_specific_parameters <- c("b50", "binoc", "t50")
+  paper_specific_parameters <- c("log10_cfu50_immune", "binoc", "t50")
   units <- list(
     time = "day",
     dosing = "n/a (the aerosol inoculum is set as the bact initial condition, not a dose)",
@@ -68,13 +68,13 @@ Zhang_2020_TB_adaptiveImmune_nude <- function() {
     # --- Bacterial replication and death (Table 1, athymic nude; equation 1) ---
     kgrow_bacteria <- 1.14
     label("Bacterial replication rate constant Kg (1/day)") # Table 1 (nude): Kg = 1.14 (RSE 5%)
-    kd <- fixed(0.41)
+    kdeath_bacteria <- fixed(0.41)
     label("Bacterial natural death rate constant Kd (1/day)") # Table 1: Kd fixed to literature 0.41 1/day (ref 29)
 
     # --- CFU-dependent adaptive immune effect (sigmoid of bacterial load) ---
     imax_b <- 0.0901
     label("Maximal CFU-dependent adaptive immune inhibition KB (fraction)") # Table 1 (nude): KB = 9.01% (RSE 15%)
-    b50 <- 4.65
+    log10_cfu50_immune <- 4.65
     label("Bacterial load at half-maximal CFU-dependent immune effect B50 (log10 CFU)") # Table 1 (nude): B50 = 4.65 log10 CFU (RSE 13%)
     hill_b <- 1
     label("Steepness of the CFU-dependent immune sigmoid gammaB (unitless)") # Not in Table 1 for nude; set to Hill initial value 1 (reproduces Fig 5 red curve)
@@ -95,13 +95,13 @@ Zhang_2020_TB_adaptiveImmune_nude <- function() {
   model({
     # Equation 3 (Zhang 2020); see the BALB/c companion for the derivation of
     # the Hill-of-linear-count form of the CFU-dependent immune sigmoid.
-    cfu50 <- 10^b50
+    cfu50 <- 10^log10_cfu50_immune
     bpos <- max(bact, 1e-6)
     imm_cfu <- imax_b * bpos^hill_b / (cfu50^hill_b + bpos^hill_b)
     imm_time <- imax_t * t^hill_t / (kgrow_t50^hill_t + t^hill_t)
 
     bact(0) <- 10^binoc
-    d/dt(bact) <- kgrow_bacteria * bact * (1 - imm_cfu) * (1 - imm_time) - kd * bact
+    d/dt(bact) <- kgrow_bacteria * bact * (1 - imm_cfu) * (1 - imm_time) - kdeath_bacteria * bact
 
     log_cfu <- log10(bact)
   })

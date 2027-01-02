@@ -69,7 +69,7 @@ Zhong_2026_abatacept <- function() {
       notes = "Zhong 2026 codes a JIA-vs-non-JIA disease indicator (JIA = 1 if pJIA, 0 otherwise). Both JIA studies in the analysis (IM101033, IM101301) are polyarticular JIA per Supplementary Table S1, so JIA = pJIA in this dataset. The covariate enters the bioavailability model only (additive on the logit scale: `logit_F = logit_F_TV + 3.08 * DIS_PJIA + ...`); pJIA patients have substantially higher SC bioavailability than the non-pJIA reference (logit_F shifts from 1.21 at the reference to ~4.29 in pJIA, i.e. F_abs ~ 0.77 -> ~0.987). The F1 sub-model and all F1-covariate effects are fixed in Zhong 2026 to the final estimates from a previously developed internal abatacept JIA PPK model (Methods text). Values are identical to Gandhi 2021 Table 2 for F1, weight-on-F1, age-on-F1, JIA-on-F1, and IIV on F1, suggesting the internal model is the published Gandhi 2021 model or a closely related variant.",
       source_name = "JIA"
     ),
-    HSCT_URD_7OF8 = list(
+    HCT_URD_7OF8 = list(
       description = "Hematopoietic stem cell transplant from a 7-of-8 HLA-matched unrelated donor (single-allele mismatch); 1 = yes, 0 = otherwise",
       units = "(binary)",
       type = "binary",
@@ -77,7 +77,7 @@ Zhong_2026_abatacept <- function() {
       notes = "Zhong 2026 Table 2 / Figure 1: 'Cohort 7/8' from the ABA2 trial (Study IM101311), encoding patients receiving HSCT from a single-allele-mismatched URD. Exponential coefficient -0.326 on CL: HSCT_URD_7OF8 = 1 patients have ~28% lower CL than the reference complement (clinically relevant per Zhong 2026 Discussion). No effect on VC, VP, or KA. The 7-of-8 cohort represents a higher GvHD-risk population because of the single-allele HLA mismatch; the underlying disease biology of the CL effect is not characterized.",
       source_name = "COHORT7"
     ),
-    HSCT_URD_8OF8 = list(
+    HCT_URD_8OF8 = list(
       description = "Hematopoietic stem cell transplant from an 8-of-8 HLA-matched unrelated donor (full match); 1 = yes, 0 = otherwise",
       units = "(binary)",
       type = "binary",
@@ -167,10 +167,10 @@ Zhong_2026_abatacept <- function() {
           (WT / 67.9)^cov_wt_cl *
           (AST / 20)^cov_ast_cl *
           (CRCL / 103)^cov_crcl_cl *
-          exp(SEXF * cov_sexf_cl + HSCT_URD_7OF8 * cov_co7_cl + HSCT_URD_8OF8 * cov_co8_cl)
+          exp(SEXF * cov_sexf_cl + HCT_URD_7OF8 * cov_co7_cl + HCT_URD_8OF8 * cov_co8_cl)
     vc <- exp(lvc + etalvc) *
           (WT / 67.9)^cov_wt_vc *
-          exp(SEXF * cov_sexf_vc + HSCT_URD_8OF8 * cov_co8_vc)
+          exp(SEXF * cov_sexf_vc + HCT_URD_8OF8 * cov_co8_vc)
     q  <- exp(lq)
     vp <- exp(lvp + etalvp) * (WT / 67.9)^cov_wt_vp
 

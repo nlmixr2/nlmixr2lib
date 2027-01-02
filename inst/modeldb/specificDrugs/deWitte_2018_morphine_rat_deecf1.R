@@ -126,7 +126,7 @@ deWitte_2018_morphine_rat_deecf1 <- function() {
     # dataset, same ECF structure, which S1 calls 'the original one
     # compartment ECF model'), converted with the morphine free-base molar
     # mass 285.34 g/mol: 9.92 * 1000 / 285.34 = 34.77 nM.
-    lc50 <- fixed(log(9.92 * 1000 / 285.34)); label("Plasma concentration giving half-maximal saturable influx, C50 (nM)") # Groenendaal 2007 Table 3 (non-paper provenance; see vignette Errata)
+    lkm_influx_bbb <- fixed(log(9.92 * 1000 / 285.34)); label("Plasma concentration giving half-maximal saturable influx, C50 (nM)") # Groenendaal 2007 Table 3 (non-paper provenance; see vignette Errata)
 
     # ------------------------------------------------------------------
     # EEG PD -- Table 7, column 'DEECF1 direct effect' (OFV 26284.0,
@@ -192,10 +192,10 @@ deWitte_2018_morphine_rat_deecf1 <- function() {
     kdiff_bbb <- exp(lkdiff_bbb + etalkdiff_bbb)
     kefflux_bbb <- exp(lkefflux_bbb)
     NstarMax <- exp(lnstar_max + etalnstar_max)
-    c50 <- exp(lc50)
+    km_influx_bbb <- exp(lkm_influx_bbb)
 
     d/dt(brain_ecf) <- kdiff_bbb * (Cc - brain_ecf) +
-      NstarMax * Cc / (c50 + Cc) -
+      NstarMax * Cc / (km_influx_bbb + Cc) -
       kefflux_bbb * brain_ecf
 
     Cbrain_ecf <- brain_ecf

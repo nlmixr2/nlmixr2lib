@@ -123,8 +123,8 @@ Wickramasinghe_2025_pamiparib <- function() {
     # ============================================================
     addSd     <- fixed(0); label("Additive residual SD on total plasma Cc; not reported by the source (mg/L)")           # Section 2.2.1 Equation (1): combined error g = a + b*f; a not reported
     propSd    <- fixed(0); label("Proportional residual SD on total plasma Cc; not reported by the source (fraction)")   # Section 2.2.1 Equation (1): combined error g = a + b*f; b not reported
-    addSd_Cu  <- fixed(0); label("Additive residual SD on unbound plasma Cu; not reported by the source (mg/L)")         # Section 2.2.1 Equation (1) applied to the unbound observations; a not reported
-    propSd_Cu <- fixed(0); label("Proportional residual SD on unbound plasma Cu; not reported by the source (fraction)") # Section 2.2.1 Equation (1) applied to the unbound observations; b not reported
+    addSd_Cc_unbound  <- fixed(0); label("Additive residual SD on unbound plasma Cu; not reported by the source (mg/L)")         # Section 2.2.1 Equation (1) applied to the unbound observations; a not reported
+    propSd_Cc_unbound <- fixed(0); label("Proportional residual SD on unbound plasma Cu; not reported by the source (fraction)") # Section 2.2.1 Equation (1) applied to the unbound observations; b not reported
   })
 
   model({
@@ -149,9 +149,9 @@ Wickramasinghe_2025_pamiparib <- function() {
     # concentration derived through the fixed binding relationship
     # Cu = Cc * fu (Section 2.2.1). Both were fitted simultaneously.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     Cc ~ add(addSd) + prop(propSd)
-    Cu ~ add(addSd_Cu) + prop(propSd_Cu)
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)
   })
 }

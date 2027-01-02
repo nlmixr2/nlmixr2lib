@@ -74,13 +74,16 @@ DeVito_2026_synb1618_qsp <- function() {
   paper_specific_parameters <- c(
     "c_phe_blood",
     "ci_max",
-    "ju_ap_max",
-    "ju_bl_max",
-    "k_ct",
+    "j_uptake_ap_max",
+    "j_uptake_bl_max",
+    "k_colon_transit",
     "k_gastric_emptying",
     "vol_co1",
     "vol_co2",
-    "vol_co3"
+    "vol_co3",
+    "k_uptake_ap",
+    "k_uptake_bl",
+    "k_small_intestine_transit"
   )
 
   compartmentData <- list(
@@ -157,7 +160,7 @@ DeVito_2026_synb1618_qsp <- function() {
     # ---- Gastrointestinal transit rate constants (DeVito 2026 Table 1) ----
     k_gastric_emptying <- fixed(0.984); label("Gastric emptying rate constant, Ke (1/h)") # Table 1, row Ke = 0.984 h^-1 (ref 79)
     k_small_intestine_transit <- fixed(2.069); label("Small intestinal transit rate constant, Kt (1/h)") # Table 1, row Kt = 2.069 h^-1 (ref 33)
-    k_ct <- fixed(0.086); label("Colonic transit rate constant, Kct = 3 / 35 h (1/h)") # Table 1, row Kct = 0.086 h^-1 (ref 64)
+    k_colon_transit <- fixed(0.086); label("Colonic transit rate constant, Kct = 3 / 35 h (1/h)") # Table 1, row Kct = 0.086 h^-1 (ref 64)
 
     # ---- Phe, TCA, and SYNB1618 PAL parameters (DeVito 2026 Table 4) ------
     ka_phe_si <- fixed(2.88); label("Phenylalanine absorption rate constant in small intestine, ka,Phe (1/h)") # Table 4, row ka,Phe = 2.88 h^-1 (ref 42, Mays & Nair 2021)
@@ -169,13 +172,13 @@ DeVito_2026_synb1618_qsp <- function() {
     # ---- Bidirectional Phe epithelial transport beta = JBL/JAP ------------
     # Inherited from Mays & Nair 2021 Table 1 and ALT-CAT aCAT.m (Hu & Borchardt 1992),
     # explicitly cited in DeVito 2026 Table 4 footnote.
-    ju_ap_max <- fixed(16.1); label("Max apical Phe uptake flux, taken from Mays and Nair 2021 (nmol/(min*mg))") # Mays & Nair 2021 Table 1 & aCAT.m JuAPmax = 16.1 nmol/(min*mg)
+    j_uptake_ap_max <- fixed(16.1); label("Max apical Phe uptake flux, taken from Mays and Nair 2021 (nmol/(min*mg))") # Mays & Nair 2021 Table 1 & aCAT.m JuAPmax = 16.1 nmol/(min*mg)
     km_ap <- fixed(2.7); label("Half-maximal apical Phe uptake concentration, taken from Mays and Nair 2021 (mM)") # Mays & Nair 2021 Table 1 & aCAT.m KmAP = 2.7 mM
-    fu_ap <- fixed(0.2); label("Nonsaturable apical Phe uptake constant, taken from Mays and Nair 2021 (nmol/(min*mg*mM))") # Mays & Nair 2021 Table 1 & aCAT.m fuAP = 0.2
+    k_uptake_ap <- fixed(0.2); label("Nonsaturable apical Phe uptake constant, taken from Mays and Nair 2021 (nmol/(min*mg*mM))") # Mays & Nair 2021 Table 1 & aCAT.m fuAP = 0.2
     fe_ap <- fixed(0.289); label("Apical Phe efflux constant, taken from Mays and Nair 2021 (nmol/(min*mg*mM))") # Mays & Nair 2021 Table 1 & aCAT.m feAP = 0.289
-    ju_bl_max <- fixed(1.07); label("Max basolateral Phe uptake flux, taken from Mays and Nair 2021 (nmol/(min*mg))") # Mays & Nair 2021 Table 1 & aCAT.m JuBLmax = 1.07 nmol/(min*mg)
+    j_uptake_bl_max <- fixed(1.07); label("Max basolateral Phe uptake flux, taken from Mays and Nair 2021 (nmol/(min*mg))") # Mays & Nair 2021 Table 1 & aCAT.m JuBLmax = 1.07 nmol/(min*mg)
     km_bl <- fixed(0.18); label("Half-maximal basolateral Phe uptake concentration, taken from Mays and Nair 2021 (mM)") # Mays & Nair 2021 Table 1 & aCAT.m KmBL = 0.18 mM
-    fu_bl <- fixed(0.2); label("Nonsaturable basolateral Phe uptake constant, taken from Mays and Nair 2021 (nmol/(min*mg*mM))") # Mays & Nair 2021 Table 1 & aCAT.m fuBL = 0.2
+    k_uptake_bl <- fixed(0.2); label("Nonsaturable basolateral Phe uptake constant, taken from Mays and Nair 2021 (nmol/(min*mg*mM))") # Mays & Nair 2021 Table 1 & aCAT.m fuBL = 0.2
     fe_bl <- fixed(0.476); label("Basolateral Phe efflux constant, taken from Mays and Nair 2021 (nmol/(min*mg*mM))") # Mays & Nair 2021 Table 1 & aCAT.m feBL = 0.476
     ci_max <- fixed(13.26); label("Max intracellular-to-luminal Phe concentration, taken from Mays and Nair 2021 (mM)") # Mays & Nair 2021 Table 1 & aCAT.m Cimax = 13.26 mM
     km_ci <- fixed(4.203); label("Luminal Phe at half-max intracellular Phe, taken from Mays and Nair 2021 (mM)") # Mays & Nair 2021 Table 1 & aCAT.m KmCi = 4.203 mM
@@ -191,7 +194,7 @@ DeVito_2026_synb1618_qsp <- function() {
 
   model({
     # Basolateral blood-to-enterocyte Phe uptake flux (nmol/(min*mg)); constant for fixed c_phe_blood
-    j_bl_in <- ju_bl_max * c_phe_blood / (km_bl + c_phe_blood) + fu_bl * c_phe_blood
+    j_bl_in <- j_uptake_bl_max * c_phe_blood / (km_bl + c_phe_blood) + k_uptake_bl * c_phe_blood
 
     # ---- Stomach (Table 5, Eq. 30) ----------------------------------------
     phe_s_uM <- max(phe_stomach, 0) / v_stomach
@@ -205,7 +208,7 @@ DeVito_2026_synb1618_qsp <- function() {
     phe_si1_uM <- max(phe_si1, 0) / v_small_intestine
     clum_1 <- phe_si1_uM / 1000
     cinter_1 <- ci_max * clum_1 / (km_ci + clum_1)
-    jap_1 <- (ju_ap_max * clum_1 / (km_ap + clum_1) + fu_ap * clum_1) - fe_ap * cinter_1
+    jap_1 <- (j_uptake_ap_max * clum_1 / (km_ap + clum_1) + k_uptake_ap * clum_1) - fe_ap * cinter_1
     jbl_1 <- fe_bl * cinter_1 - j_bl_in
     beta_1 <- ifelse(jap_1 > 1e-12, max(jbl_1 / jap_1, 0), 0)
     f_si1 <- vmax_pal * max(probiotic_si1, 0) * phe_si1_uM / (km_pal + phe_si1_uM)
@@ -216,7 +219,7 @@ DeVito_2026_synb1618_qsp <- function() {
     phe_si2_uM <- max(phe_si2, 0) / v_small_intestine
     clum_2 <- phe_si2_uM / 1000
     cinter_2 <- ci_max * clum_2 / (km_ci + clum_2)
-    jap_2 <- (ju_ap_max * clum_2 / (km_ap + clum_2) + fu_ap * clum_2) - fe_ap * cinter_2
+    jap_2 <- (j_uptake_ap_max * clum_2 / (km_ap + clum_2) + k_uptake_ap * clum_2) - fe_ap * cinter_2
     jbl_2 <- fe_bl * cinter_2 - j_bl_in
     beta_2 <- ifelse(jap_2 > 1e-12, max(jbl_2 / jap_2, 0), 0)
     f_si2 <- vmax_pal * max(probiotic_si2, 0) * phe_si2_uM / (km_pal + phe_si2_uM)
@@ -227,7 +230,7 @@ DeVito_2026_synb1618_qsp <- function() {
     phe_si3_uM <- max(phe_si3, 0) / v_small_intestine
     clum_3 <- phe_si3_uM / 1000
     cinter_3 <- ci_max * clum_3 / (km_ci + clum_3)
-    jap_3 <- (ju_ap_max * clum_3 / (km_ap + clum_3) + fu_ap * clum_3) - fe_ap * cinter_3
+    jap_3 <- (j_uptake_ap_max * clum_3 / (km_ap + clum_3) + k_uptake_ap * clum_3) - fe_ap * cinter_3
     jbl_3 <- fe_bl * cinter_3 - j_bl_in
     beta_3 <- ifelse(jap_3 > 1e-12, max(jbl_3 / jap_3, 0), 0)
     f_si3 <- vmax_pal * max(probiotic_si3, 0) * phe_si3_uM / (km_pal + phe_si3_uM)
@@ -238,7 +241,7 @@ DeVito_2026_synb1618_qsp <- function() {
     phe_si4_uM <- max(phe_si4, 0) / v_small_intestine
     clum_4 <- phe_si4_uM / 1000
     cinter_4 <- ci_max * clum_4 / (km_ci + clum_4)
-    jap_4 <- (ju_ap_max * clum_4 / (km_ap + clum_4) + fu_ap * clum_4) - fe_ap * cinter_4
+    jap_4 <- (j_uptake_ap_max * clum_4 / (km_ap + clum_4) + k_uptake_ap * clum_4) - fe_ap * cinter_4
     jbl_4 <- fe_bl * cinter_4 - j_bl_in
     beta_4 <- ifelse(jap_4 > 1e-12, max(jbl_4 / jap_4, 0), 0)
     f_si4 <- vmax_pal * max(probiotic_si4, 0) * phe_si4_uM / (km_pal + phe_si4_uM)
@@ -249,7 +252,7 @@ DeVito_2026_synb1618_qsp <- function() {
     phe_si5_uM <- max(phe_si5, 0) / v_small_intestine
     clum_5 <- phe_si5_uM / 1000
     cinter_5 <- ci_max * clum_5 / (km_ci + clum_5)
-    jap_5 <- (ju_ap_max * clum_5 / (km_ap + clum_5) + fu_ap * clum_5) - fe_ap * cinter_5
+    jap_5 <- (j_uptake_ap_max * clum_5 / (km_ap + clum_5) + k_uptake_ap * clum_5) - fe_ap * cinter_5
     jbl_5 <- fe_bl * cinter_5 - j_bl_in
     beta_5 <- ifelse(jap_5 > 1e-12, max(jbl_5 / jap_5, 0), 0)
     f_si5 <- vmax_pal * max(probiotic_si5, 0) * phe_si5_uM / (km_pal + phe_si5_uM)
@@ -260,7 +263,7 @@ DeVito_2026_synb1618_qsp <- function() {
     phe_si6_uM <- max(phe_si6, 0) / v_small_intestine
     clum_6 <- phe_si6_uM / 1000
     cinter_6 <- ci_max * clum_6 / (km_ci + clum_6)
-    jap_6 <- (ju_ap_max * clum_6 / (km_ap + clum_6) + fu_ap * clum_6) - fe_ap * cinter_6
+    jap_6 <- (j_uptake_ap_max * clum_6 / (km_ap + clum_6) + k_uptake_ap * clum_6) - fe_ap * cinter_6
     jbl_6 <- fe_bl * cinter_6 - j_bl_in
     beta_6 <- ifelse(jap_6 > 1e-12, max(jbl_6 / jap_6, 0), 0)
     f_si6 <- vmax_pal * max(probiotic_si6, 0) * phe_si6_uM / (km_pal + phe_si6_uM)
@@ -271,7 +274,7 @@ DeVito_2026_synb1618_qsp <- function() {
     phe_si7_uM <- max(phe_si7, 0) / v_small_intestine
     clum_7 <- phe_si7_uM / 1000
     cinter_7 <- ci_max * clum_7 / (km_ci + clum_7)
-    jap_7 <- (ju_ap_max * clum_7 / (km_ap + clum_7) + fu_ap * clum_7) - fe_ap * cinter_7
+    jap_7 <- (j_uptake_ap_max * clum_7 / (km_ap + clum_7) + k_uptake_ap * clum_7) - fe_ap * cinter_7
     jbl_7 <- fe_bl * cinter_7 - j_bl_in
     beta_7 <- ifelse(jap_7 > 1e-12, max(jbl_7 / jap_7, 0), 0)
     f_si7 <- vmax_pal * max(probiotic_si7, 0) * phe_si7_uM / (km_pal + phe_si7_uM)
@@ -282,21 +285,21 @@ DeVito_2026_synb1618_qsp <- function() {
     # ---- Colon compartments 1-3 (Table 5, Eq. 30) -------------------------
     phe_co1_uM <- max(phe_co1, 0) / vol_co1
     f_co1 <- vmax_pal * max(probiotic_co1, 0) * phe_co1_uM / (km_pal + phe_co1_uM)
-    d/dt(phe_co1) <- k_small_intestine_transit * phe_si7 - k_ct * phe_co1 - f_co1
-    d/dt(tca_co1) <- k_small_intestine_transit * tca_si7 + f_co1 - (k_ct + ka_tca_co) * tca_co1
-    d/dt(probiotic_co1) <- k_small_intestine_transit * probiotic_si7 - k_ct * probiotic_co1
+    d/dt(phe_co1) <- k_small_intestine_transit * phe_si7 - k_colon_transit * phe_co1 - f_co1
+    d/dt(tca_co1) <- k_small_intestine_transit * tca_si7 + f_co1 - (k_colon_transit + ka_tca_co) * tca_co1
+    d/dt(probiotic_co1) <- k_small_intestine_transit * probiotic_si7 - k_colon_transit * probiotic_co1
 
     phe_co2_uM <- max(phe_co2, 0) / vol_co2
     f_co2 <- vmax_pal * max(probiotic_co2, 0) * phe_co2_uM / (km_pal + phe_co2_uM)
-    d/dt(phe_co2) <- k_ct * (phe_co1 - phe_co2) - f_co2
-    d/dt(tca_co2) <- k_ct * (tca_co1 - tca_co2) + f_co2 - ka_tca_co * tca_co2
-    d/dt(probiotic_co2) <- k_ct * (probiotic_co1 - probiotic_co2)
+    d/dt(phe_co2) <- k_colon_transit * (phe_co1 - phe_co2) - f_co2
+    d/dt(tca_co2) <- k_colon_transit * (tca_co1 - tca_co2) + f_co2 - ka_tca_co * tca_co2
+    d/dt(probiotic_co2) <- k_colon_transit * (probiotic_co1 - probiotic_co2)
 
     phe_co3_uM <- max(phe_co3, 0) / vol_co3
     f_co3 <- vmax_pal * max(probiotic_co3, 0) * phe_co3_uM / (km_pal + phe_co3_uM)
-    d/dt(phe_co3) <- k_ct * (phe_co2 - phe_co3) - f_co3
-    d/dt(tca_co3) <- k_ct * (tca_co2 - tca_co3) + f_co3 - ka_tca_co * tca_co3
-    d/dt(probiotic_co3) <- k_ct * (probiotic_co2 - probiotic_co3)
+    d/dt(phe_co3) <- k_colon_transit * (phe_co2 - phe_co3) - f_co3
+    d/dt(tca_co3) <- k_colon_transit * (tca_co2 - tca_co3) + f_co3 - ka_tca_co * tca_co3
+    d/dt(probiotic_co3) <- k_colon_transit * (probiotic_co2 - probiotic_co3)
 
     # ---- Cumulative urinary hippuric acid (Table 5) -----------------------
     d/dt(ha_urine) <- ka_tca_si * (tca_si1 + tca_si2 + tca_si3 + tca_si4 + tca_si5 + tca_si6 + tca_si7) +

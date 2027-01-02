@@ -26,7 +26,7 @@ Zhao_2015_teicoplanin <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Zhao 2015 Table 1: mean 191.2 (SD 76.2), median 178.9, range 48.6-464.1 (units reported as mL/min in Table 1 but produced by the Schwartz formula, which yields eGFR in mL/min/1.73 m^2 by construction; Zhao 2015 Methods 'creatinine clearance (Schwartz formula)'). Reference value 179 mL/min/1.73 m^2 (population median; the Results text uses '179 mL/min' and Table 2 footnote writes 'RF = (CLcr/179)^theta5'). Stored under canonical CRCL per inst/references/covariate-columns.md, which accepts the Schwartz-formula eGFR with its native BSA-normalized units.",
+      notes = "Zhao 2015 Table 1: mean 191.2 (SD 76.2), median 178.9, range 48.6-464.1 (units reported as mL/min in Table 1 but produced by the Schwartz formula, which yields eGFR in mL/min/1.73 m^2 by construction; Zhao 2015 Methods 'creatinine clearance (Schwartz formula)'). Reference value 179 mL/min/1.73 m^2 (population median; the Results text uses '179 mL/min' and Table 2 footnote writes 'RF = (CLcr/179)^theta5'). Stored under canonical CRCL per data-raw/registers/covariates/, which accepts the Schwartz-formula eGFR with its native BSA-normalized units.",
       source_name = "CLCR"
     )
   )

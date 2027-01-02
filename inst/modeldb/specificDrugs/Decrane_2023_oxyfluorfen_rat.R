@@ -11,7 +11,7 @@ Decrane_2023_oxyfluorfen_rat <- function() {
   vignette <- "Decrane_2023_oxyfluorfen"
 
   # Non-canonical states are all registered canonicals (see
-  # inst/references/compartment-names.md); no paper_specific_compartments needed.
+  # data-raw/registers/compartments/); no paper_specific_compartments needed.
 
   units <- list(
     time = "h",
@@ -46,7 +46,32 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     )
   )
 
-  paper_specific_parameters <- c("nf1")
+  paper_specific_parameters <- c(
+    "pow_stimulation_t4_production",
+    "clr_coef",
+    "inhib_amp",
+    "inhib_rate",
+    "inhib_floor",
+    "prod_t4_coef",
+    "prod_t3_coef",
+    "met_t4thy",
+    "met_t3thy",
+    "t4_bl_thy",
+    "t3_bl_thy",
+    "tsh_bl",
+    "t4_bl_srm",
+    "t3_bl_srm",
+    "k_tsh",
+    "f_t4srm_coef",
+    "f_t3srm_coef",
+    "met_t4srm",
+    "met_t3srm",
+    "loss_srm",
+    "f_vd_t4",
+    "f_vd_t3",
+    "f_vd_tsh",
+    "f_conversion_t4_t3"
+  )
 
   compartmentData <- list(
     # --- oxyfluorfen (chemical PBPK layer), amounts in mg ---
@@ -93,6 +118,8 @@ Decrane_2023_oxyfluorfen_rat <- function() {
       sep = " "
     )
   )
+
+  paper_specific_compartments <- c("a_thyroid_blood", "a_thyroid_tissue", "t4_thyroid", "t3_thyroid")
 
   ini({
     # =====================================================================
@@ -191,7 +218,7 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     # un-fixed(). Footnotes 3, 5, 7 and 8 are literature citations -> fixed().
     # See the vignette Errata for this inference.
     # =====================================================================
-    fr_t4_t3           <- fixed(0.22)      ; label("Fraction of T4 that converts to T3 (unitless)")            # Table 5, fr (footnote 8: Silva and Matthews 1984)
+    f_conversion_t4_t3           <- fixed(0.22)      ; label("Fraction of T4 that converts to T3 (unitless)")            # Table 5, fr (footnote 8: Silva and Matthews 1984)
 
     # Thyroidal synthesis and interconversion
     prod_t4_coef       <- 3.68e-4          ; label("Thyroidal T4 zero-order production coefficient (mg/h/kg^0.66)")  # Table 5, T4prod rat = 3.68e-4*rat_BW^0.66 (footnote 1: calibrated)
@@ -210,9 +237,9 @@ Decrane_2023_oxyfluorfen_rat <- function() {
 
     # TSH turnover and the HPT power-law feedback exponents
     k_tsh              <- fixed(5e-6)      ; label("First-order TSH loss rate constant (1/h)")                 # Table 5, k_TSH (footnote 3: Handa et al. 2021)
-    nf1                <- fixed(2.53)      ; label("Feedback exponent NF1 on serum T4 driving TSH production (unitless)")  # Table 5, NF1 (footnote 5: Ekerot et al. 2013)
-    nf2                <- fixed(1.9)       ; label("Feedback exponent NF2 on serum T4 modulating TSH turnover (unitless)")  # Table 5, NF2 (footnote 5)
-    nf3                <- fixed(0.11)      ; label("Stimulation exponent NF3 on serum TSH driving thyroidal T4 synthesis (unitless)")  # Table 5, NF3 (footnote 5)
+    pow_feedback_tsh_production                <- fixed(2.53)      ; label("Feedback exponent NF1 on serum T4 driving TSH production (unitless)")  # Table 5, NF1 (footnote 5: Ekerot et al. 2013)
+    pow_feedback_tsh_turnover                <- fixed(1.9)       ; label("Feedback exponent NF2 on serum T4 modulating TSH turnover (unitless)")  # Table 5, NF2 (footnote 5)
+    pow_stimulation_t4_production                <- fixed(0.11)      ; label("Stimulation exponent NF3 on serum TSH driving thyroidal T4 synthesis (unitless)")  # Table 5, NF3 (footnote 5)
 
     # Thyroid-to-serum transfer and systemic hormone disposition
     f_t4srm_coef       <- 0.13             ; label("Thyroid-to-serum T4 transfer coefficient (1/h/kg^0.66)")   # Table 5, fT4 rat = 0.13*rat_BW^0.66 (footnote 1)
@@ -442,9 +469,9 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     c_tsh <- tsh_serum / vd_tsh
     t4_srm_bl_amt <- t4_bl_srm * vd_t4
 
-    stim  <- (c_tsh / tsh_bl)^nf3
-    feed1 <- (t4_srm_bl_amt / t4_serum)^nf1
-    feed2 <- (t4_serum / t4_srm_bl_amt)^nf2
+    stim  <- (c_tsh / tsh_bl)^pow_stimulation_t4_production
+    feed1 <- (t4_srm_bl_amt / t4_serum)^pow_feedback_tsh_production
+    feed2 <- (t4_serum / t4_srm_bl_amt)^pow_feedback_tsh_turnover
 
     # Zero-order TSH production. Table 5 prints "kin_TSH = TSH_BL * k_TSH",
     # which has units mg/L/h. That is self-consistent only if ATSH is carried
@@ -464,12 +491,12 @@ Decrane_2023_oxyfluorfen_rat <- function() {
 
     # dAT4thy/dt = prodT4*Inhib*stim - metT4thy*AT4thy*fr - fT4srm*AT4thy
     d/dt(t4_thyroid) <- prod_t4 * inhib * stim -
-                        met_t4thy * t4_thyroid * fr_t4_t3 -
+                        met_t4thy * t4_thyroid * f_conversion_t4_t3 -
                         f_t4srm * t4_thyroid
 
     # dAT3thy/dt = prodT3*Inhib + metT4thy*AT4thy*fr - metT3thy*AT3thy - fT3srm*AT3thy
     d/dt(t3_thyroid) <- prod_t3 * inhib +
-                        met_t4thy * t4_thyroid * fr_t4_t3 -
+                        met_t4thy * t4_thyroid * f_conversion_t4_t3 -
                         met_t3thy * t3_thyroid -
                         f_t3srm * t3_thyroid
 
@@ -478,12 +505,12 @@ Decrane_2023_oxyfluorfen_rat <- function() {
 
     # dAT4srm/dt = fT4srm*AT4thy - metT4srm*AT4srm*fr - losssrm*AT4srm
     d/dt(t4_serum) <- f_t4srm * t4_thyroid -
-                      met_t4srm * t4_serum * fr_t4_t3 -
+                      met_t4srm * t4_serum * f_conversion_t4_t3 -
                       loss_srm * t4_serum
 
     # dAT3srm/dt = fT3srm*AT3thy + metT4srm*AT4srm*fr - metT3srm*AT3srm
     d/dt(t3_serum) <- f_t3srm * t3_thyroid +
-                      met_t4srm * t4_serum * fr_t4_t3 -
+                      met_t4srm * t4_serum * f_conversion_t4_t3 -
                       met_t3srm * t3_serum
 
     # -------------------------------------------------------------------

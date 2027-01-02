@@ -855,7 +855,7 @@ ss_tbl |>
   coefficients (`cov_alb_cl`, `cov_alb_vc`) and centering constant (`4.09` g/dL)
   apply verbatim.
 * **Canonical covariate `CP_TACROLIMUS_NGML`:** Added to
-  `inst/references/covariate-columns.md` (specific scope, units `ng/mL`) to
+  `data-raw/registers/covariates/` (specific scope, units `ng/mL`) to
   represent concomitant tacrolimus whole-blood trough (`C0`) concentration as a
   perpetrator covariate on everolimus `CL/F` (`cov_cp_tacrolimus_cl`). The paper
   does not state how tacrolimus-free records (6 of 100 retrospective patients)

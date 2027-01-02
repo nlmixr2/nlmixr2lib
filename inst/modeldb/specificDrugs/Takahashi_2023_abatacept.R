@@ -54,6 +54,8 @@ Takahashi_2023_abatacept <- function() {
     notes = "Pooled population PK analysis of 4872 abatacept serum concentrations from 685 patients across 8 studies (Takahashi 2023 Supplemental Tables 1 and 2). 4.9% of measurements (237 / 4872) were below the assay's accuracy/precision thresholds and retained at the reported value (Byon 2008 approach). Estimation by FOCE-I in NONMEM 7.5; parameter uncertainty quantified by sampling-importance-resampling. Forward p < 0.01, backward p < 0.001 stepwise covariate modeling identified weight (estimated exponents) and a three-level cohort categorical (RA/JIA, ABA2 7/8, ABA2 8/8) as the retained PK covariates after dropping clinically-not-meaningful sex, eGFR, and albumin effects (Supplemental Table 3 'Final' row)."
   )
 
+  paper_specific_parameters <- c("r_hct78_cl", "r_hct88_cl", "r_hct78_vc", "r_hct88_vc")
+
   ini({
     # Structural PK parameters - Takahashi 2023 Supplemental Table 4 'Final
     # Model Results / Estimate' column. CL and Q reported in L/h; converted to

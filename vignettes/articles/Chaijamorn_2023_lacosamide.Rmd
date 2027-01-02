@@ -71,10 +71,10 @@ The same information is available via
 |---|---|---|
 | `lvc` (median volume, L/kg) | log(0.5985) | Table 1 'Vd (L/kg)' 0.61 +/- 0.12; median = mean / sqrt(1 + CV^2) |
 | `lcl_nonren` (median non-renal CL, mL/min) | log(15.58) | Table 1 'CLNR (mL/min)' 16.60 +/- 6.09 |
-| `lsc_crrt` (median sieving/saturation coefficient) | log(0.7759) | Table 1 'SC/SA' 0.78 +/- 0.08 |
+| `lsieving_crrt` (median sieving/saturation coefficient) | log(0.7759) | Table 1 'SC/SA' 0.78 +/- 0.08 |
 | `etalvc` | 0.03797 (CV 19.7%) | Table 1, log(1 + (0.12 / 0.61)^2) |
 | `etalcl_nonren` | 0.1263 (CV 36.7%) | Table 1, log(1 + (6.09 / 16.60)^2) |
-| `etalsc_crrt` | 0.01046 (CV 10.3%) | Table 1, log(1 + (0.08 / 0.78)^2) |
+| `etalsieving_crrt` | 0.01046 (CV 10.3%) | Table 1, log(1 + (0.08 / 0.78)^2) |
 | `propSd` | fixed 0 | Monte Carlo of predicted concentrations; no residual error in the source |
 | `vc = V/kg x WT` | -- | Table 1 (Vd in L/kg) |
 | `CLHF(pre) = SC x Quf x Qplasma / (Qplasma + Qreplacement)`, `Qreplacement = Quf` | -- | Methods, second equation and its definitions |
@@ -111,12 +111,12 @@ drawCohort <- function(n, theta, omega) {
     WT = 75.4 / sqrt(1 + wt_cv^2) * exp(sqrt(log(1 + wt_cv^2)) * stats::rnorm(n)),
     etalvc = sqrt(omega["etalvc", "etalvc"]) * stats::rnorm(n),
     etalcl_nonrenal = sqrt(omega["etalcl_nonrenal", "etalcl_nonrenal"]) * stats::rnorm(n),
-    etalsc_crrt = sqrt(omega["etalsc_crrt", "etalsc_crrt"]) * stats::rnorm(n)
+    etalsieving_crrt = sqrt(omega["etalsieving_crrt", "etalsieving_crrt"]) * stats::rnorm(n)
   ) |>
     mutate(
       v_kg = exp(theta[["lvc"]] + etalvc),
       clnr = exp(theta[["lcl_nonrenal"]] + etalcl_nonrenal),
-      sc = exp(theta[["lsc_crrt"]] + etalsc_crrt)
+      sc = exp(theta[["lsieving_crrt"]] + etalsieving_crrt)
     )
 }
 
@@ -173,7 +173,7 @@ t_inf <- 0.5
 # One id per (patient, setting); every record carries the patient's
 # covariates and etas.
 subjectCovariates <- function(cohort, settings) {
-  tidyr::expand_grid(cohort |> select(pid = id, WT, etalvc, etalcl_nonrenal, etalsc_crrt), settings) |>
+  tidyr::expand_grid(cohort |> select(pid = id, WT, etalvc, etalcl_nonrenal, etalsieving_crrt), settings) |>
     mutate(
       id = row_number(),
       RRT_CRRT_ACTIVE = 1L,

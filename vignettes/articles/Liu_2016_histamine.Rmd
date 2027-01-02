@@ -93,7 +93,7 @@ are collected here for review.
 | HILD | BSV CLpar / E0 / Emax | 0.42 / 0.09 / 0.07 | Table 2 (omega^2, final) |
 | HILD | additive residual | sigma^2 = 277 | Table 2 (final) |
 | Plasma | `ka` | 0.094 /min (fixed) | Table 3 |
-| Plasma | partitioning rate `ktr` = CLpar/V1 | 0.1 /min (fixed) | Table 3 (CLpar 0.0006, V1 0.006); Discussion |
+| Plasma | partitioning rate `k_transit1_central` = CLpar/V1 | 0.1 /min (fixed) | Table 3 (CLpar 0.0006, V1 0.006); Discussion |
 | Plasma | `CL/F` (`cl`) | 5.09 L/min | Table 3 |
 | Plasma | `V2/F` (`vc`) | 50.5 L | Table 3 |
 | Plasma | BSV CL / V2 / CLpar | 0.124 / 0.306 / 0.488 | Table 3 (omega^2) |
@@ -105,7 +105,7 @@ th <- ui$theta
 # kel = CLpar/V1 and the plasma-model partitioning rate ktr must agree: this is
 # the paper's own validation argument (Discussion: CLpar/V1 ~ ka2 ~ 0.1 /min).
 kel_hild <- exp(th[["lcl"]]) / exp(th[["lvc"]])
-ktr_plasma <- exp(rxode2::rxode(modp)$theta[["lktr"]])
+ktr_plasma <- exp(rxode2::rxode(modp)$theta[["lk_transit1_central"]])
 stopifnot(abs(kel_hild - 0.1) < 1e-9, abs(ktr_plasma - 0.1) < 1e-9)
 cat(sprintf("kel (HILD) = %.3f /min; ktr (plasma) = %.3f /min\n", kel_hild, ktr_plasma))
 ```
@@ -312,8 +312,8 @@ tibble::tibble(
   realised separately in `Liu_2016_histamine_plasma` (Table 3).
 - **Plasma-model partitioning rate.** In the plasma model the local-to-plasma
   transfer `(A1/V1) * CLpar` is first-order at `CLpar/V1 = 0.1 /min` because V1
-  is fixed. It is encoded as a transit rate `ktr`, with the CLpar between-subject
-  variability (Table 3) carried on `ktr`. Dosing is carried in micrograms so that
+  is fixed. It is encoded as a transit rate `k_transit1_central`, with the CLpar between-subject
+  variability (Table 3) carried on `k_transit1_central`. Dosing is carried in micrograms so that
   `central / vc` is directly in ug/L, matching the paper's units; the 0.5 and
   1 mg subcutaneous doses are 500 and 1000 ug.
 - **Plasma model data source.** The plasma model was fitted to averaged plasma

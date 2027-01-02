@@ -78,7 +78,7 @@ BurmeisterGetz_2025_iptacopan_moderate_hepatic <- function() {
 
     # Total iptacopan in nM; molecular weight 422.52 g/mol (Table 3
     # footnote b), so 1 ng/mL = 1000 / 422.52 nM.
-    ctot_nm <- CP_IPTACOPAN_NGML * 1000 / 422.52
+    cc_total_nm <- CP_IPTACOPAN_NGML * 1000 / 422.52
 
     # Binding model (Figure 2a; Supplementary Appendix eq. 1):
     #   Ctot = Cu + bmax * Cu / (kd + Cu) + Cu * (1 - fumax) / fumax
@@ -86,15 +86,15 @@ BurmeisterGetz_2025_iptacopan_moderate_hepatic <- function() {
     # quadratic (Supplementary Appendix eq. 2; main-text equation image):
     #   Cu = fumax * b / 2 + sqrt(fumax^2 / 4 * b^2 + fumax * Ctot * kd),
     #   b  = Ctot - kd / fumax - bmax
-    bq <- ctot_nm - kd / fumax - bmax
-    cu_nm <- fumax * bq / 2 + sqrt(fumax^2 / 4 * bq^2 + fumax * ctot_nm * kd)
+    bq <- cc_total_nm - kd / fumax - bmax
+    cc_unbound_nm <- fumax * bq / 2 + sqrt(fumax^2 / 4 * bq^2 + fumax * cc_total_nm * kd)
 
     # Fractional occupancy of available factor B (Supplementary Appendix
     # eq. 3, as a fraction rather than a percentage); 1 - occ is the
     # fractional factor B activity plotted in Figure 4.
-    occ <- cu_nm / (kd + cu_nm)
+    occ <- cc_unbound_nm / (kd + cc_unbound_nm)
 
-    Cu <- cu_nm * 422.52 / 1000
-    Cu ~ prop(propSd)
+    Cc_unbound <- cc_unbound_nm * 422.52 / 1000
+    Cc_unbound ~ prop(propSd)
   })
 }

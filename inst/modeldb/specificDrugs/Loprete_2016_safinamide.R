@@ -123,7 +123,7 @@ Loprete_2016_safinamide <- function() {
         "reference 500 mg/24 h, the cohort median) and LEVR (rate of change from baseline, ",
         "1 at weeks 1 and 4 by construction). All three were 0 for Study 015, where ",
         "levodopa was not administered. No point estimate is published; not registered in ",
-        "inst/references/covariate-columns.md because it is screened-only and never ",
+        "data-raw/registers/covariates/ because it is screened-only and never ",
         "referenced in model()."
       ),
       source_name = "BLEV / LEVO / LEVR"

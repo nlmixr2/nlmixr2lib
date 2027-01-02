@@ -5,5 +5,18 @@ role: Fraction of eliminated drug reabsorbed by enterohepatic circulation.
 example_models:
 - Yamamoto_2017_acetaminophen_rat_pbpk.R
 - Yamamoto_2017b_acetaminophen_rat.R
+former_names:
+- name: fent
+  now: f_ehc
+  models: 1
+  step: one-meaning
+- name: lehc
+  now: lf_ehc
+  models: 2
+  step: short-names
+- name: lehcp
+  now: lf_ehc
+  models: 2
+  step: short-names
 gloss: canonical fraction of eliminated drug reabsorbed by enterohepatic circulation
 section: Paper-named mechanistic parameters

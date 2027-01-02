@@ -14,7 +14,7 @@ Inoue_2025_valemetostat_neutropenia <- function() {
     "one endpoint of the seven whose exposure enters nonlinearly. ",
     "Continuous covariates enter centred and scaled; binary covariates ",
     "enter raw. There is no PK layer and no ODE: the individual exposure ",
-    "metric is supplied as the CSSU_VALE data column, computed by the ",
+    "metric is supplied as the CSS_VALE_UNBOUND data column, computed by the ",
     "companion population PK model Inoue_2025_valemetostat.R from each ",
     "patient actual dosing history. No between-subject random effect and ",
     "no residual error are estimated (Bernoulli likelihood). One of seven ",
@@ -33,17 +33,17 @@ Inoue_2025_valemetostat_neutropenia <- function() {
   vignette <- "Inoue_2025_valemetostat_ptcl"
   units <- list(
     time = "n/a (static landmark exposure-response model; no time dimension)",
-    dosing = "n/a (no dose events; exposure enters as the CSSU_VALE covariate column)",
+    dosing = "n/a (no dose events; exposure enters as the CSS_VALE_UNBOUND covariate column)",
     concentration = "prob_anc_decrease (probability of CTCAE grade >= 3 neutropenia, 0-1; also logit_anc_decrease)"
   )
 
   covariateData <- list(
-    CSSU_VALE = list(
+    CSS_VALE_UNBOUND = list(
       description = "Unbound (free) valemetostat average plasma concentration over the on-treatment window up to the endpoint event (the paper Cavgtte). Supplied as data: this model has no PK layer, and the source analysis computed it from each patient post hoc parameters, actual dosing records and concomitant medications using the companion population PK model, so it reflects dose reductions and interruptions.",
       units = "ng/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "This model does NOT standardize the exposure. It enters through the saturating variable E = CSSU_VALE / (ED50 + CSSU_VALE) with ED50 = 39.7 ng/mL (Table S6), which is used both for the main exposure effect and as the multiplier of every interaction term. E = 0.313 at the reference exposure of 18.1 ng/mL, so unlike the other five safety models the interaction terms do NOT vanish at the reference subject -- that is what the Figure S8B binary rows show, and it is why this model needs no exposure centring or scaling constant.",
+      notes = "This model does NOT standardize the exposure. It enters through the saturating variable E = CSS_VALE_UNBOUND / (ED50 + CSS_VALE_UNBOUND) with ED50 = 39.7 ng/mL (Table S6), which is used both for the main exposure effect and as the multiplier of every interaction term. E = 0.313 at the reference exposure of 18.1 ng/mL, so unlike the other five safety models the interaction terms do NOT vanish at the reference subject -- that is what the Figure S8B binary rows show, and it is why this model needs no exposure centring or scaling constant.",
       source_name = "Cavgtte"
     ),
     AGE = list(
@@ -409,7 +409,7 @@ Inoue_2025_valemetostat_neutropenia <- function() {
     # models EVERYWHERE -- in the main exposure effect below and in
     # the interaction term of the linear predictor. See the ini()
     # intercept note for the evidence.
-    expo_sat <- CSSU_VALE / (ed50 + CSSU_VALE)
+    expo_sat <- CSS_VALE_UNBOUND / (ed50 + CSS_VALE_UNBOUND)
     expo_effect <- emax_logit * expo_sat
 
     # ----- Linear predictor -----

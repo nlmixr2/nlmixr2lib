@@ -102,7 +102,7 @@ residual-error rows (see *Assumptions and deviations*).
 | `lkm` | 4.16 (log scale) | Table 2 "Michaelis-Menten constant, Km = 64.1 mg/L" with footnote d "Km was log-transformed during estimation"; `$THETA (0, 4.16) ;[LOGKM]`, exp(4.16) = 64.07 |
 | `lq_liver` | 90 L/h fixed | Table 2 "Hepatic blood flow, QH: 90 fixed"; `$THETA (90) FIX ;[QH]` |
 | `lv_liver` | 1 L fixed | Table 2 "Volume of distribution of the hepatic compartment, VH: 1 fixed"; `$THETA (1) FIX ;[VH]` |
-| `fub` | 0.2 fixed | Table 2 "Unbound fraction of rifampicin, fu: 0.2 fixed"; `$THETA (0.2) FIX ;[FU]` |
+| `fu_blood` | 0.2 fixed | Table 2 "Unbound fraction of rifampicin, fu: 0.2 fixed"; `$THETA (0.2) FIX ;[FU]` |
 | `cov_ffm_clint_max`, `cov_ffm_q_liver` | 0.75 fixed | Methods "Covariate Model": "power exponents fixed at 0.75 for clearance"; `$PK ALLMCL = (FFM/41)**0.75`, `QH = THETA(7)*(FFM/56)**0.75` |
 | `cov_ffm_vc`, `cov_ffm_v_liver` | 1 fixed | Methods "Covariate Model": "and 1 for volume parameters"; `$PK ALLMV = (FFM/41)**1`, `VH = THETA(9)*(FFM/56)` |
 | `cov_region_canada_fdepot` | 0.782 | Table 2 "Formulation used in Canada versus Indonesia: -21.8%"; `$THETA (0, 0.782) ;[BIOFRM1]` |

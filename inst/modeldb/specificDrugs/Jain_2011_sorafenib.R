@@ -17,7 +17,7 @@ Jain_2011_sorafenib <- function() {
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
-    "fent",
+    "f_ehc",
     "ltprime"
   )
 
@@ -130,7 +130,7 @@ Jain_2011_sorafenib <- function() {
     lvc     <- log(213);   label("Apparent central volume V/F at WT = 80 kg (L)")                # Table 3 V/F = 213 L (CI 196-232 L)
     lkehc   <- log(0.857); label("EHC release rate constant kEhc (1/h)")                         # Table 3 kEhc = 0.857 1/h (CI 0.478-1.26)
     ltprime <- log(6.13);  label("Gallbladder-emptying onset time t' (h)")                       # Table 3 t' = 6.13 h (CI 5.78-7.34)
-    fent    <- 0.498;      label("Fraction of dose undergoing enterohepatic recycling (unitless)") # Table 3 Fent = 0.498 (CI 0.464-0.498); derived in-paper as Fent = 1/(1 + Ferts) with the estimated logit-scale parameter Ferts (Table 3 footnote)
+    f_ehc    <- 0.498;      label("Fraction of dose undergoing enterohepatic recycling (unitless)") # Table 3 Fent = 0.498 (CI 0.464-0.498); derived in-paper as Fent = 1/(1 + Ferts) with the estimated logit-scale parameter Ferts (Table 3 footnote)
 
     # Allometric exponent on V/F, FIXED to 1 by the authors (Results, p. 300:
     # "Baseline bodyweight was found to be a statistically significant
@@ -214,7 +214,7 @@ Jain_2011_sorafenib <- function() {
     d/dt(transit3)    <-  ka * transit2 - ka * transit3
     d/dt(transit4)    <-  ka * transit3 - ka * transit4 + Ehc * kehc * gallbladder
     d/dt(central)     <-  ka * transit4 - kel * central
-    d/dt(gallbladder) <-  fent * kel * central - Ehc * kehc * gallbladder
+    d/dt(gallbladder) <-  f_ehc * kel * central - Ehc * kehc * gallbladder
 
     # Plasma concentration. Dose in mg, vc in L, central in mg, so
     # central / vc has units of mg/L.

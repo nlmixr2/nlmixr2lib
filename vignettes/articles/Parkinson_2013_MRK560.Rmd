@@ -107,13 +107,13 @@ function of the final parameters, so the check is tight.
 ```{r ic50}
 th <- ui$theta
 ap_fun <- function(age_m) {
-  rb <- exp(th[["lrbase_sol"]]); a <- exp(th[["lalpha_sol"]])
+  rb <- exp(th[["lrbase_sol"]]); a <- exp(th[["lemax_sol"]])
   eci <- exp(th[["leci_sol"]]); p <- exp(th[["lpslope_sol"]])
   rb + (a - rb) / (1 + (eci / age_m)^p)
 }
-sl <- exp(th[["lsl"]])
+slope_ic50_abeta40 <- exp(th[["lslope_ic50_abeta40"]])
 ic50 <- data.frame(age_months = c(5, 25), published = c(0.11, 12))
-ic50$model <- ap_fun(ic50$age_months) / sl
+ic50$model <- ap_fun(ic50$age_months) / slope_ic50_abeta40
 ic50
 
 stopifnot(

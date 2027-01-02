@@ -102,7 +102,7 @@ actually fitted; the Table 3 equivalent is recorded alongside.
 | `lhill_dec`, `ltdec50`, `ltdec50_taz` | ESM `$THETA(11)-(13)` FIX; Table 3 `gamma_2` = 1.92, `DEC50` = 89.1 y (pip) / 61.6 y (taz) | 0.653 / 4.49 / 4.12 |
 | `lcov_creat_cl` | ESM `$THETA(14)` FIX; Table 3 `theta_SCR` = 0.346 dL/mg | -1.06 |
 | `lf_eskd`, `lf_eskd_diur` | ESM `$THETA(15)-(16)` estimated; Table 3 `theta_ESKD` 0.214 / 0.370 | log(0.214) / log(0.370) |
-| `logitedia` | ESM `$THETA(17)` estimated; Table 3 ER piperacillin 64.0% | logit(0.640) |
+| `logitextraction_dialyzer` | ESM `$THETA(17)` estimated; Table 3 ER piperacillin 64.0% | logit(0.640) |
 | `logitedia_taz`, `..._avf1n`, `..._avf2n` | ESM `$THETA(18)-(20)` estimated; Table 3 ER of TDC / AVF 1N / AVF 2N 80.1% / 73.9% / 73.5% | logit(0.801) / logit(0.739) / logit(0.735) |
 | `propSd`, `addSd`, `propSd_taz`, `addSd_taz` | ESM `$THETA(21)-(24)` estimated; Table 3 `SD_prop` / `SD_add` | 0.412 / 0.588 mg/L / 0.423 / 0.214 mg/L |
 | `etalvc`, `etalcl`, `etalcl_taz`, `etalvp`, `etalq` | ESM `$OMEGA` all FIX; Table 3 IIV rows, footnote b `sqrt(exp(omega) - 1) x 100%` | 0.167 / 0.171 / 0.159 / 0.548 / 0.358 |
@@ -111,7 +111,7 @@ actually fitted; the Table 3 equivalent is recorded alongside.
 | `cl` assembly | Eq. 4; ESM `$PK` `TVCL1` / `TVCL3` | `CL_normal x F_SCR x F_ESKD x F_MAT x F_DEC x F_SIZE x exp(eta_CL)` |
 | `f_eskd` diuresis gate | Table 2 model 11 (dOFV -12.37); ESM `$PK` `IF(UVOL0123.NE.0)` | two typical values selected by residual diuresis |
 | `cl_dialysis` | Eq. 5; ESM `$PK` `CL_DIA_PIP = ER_PIP*FLOW*IND_DIA` | `ER x blood flow rate (L/h) x session-active indicator` |
-| `edia` logit form | Eq. 6; ESM `$PK` `ER = EXP(LGT)/(1+EXP(LGT))` | `e^theta / (1 + e^theta)` |
+| `extraction_dialyzer` logit form | Eq. 6; ESM `$PK` `ER = EXP(LGT)/(1+EXP(LGT))` | `e^theta / (1 + e^theta)` |
 | ODE system | ESM `$DES` | two independent 2-compartment systems, dialyser clearance out of each central compartment |
 | `Cc_post` | ESM `$ERROR` `CPOST = CPRE * (1-ER)` | post-dialyser (outlet) concentration |
 | Residual error form | ESM `$ERROR` `PSD = SQRT(IPRED^2*PPROP^2 + PADD^2)` with `$SIGMA 1 FIX` | combined proportional + additive (nlmixr2 `combined2`) |
@@ -149,7 +149,7 @@ back <- tibble::tribble(
   "theta_SCR (dL/mg)",         0.346,   exp(th[["lcov_creat_cl"]]),
   "theta_ESKD no diuresis",    0.214,   exp(th[["lf_eskd"]]),
   "theta_ESKD with diuresis",  0.370,   exp(th[["lf_eskd_diur"]]),
-  "ER pip (%)",                 64.0,   100 * plogis(th[["logitedia"]]),
+  "ER pip (%)",                 64.0,   100 * plogis(th[["logitextraction_dialyzer"]]),
   "ER taz TDC (%)",             80.1,   100 * plogis(th[["logitedia_taz"]]),
   "ER taz AVF 1N (%)",          73.9,   100 * plogis(th[["logitedia_taz_avf1n"]]),
   "ER taz AVF 2N (%)",          73.5,   100 * plogis(th[["logitedia_taz_avf2n"]]),
@@ -297,10 +297,10 @@ cat(sprintf("CREAT_std at the 35.769-year reference: %.4f mg/dL\n",
 # piperacillin one. This is the Kong 2025 Table 3 ER block and, read across the
 # access levels, the effect that ESM Table S4 tabulates.
 er_tbl <- probe_sim |>
-  dplyr::distinct(access, edia, edia_taz) |>
+  dplyr::distinct(access, extraction_dialyzer, edia_taz) |>
   dplyr::arrange(match(access, c("TDC", "AVF 1N", "AVF 2N"))) |>
   dplyr::mutate(
-    `ER piperacillin (%)` = round(100 * edia, 1),
+    `ER piperacillin (%)` = round(100 * extraction_dialyzer, 1),
     `ER tazobactam (%)`   = round(100 * edia_taz, 1),
     `Published ER taz (%)` = c(80.1, 73.9, 73.5)
   ) |>
@@ -308,14 +308,14 @@ er_tbl <- probe_sim |>
                 `ER tazobactam (%)`, `Published ER taz (%)`)
 knitr::kable(er_tbl, caption = "Dialyser extraction ratios by vascular access type (Kong 2025 Table 3).")
 stopifnot(isTRUE(all.equal(er_tbl$`ER tazobactam (%)`, er_tbl$`Published ER taz (%)`)))
-stopifnot(isTRUE(all.equal(unique(round(100 * probe_sim$edia, 1)), 64.0)))
+stopifnot(isTRUE(all.equal(unique(round(100 * probe_sim$extraction_dialyzer, 1)), 64.0)))
 
 # Eq. 5: CL_DIA = ER x blood flow rate (L/h), gated on by the session
 # indicator. Exact to machine precision, and exactly zero between sessions.
 on  <- probe_sim[probe_sim$RRT_HEMODIAL_ACTIVE == 1L, ]
 off <- probe_sim[probe_sim$RRT_HEMODIAL_ACTIVE == 0L, ]
 stopifnot(
-  isTRUE(all.equal(on$cl_dialysis,     on$edia     * 225 * 60 / 1000)),
+  isTRUE(all.equal(on$cl_dialysis,     on$extraction_dialyzer     * 225 * 60 / 1000)),
   isTRUE(all.equal(on$cl_dialysis_taz, on$edia_taz * 225 * 60 / 1000)),
   all(off$cl_dialysis == 0), all(off$cl_dialysis_taz == 0)
 )
@@ -325,7 +325,7 @@ cat(sprintf("At BFR = 225 mL/min: CL_dia pip = %.2f L/h, CL_dia taz = %.2f L/h\n
 # ESM $ERROR: the post-dialyser (outlet) concentration loses the extracted
 # fraction during a session and equals the inlet concentration otherwise.
 stopifnot(
-  isTRUE(all.equal(on$Cc_post,      on$Cc     * (1 - on$edia))),
+  isTRUE(all.equal(on$Cc_post,      on$Cc     * (1 - on$extraction_dialyzer))),
   isTRUE(all.equal(on$Cc_post_taz,  on$Cc_taz * (1 - on$edia_taz))),
   isTRUE(all.equal(off$Cc_post,     off$Cc)),
   isTRUE(all.equal(off$Cc_post_taz, off$Cc_taz))
@@ -839,12 +839,12 @@ data.frame(
   correction to `BFR` when `VASCACC_AVF1N = 1`; the virtual cohort above uses
   the nominal distribution for all access types.
 * **New canonical names introduced by this extraction.** `taz` is registered as
-  a sibling-drug suffix in `inst/references/compartment-names.md` (parallel to
+  a sibling-drug suffix in `data-raw/registers/compartments/` (parallel to
   the existing `sbt` entry), and `VASCACC_AVF1N` / `VASCACC_AVF2N` are
-  registered in `inst/references/covariate-columns.md` as a decomposed binary
+  registered in `data-raw/registers/covariates/` as a decomposed binary
   pair with tunnelled dialysis catheter as the implicit reference. The
-  parameter names `lf_eskd`, `logitedia`, `tdec50` and `hill_dec` follow
+  parameter names `lf_eskd`, `logitextraction_dialyzer`, `tdec50` and `hill_dec` follow
   established in-library conventions (`logiteh` / `eh` for an extraction ratio,
   `tmat50` / `hill_mat` for the maturation sigmoid) but are not themselves
-  register entries; `inst/references/parameter-names.md` gates covariate and
+  register entries; `data-raw/registers/parameters/` gates covariate and
   compartment names, not parameter names.

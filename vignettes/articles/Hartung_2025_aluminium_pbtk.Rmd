@@ -104,7 +104,7 @@ O'Flaherty / Hartung 2024 calcium kinetics shipped in that supplement.
 | `Fbio` (oral bioavailability) | 0.00168 (0.168%) | run041 `F_pop`; main text |
 | `Ilsk`, `Imus`, `Ibra` (tissue intrusion) | 0.00109 / 0.01132 / 1.85e-5 | run041 |
 | `Klsk`, `Kmus`, `Krob` (tissue:blood partition) | 75594 / 110.2 / 0.5497 | run041 |
-| `alpha`, `beta` (Al:Ca bone factors) | 0.5659 / 1 (fixed) | run041; Methods Eq. 5 |
+| `ratio_al_ca_blo2bon`, `ratio_al_ca_bon2blo` (Al:Ca bone factors) | 0.5659 / 1 (fixed) | run041; Methods Eq. 5 |
 | `kCit2Mix` (citrate-to-mix) | 0.03086 1/h | run041 |
 | `fuCit`, `fuMix` (ultrafiltrable fractions) | 1 / 0.1 | Methods Eq. 6; Hethey 2021 |
 | GFR maturation (Rhodin 2009) | GFRref 112 mL/min, LBWref 56.1 kg, TM50 1.06 y, Hill 3.33 | Methods Eq. 2 |
@@ -357,7 +357,7 @@ vpc <- simv |>
     hi = quantile(Cpla, 0.95, na.rm = TRUE), .groups = "drop"
   )
 ggplot(vpc, aes(time / wk, md)) +
-  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, fill = "#2b6cb0") +
+  geom_ribbon(aes(ymin = lo, ymax = hi), ratio_al_ca_blo2bon = 0.2, fill = "#2b6cb0") +
   geom_line(linewidth = 0.9, colour = "#2b6cb0") +
   labs(
     x = "Time (weeks)", y = "Plasma Al (ug/L)",

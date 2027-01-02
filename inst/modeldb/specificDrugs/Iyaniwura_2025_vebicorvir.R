@@ -17,16 +17,7 @@ Iyaniwura_2025_vebicorvir <- function() {
   # per mL of liver-equivalent volume) and serum HBV RNA particles are states
   # of this multiscale HBV model that no other library model carries.
   paper_specific_compartments <- c("pgrna", "rcdna", "hbv_rna")
-  paper_specific_parameters <- c(
-    "lalt0",
-    "lalt_ue",
-    "lk_wash",
-    "llambda_target",
-    "lpi_rt",
-    "lrho_sec",
-    "mu_intra",
-    "ttreat"
-  )
+  paper_specific_parameters <- c("lalt_ue", "lk_wash", "lk_pgrna_rcdna", "lksec_nucleocapsid", "ttreat")
 
   covariateData <- list(
     HBEAG_POS = list(
@@ -80,35 +71,35 @@ Iyaniwura_2025_vebicorvir <- function() {
   ini({
     # Hepatocyte turnover, fixed from the literature (Methods 'Fixed parameters';
     # Monolix code: dT = 0.004, lambda = dT * 13000000).
-    llambda_target <- fixed(log(5.2e4)); label("Production rate of uninfected hepatocytes lambda (cells/mL/day)") # Table 1: lambda = 5.2 x 10^4 cells/mL/day, fixed
+    lkprod_target <- fixed(log(5.2e4)); label("Production rate of uninfected hepatocytes lambda (cells/mL/day)") # Table 1: lambda = 5.2 x 10^4 cells/mL/day, fixed
     lkdeath_target <- fixed(log(0.004)); label("Death rate of uninfected hepatocytes dT (1/day)") # Table 1: dT = 0.004 /day, fixed
 
     # Infection rate beta (Monolix beta = 10^beta_exp, normal on the log10 scale).
-    lbeta_inf <- log(4.2e-7); label("Infection rate constant beta, HBeAg negative (mL/copies/day)") # Table 2: beta (HBeAg-negative) = 4.2 x 10^-7 mL/copies/day
-    cov_hbeag_pos_lbeta_inf <- log(1.1e-10 / 4.2e-7); label("HBeAg-positive shift in log beta (unitless)") # Table 2: beta (HBeAg-positive) = 1.1 x 10^-10 mL/copies/day
+    lkinfect <- log(4.2e-7); label("Infection rate constant beta, HBeAg negative (mL/copies/day)") # Table 2: beta (HBeAg-negative) = 4.2 x 10^-7 mL/copies/day
+    cov_hbeag_pos_lkinfect <- log(1.1e-10 / 4.2e-7); label("HBeAg-positive shift in log beta (unitless)") # Table 2: beta (HBeAg-positive) = 1.1 x 10^-10 mL/copies/day
 
     # Production rate of encapsidated pgRNA alpha (Monolix alpha = 10^alpha_exp).
-    lalpha_pgrna <- log(0.199); label("Production rate of encapsidated pgRNA alpha, HBeAg negative (copies/cell/day)") # Table 2: alpha (HBeAg-negative) = 0.199 copies/cell/day
-    cov_hbeag_pos_lalpha_pgrna <- log(390.8 / 0.199); label("HBeAg-positive shift in log alpha (unitless)") # Table 2: alpha (HBeAg-positive) = 390.8 copies/cell/day
+    lkprod_pgrna <- log(0.199); label("Production rate of encapsidated pgRNA alpha, HBeAg negative (copies/cell/day)") # Table 2: alpha (HBeAg-negative) = 0.199 copies/cell/day
+    cov_hbeag_pos_lkprod_pgrna <- log(390.8 / 0.199); label("HBeAg-positive shift in log alpha (unitless)") # Table 2: alpha (HBeAg-positive) = 390.8 copies/cell/day
 
     # Death rate of infected hepatocytes delta (log-normal).
     lkdeath_infected <- log(0.070); label("Death rate of infected hepatocytes delta, HBeAg negative (1/day)") # Table 2: delta (HBeAg-negative) = 0.070 /day
     cov_hbeag_pos_lkdeath_infected <- log(0.025 / 0.070); label("HBeAg-positive shift in log delta (unitless)") # Table 2: delta (HBeAg-positive) = 0.025 /day
 
-    lpi_rt <- log(204.6); label("Reverse transcription rate of pgRNA to rcDNA pi (1/day)") # Table 2: pi = 204.6 /day
-    lrho_sec <- log(2.48); label("Secretion rate of encapsidated pgRNA and rcDNA rho (1/day)") # Table 2: rho = 2.48 /day, no random effect
-    lc_virus <- fixed(log(1)); label("Serum clearance rate of HBV RNA and HBV DNA c (1/day)") # Table 2: c = 1 /day, fixed after a scan of 1-20 /day (S1 Table B)
-    mu_intra <- fixed(0); label("Intracellular decay rate of encapsidated pgRNA and rcDNA mu (1/day)") # Table 2: mu = 0 /day, fixed after a scan of 0-2 /day (S1 Table B)
+    lk_pgrna_rcdna <- log(204.6); label("Reverse transcription rate of pgRNA to rcDNA pi (1/day)") # Table 2: pi = 204.6 /day
+    lksec_nucleocapsid <- log(2.48); label("Secretion rate of encapsidated pgRNA and rcDNA rho (1/day)") # Table 2: rho = 2.48 /day, no random effect
+    lkel_virus <- fixed(log(1)); label("Serum clearance rate of HBV RNA and HBV DNA c (1/day)") # Table 2: c = 1 /day, fixed after a scan of 1-20 /day (S1 Table B)
+    kdeg_nucleocapsid <- fixed(0); label("Intracellular decay rate of encapsidated pgRNA and rcDNA mu (1/day)") # Table 2: mu = 0 /day, fixed after a scan of 0-2 /day (S1 Table B)
 
     # ALT (Monolix A0 and AN are log10 parameters; s = 10^AN * cA).
     lkel_alt <- log(0.057); label("Clearance rate of ALT cA (1/day)") # Table 2: cA = 0.057 /day, no random effect
-    lalt0 <- log(38.4); label("Pre-treatment ALT A0 (U/L)") # Table 2: A0 = 38.4 U/L
+    lrbase_alt <- log(38.4); label("Pre-treatment ALT A0 (U/L)") # Table 2: A0 = 38.4 U/L
     lalt_ue <- log(22.8); label("ALT in the absence of infection Aue (U/L)") # Table 2: Aue = 22.8 U/L
 
     # Drug effectiveness during treatment (logit-normal, Eq 15) by dose.
-    logiteps_100mg <- log(0.907 / (1 - 0.907)); label("Logit drug effectiveness during treatment, 100 mg (unitless)") # Table 2: epsilon_c (100 mg) = 0.907
-    logiteps_200mg <- log(0.970 / (1 - 0.970)); label("Logit drug effectiveness during treatment, 200 mg (unitless)") # Table 2: epsilon_c (200 mg) = 0.970
-    logiteps_300mg <- log(0.984 / (1 - 0.984)); label("Logit drug effectiveness during treatment, 300 mg (unitless)") # Table 2: epsilon_c (300 mg) = 0.984
+    logitefficacy_100mg <- log(0.907 / (1 - 0.907)); label("Logit drug effectiveness during treatment, 100 mg (unitless)") # Table 2: epsilon_c (100 mg) = 0.907
+    logitefficacy_200mg <- log(0.970 / (1 - 0.970)); label("Logit drug effectiveness during treatment, 200 mg (unitless)") # Table 2: epsilon_c (200 mg) = 0.970
+    logitefficacy_300mg <- log(0.984 / (1 - 0.984)); label("Logit drug effectiveness during treatment, 300 mg (unitless)") # Table 2: epsilon_c (300 mg) = 0.984
 
     lk_wash <- log(2.29); label("Post-treatment drug washout rate k (1/day)") # Table 2: k = 2.29 /day (RSE 230%)
     ttreat <- fixed(28); label("Treatment duration tau (day)") # Table 1: tau = 28 days, fixed
@@ -117,17 +108,17 @@ Iyaniwura_2025_vebicorvir <- function() {
     # log10 scale of the Monolix parameters (beta_exp, alpha_exp, pi_exp, A0, AN)
     # and are multiplied by log(10) here; delta and k are log-normal (natural-log
     # SD); epsilon is logit-normal. Correlation beta-alpha = -0.945 (Results).
-    etalbeta_inf + etalalpha_pgrna ~ c(
+    etalkinfect + etalkprod_pgrna ~ c(
       (0.92 * log(10))^2,
       -0.945 * (0.92 * log(10)) * (0.81 * log(10)),
       (0.81 * log(10))^2
     ) # Table 2: omega beta 0.92, omega alpha 0.81 (log10 scale); r = -0.945
     etalkdeath_infected ~ 0.1444 # Table 2: omega delta 0.38 (log-normal), 0.38^2
-    etalpi_rt ~ 0.64948 # Table 2: omega pi 0.35 (log10 scale), (0.35 * log(10))^2
-    etalalt0 ~ 0.47717 # Table 2: omega A0 0.30 (log10 scale), (0.30 * log(10))^2
+    etalk_pgrna_rcdna ~ 0.64948 # Table 2: omega pi 0.35 (log10 scale), (0.35 * log(10))^2
+    etalrbase_alt ~ 0.47717 # Table 2: omega A0 0.30 (log10 scale), (0.30 * log(10))^2
     etalalt_ue ~ 0.38651 # Table 2: omega Aue 0.27 (log10 scale), (0.27 * log(10))^2
     etalk_wash ~ 0.0576 # Table 2: omega k 0.24 (log-normal), 0.24^2
-    etalogiteps ~ 1.8496 # Table 2: omega epsilon_c 1.36 (logit scale), 1.36^2
+    etalogitefficacy ~ 1.8496 # Table 2: omega epsilon_c 1.36 (logit scale), 1.36^2
 
     # Residual error: Methods 'Error model' gives constant error on log10 HBV DNA
     # and log10 HBV RNA and proportional error on log10 ALT, but the estimates
@@ -139,25 +130,25 @@ Iyaniwura_2025_vebicorvir <- function() {
 
   model({
     # Individual parameters
-    lambda <- exp(llambda_target)
+    lambda <- exp(lkprod_target)
     dT <- exp(lkdeath_target)
-    beta <- exp(lbeta_inf + cov_hbeag_pos_lbeta_inf * HBEAG_POS + etalbeta_inf)
-    alpha <- exp(lalpha_pgrna + cov_hbeag_pos_lalpha_pgrna * HBEAG_POS + etalalpha_pgrna)
+    beta <- exp(lkinfect + cov_hbeag_pos_lkinfect * HBEAG_POS + etalkinfect)
+    alpha <- exp(lkprod_pgrna + cov_hbeag_pos_lkprod_pgrna * HBEAG_POS + etalkprod_pgrna)
     delta <- exp(lkdeath_infected + cov_hbeag_pos_lkdeath_infected * HBEAG_POS + etalkdeath_infected)
-    pi_rt <- exp(lpi_rt + etalpi_rt)
-    rho <- exp(lrho_sec)
-    c_virus <- exp(lc_virus)
-    mu <- mu_intra
+    k_pgrna_rcdna <- exp(lk_pgrna_rcdna + etalk_pgrna_rcdna)
+    rho <- exp(lksec_nucleocapsid)
+    kel_virus <- exp(lkel_virus)
+    mu <- kdeg_nucleocapsid
     k_alt <- exp(lkel_alt)
-    alt_base <- exp(lalt0 + etalalt0)
+    alt_base <- exp(lrbase_alt + etalrbase_alt)
     alt_ue <- exp(lalt_ue + etalalt_ue)
     k_wash <- exp(lk_wash + etalk_wash)
 
     # Drug effectiveness: constant during treatment, Emax washout after it (Eq 13)
-    logit_eps <- logiteps_100mg * (DOSE_VEBICORVIR_MG == 100) +
-      logiteps_200mg * (DOSE_VEBICORVIR_MG == 200) +
-      logiteps_300mg * (DOSE_VEBICORVIR_MG == 300) +
-      etalogiteps
+    logit_eps <- logitefficacy_100mg * (DOSE_VEBICORVIR_MG == 100) +
+      logitefficacy_200mg * (DOSE_VEBICORVIR_MG == 200) +
+      logitefficacy_300mg * (DOSE_VEBICORVIR_MG == 300) +
+      etalogitefficacy
     eps_c <- (DOSE_VEBICORVIR_MG > 0) / (1 + exp(-logit_eps))
     if (t < ttreat) {
       eps <- eps_c
@@ -167,15 +158,15 @@ Iyaniwura_2025_vebicorvir <- function() {
     }
 
     # Pre-treatment infected steady state (Initial conditions; S1 Eq S5-S6)
-    psi1 <- mu + delta + pi_rt + rho
+    psi1 <- mu + delta + k_pgrna_rcdna + rho
     psi2 <- mu + delta + rho
-    m_ss <- pi_rt * alpha / (delta * psi1 * psi2)
-    target0 <- c_virus / (rho * beta * m_ss)
-    infected0 <- lambda / delta - c_virus * dT / (beta * delta * rho * m_ss)
+    m_ss <- k_pgrna_rcdna * alpha / (delta * psi1 * psi2)
+    target0 <- kel_virus / (rho * beta * m_ss)
+    infected0 <- lambda / delta - kel_virus * dT / (beta * delta * rho * m_ss)
     pgrna0 <- alpha / psi1 * infected0
-    rcdna0 <- lambda * m_ss - c_virus * dT / (beta * rho)
-    hbv_rna0 <- alpha * rho / (c_virus * psi1) * infected0
-    virus0 <- lambda * rho * m_ss / c_virus - dT / beta
+    rcdna0 <- lambda * m_ss - kel_virus * dT / (beta * rho)
+    hbv_rna0 <- alpha * rho / (kel_virus * psi1) * infected0
+    virus0 <- lambda * rho * m_ss / kel_virus - dT / beta
 
     # ALT: s = cA * Aue; alphaA from the pre-treatment balance (Methods)
     s_alt <- k_alt * alt_ue
@@ -193,9 +184,9 @@ Iyaniwura_2025_vebicorvir <- function() {
     d/dt(target) <- lambda - dT * target - beta * target * virus
     d/dt(infected) <- beta * target * virus - delta * infected
     d/dt(pgrna) <- alpha * (1 - eps) * infected - psi1 * pgrna
-    d/dt(rcdna) <- pi_rt * pgrna - psi2 * rcdna
-    d/dt(hbv_rna) <- rho * pgrna - c_virus * hbv_rna
-    d/dt(virus) <- rho * rcdna - c_virus * virus
+    d/dt(rcdna) <- k_pgrna_rcdna * pgrna - psi2 * rcdna
+    d/dt(hbv_rna) <- rho * pgrna - kel_virus * hbv_rna
+    d/dt(virus) <- rho * rcdna - kel_virus * virus
     d/dt(alt) <- s_alt + alpha_alt * delta * infected - k_alt * alt
 
     # Outputs as in the Monolix code (HBV DNA converted at 5.82 copies/IU)

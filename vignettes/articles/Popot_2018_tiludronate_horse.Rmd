@@ -59,10 +59,10 @@ below collects every equation and parameter in one place for review.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lc0` (Intercept, `Int` / `C0`) | `log(0.0207)` (`0.0207 mg/L`, RSE 8.7%) | Table 2, p. 490; Eq. 1, p. 489 |
+| `lconc_intercept_terminal` (Intercept, `Int` / `C0`) | `log(0.0207)` (`0.0207 mg/L`, RSE 8.7%) | Table 2, p. 490; Eq. 1, p. 489 |
 | `lkel` (`ln(2) / T1/2` in resting horses) | `log(log(2) / 289)` (`T1/2 = 289 h`, RSE 12%) | Table 2, p. 490; Eq. 1, p. 489 |
 | `cov_exercise_kel` (`Beta`, change of `T1/2` in exercising horses) | `0.282` (`+28.2%`, RSE 29%, P < 0.001; yields `T1/2 = 370 h`) | Table 2, p. 490; Eq. 4, p. 489; Results, p. 490 |
-| `etalc0` (IIV variance on `Int`) | `0.0582925` (`24.5% CV`, RSE 14.5%; `log(1 + 0.245^2)`) | Table 2, p. 490; Eq. 2, p. 489 |
+| `etalconc_intercept_terminal` (IIV variance on `Int`) | `0.0582925` (`24.5% CV`, RSE 14.5%; `log(1 + 0.245^2)`) | Table 2, p. 490; Eq. 2, p. 489 |
 | `propSd` (proportional residual error) | `0.22` (`22% CV`, RSE 10.7%) | Table 2, p. 490; Eq. 1, p. 489 |
 | `central(0) <- c0; d/dt(central) <- -kel * central` | Monoexponential terminal elimination `C(t) = Int * exp(-ln(2) / T1/2 * t)` | Eq. 1, p. 489 |
 | `thalf_scale <- 1 + cov_exercise_kel * EXERCISE` | Categorical covariate model `theta_i = theta_pop * (1 + theta_cov)` | Eq. 4, p. 489; Results, p. 489-490 |

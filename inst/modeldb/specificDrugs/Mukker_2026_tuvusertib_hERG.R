@@ -83,6 +83,8 @@ Mukker_2026_tuvusertib_hERG <- function() {
     )
   )
 
+  paper_specific_compartments <- c("herg_inh")
+
   ini({
     # ==================================================================
     # Sigmoidal Hill inhibition model for hERG tail-current block.
@@ -105,7 +107,7 @@ Mukker_2026_tuvusertib_hERG <- function() {
     label("Log Hill coefficient of the hERG concentration-response curve (unitless)")
     # Mukker 2026 Results 3.1: Hill coefficient = 1.12. The paper calls
     # it 'Hill coefficient'; the canonical ini() name is `lhill` and the
-    # bare in-model name `hill` (see parameter-names.md, 'Sigmoidal PD
+    # bare in-model name `hill` (see data-raw/registers/parameters/, 'Sigmoidal PD
     # shape parameters'). Close to 1, i.e. nearly hyperbolic binding.
 
     limax <- fixed(log(1))
@@ -142,7 +144,7 @@ Mukker_2026_tuvusertib_hERG <- function() {
     # ==================================================================
     # Fraction of hERG tail current blocked (0-1) at the bath
     # concentration CP_TUVUSERTIB_NGML. Standard sigmoidal Imax form
-    # (parameter-names.md, 'Sigmoidal PD shape parameters'):
+    # (data-raw/registers/parameters/, 'Sigmoidal PD shape parameters'):
     #
     #   herg_inh = imax * C^hill / (ic50^hill + C^hill)
     #

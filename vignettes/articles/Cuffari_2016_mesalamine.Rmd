@@ -57,7 +57,7 @@ collected here.
 |----------------------|-------|-----------------|
 | Structure: two parallel lagged first-order depots into a one-compartment 5-ASA central pool; renal (to urine) and metabolic (to Ac-5-ASA) clearance; one-compartment Ac-5-ASA with renal (to urine) and non-renal clearance | n/a | Results "Population pharmacokinetics"; Figure S1 |
 | `lka` (Ka1) | 0.0334 1/h | Table S2 |
-| `lka2` (Ka3) | 0.273 1/h | Table S2 |
+| `lka_depot2` (Ka3) | 0.273 1/h | Table S2 |
 | `ltlag` (ALAG1) | 5.10 h | Table S2 |
 | `ldtlag2` (ALAG3, added to ALAG1) | 15.0 h | Table S2 and its abbreviation footnote; Results text |
 | `logitfrel` (F1) | logit(0.734) | Table S2 |

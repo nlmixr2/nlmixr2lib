@@ -59,7 +59,7 @@ The table below collects the entries in one place.
 | `lvc` (V1/F apparent central volume) | 253 L | Table II, Final Model column, V1/F row |
 | `lk12` (central -> gallbladder rate) | 0.183 1/h | Table II, Final Model column, K12 row |
 | `lk21` (gallbladder -> central rate, gated by t >= tg) | 0.436 1/h | Table II, Final Model column, K21 row |
-| `ltg` (gallbladder-emptying time) | 3.61 h | Table II, Final Model column, tg row |
+| `ltdelay_gallbladder_emptying` (gallbladder-emptying time) | 3.61 h | Table II, Final Model column, tg row |
 | `lfdepot` (FIXED population-mean Fa anchor) | log(0.571) | Derived from Table II mean AUCpra = 56.2 and AUCrms = 42.3 ng*h/mL (Results, p. 1311) |
 | `cov_slco1b1_hap15_het_fdepot` (Frel multiplier for *15 het) | 1.50 | Table II, Final Model column, Frel SLCO1B1\\*15 heterozygote row |
 | `cov_slco1b1_hap15_hom_fdepot` (Frel multiplier for *15 hom) | 1.95 | Table II, Final Model column, Frel SLCO1B1\\*15 homozygote row |
@@ -286,14 +286,14 @@ mismatch and are worth investigating rather than tuning.
   non-paper-derived numerical value enters the model file: the 0.571 is a
   derived population mean rather than an estimated parameter, and is
   marked `fixed()` in `ini()` with the derivation in the trailing comment.
-- **Gallbladder-release gating via `(t >= tg)`.** Ide 2009 describes `tg`
+- **Gallbladder-release gating via `(t >= tg)`.** Ide 2009 describes `tdelay_gallbladder_emptying`
   as the gallbladder-emptying time and parameterises it alongside the
   K12 / K21 rate constants in Table II. The packaged model encodes this
   as a multiplicative gate on the K21 flow: `flow_g_to_c <- k21 *
   gallbladder * (t >= tg)`. This is faithful for single-dose simulation
   (the paper's design) and produces the observed second peak around
   4-6 h post-dose. For multi-dose simulation with inter-dose intervals
-  much larger than `tg`, the gallbladder release becomes continuous after
+  much larger than `tdelay_gallbladder_emptying`, the gallbladder release becomes continuous after
   the first dose; the model is therefore best suited to single-dose
   simulation, and downstream multi-dose users should consider an explicit
   per-dose tg reset.
@@ -305,7 +305,7 @@ mismatch and are worth investigating rather than tuning.
   and `lk21` therefore deviate from the canonical PK-parameter register;
   the deviation is paper-faithful and consistent with prior EHC popPK
   extractions in nlmixr2lib (see `Benkali_2010_tacrolimus`, which uses
-  `lkcp` / `lkpc` for similar reasons). `tg` is encoded as `ltg`,
+  `lkcp` / `lkpc` for similar reasons). `tdelay_gallbladder_emptying` is encoded as `ltdelay_gallbladder_emptying`,
   paper-named.
 - **`gallbladder` compartment.** Added to the canonical compartment
   register in `R/conventions.R` alongside `liver`, `cumhaz`, and
@@ -314,7 +314,7 @@ mismatch and are worth investigating rather than tuning.
   theta2^HM` covariate equation is implemented via two binary indicator
   columns, `SLCO1B1_HAP15_HET` and `SLCO1B1_HAP15_HOM`, with both = 0 for
   the reference *15-noncarrier. These were registered as new canonical
-  covariates in `inst/references/covariate-columns.md` alongside this
+  covariates in `data-raw/registers/covariates/` alongside this
   extraction (ratified 2026-05-12).
 - **`ABCC2` covariates not modelled.** Ide 2009 tested -24C>T, 1249G>A,
   1446C>G, and 3972C>T at the screening stage but none survived backward

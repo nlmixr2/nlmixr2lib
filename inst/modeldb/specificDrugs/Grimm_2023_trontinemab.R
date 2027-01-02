@@ -55,6 +55,15 @@ Grimm_2023_trontinemab <- function() {
     notes = "Non-human primate (NHP) dataset used to characterize plasma PK and brain-region distribution of trontinemab. Reference body weight 5 kg. Demographic details (exact N, age, weight, sex distribution) TODO: extract from Grimm 2023 methods / supplement."
   )
 
+  paper_specific_parameters <- c(
+    "lfpla_cerebellum",
+    "lfpla_hippocampus",
+    "lfpla_striatum",
+    "lfpla_cortex",
+    "lfpla_choroid_plexus",
+    "fpla_csf"
+  )
+
   ini({
     # Structural plasma PK parameters — Grimm 2023 Table 1 (reference WT = 5 kg)
     lvc <- log(45.4);  label("Central volume of distribution (mL/kg)")                   # Table 1

@@ -49,7 +49,7 @@ Tseng_2026_vancomycin <- function() {
   covariateData <- list()
 
   # The twelve screened-but-not-retained covariates, for those concepts that
-  # already have a canonical column in inst/references/covariate-columns.md.
+  # already have a canonical column in data-raw/registers/covariates/.
   # These are documentation only -- none is referenced in model(). The
   # remaining screened concepts (CSF white blood cell count, CSF glucose, the
   # CSF cell index, external-ventricular-drain output volume, CSF culture

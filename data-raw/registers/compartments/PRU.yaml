@@ -1,5 +1,6 @@
 names:
 - PRU
+- pru
 role: Platelet reactivity expressed in P2Y12 reaction units (PRU), the device-standardised
   readout of the Accumetrics / Werfen VerifyNow P2Y12 assay, carried as a turnover
   pool whose fractional loss rate is stimulated by an active antiplatelet metabolite.

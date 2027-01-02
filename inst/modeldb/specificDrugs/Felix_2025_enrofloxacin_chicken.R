@@ -71,7 +71,7 @@ Felix_2025_enrofloxacin_chicken <- function() {
     # mg/kg / (mL/kg) = mg/mL; x 1000 for ug/mL
     Cc <- 1000 * central / vc
     # Unbound plasma concentration used for fAUC24/MIC (Supplemental File F1 'fCc')
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ prop(propSd)
   })
 }

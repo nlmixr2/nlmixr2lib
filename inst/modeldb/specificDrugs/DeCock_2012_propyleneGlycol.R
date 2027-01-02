@@ -56,7 +56,7 @@ DeCock_2012_propyleneGlycol <- function() {
       notes = paste(
         "Time-varying. Drives an allometric power effect on CL relative to a 3-day",
         "reference: (PNA_days / 3)^0.201. The canonical PNA is in months (per",
-        "inst/references/covariate-columns.md); the source paper reports the formula",
+        "data-raw/registers/covariates/); the source paper reports the formula",
         "in days, so the model converts internally as PNA_days = PNA_months *",
         "30.4375 and keeps the 3-day reference on the source-paper days scale for",
         "traceability against the published equation. Source range 1-30 days; the",

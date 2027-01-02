@@ -338,7 +338,7 @@ stopifnot(all(gf_gap < 1e-4))
 
 # 4. Target-binding models: with no drug depletion, the EEG depends on
 #    occupancy only, so the fixed Rtot value cannot change the prediction.
-ui_rtot <- uis[["deWitte_2018_morphine_rat_tbpl4"]] |> rxode2::ini(lrtot = log(0.01))
+ui_rtot <- uis[["deWitte_2018_morphine_rat_tbpl4"]] |> rxode2::ini(ltarget_total = log(0.01))
 rtot_diff <- max(abs(tv_solve(ui_rtot)$eeg - tv_solve(uis[["deWitte_2018_morphine_rat_tbpl4"]])$eeg))
 rtot_diff
 stopifnot(rtot_diff < 1e-3)
@@ -444,9 +444,9 @@ affects the four ECF-driven models through their driver.
 
 ```{r fig-c50, message = FALSE, fig.cap = "Typical brain-ECF morphine for C50 = 3.48, 34.8 (packaged) and 348 nM."}
 c50_grid <- c(0.1, 1, 10) * 9.92 * 1000 / 285.34
-c50_sens <- bind_rows(lapply(c50_grid, function(c50) {
-  ui_c <- uis[[1]] |> rxode2::ini(lc50 = log(c50))
-  tv_solve(ui_c) |> mutate(C50 = sprintf("%.1f nM", c50))
+c50_sens <- bind_rows(lapply(c50_grid, function(km_influx_bbb) {
+  ui_c <- uis[[1]] |> rxode2::ini(lkm_influx_bbb = log(km_influx_bbb))
+  tv_solve(ui_c) |> mutate(C50 = sprintf("%.1f nM", km_influx_bbb))
 })) |>
   filter(arm %in% c("4 mg/kg", "40 mg/kg"))
 

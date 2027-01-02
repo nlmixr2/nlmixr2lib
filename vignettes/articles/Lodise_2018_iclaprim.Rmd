@@ -383,7 +383,7 @@ synthetic cohort.
   The packaged model stores sex under the canonical SEXF (1 = female,
   0 = male) and recovers the literal source-paper coefficient by computing
   `sex_male <- 1 - SEXF` and applying `cov_sex_cl * sex_male` inside model().
-  This is the Bajaj_2017_nivolumab convention (see covariate-columns.md
+  This is the Bajaj_2017_nivolumab convention (see data-raw/registers/covariates/
   SEXF entry, Bajaj 2017 example).
 
 - **Occasion is a time-varying fixed-effect categorical, not IOV.** Lodise
@@ -404,7 +404,7 @@ synthetic cohort.
   eight-fold increase in Q from 1.85 L/h to 15.35 L/h). The paper does not
   detail the clinical criteria that classified a patient as severe. This is
   registered as the new canonical `DIS_INFECT_CSSSI_SEV` (see
-  `inst/references/covariate-columns.md`) and is decoded by the data
+  `data-raw/registers/covariates/`) and is decoded by the data
   assembler from the source study's protocol-specific severity column.
 
 - **Synthetic cohort demographics.** Lodise 2018 Table 3 does not tabulate

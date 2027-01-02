@@ -135,8 +135,8 @@ Liesenfeld_2006_dabigatran_aPTT <- function() {
     lec50   <- log(94.7);          label("EC50 of the nonlinear Emax part (ng/mL)")                                         # Liesenfeld 2006 Table 2 (RSE 17.11%)
     lslope  <- log(0.0509);        label("Slope of the linear part SLOP (s/(ng/mL))")                                     # Liesenfeld 2006 Table 2 (RSE 6.68%)
     let50   <- log(1.62 * 24);     label("Time at which baseline and Emax each decrease by 50%, ET50 (h)")                  # Liesenfeld 2006 Table 2 (ET50 = 1.62 days, RSE 15.99%)
-    emba    <- 0.102;              label("Maximum fractional decrease in baseline aPTT over time, EM_BA (unitless)")        # Liesenfeld 2006 Table 2 (RSE 14.41%)
-    emmx    <- 0.463;              label("Maximum fractional decrease in Emax over time, EM_MX (unitless)")                 # Liesenfeld 2006 Table 2 (RSE 12.68%)
+    imax_time_rbase    <- 0.102;              label("Maximum fractional decrease in baseline aPTT over time, EM_BA (unitless)")        # Liesenfeld 2006 Table 2 (RSE 14.41%)
+    imax_time_emax    <- 0.463;              label("Maximum fractional decrease in Emax over time, EM_MX (unitless)")                 # Liesenfeld 2006 Table 2 (RSE 12.68%)
 
     # =================================================================
     # Inter-individual variability (Liesenfeld 2006 Table 2). Per the
@@ -205,8 +205,8 @@ Liesenfeld_2006_dabigatran_aPTT <- function() {
     et50    <- exp(let50)
 
     time_factor <- t / (et50 + t)
-    rbase_t <- rbase  * (1 - emba * time_factor)   # Eq. 3
-    emax_t  <- emax_0 * (1 - emmx * time_factor)   # Eq. 4
+    rbase_t <- rbase  * (1 - imax_time_rbase * time_factor)   # Eq. 3
+    emax_t  <- emax_0 * (1 - imax_time_emax * time_factor)   # Eq. 4
 
     aPTT <- rbase_t + emax_t * Cc / (ec50 + Cc) + slope * Cc   # Eq. 1
     aPTT ~ prop(propSd)

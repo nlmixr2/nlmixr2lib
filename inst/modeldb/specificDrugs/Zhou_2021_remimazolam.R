@@ -130,6 +130,8 @@ Zhou_2021_remimazolam <- function() {
     notes = "Studies CNS7056-001, -002, -004, -006, -008, -015, -017 and ONO-2745-01, -02, -03, -IVU007 (Table S1). Two studies sampled arterial plasma only, five venous only and three both; simultaneous arterial-venous pairs came from ONO-2745-02 (during and after a 1-h infusion) and from CNS7056-001 and ONO-2745-01 (2-4 h after a bolus). Fitted with NONMEM 7.3 FOCE-I. Demographics from Table 1."
   )
 
+  paper_specific_parameters <- c("cfven_max", "cfven_t50", "cfven")
+
   ini({
     # ---------------------------------------------------------------------
     # Disposition typical values for a 70 kg subject, Zhou 2021 Table 2

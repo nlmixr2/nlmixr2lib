@@ -504,7 +504,7 @@ own residuals supply).
   arm. Every simulation in this vignette uses
   `rxode2::zeroRe(mod, "sigma")` or full `zeroRe()` for that reason.
   This follows the convention of the library's other MBMA extractions
-  (see the `N_ARM` entry in `inst/references/covariate-columns.md`,
+  (see the `N_ARM` entry in `data-raw/registers/covariates/`,
   which blesses the unweighted encoding where the arm weight touches
   only the residual).
 * **Parameter-estimate uncertainty is not carried.** The paper's

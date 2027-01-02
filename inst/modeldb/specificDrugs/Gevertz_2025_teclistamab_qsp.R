@@ -137,6 +137,8 @@ Gevertz_2025_teclistamab_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkshed")
+
   ini({
     # Drug PK -- Table S1 'PK parameters'. Every value is a fixed literature
     # or authors' estimate; nothing was estimated against data in this paper.

@@ -194,10 +194,7 @@ Checchio_2017_psoriasis_pasi75_longitudinal_mbma <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "a_pbo",
-    "b_pbo"
-  )
+  paper_specific_parameters <- c("a_pbo", "b_pbo", "i_pbo_pasi90")
 
   population <- list(
     species = "human",

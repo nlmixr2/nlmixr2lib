@@ -75,26 +75,26 @@ The table below collects the structural equations and parameters in one place.
 | TPMT relative activity `erel = e/emax` | Eqn. 3 | p. 6 |
 | `ka` (1/day) | 4.8 | Table 1 |
 | `ke` (1/day) | 5.0 | Table 1 |
-| `kpt` (pmol/day) | 29.8 | Table 1 |
+| `vmax_central_rbc_tgn` (pmol/day) | 29.8 | Table 1 |
 | `km_tgn` (pmol) | 4.04e5 | Table 1 (Kt) |
-| `kpm` (pmol/day) | 655.8 | Table 1 |
+| `vmax_central_rbc_memp` (pmol/day) | 655.8 | Table 1 |
 | `km_memp` (pmol) | 3.28e5 | Table 1 (Km) |
-| `kte` (1/day) | 0.0714 | Table 1 |
+| `kel_rbc_tgn` (1/day) | 0.0714 | Table 1 |
 | `kme` (1/day) | 0.06 | Table 1 |
-| `e`, `emax` (U/mL) | 13, 26 | Table 1 |
-| `vpt`, `vpm` | 1, 1 | Table 1 (unit-consistency factors) |
+| `activity_tpmt`, `emax` (U/mL) | 13, 26 | Table 1 |
+| `stoich_central_rbc_tgn`, `stoich_central_rbc_memp` | 1, 1 | Table 1 (unit-consistency factors) |
 | Leukopoiesis ODEs | Eqn. 4 | p. 7 |
 | Leukocyte feedback `kpl(L)` | Eqn. 5 | p. 7 |
 | Leukocyte drug effect `ELdrug` | Eqn. 6 | p. 7 |
-| `kpl_max`, `rho`, `gammal` | 0.3287, 8.2e9, 0.4368 | Table 2 |
+| `kpl_max`, `ic50_circ_wbc`, `hill_feedback_leukocyte` | 0.3287, 8.2e9, 0.4368 | Table 2 |
 | `ELmax`, `ECL50` | 0.0782, 84 | Table 2 |
-| `ktl`, `kdl` | 0.1207, 0.5346 | Table 2 |
+| `ktr_leukocyte`, `kdeath_leukocyte` | 0.1207, 0.5346 | Table 2 |
 | Erythropoiesis / MCV ODEs | Eqn. 7 | p. 8 |
 | Erythroid feedback `kpr(R)` | Eqn. 8 | p. 9 |
 | Erythroid drug effect `ERdrug` | Eqn. 9 | p. 9 |
-| `kpr_max`, `psi`, `gammar` | 1.4, 4.02e11, 0.1 | Table 3 |
+| `kpr_max`, `ic50_feedback_erythrocytes`, `hill_feedback_erythrocytes` | 1.4, 4.02e11, 0.1 | Table 3 |
 | `ERmax`, `ECR50` | 0.0022, 82.2 | Table 3 |
-| `ktr`, `kdr`, `alpha`, `M0` | 0.702, 0.0085, 0.055, 85 | Table 3 |
+| `ktr`, `kdeg_erythrocytes`, `slope_6tgn_mcv`, `rbase_mcv` | 0.702, 0.0085, 0.055, 85 | Table 3 |
 | leukocyte unit conversion `conv_wbc` (kg/L) | 15.5 | Results 3.1.2 |
 
 **Units table (ODE dimensional check).** 6-MP amounts (`depot`, `central`) are
@@ -184,20 +184,20 @@ The structural average-patient 6-TGN plateau is `r round(tgn_plateau, 1)`
 pmol/8e8 cells. Jayachandran 2014 Table 6 reports a model-predicted mean of
 172.2 (published clinical value 176.0) across seven individually-fitted patients
 (Fig. 7); the structural value sits at the upper edge of that distribution, as
-expected since the mean reflects individual `kpt`/`kte` estimates below the
+expected since the mean reflects individual `vmax_central_rbc_tgn`/`kel_rbc_tgn` estimates below the
 average-patient values.
 
 # TPMT pharmacogenomics shifts the active-metabolite exposure (Figure 12)
 
 Patients with lower TPMT activity methylate less 6-MP, so a larger fraction
-reaches the active 6-TGN pathway. Lowering `e` (actual TPMT activity) raises the
+reaches the active 6-TGN pathway. Lowering `activity_tpmt` (actual TPMT activity) raises the
 6-TGN plateau, which is the mechanistic basis for the paper's TPMT-guided dose
 reduction.
 
 ```{r tpmt}
 tpmt_levels <- c(low = 6.5, median = 13, high = 19.5)
 tgn_by_tpmt <- sapply(tpmt_levels, function(ei) {
-  m2 <- rxode2::rxSolve(mod, ev, params = c(e = ei), returnType = "data.frame")
+  m2 <- rxode2::rxSolve(mod, ev, params = c(activity_tpmt = ei), returnType = "data.frame")
   m2$tgn[nrow(m2)]
 })
 tgn_by_tpmt

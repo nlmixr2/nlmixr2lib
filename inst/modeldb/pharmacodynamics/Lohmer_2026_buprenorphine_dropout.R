@@ -90,10 +90,10 @@ Lohmer_2026_buprenorphine_dropout <- function() {
 
   ini({
     # Baseline hazard and its exponential decline (Gompertz), by treatment
-    lhaz0_drug <- log(0.00332); label("Baseline dropout hazard beta0 with BUP-XR (1/day)") # Table 4 'beta0 BUP-XR' = 0.00332 (RSE 12%)
-    lhaz0_placebo <- log(0.00860); label("Baseline dropout hazard beta0 with placebo, Study 1 (1/day)") # Table 4 'beta0 Placebo' = 0.00860 (RSE 23%)
-    lkhaz_drug <- log(0.00271); label("Rate of exponential decrease of the hazard with BUP-XR (1/day)") # Table 4 'ke BUP-XR' = 0.00271 1/day (RSE 27%)
-    lkhaz_placebo <- log(0.00906); label("Rate of exponential decrease of the hazard with placebo (1/day)") # Table 4 'ke Placebo' = 0.00906 1/day (RSE 36%)
+    lhaz_base_drug <- log(0.00332); label("Baseline dropout hazard beta0 with BUP-XR (1/day)") # Table 4 'beta0 BUP-XR' = 0.00332 (RSE 12%)
+    lhaz_base_placebo <- log(0.00860); label("Baseline dropout hazard beta0 with placebo, Study 1 (1/day)") # Table 4 'beta0 Placebo' = 0.00860 (RSE 23%)
+    lkdecay_haz_drug <- log(0.00271); label("Rate of exponential decrease of the hazard with BUP-XR (1/day)") # Table 4 'ke BUP-XR' = 0.00271 1/day (RSE 27%)
+    lkdecay_haz_placebo <- log(0.00906); label("Rate of exponential decrease of the hazard with placebo (1/day)") # Table 4 'ke Placebo' = 0.00906 1/day (RSE 36%)
 
     # Covariate effects on the hazard
     cov_opioid_craving_cat2_haz <- 0.897; label("Hazard multiplier for last-observed craving 1-5 mm vs 0 mm (unitless)") # Table 4 'beta1 craving=1-5' = 0.897 (RSE 13%)
@@ -105,8 +105,8 @@ Lohmer_2026_buprenorphine_dropout <- function() {
   })
 
   model({
-    haz0 <- exp(lhaz0_drug) * (1 - PLACEBO) + exp(lhaz0_placebo) * PLACEBO
-    khaz <- exp(lkhaz_drug) * (1 - PLACEBO) + exp(lkhaz_placebo) * PLACEBO
+    haz0 <- exp(lhaz_base_drug) * (1 - PLACEBO) + exp(lhaz_base_placebo) * PLACEBO
+    khaz <- exp(lkdecay_haz_drug) * (1 - PLACEBO) + exp(lkdecay_haz_placebo) * PLACEBO
     e_age <- cov_age_haz_drug * (1 - PLACEBO) + cov_age_haz_placebo * PLACEBO
 
     # beta1^(Craving LOCF): one multiplier per category, category 1 = 1

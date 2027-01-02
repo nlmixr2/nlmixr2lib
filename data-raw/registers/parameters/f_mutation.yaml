@@ -5,5 +5,42 @@ role: Mutation probability per cell division producing resistant progeny.
 example_models:
 - Italia_2023_vincristine_cyclophosphamide_qsp.R
 - Phan_2024_bamlanivimab_innate_qsp.R
+former_names:
+- name: lmu_c797s
+  now: lf_mutation_c797s
+  models: 1
+  step: greek-letters
+- name: lmu_nras
+  now: lf_mutation_nras
+  models: 1
+  step: greek-letters
+- name: lmu_t790m
+  now: lf_mutation_t790m
+  models: 1
+  step: greek-letters
+- name: mu1
+  now: f_mutation_bp_ba
+  models: 4
+  step: greek-letters
+- name: mu2
+  now: f_mutation_ba_bp
+  models: 4
+  step: greek-letters
+- name: mu_hm
+  now: f_mutation_hm
+  models: 2
+  step: greek-letters
+- name: mu_hp
+  now: f_mutation_hp
+  models: 2
+  step: greek-letters
+- name: mu_res
+  now: f_mutation_res
+  models: 2
+  step: greek-letters
+- name: mu_mut
+  now: f_mutation_site
+  models: 4
+  step: incoming-models
 gloss: canonical mutation probability per cell division producing resistant progeny
 section: Paper-named mechanistic parameters

@@ -47,15 +47,15 @@ allograft antigen species enter impulsively:
   Because the graft keeps producing it, this antigen never vanishes; its level
   is the model's proxy for viable graft mass.
 * `U` -- a **directly presented, non-regenerating** antigen carried by donor
-  antigen-presenting cells, with T-cells `Cu`. It is injected once and only
+  antigen-presenting cells, with T-cells `Tcell_U`. It is injected once and only
   decays.
 * `Y` / `Z` -- a **non-regenerating, indirectly presented** antigen that must
   be processed (`Y` non-processed, `Z` processed) before it can prime T-cells
   `Cz`.
 
-Each T-cell pool is produced at a basal rate `kc`, expands clonally on antigen
+Each T-cell pool is produced at a basal rate `kin_tcell`, expands clonally on antigen
 contact (shared rate `kcac`), and is lost both on antigen contact and to
-spontaneous apoptosis (`kxc`). The immunosuppressant acts by shrinking the
+spontaneous apoptosis (`kdeath_tcell`). The immunosuppressant acts by shrinking the
 shared clonal-expansion rate exponentially, `kcac = kcacF * exp(-lambda * cya)`,
 so therapy suppresses the whole T-cell repertoire -- graft-specific and
 environmental alike -- which is the paper's central point about the rejection /
@@ -94,39 +94,39 @@ same source pointer as an in-file comment. Time is in **years** throughout.
 | `d/dt(cya)` (Eq 11) | n/a | Equation 11 (drug, first-order elimination) |
 | `kcac = kcacF*exp(-lambda*cya)` | n/a | Equation 16 |
 | `ke`    | 1      | Table 2 (ug/L/year) |
-| `kxec`  | 1.5    | Table 2 (x10^-3 uL/cell/year) |
-| `kxe`   | 1      | Table 2 (1/year) |
-| `ks`    | 2      | Table 2 (1/year) |
+| `kkill_antigen_environmental`  | 1.5    | Table 2 (x10^-3 uL/cell/year) |
+| `kdeg_antigen_environmental`   | 1      | Table 2 (1/year) |
+| `kgrow_antigen_regenerating`    | 2      | Table 2 (1/year) |
 | `Sstar` | 7      | Table 2 (ug/L) |
-| `kxsc`  | 0.15   | Table 2 (x10^-3 uL/cell/year) |
-| `kls`   | 1.5    | Table 2 (1/year) |
-| `kxlc`  | 0.7    | Table 2 (x10^-3 uL/cell/year) |
-| `kxl`   | 0.7    | Table 2 (1/year) |
-| `kxuc`  | 0.5    | Table 2 (x10^-3 uL/cell/year) |
-| `kxu`   | 0.001  | Table 2 (1/year) |
-| `kxyc`  | 0.5    | Table 2 (x10^-3 uL/cell/year) |
-| `kxy`   | 0.001  | Table 2 (1/year) |
-| `kzy`   | 6      | Table 2 (1/year) |
-| `kxzc`  | 1      | Table 2 (x10^-3 uL/cell/year) |
-| `kxz`   | 1      | Table 2 (1/year) |
-| `kc`    | 0.3    | Table 2 (x10^3 cell/uL/year) |
-| `kxc`   | 1      | Table 2 (1/year) |
-| `kxce`  | 1      | Table 2 (L/ug/year) |
-| `kxcs`,`kxcl`,`kxcu`,`kxcy`,`kxcz` | 0.02 | Table 2 (L/ug/year) |
+| `kkill_antigen_regenerating`  | 0.15   | Table 2 (x10^-3 uL/cell/year) |
+| `k_s_l`   | 1.5    | Table 2 (1/year) |
+| `kkill_antigen_regenerating_processed`  | 0.7    | Table 2 (x10^-3 uL/cell/year) |
+| `kdeg_antigen_regenerating_processed`   | 0.7    | Table 2 (1/year) |
+| `kkill_antigen_direct`  | 0.5    | Table 2 (x10^-3 uL/cell/year) |
+| `kdeg_antigen_direct`   | 0.001  | Table 2 (1/year) |
+| `kkill_antigen_nonregenerating`  | 0.5    | Table 2 (x10^-3 uL/cell/year) |
+| `kdeg_antigen_nonregenerating`   | 0.001  | Table 2 (1/year) |
+| `k_Y_Z`   | 6      | Table 2 (1/year) |
+| `kkill_antigen_nonregenerating_processed`  | 1      | Table 2 (x10^-3 uL/cell/year) |
+| `kdeg_antigen_nonregenerating_processed`   | 1      | Table 2 (1/year) |
+| `kin_tcell`    | 0.3    | Table 2 (x10^3 cell/uL/year) |
+| `kdeath_tcell`   | 1      | Table 2 (1/year) |
+| `kdeath_tcell_environmental`  | 1      | Table 2 (L/ug/year) |
+| `kdeath_tcell_regenerating`,`kdeath_tcell_regenerating_processed`,`kdeath_tcell_direct`,`kdeath_tcell_nonregenerating`,`kdeath_tcell_nonregenerating_processed` | 0.02 | Table 2 (L/ug/year) |
 | `kcacF` | 2.92   | Table 2; Results (MLR: kmax 0.08/day / 1e-5 g/L x 365) |
 | `lambda`| 0.01   | Table 2 (mL/ng) |
-| `kxf`   | 365    | Table 2 (1/year) |
+| `kel`   | 365    | Table 2 (1/year) |
 | `E0`    | 1.38   | Table 2 (ug/L) |
-| `Ce0`   | 1.1    | Table 2 (x10^3 cell/uL) |
-| `Cl0`,`Cu0`,`Cz0` | 0.3 | Table 2 (x10^3 cell/uL) |
+| `rbase_tcell_environmental`   | 1.1    | Table 2 (x10^3 cell/uL) |
+| `rbase_tcell_regenerating_processed`,`Tcell_U0`,`rbase_tcell_nonregenerating_processed` | 0.3 | Table 2 (x10^3 cell/uL) |
 | impulsive entries `Stau`,`Utau`,`Ytau` | 1000 | Table 2 (ug/L), applied at `t_tau` |
 | drug delivery `kappaf` | 0 / 36500 / 127750 | Table 2 (ng/mL/year): no / moderate / high therapy |
 
 ## Units note (dimensional analysis)
 
-The T-cell states (`Ce`, `Cl`, `Cu`, `Cz`) are expressed in units of
+The T-cell states (`Ce`, `Cl`, `Tcell_U`, `Cz`) are expressed in units of
 `10^3 cells/uL` and the six second-order C-dependent antigen-elimination
-constants (`kxec` ... `kxzc`) in `10^-3 uL/cell/year`; basal production `kc` is
+constants (`kkill_antigen_environmental` ... `kkill_antigen_nonregenerating_processed`) in `10^-3 uL/cell/year`; basal production `kin_tcell` is
 in `10^3 cell/uL/year`. In every ODE term these `10^3` and `10^-3` factors
 cancel against the state magnitudes, so the tabulated numeric values are used
 directly in `model()` with no further scaling. The steady-state checks below
@@ -142,7 +142,7 @@ at `t_tau`. In rxode2 these become dosing events:
 * a bolus of 1000 ug/L into each of `S`, `U`, `Y` at `t_tau`;
 * for the drug, a loading bolus `kappaf / kxf` plus a continuous infusion at
   rate `kappaf` running from `t_tau` to the end of the simulation. First-order
-  elimination `kxf` then holds `cya` at its steady state `kappaf / kxf` from
+  elimination `kel` then holds `cya` at its steady state `kappaf / kxf` from
   transplantation onward (the paper's Equation 11 loading-dose argument).
 
 ```{r helper}
@@ -151,7 +151,7 @@ mod <- readModelDb("DeGaetano_2012_cyclosporine_qsp")
 t0 <- 35 # simulation start (patient age, years)
 ttau <- 40 # transplantation
 tend <- 60 # simulation end
-kxf <- 365 # drug elimination rate (1/year), Table 2
+kel <- 365 # drug elimination rate (1/year), Table 2
 
 # Solve one therapy scenario. kappaf is the constant drug-delivery rate
 # (ng/mL/year); 0 = no therapy. Returns a tidy data frame with a scenario
@@ -160,7 +160,7 @@ solve_scenario <- function(kappaf, label) {
   ev <- et(seq(t0, tend, by = 0.05))
   if (kappaf > 0) {
     ev <- ev |>
-      et(amt = kappaf / kxf, cmt = "cya", time = ttau) |>
+      et(amt = kappaf / kel, cmt = "cya", time = ttau) |>
       et(amt = kappaf * (tend - ttau), rate = kappaf, cmt = "cya", time = ttau)
   }
   ev <- ev |>
@@ -184,11 +184,11 @@ stopifnot(!anyNA(scenarios))
 # Pre-transplant steady state
 
 Before transplantation (`t < t_tau`) there is no graft antigen and no drug. The
-`S`/`L`/`Cl`, `U`/`Cu` and `Y`/`Z`/`Cz` subsystems must hold their basal
+`S`/`L`/`Cl`, `U`/`Tcell_U` and `Y`/`Z`/`Cz` subsystems must hold their basal
 T-cell equilibrium `kc / kxc = 0.3` with zero antigen, and the environmental
 `E` / `Ce` subsystem must relax to its own equilibrium. Solving Equations 1-2 at
 steady state with the no-drug clonal-expansion rate `kcac = kcacF = 2.92` gives
-`Ce ~ 1.1` (= `Ce0`) and `E ~ 0.38`. The tabulated `E0 = 1.38` is a starting
+`Ce ~ 1.1` (= `rbase_tcell_environmental`) and `E ~ 0.38`. The tabulated `E0 = 1.38` is a starting
 value, not the equilibrium; the five-year burn-in from `t0 = 35` to `t_tau = 40`
 lets `E` settle, which is exactly the paper's statement that "the choice of the
 time t0 ... is irrelevant, as long as t0 < t_tau".
@@ -198,14 +198,14 @@ pre <- scenarios |>
   dplyr::filter(scenario == "no therapy", time >= ttau - 0.1, time < ttau) |>
   dplyr::slice_tail(n = 1)
 
-ss <- c(E = pre$E, Ce = pre$Ce, Cl = pre$Cl, Cu = pre$Cu, Cz = pre$Cz)
+ss <- c(E = pre$E, Ce = pre$Ce, Cl = pre$Cl, Tcell_U = pre$Tcell_U, Cz = pre$Cz)
 print(round(ss, 4))
 
 # Structural checks on the pre-transplant equilibrium:
 stopifnot(
   # Each allograft-antigen T-cell pool sits at the basal level kc/kxc = 0.3.
   abs(pre$Cl - 0.3) < 1e-3,
-  abs(pre$Cu - 0.3) < 1e-3,
+  abs(pre$Tcell_U - 0.3) < 1e-3,
   abs(pre$Cz - 0.3) < 1e-3,
   # Environmental T-cells relax to ~1.1 (= Ce0), environmental antigen to ~0.38
   # (the algebraic solution of Eq 1-2 at kcac = 2.92). Bounds are generous
@@ -217,7 +217,7 @@ stopifnot(
 
 # Drug concentration reaches the published level
 
-With first-order elimination `kxf` and a constant delivery rate `kappaf`, the
+With first-order elimination `kel` and a constant delivery rate `kappaf`, the
 steady-state drug concentration is `kappaf / kxf`: `36500 / 365 = 100` ng/mL for
 the moderate arm and `127750 / 365 = 350` ng/mL for the high arm. These are the
 "approximately 100 (low dose) and 350 (high dose) ng/ml" concentrations the
@@ -303,9 +303,9 @@ scenarios |>
 # cleared; Z is the processed form of Y, delayed behind it.
 scenarios |>
   dplyr::filter(time >= ttau - 0.5, time <= ttau + 6) |>
-  dplyr::select(time, scenario, U, Cu, Y, Z, Cz) |>
-  tidyr::pivot_longer(c(U, Cu, Y, Z, Cz), names_to = "state", values_to = "value") |>
-  dplyr::mutate(state = factor(state, levels = c("U", "Cu", "Y", "Z", "Cz"))) |>
+  dplyr::select(time, scenario, U, Tcell_U, Y, Z, Cz) |>
+  tidyr::pivot_longer(c(U, Tcell_U, Y, Z, Cz), names_to = "state", values_to = "value") |>
+  dplyr::mutate(state = factor(state, levels = c("U", "Tcell_U", "Y", "Z", "Cz"))) |>
   ggplot(aes(time, value, colour = scenario)) +
   geom_line(linewidth = 0.7) +
   facet_wrap(~state, scales = "free_y") +
@@ -359,7 +359,7 @@ sbar_at <- function(F, run_to = 160) {
   if (F > 0) {
     ev <- ev |>
       et(amt = F, cmt = "cya", time = ttau) |>
-      et(amt = F * kxf * (run_to - ttau), rate = F * kxf, cmt = "cya", time = ttau)
+      et(amt = F * kel * (run_to - ttau), rate = F * kel, cmt = "cya", time = ttau)
   }
   ev <- ev |>
     et(amt = 1000, cmt = "S", time = ttau) |>

@@ -243,6 +243,8 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lsd_scale_residual", "lgt_mono_slow", "lgt_biphasic", "lgt_mono_fast")
+
   ini({
     # ---------------------------------------------------------------------
     # Structural parameters of the tumor-size model. All values from
@@ -324,7 +326,7 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     # the supplementary control stream's $OMEGA initial estimates, which
     # back-transform to CV values bracketing the base and final tables.
     #
-    # There is deliberately NO eta on lkgrowth: the supplementary control
+    # There is deliberately NO eta on lkgrow: the supplementary control
     # stream declares `$OMEGA 0 FIX ; IIV_KL`, i.e. the source FIXED the
     # between-subject variance of the growth rate to zero, and Table 2
     # reports no IIV row for KL. A zero-variance eta is omitted rather than
@@ -345,10 +347,10 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     # Between-subject scaling of the residual-error magnitude (NONMEM's
     # eta-on-epsilon). Anchor fixed at 1 so the typical subject carries the
     # Table 2 residual exactly; the eta scales it log-normally.
-    lrv <- fixed(log(1))
+    lsd_scale_residual <- fixed(log(1))
     label("Residual-variability scaling anchor (unitless)") # structural anchor so etalrv scales the Table 2 residual; not a source value
 
-    etalrv ~ 0.065901 # Table 2: 'ETA_EPS' = 26.1 (90% CI 15.9-33.1, shrinkage 28.9%) -> omega^2 = log(1 + 0.261^2). Supplementary Table 2A heads this row '%CV'; the Table 2 heading '(variance)' is inconsistent with both that and with the control stream's $OMEGA 0.0625 initial, which back-transforms to 25.4% CV.
+    etalsd_scale_residual ~ 0.065901 # Table 2: 'ETA_EPS' = 26.1 (90% CI 15.9-33.1, shrinkage 28.9%) -> omega^2 = log(1 + 0.261^2). Supplementary Table 2A heads this row '%CV'; the Table 2 heading '(variance)' is inconsistent with both that and with the control stream's $OMEGA 0.0625 initial, which back-transforms to 25.4% CV.
 
     # ---------------------------------------------------------------------
     # Residual error. The source fits log-transformed tumor size with a
@@ -377,7 +379,7 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     # -------------------------------------------------------------------
     # Growth rate: common to all four classes, no between-subject variance
     # (source fixed IIV_KL to 0).
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
 
     # Kill rate: 0 in the escape class, the base KD in the monophasic-slow
     # class, and KD x 4.17 in the biphasic and monophasic-fast classes
@@ -423,13 +425,13 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     # Main-article Methods:
     #   y_i(t) = BASEL1_i * exp(KL * t - KD_i * t) + BASEL2_i
     # No ODE state is needed; the source itself is a NONMEM $PRED model.
-    TS <- basel_shallow * exp((kgrowth - kdeath) * time) + basel_deep
+    TS <- basel_shallow * exp((kgrow - kdeath) * time) + basel_deep
 
     # Log-scale residual SD, scaled per subject by exp(etalrv). The source
     # additionally floors W at 0.01 and the prediction at 1e-5; neither
     # floor can bind here because propSd = 0.103 > 0.01 and the prediction
     # is a sum of positive exponentials.
-    sdlog <- sqrt(propSd^2 + addSd^2 / TS^2) * exp(lrv + etalrv)
+    sdlog <- sqrt(propSd^2 + addSd^2 / TS^2) * exp(lsd_scale_residual + etalsd_scale_residual)
 
     TS ~ lnorm(sdlog)
   })

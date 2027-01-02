@@ -1,0 +1,539 @@
+---
+title: "PSA kinetics K-PD model in recurrent prostate cancer (Carrot 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PSA kinetics K-PD model in recurrent prostate cancer (Carrot 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  error = FALSE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.4,
+  dpi = 110
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Carrot et al. (2021) developed a three-compartment kinetic-pharmacodynamic
+(K-PD) indirect-response model of early serum prostate-specific antigen (PSA)
+kinetics during the first 100 days of androgen-deprivation therapy (ADT) with
+or without docetaxel in patients with biochemically recurrent, non-metastatic
+prostate cancer (phase III trial NCT00764166; Oudard et al., JAMA Oncol 2019).
+Because pharmacokinetic measurements were not available, an arbitrary-unit
+virtual treatment dose enters a K-PD depot compartment (`depot`, source C1)
+and transfers first-order to a transit / unobserved treatment-concentration
+compartment (`transit1`, source C2) with shared rate constant `K`. The transit
+amount saturably inhibits zero-order PSA production (`KPROD`) through
+`EFFECT = 1 - C2 / (EC50 + C2)`, while PSA is eliminated first-order at rate
+`KELIM` from an estimated initial baseline `PSA0E`.
+
+```{r load-model}
+mod <- readModelDb("Carrot_2021_prostateCancer_psa")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Conference abstract: <https://www.page-meeting.org/?abstract=9709>
+* Poster PDF: <https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/5770-2021_PAGE_CARROT.pdf>
+* Source notes: This packaged model was extracted strictly from the PAGE 29
+  (2021) Abstr 9709 abstract and accompanying poster. A subsequent full
+  journal paper reporting this modelling work was published as Carrot A et al.,
+  *Cancers* 2022;14(3):815 (<https://doi.org/10.3390/cancers14030815>), which
+  is not the source of the parameter values encoded here.
+* Related K-PD models from the same research group in this package:
+  `Carrot_2025_ovarianCancer_ca125`, `Wilbaux_2014_ovarianCancer_ca125`, and
+  `You_2013_hCG_GTN`.
+
+# Population
+
+The dataset comes from the phase III clinical trial NCT00764166 (Oudard et al.,
+JAMA Oncol 2019;5(5):623-632), which randomised 250 men who had undergone
+primary local therapy for prostate cancer and subsequently developed rising
+PSA levels with high-risk factors for metastatic progression (N+, positive
+surgical margins, Gleason score >= 8, PSA velocity >= 0.75 ng/mL/year,
+PSA doubling time <= 6 months, or time to PSA recurrence < 12 months) and no
+evidence of metastatic disease to ADT with or without docetaxel.
+
+Of the 250 trial patients, 177 patients who had at least 3 PSA assays and
+experienced PSA decline during the first 100 days of treatment were selected
+for population K-PD modelling in NONMEM 7.5.0 (FOCEI with Interaction +
+Laplace). PSA was measured every 3 weeks in the docetaxel + ADT arm and every
+month in the ADT-only arm during treatment, and every 3 weeks after treatment
+until progression. PSA observations were log-transformed and 36.44% were below
+the lower limit of quantification (LLOQ = 0.1 ng/mL). No clinical covariate
+improved the objective function (`OF = 497.467`). Detailed baseline
+demographics (age, body weight, race) were not reported in the PAGE 29
+abstract or poster.
+
+The same population summary is stored programmatically in
+`readModelDb("Carrot_2021_prostateCancer_psa")()$population`.
+
+# Source trace
+
+Every structural equation and `ini()` parameter carries an in-file provenance
+comment in `inst/modeldb/therapeuticArea/oncology/Carrot_2021_prostateCancer_psa.R`.
+The table below collects all equations and parameter estimates against the
+PAGE 29 (2021) abstract and poster.
+
+| Item | Model symbol | Encoded value | Source value (SE / RSE / shrinkage) | Source location |
+|---|---|---|---|---|
+| K-PD depot ODE | `d/dt(depot)` | `-kel * depot` | `dC1/dt = -K * C1`, `C1(0) = 0` | Poster Materials & Methods (equation block & diagram) |
+| K-PD transit ODE | `d/dt(transit1)` | `kel * depot - kel * transit1` | `dC2/dt = K * C1 - K * C2`, `C2(0) = 0` | Poster Materials & Methods (equation block & diagram) |
+| Inhibitory effect | `effect` | `1 - transit1 / (ec50 + transit1)` | `EFFECT(EC50) = 1 - C2 / (EC50 + C2)` | Poster Materials & Methods (equation block) |
+| PSA turnover ODE | `d/dt(psa)` | `kin * effect - kout * psa` | `dPSA/dt = KPROD * EFFECT(EC50) - KELIM * PSA` | Poster Materials & Methods (equation block) |
+| PSA initial condition | `psa(0)` | `rbase` | `PSA(0) = PSA0E` | Poster Materials & Methods (initial conditions) |
+| Treatment kinetic rate | `lkel` | `log(2.13)` | `K = 2.13 day^-1` (SE 0.17, RSE 33.2%) | Poster Results table, row `K (day^-1)` |
+| PSA production rate | `lkin` | `log(0.0021)` | `KPROD = 0.0021` (printed `day^-1`; SE 0.0004, RSE 19.2%) | Poster Results table, row `KPROD (day^-1)` |
+| Half-maximal effect | `lec50` | `log(0.38)` | `EC50 = 0.38 AU` (SE 0.15, RSE 42.3%) | Poster Results table, row `EC50 (AU)` |
+| Initial PSA | `lrbase` | `log(4.22)` | `PSA0E = 4.22 ng/mL` (SE 0.55, RSE 13.03%) | Poster Results table, row `PSA0E (ng.mL^-1)` |
+| PSA elimination rate | `lkout` | `log(0.081)` | `KELIM = 0.081 day^-1` (SE 0.0035, RSE 4.3%) | Poster Results table, row `KELIM (day^-1)` |
+| IIV variance on `K` | `etalkel` | `0.064` | `0.064` (SE 0.044, RSE 69.4%, shrinkage 97.3%) | Poster Results bullet (`Standard deviation scale: variance`) & table |
+| IIV variance on `KPROD` | `etalkin` | `4.26` | `4.26` (SE 0.66, RSE 15.6%, shrinkage 18.1%) | Poster Results table, row `KPROD` |
+| IIV variance on `EC50` | `etalec50` | `0.14` | `0.14` (SE 0.11, RSE 75.9%, shrinkage 97.3%) | Poster Results table, row `EC50` |
+| IIV variance on `PSA0E` | `etalrbase` | `1.68` | `1.68` (SE 0.27, RSE 16.3%, shrinkage 13.3%) | Poster Results table, row `PSA0E` |
+| IIV variance on `KELIM` | `etalkout` | `0.12` | `0.12` (SE 0.022, RSE 17.9%, shrinkage 26.9%) | Poster Results table, row `KELIM` |
+| Residual error SD (log scale) | `expSd` | `fixed(0)` | Additive error on log(PSA) with LLOQ = 0.1 ng/mL; SD not reported | Abstract & Poster Results (`36.44%` below LLOQ) |
+
+## Dimensional analysis
+
+| Equation / quantity | Expression | Units check | Notes |
+|---|---|---|---|
+| `depot` (C1), `transit1` (C2) | Virtual treatment states | `a.u.` | Dose `AMT = 1 a.u.` enters `depot` |
+| `d/dt(depot)` | `-kel * depot` | `(1/day) * a.u. = a.u./day` | Dimensionally consistent |
+| `d/dt(transit1)` | `kel * depot - kel * transit1` | `(1/day) * a.u. = a.u./day` | Dimensionally consistent |
+| `effect` | `1 - transit1 / (ec50 + transit1)` | `1 - a.u. / (a.u. + a.u.) = unitless` | Dimensionally consistent |
+| `d/dt(psa)` | `kin * effect - kout * psa` | `(ng/mL/day) * 1 - (1/day) * (ng/mL) = ng/mL/day` | Poster prints `KPROD` unit as `day^-1`; `ng/mL/day` is required for dimensional consistency |
+| `psa(0)` | `rbase` | `ng/mL` | Not at steady state (`KPROD / KELIM = 0.0259 ng/mL << 4.22 ng/mL`) |
+
+# Virtual cohort and simulation
+
+Because the model retains no clinical covariates, a virtual cohort of 200
+patients is defined purely by the dosing and observation schedule over the
+first 100 days of treatment. The abstract and poster specify that dosing enters
+`depot` in arbitrary units (`AU`) without stating the exact K-PD dosing
+frequency across the continuous ADT and 3-weekly docetaxel arms. Following the
+same research group's convention (`Carrot_2025_ovarianCancer_ca125`), the
+primary virtual cohort uses a daily virtual dose (`AMT = 1 a.u.` on days
+`0:99`) representing continuous ADT exposure, alongside a 3-weekly
+(`AMT = 1 a.u.` on days `0, 21, 42, 63, 84`) comparison cohort.
+
+```{r cohort-and-sim}
+n_sub <- 200L
+obs_times <- sort(unique(c(seq(0, 100, by = 5), 16.5, 49.5, 83)))
+
+make_events <- function(n, dose_times, id_offset = 0L, schedule = "Daily (AMT = 1 QD)") {
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::crossing(id = ids, time = dose_times) |>
+    mutate(evid = 1L, amt = 1, cmt = "depot", schedule = schedule)
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    mutate(evid = 0L, amt = NA_real_, cmt = "psa", schedule = schedule)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_events(n_sub, dose_times = 0:99, id_offset = 0L, schedule = "Daily (AMT = 1 QD)"),
+  make_events(n_sub, dose_times = seq(0, 84, by = 21), id_offset = n_sub, schedule = "Q21D (AMT = 1 Q21D)")
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+rxode2::rxSetSeed(20219709)
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = "schedule",
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim$psa),
+  all(sim$psa > 0)
+)
+```
+
+# Replicate published poster VPC
+
+The PAGE 29 poster presents a two-panel visual predictive check over days
+0-100:
+
+1. **PSA assays above LLOQ** -- natural-log PSA (`[PSA] (ng/mL), Log scale`,
+   with the horizontal LLOQ line at `log(0.1) = -2.30`), showing the observed
+   median and outer percentiles declining from baseline (`~1.6` log ng/mL at
+   day 0) until the median crosses LLOQ around day 50 while the upper tail
+   flattens around `-0.5` log ng/mL by day 83.
+2. **PSA assays below LLOQ** -- proportion of total observations below
+   `0.1 ng/mL` at the four VPC bin midpoints (`0`, `16.5`, `49.5`, and `83`
+   days), rising from `~0.00` at day 0 to `~0.10` at day 16.5, `~0.48` at day
+   49.5, and `~0.62` at day 83.
+
+Approximate reference points from the poster VPC (digitised visually by the
+maintainers to roughly 0.2 log units / 0.05 proportion units) are overlaid on
+the simulated VPC panels below.
+
+```{r vpc-reference}
+lloq <- 0.1
+log_lloq <- log(lloq)
+
+# Approximate poster VPC percentiles (upper panel) and BLQ proportions (lower
+# panel), digitised visually by the maintainers from the PAGE 29 poster.
+poster_vpc_conc <- tibble::tribble(
+  ~time, ~stat, ~value,
+  0,     "p05", -0.9,
+  20,    "p05", -2.1,
+  0,     "p50",  1.6,
+  20,    "p50",  0.0,
+  40,    "p50", -1.45,
+  50,    "p50", -2.2,
+  0,     "p95",  2.85,
+  20,    "p95",  1.7,
+  40,    "p95",  0.4,
+  50,    "p95", -0.05,
+  60,    "p95", -0.25,
+  83,    "p95", -0.5
+)
+
+poster_vpc_blq <- tibble::tribble(
+  ~time, ~prop_blq_poster,
+  0,     0.00,
+  16.5,  0.10,
+  49.5,  0.48,
+  83,    0.62
+)
+```
+
+```{r figure-poster-vpc-conc, fig.height = 4.6}
+# Replicates the upper VPC panel ('PSA assays above LLOQ') of the PAGE 29 poster.
+vpc_conc <- sim |>
+  mutate(log_psa = log(psa)) |>
+  group_by(schedule, time) |>
+  summarise(
+    p05 = quantile(log_psa, 0.05),
+    p50 = quantile(log_psa, 0.50),
+    p95 = quantile(log_psa, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_conc, aes(x = time)) +
+  geom_ribbon(aes(ymin = pmax(p05, log_lloq), ymax = pmax(p95, log_lloq), fill = schedule), alpha = 0.18) +
+  geom_line(aes(y = p50, colour = schedule), linewidth = 0.9) +
+  geom_line(aes(y = p95, colour = schedule), linetype = "dashed", linewidth = 0.7) +
+  geom_line(aes(y = p05, colour = schedule), linetype = "dashed", linewidth = 0.7) +
+  geom_hline(yintercept = log_lloq, colour = "grey40", linewidth = 0.7) +
+  geom_point(
+    data = poster_vpc_conc,
+    aes(x = time, y = value, shape = stat),
+    inherit.aes = FALSE,
+    size = 2.2
+  ) +
+  coord_cartesian(xlim = c(0, 100), ylim = c(-2.5, 3.8)) +
+  scale_shape_manual(
+    values = c(p05 = 6, p50 = 16, p95 = 2),
+    labels = c(p05 = "Poster lower", p50 = "Poster median", p95 = "Poster upper")
+  ) +
+  labs(
+    x = "Time (days)",
+    y = "log PSA (ng/mL)",
+    colour = "Simulated schedule",
+    fill = "Simulated 5th-95th pct",
+    shape = "Poster VPC (digitised)",
+    title = "Poster VPC replication: log PSA vs. time (horizontal line = LLOQ 0.1 ng/mL)",
+    caption = "Replicates 'PSA assays above LLOQ' VPC panel of Carrot 2021 (PAGE 29 Abstr 9709 poster; n = 200 per schedule)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+```{r figure-poster-vpc-blq, fig.height = 4.2}
+# Replicates the lower VPC panel ('PSA assays bellow LLOQ') of the PAGE 29 poster.
+vpc_blq <- sim |>
+  filter(time %in% c(0, 16.5, 49.5, 83)) |>
+  group_by(schedule, time) |>
+  summarise(
+    prop_blq = mean(psa < lloq),
+    .groups = "drop"
+  )
+
+ggplot(vpc_blq, aes(x = time, y = prop_blq, colour = schedule)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2.4) +
+  geom_point(
+    data = poster_vpc_blq,
+    aes(x = time, y = prop_blq_poster),
+    inherit.aes = FALSE,
+    shape = 1,
+    size = 3.5,
+    stroke = 1.1,
+    colour = "black"
+  ) +
+  scale_x_continuous(breaks = c(0, 16.5, 49.5, 83)) +
+  coord_cartesian(ylim = c(0, 0.85)) +
+  labs(
+    x = "Time (days)",
+    y = "Proportion below LLOQ (< 0.1 ng/mL)",
+    colour = "Simulated schedule",
+    title = "Poster VPC replication: proportion of PSA measurements below LLOQ",
+    caption = "Replicates 'PSA assays bellow LLOQ' VPC panel of Carrot 2021 (open circles = poster VPC observed proportions)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+vpc_blq |>
+  tidyr::pivot_wider(names_from = schedule, values_from = prop_blq) |>
+  left_join(poster_vpc_blq, by = "time") |>
+  dplyr::rename(
+    "Time (days)" = time,
+    "Poster VPC observed" = prop_blq_poster
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Simulated vs. poster VPC proportion of PSA observations below LLOQ (0.1 ng/mL)."
+  )
+```
+
+# Mechanistic and structural validation checks
+
+Because this is a K-PD biomarker turnover model driven by a virtual treatment
+amount without measured drug concentrations, PKNCA non-compartmental analysis
+does not apply. Instead, the packaged model is verified against closed-form
+analytical solutions, steady-state and perturbation-recovery checks, and
+cohort-level summaries.
+
+```{r validation-checks}
+# 1. Exact closed-form check without treatment (AMT = 0 => EFFECT = 1):
+#    PSA(t) = KPROD/KELIM + (PSA0E - KPROD/KELIM) * exp(-KELIM * t)
+psa_ss_notx <- 0.0021 / 0.081
+ev_notx <- data.frame(
+  id = 1L,
+  time = seq(0, 100, by = 5),
+  evid = 0L,
+  amt = NA_real_,
+  cmt = "psa"
+)
+sim_notx <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ev_notx,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+) |>
+  mutate(closed = psa_ss_notx + (4.22 - psa_ss_notx) * exp(-0.081 * time))
+
+err_notx <- max(abs(sim_notx$psa / sim_notx$closed - 1))
+stopifnot(
+  abs(sim_notx$psa[sim_notx$time == 0] / 4.22 - 1) < 1e-8,
+  err_notx < 1e-8
+)
+
+# 2. Steady-state hold and perturbation recovery at the drug-free attractor
+#    PSA_ss = KPROD / KELIM = 0.025926 ng/mL (overriding lrbase because
+#    model() sets psa(0) <- rbase).
+mod_typ <- rxode2::zeroRe(mod)
+sim_ss_hold <- rxode2::rxSolve(
+  mod_typ |> rxode2::ini(lrbase = log(psa_ss_notx)),
+  events = ev_notx,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+err_ss_hold <- max(abs(sim_ss_hold$psa / psa_ss_notx - 1))
+stopifnot(err_ss_hold < 1e-8)
+
+sim_low <- rxode2::rxSolve(
+  mod_typ |> rxode2::ini(lrbase = log(0.5 * psa_ss_notx)),
+  events = ev_notx,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+sim_high <- rxode2::rxSolve(
+  mod_typ |> rxode2::ini(lrbase = log(2.0 * psa_ss_notx)),
+  events = ev_notx,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(
+  all(diff(sim_low$psa) > 0),
+  all(diff(sim_high$psa) < 0),
+  abs(tail(sim_low$psa, 1) / psa_ss_notx - 1) < 0.001,
+  abs(tail(sim_high$psa, 1) / psa_ss_notx - 1) < 0.001
+)
+
+# 3. Closed-form K-PD two-compartment cascade after a single AMT = 1 bolus:
+#    depot(t) = exp(-K * t), transit1(t) = K * t * exp(-K * t).
+k_val <- 2.13
+ev_kpd <- bind_rows(
+  data.frame(id = 1L, time = 0, evid = 1L, amt = 1, cmt = "depot"),
+  data.frame(id = 1L, time = seq(0, 5, by = 0.1), evid = 0L, amt = NA_real_, cmt = "psa")
+)
+sim_kpd <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ev_kpd,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+) |>
+  mutate(
+    depot_closed = exp(-k_val * time),
+    transit_closed = k_val * time * exp(-k_val * time)
+  )
+err_depot <- max(abs(sim_kpd$depot - sim_kpd$depot_closed))
+err_transit <- max(abs(sim_kpd$transit1 - sim_kpd$transit_closed))
+stopifnot(
+  err_depot < 1e-8,
+  err_transit < 1e-8
+)
+
+# 4. Cohort-level checks (wide tolerances to hold across solver thread counts).
+#    Day-0 median log PSA centres on log(4.22) = 1.44 (SD = sqrt(1.68) = 1.30,
+#    SE of median for n = 200 is ~0.115; 0.45 is ~3.9 SE).
+#    Median individual KELIM centres on 0.081 /day (SD = sqrt(0.12) = 0.346,
+#    SE of log median for n = 200 is ~0.031; 0.18 is >5 SE).
+#    BLQ proportion rises substantially between day 0 and day 83.
+daily_sim <- sim |> filter(schedule == "Daily (AMT = 1 QD)")
+med_log_psa0 <- median(log(daily_sim$psa[daily_sim$time == 0]))
+med_kout <- median(daily_sim$kout[daily_sim$time == 0])
+blq_d0 <- mean(daily_sim$psa[daily_sim$time == 0] < lloq)
+blq_d83 <- mean(daily_sim$psa[daily_sim$time == 83] < lloq)
+
+stopifnot(
+  abs(med_log_psa0 - log(4.22)) < 0.45,
+  abs(log(med_kout / 0.081)) < 0.18,
+  blq_d0 < 0.10,
+  blq_d83 > 0.50
+)
+
+check_tab <- tibble::tribble(
+  ~Check, ~Measured, ~Criterion,
+  "No-treatment PSA vs. closed form (max rel. error)", sprintf("%.2e", err_notx), "< 1e-8",
+  "Drug-free steady-state hold at KPROD/KELIM (max rel. error)", sprintf("%.2e", err_ss_hold), "< 1e-8",
+  "K-PD depot vs. exp(-K*t) (max abs. error)", sprintf("%.2e", err_depot), "< 1e-8",
+  "K-PD transit1 vs. K*t*exp(-K*t) (max abs. error)", sprintf("%.2e", err_transit), "< 1e-8",
+  "Cohort day-0 median log PSA (target 1.44)", sprintf("%.3f", med_log_psa0), "|diff| < 0.45",
+  "Cohort median individual KELIM (target 0.081 /day)", sprintf("%.4f", med_kout), "|log ratio| < 0.18",
+  "Cohort BLQ proportion at day 0 / day 83", sprintf("%.3f / %.3f", blq_d0, blq_d83), "< 0.10 / > 0.50"
+)
+knitr::kable(check_tab, caption = "Summary of structural and cohort validation checks.")
+```
+
+# Dosing-frequency sensitivity
+
+Because `K = 2.13 day^-1` corresponds to a short virtual half-life of
+`log(2) / 2.13 = 0.33 days`, a single `AMT = 1 a.u.` dose washes out within
+roughly 2 days (`transit1` peaks at `1/e = 0.368 a.u.` at `t = 0.47 days`,
+close to `EC50 = 0.38 a.u.`). Under daily dosing (`AMT = 1 QD`), `transit1`
+oscillates around a time-averaged level of `1 / K = 0.469 a.u.`, sustaining
+approximately 55% inhibition of `KPROD`. In contrast, intermittent 21-day or
+28-day boluses produce brief inhibitory pulses that leave the time-averaged
+`EFFECT` near 1. Across all schedules, however, the initial 50-day decline is
+almost identical because `KPROD / KELIM = 0.0259 ng/mL` is two orders of
+magnitude below `PSA0E = 4.22 ng/mL`; schedule differences emerge mainly in
+the late-phase asymptote (days 60-100) and in patients in the upper tail of
+`KPROD`.
+
+```{r dose-sensitivity, fig.height = 4.2}
+sched_list <- list(
+  "Daily (AMT = 1 QD)" = 0:99,
+  "Every 21 days (AMT = 1 Q21D)" = seq(0, 84, by = 21),
+  "Every 28 days (AMT = 1 Q28D)" = seq(0, 84, by = 28),
+  "No dose (EFFECT = 1)" = numeric(0)
+)
+
+sens_sim <- bind_rows(lapply(names(sched_list), function(nm) {
+  dt <- sched_list[[nm]]
+  obs_df <- data.frame(id = 1L, time = seq(0, 100, by = 1), evid = 0L, amt = NA_real_, cmt = "psa")
+  ev <- if (length(dt) > 0L) {
+    bind_rows(
+      data.frame(id = 1L, time = dt, evid = 1L, amt = 1, cmt = "depot"),
+      obs_df
+    ) |> arrange(time, desc(evid))
+  } else {
+    obs_df
+  }
+  rxode2::rxSolve(rxode2::zeroRe(mod), events = ev, returnType = "data.frame") |>
+    mutate(schedule = nm)
+}))
+
+ggplot(sens_sim, aes(x = time, y = log(psa), colour = schedule)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = log_lloq, linetype = "dotted", colour = "grey40") +
+  labs(
+    x = "Time (days)",
+    y = "Typical log PSA (ng/mL)",
+    colour = "K-PD dosing schedule",
+    title = "Typical-value sensitivity to K-PD dosing frequency",
+    caption = "Typical values (no IIV). Dotted line shows LLOQ (0.1 ng/mL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions, deviations, and errata
+
+* **Unreported residual error magnitude (`expSd = fixed(0)`).** Both the
+  PAGE 29 abstract and the poster state that PSA was log-transformed and fit
+  with an additive residual error model incorporating LLOQ = 0.1 ng/mL
+  (36.44% of measurements below LLOQ), which corresponds to `psa ~ lnorm(expSd)`
+  on the linear PSA scale. Neither source reports the estimated residual error
+  standard deviation. Following library conventions, `expSd` is encoded as
+  `fixed(0)` rather than substituting a placeholder value; simulated profiles
+  therefore reflect structural kinetics plus inter-individual variability only.
+* **BLQ censoring (M3 / Laplace).** The original NONMEM 7.5.0 analysis used
+  FOCEI + Laplace to account for 36.44% below-LLOQ observations during
+  estimation. Forward simulation with `rxode2` generates uncensored continuous
+  PSA trajectories; BLQ proportions in the VPC replication above are evaluated
+  by thresholding simulated PSA at `0.1 ng/mL`.
+* **IIV scale (`omega^2` variance) and table reporting quirks.** The poster
+  Results text explicitly states `Standard deviation scale: variance`, whereas
+  the table header labels the column `Inter-individual estimates` with a
+  `Median` sub-column. The tabulated numbers (`0.064`, `4.26`, `0.14`, `1.68`,
+  `0.12`) are encoded directly as diagonal log-normal variances (`omega^2`),
+  matching the same research group's convention in
+  `Carrot_2025_ovarianCancer_ca125`. Under the variance reading, the simulated
+  VPC reproduces both the baseline spread and the late-phase upper tail of the
+  poster VPC; interpreting those values as standard deviations would inflate
+  the 95th percentile of `log(KPROD / KELIM)` above baseline (`+3.36` vs.
+  poster `-0.5`). Two additional reporting details in the poster table are
+  noted verbatim in the source trace: `K` and `EC50` carry high shrinkage
+  (`97.3%`), and row `K` prints `Median = 2.13`, `SE = 0.17`, `RSE = 33.2%`
+  (where `0.17 / 2.13 = 8.0%`, likely reflecting a scale or transcription
+  difference in the SE column).
+* **`KPROD` unit inconsistency and non-steady-state initial condition.** The
+  poster prints `KPROD` with units `day^-1`, which is dimensionally
+  inconsistent with `dPSA/dt = KPROD * EFFECT - KELIM * PSA` when `PSA` is in
+  `ng/mL` and `EFFECT` is dimensionless. The model keeps the exact numeric
+  estimate (`0.0021`) and labels its unit `ng/mL/day`. Because
+  `KPROD / KELIM = 0.0259 ng/mL` is much lower than `PSA0E = 4.22 ng/mL`, PSA
+  is not at steady state at `t = 0`: the modelled cohort was restricted to the
+  177 patients who experienced PSA decline in the first 100 days, and large IIV
+  on `KPROD` (`omega^2 = 4.26`) accounts for patients whose PSA plateaus above
+  LLOQ while the typical patient falls below `0.1 ng/mL` around day 50.
+* **K-PD dose scaling and administration frequency.** The abstract and poster
+  state that `EC50` is in arbitrary units (`AU`) and show `AMT` entering `C1`,
+  without specifying the numeric dose scaling or administration frequency
+  across the ADT and docetaxel arms. Consistent with the Lyon CICLY K-PD
+  convention, `AMT = 1 a.u.` per administration is used in the vignette event
+  tables; both daily and 3-weekly schedules are compared above. Dosing amount
+  and frequency are properties of the event table, not of the packaged model
+  file.
+* **Source scope and subsequent journal publication.** All equations and
+  parameter estimates were extracted solely from the PAGE 29 (2021) Abstr 9709
+  abstract and poster. A later full paper on this model was published in
+  *Cancers* (Carrot A et al., *Cancers* 2022;14(3):815;
+  `doi:10.3390/cancers14030815`) and was not used here.
+* **No covariates and no erratum.** No clinical covariate improved the
+  objective function (`OF = 497.467`), so `covariateData` is empty. No
+  correction notice to PAGE 29 (2021) Abstr 9709 was identified as of
+  2026-12-29.

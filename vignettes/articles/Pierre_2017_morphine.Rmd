@@ -55,7 +55,7 @@ collects them in one place for review.
 | `lq` (Q_P1) | 67.1 L/h | Table 2 Final |
 | `lvp2` (V_P2) | 50.7 L | Table 2 Final |
 | `lq2` (Q_P2) | 83.4 L/h | Table 2 Final |
-| `lktrans` (k_trans) | 14.4 1/h | Table 2 Final |
+| `lk_transit1_central_m3g` (k_trans) | 14.4 1/h | Table 2 Final |
 | `lcl_m3g` (CL_M3G) | 7.32 L/h | Table 2 Final |
 | `lvc_m3g` (V_M3G) | 9.51 L | Table 2 Final |
 | `cov_nasf_cl_m3g` (NASF on CL_M3G) | -0.628 | Table 2 Final |

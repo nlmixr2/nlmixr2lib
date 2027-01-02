@@ -44,10 +44,7 @@ Benzekry_2024_sunitinib_mouse <- function() {
 
   paper_specific_compartment_pattern <- "^met_cohort[0-9]+$"
 
-  paper_specific_parameters <- c(
-    "bli_per_cell",
-    "vol_inj"
-  )
+  paper_specific_parameters <- c("bli_per_cell", "vol_inj", "lk_formation_metastases")
 
   compartmentData <- c(
     list(
@@ -122,11 +119,11 @@ Benzekry_2024_sunitinib_mouse <- function() {
   )
 
   ini({
-    lmu <- log(2.12e-11)
+    lk_formation_metastases <- log(2.12e-11)
     label("Metastatic dissemination coefficient mu (1/(cell*day))") # Table 1 mu = 2.12e-11 cell-1.day-1 (rse 17.3%)
-    lalpha_gomp <- log(1.94)
+    lkgrow_gompertz <- log(1.94)
     label("Gompertz growth parameter alpha, relative growth rate at one cell (1/day)") # Table 1 alpha = 1.94 day-1 (rse 2%)
-    lbeta_gomp <- log(0.0911)
+    lkdecay_growth <- log(0.0911)
     label("Gompertz growth parameter beta (1/day)") # Table 1 beta = 0.0911 day-1 (rse 2.21%)
     lkinhib <- log(0.446)
     label("Sunitinib efficacy on primary tumor growth k (L/mg)") # Table 1 k = 0.446 L/mg (rse 6.34%)
@@ -149,7 +146,7 @@ Benzekry_2024_sunitinib_mouse <- function() {
     # parameter (1480, 18.1, 19.7, 32.1 %); the matrix is psi of the final
     # fit in the authors' code (fit_PT_met_SAEM/fit.mat), whose diagonal
     # reproduces those CVs as sqrt(exp(omega^2) * (exp(omega^2) - 1)).
-    etalmu + etalalpha_gomp + etalbeta_gomp + etalkinhib ~ c(
+    etalk_formation_metastases + etalkgrow_gompertz + etalkdecay_growth + etalkinhib ~ c(
       2.6975,
       -0.022443, 0.031480,
       -0.017658, 0.033939, 0.036820,
@@ -166,9 +163,9 @@ Benzekry_2024_sunitinib_mouse <- function() {
     label("Proportional residual error on ln(metastatic burden) (fraction)") # Table 1 sigma-bar = 3.91 % (same parameter as for the primary tumor)
   })
   model({
-    mu <- exp(lmu + etalmu)
-    alpha_gomp <- exp(lalpha_gomp + etalalpha_gomp)
-    beta_gomp <- exp(lbeta_gomp + etalbeta_gomp)
+    k_formation_metastases <- exp(lk_formation_metastases + etalk_formation_metastases)
+    kgrow_gompertz <- exp(lkgrow_gompertz + etalkgrow_gompertz)
+    kdecay_growth <- exp(lkdecay_growth + etalkdecay_growth)
     kinhib <- exp(lkinhib + etalkinhib)
     kgrow <- exp(lkgrow)
     kel <- exp(lkel)
@@ -188,18 +185,18 @@ Benzekry_2024_sunitinib_mouse <- function() {
     if (t >= T_RESECTION) {
       resected <- 1
     }
-    grate_pt <- min(kgrow, alpha_gomp - beta_gomp * log(tumor / v0_pt))
+    grate_pt <- min(kgrow, kgrow_gompertz - kdecay_growth * log(tumor / v0_pt))
     tumor(0) <- vol_inj
     d/dt(tumor) <- (1 - resected) * grate_pt * (1 - kinhib * Cc) * tumor
 
     # Dissemination d(Vp) = mu * Vp with Vp in cells (Methods eq 3).
-    birth <- (1 - resected) * mu * cell_density * tumor
+    birth <- (1 - resected) * k_formation_metastases * cell_density * tumor
 
     # Size of one metastasis of age a, the closed-form solution of
     # dv/da = min(kgrow, alpha - beta * ln(v / v0)) * v from one cell:
     # ln(v / v0) = kgrow * a up to the switch age a_eg, Gompertz after it.
-    x_inf <- alpha_gomp / beta_gomp
-    x_eg <- max((alpha_gomp - kgrow) / beta_gomp, 0)
+    x_inf <- kgrow_gompertz / kdecay_growth
+    x_eg <- max((kgrow_gompertz - kgrow) / kdecay_growth, 0)
     a_eg <- x_eg / kgrow
 
     # Metastatic burden M(t) = integral_0^t d(Vp(s)) V(t - s) ds (Methods
@@ -312,105 +309,105 @@ Benzekry_2024_sunitinib_mouse <- function() {
     age50 <- max(t - (49 + min(t, T_RESECTION)) / 2, 0)
 
     # --- log sizes ---
-    xmet1 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age1, a_eg) - a_eg)) +
+    xmet1 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age1, a_eg) - a_eg)) +
       kgrow * (min(age1, a_eg) - a_eg)
-    xmet2 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age2, a_eg) - a_eg)) +
+    xmet2 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age2, a_eg) - a_eg)) +
       kgrow * (min(age2, a_eg) - a_eg)
-    xmet3 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age3, a_eg) - a_eg)) +
+    xmet3 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age3, a_eg) - a_eg)) +
       kgrow * (min(age3, a_eg) - a_eg)
-    xmet4 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age4, a_eg) - a_eg)) +
+    xmet4 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age4, a_eg) - a_eg)) +
       kgrow * (min(age4, a_eg) - a_eg)
-    xmet5 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age5, a_eg) - a_eg)) +
+    xmet5 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age5, a_eg) - a_eg)) +
       kgrow * (min(age5, a_eg) - a_eg)
-    xmet6 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age6, a_eg) - a_eg)) +
+    xmet6 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age6, a_eg) - a_eg)) +
       kgrow * (min(age6, a_eg) - a_eg)
-    xmet7 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age7, a_eg) - a_eg)) +
+    xmet7 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age7, a_eg) - a_eg)) +
       kgrow * (min(age7, a_eg) - a_eg)
-    xmet8 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age8, a_eg) - a_eg)) +
+    xmet8 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age8, a_eg) - a_eg)) +
       kgrow * (min(age8, a_eg) - a_eg)
-    xmet9 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age9, a_eg) - a_eg)) +
+    xmet9 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age9, a_eg) - a_eg)) +
       kgrow * (min(age9, a_eg) - a_eg)
-    xmet10 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age10, a_eg) - a_eg)) +
+    xmet10 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age10, a_eg) - a_eg)) +
       kgrow * (min(age10, a_eg) - a_eg)
-    xmet11 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age11, a_eg) - a_eg)) +
+    xmet11 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age11, a_eg) - a_eg)) +
       kgrow * (min(age11, a_eg) - a_eg)
-    xmet12 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age12, a_eg) - a_eg)) +
+    xmet12 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age12, a_eg) - a_eg)) +
       kgrow * (min(age12, a_eg) - a_eg)
-    xmet13 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age13, a_eg) - a_eg)) +
+    xmet13 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age13, a_eg) - a_eg)) +
       kgrow * (min(age13, a_eg) - a_eg)
-    xmet14 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age14, a_eg) - a_eg)) +
+    xmet14 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age14, a_eg) - a_eg)) +
       kgrow * (min(age14, a_eg) - a_eg)
-    xmet15 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age15, a_eg) - a_eg)) +
+    xmet15 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age15, a_eg) - a_eg)) +
       kgrow * (min(age15, a_eg) - a_eg)
-    xmet16 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age16, a_eg) - a_eg)) +
+    xmet16 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age16, a_eg) - a_eg)) +
       kgrow * (min(age16, a_eg) - a_eg)
-    xmet17 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age17, a_eg) - a_eg)) +
+    xmet17 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age17, a_eg) - a_eg)) +
       kgrow * (min(age17, a_eg) - a_eg)
-    xmet18 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age18, a_eg) - a_eg)) +
+    xmet18 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age18, a_eg) - a_eg)) +
       kgrow * (min(age18, a_eg) - a_eg)
-    xmet19 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age19, a_eg) - a_eg)) +
+    xmet19 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age19, a_eg) - a_eg)) +
       kgrow * (min(age19, a_eg) - a_eg)
-    xmet20 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age20, a_eg) - a_eg)) +
+    xmet20 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age20, a_eg) - a_eg)) +
       kgrow * (min(age20, a_eg) - a_eg)
-    xmet21 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age21, a_eg) - a_eg)) +
+    xmet21 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age21, a_eg) - a_eg)) +
       kgrow * (min(age21, a_eg) - a_eg)
-    xmet22 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age22, a_eg) - a_eg)) +
+    xmet22 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age22, a_eg) - a_eg)) +
       kgrow * (min(age22, a_eg) - a_eg)
-    xmet23 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age23, a_eg) - a_eg)) +
+    xmet23 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age23, a_eg) - a_eg)) +
       kgrow * (min(age23, a_eg) - a_eg)
-    xmet24 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age24, a_eg) - a_eg)) +
+    xmet24 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age24, a_eg) - a_eg)) +
       kgrow * (min(age24, a_eg) - a_eg)
-    xmet25 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age25, a_eg) - a_eg)) +
+    xmet25 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age25, a_eg) - a_eg)) +
       kgrow * (min(age25, a_eg) - a_eg)
-    xmet26 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age26, a_eg) - a_eg)) +
+    xmet26 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age26, a_eg) - a_eg)) +
       kgrow * (min(age26, a_eg) - a_eg)
-    xmet27 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age27, a_eg) - a_eg)) +
+    xmet27 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age27, a_eg) - a_eg)) +
       kgrow * (min(age27, a_eg) - a_eg)
-    xmet28 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age28, a_eg) - a_eg)) +
+    xmet28 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age28, a_eg) - a_eg)) +
       kgrow * (min(age28, a_eg) - a_eg)
-    xmet29 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age29, a_eg) - a_eg)) +
+    xmet29 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age29, a_eg) - a_eg)) +
       kgrow * (min(age29, a_eg) - a_eg)
-    xmet30 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age30, a_eg) - a_eg)) +
+    xmet30 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age30, a_eg) - a_eg)) +
       kgrow * (min(age30, a_eg) - a_eg)
-    xmet31 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age31, a_eg) - a_eg)) +
+    xmet31 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age31, a_eg) - a_eg)) +
       kgrow * (min(age31, a_eg) - a_eg)
-    xmet32 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age32, a_eg) - a_eg)) +
+    xmet32 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age32, a_eg) - a_eg)) +
       kgrow * (min(age32, a_eg) - a_eg)
-    xmet33 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age33, a_eg) - a_eg)) +
+    xmet33 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age33, a_eg) - a_eg)) +
       kgrow * (min(age33, a_eg) - a_eg)
-    xmet34 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age34, a_eg) - a_eg)) +
+    xmet34 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age34, a_eg) - a_eg)) +
       kgrow * (min(age34, a_eg) - a_eg)
-    xmet35 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age35, a_eg) - a_eg)) +
+    xmet35 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age35, a_eg) - a_eg)) +
       kgrow * (min(age35, a_eg) - a_eg)
-    xmet36 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age36, a_eg) - a_eg)) +
+    xmet36 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age36, a_eg) - a_eg)) +
       kgrow * (min(age36, a_eg) - a_eg)
-    xmet37 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age37, a_eg) - a_eg)) +
+    xmet37 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age37, a_eg) - a_eg)) +
       kgrow * (min(age37, a_eg) - a_eg)
-    xmet38 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age38, a_eg) - a_eg)) +
+    xmet38 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age38, a_eg) - a_eg)) +
       kgrow * (min(age38, a_eg) - a_eg)
-    xmet39 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age39, a_eg) - a_eg)) +
+    xmet39 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age39, a_eg) - a_eg)) +
       kgrow * (min(age39, a_eg) - a_eg)
-    xmet40 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age40, a_eg) - a_eg)) +
+    xmet40 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age40, a_eg) - a_eg)) +
       kgrow * (min(age40, a_eg) - a_eg)
-    xmet41 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age41, a_eg) - a_eg)) +
+    xmet41 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age41, a_eg) - a_eg)) +
       kgrow * (min(age41, a_eg) - a_eg)
-    xmet42 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age42, a_eg) - a_eg)) +
+    xmet42 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age42, a_eg) - a_eg)) +
       kgrow * (min(age42, a_eg) - a_eg)
-    xmet43 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age43, a_eg) - a_eg)) +
+    xmet43 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age43, a_eg) - a_eg)) +
       kgrow * (min(age43, a_eg) - a_eg)
-    xmet44 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age44, a_eg) - a_eg)) +
+    xmet44 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age44, a_eg) - a_eg)) +
       kgrow * (min(age44, a_eg) - a_eg)
-    xmet45 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age45, a_eg) - a_eg)) +
+    xmet45 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age45, a_eg) - a_eg)) +
       kgrow * (min(age45, a_eg) - a_eg)
-    xmet46 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age46, a_eg) - a_eg)) +
+    xmet46 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age46, a_eg) - a_eg)) +
       kgrow * (min(age46, a_eg) - a_eg)
-    xmet47 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age47, a_eg) - a_eg)) +
+    xmet47 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age47, a_eg) - a_eg)) +
       kgrow * (min(age47, a_eg) - a_eg)
-    xmet48 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age48, a_eg) - a_eg)) +
+    xmet48 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age48, a_eg) - a_eg)) +
       kgrow * (min(age48, a_eg) - a_eg)
-    xmet49 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age49, a_eg) - a_eg)) +
+    xmet49 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age49, a_eg) - a_eg)) +
       kgrow * (min(age49, a_eg) - a_eg)
-    xmet50 <- x_inf - (x_inf - x_eg) * exp(-beta_gomp * (max(age50, a_eg) - a_eg)) +
+    xmet50 <- x_inf - (x_inf - x_eg) * exp(-kdecay_growth * (max(age50, a_eg) - a_eg)) +
       kgrow * (min(age50, a_eg) - a_eg)
 
     mb_cells <- v0_met * (

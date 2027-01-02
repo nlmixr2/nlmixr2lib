@@ -47,7 +47,10 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
   paper_specific_parameters <- c(
     "ld_evusheld",
     "lk_gompertz",
-    "t0"
+    "ltinflection_ed50",
+    "lk_target_refractory",
+    "lk_refractory_target",
+    "f_virus_infectious"
   )
 
   units <- list(
@@ -236,7 +239,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     label("Log ratio of maximal endogenous ED50_bar in vaccinated vs unvaccinated patients (unitless)") # Table S1: ED50{Fully vaccinated} = 6272 (RSE 23%) vs 1501; Results p. 2890
     lk_gompertz <- log(0.14)
     label("Steepness of endogenous Gompertz neutralization increase g (1/day)") # Table S1: g = 0.14 (RSE 16%)
-    ltau <- log(22.26)
+    ltinflection_ed50 <- log(22.26)
     label("Gompertz inflection time of endogenous neutralization activity tau (day)") # Table S1: tau = 22.26 days (RSE 9%)
 
     ld_evusheld <- log(5956)
@@ -250,15 +253,15 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     # SARS-CoV-2 viral dynamics with virus-antibody complexes (Eq. 2)
     # Estimated structural parameters from Supplementary Table S1 & Results.
     # =========================================================================
-    lr0 <- log(4.51)
+    lreproduction_basic <- log(4.51)
     label("Within-host basic reproductive number R0 (unitless)") # Table S1: R0 = 4.51 (RSE 21%); Results p. 2890: 4.51 (95% CI 2.69-6.33)
-    lp <- log(2.86e7)
+    lprod_virus <- log(2.86e7)
     label("Viral production rate per productively infected cell p (1/day)") # Table S1: p = 2.86 x 10^7 virus cells^-1 day^-1 (RSE 47%)
-    ldelta <- log(2.37)
+    lkdeath_infected <- log(2.37)
     label("Loss rate of productively infected cells delta (1/day)") # Table S1: delta = 2.37 day^-1 (RSE 53%)
-    lphi <- log(2.02e-6)
+    lk_target_refractory <- log(2.02e-6)
     label("Conversion rate of target cells to refractory state per infected cell phi (1/day)") # Table S1: phi = 2.02 x 10^-6 cells^-1 day^-1 (RSE 82%)
-    lrho <- log(1.01)
+    lk_refractory_target <- log(1.01)
     label("Reversion rate from refractory to susceptible target cells rho (1/day)") # Table S1: rho = 1.01 day^-1 (RSE 28%)
     lkon <- log(0.0018)
     label("Virus-antibody association rate constant kON per unit ED50 (1/day)") # Table S1: kON = 0.0018 day^-1 ED50^-1 (RSE 52%)
@@ -270,13 +273,13 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     label("Eclipse-to-productive transition rate constant k (1/day)") # Methods p. 2889: k = 4 d^-1 (ref 22)
     lkel_virus <- fixed(log(10))
     label("Free-virion clearance rate constant c (1/day)") # Methods p. 2889: c = 10 d^-1 (ref 22)
-    mu <- fixed(1e-4)
+    f_virus_infectious <- fixed(1e-4)
     label("Proportion of produced virions that are infectious mu (fraction)") # Methods p. 2889: mu = 10^-4 (ref 23)
     lkoff <- fixed(log(2.16))
     label("Virus-antibody complex dissociation rate constant kOFF (1/day)") # Methods p. 2889: kOFF = 2.16 d^-1 (ref 21)
-    lgamma <- fixed(log(30))
+    lkel_complex <- fixed(log(30))
     label("Elimination rate constant of antibody-bound virions gamma = 3*c (1/day)") # Methods p. 2889: gamma = 3 x c = 30 d^-1 (ref 21)
-    t0 <- fixed(4e6)
+    target0 <- fixed(4e6)
     label("Initial number of susceptible nasopharyngeal target cells T0 (unitless)") # Methods p. 2889: T0 = 4 x 10^6 cells
     fscale <- fixed(2.5e-6)
     label("Proportion of nasopharyngeal viral particles observed per 10^4 cells f (unitless)") # Methods p. 2889: f = 2.5 x 10^-6 (ref 4)
@@ -288,9 +291,9 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     # =========================================================================
     etaled50_max ~ 3.0276        # Table S1: omega ED50 = 1.74 (RSE 8%), shared across vaccination strata; 1.74^2
     etalk_gompertz ~ 0.0576               # Table S1: omega g = 0.24 (RSE 20%); 0.24^2
-    etaltau ~ fixed(0.01)        # Table S1: omega tau = 0.10, held constant; 0.10^2
+    etaltinflection_ed50 ~ fixed(0.01)        # Table S1: omega tau = 0.10, held constant; 0.10^2
     etald_evusheld ~ 0.4624      # Table S1: omega D = 0.68 (RSE 18%), shared across variant strata; 0.68^2
-    etalr0 ~ 0.5329              # Table S1: omega R0 = 0.73 (RSE 6%); 0.73^2
+    etalreproduction_basic ~ 0.5329              # Table S1: omega R0 = 0.73 (RSE 6%); 0.73^2
 
     # =========================================================================
     # Residual error (Supplementary Table S1): additive on log10 scales.
@@ -305,47 +308,47 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     # 1. Individual parameters (log-normal IIV per Monolix Table S1)
     ed50_max <- exp(led50_max + cov_sars_vaccine_ge1dose_ed50_max * SARS_VACCINE_GE1DOSE + etaled50_max)
     k_gompertz <- exp(lk_gompertz + etalk_gompertz)
-    tau <- exp(ltau + etaltau)
+    tinflection_ed50 <- exp(ltinflection_ed50 + etaltinflection_ed50)
     d_evusheld <- exp(
       ld_evusheld +
         cov_sars_variant_omicron_ba1_d_evusheld * SARS_VARIANT_OMICRON_BA1 +
         cov_sars_variant_omicron_ba2_d_evusheld * SARS_VARIANT_OMICRON_BA2 +
         etald_evusheld
     )
-    R0 <- exp(lr0 + etalr0)
-    p <- exp(lp)
-    delta <- exp(ldelta)
-    phi <- exp(lphi)
-    rho <- exp(lrho)
+    R0 <- exp(lreproduction_basic + etalreproduction_basic)
+    prod_virus <- exp(lprod_virus)
+    kdeath_infected <- exp(lkdeath_infected)
+    k_target_refractory <- exp(lk_target_refractory)
+    k_refractory_target <- exp(lk_refractory_target)
     kon <- exp(lkon)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
     koff <- exp(lkoff)
-    gamma <- exp(lgamma)
+    kel_complex <- exp(lkel_complex)
 
     # 2. Derived infection-rate constant beta from R0 = beta * p * T0 * mu / (c * delta)
     # Note: the inline R0 expression in Beaulieu 2024 Methods (p. 2889) prints
     # beta*c*delta/(p*T0*mu), a typographical inversion of the standard Baccam/Guedj
     # dimensionless reproductive ratio; beta = R0 * c * delta / (p * T0 * mu) is
     # required for dimensional consistency and reproduces Figures 5-7.
-    beta <- R0 * kel_virus * delta / (p * t0 * mu)
+    beta <- R0 * kel_virus * kdeath_infected / (prod_virus * target0 * f_virus_infectious)
 
     # 3. Serum neutralization activity ED50(t) -- Equation 1
-    ed50 <- ed50_max * exp(-exp(-k_gompertz * (t - tau))) + d_evusheld * ON_TREATMENT
+    ed50 <- ed50_max * exp(-exp(-k_gompertz * (t - tinflection_ed50))) + d_evusheld * ON_TREATMENT
 
     # 4. Viral-dynamics ODE system with virus-antibody complexes -- Equation 2
-    d/dt(target) <- -beta * virus * target - phi * infected * target + rho * refractory
-    d/dt(refractory) <- phi * infected * target - rho * refractory
+    d/dt(target) <- -beta * virus * target - k_target_refractory * infected * target + k_refractory_target * refractory
+    d/dt(refractory) <- k_target_refractory * infected * target - k_refractory_target * refractory
     d/dt(eclipse) <- beta * virus * target - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
-    d/dt(virus) <- p * mu * infected - kon * ed50 * virus + koff * complex - kel_virus * virus
-    d/dt(virus_ni) <- p * (1 - mu) * infected - kon * ed50 * virus_ni + koff * complex_ni - kel_virus * virus_ni
-    d/dt(complex) <- kon * ed50 * virus - koff * complex - gamma * complex
-    d/dt(complex_ni) <- kon * ed50 * virus_ni - koff * complex_ni - gamma * complex_ni
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
+    d/dt(virus) <- prod_virus * f_virus_infectious * infected - kon * ed50 * virus + koff * complex - kel_virus * virus
+    d/dt(virus_ni) <- prod_virus * (1 - f_virus_infectious) * infected - kon * ed50 * virus_ni + koff * complex_ni - kel_virus * virus_ni
+    d/dt(complex) <- kon * ed50 * virus - koff * complex - kel_complex * complex
+    d/dt(complex_ni) <- kon * ed50 * virus_ni - koff * complex_ni - kel_complex * complex_ni
 
     # Initial conditions at infection time t = 0 (Methods p. 2889):
     # T(0) = T0, I2(0) = 1, all other states = 0.
-    target(0) <- t0
+    target(0) <- target0
     infected(0) <- 1
 
     # 5. Observations and residual errors (Methods p. 2889 & Table S1)

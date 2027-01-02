@@ -32,7 +32,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
   vignette <- "Anbari_2023_atezolizumab_cibisatamab_qsp"
 
   units <- list(
-    time = "day",
+    time = "unit_day",
     dosing = "nmol",
     concentration = "nmol/L"
   )
@@ -51,12 +51,16 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     "k_deg_ccl2",
     "k_deg_no",
     "k_tgf_deg",
-    "koff_cea_cibis",
-    "koff_pdl1_atezo",
     "n_cea_cd3",
-    "sa_cell",
+    "a_cancer_cell_tcesyn",
     "vol_v_c",
-    "vol_v_p"
+    "vol_v_p",
+    "k_m1p0_tcr_nonsignal",
+    "k_m1p1_tcr_nonsignal",
+    "unit_cell",
+    "unit_day",
+    "n_generations_tcr",
+    "kexternalization_mhc"
   )
 
   population <- list(
@@ -97,11 +101,11 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
 
     # ---- Tumour, cell-clearance and unit-carrier parameters ----
     k_cell_clear <- fixed(0.1); label("Rate of dead cell clearance from tumour compartment (estimated) (1/day)")  # Table S4 (k_cell_clear = 0.1 1/day)
-    cell <- fixed(1); label("unit parameter for calculation (cell)")  # Table S4 (cell = 1 cell)
-    day <- fixed(1); label("unit parameter for calculation (day)")  # Table S4 (day = 1 day)
+    unit_cell <- fixed(1); label("unit parameter for calculation (cell)")  # Table S4 (cell = 1 cell)
+    unit_day <- fixed(1); label("unit parameter for calculation (day)")  # Table S4 (day = 1 day)
     vol_cell <- fixed(2.572440785e-12); label("Average volume of cancer cell Volume of a cancer cell calculated based on... (L/cell)")  # Table S4 (vol_cell = 2572.440785 micrometer^3/cell)
     vol_tcell <- fixed(1.750157098e-13); label("Average volume of T cells Volume of a T cell calculated based on the... (L/cell)")  # Table S4 (vol_Tcell = 175.0157098 micrometer^3/cell)
-    ve_t <- fixed(0.37); label("Void fraction of the tumor (Finley 2012, PMID: 22547351) (unitless)")  # Table S4 (Ve_T = 0.37 dimensionless)
+    void_frac_tumor <- fixed(0.37); label("Void fraction of the tumor (Finley 2012, PMID: 22547351) (unitless)")  # Table S4 (Ve_T = 0.37 dimensionless)
     k_c1_growth <- fixed(0.005); label("Cancer cell growth rate (Ryu 2014, PMID: 24895040; Desai, PMID: 16489089) (1/day)")  # Table S4 (k_C1_growth = 0.005 1/day)
     c_max <- fixed(8.628907822e+11); label("Cancer cell capacity derived (cell)")  # Table S4 (C_max = 8.628907822e+11 cell)
     k_c1_death <- fixed(1e-05); label("Cancer cell death rate from innate immune cells (Palsson 2013, PMID:... (1/day)")  # Table S4 (k_C1_death = 1e-05 1/day)
@@ -133,7 +137,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     k_il2_sec <- fixed(0.00072); label("rate of IL2 secretion from T cells (Han 2012, PMID: 22160692; Thurley 2015... (nmol/cell/day)")  # Table S4 (k_IL2_sec = 3e-05 nanomole/cell/h)
     il2_50 <- fixed(0.32); label("T cell activation half-maximal IL2 concentration (Marchingo 2014, PMID:... (nM)")  # Table S4 (IL2_50 = 0.32 nanomolarity)
     il2_50_treg <- fixed(0.0032); label("Treg activation half-maximal IL2 concentration (Wang and Smith 1987, PMID:... (nM)")  # Table S4 (IL2_50_Treg = 0.0032 nanomolarity)
-    n0 <- fixed(5); label("numer of activated T cell generation by TCR signaling only(Marchingo 2014... (unitless)")  # Table S4 (N0 = 5 dimensionless)
+    n_generations_tcr <- fixed(5); label("numer of activated T cell generation by TCR signaling only(Marchingo 2014... (unitless)")  # Table S4 (N0 = 5 dimensionless)
     n_il2_cd8 <- fixed(11); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014... (unitless)")  # Table S4 (N_IL2_CD8 = 11 dimensionless)
     n_il2_cd4 <- fixed(8); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014... (unitless)")  # Table S4 (N_IL2_CD4 = 8 dimensionless)
     k_treg <- fixed(0.1); label("Rate of T cell death by Tregs (estimated) (1/day)")  # Table S4 (k_Treg = 0.1 1/day)
@@ -157,7 +161,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     k_nt1_pro <- fixed(320000000); label("rate of nT1 proliferation (Braber 2012, PMID: 22365666) (cell/day)")  # Table S4 (k_nT1_pro = 320000000 cell/day)
     km_nt1_pro <- fixed(1000000000); label("half-maximal peripheral proliferation of of nT1 (Braber 2012, PMID:... (cell)")  # Table S4 (K_nT1_pro = 1000000000 cell)
     k_nt1_death <- fixed(0.002); label("rate of nT1 death (Braber 2012, PMID: 22365666) (1/day)")  # Table S4 (k_nT1_death = 0.002 1/day)
-    k_t1 <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (estimated) (1/day)")  # Table S4 (k_T1 = 0.1 1/day)
+    kdeath_tcell_exhaustion <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (estimated) (1/day)")  # Table S4 (k_T1 = 0.1 1/day)
     k_c_t1 <- fixed(0.9); label("Rate of cancer cell death by T cells (Robertson-Tessi 2012, PMID: 22051568) (1/day)")  # Table S4 (k_C_T1 = 0.9 1/day)
     k_c_btcell <- fixed(0.5); label("Rate of cancer cell death by TCE activated T cells (fitted) (1/day)")  # Table S4 (k_C_BTcell = 0.5 1/day)
     k_c_btreg <- fixed(0); label("Rate of cancer cell death by TCE activated Tregs (fitted) (1/day)")  # Table S4 (k_C_BTreg = 0 1/day)
@@ -169,13 +173,13 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     k_mapc_death <- fixed(0.02); label("Rate of mAPC death(Marino and Kirschner 2004, PMID: 15038983) (1/day)")  # Table S4 (k_mAPC_death = 0.02 1/day)
     apc0_t <- fixed(400000000); label("Steady state density of CD103+ APCs in the tumor, calculated to fit basal... (cell/L)")  # Table S4 (APC0_T = 400000 cell/milliliter)
     apc0_ln <- fixed(1200000000); label("Steady state density of all APC subtypes in the LN (Catron 2004, PMID:... (cell/L)")  # Table S4 (APC0_LN = 1200000 cell/milliliter)
-    k_c <- fixed(2); label("Cytokine rate constant (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (k_c = 2 1/day)
+    kdeg_cytokine <- fixed(2); label("Cytokine rate constant (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (k_c = 2 1/day)
     c0 <- fixed(1); label("Baseline cytokine concentration (Chen 2014, PMID: 25184733) (nM)")  # Table S4 (c0 = 1e-09 molarity)
-    c50 <- fixed(1); label("Cytokine concentration for half-maximal APC maturation (Chen 2014, PMID:... (nM)")  # Table S4 (c50 = 1e-09 molarity)
+    ec50_apc_maturation <- fixed(1); label("Cytokine concentration for half-maximal APC maturation (Chen 2014, PMID:... (nM)")  # Table S4 (c50 = 1e-09 molarity)
     damps <- fixed(1.34e-05); label("Concentration of cytokines released per dying cancer cell (Milo 2013, PMID:... (nmol/cell)")  # Table S4 (DAMPs = 1.34e-14 mole/cell)
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with (De Boer and Perelson... (unitless)")  # Table S4 (n_sites_APC = 10 dimensionless)
-    kin <- fixed(14.4); label("Rate of MHC internalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (kin = 14.4 1/day)
-    kout <- fixed(28.8); label("Rate of MHC externalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (kout = 28.8 1/day)
+    kint_mhc <- fixed(14.4); label("Rate of MHC internalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (kin = 14.4 1/day)
+    kexternalization_mhc <- fixed(28.8); label("Rate of MHC externalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (kout = 28.8 1/day)
 
     # ---- Antigen processing / MHC presentation (P0 self-antigen) ----
     k_p0_up <- fixed(14.4); label("Rate of antigen uptake by APCs (Chen 2014, PMID: 25184733) (1/day/cell)")  # Table S4 (k_P0_up = 14.4 1/day/cell)
@@ -193,9 +197,9 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     k_m1p0_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex (Lever 2014, PMID: 25145757) (1/(day*molecules/dm^2))")  # Table S4 (k_M1p0_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p0_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex (Lever 2014, PMID: 25145757) (1/day)")  # Table S4 (k_M1p0_TCR_off = 1 1/second)
     k_m1p0_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Table S4 (k_M1p0_TCR_p = 1 1/second)
-    phi_m1p0_tcr <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to... (1/day)")  # Table S4 (phi_M1p0_TCR = 0.09 1/second)
+    k_m1p0_tcr_nonsignal <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to... (1/day)")  # Table S4 (phi_M1p0_TCR = 0.09 1/second)
     n_m1p0_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID:... (unitless)")  # Table S4 (N_M1p0_TCR = 10 dimensionless)
-    tcr_p0_tot <- fixed(1.038130807e+12); label("Total number of TCR molecules per naive T cell calculated based on the... (molecules/dm^2)")  # Table S4 (TCR_p0_tot = 103.8130807 molecule/micrometer^2)
+    tcr_p0_total <- fixed(1.038130807e+12); label("Total number of TCR molecules per naive T cell calculated based on the... (molecules/dm^2)")  # Table S4 (TCR_p0_tot = 103.8130807 molecule/micrometer^2)
 
     # ---- Antigen processing / MHC presentation (P1 neo-antigen) ----
     k_p1_up <- fixed(14.4); label("Rate of antigen uptake by APCs (Chen 2014, PMID: 25184733) (1/day/cell)")  # Table S4 (k_P1_up = 14.4 1/day/cell)
@@ -210,9 +214,9 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     k_m1p1_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex (Lever 2014, PMID: 25145757) (1/(day*molecules/dm^2))")  # Table S4 (k_M1p1_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p1_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex (Lever 2014, PMID: 25145757) (1/day)")  # Table S4 (k_M1p1_TCR_off = 1 1/second)
     k_m1p1_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Table S4 (k_M1p1_TCR_p = 1 1/second)
-    phi_m1p1_tcr <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to... (1/day)")  # Table S4 (phi_M1p1_TCR = 0.09 1/second)
+    k_m1p1_tcr_nonsignal <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to... (1/day)")  # Table S4 (phi_M1p1_TCR = 0.09 1/second)
     n_m1p1_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID:... (unitless)")  # Table S4 (N_M1p1_TCR = 10 dimensionless)
-    tcr_p1_tot <- fixed(1.038130807e+12); label("Total number of TCR molecules per naive T cell calculated based on the... (molecules/dm^2)")  # Table S4 (TCR_p1_tot = 103.8130807 molecule/micrometer^2)
+    tcr_p1_total <- fixed(1.038130807e+12); label("Total number of TCR molecules per naive T cell calculated based on the... (molecules/dm^2)")  # Table S4 (TCR_p1_tot = 103.8130807 molecule/micrometer^2)
 
     # ---- Immune checkpoint (PD-1 / PD-L1 / PD-L2) and atezolizumab ----
     kon_pd1_pdl1 <- fixed(504000000); label("kon of PD1-PDL1 binding kon for PD1-PDL1 (Cheng 2013, PMID: 23417675) (1/(nM*dm*day))")  # Table S4 (kon_PD1_PDL1 = 0.05833333333 1/(micromolarity*nanometer*second))
@@ -220,10 +224,10 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     q_T_atezo <- fixed(0.00736128); label("Volumetric flow rate of atezo between central and tumor compartment (Wang... (L/day)")  # Table S4 (q_T_atezo = 8.52e-05 milliliter/second)
     q_lymph_node_atezo <- fixed(0.0002808); label("Volumetric flow rate of atezo between central and TDLN compartment (Meijer... (L/day)")  # Table S4 (q_LN_atezo = 3.25e-06 milliliter/second)
     q_LD_atezo <- fixed(2.16); label("Rate of lymphatic drainage of atezo from TDLN to central compartment (Zhu... (1/day)")  # Table S4 (q_LD_atezo = 0.0015 1/minute)
-    gamma_c_atezo <- fixed(0.61); label("Volume fraction of interstitial space available to atezo in central... (unitless)")  # Table S4 (gamma_C_atezo = 0.61 dimensionless)
-    gamma_p_atezo <- fixed(0.068); label("Volume fraction of interstitial space available to atezo in peripheral... (unitless)")  # Table S4 (gamma_P_atezo = 0.068 dimensionless)
-    gamma_t_atezo <- fixed(0.522); label("Volume fraction of interstitial space available to atezo in tumor... (unitless)")  # Table S4 (gamma_T_atezo = 0.522 dimensionless)
-    gamma_ln_atezo <- fixed(0.2); label("Volume fraction of interstitial space available to atezo in TDLN... (unitless)")  # Table S4 (gamma_LN_atezo = 0.2 dimensionless)
+    f_volume_available_c_atezo <- fixed(0.61); label("Volume fraction of interstitial space available to atezo in central... (unitless)")  # Table S4 (gamma_C_atezo = 0.61 dimensionless)
+    f_volume_available_p_atezo <- fixed(0.068); label("Volume fraction of interstitial space available to atezo in peripheral... (unitless)")  # Table S4 (gamma_P_atezo = 0.068 dimensionless)
+    f_volume_available_t_atezo <- fixed(0.522); label("Volume fraction of interstitial space available to atezo in tumor... (unitless)")  # Table S4 (gamma_T_atezo = 0.522 dimensionless)
+    f_volume_available_ln_atezo <- fixed(0.2); label("Volume fraction of interstitial space available to atezo in TDLN... (unitless)")  # Table S4 (gamma_LN_atezo = 0.2 dimensionless)
     k_out_pdl1 <- fixed(50000); label("Expression rate of PDL1 on tumor cells (Mimura 2018, PMID: 29034543) (molecule/day)")  # Table S4 (k_out_PDL1 = 50000 molecule/day)
     k_in_pdl1 <- fixed(1); label("Degradation rate of PDL1 on tumor cells (Hsu 2018, PMID: 30442814) (1/day)")  # Table S4 (k_in_PDL1 = 1 1/day)
     r_pdl1_ifng <- fixed(6); label("Number of folds increase of PDL1 expression by IFNg (Shin 2017, PMID:... (unitless)")  # Table S4 (r_PDL1_IFNg = 6 dimensionless)
@@ -232,7 +236,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     koff_pd1_pdl1 <- fixed(123984); label("koff of PD1-PDL1 binding calculated based on the measured kd and kon (Cheng... (1/day)")  # Table S4 (koff_PD1_PDL1 = 1.435 1/second)
     koff_pd1_pdl2 <- fixed(45705.6); label("koff of PD1-PDL2 binding calculated based on the measured kd and kon (Cheng... (1/day)")  # Table S4 (koff_PD1_PDL2 = 0.529 1/second)
     koff_pdl1_atezo <- fixed(14.8608); label("koff of PDL1-atezolizumab binding calculated based on the measured kd and... (1/day)")  # Table S4 (koff_PDL1_atezo = 0.000172 1/second)
-    chi_pdl1_atezo <- fixed(3333333310); label("Antibody cross-arm binding efficiency that also includes the conversion of... (1/dm)")  # Table S4 (Chi_PDL1_atezo = 33.3333331 1/nanometer)
+    crossarm_efficiency_pdl1_atezo <- fixed(3333333310); label("Antibody cross-arm binding efficiency that also includes the conversion of... (1/dm)")  # Table S4 (Chi_PDL1_atezo = 33.3333331 1/nanometer)
     pd1_50 <- fixed(2e+11); label("PD1/PDL1 concentration for half-maximal T cell inactivation (estimated) (molecules/dm^2)")  # Table S4 (PD1_50 = 20 molecule/micrometer^2)
     n_pd1 <- fixed(2); label("Hill coefficient for PD1/PDL1 half-maximal T cell inactivation (estimated) (unitless)")  # Table S4 (n_PD1 = 2 dimensionless)
     t_pd1_total <- fixed(62000); label("concentration of PD1 on T cells (Cheng 2014, PMID: 23417675) (molecule)")  # Table S4 (T_PD1_total = 62000 molecule)
@@ -276,10 +280,10 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     q_T_cibis <- fixed(0.736128); label("Volumetric flow rate of cibis between central and tumor compartment (Wang... (1/day)")  # Table S4 (q_T_cibis = 8.52e-06 1/second)
     q_lymph_node_cibis <- fixed(2.38032e-05); label("Volumetric flow rate of cibis between central and TDLN compartment (Padera... (L/day)")  # Table S4 (q_LN_cibis = 2.755e-07 milliliter/second)
     q_LD_cibis <- fixed(2.16); label("Rate of lymphatic drainage of cibis from TDLN to central compartment (Zhu... (1/day)")  # Table S4 (q_LD_cibis = 0.0015 1/minute)
-    gamma_c_cibis <- fixed(0.46); label("Volume fraction of interstitial space available to cibis in central... (unitless)")  # Table S4 (gamma_C_cibis = 0.46 dimensionless)
-    gamma_p_cibis <- fixed(0.067); label("Volume fraction of interstitial space available to cibis in peripheral... (unitless)")  # Table S4 (gamma_P_cibis = 0.067 dimensionless)
-    gamma_t_cibis <- fixed(0.522); label("Volume fraction of interstitial space available to cibis in tumor... (unitless)")  # Table S4 (gamma_T_cibis = 0.522 dimensionless)
-    gamma_ln_cibis <- fixed(0.2); label("Volume fraction of interstitial space available to cibis in TDLN... (unitless)")  # Table S4 (gamma_LN_cibis = 0.2 dimensionless)
+    f_volume_available_c_cibis <- fixed(0.46); label("Volume fraction of interstitial space available to cibis in central... (unitless)")  # Table S4 (gamma_C_cibis = 0.46 dimensionless)
+    f_volume_available_p_cibis <- fixed(0.067); label("Volume fraction of interstitial space available to cibis in peripheral... (unitless)")  # Table S4 (gamma_P_cibis = 0.067 dimensionless)
+    f_volume_available_t_cibis <- fixed(0.522); label("Volume fraction of interstitial space available to cibis in tumor... (unitless)")  # Table S4 (gamma_T_cibis = 0.522 dimensionless)
+    f_volume_available_ln_cibis <- fixed(0.2); label("Volume fraction of interstitial space available to cibis in TDLN... (unitless)")  # Table S4 (gamma_LN_cibis = 0.2 dimensionless)
     sa_tcell <- fixed(1.513104119e-08); label("Surface area of the T cell calculated based on the average T cell diameter... (dm^2)")  # Table S4 (SA_Tcell = 151.3104119 micrometer^2)
     cea_cd3_50 <- fixed(5000000000); label("CEA/CD3 concentration for half-maximal T cell inactivation (Jonathan 2016) (molecules/dm^2)")  # Table S4 (CEA_CD3_50 = 0.5 molecule/micrometer^2)
     n_cea_cd3 <- fixed(1); label("Hill coefficient for CEA/CD3 half-maximal T cell inactivation (fitted to... (unitless)")  # Table S4 (n_CEA_CD3 = 1 dimensionless)
@@ -294,7 +298,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     # which Anbari 2023 states the TCE binding module is based on. See the
     # vignette Errata section.
     # ------------------------------------------------------------------
-    sa_cell <- fixed(9.079202769e-08); label("Surface area of the cancer cell (um^2)")
+    a_cancer_cell_tcesyn <- fixed(9.079202769e-08); label("Surface area of the cancer cell (um^2)")
     # exact rename of SA_Ccell (Table S4, 907.92027688745 micrometer^2);
     #   used by Table S5 rules 43 and 46 for CEA density on the cancer
     #   cell
@@ -338,8 +342,8 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     a_k_M1p1_TCR_off <- k_m1p1_tcr_off
     a_k_M1p1_TCR_p <- k_m1p1_tcr_p
     a_k_T1_death <- k_t1_death
-    a_phi_M1p0_TCR <- phi_m1p0_tcr
-    a_phi_M1p1_TCR <- phi_m1p1_tcr
+    a_phi_M1p0_TCR <- k_m1p0_tcr_nonsignal
+    a_phi_M1p1_TCR <- k_m1p1_tcr_nonsignal
 
     # ---------- compartment capacities (Supplementary Table S2) ----------
     # Local copies of the ini() capacities. rxode2 reads a bare (theta+theta)
@@ -439,9 +443,9 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     x_V_T_mAPC <- q_V_T_mAPC
     x_V_T_MDSC <- q_V_T_MDSC
     x_V_T_Th <- q_V_T_Th
-    C_total <- (((0*cell)+x_V_T_C1)+x_V_T_C2)   # Table S5 rule 2
-    T_total <- ((((0*cell)+x_V_T_T0)+x_V_T_T1)+x_V_T_Th)   # Table S5 rule 3
-    vol_V_T <- ((((((x_V_T_C_x+C_total)*vol_cell)+((((x_V_T_T1_exh+x_V_T_Th_exh)+T_total)+x_V_T_Th)*vol_tcell))/ve_t)+(vol_cell*x_V_T_C1))+(vol_cell*x_V_T_C2))   # Table S5 rule 1
+    C_total <- (((0*unit_cell)+x_V_T_C1)+x_V_T_C2)   # Table S5 rule 2
+    T_total <- ((((0*unit_cell)+x_V_T_T0)+x_V_T_T1)+x_V_T_Th)   # Table S5 rule 3
+    vol_V_T <- ((((((x_V_T_C_x+C_total)*vol_cell)+((((x_V_T_T1_exh+x_V_T_Th_exh)+T_total)+x_V_T_Th)*vol_tcell))/void_frac_tumor)+(vol_cell*x_V_T_C1))+(vol_cell*x_V_T_C2))   # Table S5 rule 1
     x_V_T_c <- q_V_T_c/vol_V_T
     x_V_T_P0 <- q_V_T_P0/vol_V_T
     x_V_T_P1 <- q_V_T_P1/vol_V_T
@@ -454,17 +458,17 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     x_V_T_cibis <- q_V_T_cibis/vol_V_T
 
     # ---------- algebraic / repeated-assignment rules (Table S5) ----------
-    T_total_LN <- ((((0*cell)+x_V_LN_T0)+x_V_LN_T1)+x_V_LN_Th)   # Table S5 rule 4
+    T_LN_total <- ((((0*unit_cell)+x_V_LN_T0)+x_V_LN_T1)+x_V_LN_Th)   # Table S5 rule 4
     Tregs_ <- x_V_T_T0   # Table S5 rule 6
-    N_aT <- (n0+((n_il2_cd8*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)))   # Table S5 rule 7
-    N_aT0 <- (n0+((n_il2_cd4*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)))   # Table S5 rule 8
-    H_APC <- ((n_sites_apc*x_V_LN_mAPC)/(((n_sites_apc*x_V_LN_mAPC)+(x_V_LN_nT0*n_t0_clones))+cell))   # Table S5 rule 9
-    H_mAPC <- ((n_sites_apc*x_V_LN_mAPC)/(((n_sites_apc*x_V_LN_mAPC)+(x_V_LN_nT1*n_t1_clones))+cell))   # Table S5 rule 10
-    H_APCh <- ((n_sites_apc*x_V_LN_mAPC)/(((n_sites_apc*x_V_LN_mAPC)+(x_V_LN_nT0*n_t1_clones))+cell))   # Table S5 rule 11
-    pTCR_p0_MHC_tot <- (((a_k_M1p0_TCR_off/(a_k_M1p0_TCR_off+a_phi_M1p0_TCR))*((a_k_M1p0_TCR_p/(a_k_M1p0_TCR_off+a_k_M1p0_TCR_p)))^(n_m1p0_tcr))*(0.5*((((x_A_s_M1p0/n_t0_clones)+tcr_p0_tot)+(a_k_M1p0_TCR_off/k_m1p0_tcr_on))-(tcr_p0_tot*sqrt(((((((x_A_s_M1p0/n_t0_clones)+tcr_p0_tot)+(a_k_M1p0_TCR_off/k_m1p0_tcr_on))/tcr_p0_tot))^(2)-(((4*x_A_s_M1p0)/n_t0_clones)/tcr_p0_tot)))))))   # Table S5 rule 12
-    H_P0 <- (pTCR_p0_MHC_tot/(pTCR_p0_MHC_tot+p0_50))   # Table S5 rule 13
-    pTCR_p1_MHC_tot <- (((a_k_M1p1_TCR_off/(a_k_M1p1_TCR_off+a_phi_M1p1_TCR))*((a_k_M1p1_TCR_p/(a_k_M1p1_TCR_off+a_k_M1p1_TCR_p)))^(n_m1p1_tcr))*(0.5*((((x_A_s_M1p1/n_t1_clones)+tcr_p1_tot)+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))-(tcr_p1_tot*sqrt(((((((x_A_s_M1p1/n_t1_clones)+tcr_p1_tot)+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))/tcr_p1_tot))^(2)-(((4*x_A_s_M1p1)/n_t1_clones)/tcr_p1_tot)))))))   # Table S5 rule 14
-    H_P1 <- (pTCR_p1_MHC_tot/(pTCR_p1_MHC_tot+p1_50))   # Table S5 rule 15
+    N_aT <- (n_generations_tcr+((n_il2_cd8*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)))   # Table S5 rule 7
+    N_aT0 <- (n_generations_tcr+((n_il2_cd4*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)))   # Table S5 rule 8
+    H_APC <- ((n_sites_apc*x_V_LN_mAPC)/(((n_sites_apc*x_V_LN_mAPC)+(x_V_LN_nT0*n_t0_clones))+unit_cell))   # Table S5 rule 9
+    H_mAPC <- ((n_sites_apc*x_V_LN_mAPC)/(((n_sites_apc*x_V_LN_mAPC)+(x_V_LN_nT1*n_t1_clones))+unit_cell))   # Table S5 rule 10
+    H_APCh <- ((n_sites_apc*x_V_LN_mAPC)/(((n_sites_apc*x_V_LN_mAPC)+(x_V_LN_nT0*n_t1_clones))+unit_cell))   # Table S5 rule 11
+    pTCR_p0_MHC_total <- (((a_k_M1p0_TCR_off/(a_k_M1p0_TCR_off+a_phi_M1p0_TCR))*((a_k_M1p0_TCR_p/(a_k_M1p0_TCR_off+a_k_M1p0_TCR_p)))^(n_m1p0_tcr))*(0.5*((((x_A_s_M1p0/n_t0_clones)+tcr_p0_total)+(a_k_M1p0_TCR_off/k_m1p0_tcr_on))-(tcr_p0_total*sqrt(((((((x_A_s_M1p0/n_t0_clones)+tcr_p0_total)+(a_k_M1p0_TCR_off/k_m1p0_tcr_on))/tcr_p0_total))^(2)-(((4*x_A_s_M1p0)/n_t0_clones)/tcr_p0_total)))))))   # Table S5 rule 12
+    H_P0 <- (pTCR_p0_MHC_total/(pTCR_p0_MHC_total+p0_50))   # Table S5 rule 13
+    pTCR_p1_MHC_total <- (((a_k_M1p1_TCR_off/(a_k_M1p1_TCR_off+a_phi_M1p1_TCR))*((a_k_M1p1_TCR_p/(a_k_M1p1_TCR_off+a_k_M1p1_TCR_p)))^(n_m1p1_tcr))*(0.5*((((x_A_s_M1p1/n_t1_clones)+tcr_p1_total)+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))-(tcr_p1_total*sqrt(((((((x_A_s_M1p1/n_t1_clones)+tcr_p1_total)+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))/tcr_p1_total))^(2)-(((4*x_A_s_M1p1)/n_t1_clones)/tcr_p1_total)))))))   # Table S5 rule 14
+    H_P1 <- (pTCR_p1_MHC_total/(pTCR_p1_MHC_total+p1_50))   # Table S5 rule 15
     x_syn_T_C1_PDL1_total <- (((x_syn_T_C1_PDL1+x_syn_T_C1_PD1_PDL1)+x_syn_T_C1_PDL1_atezo)+(2*x_syn_T_C1_PDL1_atezo_PDL1))   # Table S5 rule 22
     x_syn_T_C1_PDL2_total <- (x_syn_T_C1_PD1_PDL2+x_syn_T_C1_PDL2)   # Table S5 rule 23
     H_PD1_C1 <- ((((x_syn_T_C1_PD1_PDL1+x_syn_T_C1_PD1_PDL2)/pd1_50))^(n_pd1)/((((x_syn_T_C1_PD1_PDL1+x_syn_T_C1_PD1_PDL2)/pd1_50))^(n_pd1)+1))   # Table S5 rule 26
@@ -473,10 +477,10 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     H_MDSC_C1 <- (1-((ic50_no_ctl/(ic50_no_ctl+x_V_T_NO))*(1-(x_V_T_ArgI/(ic50_argi_ctl+x_V_T_ArgI)))))   # Table S5 rule 38
     H_TGF_reg <- (x_V_T_TGF/(x_V_T_TGF+tgf_50_reg))   # Table S5 rule 39
     H_TGF_CTL <- (x_V_T_TGF/(x_V_T_TGF+tgf_50_ctl))   # Table S5 rule 40
-    N_aTh <- (n0+((n_il2_cd4*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)))   # Table S5 rule 41
+    N_aTh <- (n_generations_tcr+((n_il2_cd4*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)))   # Table S5 rule 41
     H_CEA_C1_T1 <- (((x_TCEsyn_T1_C1_CEA_cibis_CEA_CD3/cea_cd3_50))^(n_cea_cd3)/(((x_TCEsyn_T1_C1_CEA_cibis_CEA_CD3/cea_cd3_50))^(n_cea_cd3)+1))   # Table S5 rule 44
     H_CEA_C1_T0 <- (((x_TCEsyn_T0_C1_CEA_cibis_CEA_CD3/cea_cd3_50))^(n_cea_cd3)/(((x_TCEsyn_T0_C1_CEA_cibis_CEA_CD3/cea_cd3_50))^(n_cea_cd3)+1))   # Table S5 rule 47
-    R_Tcell <- ((((((((((0*cell)/day)+((a_k_T1_death+a_k_C1_therapy)*x_V_T_C1))+((((((((k_c_t1*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1)))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+((((((k_c_btreg*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0))+((a_k_T1_death+a_k_C2_therapy)*x_V_T_C2))+((((((((k_c_t1*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1)))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+((((((k_c_btreg*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0))   # Table S5 rule 5
+    R_Tcell <- ((((((((((0*unit_cell)/unit_day)+((a_k_T1_death+a_k_C1_therapy)*x_V_T_C1))+((((((((k_c_t1*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1)))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+((((((k_c_btreg*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0))+((a_k_T1_death+a_k_C2_therapy)*x_V_T_C2))+((((((((k_c_t1*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1)))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+((((((k_c_btreg*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0))   # Table S5 rule 5
 
     # ---------- reaction rates (Table S6) ----------
     v1 <- (k_cell_clear*x_V_T_C_x)   # R1 Clearance of dead cancer cells from tumor
@@ -531,50 +535,50 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v50 <- (a_k_T1_death*x_V_P_T1)   # R50 T cell death in the peripheral compartment
     v51 <- (a_k_T1_death*x_V_LN_T1)   # R51 T cell death in the lymph node compartment
     v52 <- (a_k_T1_death*x_V_T_T1)   # R52 T cell death in the tumor compartment
-    v53 <- (((k_treg*x_V_T_T1)*Tregs_)/((x_V_T_T1+Tregs_)+cell))   # R53 T cell death from Tregs
-    v54 <- ((((k_treg_tce*x_V_T_T1)*Tregs_)/((x_V_T_T1+Tregs_)+cell))*H_CEA_C1_T0)   # R54 T cell death from Tregs
-    v55 <- ((((k_t1*x_V_T_T1)*C_total)/((C_total+x_V_T_T1)+cell))*H_PD1_C1)   # R55 T cell death from cancer
+    v53 <- (((k_treg*x_V_T_T1)*Tregs_)/((x_V_T_T1+Tregs_)+unit_cell))   # R53 T cell death from Tregs
+    v54 <- ((((k_treg_tce*x_V_T_T1)*Tregs_)/((x_V_T_T1+Tregs_)+unit_cell))*H_CEA_C1_T0)   # R54 T cell death from Tregs
+    v55 <- ((((kdeath_tcell_exhaustion*x_V_T_T1)*C_total)/((C_total+x_V_T_T1)+unit_cell))*H_PD1_C1)   # R55 T cell death from cancer
     v56 <- (q_T1_P_in*x_V_C_T1)   # R56 T cell transport into the peripheral compartment
     v57 <- (q_T1_P_out*x_V_P_T1)   # R57 T cell transport out of the peripheral compartment
     v58 <- (((q_T1_T_in*vol_V_T)*x_V_C_T1)*((C_total)^(2)/((C_total)^(2)+kc_rec)))   # R58 T cell transport into the tumor compartment
     v59 <- (k_t1_lymph_node_out*x_V_LN_T1)   # R59 T cell transport out of the lymph node compartment
     v60 <- (k_il2_sec*x_V_LN_aT1)   # R60 IL2 secretion from activated T cells
-    v61 <- (((((((((k_c_t1*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+(((((((k_c_btreg*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))   # R61 Cancer cell killing by T cells
-    v62 <- (((((((((k_c_t1*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+(((((((k_c_btreg*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))   # R62 Cancer cell killing by T cells
+    v61 <- (((((((((k_c_t1*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+(((((((k_c_btreg*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))   # R61 Cancer cell killing by T cells
+    v62 <- (((((((((k_c_t1*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+(((((((k_c_btreg*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))   # R62 Cancer cell killing by T cells
     v63 <- (k_apc_death*((apc0_t*vol_V_T)-x_V_T_APC))   # R63 APC recruitment/death in the tumour
     v64 <- (k_apc_death*((apc0_ln*m_V_LN)-x_V_LN_APC))   # R64 APC recruitment/death in LN
-    v65 <- (((k_apc_mat*x_V_T_c)/(x_V_T_c+c50))*x_V_T_APC)   # R65 APC maturation in the tumour
+    v65 <- (((k_apc_mat*x_V_T_c)/(x_V_T_c+ec50_apc_maturation))*x_V_T_APC)   # R65 APC maturation in the tumour
     v66 <- (k_apc_mig*x_V_T_mAPC)   # R66 APC migration to the lymph node
     v67 <- (k_mapc_death*x_V_T_mAPC)   # R67 mAPC death in the tumour
     v68 <- (k_mapc_death*x_V_LN_mAPC)   # R68 mAPC death in the lymph node
-    v69 <- (k_c*(c0-x_V_T_c))   # R69 Baseline cytokine secretion/degradation
+    v69 <- (kdeg_cytokine*(c0-x_V_T_c))   # R69 Baseline cytokine secretion/degradation
     v70 <- (R_Tcell*damps)   # R70 Cytokine release in response to the tumour
-    v71 <- (((kout*x_A_e_M1)*m_A_e)-((kin*x_A_s_M1)*m_A_s))   # R71 MHC translocation
-    v72 <- (n_t0_clones*(((((((((p0_c1*(a_k_C1_death+a_k_C1_therapy))*x_V_T_C1)+((((((((p0_c1*k_c_t1)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p0_c1*k_c_btcell)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+((((((((p0_c1*k_c_btreg)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))+((p0_c2*(a_k_C2_death+a_k_C2_therapy))*x_V_T_C2))+((((((((p0_c2*k_c_t1)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p0_c2*k_c_btcell)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+((((((((p0_c2*k_c_btreg)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0)*(1-H_MDSC_C1))))   # R72 Antigen deposition from dying cancer cells
+    v71 <- (((kexternalization_mhc*x_A_e_M1)*m_A_e)-((kint_mhc*x_A_s_M1)*m_A_s))   # R71 MHC translocation
+    v72 <- (n_t0_clones*(((((((((p0_c1*(a_k_C1_death+a_k_C1_therapy))*x_V_T_C1)+((((((((p0_c1*k_c_t1)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p0_c1*k_c_btcell)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+((((((((p0_c1*k_c_btreg)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))+((p0_c2*(a_k_C2_death+a_k_C2_therapy))*x_V_T_C2))+((((((((p0_c2*k_c_t1)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p0_c2*k_c_btcell)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+((((((((p0_c2*k_c_btreg)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0)*(1-H_MDSC_C1))))   # R72 Antigen deposition from dying cancer cells
     v73 <- ((k_xp0_deg*x_V_T_P0)*vol_V_T)   # R73 Free antigen degradation
     v74 <- (((k_p0_up*x_V_T_APC)*x_V_T_P0)*vol_V_T)   # R74 Antigen uptake by mature antigen presenting cells
-    v75 <- (((k_p0_up*cell)*x_V_T_P0)*m_V_e)   # R75 Antigen uptake by mature antigen presenting cells
+    v75 <- (((k_p0_up*unit_cell)*x_V_T_P0)*m_V_e)   # R75 Antigen uptake by mature antigen presenting cells
     v76 <- ((k_antigen0_deg*x_V_e_P0)*m_V_e)   # R76 Antigen degradation in APC endosomes
     v77 <- ((k_epitope0_deg*x_V_e_p0)*m_V_e)   # R77 Epitope degradation in APC endosomes
     v78 <- (((k_p0_on*x_V_e_p0)*x_A_e_M1)*m_A_e)   # R78 Antigen-MHC binding in endosome
     v79 <- (((k_p0_d1*k_p0_on)*x_A_e_M1p0)*m_A_e)   # R79 Antigen-MHC unbinding in endosome
     v80 <- (((k_p0_d1*k_p0_on)*x_A_s_M1p0)*m_A_s)   # R80 Antigen-MHC unbinding on APC surface
-    v81 <- ((kout*x_A_e_M1p0)*m_A_e)   # R81 Antigen-MHC translocation
-    v81b <- ((kout*x_A_e_M1p1)*m_A_e)   # R81b Antigen-MHC translocation (P1 mirror of R81; omitted from 
-    v82 <- (n_t1_clones*(((((((((p1_c1*(a_k_C1_death+a_k_C1_therapy))*x_V_T_C1)+((((((((p1_c1*k_c_t1)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p1_c1*k_c_btcell)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+((((((((p1_c1*k_c_btreg)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))+((p1_c2*(a_k_C2_death+a_k_C2_therapy))*x_V_T_C2))+((((((((p1_c2*k_c_t1)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p1_c2*k_c_btcell)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+((((((((p1_c2*k_c_btreg)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0)*(1-H_MDSC_C1))))   # R82 Antigen deposition from dying cancer cells
+    v81 <- ((kexternalization_mhc*x_A_e_M1p0)*m_A_e)   # R81 Antigen-MHC translocation
+    v81b <- ((kexternalization_mhc*x_A_e_M1p1)*m_A_e)   # R81b Antigen-MHC translocation (P1 mirror of R81; omitted from 
+    v82 <- (n_t1_clones*(((((((((p1_c1*(a_k_C1_death+a_k_C1_therapy))*x_V_T_C1)+((((((((p1_c1*k_c_t1)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p1_c1*k_c_btcell)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+((((((((p1_c1*k_c_btreg)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))+((p1_c2*(a_k_C2_death+a_k_C2_therapy))*x_V_T_C2))+((((((((p1_c2*k_c_t1)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p1_c2*k_c_btcell)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+((((((((p1_c2*k_c_btreg)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0)*(1-H_MDSC_C1))))   # R82 Antigen deposition from dying cancer cells
     v83 <- ((k_xp1_deg*x_V_T_P1)*vol_V_T)   # R83 Free antigen degradation
     v84 <- (((k_p1_up*x_V_T_APC)*x_V_T_P1)*vol_V_T)   # R84 Antigen uptake by mature antigen presenting cells
-    v85 <- (((k_p1_up*cell)*x_V_T_P1)*m_V_e)   # R85 Antigen uptake by mature antigen presenting cells
+    v85 <- (((k_p1_up*unit_cell)*x_V_T_P1)*m_V_e)   # R85 Antigen uptake by mature antigen presenting cells
     v86 <- ((k_antigen1_deg*x_V_e_P1)*m_V_e)   # R86 Antigen degradation in APC endosomes
     v87 <- ((k_epitope1_deg*x_V_e_p1)*m_V_e)   # R87 Epitope degradation in APC endosomes
     v88 <- (((k_p1_on*x_V_e_p1)*x_A_e_M1)*m_A_e)   # R88 Antigen-MHC binding in endosome
     v89 <- (((k_p1_d1*k_p1_on)*x_A_e_M1p1)*m_A_e)   # R89 Antigen-MHC unbinding in endosome
     v90 <- (((k_p1_d1*k_p1_on)*x_A_s_M1p1)*m_A_s)   # R90 Antigen-MHC unbinding on APC surface
-    v92 <- (q_P_atezo*((x_V_C_atezo/gamma_c_atezo)-(x_V_P_atezo/gamma_p_atezo)))   # R92 atezo diffusive transport to peripheral compartment
-    v93 <- (q_T_atezo*((x_V_C_atezo/gamma_c_atezo)-(x_V_T_atezo/gamma_t_atezo)))   # R93 atezo diffusive transport to tumor compartment
-    v94 <- (q_lymph_node_atezo*((x_V_C_atezo/gamma_c_atezo)-(x_V_LN_atezo/gamma_ln_atezo)))   # R94 atezo diffusive transport to lymph node compartment
-    v95 <- ((q_LD_atezo*x_V_T_atezo)/gamma_t_atezo)   # R95 atezo convective transport from tumor to lymph node
-    v96 <- ((q_LD_atezo*x_V_LN_atezo)/gamma_ln_atezo)   # R96 atezo convective transport from lymph node to central
+    v92 <- (q_P_atezo*((x_V_C_atezo/f_volume_available_c_atezo)-(x_V_P_atezo/f_volume_available_p_atezo)))   # R92 atezo diffusive transport to peripheral compartment
+    v93 <- (q_T_atezo*((x_V_C_atezo/f_volume_available_c_atezo)-(x_V_T_atezo/f_volume_available_t_atezo)))   # R93 atezo diffusive transport to tumor compartment
+    v94 <- (q_lymph_node_atezo*((x_V_C_atezo/f_volume_available_c_atezo)-(x_V_LN_atezo/f_volume_available_ln_atezo)))   # R94 atezo diffusive transport to lymph node compartment
+    v95 <- ((q_LD_atezo*x_V_T_atezo)/f_volume_available_t_atezo)   # R95 atezo convective transport from tumor to lymph node
+    v96 <- ((q_LD_atezo*x_V_LN_atezo)/f_volume_available_ln_atezo)   # R96 atezo convective transport from lymph node to central
     v97 <- (k_cl_atezo*x_V_C_atezo)   # R97 Drug clearance from central compartment
     v98 <- (((k_out_pdl1*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_C1_PDL1_total/((c1_pdl1_base*r_pdl1_ifng)/a_cancer_cell))))   # R98 Translocation of PDL1 between cell surface and cytoplasm
     v99 <- ((((k_out_pdl1*r_pdl2c1)*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_C1_PDL2_total/(((c1_pdl1_base*r_pdl1_ifng)/a_cancer_cell)*r_pdl2c1))))   # R99 Translocation of PDL2 between cell surface and cytoplasm
@@ -582,20 +586,20 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v101 <- (k_in_pdl1*(((c1_pdl1_base/a_cancer_cell)*r_pdl2c1)-x_syn_T_C1_PDL2_total))   # R101 Translocation of PDL2 between cell surface and cytoplasm
     v102 <- ((((kon_pd1_pdl1*x_syn_T_C1_PD1)*x_syn_T_C1_PDL1)/avogadro_per_nmol)-(koff_pd1_pdl1*x_syn_T_C1_PD1_PDL1))   # R102 binding and unbinding of PD1 PDL1 in synapse
     v103 <- ((((kon_pd1_pdl2*x_syn_T_C1_PD1)*x_syn_T_C1_PDL2)/avogadro_per_nmol)-(koff_pd1_pdl2*x_syn_T_C1_PD1_PDL2))   # R103 binding and unbinding of PD1 PDL2 in synapse
-    v104 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_PDL1*x_V_T_atezo)/gamma_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_PDL1_atezo))   # R104 binding and unbinding of PDL1 to atezo on C1 surface in sy
-    v105 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_atezo))/avogadro_per_nmol)-((2*koff_pdl1_atezo)*x_syn_T_C1_PDL1_atezo_PDL1))   # R105 binding and unbinding of PDL1 to PDL1-atezo on C1 surface 
-    v106 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_TPDL1*x_V_T_atezo)/gamma_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_TPDL1_atezo))   # R106 binding and unbinding of PDL1 to atezo on C1 surface in sy
-    v107 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_atezo))/avogadro_per_nmol)-((2*koff_pdl1_atezo)*x_syn_T_C1_TPDL1_atezo_TPDL1))   # R107 binding and unbinding of PDL1 to PDL1-atezo on C1 surface 
+    v104 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_PDL1*x_V_T_atezo)/f_volume_available_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_PDL1_atezo))   # R104 binding and unbinding of PDL1 to atezo on C1 surface in sy
+    v105 <- ((((crossarm_efficiency_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_atezo))/avogadro_per_nmol)-((2*koff_pdl1_atezo)*x_syn_T_C1_PDL1_atezo_PDL1))   # R105 binding and unbinding of PDL1 to PDL1-atezo on C1 surface 
+    v106 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_TPDL1*x_V_T_atezo)/f_volume_available_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_TPDL1_atezo))   # R106 binding and unbinding of PDL1 to atezo on C1 surface in sy
+    v107 <- ((((crossarm_efficiency_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_atezo))/avogadro_per_nmol)-((2*koff_pdl1_atezo)*x_syn_T_C1_TPDL1_atezo_TPDL1))   # R107 binding and unbinding of PDL1 to PDL1-atezo on C1 surface 
     v108 <- (((k_out_pdl1*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_APC_PDL1_total/((apc_pdl1_base*r_pdl1_ifng)/a_cancer_cell))))   # R108 Translocation of PDL1 between cell surface and cytoplasm
     v109 <- ((((k_out_pdl1*r_pdl2apc)*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_APC_PDL2_total/(((apc_pdl1_base*r_pdl1_ifng)/a_cancer_cell)*r_pdl2apc))))   # R109 Translocation of PDL2 between cell surface and cytoplasm
     v110 <- (k_in_pdl1*((apc_pdl1_base/a_cancer_cell)-x_syn_T_APC_PDL1_total))   # R110 Translocation of PDL1 between cell surface and cytoplasm
     v111 <- (k_in_pdl1*(((apc_pdl1_base/a_cancer_cell)*r_pdl2apc)-x_syn_T_APC_PDL2_total))   # R111 Translocation of PDL2 between cell surface and cytoplasm
     v112 <- ((((kon_pd1_pdl1*x_syn_T_APC_PD1)*x_syn_T_APC_PDL1)/avogadro_per_nmol)-(koff_pd1_pdl1*x_syn_T_APC_PD1_PDL1))   # R112 binding and unbinding of PD1 PDL1 in synapse
     v113 <- ((((kon_pd1_pdl2*x_syn_T_APC_PD1)*x_syn_T_APC_PDL2)/avogadro_per_nmol)-(koff_pd1_pdl2*x_syn_T_APC_PD1_PDL2))   # R113 binding and unbinding of PD1 PDL2 in synapse
-    v114 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_PDL1*x_V_LN_atezo)/gamma_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_PDL1_atezo))   # R114 binding and unbinding of PDL1 to atezo on APC surface in s
-    v115 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_APC_PDL1*x_syn_T_APC_PDL1_atezo))/avogadro_per_nmol)-((2*koff_pdl1_atezo)*x_syn_T_APC_PDL1_atezo_PDL1))   # R115 binding and unbinding of PDL1 to PDL1-atezo on APC surface
-    v116 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_TPDL1*x_V_LN_atezo)/gamma_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_TPDL1_atezo))   # R116 binding and unbinding of PDL1 to atezo on APC surface in s
-    v117 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_atezo))/avogadro_per_nmol)-((2*koff_pdl1_atezo)*x_syn_T_APC_TPDL1_atezo_TPDL1))   # R117 binding and unbinding of PDL1 to PDL1-atezo on APC surface
+    v114 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_PDL1*x_V_LN_atezo)/f_volume_available_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_PDL1_atezo))   # R114 binding and unbinding of PDL1 to atezo on APC surface in s
+    v115 <- ((((crossarm_efficiency_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_APC_PDL1*x_syn_T_APC_PDL1_atezo))/avogadro_per_nmol)-((2*koff_pdl1_atezo)*x_syn_T_APC_PDL1_atezo_PDL1))   # R115 binding and unbinding of PDL1 to PDL1-atezo on APC surface
+    v116 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_TPDL1*x_V_LN_atezo)/f_volume_available_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_TPDL1_atezo))   # R116 binding and unbinding of PDL1 to atezo on APC surface in s
+    v117 <- ((((crossarm_efficiency_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_atezo))/avogadro_per_nmol)-((2*koff_pdl1_atezo)*x_syn_T_APC_TPDL1_atezo_TPDL1))   # R117 binding and unbinding of PDL1 to PDL1-atezo on APC surface
     v118 <- ((k_rec_mdsc*((mdsc_max*vol_V_T)-x_V_T_MDSC))*(x_V_T_CCL2/(ec50_ccl2_rec+x_V_T_CCL2)))   # R118 MDSC recruitment into the tumor compartment
     v119 <- (k_brec_mdsc*((mdsc_max*vol_V_T)-x_V_T_MDSC))   # R119 Baseline MDSC Migration into the tumor compartment
     v120 <- (kd_MDSC*x_V_T_MDSC)   # R120 MDSC death in the tumor compartment
@@ -623,11 +627,11 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v142 <- (k_tgf_tsec*x_V_T_T0)   # R142 TGF secretion from activated T cells in tumor
     v143 <- (k_ifng_sec*x_V_T_Th)   # R143 IFNg secretion from T helper cells in tumor
     v144 <- (k_ifng_deg*x_V_T_IFNg)   # R144 IFNg degradtion in tumor
-    v145 <- (q_P_cibis*((x_V_C_cibis/gamma_c_cibis)-(x_V_P_cibis/gamma_p_cibis)))   # R145 cibis diffusive transport to peripheral compartment
-    v146 <- (q_T_cibis*((x_V_C_cibis/gamma_c_cibis)-(x_V_T_cibis/gamma_t_cibis)))   # R146 cibis diffusive transport to tumor compartment
-    v147 <- (q_lymph_node_cibis*((x_V_C_cibis/gamma_c_cibis)-(x_V_LN_cibis/gamma_ln_cibis)))   # R147 cibis diffusive transport to lymph node compartment
-    v148 <- ((q_LD_cibis*x_V_T_cibis)/gamma_t_cibis)   # R148 cibis convective transport from tumor to lymph node
-    v149 <- ((q_LD_cibis*x_V_LN_cibis)/gamma_ln_cibis)   # R149 cibis convective transport from lymph node to central
+    v145 <- (q_P_cibis*((x_V_C_cibis/f_volume_available_c_cibis)-(x_V_P_cibis/f_volume_available_p_cibis)))   # R145 cibis diffusive transport to peripheral compartment
+    v146 <- (q_T_cibis*((x_V_C_cibis/f_volume_available_c_cibis)-(x_V_T_cibis/f_volume_available_t_cibis)))   # R146 cibis diffusive transport to tumor compartment
+    v147 <- (q_lymph_node_cibis*((x_V_C_cibis/f_volume_available_c_cibis)-(x_V_LN_cibis/f_volume_available_ln_cibis)))   # R147 cibis diffusive transport to lymph node compartment
+    v148 <- ((q_LD_cibis*x_V_T_cibis)/f_volume_available_t_cibis)   # R148 cibis convective transport from tumor to lymph node
+    v149 <- ((q_LD_cibis*x_V_LN_cibis)/f_volume_available_ln_cibis)   # R149 cibis convective transport from lymph node to central
     v150 <- (k_cl_cibis*x_V_C_cibis)   # R150 Drug clearance from central compartment
     v151 <- ((kon_cea_cibis*(x_TCEsyn_T1_C1_CEA*x_V_T_cibis))-(koff_cea_cibis*x_TCEsyn_T1_C1_CEA_cibis_CEA))   # R151 binding and unbinding of CEA to cibis on surface in synaps
     v152 <- ((((kon_cd3_cibis2/1e4)*(x_TCEsyn_T1_C1_CD3*x_TCEsyn_T1_C1_CEA_cibis_CEA))/avogadro_per_nmol)-(koff_cd3_cibis*x_TCEsyn_T1_C1_CEA_cibis_CEA_CD3))   # R152 binding and unbinding of CD3 to CEA_cibis on in synapse
@@ -667,9 +671,9 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     q_syn_T_APC_PDL1(0) <- ((apc_pdl1_base/a_apc))*vol_syn_t_apc   # Table S5 rule 31
     q_syn_T_APC_PDL2(0) <- (((apc_pdl1_base*r_pdl2apc)/a_apc))*vol_syn_t_apc   # Table S5 rule 32
     q_syn_T_APC_TPDL1(0) <- ((t_pdl1_total/a_t_cell))*vol_syn_t_apc   # Table S5 rule 30
-    q_TCEsyn_T1_C1_CEA(0) <- ((c1_cea_total/sa_cell))*vol_tcesyn_t1_c1   # Table S5 rule 43
+    q_TCEsyn_T1_C1_CEA(0) <- ((c1_cea_total/a_cancer_cell_tcesyn))*vol_tcesyn_t1_c1   # Table S5 rule 43
     q_TCEsyn_T1_C1_CD3(0) <- ((t1_cd3_total/sa_tcell))*vol_tcesyn_t1_c1   # Table S5 rule 42
-    q_TCEsyn_T0_C1_CEA(0) <- ((c1_cea_total/sa_cell))*vol_tcesyn_t0_c1   # Table S5 rule 46
+    q_TCEsyn_T0_C1_CEA(0) <- ((c1_cea_total/a_cancer_cell_tcesyn))*vol_tcesyn_t0_c1   # Table S5 rule 46
     q_TCEsyn_T0_C1_CD3(0) <- ((t0_cd3_total/sa_tcell))*vol_tcesyn_t0_c1   # Table S5 rule 45
 
     # ---------- ODEs (amounts) ----------

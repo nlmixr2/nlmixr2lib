@@ -104,7 +104,7 @@ of L/h. The model file therefore puts the weight-independent intercept in the
 canonical `lcl` and the weight slope in `cov_wt_cl` (which here is an L/h slope,
 not the dimensionless exponent that name carries in allometric models), and adds
 them on the linear scale inside `model()`. This is the encoding prescribed by
-`inst/references/parameter-names.md` for a covariate expression with a positive
+`data-raw/registers/parameters/` for a covariate expression with a positive
 intercept; the precedent in the registry is `Blair_2004_raltitrexed`.
 
 **Every disposition parameter is apparent.** Rupatadine undergoes extensive

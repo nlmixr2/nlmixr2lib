@@ -21,7 +21,7 @@ Simpson_2013_chloroquine <- function() {
       units = "nM",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source paper used a doubling-dilution series from 10255.9 nM down to 10.02 nM (Methods, In vitro Drug Assay), plus drug-free controls. New canonical entry registered alongside this model in inst/references/covariate-columns.md.",
+      notes = "Source paper used a doubling-dilution series from 10255.9 nM down to 10.02 nM (Methods, In vitro Drug Assay), plus drug-free controls. New canonical entry registered alongside this model in data-raw/registers/covariates/.",
       source_name = "C"
     ),
     PFMDR1_86Y = list(
@@ -84,7 +84,7 @@ Simpson_2013_chloroquine <- function() {
     # Simpson 2013 study because the paper's structural equation and the
     # normalised-uptake range are common across all four drugs.
     # ---------------------------------------------------------------------
-    e0   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction)") # Table 3 footnote (#E0 fixed to 0.01)
+    emin   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction)") # Table 3 footnote (#E0 fixed to 0.01)
     emax <- fixed(0.98); label("Maximum normalised hypoxanthine uptake at zero drug (fraction)") # Table 3 footnote (#Emax fixed to 0.98)
 
     # ---------------------------------------------------------------------
@@ -101,7 +101,7 @@ Simpson_2013_chloroquine <- function() {
     # vignette Errata.
     # ---------------------------------------------------------------------
     lec50  <- log(242);  label("Population log-EC50 for the WT reference parasite (nM)")  # Table 3 Chloroquine Genotype 1 reference
-    lgamma <- log(4.14); label("Population log-slope gamma of the sigmoid inhibition curve (unitless)") # Table 1 NLME row chloroquine
+    lhill <- log(4.14); label("Population log-slope gamma of the sigmoid inhibition curve (unitless)") # Table 1 NLME row chloroquine
 
     # ---------------------------------------------------------------------
     # pfmdr1 genotype covariate effects on EC50 (Methods Eq. 2 modified;
@@ -124,7 +124,7 @@ Simpson_2013_chloroquine <- function() {
     # is the same as in the no-covariate base model).
     # ---------------------------------------------------------------------
     etalec50  ~ 0.39;     # Table 3 footnote: Between-isolate variance for EC50 chloroquine = 0.39 (SE 0.026)
-    etalgamma ~ 0.1681;   # Table 1 NLME chloroquine slope SD = 0.41 log_e units; variance = 0.41^2 = 0.1681
+    etalhill ~ 0.1681;   # Table 1 NLME chloroquine slope SD = 0.41 log_e units; variance = 0.41^2 = 0.1681
 
     # ---------------------------------------------------------------------
     # Residual error (combined additive + proportional on the normalised
@@ -160,7 +160,7 @@ Simpson_2013_chloroquine <- function() {
     # Individual structural parameters (multiplicative log-normal IIV).
     # ---------------------------------------------------------------------
     ec50  <- exp(lec50 + etalec50) * ec50_geno
-    gamma <- exp(lgamma + etalgamma)
+    hill <- exp(lhill + etalhill)
 
     # ---------------------------------------------------------------------
     # Sigmoid Emax inhibition (Methods Eq. 1, paper's authoring orientation
@@ -169,7 +169,7 @@ Simpson_2013_chloroquine <- function() {
     # approaches Emax - E0 and E -> E0. Maximum inhibition occurs at E = 0
     # corresponding to no parasite growth.
     # ---------------------------------------------------------------------
-    effect <- emax - (emax - e0) * conc^gamma / (conc^gamma + ec50^gamma)
+    effect <- emax - (emax - emin) * conc^hill / (conc^hill + ec50^hill)
 
     # ---------------------------------------------------------------------
     # Observation model: combined additive + proportional residual error

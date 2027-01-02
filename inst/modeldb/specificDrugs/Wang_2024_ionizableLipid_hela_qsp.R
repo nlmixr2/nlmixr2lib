@@ -143,6 +143,8 @@ Wang_2024_ionizableLipid_hela_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkee_le", "lkle_ly", "lk_le_medium")
+
   ini({
     # ================================================================
     # Cell-physiological trafficking rates, shared across formulations
@@ -152,7 +154,7 @@ Wang_2024_ionizableLipid_hela_qsp <- function() {
     # ================================================================
     lkee_le <- log(3.3820) ; label("Early-endosome to late-endosome transport rate (1/h)")        # Fig 8C, "kEE_LE", reduced model
     lkle_ly <- log(0.2094) ; label("Late-endosome to lysosome and autophagosome to autolysosome transport rate (1/h)") # Fig 8C, "kLE_LY and kAP_AL", reduced model
-    lkeg    <- log(0.5222) ; label("Egress rate out of the cell from the late endosome (1/h)")    # Fig 8C, "keg", reduced model
+    lk_le_medium    <- log(0.5222) ; label("Egress rate out of the cell from the late endosome (1/h)")    # Fig 8C, "keg", reduced model
 
     # ================================================================
     # Formulation-specific endosomal-escape (release) rate, Figure 9D.
@@ -181,7 +183,7 @@ Wang_2024_ionizableLipid_hela_qsp <- function() {
     kee_le <- exp(lkee_le)
     kle_ly <- exp(lkle_ly)
     kap_al <- kle_ly          # assumed equal, paper section 2.2.2
-    keg    <- exp(lkeg)
+    k_le_medium    <- exp(lk_le_medium)
 
     # ------------------------------------------------------------------
     # 2. ODE system, Supporting Information section 4.2 (reduced model),
@@ -207,12 +209,12 @@ Wang_2024_ionizableLipid_hela_qsp <- function() {
 
     # Late endosome: matures to lysosome, egresses, or undergoes release
     d/dt(lnp_lipid_le) <- kee_le * lnp_lipid_ee -
-      kle_ly * lnp_lipid_le - keg * lnp_lipid_le - krel * lnp_lipid_le
+      kle_ly * lnp_lipid_le - k_le_medium * lnp_lipid_le - krel * lnp_lipid_le
     # The two release branches for siRNA, krel * frel to the cytoplasm and
     # krel * (1 - frel) to the autophagosome, together remove krel from the
     # late-endosomal pool.
     d/dt(lnp_rna_le)   <- kee_le * lnp_rna_ee -
-      kle_ly * lnp_rna_le - keg * lnp_rna_le - krel * lnp_rna_le
+      kle_ly * lnp_rna_le - k_le_medium * lnp_rna_le - krel * lnp_rna_le
 
     # Lysosome (no metabolism, Table S1 assumption 5)
     d/dt(lnp_lipid_ly) <- kle_ly * lnp_lipid_le
@@ -230,8 +232,8 @@ Wang_2024_ionizableLipid_hela_qsp <- function() {
     d/dt(rna_al)   <- kap_al * rna_ap
 
     # Egress back into the culture medium, Eq. (13)
-    d/dt(lipid_med) <- keg * lnp_lipid_le
-    d/dt(rna_med)   <- keg * lnp_rna_le
+    d/dt(lipid_med) <- k_le_medium * lnp_lipid_le
+    d/dt(rna_med)   <- k_le_medium * lnp_rna_le
 
     # ------------------------------------------------------------------
     # 3. Observations, from the SimBiology "repeated assignment" block

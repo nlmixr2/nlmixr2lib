@@ -485,7 +485,7 @@ Cmin of 4.9 mg/L.
 
 - **CRCL stored under the canonical `CRCL` column despite NOT being
   BSA-normalized.** The canonical `CRCL` entry in
-  `inst/references/covariate-columns.md` accepts either MDRD- or
+  `data-raw/registers/covariates/` accepts either MDRD- or
   CKD-EPI-estimated GFR or BSA-normalized measured creatinine clearance
   (mL/min/1.73 m^2). Shekar 2014 instead uses the raw Cockcroft-Gault
   equation (mL/min, NOT BSA-normalized). Following the precedent of

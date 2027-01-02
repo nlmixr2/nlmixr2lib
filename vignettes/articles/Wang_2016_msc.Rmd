@@ -80,12 +80,12 @@ collects the key values.
 
 | Parameter / equation | Value (mouse) | Source |
 |----------------------|---------------|--------|
-| Lung partition `p_lung` | 742.733 | Table 1 |
-| Liver partition `p_liver` | 262.699 | Table 1 |
-| Spleen partition `p_spleen` | 1633.24 | Table 1 |
-| Kidney partition `p_kidney` | 305.351 | Table 1 |
-| Heart partition `p_heart` | 3.097 | Table 1 |
-| Rest-of-body partition `p_rest` | 6.765 | Table 1 |
+| Lung partition `kp_lung` | 742.733 | Table 1 |
+| Liver partition `kp_liver` | 262.699 | Table 1 |
+| Spleen partition `kp_spleen` | 1633.24 | Table 1 |
+| Kidney partition `kp_kidney` | 305.351 | Table 1 |
+| Heart partition `kp_heart` | 3.097 | Table 1 |
+| Rest-of-body partition `kp_rest` | 6.765 | Table 1 |
 | Lung arrest `karrest_lung` | 5.434 /h | Table 1 |
 | Blood depletion `kdep_blood` | 0.636 /h | Table 1 |
 | Kidney depletion `kdep_kidney` | 0.151 /h | Table 1 |

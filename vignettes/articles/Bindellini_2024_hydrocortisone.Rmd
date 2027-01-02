@@ -50,13 +50,13 @@ Every structural parameter, variance component, and ODE is traced to Table 2 (Fi
 | `lq` | `log(89.9)` (L/h at 70 kg) | Table 2 Step 3 (`Q = 89.9`); `FinalModel.mod` `THETA(30) = 89.9` |
 | `lvp` | `log(61.7)` (L at 70 kg) | Table 2 Step 3 (`Vp = 61.7`); `FinalModel.mod` `THETA(31) = 61.7` |
 | `cov_wt_cl_q`, `cov_wt_vc_vp` | `fixed(0.75)`, `fixed(1)` | Table 2 footnote; `FinalModel.mod` `$PK` |
-| `lkcbg`, `nsalb`, `lbs_cbg` | `fixed(log(9.71))`, `fixed(4.15)`, `fixed(log(1))` | Table 2 Step 3 (`Kd = 9.71*`, `NS = 4.15*`); `FinalModel.mod` `THETA(32, 33, 13)` |
+| `lkd_cbg`, `nsalb`, `lbs_cbg` | `fixed(log(9.71))`, `fixed(4.15)`, `fixed(log(1))` | Table 2 Step 3 (`Kd = 9.71*`, `NS = 4.15*`); `FinalModel.mod` `THETA(32, 33, 13)` |
 | `lrbase_cortisol` | `fixed(log(15.7))` (nmol) | `FinalModel.mod` `THETA(35) = 15.7 FIX` (`A_0(3) = IBASE`) |
-| `lsa1`, `cov_wt_sa1` | `log(1300)` (pmol/(L*h)), `6.53` | Table 2 Step 3 (`SA1 = 1300`, `Power BW-SA1 = 6.53`); `FinalModel.mod` `THETA(1, 37)` |
-| `lsw1`, `pt1` | `log(0.606)` (h), `6.3` (06:18) | Table 2 Step 3 (`SW1 = 0.606`, `Pt1 = 06:18`); `FinalModel.mod` `THETA(2, 3)` |
-| `lsa2`, `lsw2`, `pt2` | `log(50)`, `log(2.33)` (h), `11.8` (11:48) | Table 2 Step 3 (`SA2 = 50.0`, `SW2 = 2.33`, `Pt2 = 11:48`); `FinalModel.mod` `THETA(4, 20, 5)` |
+| `lsurge_amp_morning`, `cov_wt_surge_amp_morning` | `log(1300)` (pmol/(L*h)), `6.53` | Table 2 Step 3 (`SA1 = 1300`, `Power BW-SA1 = 6.53`); `FinalModel.mod` `THETA(1, 37)` |
+| `lsurge_width_morning`, `tacro_morning` | `log(0.606)` (h), `6.3` (06:18) | Table 2 Step 3 (`SW1 = 0.606`, `Pt1 = 06:18`); `FinalModel.mod` `THETA(2, 3)` |
+| `lsurge_amp_midday`, `lsurge_width_midday`, `tacro_midday` | `log(50)`, `log(2.33)` (h), `11.8` (11:48) | Table 2 Step 3 (`SA2 = 50.0`, `SW2 = 2.33`, `Pt2 = 11:48`); `FinalModel.mod` `THETA(4, 20, 5)` |
 | `n_surge` | `fixed(4)` (unitless) | Eq. 1 and Table 2 Step 3 (`n = 4*`); `FinalModel.mod` `$DES` |
-| `lkout`, `lrbase`, `idex` | `log(0.613)` (1/h), `log(1.29)` (pmol/L), `fixed(1)` | Table 2 Step 3 (`Kout = 0.613`, `Base = 1.29`, `IDEX = 100%*`); `FinalModel.mod` `THETA(6, 9, 21)` |
+| `lkout`, `lrbase`, `imax_dexamethasone` | `log(0.613)` (1/h), `log(1.29)` (pmol/L), `fixed(1)` | Table 2 Step 3 (`Kout = 0.613`, `Base = 1.29`, `IDEX = 100%*`); `FinalModel.mod` `THETA(6, 9, 21)` |
 | `lec50`, `lemax`, `hill_cortisol` | `log(6.63)` (pmol/L), `log(5400)` (nmol/h), `2.94` | Table 2 Step 3 (`EC50 = 6.63`, `Emax = 5400`, `gammaE = 2.94`); `FinalModel.mod` `THETA(11, 10, 12)` |
 | `lic50`, `imax`, `hill_acth` | `log(4.60)` (nmol/L), `fixed(0.999)`, `5.33` | Table 2 Step 3 (`IC50 = 4.60`, `Imax = 99.9%*`, `gammaI = 5.33`); `FinalModel.mod` `THETA(8, 7, 22)` |
 | IIV variances & Base-EC50 cov | `0.184`, `0.253`, `c(0.0589, 0.0626, 0.0736)`, `0.17`, `0.207`, `0.013`, `0.0148`, `fixed(0.049)`, `fixed(0.091)` | `FinalModel.mod` `$OMEGA`; matches Table 2 %CV via `sqrt(exp(var) - 1)` |
@@ -76,7 +76,7 @@ Hydrocortisone and cortisol share molecular weight 362.46 g/mol, so 1 mg of hydr
 | `d/dt(peripheral1)` (cortisol) | `nmol` | `k12 * central_u` [`nmol/h`] - `k21 * peripheral1` [`nmol/h`] | `nmol/h` |
 | `bmax` | `nmol/L` | `TRANSCORTIN` [`mg/L = ug/mL`] `* 1000 / 52` [`kDa = g/mol / 1000`] `* exp(lbs_cbg)` | `nmol/L` |
 | `Cc = central / vc` | `nmol/L` | `central` [`nmol`] `/ vc` [`L`] | `nmol/L` |
-| `Cc_u = central_u / vc` | `nmol/L` | `central_u` [`nmol`] `/ vc` [`L`] | `nmol/L` |
+| `Cc_u = central_u / vc` | `nmol/L` | `central_unbound` [`nmol`] `/ vc` [`L`] | `nmol/L` |
 
 Note that Table 2 prints `SA1` and `SA2` with units `[pmol/h]`, whereas `FinalModel.mod` integrates `A(2)` directly as ACTH concentration in `pmol/L` (`A_0(2) = BASE`, `KIN = BASE * KOUT`, `IPRED = A(2)`) with no volume parameter. Thus `SA1` and `SA2` enter the ACTH ODE in `pmol/(L*h)` (implicitly assuming a unit 1 L distribution volume, consistent with the authors' Discussion noting that the body-weight exponent on `SA1` may be a surrogate for ACTH volume of distribution).
 
@@ -110,7 +110,7 @@ bmax_224 <- 22.4 * 1000 / 52
 cc_ss <- ccu_ss * (1 + 4.15) + bmax_224 * ccu_ss / (9.71 + ccu_ss)
 
 acth_dex_drift <- max(abs(s_dex$acth - 1.29))
-ccu_ss_err <- abs(tail(s_dex$Cc_u, 1) - ccu_ss) / ccu_ss
+ccu_ss_err <- abs(tail(s_dex$Cc_unbound, 1) - ccu_ss) / ccu_ss
 cc_ss_err <- abs(tail(s_dex$Cc, 1) - cc_ss) / cc_ss
 
 stopifnot(acth_dex_drift < 1e-8)
@@ -163,7 +163,7 @@ s_mb <- as.data.frame(rxode2::rxSolve(
   ui_cah_typ, ev_mb, inits = c(central = 0), rtol = 1e-9, atol = 1e-11
 ))
 dt_mb <- diff(s_mb$time)
-elim_nmol <- sum(0.5 * (s_mb$Cc_u[-1] + s_mb$Cc_u[-nrow(s_mb)]) * 106 * dt_mb)
+elim_nmol <- sum(0.5 * (s_mb$Cc_unbound[-1] + s_mb$Cc_unbound[-nrow(s_mb)]) * 106 * dt_mb)
 expected_nmol <- mg_to_nmol(10) * 0.344
 mb_pct_err <- 100 * abs(elim_nmol - expected_nmol) / expected_nmol
 stopifnot(mb_pct_err < 0.5)
@@ -583,7 +583,7 @@ As expected from the dose-dependent mean transit time (`MTT = 0.868 * (DOSE/5)^0
   2. *Base-EC50 IIV covariance:* `FinalModel.mod` specifies `$OMEGA BLOCK(2)` with variances `0.0589` (Base) and `0.0736` (EC50) and covariance `0.0626`, giving correlation r = 0.951 (matching the text's `95.0%`). Table 2 prints `0.0686`, which exceeds `sqrt(0.0589 * 0.0736) = 0.0658` and produces a non-positive-definite covariance matrix. The model uses `0.0626`.
   3. *Text typos in Results Step 3:* The prose on p. 817 prints `Emax = 5440 nmol/h` and `Base = 1.17 pmol/L` (carrying over the Step 2 estimate of `Base`), whereas both Table 2 Step 3 and `FinalModel.mod` report `Emax = 5400 nmol/h` and `Base = 1.29 pmol/L` (and Fig. 5B marks `Emax = 5400`). The model uses `5400` and `1.29`.
   4. *Logit-normal bioavailability and fixed parameters from `FinalModel.mod`:* `FinalModel.mod` implements bioavailability IIV on the logit scale (`logitfdepot <- qlogis(0.344)`, `etalogitfdepot ~ 0.207`) and carries fixed `NCBG = 1` (`IIV = 0.049 FIX`) and initial central cortisol amount `IBASE = 15.7 nmol` (`IIV = 0.091 FIX`), which are preserved in `ini()`.
-  5. *Unbound cortisol observations:* `FinalModel.mod` excludes unbound cortisol records (`IGNORE(DVID.EQ.2)`), and Table 2 reports residual error only for total cortisol and ACTH. Unbound cortisol concentration `Cc_u` is exposed as a derived variable in `model()` without an error block.
+  5. *Unbound cortisol observations:* `FinalModel.mod` excludes unbound cortisol records (`IGNORE(DVID.EQ.2)`), and Table 2 reports residual error only for total cortisol and ACTH. Unbound cortisol concentration `Cc_unbound` is exposed as a derived variable in `model()` without an error block.
 * **Clock-time alignment and daily repetition:** `FinalModel.mod` sets `TIME = 0` to 15:00 clock time (matching Study 2 Period 1 sampling start) with `Pt1 = 15.3 h` (06:18) and `Pt2 = 20.8 h` (11:48) and a 3-day `DAY` ladder. Here model time `t` is clock time in hours after midnight (`00:00`), with `pt1 = 6.3` (06:18), `pt2 = 11.8` (11:48), and `t_clock <- t - 24 * floor(t / 24)` so surges repeat cleanly over any number of days.
 * **Savic transit absorption:** Oral hydrocortisone transit absorption uses rxode2's built-in `transit(ntr, mtt, fdepot)` with `f(depot) <- 0`, which evaluates the exact gamma normalization `lgamma(ntr + 1)` rather than `FinalModel.mod`'s one-term Stirling approximation (`LNFAC = log(2.5066) + (NN + 0.5)*log(NN) - NN`). At `Ntr = 2.12`, the Stirling approximation differs by ~3.9% from exact `lgamma(3.12)`; `transit()` guarantees exact mass conservation (`dose * F`) and supports arbitrary multi-dose and zero-dose schedules without requiring external `TAD` or `DOSETRR` columns.
 * **Endogenous / IV dose guard:** Because `DOSE` enters `(DOSE / 5)^0.179` in `mtt`, records with `DOSE <= 0` default `dose_eff` to the 5 mg reference so `mtt` remains strictly positive and finite during endogenous-only or IV-bolus simulations.

@@ -26,7 +26,7 @@ Alqahtani_2018_vancomycin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Alqahtani 2018 Methods: CLCR estimated using the Cockcroft-Gault equation. Table 1 cohort mean 83.5 mL/min (SD 29.3; range 33.4-125); reference value 83.5 mL/min used in the CL power-scaling term in Table 3 footnote (CL = 6.13 * (CLCR/83.5)^0.514 * (albumin/35.5)^0.854). Stored under canonical CRCL with raw mL/min (per inst/references/covariate-columns.md, CRCL accepts raw Cockcroft-Gault when the source paper does not apply BSA normalization).",
+      notes = "Alqahtani 2018 Methods: CLCR estimated using the Cockcroft-Gault equation. Table 1 cohort mean 83.5 mL/min (SD 29.3; range 33.4-125); reference value 83.5 mL/min used in the CL power-scaling term in Table 3 footnote (CL = 6.13 * (CLCR/83.5)^0.514 * (albumin/35.5)^0.854). Stored under canonical CRCL with raw mL/min (per data-raw/registers/covariates/, CRCL accepts raw Cockcroft-Gault when the source paper does not apply BSA normalization).",
       source_name = "CLCR"
     ),
     ALB = list(

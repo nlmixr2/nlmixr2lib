@@ -105,12 +105,12 @@ collects them.
 | VDM | `lrbase_target` (T0) | 10^7 cells/mL | Table 2 |
 | VDM | `lkdeg_target` (kT), `lkdeg_infected` (kI) | 0.14 1/day | Table 2 |
 | VDM | `lprod_virus` (pI) | 10^2 | Table 2 |
-| VDM | `lalpha_immune` (alpha) | 10^-3 | Table 2 |
+| VDM | `lkkill_immune` (alpha) | 10^-3 | Table 2 |
 | VDM | `lrbase_immune` (A0) | 1 | Table 2 |
 | VDM | `lrbase_virus` (V0) | 10^1.05 (C1); 10^1.28 (C1+C2) | Table 2 |
-| VDM | `lbeta_infect` (beta) | 10^-8.34 (C1); 10^-8.35 (C1+C2) | Table 2 |
+| VDM | `lkinfect` (beta) | 10^-8.34 (C1); 10^-8.35 (C1+C2) | Table 2 |
 | VDM | `lkdeg_virus` (kV) | 1.13 (C1); 1.46 (C1+C2) 1/day | Table 2 |
-| VDM | `lphi_immune` (phi) | 10^-2.03 (C1); 10^-2.17 (C1+C2) | Table 2 |
+| VDM | `lkgrow_immune` (phi) | 10^-2.03 (C1); 10^-2.17 (C1+C2) | Table 2 |
 | VDM | `lic50` | 263 (C1); 200 (C1+C2) ng/mL | Table 2 |
 | VDM | `lhill` | 1.57 (C1); 1.55 (C1+C2) | Table 2 |
 | VDM | `limax` | 1 (fixed) | Table 2 |
@@ -334,7 +334,7 @@ vdm_subj <- bind_rows(
 ) |>
   mutate(
     etalic50 = rnorm(n(), 0, sqrt(1.1927746)),
-    etalphi_immune = rnorm(n(), 0, sqrt(0.4100762)),
+    etalkgrow_immune = rnorm(n(), 0, sqrt(0.4100762)),
     etalrbase_virus = 0
   )
 
@@ -483,11 +483,11 @@ set.seed(20260811)
 vdm_subj_final <- vdm_subj |>
   mutate(
     etalic50 = rnorm(n(), 0, sqrt(2.3446155)),
-    etalphi_immune = rnorm(n(), 0, sqrt(0.3715956))
+    etalkgrow_immune = rnorm(n(), 0, sqrt(0.3715956))
   )
 vdm_events_final <- vdm_events |>
-  select(-etalic50, -etalphi_immune) |>
-  left_join(vdm_subj_final |> select(id, etalic50, etalphi_immune), by = "id")
+  select(-etalic50, -etalkgrow_immune) |>
+  left_join(vdm_subj_final |> select(id, etalic50, etalkgrow_immune), by = "id")
 
 sim_final <- quietly(rxode2::rxSolve(
   mod_final, vdm_events_final,

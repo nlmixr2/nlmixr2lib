@@ -64,7 +64,7 @@ Frederiksen_2021_tedatioxetine <- function() {
   # `central_luaa37208`-style state with an invented volume. It holds the
   # intermediate Lu AA37209 (Frederiksen 2021, Figure 1: tedatioxetine ->
   # Lu AA37209 -> Lu AA37208). `precursor_<metab>` and the `luaa37208` suffix
-  # are registered in inst/references/compartment-names.md.
+  # are registered in data-raw/registers/compartments/.
 
   covariateData <- list(
     AGE = list(
@@ -138,6 +138,8 @@ Frederiksen_2021_tedatioxetine <- function() {
       "genotype-phenotype relationships."
     )
   )
+
+  paper_specific_parameters <- c("lk_precursor_luaa37208_form", "lk_luaa37208_form", "tvcl_luaa37208")
 
   ini({
     # ---- Tedatioxetine absorption and competing pre-systemic first-pass ----

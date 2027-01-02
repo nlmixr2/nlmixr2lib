@@ -60,6 +60,8 @@ Muto_2015_voriconazole <- function() {
     notes = "Population from Table 2 (demographics) and Table 1 (dosing regimens). The current popPK analysis applies normal-inverse-Wishart Bayesian priors derived from the earlier non-Japanese pediatric + adult model of Friberg 2012 (Antimicrob Agents Chemother 56:3032-3042) to stabilize estimation in the small Japanese cohort (n = 21). Of the 21 subjects, 18 contributed oral-period concentrations (3 subjects discontinued at the i.v.-to-oral switch); 152 i.v. and 124 oral concentration records contributed to the final model fit."
   )
 
+  paper_specific_parameters <- c("logitvmaxinh", "lvmaxscale", "lbcflambda")
+
   ini({
     # Structural parameters - Muto 2015 Table 3 'Estimate for theta' column.
     # Reference body weight is 70 kg (Appendix equations); typical-value tables
@@ -69,7 +71,7 @@ Muto_2015_voriconazole <- function() {
     lkm           <- log(0.922); label("Michaelis-Menten constant Km (ug/mL)")                                                 # Table 3 Km estimate 0.922 (RSE 30%)
     lvmax         <- log(118);   label("Maximum elimination rate Vmax at 1 h after first dose, Vmax,1; for a 70 kg reference (mg/h)")       # Table 3 Vmax,1 estimate 118 (RSE 14%)
     logitvmaxinh  <- 2.61;       label("Logit of maximum fractional Vmax inhibition Vmax_inh for CYP2C19 UM/EM (unitless)")    # Table 3 Vmax_inh logit estimate 2.61 (RSE 19%); expit(2.61) = 0.932
-    lt50          <- log(2.45);  label("Half-time of the time-dependent Vmax decay T50 (h)")                                   # Table 3 T50 estimate 2.45 (RSE 6.3%)
+    lvmax_t50          <- log(2.45);  label("Half-time of the time-dependent Vmax decay T50 (h)")                                   # Table 3 T50 estimate 2.45 (RSE 6.3%)
     lvmaxscale    <- log(1.25);  label("Scaling factor for the shared Km/Vmax,1 random effect on Vmax,1; scale (unitless)") # Table 3 theta_Vmax,scale estimate 1.25 (RSE 12%)
 
     # Linear disposition.
@@ -150,7 +152,7 @@ Muto_2015_voriconazole <- function() {
     vp    <- exp(lvp   + etalvp) * wt_vc
     ka    <- exp(lka   + etalka)
     tlag  <- exp(ltlag)
-    t50   <- exp(lt50)
+    vmax_t50   <- exp(lvmax_t50)
 
     # Time-dependent Vmax (auto-inhibition decay).
     # Vmax(t) = Vmax,1 * (1 - Vmax_inh * (t-1) / ((t-1) + (T50-1)));
@@ -163,7 +165,7 @@ Muto_2015_voriconazole <- function() {
     # at the first dose); the (t-1) factor in the numerator yields the
     # paper's stated identity Vmax(1 h) = Vmax,1.
     vmax_inh <- (1 - cyp_hempm) * expit(logitvmaxinh) + cyp_hempm
-    vmax     <- vmax1 * (1 - vmax_inh * (t - 1) / ((t - 1) + (t50 - 1)))
+    vmax     <- vmax1 * (1 - vmax_inh * (t - 1) / ((t - 1) + (vmax_t50 - 1)))
 
     # Bioavailability - Manly-transformed random effect on logit(F1):
     # ETATR = ((exp(eta))^lambda - 1) / lambda. lambda = exp(lbcflambda)

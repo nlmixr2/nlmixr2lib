@@ -174,7 +174,7 @@ Wallenburg_2021_flucloxacillin <- function() {
     # suffix-free name.
     # ------------------------------------------------------------------
     propSd <- 0.205; label("Proportional residual SD on total concentration Cc (fraction)") # Table 2 final model 'Residual error total' = 20.5% (18.5-22.9)
-    propSd_Cu <- 0.217; label("Proportional residual SD on unbound concentration Cu (fraction)") # Table 2 final model 'Residual error unbound' = 21.7% (19.4-24.6)
+    propSd_Cc_unbound <- 0.217; label("Proportional residual SD on unbound concentration Cu (fraction)") # Table 2 final model 'Residual error unbound' = 21.7% (19.4-24.6)
   })
 
   model({
@@ -219,10 +219,10 @@ Wallenburg_2021_flucloxacillin <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # 7. Observations. Equations 1-2: Ctotal = Cu + Cu * Bmax / (Kd + Cu).
-    Cu <- central / vc
-    Cc <- Cu + bmax_pb * Cu / (kd_pb + Cu)
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound + bmax_pb * Cc_unbound / (kd_pb + Cc_unbound)
 
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

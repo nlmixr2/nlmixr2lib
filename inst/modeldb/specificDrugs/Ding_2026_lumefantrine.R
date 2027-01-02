@@ -248,7 +248,7 @@ Ding_2026_lumefantrine <- function() {
         "implausible were not retained in the final model.' No point",
         "estimate is published for the discarded coefficient, which is why",
         "no canonical entry is proposed for it in",
-        "inst/references/covariate-columns.md; the name is written to sit",
+        "data-raw/registers/covariates/; the name is written to sit",
         "beside the registered asexual-parasitaemia canonical PARA.",
         "Gametocytes were present in only 5.2-10.3% of patients (Table 1).",
         sep = " "

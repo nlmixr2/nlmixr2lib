@@ -22,7 +22,7 @@ Netterberg_2018_breast_cancer_FN_tte_preFN <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("beta3")
+  paper_specific_parameters <- c("lsa_il6", "lsa_crp", "lsw_il6", "lsw_crp", "lpt_il6", "lpt_crp_plus")
 
   compartmentData <- list(
     il6 = list(analyte = "IL-6", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -86,10 +86,10 @@ Netterberg_2018_breast_cancer_FN_tte_preFN <- function() {
     slope_il6_crp <- 1.05;    label("Slope of RCFB_IL-6(t) into CRP production (unitless)")             # Netterberg 2018 Table 2 Slope = 1.05
 
     # ----- TTE prior-to-FN parameters (Eq. 3b; Table 2 prior-to-FN column) -----
-    lh0    <- log(3.30e-4); label("Log baseline FN hazard h0 (1/h)")                       # Netterberg 2018 Table 2 prior-to-FN h0 = 3.30e-4 (RSE 110%)
+    lhaz_rate    <- log(3.30e-4); label("Log baseline FN hazard h0 (1/h)")                       # Netterberg 2018 Table 2 prior-to-FN h0 = 3.30e-4 (RSE 110%)
     lke0   <- log(0.491);   label("Log effect-compartment rate constant ke0 (1/h)")        # Netterberg 2018 Table 2 prior-to-FN ke0 = 0.491 (RSE 40%); half-life ~1.4 d
-    beta2  <- 3.13;          label("Hazard log-linear coefficient on CE_LN_IL-6(t) (unitless)")        # Netterberg 2018 Table 2 prior-to-FN beta2 = 3.13 (RSE 15%); paper Table units LN_IL-6(t)^-1
-    beta3  <- -1.07;         label("Hazard log-linear coefficient on (NEUT - 3.53); L per 10^9 cells (L/10^9 cells)")  # Netterberg 2018 Table 2 prior-to-FN beta3 = -1.07 (RSE 33%)
+    slope_il6_haz  <- 3.13;          label("Hazard log-linear coefficient on CE_LN_IL-6(t) (unitless)")        # Netterberg 2018 Table 2 prior-to-FN beta2 = 3.13 (RSE 15%); paper Table units LN_IL-6(t)^-1
+    slope_neut_haz  <- -1.07;         label("Hazard log-linear coefficient on (NEUT - 3.53); L per 10^9 cells (L/10^9 cells)")  # Netterberg 2018 Table 2 prior-to-FN beta3 = -1.07 (RSE 33%)
 
     # ----- Biomarker IIV / IOV (mirror the biomarker model) -----
     etalrbase_il6     ~ log(1 + 0.68^2)  # IIV(IL-60) = 68.0% CV
@@ -148,8 +148,8 @@ Netterberg_2018_breast_cancer_FN_tte_preFN <- function() {
     effect(0)    <- 0
 
     # ----- Hazard (Eq. 3b) with 3.5-day delay -----
-    h0 <- exp(lh0)
-    haz_raw <- h0 * exp(beta2 * effect + beta3 * (NEUT - 3.53))
+    haz_rate <- exp(lhaz_rate)
+    haz_raw <- haz_rate * exp(slope_il6_haz * effect + slope_neut_haz * (NEUT - 3.53))
     hazard  <- ifelse(t < 84, 0, haz_raw)
 
     d/dt(cumhaz) <- hazard

@@ -25,7 +25,7 @@ Zhang_2020_TB_adaptiveImmune_balbc <- function() {
     "doi:10.1128/AAC.01727-19."
   )
   vignette <- "Zhang_2020_TB_adaptiveImmune"
-  paper_specific_parameters <- c("b50", "binoc", "t50")
+  paper_specific_parameters <- c("log10_cfu50_immune", "binoc", "t50")
   units <- list(
     time = "day",
     dosing = "n/a (the aerosol inoculum is set as the bact initial condition, not a dose)",
@@ -74,13 +74,13 @@ Zhang_2020_TB_adaptiveImmune_balbc <- function() {
     # fixed to a literature value and Kg estimated.
     kgrow_bacteria <- 1.22
     label("Bacterial replication rate constant Kg (1/day)") # Table 1 (BALB/c): Kg = 1.22 (RSE 3%)
-    kd <- fixed(0.41)
+    kdeath_bacteria <- fixed(0.41)
     label("Bacterial natural death rate constant Kd (1/day)") # Table 1: Kd fixed to literature 0.41 1/day (ref 29)
 
     # --- CFU-dependent adaptive immune effect (sigmoid of bacterial load) ---
     imax_b <- 0.203
     label("Maximal CFU-dependent adaptive immune inhibition KB (fraction)") # Table 1 (BALB/c): KB = 20.3% (RSE 19%)
-    b50 <- 7.86
+    log10_cfu50_immune <- 7.86
     label("Bacterial load at half-maximal CFU-dependent immune effect B50 (log10 CFU)") # Table 1 (BALB/c): B50 = 7.86 log10 CFU (RSE 3%)
     hill_b <- 3.11
     label("Steepness of the CFU-dependent immune sigmoid gammaB (unitless)") # Table 1 (BALB/c): gammaB = 3.11 (RSE 10%)
@@ -107,7 +107,7 @@ Zhang_2020_TB_adaptiveImmune_balbc <- function() {
     # count: Fig 5 (top left) plots the CFU-dependent effect against log10 CFU
     # with a half-maximum at B50 = 7.86 log10 CFU and a ~0.6-log10 10-90% rise,
     # i.e. a Hill function of the linear count whose half-max is 10^b50 CFU.
-    cfu50 <- 10^b50
+    cfu50 <- 10^log10_cfu50_immune
     # Floor the base of the non-integer Hill power against transient solver
     # undershoot (bact stays positive in these dynamics, so this only guards
     # round-off).
@@ -116,7 +116,7 @@ Zhang_2020_TB_adaptiveImmune_balbc <- function() {
     imm_time <- imax_t * t^hill_t / (kgrow_t50^hill_t + t^hill_t)
 
     bact(0) <- 10^binoc
-    d/dt(bact) <- kgrow_bacteria * bact * (1 - imm_cfu) * (1 - imm_time) - kd * bact
+    d/dt(bact) <- kgrow_bacteria * bact * (1 - imm_cfu) * (1 - imm_time) - kdeath_bacteria * bact
 
     # Lung bacterial burden on the log10 scale, as reported and plotted.
     log_cfu <- log10(bact)

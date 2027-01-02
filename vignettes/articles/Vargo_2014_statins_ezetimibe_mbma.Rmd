@@ -114,7 +114,7 @@ range (paper Discussion); see the sanity-check chunk below.
 | `emax_ezt` (ezetimibe Emax, signed) | -0.184 | Table 3, Emax (ezetimibe) |
 | `led50_ezt` (ezetimibe ED50) | 0.228 mg/day | Table 3, ED50,ezetimibe |
 | `lhill_ezt` (ezetimibe sigmoidicity; FIXED to 1) | 1 | Vargo 2014 Methods, ezetimibe paragraph: "with the sigmoidicity factor (n) fixed to 1" |
-| `gamma_se` (statin x ezetimibe interaction) | 0.523 | Table 3, gamma (interaction coefficient) |
+| `interaction_statin_ezetimibe` (statin x ezetimibe interaction) | 0.523 | Table 3, gamma (interaction coefficient) |
 | `rho` (within-arm correlation by time; not encoded) | 0.667 | Table 3, rho (informational; the model emits a single steady-state observation per arm so rho does not apply here) |
 | Between-trial variances on Emax and ED50 | 0 (FIXED to zero in final model) | Vargo 2014 Results: "No significant between-trial heterogeneity ... fixed to zero" |
 | `addSd` (residual sigma) | 0.154 | Table 3, sigma; on the fractional (%/100) scale; applied as additive on the Cc observation (signed fractional change in LDL-C) |
@@ -700,7 +700,7 @@ ggplot(env_summary, aes(x = factor(atv_dose))) +
   individual patients. They are documented in `covariateData` as
   MBMA study-arm-level covariates outside the scope of the
   individual-level pop-PK canonical register in
-  `inst/references/covariate-columns.md`; the multi-drug Sadouki 2025
+  `data-raw/registers/covariates/`; the multi-drug Sadouki 2025
   in-vitro PD precedent established this in-file-documentation pattern.
 
 * **Multi-statin same-arm scenarios are out-of-calibration.** All Vargo

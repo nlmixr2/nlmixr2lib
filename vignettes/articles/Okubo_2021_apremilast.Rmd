@@ -96,7 +96,7 @@ collects them.
 | sPGA | `bsl_pbo`, `asym_pbo`, `lkplacebo` | -8.81, 5.87, log(0.579) 1/week | Table S2 |
 | sPGA | `emax`, `lauc50` | 4.58, `log(1110)` `ng*h/mL` | Table S2 |
 | sPGA | `cov_race_japanese_bsl_pbo`, `_asym_pbo`, `_emax` | 0.682, 0.716, 0.661 | Table S2 'If Japanese' rows |
-| sPGA | `lkdrug` (drug-effect onset) | log(0.0540) 1/week | Not printed; back-solved from Table S1 and Results 3.3 (see below) |
+| sPGA | `lkdrug_apremilast` (drug-effect onset) | log(0.0540) 1/week | Not printed; back-solved from Table S1 and Results 3.3 (see below) |
 | E-R | logit = intercept + placebo x (1 - exp(-K t)) + Emax x AUC / (E50 + AUC) | n/a | Appendix S5; Table S2 definitions |
 
 # Population PK
@@ -439,7 +439,7 @@ frac <- printed |>
   select(RACE_JAPANESE, AUC_APREMILAST, paper_pct, fraction)
 knitr::kable(frac, digits = 4, caption = "Fraction of the sPGA drug term needed at week 16.")
 range(frac$fraction)
-c(onset_fraction_wk16 = 1 - exp(-exp(th_s[["lkdrug"]]) * 16))
+c(onset_fraction_wk16 = 1 - exp(-exp(th_s[["lkdrug_apremilast"]]) * 16))
 stopifnot(diff(range(frac$fraction)) < 0.003)
 ```
 
@@ -547,7 +547,7 @@ arm_pred |>
 
 # Assumptions and deviations
 
-- **sPGA drug-effect onset rate (`lkdrug`) is back-solved, not printed.**
+- **sPGA drug-effect onset rate (`lkdrug_apremilast`) is back-solved, not printed.**
   Appendix S5 states that the sPGA E-R model has "an Emax-type effect model
   with an exponential delay component", but Table S2 lists no rate for it.
   The maintainers back-solved it from the ten treated week-16 sPGA

@@ -85,7 +85,7 @@ Jeong_2021_metformin_rat_mpbpk <- function() {
     v_blood <- fixed(15.3); label("Blood volume VB (mL)") # Supplementary Table S2 Rat VB = 15.3 mL
     v_skin <- fixed(47.5); label("Skin volume VSK (mL)") # Supplementary Table S2 Rat VSK = 47.5 mL
     v_muscle <- fixed(101); label("Muscle volume VMU (mL)") # Supplementary Table S2 Rat VMU = 101 mL
-    q_co <- fixed(80.0); label("Cardiac output QCO (mL/min)") # Supplementary Table S2 Rat QCO = 80.0 mL/min
+    q_cardiac_output <- fixed(80.0); label("Cardiac output QCO (mL/min)") # Supplementary Table S2 Rat QCO = 80.0 mL/min
     q_skin <- fixed(4.64); label("Skin blood flow QSK (mL/min)") # Supplementary Table S2 Rat QSK = 4.64 mL/min
     q_muscle <- fixed(22.2); label("Muscle blood flow QMU (mL/min)") # Supplementary Table S2 Rat QMU = 22.2 mL/min
 
@@ -109,7 +109,7 @@ Jeong_2021_metformin_rat_mpbpk <- function() {
     cl <- exp(lcl) * 60
     ka <- exp(lka)
     q2 <- (q_skin + q_muscle) * 60
-    q1 <- q_co * 60 - q2
+    q1 <- q_cardiac_output * 60 - q2
     v2 <- v_skin + v_muscle
     v1 <- bw * 1000 - v_blood - v2
 

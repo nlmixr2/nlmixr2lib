@@ -5,5 +5,10 @@ role: Fractional amplitude of a diurnal cosine rhythm on clearance.
 example_models:
 - Bienczak_2016_nevirapine.R
 - Willmann_2024_elinzanetant.R
+former_names:
+- name: p_diurnal
+  now: amp_diurnal
+  models: 1
+  step: short-stems
 gloss: canonical fractional amplitude of a diurnal cosine rhythm on clearance
 section: Paper-named mechanistic parameters

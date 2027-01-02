@@ -25,7 +25,7 @@ Lyauk_2021_degarelix_qol_oc <- function() {
     concentration = "ipssqol (ordinal endpoint; simulated category k is QoL score k - 1)"
   )
 
-  paper_specific_parameters <- c("lthalfrec")
+  paper_specific_parameters <- c("lthalf_placebo")
 
   population <- list(
     species = "human",
@@ -60,15 +60,15 @@ Lyauk_2021_degarelix_qol_oc <- function() {
     label("Increment from logit P(QoL <= 4) to logit P(QoL <= 5); B6 (unitless)") # Table II QoL-A 'B6' = -3.03 (RSE 8.3%)
     pmax <- -2.95
     label("Maximal placebo shift of logit P(QoL >= X) (unitless)") # Table II QoL-A 'Asymptote' = -2.95 (RSE 5.4%)
-    lthalfrec <- log(15)
+    lthalf_placebo <- log(15)
     label("Half-life to reach the maximal placebo effect, Tprog (day)") # Table II QoL-A 'Progression half-life' = 15 (RSE 9.9%)
 
     etalogite0 ~ 8.219689 # Table II QoL-A IIV 'Baseline' = 286.7% (SD on the logit scale) -> 2.867^2
   })
 
   model({
-    thalfrec <- exp(lthalfrec)
-    pl <- pmax * (1 - exp(-log(2) / thalfrec * t))
+    thalf_placebo <- exp(lthalf_placebo)
+    pl <- pmax * (1 - exp(-log(2) / thalf_placebo * t))
 
     # logit P(Y <= m) = -(logit P(Y >= m + 1)): the paper's fixed effects
     # enter the >= logit with a plus sign, so they are subtracted here. The

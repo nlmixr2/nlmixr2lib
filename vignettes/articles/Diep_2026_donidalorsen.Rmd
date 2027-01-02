@@ -127,7 +127,7 @@ concentrations are in mg/L; time is in hours.
 | Drug presentation: 1 = autoinjector     | `DEVICE_AI`      | Reference 0 = vial and syringe. Per-dose-record covariate. Pre-existing canonical from Yu 2022 ofatumumab. |
 
 `DIS_HAE` is added to the canonical register in
-`inst/references/covariate-columns.md` alongside this model. `WT`,
+`data-raw/registers/covariates/` alongside this model. `WT`,
 `INJSITE_ARM`, and `DEVICE_AI` are pre-existing canonicals.
 
 # Virtual cohort

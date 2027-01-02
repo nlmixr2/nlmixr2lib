@@ -5,7 +5,18 @@ role: Logit-transformed counterpart of `fres` for use in `ini()`, with IIV `etal
   and covariate effects `cov_<cov>_fres` acting additively on the logit scale before
   inverse-logit back-transformation (`fres = 1 / (1 + exp(-logit_fres_i))`), guaranteeing
   individual fractions strictly in `(0, 1)`.
-example_models: Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R
+source_aliases:
+- alias: logitf_resistant_cells
+  note: '`logitf_resistant_cells` (IIV `etalogitf_resistant_cells`), earlier `logitpr`
+    (`etalogitpr`) -- former names in `Cerou_2024_amcenestrant.R` and `Cerou_2024_amcenestrant_ameera12.R`;
+    renamed 2026-12-19. `logitpr` is not listed as an alias: aliases are matched with
+    case and `l` / `logit` prefixes set aside, so it would claim `pR` (Treg migration
+    probability, `Coletti_2020_prostateCancer_mouse_qsp.R`) and `lpr` (resistant-to-sensitive
+    growth-rate ratio, `Greene_2019_tumor_resistance_qsp.R`), which are other concepts.'
+example_models:
+- Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R
+- Cerou_2024_amcenestrant.R
+- Cerou_2024_amcenestrant_ameera12.R
 notes: See `fres` for full role description and cross-references.
 gloss: canonical logit-transformed initial drug-resistant cell fraction
 section: Paper-named mechanistic parameters

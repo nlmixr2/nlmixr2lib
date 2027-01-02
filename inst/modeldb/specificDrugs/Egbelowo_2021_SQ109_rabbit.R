@@ -87,10 +87,10 @@ Egbelowo_2021_SQ109_rabbit <- function() {
     lke0_lesion_caseous <- log(log(2) / 8.25); label("Plasma-to-caseous-lesion equilibration rate constant (1/h)") # Table 4: Caseous lesion equilibration t1/2 = 8.25 h (5.68-11.9)
     lke0_lung <- log(log(2) / 4.65); label("Plasma-to-uninvolved-lung equilibration rate constant (1/h)") # Table 4: Lung equilibration t1/2 = 4.65 h (3.09-7.07)
     lke0_caseum <- log(log(2) / 25.7); label("Plasma-to-caseum equilibration rate constant (1/h)") # Table 4: Caseum equilibration t1/2 = 25.7 h (15.8-46.2)
-    lppc_lesion <- log(4270); label("Cellular-lesion pseudopartition coefficient (unitless)") # Table 4: RCLH = 4,270 (3,189-5,522)
-    lppc_lesion_caseous <- log(3130); label("Caseous-lesion pseudopartition coefficient (unitless)") # Table 4: RCAH = 3,130 (2,370-4,108)
-    lppc_lung <- log(3456); label("Uninvolved-lung pseudopartition coefficient (unitless)") # Table 4: RLUH = 3,456 (2,664-4,523)
-    lppc_caseum <- log(138); label("Caseum pseudopartition coefficient (unitless)") # Table 4: RCAL = 138 (92.6-204.1)
+    lkp_lesion <- log(4270); label("Cellular-lesion pseudopartition coefficient (unitless)") # Table 4: RCLH = 4,270 (3,189-5,522)
+    lkp_lesion_caseous <- log(3130); label("Caseous-lesion pseudopartition coefficient (unitless)") # Table 4: RCAH = 3,130 (2,370-4,108)
+    lkp_lung <- log(3456); label("Uninvolved-lung pseudopartition coefficient (unitless)") # Table 4: RLUH = 3,456 (2,664-4,523)
+    lkp_caseum <- log(138); label("Caseum pseudopartition coefficient (unitless)") # Table 4: RCAL = 138 (92.6-204.1)
 
     # ---- LCM-to-homogenate scaling factors (Table 4 footnotes c and d) ----
     # An LCM measurement equals the factor times the homogenate-scale
@@ -161,10 +161,10 @@ Egbelowo_2021_SQ109_rabbit <- function() {
     ke0_lesion_caseous <- exp(lke0_lesion_caseous)
     ke0_lung <- exp(lke0_lung)
     ke0_caseum <- exp(lke0_caseum)
-    ppc_lesion <- exp(lppc_lesion)
-    ppc_lesion_caseous <- exp(lppc_lesion_caseous)
-    ppc_lung <- exp(lppc_lung)
-    ppc_caseum <- exp(lppc_caseum)
+    kp_lesion <- exp(lkp_lesion)
+    kp_lesion_caseous <- exp(lkp_lesion_caseous)
+    kp_lung <- exp(lkp_lung)
+    kp_caseum <- exp(lkp_caseum)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -181,10 +181,10 @@ Egbelowo_2021_SQ109_rabbit <- function() {
     # ---- Site compartments (equation 1) ----
     # States hold homogenate-scale CONCENTRATIONS (mg/L) driven by the plasma
     # concentration; they have no volume and return no drug to plasma.
-    d/dt(lesion) <- ke0_lesion * (ppc_lesion * Cc - lesion)
-    d/dt(lesion_caseous) <- ke0_lesion_caseous * (ppc_lesion_caseous * Cc - lesion_caseous)
-    d/dt(lung) <- ke0_lung * (ppc_lung * Cc - lung)
-    d/dt(caseum) <- ke0_caseum * (ppc_caseum * Cc - caseum)
+    d/dt(lesion) <- ke0_lesion * (kp_lesion * Cc - lesion)
+    d/dt(lesion_caseous) <- ke0_lesion_caseous * (kp_lesion_caseous * Cc - lesion_caseous)
+    d/dt(lung) <- ke0_lung * (kp_lung * Cc - lung)
+    d/dt(caseum) <- ke0_caseum * (kp_caseum * Cc - caseum)
 
     Clesion <- lesion
     Clesion_caseous <- lesion_caseous

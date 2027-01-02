@@ -94,9 +94,9 @@ table below collects the model equations.
 # A helper that runs a model over a set of exposures
 
 Each exposure is one deterministic solve: the fish starts clean, is exposed to a
-constant waterborne concentration `Cw`, and the whole-body concentration is read
-at the exposure time. The chemical (`logKow`), the exposure (`Cw`), the
-dissolved oxygen (`Cox`) and the lipid fraction (`flipid`) are passed per
+constant waterborne concentration `conc_water`, and the whole-body concentration is read
+at the exposure time. The chemical (`logKow`), the exposure (`conc_water`), the
+dissolved oxygen (`conc_dissolved_oxygen_water`) and the lipid fraction (`flipid`) are passed per
 exposure through `rxSolve(..., params = )`; the fish weight (`WT`) and water
 temperature (`BODYTEMP`) ride in the event table. The one-compartment models run
 in days; the PBTK models run in hours.
@@ -110,8 +110,8 @@ predict_cint <- function(model_name, dat, pbtk, use_cox = TRUE) {
   ev <- do.call(rbind, lapply(dat$id, function(i) {
     data.frame(id = i, time = c(0, dat$expT[i] * tmult), WT = dat$WT[i], BODYTEMP = dat$Temp[i])
   }))
-  pars <- data.frame(id = dat$id, logKow = dat$logKow, Cw = dat$Cw, flipid = dat$flipid)
-  if (use_cox) pars$Cox <- dat$Cox # one-compartment B does not use dissolved oxygen
+  pars <- data.frame(id = dat$id, logKow = dat$logKow, conc_water = dat$conc_water, flipid = dat$flipid)
+  if (use_cox) pars$conc_dissolved_oxygen_water <- dat$conc_dissolved_oxygen_water # one-compartment B does not use dissolved oxygen
   s <- rxode2::rxSolve(ui, ev, params = pars, returnType = "data.frame", addDosing = FALSE)
   if (is.null(s$id)) s$id <- 1L # rxSolve drops the id column for a single subject
   vapply(dat$id, function(i) {
@@ -136,10 +136,10 @@ that limit -- the same limitation the Supporting Information notes.
 lipid_grid <- function(species) {
   if (species == "trout") {
     expand.grid(flipid = seq(0.04, 0.20, by = 0.01), expT = c(4, 400)) |>
-      mutate(logKow = 4.4, Cw = 100, Cox = 9.0, WT = 0.13, Temp = 12.8)
+      mutate(logKow = 4.4, conc_water = 100, conc_dissolved_oxygen_water = 9.0, WT = 0.13, Temp = 12.8)
   } else {
     expand.grid(flipid = seq(0.03, 0.13, by = 0.01), expT = c(4, 400)) |>
-      mutate(logKow = 4.4, Cw = 100, Cox = 7.4, WT = 0.00018, Temp = 24.8)
+      mutate(logKow = 4.4, conc_water = 100, conc_dissolved_oxygen_water = 7.4, WT = 0.00018, Temp = 24.8)
   }
 }
 lip <- bind_rows(
@@ -180,10 +180,10 @@ ggplot(lip_long, aes(flipid, Cint, colour = model, linetype = model)) +
 kow_grid <- function(species) {
   if (species == "trout") {
     data.frame(logKow = seq(0.5, 9, by = 0.25)) |>
-      mutate(expT = 4, Cw = 100, Cox = 9.0, flipid = 0.12, WT = 0.13, Temp = 12.8)
+      mutate(expT = 4, conc_water = 100, conc_dissolved_oxygen_water = 9.0, flipid = 0.12, WT = 0.13, Temp = 12.8)
   } else {
     data.frame(logKow = seq(0.5, 9, by = 0.25)) |>
-      mutate(expT = 4, Cw = 100, Cox = 7.4, flipid = 0.05, WT = 0.00018, Temp = 24.8)
+      mutate(expT = 4, conc_water = 100, conc_dissolved_oxygen_water = 7.4, flipid = 0.05, WT = 0.00018, Temp = 24.8)
   }
 }
 kw <- bind_rows(
@@ -225,7 +225,7 @@ small and warm, is at or near steady state by 4 days.
 ```{r figure4-finding}
 tv <- function(model_name, pbtk, expT, use_cox = TRUE) {
   predict_cint(model_name,
-    data.frame(logKow = 4.4, Cw = 100, Cox = 9.0, flipid = 0.12, WT = 0.13, Temp = 12.8, expT = expT),
+    data.frame(logKow = 4.4, conc_water = 100, conc_dissolved_oxygen_water = 9.0, flipid = 0.12, WT = 0.13, Temp = 12.8, expT = expT),
     pbtk = pbtk, use_cox = use_cox
   )
 }
@@ -301,7 +301,7 @@ trout <- read.table(header = FALSE, text = "
 5.17 8.87 15 0.25 105 0.009 0.22
 5.12 10.75 11.5 0.735 2 1 0.11
 ")
-names(trout) <- c("logKow", "Cox", "Temp", "WT", "expT", "Cw", "Omeas")
+names(trout) <- c("logKow", "conc_dissolved_oxygen_water", "Temp", "WT", "expT", "conc_water", "Omeas")
 trout$flipid <- 0.12
 ```
 
@@ -376,7 +376,7 @@ minnow <- read.table(header = FALSE, text = "
 1.96 8.1 24 0.00019 32 293 0.0232 0
 1.96 8.1 24 0.00019 32 927 0.0606 0
 ")
-names(minnow) <- c("logKow", "Cox", "Temp", "WT", "expT", "Cw", "Omeas", "excl")
+names(minnow) <- c("logKow", "conc_dissolved_oxygen_water", "Temp", "WT", "expT", "conc_water", "Omeas", "excl")
 minnow$flipid <- 0.05
 # Phenol and 2,4,5-trichlorophenol were used to calibrate model B and are
 # excluded from the statistical evaluation (Stadnicka 2012, Materials and Methods).
@@ -469,7 +469,7 @@ steady-state concentration unchanged, verifies the flow and volume bookkeeping.
 ```{r ss-check}
 ss_conc <- function(model_name, pbtk, WT, expT) {
   predict_cint(model_name,
-    data.frame(logKow = 4.4, Cw = 100, Cox = 9.0, flipid = 0.12, WT = WT, Temp = 12.8, expT = expT),
+    data.frame(logKow = 4.4, conc_water = 100, conc_dissolved_oxygen_water = 9.0, flipid = 0.12, WT = WT, Temp = 12.8, expT = expT),
     pbtk = pbtk
   )
 }
@@ -490,10 +490,10 @@ cat(sprintf(
 # Assumptions and deviations
 
 * **Chemical and exposure as model inputs.** Each model is driven by `logKow`,
-  the waterborne concentration `Cw`, the dissolved oxygen `Cox` and the lipid
+  the waterborne concentration `conc_water`, the dissolved oxygen `conc_dissolved_oxygen_water` and the lipid
   fraction `flipid`, held as `fixed()` parameters with the Figure 4 default
   values. There is no discrete dose; the fish starts clean and the exposure is
-  the constant `Cw`.
+  the constant `conc_water`.
 * **Lipid fraction.** The validation above uses a single lipid fraction per
   species (0.12 trout, 0.05 minnow, the Figure 4 values), because Tables S2-S3
   do not report a per-chemical lipid content. This reproduces the fathead minnow
@@ -501,7 +501,7 @@ cat(sprintf(
   percent; the residual trout r^2 / GD differences reflect the unreported
   per-study lipid fraction across a wide range of fish sizes.
 * **Dissolved oxygen.** The one-compartment A and PBTK models take the dissolved
-  oxygen concentration `Cox` directly (as tabulated in Tables S2-S3); eq. S5
+  oxygen concentration `conc_dissolved_oxygen_water` directly (as tabulated in Tables S2-S3); eq. S5
   gives the relationship to oxygen saturation for users who have saturation
   instead. For the Figure 4 sweeps, where the caption does not state an oxygen
   value, representative values (9.0 mg/L trout, 7.4 mg/L minnow) are used.

@@ -24,7 +24,7 @@ vanEijk_2022_paclitaxel <- function() {
   # TSP-1 is a turnover biomarker state of this paper only (thrombospondin-1
   # quantified relative to platelet count); it is not a reusable compartment.
   paper_specific_compartments <- c("tsp1")
-  paper_specific_parameters <- c("lki")
+  paper_specific_parameters <- c("lki_ritonavir", "lcvabs_rtv", "lfdepot2_rtv", "lftab_rtv")
 
   covariateData <- list(
     FORM_TABLET = list(
@@ -139,10 +139,10 @@ vanEijk_2022_paclitaxel <- function() {
     # The paper parameterises the Weibull with a time scale ALPHA (h) and a
     # shape BETA. The registered rate-scaling canonical `ra` is the reciprocal
     # of the scale, so ra = 1 / ALPHA.
-    lra_dose1 <- log(1 / 1.68); label("Weibull rate scale of the first daily paclitaxel dose, 1/ALPHA (1/h)") # Table 1 'ALPHA 1st daily dose' = 1.68 h (95% CI 1.52-1.87)
-    lra_dose2 <- log(1 / 1.97); label("Weibull rate scale of the second daily paclitaxel dose, 1/ALPHA (1/h)") # Table 1 'ALPHA 2nd daily dose' = 1.97 h (95% CI 1.79-2.19)
-    lgam1_sol <- log(2.53); label("Weibull shape BETA for the paclitaxel drinking solution (unitless)") # Table 1 'BETA drinking solution' = 2.53 (95% CI 2.34-2.76)
-    lgam1_asd <- log(3.57); label("Weibull shape BETA for the ModraPac capsule and tablet (unitless)") # Table 1 'BETA tablet+capsule' = 3.57 (95% CI 2.99-4.52)
+    lrate_weibull_dose1 <- log(1 / 1.68); label("Weibull rate scale of the first daily paclitaxel dose, 1/ALPHA (1/h)") # Table 1 'ALPHA 1st daily dose' = 1.68 h (95% CI 1.52-1.87)
+    lrate_weibull_dose2 <- log(1 / 1.97); label("Weibull rate scale of the second daily paclitaxel dose, 1/ALPHA (1/h)") # Table 1 'ALPHA 2nd daily dose' = 1.97 h (95% CI 1.79-2.19)
+    lshape_weibull_sol <- log(2.53); label("Weibull shape BETA for the paclitaxel drinking solution (unitless)") # Table 1 'BETA drinking solution' = 2.53 (95% CI 2.34-2.76)
+    lshape_weibull_asd <- log(3.57); label("Weibull shape BETA for the ModraPac capsule and tablet (unitless)") # Table 1 'BETA tablet+capsule' = 3.57 (95% CI 2.99-4.52)
 
     # ---- Relative gut bioavailability (Table 1) ------------------------------
     lfdepot <- fixed(log(1)); label("Relative gut bioavailability rF of the paclitaxel drinking solution (fraction)") # Table 1 'rF drinking solution' = 1 FIX
@@ -153,7 +153,7 @@ vanEijk_2022_paclitaxel <- function() {
     # ---- Well-stirred liver and ritonavir inhibition (Eqs. 1-3, Table 1) -----
     lclint <- log(746); label("Uninhibited intrinsic clearance CLint0 of paclitaxel (L/h)") # Table 1 'CL int0' = 746 L/h (95% CI 585-937)
     limax <- log(570); label("Maximum ritonavir-induced reduction of paclitaxel intrinsic clearance Imax (L/h)") # Table 1 'I max' = 570 L/h (95% CI 400-776)
-    lki <- log(375); label("Ritonavir plasma concentration giving half of Imax, KI (ng/mL)") # Table 1 'KI' = 375 ng/mL (95% CI 135-906)
+    lki_ritonavir <- log(375); label("Ritonavir plasma concentration giving half of Imax, KI (ng/mL)") # Table 1 'KI' = 375 ng/mL (95% CI 135-906)
     q_liver <- fixed(80); label("Hepatic blood flow QH (L/h)") # Methods 'Pharmacokinetic model': QH fixed at 80 L/h (ref [31])
     v_liver <- fixed(1); label("Liver compartment volume VH (L)") # Methods 'Pharmacokinetic model': VH fixed to 1 L (ref [32])
     fu <- fixed(0.13); label("Fraction of paclitaxel unbound in plasma, literature value (fraction)") # Methods 'Pharmacokinetic model': literature fu of 13% (ref [33])
@@ -185,7 +185,7 @@ vanEijk_2022_paclitaxel <- function() {
 
     # ---- Between-subject variability -----------------------------------------
     # CV% converted with omega^2 = log(1 + CV^2) (exponential model, Eq. 7).
-    etalra ~ 0.116183 # Table 1 BSV 'ALPHA' 35.1 CV% (shared by both daily doses); shrinkage 7%
+    etalrate_weibull ~ 0.116183 # Table 1 BSV 'ALPHA' 35.1 CV% (shared by both daily doses); shrinkage 7%
     etalclint ~ 0.061096 # Table 1 BSV 'CL int0' 25.1 CV%; shrinkage 24%
     etalvc ~ 0.254211 # Table 1 BSV 'Vc' 53.8 CV%; shrinkage 13%
     etalfdepot ~ 0.136211 # Table 1 BSV 'rF gut' 38.2 CV%; shrinkage 32%
@@ -220,13 +220,13 @@ vanEijk_2022_paclitaxel <- function() {
     iov_cvabs_rtv <- oc1 * etaiov_lcvabs_rtv_1 + oc2 * etaiov_lcvabs_rtv_2
 
     # 2. Individual paclitaxel parameters
-    ra1 <- exp(lra_dose1 + etalra)
-    ra2 <- exp(lra_dose2 + etalra)
+    ra1 <- exp(lrate_weibull_dose1 + etalrate_weibull)
+    ra2 <- exp(lrate_weibull_dose2 + etalrate_weibull)
     asd <- FORM_TABLET + FORM_CAPSULE
-    gam1 <- exp(lgam1_sol) * (1 - asd) + exp(lgam1_asd) * asd
+    gam1 <- exp(lshape_weibull_sol) * (1 - asd) + exp(lshape_weibull_asd) * asd
     clint0 <- exp(lclint + etalclint)
     imax <- exp(limax)
-    ki <- exp(lki)
+    ki_ritonavir <- exp(lki_ritonavir)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
@@ -285,7 +285,7 @@ vanEijk_2022_paclitaxel <- function() {
     # 6. Ritonavir-inhibited intrinsic clearance and well-stirred extraction
     #    (Eqs. 1-3); ritonavir plasma concentration in ng/mL (mg/L * 1000).
     Cc_rtv <- central_rtv / vc_rtv * 1000
-    clint <- clint0 - imax * Cc_rtv / (ki + Cc_rtv)
+    clint <- clint0 - imax * Cc_rtv / (ki_ritonavir + Cc_rtv)
     eh <- clint * fu / (q_liver + clint * fu)
 
     # 7. TSP-1 turnover (Eqs. 4-6)

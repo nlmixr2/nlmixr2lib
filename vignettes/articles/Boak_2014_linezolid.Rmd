@@ -81,7 +81,7 @@ collects them in one place for review.
 | `lec50` (IC50; Imax fixed to 1) | 8.06 mg/L | Table 2 |
 | `lmtt_pre` (MTT_Pre; ktr = 15/MTT_Pre) | 7.68 days | Table 2 |
 | `lmtt_pl` (MTT_PL; kout = 15/MTT_PL) | 6.80 days | Table 2 |
-| `lgamma` (gamma in (Base_PL/PL)^gamma feedback; Eq 7) | 1.02 | Table 2 |
+| `lpow_feedback` (gamma in (Base_PL/PL)^gamma feedback; Eq 7) | 1.02 | Table 2 |
 | `lfini_pre` (F_Ini_Pre typical value, fixed) | 1 | Table 2 |
 | `lfini_pl` (F_Ini_PL typical value, fixed) | 1 | Table 2 |
 | Base_Pre = Base_PL * kout / ktr (steady-state precursor pool) | derived | Methods "Mechanism-based population pharmacokinetic/toxicodynamic model" |
@@ -95,7 +95,7 @@ collects them in one place for review.
 | `etalec50` (BSV IC50, CV = 101%; "101% between-patient variability" in Results) | 1.02010 | Table 2; Results |
 | `etalmtt_pre` (BSV MTT_Pre, CV = 34.7%; "CV, 34.7%" in Discussion) | 0.12041 | Table 2; Discussion |
 | `etalmtt_pl` (BSV MTT_PL, CV = 20.3%; "20.3%" in Discussion) | 0.04121 | Table 2; Discussion |
-| `etalgamma` (BSV gamma, CV = 15.0% fixed) | 0.02250 fixed | Table 2 |
+| `etalpow_feedback` (BSV gamma, CV = 15.0% fixed) | 0.02250 fixed | Table 2 |
 | `etalfini_pre` (BSV F_Ini_Pre, CV = 21.5%) | 0.04623 | Table 2; Results |
 | `etalfini_pl` (BSV F_Ini_PL, CV = 23.6%) | 0.05570 | Table 2; Results |
 | `addSd` / `propSd` (linezolid Cc; SD_in / SD_sl) | 0.309 mg/L / 0.225 | Table 2 |

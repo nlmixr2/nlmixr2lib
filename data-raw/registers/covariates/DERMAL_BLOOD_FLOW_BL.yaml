@@ -18,6 +18,6 @@ notes: 'Reference: paper-specific centring value; record it per model (40 in the
   a once-per-subject pre-dose baseline, it is re-measured before every challenge:
   one value per application site, arm and occasion, so the screening and post-dose
   challenges of one subject carry different values; supply it on each challenge record.
-  Distinct from the challenge response itself (`aitc_dermal_blood_flow_auc` in `compartment-names.md`).'
+  Distinct from the challenge response itself (`aitc_dermal_blood_flow_auc` in `data-raw/registers/compartments/`).'
 gloss: canonical for pre-challenge dermal blood flow
 section: Disease severity scores

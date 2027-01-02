@@ -107,15 +107,15 @@ metadata is available programmatically via `readModelDb(...)$population`.
 | Stimulated-kin indirect response, `A(0) = 1` | -- | -- | Eq 6-8; control streams `$DES`, `A_0(1) = 1` |
 | `kin = kout`; placebo rate = drug rate | -- | -- | Section 3.2; control streams `POPDEKON`, `POPPBOKON` |
 | Placebo effect `Pmax (1 - exp(-k t))` | -- | -- | Eq 9-11; control streams `PBOEFF` |
-| `b1` | 6.05 | 7.31 | Tables 3 and 4, "Baseline (B1)" |
-| `lb2` | 1.01 | 1.12 | Tables 3 and 4, "Difference in baselines for score 3 and score 2 (B2)" |
-| `lb3` | 1.11 | 1.18 | Tables 3 and 4, "Difference in baselines for score 2 and score 1 (B3)" |
+| `cut_score_le2` | 6.05 | 7.31 | Tables 3 and 4, "Baseline (B1)" |
+| `lcut_score_le1_gap` | 1.01 | 1.12 | Tables 3 and 4, "Difference in baselines for score 3 and score 2 (B2)" |
+| `lcut_score_le0_gap` | 1.11 | 1.18 | Tables 3 and 4, "Difference in baselines for score 2 and score 1 (B3)" |
 | `pmax` | 0 (fixed) | 0 (fixed) | Section 3.2; control streams `POPPMAX = 0` |
 | `emax` | 11.0 | 7.75 | Tables 3 and 4, "Maximum Drug effect (Emax)" |
 | `ec50` | exp(10.6)/1000 = 40.1 ng/mL | exp(10.2)/1000 = 26.9 ng/mL | Tables 3 and 4, EC50 row and footnote |
 | `thalfrec_drug` | 34.1 weeks | 27.3 weeks | Tables 3 and 4, "Half-Life of Drug Onset" and footnote |
 | `cov_race_asian_emax` | 0.487 | 0.647 | Tables 3 and 4, "Effect of Asian on Emax"; `COVASIAN = 1 + THETA(7)` |
-| `cov_sexf_b1` | -- | -1.19 | Table 4, "Effect of Female on B1"; `IF(SEX.EQ.2) SEXB1 = THETA(8)` |
+| `cov_sexf_cut_score_le2` | -- | -1.19 | Table 4, "Effect of Female on B1"; `IF(SEX.EQ.2) SEXB1 = THETA(8)` |
 | `var(etab1)` (additive) | 6.53 | 9.05 | Tables 3 and 4, omega^2 B1; Section 2.3.2 |
 | `var(etalemax)` (exponential) | 0.409 | 0.408 | Tables 3 and 4, omega^2 Emax; Section 2.3.2 |
 | `var(etapmax)` (additive) | 21.8 | 12.9 | Tables 3 and 4, omega^2 Pmax; Section 2.3.2 |
@@ -228,10 +228,10 @@ solveTypical <- function(mod, cav, weeks, covs = list()) {
 }
 
 typical <- list(
-  EBA = list(mod = eba, b1 = 6.05, b2 = exp(1.01), b3 = exp(1.11), emax = 11.0,
+  EBA = list(mod = eba, cut_score_le2 = 6.05, cut_score_le1_gap = exp(1.01), cut_score_le0_gap = exp(1.11), emax = 11.0,
              ec50 = exp(10.6) / 1000, thalf = 34.1,
              covs = list(RACE_ASIAN = 0)),
-  ELA = list(mod = ela, b1 = 7.31, b2 = exp(1.12), b3 = exp(1.18), emax = 7.75,
+  ELA = list(mod = ela, cut_score_le2 = 7.31, cut_score_le1_gap = exp(1.12), cut_score_le0_gap = exp(1.18), emax = 7.75,
              ec50 = exp(10.2) / 1000, thalf = 27.3,
              covs = list(RACE_ASIAN = 0, SEXF = 0))
 )
@@ -244,8 +244,8 @@ for (nm in names(typical)) {
   hold <- solveTypical(p$mod, cav = 0, weeks = c(0, 12, 48), covs = p$covs)
   stopifnot(
     max(abs(hold$effect - 1)) < 1e-10,
-    max(abs(hold$p0 - pnorm(p$b1 - p$b2 - p$b3))) < 1e-10,
-    max(abs(hold$p3 - (1 - pnorm(p$b1)))) < 1e-10
+    max(abs(hold$p0 - pnorm(p$cut_score_le2 - p$cut_score_le1_gap - p$cut_score_le0_gap))) < 1e-10,
+    max(abs(hold$p3 - (1 - pnorm(p$cut_score_le2)))) < 1e-10
   )
 
   # 2. At CAV = EC50 the latent variable settles at 1 + Emax/2.
@@ -270,9 +270,9 @@ baseline score distribution, so this is the most direct check that `B2` and
 baseline score 3, so the prediction is conditioned on `Y < 3`.
 
 ```{r baseline}
-baselineDist <- function(b1, omega2, b2, b3) {
+baselineDist <- function(cut_score_le2, omega2, cut_score_le1_gap, cut_score_le0_gap) {
   den <- sqrt(1 + omega2)
-  pc <- pnorm(c(b1 - b2 - b3, b1 - b2, b1) / den)
+  pc <- pnorm(c(cut_score_le2 - cut_score_le1_gap - cut_score_le0_gap, cut_score_le2 - cut_score_le1_gap, cut_score_le2) / den)
   p <- c(pc[1], diff(pc))
   100 * p / pc[3]
 }
@@ -324,7 +324,7 @@ nSub <- 200L
 ebaCohort <- data.frame(
   id = seq_len(nSub),
   RACE_ASIAN = as.integer(stats::runif(nSub) < 0.269),
-  etab1 = stats::rnorm(nSub, 0, sqrt(6.53)),
+  etacut_score_le2 = stats::rnorm(nSub, 0, sqrt(6.53)),
   etalemax = stats::rnorm(nSub, 0, sqrt(0.409)),
   etapmax = stats::rnorm(nSub, 0, sqrt(21.8))
 )
@@ -332,7 +332,7 @@ elaCohort <- data.frame(
   id = seq_len(nSub),
   RACE_ASIAN = as.integer(stats::runif(nSub) < 0.265),
   SEXF = as.integer(stats::runif(nSub) < 0.585),
-  etab1 = stats::rnorm(nSub, 0, sqrt(9.05)),
+  etacut_score_le2 = stats::rnorm(nSub, 0, sqrt(9.05)),
   etalemax = stats::rnorm(nSub, 0, sqrt(0.408)),
   etapmax = stats::rnorm(nSub, 0, sqrt(12.9))
 )

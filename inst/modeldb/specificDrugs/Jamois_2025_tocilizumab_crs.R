@@ -2,7 +2,7 @@ Jamois_2025_tocilizumab_crs <- function() {
   description <- "Joint population PK / soluble IL-6 receptor (sIL-6R) model for intravenous tocilizumab given to manage cytokine release syndrome (CRS) induced by the anti-CD20 T-cell-engaging bispecific antibodies mosunetuzumab or glofitamab in adults with relapsed/refractory B-cell non-Hodgkin lymphoma (Jamois 2025). Two-compartment tocilizumab disposition with first-order SC absorption and parallel linear and Michaelis-Menten elimination; total sIL-6R described by the quasi-steady-state approximation of target-mediated drug disposition (an indirect-response model with inhibition of elimination). The rheumatoid-arthritis model is held fixed and CRS factors are estimated on CL (first CRS event grade >= 2 only), VC/VP, Q, kint and kdeg."
   reference <- "Jamois C, Turner DC, Gibiansky L, Li F, Menuet JF, Pereira LR, Lundberg L, Guerini E, Carlile DJ, Relf J, Wei MC, Kwan A, Frey N, Grange S. Tocilizumab Dosing for Management of T Cell-Engaging Bispecific Antibody-Related CRS in Patients With R/R B-Cell NHL. Clin Pharmacol Ther. 2025;118(4):917. doi:10.1002/cpt.3751"
   vignette <- "Jamois_2025_tocilizumab"
-  paper_specific_etas <- c("etaruv", "etaruv_total_target")
+  paper_specific_etas <- c("etaruv", "etaruv_target_total")
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
   dosing <- c("depot", "central")
 
@@ -10,7 +10,7 @@ Jamois_2025_tocilizumab_crs <- function() {
     depot = list(analyte = "tocilizumab", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "tocilizumab", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "tocilizumab", units = "mg", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "total (unbound + tocilizumab-bound) soluble IL-6 receptor",
       units = "ng/mL",
       specimen = "serum",
@@ -135,9 +135,9 @@ Jamois_2025_tocilizumab_crs <- function() {
     cov_age_ka <- fixed(-0.354390651); label("Power exponent of AGE/50 on ka (unitless)") # Table S6 THETA(15) FIX; Table S1 'ka,AGE' = -0.354
     cov_study_25220_28117_ka <- fixed(-0.214487419); label("Log factor on ka for studies 25220/28117 (unitless)") # Table S6 THETA(16) FIX; Table S1 'ka, NA25220' = exp(theta16) = 0.807
     cov_sc_inj_group3_lfdepot <- fixed(0.691991210); label("Multiplicative factor on log SC bioavailability for SINJ = 3 (unitless)") # Table S6 THETA(17) FIX; Table S1 'F SC,SJIT3' = 0.692
-    sdl <- fixed(0.998582423); label("Log-scale residual SD at low tocilizumab concentrations SDL (unitless)") # Table S6 THETA(18) FIX; Table S1 'sigma SDL' = 0.999
-    sdh <- fixed(0.116924070); label("Log-scale residual SD at high tocilizumab concentrations SDH (unitless)") # Table S6 THETA(19) FIX; Table S1 'sigma SDH' = 0.117
-    sd50 <- fixed(2.189973116); label("Tocilizumab concentration at which the residual SD is midway between SDL and SDH (ug/mL)") # Table S6 THETA(20) FIX; Table S1 'sigma SD50' = 2.19
+    sd_resid_low <- fixed(0.998582423); label("Log-scale residual SD at low tocilizumab concentrations SDL (unitless)") # Table S6 THETA(18) FIX; Table S1 'sigma SDL' = 0.999
+    sd_resid_high <- fixed(0.116924070); label("Log-scale residual SD at high tocilizumab concentrations SDH (unitless)") # Table S6 THETA(19) FIX; Table S1 'sigma SDH' = 0.117
+    conc_sd_resid_50 <- fixed(2.189973116); label("Tocilizumab concentration at which the residual SD is midway between SDL and SDH (ug/mL)") # Table S6 THETA(20) FIX; Table S1 'sigma SD50' = 2.19
     cov_age_cl <- fixed(0.261574358); label("Maximum fractional reduction of CL at birth (unitless)") # Table S6 THETA(21) FIX; Table S1 'CL maturation' = 0.262
     thalf_age_cl <- fixed(2.440289736); label("Half-life of CL maturation with age (year)") # Table S6 THETA(22) FIX; Table S1 't1/2,matur' = 2.44 years
     age50_fdepot <- fixed(12.03537464); label("Age at half the adult log-bioavailability reduction (year)") # Table S6 THETA(23) FIX; Table S1 'FSC,Age50' = 12.0 years
@@ -165,10 +165,10 @@ Jamois_2025_tocilizumab_crs <- function() {
     etalrbase_target ~ fixed(0.381151468) # Table S6 OMEGA 9 FIX; Table S1 omega2 sBASE = 0.381
     etalkdeg ~ fixed(0.012983219) # Table S6 OMEGA 11 FIX; Table S1 omega2 kdeg = 0.013
     etaruv ~ fixed(0.127645999) # Table S6 OMEGA 13 FIX; Table S1 omega2 EPS,TCZ = 0.128; IIV on the tocilizumab residual-error magnitude
-    etaruv_total_target ~ fixed(0.353774965) # Table S6 OMEGA 14 FIX; Table S1 omega2 EPS,sIL6R = 0.354; IIV on the sIL-6R residual-error magnitude
+    etaruv_target_total ~ fixed(0.353774965) # Table S6 OMEGA 14 FIX; Table S1 omega2 EPS,sIL6R = 0.354; IIV on the sIL-6R residual-error magnitude
 
     # sIL-6R residual error: Y = log(RTOT) + exp(ETA(14)) * EPS(2), SIGMA(2,2) = 0.015.
-    expSd_total_target <- fixed(sqrt(0.014993567)); label("Log-scale residual SD of total sIL-6R (unitless)") # Table S6 $SIGMA 2 = 0.014993567 FIX (variance); Table S1 sigma2 sIL6R = 0.015
+    expSd_target_total <- fixed(sqrt(0.014993567)); label("Log-scale residual SD of total sIL-6R (unitless)") # Table S6 $SIGMA 2 = 0.014993567 FIX (variance); Table S1 sigma2 sIL6R = 0.015
   })
 
   model({
@@ -209,26 +209,26 @@ Jamois_2025_tocilizumab_crs <- function() {
 
     Cc <- central / vc
     # Tocilizumab-bound sIL-6R from the QSS relation (Table S6 $DES RC).
-    bound_target <- total_target * Cc / (kss + Cc)
+    target_bound <- target_total * Cc / (kss + Cc)
 
     # ---- ODEs (Table S6 $DES) ---------------------------------------------
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - vmax * central / (km + Cc) - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(total_target) <- kdeg * (rbase_target - total_target) - (kint - kdeg) * bound_target
+    d/dt(target_total) <- kdeg * (rbase_target - target_total) - (kint - kdeg) * target_bound
     f(depot) <- fdepot
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
 
     # ---- Derived outputs ---------------------------------------------------
-    free_target <- total_target - bound_target
+    target_unbound <- target_total - target_bound
     ro <- 100 * Cc / (kss + Cc) # sIL-6R occupancy (%)
 
     # ---- Residual error (Table S6 $ERROR) ---------------------------------
     # Tocilizumab: Y = log(C) + W * EPS(1), W = (SDL-(SDL-SDH)*C/(SD50+C))*exp(ETA(13)), SIGMA(1,1) = 1 FIX.
-    W <- (sdl - (sdl - sdh) * Cc / (sd50 + Cc)) * exp(etaruv)
+    W <- (sd_resid_low - (sd_resid_low - sd_resid_high) * Cc / (conc_sd_resid_50 + Cc)) * exp(etaruv)
     Cc ~ lnorm(W)
     # sIL-6R: Y = log(RTOT) + exp(ETA(14)) * EPS(2).
-    W_total_target <- expSd_total_target * exp(etaruv_total_target)
-    total_target ~ lnorm(W_total_target)
+    W_target_total <- expSd_target_total * exp(etaruv_target_total)
+    target_total ~ lnorm(W_target_total)
   })
 }

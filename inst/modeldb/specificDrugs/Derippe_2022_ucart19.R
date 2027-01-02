@@ -60,13 +60,11 @@ Derippe_2022_ucart19 <- function() {
   paper_specific_parameters <- c(
     "autologous_like",
     "baseline_il7",
-    "deltak_cmem",
+    "kcmem_increment",
     "elim_emfold",
     "elim_scmfold",
     "expansion_cm_from_scm",
     "expansion_em_from_scm",
-    "gamma_feedback_host_nk",
-    "gamma_feedback_host_t",
     "host_nk2_expansion_t_start",
     "host_t2_expansion_duration",
     "host_t2_expansion_t_start",
@@ -77,7 +75,6 @@ Derippe_2022_ucart19 <- function() {
     "k_elim_blood",
     "k_host_t_vs_ucart19",
     "kcmem_low",
-    "kefc",
     "keff_al_host_nk",
     "keff_al_host_t",
     "keff_fc_host_nk",
@@ -211,7 +208,7 @@ Derippe_2022_ucart19 <- function() {
     # ================================================================
     # Lymphodepletion effects (Supplementary Table S1).
     # ================================================================
-    kefc <- fixed(0.5)
+    kel_fludarabine_cyclophosphamide <- fixed(0.5)
     label("First-order elimination rate of the FC K-PD compartment (1/day)") # Table S1 (fixed)
     keff_fc_host_nk <- fixed(2)
     label("Second-order FC elimination factor on host NK, tissue (1/day)") # Table S1 (fixed)
@@ -227,7 +224,7 @@ Derippe_2022_ucart19 <- function() {
     # ================================================================
     ktr_host_t <- 4.538
     label("Host T HemTox transfer/elimination rate (1/day)") # Table S1 (estimated)
-    gamma_feedback_host_t <- 0.08
+    pow_feedback_host_t <- 0.08
     label("Host T recovery feedback intensity (unitless)") # Table S1 (estimated)
     ref_host_t_last <- 0.111
     label("Host T final reference value after recovery (1e9 cells/L)") # Table S1 (estimated)
@@ -247,7 +244,7 @@ Derippe_2022_ucart19 <- function() {
     # ================================================================
     ktr_host_nk <- 1.361
     label("Host NK HemTox transfer/elimination rate (1/day)") # Table S1 (estimated)
-    gamma_feedback_host_nk <- 0.0592
+    pow_feedback_host_nk <- 0.0592
     label("Host NK recovery feedback intensity (unitless)") # Table S1 (estimated)
     ref_nk_variation <- fixed(1)
     label("Host NK reference-value multiplying factor to final value (unitless)") # Table S1 (fixed)
@@ -299,7 +296,7 @@ Derippe_2022_ucart19 <- function() {
     label("Complement of first-order SCM-to-CM transformation (1/day)") # Table S1 (fixed)
     kcmem_low <- fixed(0.002)
     label("Basal TCM-to-TEM transformation rate (1/day)") # Table S1 (fixed)
-    deltak_cmem <- fixed(0.2)
+    kcmem_increment <- fixed(0.2)
     label("Added TCM-to-TEM rate during expansion and contraction (1/day)") # Table S1 (fixed)
     tend_cmemhigh <- fixed(15)
     label("Time after expansion end when high TCM-to-TEM transformation stops (day)") # Table S1 (fixed)
@@ -378,7 +375,7 @@ Derippe_2022_ucart19 <- function() {
     deltaRefHostT <- ref_host_t0 - ref_host_t_last
     refHostT <- ref_host_t0 -
       deltaRefHostT * t^hill_ref_host_t / (tendexpand^hill_ref_host_t + t^hill_ref_host_t)
-    feedbackHostT <- (refHostT / HostT1Blood)^gamma_feedback_host_t
+    feedbackHostT <- (refHostT / HostT1Blood)^pow_feedback_host_t
 
     # ---- Host T transient-expansion time switch ----
     if (t < host_t2_expansion_t_start) {
@@ -396,7 +393,7 @@ Derippe_2022_ucart19 <- function() {
     # ---- Host NK reference value and recovery feedback ----
     deltaRefHostNK <- ref_host_nk0 * ref_nk_variation - ref_host_nk0
     refHostNK <- ref_host_nk0 + deltaRefHostNK * t / (tendexpand + t)
-    feedbackHostNK <- (refHostNK / HostNK1Blood)^gamma_feedback_host_nk
+    feedbackHostNK <- (refHostNK / HostNK1Blood)^pow_feedback_host_nk
 
     # ---- Host NK transient-expansion time switch ----
     if (t < host_nk2_expansion_t_start) {
@@ -446,7 +443,7 @@ Derippe_2022_ucart19 <- function() {
     if (t < 14 + texpanstart) {
       kCMEM <- kcmem_low
     } else if (t < 14 + texpanstart + durationexpansion + tend_cmemhigh) {
-      kCMEM <- kcmem_low + deltak_cmem
+      kCMEM <- kcmem_low + kcmem_increment
     } else {
       kCMEM <- kcmem_low
     }
@@ -484,7 +481,7 @@ Derippe_2022_ucart19 <- function() {
     # ---- Lymphodepletion PK ----
     d/dt(AlCentral) <- -AlCentral * (K12 + KE) + AlPeriph * K21
     d/dt(AlPeriph) <- -AlPeriph * K21 + AlCentral * K12
-    d/dt(FC) <- -FC * kefc
+    d/dt(FC) <- -FC * kel_fludarabine_cyclophosphamide
 
     # ---- Host T lymphocytes ----
     d/dt(HostT1TISSUE) <-
@@ -547,7 +544,7 @@ Derippe_2022_ucart19 <- function() {
 
     # ---- Observations (deposited code OUTPUT block) ----
     UCART19Blood_obs <- (CM_BLOOD + EM_BLOOD + SCM_BLOOD) / 5e9 # 1e9 cells/L, 5 L of blood
-    LymphTotal_obs <- HostT_obs + HostNK_obs + UCART19Blood_obs
+    Lymph_obs_total <- HostT_obs + HostNK_obs + UCART19Blood_obs
     IL7_obs <- IL7
   })
 }

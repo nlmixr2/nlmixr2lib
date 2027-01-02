@@ -329,7 +329,7 @@ Comisar_2025_zavegepant <- function() {
     # -----------------------------------------------------------------------
     # Absorption. Comisar 2025 Table 3 'Absorption' block. Every quantity is
     # reported once for intranasal and once for oral, so each carries an
-    # explicit stratum suffix (parameter-names.md 'Stratum-suffixed
+    # explicit stratum suffix (data-raw/registers/parameters/ 'Stratum-suffixed
     # parameters'); none keeps the bare canonical name.
     #
     # D1 and the absorption lag are tabulated in MINUTES while the rest of

@@ -128,24 +128,26 @@ Back_2018_fenofibrate <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_stomach_food_duodenum_food", "mtime2")
+
   ini({
     # ============================================================
     # Structural parameters. Estimated values from Back 2018 Table 3
     # ('Estimated parameters from the final MBPK model') final-model
     # column. Time units are 1/h; volume is L.
     # ============================================================
-    lkg <- log(0.0412); label("Fasted gastric emptying rate constant kg (1/h)")                        # Table 3 final: kg = 0.0412 1/h (RSE 8.5%)
-    lkma <- log(0.198); label("Combined fenofibrate-metabolism / fenofibric-acid-absorption rate km&a (1/h)") # Table 3 final: km&a = 0.198 1/h (RSE 28.9%)
+    lkst <- log(0.0412); label("Fasted gastric emptying rate constant kg (1/h)")                        # Table 3 final: kg = 0.0412 1/h (RSE 8.5%)
+    lk_duodenum_central <- log(0.198); label("Combined fenofibrate-metabolism / fenofibric-acid-absorption rate km&a (1/h)") # Table 3 final: km&a = 0.198 1/h (RSE 28.9%)
     lkel <- log(0.27);  label("Fenofibric-acid elimination rate constant kel (1/h)")                   # Table 3 final: kel = 0.27 1/h (RSE 13.6%)
     lvc <- log(12.9);   label("Apparent central volume of distribution of fenofibric acid Vc/F (L)")   # Table 3 final: Vc/F = 12.9 L (RSE 27.8%)
-    lkgp <- log(0.00971); label("Stomach-to-duodenum calorie transit rate constant kg' (1/h)")          # Table 3 final: kg' = 0.00971 1/h (RSE 58.9%)
+    lk_stomach_food_duodenum_food <- log(0.00971); label("Stomach-to-duodenum calorie transit rate constant kg' (1/h)")          # Table 3 final: kg' = 0.00971 1/h (RSE 58.9%)
     lkout <- log(0.00972); label("Duodenum calorie elimination rate constant kout (1/h)")               # Table 3 final: kout = 0.00972 1/h (RSE 38.3%)
 
     # ============================================================
     # Food / bile-acid effects on absorption.
     # ============================================================
-    cov_food_kg <- 0.617;  label("Fed-state multiplicative boost on kg during the first mtime2 hours after a meal (unitless)") # Table 3 final: E_food = 0.617 (RSE 40.4%)
-    cov_cal_kma <- 0.0239; label("Bile-acid-mediated per-calorie multiplicative effect on km&a (1/kcal)") # Table 3 final: E_bile = 0.0239 (RSE 22.2%)
+    cov_food_kst <- 0.617;  label("Fed-state multiplicative boost on kg during the first mtime2 hours after a meal (unitless)") # Table 3 final: E_food = 0.617 (RSE 40.4%)
+    cov_cal_k_duodenum_central <- 0.0239; label("Bile-acid-mediated per-calorie multiplicative effect on km&a (1/kcal)") # Table 3 final: E_bile = 0.0239 (RSE 22.2%)
     mtime2    <- fixed(6.94); label("Duration of the post-meal kg boost; held at the estimate during simulation (h)") # Table 3 final: MTIME2 = 6.94 h (RSE 12.4%); held fixed in simulation as a structural break-point
 
     # ============================================================
@@ -163,7 +165,7 @@ Back_2018_fenofibrate <- function() {
     # "k_g (k_g', shared IIV)" reports a single 31.7% IIV column for
     # both rate constants).
     # ============================================================
-    etalkg ~ 0.09575                                              # Table 3 IIV kg (shared with kg'): 31.7% CV  -> omega^2 = log(1 + 0.317^2)
+    etalkst ~ 0.09575                                              # Table 3 IIV kg (shared with kg'): 31.7% CV  -> omega^2 = log(1 + 0.317^2)
     etalkel ~ log(1 + 0.863^2)  # Table 3 IIV kel:  86.3% CV
     etalvc  ~ log(1 + 0.93^2)  # Table 3 IIV Vc/F: 93.0% CV
 
@@ -214,15 +216,15 @@ Back_2018_fenofibrate <- function() {
     # occasions never receive the boost.
     # ------------------------------------------------------------
     food_kg_window <- FED * ((t - tlast(stomach)) < mtime2)
-    kg <- exp(lkg + etalkg) * (1 + cov_food_kg * food_kg_window)
+    kst <- exp(lkst + etalkst) * (1 + cov_food_kst * food_kg_window)
 
     # ------------------------------------------------------------
     # Other individual parameters. kg' shares the kg IIV per the
     # paper (Table 3 footnote "k_g (k_g', shared IIV)"); km&a, kout
     # are typical-value-only.
     # ------------------------------------------------------------
-    kgp  <- exp(lkgp + etalkg)
-    kma  <- exp(lkma)
+    k_stomach_food_duodenum_food  <- exp(lk_stomach_food_duodenum_food + etalkst)
+    k_duodenum_central  <- exp(lk_duodenum_central)
     kel  <- exp(lkel + etalkel + iov_lkel)
     kout <- exp(lkout)
     vc   <- exp(lvc + etalvc + iov_lvc) * (1 + cov_fed_vc_std * fed_std + cov_fed_vc_hf * fed_hf)
@@ -234,9 +236,9 @@ Back_2018_fenofibrate <- function() {
     # bile-acid (calorie-proxied) co-secretion through the
     # multiplicative term (1 + cov_cal_kma * duodenum_food).
     # ------------------------------------------------------------
-    kma_eff <- kma * (1 + cov_cal_kma * duodenum_food)
-    d/dt(stomach)  <- -kg * stomach
-    d/dt(duodenum) <-  kg * stomach - kma_eff * duodenum
+    kma_eff <- k_duodenum_central * (1 + cov_cal_k_duodenum_central * duodenum_food)
+    d/dt(stomach)  <- -kst * stomach
+    d/dt(duodenum) <-  kst * stomach - kma_eff * duodenum
     d/dt(central)  <-  kma_eff * duodenum - kel * central
 
     # ------------------------------------------------------------
@@ -246,8 +248,8 @@ Back_2018_fenofibrate <- function() {
     # first-order with kout. Calories enter the system through a
     # dose into stomach_food whose amount is the kcal load.
     # ------------------------------------------------------------
-    d/dt(stomach_food)  <- -kgp * stomach_food
-    d/dt(duodenum_food) <-  kgp * stomach_food - kout * duodenum_food
+    d/dt(stomach_food)  <- -k_stomach_food_duodenum_food * stomach_food
+    d/dt(duodenum_food) <-  k_stomach_food_duodenum_food * stomach_food - kout * duodenum_food
 
     # ------------------------------------------------------------
     # Observation. central is in mg, vc is in L -> central / vc is

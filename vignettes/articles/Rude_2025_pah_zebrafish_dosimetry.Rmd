@@ -1,0 +1,383 @@
+---
+title: "PAH developmental-zebrafish dosimetry (Rude 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PAH developmental-zebrafish dosimetry (Rude 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Rude et al. (2025) built a single biologically based toxicokinetic (dosimetry)
+model for a static waterborne exposure of developing zebrafish (*Danio rerio*)
+embryos in a 96-well polystyrene plate, and parameterised it independently for
+nine polycyclic aromatic hydrocarbons (PAHs) drawn from "Supermix 10" (SM10),
+the ten most abundant PAHs in the Portland Harbor Superfund Site. Each PAH is
+shipped as its own model file because the structure is shared but the fitted
+chemical-specific parameters differ; all nine point to this one article.
+
+```{r models}
+pah_models <- c(
+  "Rude_2025_naphthalene",
+  "Rude_2025_acenaphthylene",
+  "Rude_2025_fluorene",
+  "Rude_2025_phenanthrene",
+  "Rude_2025_pyrene",
+  "Rude_2025_fluoranthene",
+  "Rude_2025_chrysene",
+  "Rude_2025_benzaanthracene",
+  "Rude_2025_retene"
+)
+```
+
+* Citation: `r rxode2::rxode(readModelDb("Rude_2025_pyrene"))$reference`
+* Description (pyrene example): `r rxode2::rxode(readModelDb("Rude_2025_pyrene"))$description`
+* Article: [Toxicol Sci 2025;205(2):326-343](https://doi.org/10.1093/toxsci/kfaf039)
+
+# Population
+
+The model describes developing zebrafish (5D line) embryos in a static
+96-well-plate exposure. Embryos were plated at 6 h post fertilisation (hpf),
+exposed at 8 hpf (75% epiboly) to SM10 at a nominal total PAH concentration of
+~39.5 uM, and sampled sacrificially at 8.5, 9, 24, 72, 96 and 120 hpf. The model
+is deterministic: the source reports no between-subject variability and no
+residual-error model (chemical-specific parameters were fit by least squares on
+the natural log of the sum of squared residuals to media, plate-wall and
+whole-embryo tissue measurements). The external validation uses the independent
+exposures of Geier et al. (2018).
+
+The population metadata is available programmatically, e.g.
+`readModelDb("Rude_2025_pyrene")()$population`.
+
+# Source trace
+
+The structural model has three physical compartments (exposure media, plate
+walls, embryo) plus accounting states for the two loss routes. The equations are
+the paper's Materials and Methods (Eqs 1-8) and the Magnolia/CSL model code in
+the Supplementary Material.
+
+| Equation / quantity | Form | Source |
+|---|---|---|
+| Media solubility with 1% DMSO cosolvency | `solm = 10^(log10(solubility_water) + f_dmso_media*(4.78*log10_kp_octanol_water - 13.86))` | Eq 1 (Kwon and Kwon 2012) |
+| Solubility-limited dose split | `media(0) = min(solm*vmedia, conc_nominal_media*vmedia)`; remainder undissolved | Methods, Absorption/distribution; CSL INITIAL |
+| Undissolved redissolution | `d/dt(undissolved) = -kdissolution*undissolved*(1 - cm/solm)` | CSL DERIVATIVE |
+| Wall binding, two Langmuir sites | `d/dt(wall_i) = (cm*cbs_i*kon_wall - cb_i*kon_wall*kd_i)*vmedia` | Eqs 2-5 |
+| Embryo uptake (diffusion-limited) | `rzfi = permeability_media_embryo*sazf*(cm - czf/kp_embryo_media)` | Eq 6 |
+| Metabolism (liver-scaled) | `rzfm = cl_metabolic_liver*(vl/1000)*czf` | Eq 7 |
+| Liver fractional volume (loglogistic) | `vlc = expit(0.083*(hpf - hpf50liv))*livfrac` | Eq 8 |
+| Volatilisation to headspace | `rem = k_media_headspace*media` | Methods, Losses |
+| Embryo geometry (yolk sphere + body cylinder) | time-varying `sazf`, `vzf` | CSL DYNAMIC (Kimmel 1995) |
+
+Chemical-specific parameters are Supplementary Table S5 (transcribed below). The
+shared structural constants (`vmedia = 0.1 mL`, `radius_well = 0.318 cm`,
+`kon_wall = 3600`, `bmax_wall_low_affinity = 1000 nmol/cm^2`, `kdissolution = 1e5`,
+`kdecay_yolk_volume = -0.0188`, `rbase_length_embryo = 0.075`,
+`hpf50liv = 97.193`, `livfrac = 0.0085`) are identical across all nine files.
+
+```{r param-table}
+# Supplementary Table S5, verbatim (bmax_wall_low_affinity = 1000 nmol/cm^2 for every PAH).
+tableS5 <- tibble::tribble(
+  ~chemical,        ~conc_nominal_media,  ~bmax_wall_high_affinity,  ~kd_wall_low_affinity,       ~kd_wall_high_affinity,       ~k_media_headspace,     ~kp_embryo_media,      ~permeability_media_embryo,   ~cl_metabolic_liver,       ~solubility_water,  ~log10_kp_octanol_water,
+  "naphthalene",    2.63,  0.0164,   50000,      1e-4,       3.38556,  2093.69,    0.14374, 3327.59,    247,    3.30,
+  "acenaphthylene", 1.45,  0.0033,   50000,      1e-4,       2.61994,  2456.50,    0.29215, 10984.16,   108,    3.92,
+  "fluorene",       1.35,  0.0086,   28383.97,   1e-4,       1.28429,  2180.81,    0.34054, 5082.10,    15.5,   4.18,
+  "phenanthrene",   1.26,  0.0057,   15346.69,   1e-4,       0.49953,  1615.59,    0.37131, 8054.98,    6.33,   4.46,
+  "pyrene",         11.13, 0.0345,   904.24,     4.5808e-3,  0.67894,  13408.26,   1.51980, 31241.19,   0.665,  4.88,
+  "fluoranthene",   11.13, 0.0404,   1715.73,    4.5631e-3,  0.50126,  6010.73,    0.86066, 25149.22,   1.24,   5.16,
+  "chrysene",       1.97,  0.11,     87.95,      50000,      0.16049,  7677.46,    2.45959, 516545.23,  0.012,  5.81,
+  "benz[a]anthracene", 1.97, 0.099,  372.31,     50000,      0.20063,  5308.81,    1.25419, 345668.96,  0.0523, 5.60,
+  "retene",         5.76,  0.0651,   524.89,     1.1263e-3,  0.91153,  2664.25,    0.92515, 41158.00,   0.188,  5.42
+)
+knitr::kable(tableS5, digits = 5, caption = "Supplementary Table S5 chemical-specific parameters.")
+```
+
+For the volatile PAHs (naphthalene, acenaphthylene, fluorene, phenanthrene) the
+low-affinity site 1 is switched off by a very large `kd_wall_low_affinity` (50000 uM for the two
+most volatile), so binding is to the high-affinity site 2 only. For the two
+monophasic hydrophobic PAHs (chrysene, benz[a]anthracene) site 2 is switched off
+by `kd_wall_high_affinity = 50000 uM`, so binding is to site 1 only, exactly as the paper
+describes ("one dominant binding site"). The uniform two-site structure
+reproduces both cases.
+
+# Simulation helper
+
+The model is deterministic, so each chemical is a single `rxSolve`. The exposure
+clock `t` is hours since exposure start; add `age_embryo_exposure_start` to recover hpf.
+
+```{r helper}
+# Solve one chemical over an exposure window. conc_nominal_media and
+# age_embryo_exposure_start override the shipped per-chemical defaults so the
+# same model can reproduce the training exposure (age_embryo_exposure_start = 8)
+# or the Geier exposure (age_embryo_exposure_start = 6).
+solve_pah <- function(model_name, conc_nominal_media = NULL, age_embryo_exposure_start = 8, t_end = 112, by = 0.25) {
+  mod <- readModelDb(model_name)
+  pars <- c(age_embryo_exposure_start = age_embryo_exposure_start)
+  if (!is.null(conc_nominal_media)) pars <- c(pars, conc_nominal_media = conc_nominal_media)
+  ev <- rxode2::et(seq(0, t_end, by = by))
+  s <- rxode2::rxSolve(mod, ev, params = pars, returnType = "data.frame")
+  s$hpf <- s$time + age_embryo_exposure_start
+  s$chemical <- model_name
+  s
+}
+```
+
+# Mass balance
+
+The amounts in all compartments plus the two cumulative loss states must sum to
+the added dose at every time point: the model has no source or sink other than
+the initial dose. This conservation invariant is the first thing that breaks if
+an ODE term has the wrong sign or a missing coupling.
+
+```{r massbalance}
+massbal <- vapply(pah_models, function(nm) {
+  s <- solve_pah(nm)
+  dose <- s$media[1] + s$undissolved[1] # a0 = conc_nominal_media*vmedia, split at t0
+  tot <- with(
+    s,
+    media + undissolved + wall1 + wall2 + fish + volatilized + metabolized
+  )
+  max(abs(tot / dose - 1))
+}, numeric(1))
+# Every chemical must conserve mass to solver tolerance across the whole run.
+stopifnot(all(massbal < 1e-4))
+knitr::kable(
+  tibble::tibble(chemical = sub("Rude_2025_", "", pah_models),
+                 `max |mass/dose - 1|` = signif(massbal, 3)),
+  caption = "Mass-balance conservation (should be ~0)."
+)
+```
+
+# Distribution patterns (replicates Figure 2)
+
+Figure 2 of Rude et al. shows three qualitative distribution patterns using
+naphthalene (volatile), fluoranthene (bioavailable) and chrysene (hydrophobic)
+as exemplars: the fraction of the added PAH in the media, on the plate walls,
+and in the embryo over the 8-120 hpf exposure.
+
+```{r figure-2}
+fig2 <- dplyr::bind_rows(lapply(
+  c("Rude_2025_naphthalene", "Rude_2025_fluoranthene", "Rude_2025_chrysene"),
+  function(nm) {
+    s <- solve_pah(nm)
+    dose <- s$media[1] + s$undissolved[1]
+    tibble::tibble(
+      chemical = sub("Rude_2025_", "", nm),
+      hpf = s$hpf,
+      media = (s$media + s$undissolved) / dose,
+      `plate wall` = (s$wall1 + s$wall2) / dose,
+      embryo = s$fish / dose
+    )
+  }
+))
+stopifnot(!anyNA(fig2$embryo))
+
+fig2 |>
+  tidyr::pivot_longer(c(media, `plate wall`, embryo),
+    names_to = "compartment", values_to = "fraction") |>
+  dplyr::mutate(chemical = factor(chemical,
+    levels = c("naphthalene", "fluoranthene", "chrysene"))) |>
+  ggplot(aes(hpf, fraction, colour = compartment)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~chemical) +
+  labs(
+    x = "Hours post fertilisation", y = "Fraction of added PAH",
+    title = "Figure 2 - three PAH distribution patterns",
+    caption = "Replicates Figure 2 of Rude et al. (2025)."
+  )
+```
+
+The paper's qualitative summary is reproduced: naphthalene (volatile) leaves the
+system fast and reaches the embryo barely; fluoranthene (bioavailable) builds a
+substantial embryo burden; chrysene (hydrophobic) is dominated by the plate
+wall throughout.
+
+# Peak internalised fraction (replicates Figure 2 summary)
+
+Rude et al. report the maximum whole-embryo burden as a fraction of the added
+chemical and the time it is reached, grouping the PAHs as volatile (<5%,
+peaking 2-4 h after exposure), bioavailable (7-20%, peaking 8-37 h) and
+hydrophobic.
+
+```{r internalised}
+internal <- dplyr::bind_rows(lapply(pah_models, function(nm) {
+  s <- solve_pah(nm)
+  dose <- s$media[1] + s$undissolved[1]
+  i <- which.max(s$fish)
+  tibble::tibble(
+    chemical = sub("Rude_2025_", "", nm),
+    `peak internalised %` = round(100 * s$fish[i] / dose, 1),
+    `time of peak (hpf)` = round(s$hpf[i], 1)
+  )
+}))
+# Structural guard: a mis-transcribed clearance / permeability / dose would
+# move the peak internalised fraction out of the paper's reported ranges.
+# Volatile group stays small; the two most bioavailable (pyrene, fluoranthene)
+# are the largest. These bounds bracket the paper's stated values with headroom.
+peak <- setNames(internal$`peak internalised %`, internal$chemical)
+stopifnot(
+  peak["naphthalene"] < 3, # paper: volatile, well under 5%
+  peak["pyrene"] > 15, peak["pyrene"] < 30, # paper ~20%
+  peak["fluoranthene"] > 10, peak["fluoranthene"] < 25, # paper ~15%
+  peak["chrysene"] < 15, peak["benzaanthracene"] > 8 # paper 7% / 15%
+)
+knitr::kable(internal, caption = "Peak whole-embryo burden (fraction of added PAH).")
+```
+
+# AUC tissue dose and hazard ranking (relates to Figures 3 and 8)
+
+The paper's headline application is that the embryo-tissue AUC (uM x h) reorders
+PAH potency relative to the nominal exposure concentration: at equal nominal
+exposure a hydrophobic PAH such as benz[a]anthracene attains a much larger
+internal AUC than a volatile one. We compute the embryo concentration AUC with
+PKNCA at a common 5 uM nominal exposure (the concentration used for the paper's
+sensitivity analysis).
+
+```{r pknca-auc}
+conc_auc <- dplyr::bind_rows(lapply(seq_along(pah_models), function(i) {
+  s <- solve_pah(pah_models[i], conc_nominal_media = 5, t_end = 112, by = 0.5)
+  tibble::tibble(
+    id = i,
+    chemical = sub("Rude_2025_", "", pah_models[i]),
+    time = s$time,
+    Cc = s$Cc
+  )
+}))
+# No failed solves; Cc is the embryo concentration (uM).
+stopifnot(!anyNA(conc_auc$Cc), all(conc_auc$Cc >= -1e-6 * max(conc_auc$Cc)))
+
+conc_obj <- PKNCA::PKNCAconc(conc_auc, Cc ~ time | chemical + id)
+intervals <- data.frame(start = 0, end = 112, auclast = TRUE, cmax = TRUE, tmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = intervals))
+
+auc_tab <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "tmax")) |>
+  dplyr::select(chemical, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::arrange(dplyr::desc(auclast))
+
+auc_tab |>
+  dplyr::rename(
+    "PAH" = chemical,
+    "AUClast embryo (uM*h)" = auclast,
+    "Cmax embryo (uM)" = cmax,
+    "Tmax (h)" = tmax
+  ) |>
+  knitr::kable(digits = 3,
+    caption = "Embryo-tissue exposure at an equal 5 uM nominal exposure, ranked by AUC.")
+```
+
+At equal nominal exposure the bioavailable and hydrophobic PAHs reach far larger
+internal AUCs than the volatile PAHs, which is the mechanism behind the
+nominal-vs-AUC hazard-ranking inversion the paper highlights (Figure 8): nominal
+concentration understates the internal dose of the less volatile, more
+permeable PAHs.
+
+# External validation against Geier et al. 2018 (replicates Figure 4)
+
+The model was fit to this study's SM10 mixture training data and tested against
+the independent single-chemical exposures of Geier et al. (2018; 6-48 hpf). The
+48-hpf whole-embryo burdens below are the per-well means transcribed by the
+maintainers from Supplementary Table S3 for the highest tested nominal
+concentration (~24.75 uM); Geier used acenaphthene in place of acenaphthylene,
+so that row compares the acenaphthylene model against the acenaphthene
+measurement, as in the paper.
+
+```{r geier}
+geier48 <- tibble::tribble(
+  ~model,                      ~chemical,          ~measured_nmol,
+  "Rude_2025_naphthalene",     "naphthalene",      0.0024,
+  "Rude_2025_acenaphthylene",  "acenaphthylene*",  0.0117,
+  "Rude_2025_fluorene",        "fluorene",         0.0253,
+  "Rude_2025_phenanthrene",    "phenanthrene",     0.1148,
+  "Rude_2025_pyrene",          "pyrene",           0.5260,
+  "Rude_2025_fluoranthene",    "fluoranthene",     0.4668,
+  "Rude_2025_chrysene",        "chrysene",         0.0067,
+  "Rude_2025_benzaanthracene", "benz[a]anthracene", 0.0153,
+  "Rude_2025_retene",          "retene",           0.1088
+)
+
+geier_cmp <- geier48 |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    predicted_nmol = {
+      s <- solve_pah(model, conc_nominal_media = 24.75, age_embryo_exposure_start = 6, t_end = 42, by = 0.25)
+      s$fish[nrow(s)]
+    }
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    fold = pmax(predicted_nmol / measured_nmol, measured_nmol / predicted_nmol),
+    `within x2` = ifelse(fold <= 2, "yes", ""),
+    `within x5` = ifelse(fold <= 5, "yes", "")
+  )
+stopifnot(!anyNA(geier_cmp$predicted_nmol))
+
+# The paper reports, over 24 individual-exposure body burdens (8 PAHs x 3
+# doses), 54% within a factor of 2 and 87% within a factor of 5, with
+# chrysene/benz[a]anthracene/retene carrying most of the residual error. This
+# single-dose slice should land in the same neighbourhood: a gross transcription
+# error (wrong dose, wrong units, wrong clearance) would blow both counts.
+n_x2 <- sum(geier_cmp$fold <= 2)
+n_x5 <- sum(geier_cmp$fold <= 5)
+stopifnot(n_x2 >= 3, n_x5 >= 7)
+
+geier_cmp |>
+  dplyr::transmute(
+    PAH = chemical,
+    `measured (nmol/well)` = round(measured_nmol, 4),
+    `predicted (nmol/well)` = round(predicted_nmol, 4),
+    `fold difference` = round(fold, 2),
+    `within x2`, `within x5`
+  ) |>
+  knitr::kable(caption = "48-hpf body burdens vs Geier et al. 2018 single-chemical exposures at ~24.75 uM. * acenaphthylene model vs acenaphthene measurement.")
+```
+
+The bioavailable PAHs (phenanthrene, pyrene, fluoranthene) are predicted within
+~10%; the largest misses are the volatile naphthalene (fit with tissue
+concentrations near the analytical limit) and the hydrophobic
+chrysene/benz[a]anthracene (exposed well above their solubility limits and
+subject to mixture effects on clearance) - exactly the sources of error the
+paper identifies.
+
+# Assumptions and deviations
+
+- **One structure, nine parameter sets.** Rude et al. built a single model and
+  parameterised it independently for nine of the ten SM10 PAHs (2-methyl-
+  naphthalene was not parameterised). The maintainers ship each PAH as its own
+  file (`Rude_2025_<chemical>.R`) so each is self-contained and loadable by
+  name; all nine share this article.
+- **Model code outranks the text.** The structural equations, geometric and
+  physiological constants (well geometry, yolk-sphere/body-cylinder embryo
+  geometry, the loglogistic liver-growth constants, `kdissolution`, `kon_wall`) are taken
+  from the Magnolia/CSL model code in the Supplementary Material, which is what
+  was run; the chemical-specific fitted values are Supplementary Table S5. The
+  printed Eq 8 is garbled in the typeset article; the CSL form
+  `expit(0.083*(hpf - hpf50liv))*livfrac` is used.
+- **Solubility-aware model only.** The paper also reports a solubility-agnostic
+  variant for comparison; only the primary solubility-aware model is shipped.
+- **Deterministic.** There is no between-subject variability or residual-error
+  model; the source reports none. Simulations are single deterministic solves.
+- **Exposure as an initial condition.** The static waterborne dose is encoded as
+  the media compartment initial condition (split into dissolved and
+  solubility-limited undissolved fractions at the exposure start), not as an
+  event-table dose; `conc_nominal_media` and `age_embryo_exposure_start` are parameters so a user can set any
+  nominal concentration and exposure-start time.
+- **Monophasic binding.** For chrysene and benz[a]anthracene the paper used a
+  single dominant wall-binding site; this is encoded in the uniform two-site
+  structure by setting the second site's `kd_wall_high_affinity = 50000 uM` (negligible binding),
+  reproducing monophasic kinetics without a separate model form.
+- **Geier validation data.** The 48-hpf burdens compared above were transcribed
+  by the maintainers from Supplementary Table S3 (per-well means at the highest
+  single-exposure dose); the full external dataset is not redistributed here.
+- No correction notice for this article was found as of 2026-12-30.

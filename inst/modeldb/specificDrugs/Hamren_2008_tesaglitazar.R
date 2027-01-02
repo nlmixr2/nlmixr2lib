@@ -123,8 +123,8 @@ Hamren_2008_tesaglitazar <- function() {
     lvmax_gluc      <- log(0.188); label("Saturable renal elimination Vmax of acyl glucuronide at reference CRCL 76 (umol/h)")                      # Table 2 Vmax = 0.188 (RSE 23%)
     lkm_gluc        <- log(0.041); label("Michaelis-Menten constant Km of acyl glucuronide renal elimination (umol/L)")                             # Table 2 Km = 0.041 (RSE 29%)
     lcl_nonrenal_gluc <- log(1.2);   label("Non-renal clearance CLnrm of acyl glucuronide; linear, loss from circulation (L/h)")                      # Table 2 CLnrm = 1.2 (RSE 11%)
-    lkbm            <- log(11.7);  label("Biliary excretion rate constant kbm of acyl glucuronide; central_gluc -> gut_gluc (1/h)")                 # Table 2 kbm = 11.7 (RSE 5.9%)
-    lkicv           <- log(0.79);  label("Interconversion rate constant kicv; gut hydrolysis + parent reabsorption back into central (1/h)")        # Table 2 'kint = 0.79' (RSE 7.3%); paper-named 'kint' renamed to canonical kicv to disambiguate from the TMDD-canonical kint (see inst/references/parameter-names.md)
+    lk_central_gluc_gut_gluc            <- log(11.7);  label("Biliary excretion rate constant kbm of acyl glucuronide; central_gluc -> gut_gluc (1/h)")                 # Table 2 kbm = 11.7 (RSE 5.9%)
+    lk_gut_gluc_central           <- log(0.79);  label("Interconversion rate constant kicv; gut hydrolysis + parent reabsorption back into central (1/h)")        # Table 2 'kint = 0.79' (RSE 7.3%); paper-named 'kint' renamed to canonical kicv to disambiguate from the TMDD-canonical kint (see data-raw/registers/parameters/)
     lvc_gluc        <- log(8.5);   label("Central volume of distribution Vcm of acyl glucuronide (L)")                                              # Table 2 Vcm = 8.5 (RSE 17%)
 
     # Covariate effects (Table 2 'Significant covariate effects (multiplicative covariate models)')
@@ -186,8 +186,8 @@ Hamren_2008_tesaglitazar <- function() {
                       (1 + cov_probenecid_vmax_gluc * CONMED_PROBENECID)
     km             <- exp(lkm_gluc + etalkm_gluc)
     cl_nonrenal_gluc <- exp(lcl_nonrenal_gluc + etalcl_nonrenal_gluc)
-    kbm            <- exp(lkbm)
-    kicv           <- exp(lkicv)
+    k_central_gluc_gut_gluc            <- exp(lk_central_gluc_gut_gluc)
+    k_gut_gluc_central           <- exp(lk_gut_gluc_central)
     vc_gluc        <- exp(lvc_gluc)
 
     # ------------------------------------------------------------------
@@ -229,13 +229,13 @@ Hamren_2008_tesaglitazar <- function() {
                            kel_met   * central -
                            k12       * central +
                            k21       * peripheral1 +
-                           kicv      * gut_gluc
+                           k_gut_gluc_central      * gut_gluc
     d/dt(peripheral1)  <-  k12 * central - k21 * peripheral1
     d/dt(central_gluc) <-  kel_met    * central -
                            flux_mm -
                            kel_nonren * central_gluc -
-                           kbm        * central_gluc
-    d/dt(gut_gluc)     <-  kbm * central_gluc - kicv * gut_gluc
+                           k_central_gluc_gut_gluc        * central_gluc
+    d/dt(gut_gluc)     <-  k_central_gluc_gut_gluc * central_gluc - k_gut_gluc_central * gut_gluc
     d/dt(urine)        <-  kel_renal * central
     d/dt(urine_gluc)   <-  flux_mm
 

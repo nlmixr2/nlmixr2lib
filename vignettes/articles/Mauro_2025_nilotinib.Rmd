@@ -109,7 +109,7 @@ the paper's "fed" and "modified fasting with a high-fat meal" states use the
 **same** high-fat meal and differ only in whether the dose followed the start of
 the meal by about 0.5 h or about 2 h. Composition indicators alone therefore
 cannot tell them apart, which is why this extraction registers the new canonical
-covariate `MEAL_PREDOSE_2H` (see `inst/references/covariate-columns.md`).
+covariate `MEAL_PREDOSE_2H` (see `data-raw/registers/covariates/`).
 
 | Paper's prandial state | `FED` | `FED_HIGHFAT` | `FED_LOWFAT` | `MEAL_PREDOSE_2H` |
 |---|---|---|---|---|
@@ -143,7 +143,7 @@ following supplement page, plus four low-fat-meal rows.
 | `lvp` (V2) | 223 L | Suppl. Table 2, Typical Values |
 | `ld1` (D1) | 2.32 h | Suppl. Table 2, Typical Values |
 | `ltlag` (ALAG1) | 0.0988 h | Suppl. Table 2, Typical Values |
-| `lka2` (secondary depot ka) | 0.140 1/h | Suppl. Table 2, Typical Values |
+| `lka_depot2` (secondary depot ka) | 0.140 1/h | Suppl. Table 2, Typical Values |
 | `ltlag2` (secondary depot lag) | 5.35 h | Suppl. Table 2, Typical Values |
 | `lfdepot2` (fraction of F1 re-absorbed) | 1 - 0.888 | Suppl. Table 2, Typical Values |
 | `lfdepot` (capsule F1 anchor) | 1 (fixed) | Suppl. Info F1 equations |

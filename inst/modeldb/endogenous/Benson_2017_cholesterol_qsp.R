@@ -53,20 +53,6 @@ Benson_2017_cholesterol_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "bl_aacoa",
-    "bl_acoa",
-    "bl_dmapp",
-    "bl_fpp",
-    "bl_ggpp",
-    "bl_gpp",
-    "bl_hmgcoa",
-    "bl_ipp",
-    "bl_mevaldyl_coa",
-    "bl_mevalonate",
-    "bl_mevalonate_p",
-    "bl_mevalonate_pp",
-    "bl_pspp",
-    "bl_squalene",
     "enz_fdft1",
     "enz_fdps",
     "enz_ggps1",
@@ -86,7 +72,6 @@ Benson_2017_cholesterol_qsp <- function() {
     "inh_rosuvastatin",
     "inh_zaragozic",
     "inh_zoledronic",
-    "j_in",
     "k_ggpp_out",
     "k_squal_out",
     "ki_bph628",
@@ -169,7 +154,7 @@ Benson_2017_cholesterol_qsp <- function() {
     # =========================================================================
 
     # --- Pathway input flux and terminal product efflux constants ------------
-    j_in <- fixed(0.5); label("Constant input flux of acetyl-CoA and acetoacetyl-CoA; inferred from Figure 2A and Figure S1 (1/s)") # Benson 2017 Fig 2A cone 1 (~0.5 s^-1) and Fig S1 rosuvastatin IC10-IC90
+    ksyn_acoa <- fixed(0.5); label("Constant input flux of acetyl-CoA and acetoacetyl-CoA; inferred from Figure 2A and Figure S1 (1/s)") # Benson 2017 Fig 2A cone 1 (~0.5 s^-1) and Fig S1 rosuvastatin IC10-IC90
     f_comp <- fixed(0.01); label("Competing-reaction rate fraction relative to wild-type pathway activity (fraction)") # Watterson 2013 Sec 2.2 (two orders of magnitude smaller: 1/100)
     k_squal_out <- fixed(1); label("First-order squalene efflux rate constant to cholesterol synthesis; assumed (1/s)") # Watterson 2013 Sec 2.2 (consumed at production rate at SS)
     k_ggpp_out <- fixed(1); label("First-order GGPP efflux rate constant to protein prenylation; assumed (1/s)") # Benson 2017 Fig 1 (consumed at production rate at SS)
@@ -346,8 +331,8 @@ Benson_2017_cholesterol_qsp <- function() {
     # =========================================================================
     # 4. Mass-balance ODEs (14 metabolite states)
     # =========================================================================
-    d/dt(acoa) <- j_in - v_hmgcs1 - vc_hmgcs1
-    d/dt(aacoa) <- j_in - v_hmgcs1 - vc_hmgcs1
+    d/dt(acoa) <- ksyn_acoa - v_hmgcs1 - vc_hmgcs1
+    d/dt(aacoa) <- ksyn_acoa - v_hmgcs1 - vc_hmgcs1
     d/dt(hmgcoa) <- v_hmgcs1 - v_hmgcr1 - vc_hmgcr1
     d/dt(mevaldyl_coa) <- v_hmgcr1 - v_hmgcr2 - vc_hmgcr2
     d/dt(mevalonate) <- v_hmgcr2 - v_mvk - vc_mvk

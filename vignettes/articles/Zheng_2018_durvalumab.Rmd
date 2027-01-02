@@ -1,0 +1,483 @@
+---
+title: "Durvalumab tumor kinetics, overall survival and dropout in urothelial carcinoma (Zheng 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Durvalumab tumor kinetics, overall survival and dropout in urothelial carcinoma (Zheng 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Zheng_2018_durvalumab_tk")()$reference`
+* Article: <https://doi.org/10.1002/cpt.986> (open access, PMC5873369)
+* Supplementary Information: model equations (Supplement 1) and Tables S1-S9,
+  Figures S1-S5 (Supplement 2).
+
+The paper fits three models one after another (Methods, Model fitting): a tumor
+kinetic model of the sum of longest diameters (SLD) of the target lesions, and
+then an overall-survival (OS) model and a dropout model, both fitted on the SLD
+time course predicted from each patient's tumor-kinetic parameters. The three
+are packaged as three files and linked in this article in the same order.
+
+```{r models}
+mod_tk <- rxode2::rxode(readModelDb("Zheng_2018_durvalumab_tk"))
+mod_os <- rxode2::rxode(readModelDb("Zheng_2018_durvalumab_os"))
+mod_dr <- rxode2::rxode(readModelDb("Zheng_2018_durvalumab_dropout"))
+```
+
+## Structure
+
+Tumor kinetic model (Eq. 1 and Supplementary Information), time in weeks:
+
+* `d/dt(tumor_size) = kg * tumor_size - kkill * tumor_size^2 * Rim(t)`, with
+  `tumor_size(0)` the observed baseline SLD (`TUM_SLD`).
+* `Rim(t)` is the immune-response delay: five transit stages with rate constant
+  `ktr = 5 / DTIM`. In the delayed-killing class (`MIX_DELAY_KILL = 1`,
+  probability 0.511) `Rim` rises from 0 to 1; in the no-delay class
+  (`MIX_DELAY_KILL = 0`, probability 0.489) `Rim = 1` from the first dose.
+* `kg = kg,TV * exp(eta_tilde_kg) * (1 + 0.616 * LMET)`;
+  `kkill = kkill,TV * exp(eta_tilde_kkill) * (1 + 1.08 * (IC / 100 - 0.20)) * (min(TBSL, 145) / 59.9)^-1.24`;
+  `DTIM = 4.49 * exp(eta_DTIM)`. `eta_tilde = ((exp(eta))^gamma - 1) / gamma` is
+  the Box-Cox transform (Eq. 2).
+* Durvalumab exposure is not in the model: all patients received 10 mg/kg every
+  2 weeks and adding clearance did not improve the fit (Discussion).
+
+OS and dropout hazards (Eqs. 3-4, Tables S1-S2), constant baseline hazards:
+
+* `h_OS = h0_OS * exp(0.00709 * TS + 0.0117 * PC) * (1 - 0.696 * (TC/100 - 0.05)) * (1 - 0.774 * (IC/100 - 0.20)) * (ALB/3.81 g/dL)^-1.83 * (HGB/11.3)^-2.48 * (1 + 1.06 * LM)`
+* `h_DO = h0_DO * exp(0.00726 * TS + 0.00601 * PC + 0.492 * PD(t_prev) + 0.092 * TPD) * (1 - 0.605 * (TC/100 - 0.05)) * (1 - 0.876 * (IC/100 - 0.20)) * (ALB/3.81)^-3.05 * (LDH/227)^0.428 * (1 - 0.45 * PR3M) * (1 + 1.27 * LM)`
+* `TS` is the predicted SLD (`SLD_PRED`), `PC = (TS / TBSL - 1) * 100`, `PD` the
+  predicted SLD progression at the previous scan (`PROGRESSION_SLD`), and `TPD`
+  the time since that progression, computed as `(t - T_PROGRESSION) * PROGRESSION_SLD`.
+
+# Population
+
+```{r population}
+str(readModelDb("Zheng_2018_durvalumab_tk")()$population)
+```
+
+The analysis included 186 patients with locally advanced or metastatic
+urothelial carcinoma from the dose-expansion cohort of study 1108
+(NCT01693562), all treated with durvalumab 10 mg/kg IV every 2 weeks; 159 had
+post-baseline tumor assessments (Results). Table 1: age median 67 years
+(34-88); baseline SLD median 59.9 mm (16.2-333); tumor-cell PD-L1 (TC) median
+5% and immune-cell PD-L1 (IC) median 20% (both 0-100%); albumin median
+3.81 g/dL; hemoglobin median 11.3 g/dL; LDH median 227 U/L; liver metastasis
+43.5%; prior chemotherapy within 3 months 43%. Sex and race are not reported.
+At the October 2016 data cutoff 100 patients had left the study, 67 of them by
+death.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Tumor ODE, `TS(0) = TBSL` | Eq. 1 | Methods Eq. 1; Supplement 1 |
+| Transit delay, `DTIM = 5 / ktr` | 5 stages | Supplement 1 (see Assumptions for `Rim`) |
+| Mixture on `DTIM` | 2 classes | Methods; Supplement 1 |
+| Box-Cox eta transform | Eq. 2 | Methods Eq. 2; Supplement 1 |
+| Covariate equations for `kg`, `kkill` | -- | Table 2 footnote |
+| `lkgrow` (kg,TV) | log(0.076) 1/week | Table 2 |
+| `lkkill` (kkill,TV) | log(0.00145) 1/(mm*week) | Table 2 |
+| `lmtt` (DTIM,TV) | log(4.49) week | Table 2 |
+| P(DTIM = 0) | 0.489 (`MIX_DELAY_KILL` ~ Bernoulli(0.511)) | Table 2 |
+| `cov_lmet_kgrow` | 0.616 | Table 2 |
+| `cov_pdl1_ic_kkill` | 1.08 | Table 2 |
+| `cov_tum_sld_kkill` | -1.24 | Table 2 |
+| `ltum_sld_hinge` | log(145) mm | Table 2 |
+| `boxcox_lkgrow`, `boxcox_lkkill` | -2.63, 0.033 | Table 2 |
+| `etalkgrow`, `etalkkill`, `etalmtt` variances | 0.465, 0.778, 0.776 | Table 2 |
+| cov(kg, kkill), cov(kg, DTIM) | 0.368, -0.282 | Table 2 |
+| `addSd` | 3.6 mm | Table 2 |
+| OS hazard equation | Eq. 3 | Methods; Table S1 footnote |
+| `lhaz_base_os` | log(0.0064) 1/week | Table S1 |
+| `cov_sld_pred_haz`, `cov_pchg_sld_haz` (OS) | 0.00709, 0.0117 | Table S1 |
+| `cov_pdl1_tum_haz`, `cov_pdl1_ic_haz` (OS) | -0.696, -0.774 | Table S1 |
+| `cov_alb_haz`, `cov_hgb_haz` (OS) | -1.83, -2.48 | Table S1 |
+| `cov_lmet_haz` (OS) | 1.06 | Table S1 |
+| Dropout hazard equation | Eq. 4 | Methods; Table S2 footnote |
+| `lhaz_base_drop` | log(0.0105) 1/week | Table S2 |
+| `cov_sld_pred_haz`, `cov_pchg_sld_haz` (dropout) | 0.00726, 0.00601 | Table S2 |
+| `cov_progression_sld_haz`, `cov_t_since_progression_haz` | 0.492, 0.092 1/week | Table S2 |
+| `cov_pdl1_tum_haz`, `cov_pdl1_ic_haz` (dropout) | -0.605, -0.876 | Table S2 |
+| `cov_alb_haz`, `cov_ldh_haz` (dropout) | -3.05, 0.428 | Table S2 |
+| `cov_prior_chemo_le3m_haz`, `cov_lmet_haz` (dropout) | -0.45, 1.27 | Table S2 |
+| Medians used for centring (TC 5%, IC 20%, TBSL 59.9 mm, ALB 3.81 g/dL, HGB 11.3 g/dL, LDH 227 U/L) | -- | Table 1 |
+| Scan schedule (weeks 6, 12, 16, then every 8 weeks) | -- | Methods, Study design |
+
+# Checks of the tumor kinetic model against its own closed forms
+
+These checks use the same parameters on both sides, so their tolerances are
+tight.
+
+```{r closed-forms}
+# Typical-value solves and the hazard models have no between-patient
+# variability; rxSolve() warns when such a model is solved for several
+# patients. Only that warning is muffled.
+muffle_no_eta <- function(expr) {
+  withCallingHandlers(expr, warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  })
+}
+mod_tk_typ <- rxode2::zeroRe(mod_tk)
+typ_patient <- data.frame(
+  TUM_SLD = 59.9, PDL1_IC = 20, LMET = 0, MIX_DELAY_KILL = 1
+)
+ev_typ <- data.frame(id = 1, time = seq(0, 400, by = 0.5), evid = 0, amt = 0,
+                     cmt = "tumor_size") |>
+  cbind(typ_patient)
+s_typ <- as.data.frame(rxode2::rxSolve(mod_tk_typ, ev_typ, atol = 1e-10, rtol = 1e-10))
+
+# The delay signal is the step response of five equal stages: the Erlang-5
+# (gamma, shape 5) distribution function with rate ktr = 5 / DTIM.
+ktr_typ <- 5 / 4.49
+erlang <- pgamma(s_typ$time, shape = 5, rate = ktr_typ)
+max_rim_err <- max(abs(s_typ$rim - erlang))
+# With Rim -> 1 the tumor settles where growth balances killing: TS = kg / kkill.
+ts_ss <- 0.076 / 0.00145
+ss_err <- abs(tail(s_typ$tumor_size, 1) / ts_ss - 1)
+c(max_rim_error = max_rim_err, steady_state_rel_error = ss_err)
+stopifnot(max_rim_err < 1e-6, ss_err < 1e-4)
+
+# Results: 'kg ... 0.076 week-1, which corresponds to a tumor doubling time of ~9 weeks'.
+log(2) / 0.076
+stopifnot(abs(log(2) / 0.076 - 9) < 0.5)
+```
+
+## Covariate effects quoted in the Results
+
+The Results quote covariate effects from the full covariate models (Figure 2);
+the packaged models carry the final (backward-eliminated) estimates, so the
+numbers can differ slightly. The kkill effect of IC uses the same coefficient in
+both.
+
+```{r covariate-statements}
+cov_tab <- tibble::tribble(
+  ~effect, ~packaged, ~paper,
+  "kkill at IC 100% vs median 20%", 100 * 1.08 * (1 - 0.20), "+86%",
+  "kkill at baseline SLD 21 mm vs 59.9 mm (fold)", (21 / 59.9)^-1.24, "~3-fold (full model)",
+  "OS hazard at IC 100% vs 20%", 100 * (-0.774) * (1 - 0.20), "-61% (full model)",
+  "OS hazard at TC 100% vs 5%", 100 * (-0.696) * (1 - 0.05), "-54% (full model)",
+  "OS hazard with liver metastasis", 100 * 1.06, "+103% (full model)"
+)
+cov_tab |>
+  dplyr::rename("Effect" = effect, "Packaged model" = packaged, "Paper (Results)" = paper) |>
+  knitr::kable(digits = 2)
+stopifnot(abs(100 * 1.08 * 0.8 - 86) < 1)
+```
+
+## Typical tumor profiles (Figure 1b)
+
+Figure 1b shows three kinds of individual profile: steady progression,
+immediate shrinkage, and delayed response after an initial stable or growing
+phase. The typical patient (median baseline SLD and IC) reproduces the
+immediate and delayed shapes; growth is the typical course with liver
+metastasis, whose higher `kg` raises the steady state above baseline.
+
+```{r fig1b}
+typ_grid <- tidyr::expand_grid(
+  LMET = c(0, 1), MIX_DELAY_KILL = c(0, 1)
+) |>
+  mutate(id = dplyr::row_number(), TUM_SLD = 59.9, PDL1_IC = 20)
+ev_grid <- tidyr::expand_grid(id = typ_grid$id, time = seq(0, 100, by = 1)) |>
+  mutate(evid = 0, amt = 0, cmt = "tumor_size") |>
+  left_join(typ_grid, by = "id")
+s_grid <- muffle_no_eta(as.data.frame(rxode2::rxSolve(mod_tk_typ, ev_grid))) |>
+  select(id, time, tumor_size) |>
+  left_join(typ_grid |> select(id, LMET, MIX_DELAY_KILL), by = "id") |>
+  mutate(
+    class = ifelse(MIX_DELAY_KILL == 1, "delayed killing", "immediate killing"),
+    liver = ifelse(LMET == 1, "liver metastasis", "no liver metastasis")
+  )
+ggplot(s_grid, aes(time, tumor_size, colour = class, linetype = liver)) +
+  geom_line() +
+  labs(x = "Time (weeks)", y = "Sum of longest diameters (mm)",
+       colour = NULL, linetype = NULL,
+       caption = "Typical-value profiles; compare with Figure 1b of Zheng 2018.") +
+  theme_bw()
+```
+
+# Virtual cohort
+
+The paper's simulations resample the study patients; the patient-level data are
+not available, so a cohort of 200 patients is drawn from distributions matched
+to Table 1, independently of each other (Table 1 gives no correlations).
+
+```{r cohort}
+rxode2::rxSetSeed(2018)
+set.seed(2018)
+n_pat <- 200
+rtrunc <- function(n, draw, lo, hi) {
+  x <- draw(n)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- draw(sum(bad))
+  x
+}
+cohort <- tibble(
+  id = seq_len(n_pat),
+  # Log-normal with the Table 1 median and mean.
+  TUM_SLD = rtrunc(n_pat, function(k) rlnorm(k, log(59.9), sqrt(2 * log(72.9 / 59.9))), 16.2, 333),
+  # Beta distributions with means near Table 1 (TC 20.8%, IC 29%) and right skew.
+  PDL1_TUM = 100 * rbeta(n_pat, 0.25, 0.95),
+  PDL1_IC = 100 * rbeta(n_pat, 0.553, 1.355),
+  LDH = rtrunc(n_pat, function(k) rlnorm(k, log(227), sqrt(2 * log(316 / 227))), 89, 4260),
+  # Albumin is drawn in g/dL (Table 1) and stored in g/L.
+  ALB = 10 * rtrunc(n_pat, function(k) rnorm(k, 3.74, 0.529), 2, 4.6),
+  HGB = rtrunc(n_pat, function(k) rnorm(k, 11.3, 1.55), 8, 15.3),
+  LMET = rbinom(n_pat, 1, 0.435),
+  PRIOR_CHEMO_LE3M = rbinom(n_pat, 1, 0.43),
+  MIX_DELAY_KILL = rbinom(n_pat, 1, 1 - 0.489)
+)
+cohort |>
+  summarise(
+    across(c(TUM_SLD, PDL1_TUM, PDL1_IC, LDH, ALB, HGB), median),
+    across(c(LMET, PRIOR_CHEMO_LE3M, MIX_DELAY_KILL), mean)
+  ) |>
+  tidyr::pivot_longer(everything(), names_to = "covariate", values_to = "median_or_fraction") |>
+  knitr::kable(digits = 2)
+```
+
+# Linked simulation: tumor kinetics, then OS and dropout
+
+As in the paper, the tumor kinetic model is solved first (with between-patient
+variability) and its individual prediction of the SLD becomes the time-varying
+covariate `SLD_PRED` of the two hazard models. The predicted progression status
+is evaluated at the protocol scans (weeks 6, 12 and 16, then every 8 weeks),
+with the nadir taken over the earlier scans including baseline, and carried
+forward until the next scan.
+
+```{r linked}
+grid <- seq(0, 104, by = 0.5)
+ev_tk <- tidyr::expand_grid(id = cohort$id, time = grid) |>
+  mutate(evid = 0, amt = 0, cmt = "tumor_size") |>
+  left_join(cohort, by = "id")
+s_tk <- as.data.frame(rxode2::rxSolve(mod_tk, ev_tk))
+pred <- s_tk |> select(id, time, SLD_PRED = tumor_size)
+
+scans <- c(0, 6, 12, 16, seq(24, 104, by = 8))
+prog <- pred |>
+  filter(time %in% scans) |>
+  group_by(id) |>
+  arrange(time, .by_group = TRUE) |>
+  mutate(
+    nadir = lag(cummin(SLD_PRED), default = first(SLD_PRED)),
+    PROGRESSION_SLD = as.integer(time > 0 & SLD_PRED > 1.2 * nadir & SLD_PRED - nadir > 5),
+    switched = PROGRESSION_SLD == 1 & lag(PROGRESSION_SLD, default = 0L) == 0
+  ) |>
+  # The predicted SLD switches to progression at most once per patient; 999
+  # stands for never (the term is multiplied by PROGRESSION_SLD = 0).
+  mutate(T_PROGRESSION = if (any(switched)) max(time[switched]) else 999) |>
+  ungroup()
+
+haz_data <- pred |>
+  left_join(prog |> select(id, time, PROGRESSION_SLD), by = c("id", "time")) |>
+  group_by(id) |>
+  tidyr::fill(PROGRESSION_SLD) |>
+  ungroup() |>
+  left_join(distinct(prog, id, T_PROGRESSION), by = "id") |>
+  left_join(cohort, by = "id") |>
+  mutate(evid = 0, amt = 0)
+
+s_os <- muffle_no_eta(as.data.frame(rxode2::rxSolve(mod_os, mutate(haz_data, cmt = "cumhaz_os"))))
+s_dr <- muffle_no_eta(as.data.frame(rxode2::rxSolve(mod_dr, mutate(haz_data, cmt = "cumhaz_drop"))))
+```
+
+## Overall survival (Figure 4b)
+
+The population survival curve is the mean of the patients' survival
+probabilities, the expected Kaplan-Meier curve without censoring. The observed
+values below were read from the Kaplan-Meier curve of Figure 4b by the
+maintainers and are approximate.
+
+```{r fig4b}
+km <- s_os |>
+  group_by(time) |>
+  summarise(sur = mean(sur), .groups = "drop")
+obs_fig4b <- tibble(time = c(15, 30, 50, 75, 90), observed = c(0.75, 0.60, 0.57, 0.50, 0.35))
+km |>
+  filter(time %in% obs_fig4b$time) |>
+  left_join(obs_fig4b, by = "time") |>
+  dplyr::rename("Week" = time, "Simulated OS" = sur, "Observed (Figure 4b, approximate)" = observed) |>
+  knitr::kable(digits = 2)
+ggplot(km, aes(time, sur)) +
+  geom_line() +
+  geom_point(data = obs_fig4b, aes(time, observed), shape = 1, size = 2) +
+  coord_cartesian(xlim = c(0, 100), ylim = c(0, 1)) +
+  labs(x = "Time (weeks)", y = "Probability of survival",
+       caption = "Line: simulated cohort; circles: read from Figure 4b of Zheng 2018.") +
+  theme_bw()
+```
+
+## One-year survival by subgroup (Figure 5, bottom)
+
+```{r fig5-os}
+os52 <- s_os |>
+  filter(time == 52) |>
+  select(id, sur) |>
+  left_join(cohort, by = "id")
+os_sub <- bind_rows(
+  tibble(subgroup = "All subjects", os = mean(os52$sur), n = nrow(os52), fig5 = 0.52),
+  tibble(subgroup = "No liver metastasis", os = mean(os52$sur[os52$LMET == 0]), n = sum(os52$LMET == 0), fig5 = 0.68),
+  tibble(subgroup = "Liver metastasis", os = mean(os52$sur[os52$LMET == 1]), n = sum(os52$LMET == 1), fig5 = 0.32),
+  tibble(subgroup = "IC >= 25%", os = mean(os52$sur[os52$PDL1_IC >= 25]), n = sum(os52$PDL1_IC >= 25), fig5 = 0.62),
+  tibble(subgroup = "IC >= 75%", os = mean(os52$sur[os52$PDL1_IC >= 75]), n = sum(os52$PDL1_IC >= 75), fig5 = 0.84)
+)
+os_sub |>
+  dplyr::rename("Subgroup" = subgroup, "Simulated 1-year OS" = os, "N" = n,
+                "Simulated in Figure 5 (approximate)" = fig5) |>
+  knitr::kable(digits = 2)
+
+# Centre of the distribution, robust to the cohort draw. A hazard read per day
+# instead of per week, or albumin entered in g/dL against a g/L median, moves
+# the one-year survival by far more than 10 points.
+stopifnot(
+  abs(mean(os52$sur) - 0.52) < 0.10,
+  mean(os52$sur[os52$LMET == 0]) - mean(os52$sur[os52$LMET == 1]) > 0.15
+)
+```
+
+## Tumor shrinkage and dropout (Figure 5, top; Figure 4c)
+
+Each patient's dropout time is drawn from the dropout model's survival
+function, and the best percent change in SLD is taken over the scans before
+dropout (two years at most); patients who leave before their first scan count
+as non-responders. The predicted SLD is used without residual error.
+
+```{r fig5-response}
+u_drop <- tibble(id = cohort$id, u = runif(n_pat))
+drop_time <- s_dr |>
+  select(id, time, sur) |>
+  left_join(u_drop, by = "id") |>
+  group_by(id) |>
+  summarise(t_drop = if (any(sur <= u)) min(time[sur <= u]) else Inf, .groups = "drop")
+best <- pred |>
+  filter(time %in% setdiff(scans, 0)) |>
+  left_join(drop_time, by = "id") |>
+  filter(time <= t_drop) |>
+  left_join(cohort |> select(id, TUM_SLD, LMET, PDL1_IC), by = "id") |>
+  group_by(id, LMET, PDL1_IC) |>
+  summarise(best_pct = min(100 * (SLD_PRED / TUM_SLD - 1)), .groups = "drop")
+# Patients who leave before their first scan count as non-responders.
+best_all <- cohort |>
+  select(id, LMET) |>
+  left_join(best |> select(id, best_pct), by = "id") |>
+  mutate(responder = !is.na(best_pct) & best_pct < -30)
+resp <- bind_rows(
+  tibble(subgroup = "All subjects", rate = mean(best_all$responder), fig5 = 0.36),
+  tibble(subgroup = "No liver metastasis", rate = mean(best_all$responder[best_all$LMET == 0]), fig5 = 0.47),
+  tibble(subgroup = "Liver metastasis", rate = mean(best_all$responder[best_all$LMET == 1]), fig5 = 0.21)
+)
+resp |>
+  dplyr::rename("Subgroup" = subgroup, "Simulated fraction with > 30% shrinkage" = rate,
+                "Simulated in Figure 5 (approximate)" = fig5) |>
+  knitr::kable(digits = 2)
+c(patients_with_a_scan = nrow(best),
+  dropped_out_within_1_year = mean(drop_time$t_drop <= 52))
+
+stopifnot(abs(mean(best_all$responder) - 0.36) < 0.15)
+```
+
+```{r fig4c}
+show_ids <- cohort$id[1:60]
+pred |>
+  filter(id %in% show_ids, time %in% scans) |>
+  left_join(drop_time, by = "id") |>
+  filter(time <= t_drop) |>
+  left_join(cohort |> select(id, TUM_SLD), by = "id") |>
+  ggplot(aes(time, 100 * (SLD_PRED / TUM_SLD - 1), group = id)) +
+  geom_line(alpha = 0.6) +
+  labs(x = "Time (weeks)", y = "% change in tumor size",
+       caption = "60 simulated patients, censored at dropout; compare with Figure 4c.") +
+  theme_bw()
+```
+
+# The delay function as printed and as packaged
+
+Supplement 1 writes the delay chain as `R0' = -ktr * R0`, `Ri' = ktr * (R(i-1) - Ri)`,
+with `R0(0) = 1` and `Rim(t) = R4(t)`. That `R4` is a pulse: it rises to a peak
+of about 0.2 and returns to 0, so killing would switch off and every
+delayed-class tumor would regrow without bound. The Methods state that the model
+reaches "a steady-state tumor size as the competition between tumor growth and
+killing reaches an equilibrium", and the Results that no regrowth after
+regression was seen. The packaged model therefore uses the cumulative response
+of the same five stages, `Rim = 1 - (R0 + ... + R4)`, which rises from 0 to 1
+with mean delay `5 / ktr = DTIM`.
+
+```{r rim-printed}
+ktr <- 5 / 4.49
+tt <- seq(0, 100, by = 0.5)
+rim_printed <- dpois(4, ktr * tt) # R4(t) = (ktr t)^4 / 4! * exp(-ktr t)
+rim_packaged <- pgamma(tt, shape = 5, rate = ktr)
+lit <- rxode2::rxode2({
+  rim_p <- (ktr * t)^4 / 24 * exp(-ktr * t)
+  d/dt(ts) <- kg * ts - kkill * ts^2 * rim_p
+})
+s_lit <- as.data.frame(rxode2::rxSolve(
+  lit, params = c(ktr = ktr, kg = 0.076, kkill = 0.00145),
+  inits = c(ts = 59.9), events = rxode2::et(tt)
+))
+c(peak_of_printed_rim = max(rim_printed),
+  printed_ts_week100 = tail(s_lit$ts, 1),
+  packaged_ts_week100 = s_typ$tumor_size[s_typ$time == 100])
+```
+
+# NCA
+
+The models describe tumor size and event hazards, not drug concentrations, and
+contain no PK; non-compartmental analysis does not apply. Validation uses the
+closed-form checks and the comparisons with Figures 1b, 4 and 5 above.
+
+# Assumptions and deviations
+
+* **Delay function.** The supplement's `Rim(t) = R4(t)` is read as a misprint
+  for the cumulative five-stage response (previous section). The cumulative
+  form reproduces the steady state, the absence of regrowth and the one-year
+  survival of Figure 5; the printed form does not.
+* **Mixture.** The NONMEM `$MIXTURE` on the delay time is carried by the
+  covariate `MIX_DELAY_KILL` (1 = delayed killing), drawn per patient as
+  Bernoulli(0.511) in simulations. The between-patient variability of `DTIM`
+  only acts in that class.
+* **kkill-DTIM covariance.** Table 2 reports the kg-kkill and kg-DTIM
+  covariances only; the kkill-DTIM covariance is fixed to 0 (Table S3 also
+  lists only these two covariances).
+* **Typical growth rate.** The Results call 0.076 1/week the growth rate of a
+  patient "with liver metastasis", but the Table 2 equation
+  `kg = kg,TV * (1 + 0.616 * LM)` makes it the value without liver metastasis;
+  the equation is followed.
+* **Residual error.** Table 2 gives the additive error as 3.6 with unit mm, so
+  it is used as a standard deviation.
+* **Doubled minus signs.** Table S1 prints the albumin and hemoglobin exponents
+  as "--1.83" and "--2.48"; their bootstrap intervals (-3.28 to -0.345 and
+  -4.61 to -0.723) show they are negative.
+* **Units.** Hazards are per week, the time unit of Table 2 and of the scan
+  schedule. Albumin is in g/L in the model (canonical unit), so the median is
+  38.1 g/L, equal to the paper's 3.81 g/dL. PD-L1 scores are supplied in percent
+  and converted to fractions in the model; IC 100% then raises kkill by 86% as
+  the Results state.
+* **Missing PD-L1.** TC was missing in 14 and IC in 40 of 186 patients; the
+  paper does not say how they were handled. Set a missing value to the median
+  (TC 5, IC 20), which gives no effect.
+* **Progression covariates.** `PD(t_prev)` is evaluated at the protocol scans
+  and carried forward; `TPD` counts from the scan at which the predicted status
+  switched to 1. These follow the Methods text; the code was not published.
+* **Placeholder residuals.** `addSd_sur` in the OS and dropout files is not from
+  the paper; it only lets nlmixr2 accept the probability outputs.
+* **Virtual cohort.** Covariates are drawn independently from distributions
+  matched to Table 1, with 200 patients and no parameter uncertainty. The paper
+  resampled the actual patients (500 patients per trial, 500 trials, with
+  bootstrap uncertainty), so subgroup values here are noisier and the
+  correlations among covariates (for example between liver metastasis and
+  tumor size) are absent.
+* **Errata.** No erratum or correction was found (Europe PMC, checked
+  2026-12-31).

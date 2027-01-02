@@ -52,8 +52,8 @@ below collects them for review.
 | `lvmax` (Vmax)       | `log(1.55)` ug/hr | Table 2 |
 | `lkm` (Km)           | `log(0.567)` ng/mL | Table 2 (reported 567 pg/mL; expressed in ng/mL for unit-consistency with Cc = central/vc) |
 | `lkamax` (ka_max)    | `log(12.8)` 1/hr | Table 2 (RSE 42.5%) |
-| `lkmka` (Km_ka)      | `log(16.9)` ug   | Table 2 |
-| `ttau` (tau)         | `fixed(1.35)` hr | p. 520 Results (zero-order absorption duration fixed) |
+| `lkm_absorption` (Km_ka)      | `log(16.9)` ug   | Table 2 |
+| `d1` (tau)         | `fixed(1.35)` hr | p. 520 Results (zero-order absorption duration fixed) |
 | `fdepot` (F)         | `fixed(1)`       | p. 520 Results (absolute bioavailability not identifiable) |
 | `logitfr` (fr)       | `logit(0.628)`   | Table 2 |
 | `etalcl` IIV         | `log(1 + 0.339^2)` | Table 2: CV Cl_int = 33.9% |
@@ -278,7 +278,7 @@ dplyr::left_join(published, nca_typical_tbl, by = "treatment") |>
 
 - The source column `DVID` (character-valued: `"study1"` / `"study5"` /
   `"otherStudy"`) was split into two binary indicators (`STUDY1`, `STUDY5`)
-  per the nlmixr2lib `covariate-columns.md` register. `STUDY1 = STUDY5 = 0`
+  per the nlmixr2lib `data-raw/registers/covariates/` register. `STUDY1 = STUDY5 = 0`
   selects the pooled-other residual error.
 - `Km` was reported in the paper as 567 pg/mL. In the model it is encoded in
   ng/mL (0.567) to remain unit-consistent with `Cc = central / vc` (ug/L =

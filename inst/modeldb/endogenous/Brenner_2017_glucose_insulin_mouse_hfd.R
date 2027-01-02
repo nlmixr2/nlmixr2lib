@@ -30,7 +30,14 @@ Brenner_2017_glucose_insulin_mouse_hfd <- function() {
   )
   vignette <- "Brenner_2017_glucose_insulin"
 
-  paper_specific_parameters <- c("lipi", "lk3")
+  paper_specific_parameters <- c(
+    "lthreshold_insulin_liver",
+    "lk_uptake_glucose_insulin_independent",
+    "lk_hepatic_glucose",
+    "lk_depot_ip_glucose",
+    "lk_secretion_insulin",
+    "lk_uptake_glucose_insulin_dependent"
+  )
   units <- list(
     time = "min",
     dosing = "mg",
@@ -97,13 +104,13 @@ Brenner_2017_glucose_insulin_mouse_hfd <- function() {
     # mice; all positive quantities stored on the log scale).
     # -------------------------------------------------------------------------
     lrbase_insulin <- log(790.95)        ; label("Basal plasma insulin concentration at t = 0 (pmol/L)")                                    # Table 2 HFD, row 'Basal Insulin': 790.95 +/- 83.65 pmol/L
-    lipi           <- log(850.37)        ; label("Plasma insulin threshold where liver switches from glucose release to uptake Ipi (pmol/L)") # Table 2 HFD, row 'IPI': 850.37 +/- 105.13 pmol/L
-    lk0            <- log(0.611)         ; label("Rate constant of glucose entering blood from peritoneal cavity k0 (1/(dL*min))")           # Table 2 HFD, row 'K0': 0.611 +/- 0.049 dL^-1 min^-1
-    lk1            <- log(0.665)         ; label("Rate constant of pancreatic insulin secretion k1 (pmol*dL/(min*mg*L))")                   # Table 2 HFD, row 'K1': 0.665 +/- 0.086 pmol dL min^-1 mg^-1 L^-1
-    lk2            <- log(0.01)          ; label("Rate constant of insulin-dependent glucose transfer to tissues k2 (mg*L/(dL*min*pmol))")  # Table 2 HFD, row 'K2': 0.01 +/- 0.003 mg L dL^-1 min^-1 pmol^-1
-    lk3            <- log(8.561)         ; label("Rate constant of insulin-independent glucose transfer to tissues k3 (mg/(dL*min))")       # Table 2 HFD, row 'K3': 8.561 +/- 0.443 mg dL^-1 min^-1
-    lk4            <- log(0.029)         ; label("Rate constant of hepatic glucose transfer k4 (mg*L/(dL*min*pmol))")                       # Table 2 HFD, row 'K4': 0.029 +/- 0.006 mg L dL^-1 min^-1 pmol^-1
-    lk6            <- log(0.508)         ; label("Rate constant of insulin clearance from blood k6 (1/min)")                                # Table 2 HFD, row 'K6': 0.508 +/- 0.067 min^-1
+    lthreshold_insulin_liver           <- log(850.37)        ; label("Plasma insulin threshold where liver switches from glucose release to uptake Ipi (pmol/L)") # Table 2 HFD, row 'IPI': 850.37 +/- 105.13 pmol/L
+    lk_depot_ip_glucose            <- log(0.611)         ; label("Rate constant of glucose entering blood from peritoneal cavity k0 (1/(dL*min))")           # Table 2 HFD, row 'K0': 0.611 +/- 0.049 dL^-1 min^-1
+    lk_secretion_insulin            <- log(0.665)         ; label("Rate constant of pancreatic insulin secretion k1 (pmol*dL/(min*mg*L))")                   # Table 2 HFD, row 'K1': 0.665 +/- 0.086 pmol dL min^-1 mg^-1 L^-1
+    lk_uptake_glucose_insulin_dependent            <- log(0.01)          ; label("Rate constant of insulin-dependent glucose transfer to tissues k2 (mg*L/(dL*min*pmol))")  # Table 2 HFD, row 'K2': 0.01 +/- 0.003 mg L dL^-1 min^-1 pmol^-1
+    lk_uptake_glucose_insulin_independent            <- log(8.561)         ; label("Rate constant of insulin-independent glucose transfer to tissues k3 (mg/(dL*min))")       # Table 2 HFD, row 'K3': 8.561 +/- 0.443 mg dL^-1 min^-1
+    lk_hepatic_glucose            <- log(0.029)         ; label("Rate constant of hepatic glucose transfer k4 (mg*L/(dL*min*pmol))")                       # Table 2 HFD, row 'K4': 0.029 +/- 0.006 mg L dL^-1 min^-1 pmol^-1
+    lkel_insulin            <- log(0.508)         ; label("Rate constant of insulin clearance from blood k6 (1/min)")                                # Table 2 HFD, row 'K6': 0.508 +/- 0.067 min^-1
     lka            <- log(0.042)         ; label("Rate constant of glucose leaving peritoneal cavity ka (1/min)")                           # Table 2 HFD, row 'Ka': 0.042 +/- 0.012 min^-1
   })
 
@@ -111,13 +118,13 @@ Brenner_2017_glucose_insulin_mouse_hfd <- function() {
     # Back-transformed positive parameters.
     rbase_glucose <- exp(lrbase_glucose)
     rbase_insulin <- exp(lrbase_insulin)
-    ipi           <- exp(lipi)
-    k0            <- exp(lk0)
-    k1            <- exp(lk1)
-    k2            <- exp(lk2)
-    k3            <- exp(lk3)
-    k4            <- exp(lk4)
-    k6            <- exp(lk6)
+    threshold_insulin_liver           <- exp(lthreshold_insulin_liver)
+    k_depot_ip_glucose            <- exp(lk_depot_ip_glucose)
+    k_secretion_insulin            <- exp(lk_secretion_insulin)
+    k_uptake_glucose_insulin_dependent            <- exp(lk_uptake_glucose_insulin_dependent)
+    k_uptake_glucose_insulin_independent            <- exp(lk_uptake_glucose_insulin_independent)
+    k_hepatic_glucose            <- exp(lk_hepatic_glucose)
+    kel_insulin            <- exp(lkel_insulin)
     ka            <- exp(lka)
 
     # Brenner 2017 Eqs. (1)-(3) (adopted from Lombarte et al. 2013):
@@ -125,8 +132,8 @@ Brenner_2017_glucose_insulin_mouse_hfd <- function() {
     #   dI/dt =  k1 * G - k6 * I                         (Eq. 2; pmol/(L*min))
     #   dD/dt = -ka * D                                  (Eq. 3; mg/min)
     d/dt(depot_ip) <- -ka * depot_ip
-    d/dt(glucose)  <- -k4 * (insulin - ipi) - k2 * insulin - k3 + k0 * depot_ip
-    d/dt(insulin)  <-  k1 * glucose - k6 * insulin
+    d/dt(glucose)  <- -k_hepatic_glucose * (insulin - threshold_insulin_liver) - k_uptake_glucose_insulin_dependent * insulin - k_uptake_glucose_insulin_independent + k_depot_ip_glucose * depot_ip
+    d/dt(insulin)  <-  k_secretion_insulin * glucose - kel_insulin * insulin
 
     # Initial conditions at t = 0 (pre-IPGTT 5-h fasted state).
     # Note: Arena/OptQuest fitted the 9 individual-mouse parameters without

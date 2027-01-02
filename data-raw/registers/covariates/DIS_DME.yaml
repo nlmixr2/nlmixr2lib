@@ -24,7 +24,7 @@ notes: 'The complement is a specific other disease (nAMD), not a healthy or pool
   of this one. Distinct from `DIS_DIAB`, the diabetes-mellitus comorbidity indicator:
   every DME patient is diabetic, but `DIS_DIAB` contrasts diabetic with non-diabetic
   subjects and says nothing about the eye. A paper that estimates one parameter per
-  disease names it with the `dme` / `namd` stratum levels (parameter-names.md); a
+  disease names it with the `dme` / `namd` stratum levels (data-raw/registers/parameters/); a
   paper that estimates an nAMD value and a DME effect uses `cov_dme_<param>`.'
 gloss: canonical for diabetic macular edema (vs neovascular age-related macular degeneration)
   indicator

@@ -8,7 +8,7 @@ role: 'Log-transformed baseline hazard (1/time) of a parametric time-to-event su
   time dependence; Weibull or Gompertz shapes add their own shape parameter. Inside
   `model()` the bare name is `haz_base`. An event suffix (`lhaz_base_os`, `lhaz_base_pfs`,
   `lhaz_base_hold`) names which event the hazard belongs to, and a period suffix (`lhaz_base_p1`)
-  names one piece of a piecewise-constant baseline. A Weibull scale parameter is `llam_haz`,
+  names one piece of a piecewise-constant baseline. A Weibull scale parameter is `lhaz_rate`,
   not this.'
 source_aliases:
 - alias: lambda
@@ -46,6 +46,12 @@ example_models:
 - DAgate_2021_bph_aurs_mbma.R
 - Tan_2025_pazopanib_livertox.R
 - Chigutsa_2026_abemaciclib.R
+- GarciaCremades_2022_hiv_iprex.R
+- GarciaCremades_2022_hiv_voice.R
+- GarciaCremades_2022_hiv_partners_prep.R
+- GarciaCremades_2022_hiv_bts.R
+- GarciaCremades_2022_hiv_tdf2.R
+- Yin_2021_pexidartinib_alt.R
 notes: 'Preferred over `llambda0_<event>`, because `llambda0` already has a non-hazard
   meaning in shipped models. The cumulative hazard it feeds is the `cumhaz` state.
   A model with more than one event type suffixes the event (`lhaz_base_os`, `lhaz_base_pfs`,
@@ -56,5 +62,74 @@ notes: 'Preferred over `llambda0_<event>`, because `llambda0` already has a non-
   and a piecewise-constant hazard over consecutive time windows (`lhaz_base_p1`, `lhaz_base_p2`,
   `lhaz_base_p3`, `Sheng_2026_sugemalimab_pfs_bicr.R`, `Sheng_2026_sugemalimab_pfs_inv.R`).
   Not `llambda0_`, which `Fan_2026` uses for a zero-order thymic output.'
+former_names:
+- name: lambda0
+  now: haz_base
+  models: 1
+  step: one-meaning
+- name: lbase
+  now: lhaz_base
+  models: 4
+  step: one-meaning
+- name: llambda
+  now: lhaz_base
+  models: 3
+  step: one-meaning
+- name: llambda0
+  now: lhaz_base
+  models: 2
+  step: one-meaning
+- name: b0
+  now: lhaz_base
+  models: 2
+  step: numbered-series
+- name: llambda0_drop
+  now: lhaz_base_drop
+  models: 1
+  step: greek-letters
+- name: llambda0_pfs
+  now: lhaz_base_pfs
+  models: 1
+  step: greek-letters
+- name: lh1
+  now: lhaz_base_day0to5
+  models: 1
+  step: short-names
+- name: lh2
+  now: lhaz_base_day5to8
+  models: 1
+  step: short-names
+- name: lh3
+  now: lhaz_base_day8to25
+  models: 1
+  step: short-names
+- name: lh4
+  now: lhaz_base_day25to100
+  models: 1
+  step: short-names
+- name: lh5
+  now: lhaz_base_day100plus
+  models: 1
+  step: short-names
+- name: lhaz0_drug
+  now: lhaz_base_drug
+  models: 1
+  step: short-stems
+- name: lhaz0_placebo
+  now: lhaz_base_placebo
+  models: 1
+  step: short-stems
+- name: logithaz0
+  now: logithaz_base
+  models: 1
+  step: short-stems
+- name: llam_ev1
+  now: lhaz_base_ev1
+  models: 1
+  step: greek-abbreviations
+- name: llam_ev2
+  now: lhaz_base_ev2
+  models: 1
+  step: greek-abbreviations
 gloss: canonical log-transformed baseline hazard of a time-to-event model
 section: Paper-named mechanistic parameters

@@ -108,6 +108,8 @@ DeJongh_2025_azd7648_olaparib_xenograft_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lcmd50")
+
   ini({
     # ==================================================================
     # PHARMACOKINETICS -- carried over as FIXED typical values.

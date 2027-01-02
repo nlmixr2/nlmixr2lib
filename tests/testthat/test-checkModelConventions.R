@@ -286,20 +286,13 @@ test_that("no template in the library reads a symbol it never defines", {
   # references, and parsing all of it would take minutes, so the files are
   # scanned as text and only the templates are parsed.
   skip_on_cran()
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
-  fileLines <- lapply(files, readLines, warn = FALSE)
-  isTemplate <- vapply(
-    fileLines,
-    function(x) any(grepl('^\\s*reference\\s*<-\\s*"nlmixr2lib template"', x)),
-    logical(1)
-  )
+  ln <- .modelLines()
+  templates <- unique(ln$model[grepl('^\\s*reference\\s*<-\\s*"nlmixr2lib template"', ln$text)])
   # A template whose reference line is written another way (single quotes,
   # `=`, a line break) would fail the pattern and drop out of the loop below
   # unnoticed, so every file that names the reference must have matched it.
-  mentions <- vapply(fileLines, function(x) any(grepl("nlmixr2lib template", x, fixed = TRUE)), logical(1))
-  expect_identical(basename(files[mentions & !isTemplate]), character(0))
-  templates <- sub("[.]R$", "", basename(files[isTemplate]))
+  mentions <- unique(ln$model[grepl("nlmixr2lib template", ln$text, fixed = TRUE)])
+  expect_identical(setdiff(mentions, templates), character(0))
   # Update this count when a template is added or removed.
   expect_identical(length(templates), 44L)
   for (nm in templates) {
@@ -595,7 +588,7 @@ test_that("iterating with no argument returns stacked data.frame with model colu
   )
 })
 
-test_that("canonical covariates are parsed from inst/references/covariate-columns.md", {
+test_that("the canonical covariates carry the ratified names and source aliases", {
   canon <- nlmixr2lib:::.loadCanonicalCovariates()
   expect_true(length(canon) > 30)
   expect_true(all(
@@ -851,7 +844,7 @@ test_that("numbered precursor/lat chains are accepted", {
 
 test_that("every blessed chain prefix accepts numbered members and the register documents the same regex", {
   # `compartmentRegex` is the ONLY thing that clears the "Compartment 'x1' is
-  # not a canonical name" warning for a numbered chain -- a compartment-names.md
+  # not a canonical name" warning for a numbered chain -- a data-raw/registers/compartments/
   # entry alone does nothing. Ratifying a chain canonical is therefore two edits
   # (the regex in R, the documentation in the register) and they silently drift.
   # This test enumerates the prefixes out of the regex itself, so a newly
@@ -890,7 +883,7 @@ test_that("every blessed chain prefix accepts numbered members and the register 
   expect_false(nlmixr2lib:::.matchesCompartment("effect_slow", conv))
 
   # The register's documented regex must be byte-identical to the R constant.
-  md <- readLines(nlmixr2lib:::.compartmentNamesPath(), warn = FALSE)
+  md <- nlmixr2lib:::.registerData("compartmentRegister")$preamble
   bullet <- grep("^- `compartmentRegex = ", md, value = TRUE)
   expect_length(bullet, 1L)
   documented <- sub("^- `compartmentRegex = \"(.*?)\"`.*$", "\\1", bullet, perl = TRUE)
@@ -918,7 +911,7 @@ test_that("vessel-branching generation pools are accepted and bounded", {
   # The single-pool `ec` suffix composes with a bare organ like `vas` does.
   expect_true(nlmixr2lib:::.matchesCompartment("lung_ec", conv))
 
-  md <- readLines(nlmixr2lib:::.compartmentNamesPath(), warn = FALSE)
+  md <- nlmixr2lib:::.registerData("compartmentRegister")$preamble
   bullet <- grep("^- `vascularGenerationRegex = ", md, value = TRUE)
   expect_length(bullet, 1L)
   documented <- sub(
@@ -1413,18 +1406,9 @@ test_that("no model in the database uses a retired parameter name", {
   # Enumerating the map rather than spot-checking, so a newly retired name
   # fails here until every model is migrated (see CLAUDE.md: a contract that
   # quantifies over "every case" needs an enumerating test).
-  conv <- nlmixr2lib:::.nlmixr2libConventions()
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
-  src <- vapply(
-    list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE),
-    function(f) paste(readLines(f, warn = FALSE), collapse = "\n"),
-    character(1)
-  )
-  for (nm in names(conv$renamedParameters)) {
-    pat <- paste0("(^|[^A-Za-z0-9._])", nm, "[[:space:]]*<-")
-    expect_equal(sum(grepl(pat, src)), 0L, info = paste("retired name still used:", nm))
-  }
+  retired <- names(nlmixr2lib:::.nlmixr2libConventions()$renamedParameters)
+  used <- .modelAssignedNames(retired)
+  expect_identical(paste0(used$model, ": ", used$name, recycle0 = TRUE), character(0))
 })
 
 # ---- Issue #479: label claims "fixed" while the parameter is estimable -------
@@ -1738,16 +1722,9 @@ test_that("no model carries the retired lcl_time_max spelling", {
   # Retired 2026-12-01 in favour of `cl_time_max` (signed, bare) or
   # `lcl_time_emax` (log of the positive magnitude). Enumerates the model
   # sources so a new extraction that copies the old spelling fails here.
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
-  offenders <- character(0)
-  for (f in list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)) {
-    src <- readLines(f, warn = FALSE)
-    if (any(grepl("(^|[^A-Za-z0-9._])(eta)?lcl_time_max([^A-Za-z0-9._]|$)", src))) {
-      offenders <- c(offenders, basename(f))
-    }
-  }
-  expect_equal(offenders, character(0))
+  ln <- .modelLinesWith("lcl_time_max")
+  hit <- grepl("(^|[^A-Za-z0-9._])(eta)?lcl_time_max([^A-Za-z0-9._]|$)", ln$text)
+  expect_equal(unique(ln$model[hit]), character(0))
 })
 
 test_that("the retired lcl_time_max is an error that names both replacements", {
@@ -1996,42 +1973,27 @@ test_that("a linear-in-time clearance with a covariate-style slope name is flagg
 test_that("no model in the database still uses a pre-#481 time-varying clearance name", {
   # Enumerating rather than spot-checking: a newly added model that reuses the
   # old spellings fails here until it is migrated.
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
-  offenders <- character(0)
-  for (f in list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)) {
-    lines <- readLines(f, warn = FALSE)
-    start <- grep("^\\s*model\\(\\{", lines)
-    if (!length(start)) {
-      next
-    }
-    for (ln in lines[seq(start[1], length(lines))]) {
-      if (!grepl(nlmixr2lib:::.clearanceLhsPattern, ln)) {
-        next
-      }
-      rhs <- sub("#.*$", "", sub("^[^<]*<-", "", ln))
-      rhs <- gsub('"[^"]*"', "", rhs)
-      if (!grepl(nlmixr2lib:::.bareTimePattern, rhs, perl = TRUE)) {
-        next
-      }
-      # Same constant the checker uses, NOT a copy of its literal: when these
-      # were two literals, ratifying a new canonical updated one and left this
-      # test flagging the model that founded it.
-      if (grepl(nlmixr2lib:::.timeVaryingClearanceAcceptPattern, rhs)) {
-        next
-      }
-      offenders <- c(offenders, basename(f))
-    }
-  }
+  ln <- .modelLinesWith(c("cl", "<-"))
+  i <- grep(nlmixr2lib:::.clearanceLhsPattern, ln$text)
+  start <- .modelBlockStart("model")[ln$model[i]]
+  i <- i[!is.na(start) & ln$line[i] >= start]
+  rhs <- sub("#.*$", "", sub("^[^<]*<-", "", ln$text[i]))
+  rhs <- gsub('"[^"]*"', "", rhs)
+  # Same constant the checker uses, NOT a copy of its literal: when these
+  # were two literals, ratifying a new canonical updated one and left this
+  # test flagging the model that founded it.
+  hit <- grepl(nlmixr2lib:::.bareTimePattern, rhs, perl = TRUE) &
+    !grepl(nlmixr2lib:::.timeVaryingClearanceAcceptPattern, rhs)
+  offenders <- ln$model[i][hit]
   # The deliberate exclusions are a different structure (diurnal cosine,
   # circadian clock offset, a lag state). The two lag-state files share
   # `clag_p_b_co2 <- lagState(t, ...)`, the delayed brain-CO2 lookup of the
   # Mann 2022 central chemoreflex.
   allowed <- c(
-    "Bienczak_2016_nevirapine.R",
-    "Chakravartula_2024_fentanyl_pediatric.R",
-    "Hayashi_1998_epoetinBeta.R",
-    "Mann_2022_respiratory_physiology.R"
+    "Bienczak_2016_nevirapine",
+    "Chakravartula_2024_fentanyl_pediatric",
+    "Hayashi_1998_epoetinBeta",
+    "Mann_2022_respiratory_physiology"
   )
   expect_equal(sort(unique(setdiff(offenders, allowed))), character(0))
 })
@@ -2119,17 +2081,10 @@ test_that("provenance kept alongside fixed() is not flagged as redundant", {
 
 test_that("no model in the database repeats fixed() in its label", {
   # Enumerating: the database was cleaned in one pass, so any hit is new.
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
   pat <- paste0("<-\\s*fixed\\(.*\\)\\s*;\\s*label\\(\"[^\"]*", "\\bfixed(?![- ](?:effects?|dose|dosing))\\b")
-  offenders <- character(0)
-  for (f in list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)) {
-    src <- readLines(f, warn = FALSE)
-    if (any(grepl(pat, src, perl = TRUE, ignore.case = TRUE))) {
-      offenders <- c(offenders, basename(f))
-    }
-  }
-  expect_equal(sort(offenders), character(0))
+  ln <- .modelLinesWith("<-")
+  hit <- grepl(pat, ln$text, perl = TRUE, ignore.case = TRUE)
+  expect_equal(unique(ln$model[hit]), character(0))
 })
 
 
@@ -2217,21 +2172,17 @@ test_that("generic models' placeholder units are exempt", {
 
 test_that("no model in the database uses a non-canonical unit spelling", {
   # Enumerating: a newly added model with time = "hour" fails here.
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
   conv <- nlmixr2lib:::.nlmixr2libConventions()
   bad <- character(0)
-  for (f in list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)) {
-    src <- paste(readLines(f, warn = FALSE), collapse = "\n")
-    for (fld in c("time", "dosing")) {
-      map <- if (fld == "time") conv$timeUnitSpellings else conv$doseUnitSpellings
-      m <- regmatches(src, regexpr(sprintf('%s\\s*=\\s*"[^"]*"', fld), src))
-      if (!length(m)) {
-        next
-      }
-      val <- sub('.*"([^"]*)".*', "\\1", m)
-      if (tolower(val) %in% names(map)) bad <- c(bad, paste0(basename(f), ": ", fld, "=", val))
-    }
+  for (fld in c("time", "dosing")) {
+    ln <- .modelLinesWith(c(fld, "="))
+    map <- if (fld == "time") conv$timeUnitSpellings else conv$doseUnitSpellings
+    m <- regexpr(sprintf('%s\\s*=\\s*"[^"]*"', fld), ln$text)
+    model <- ln$model[m > 0L]
+    val <- sub('.*"([^"]*)".*', "\\1", regmatches(ln$text, m))
+    # The first in each file is the one in `units`.
+    hit <- !duplicated(model) & tolower(val) %in% names(map)
+    bad <- c(bad, paste0(model[hit], ": ", fld, "=", val[hit], recycle0 = TRUE))
   }
   expect_equal(sort(unique(bad)), character(0))
 })
@@ -2251,53 +2202,28 @@ test_that("no ini() line carries a quoted trailing comment rxode2 would promote 
   # so never runs the promotion -- the build goes green while the test suite
   # fails. Moein_2024_apitolisib_human.R hit this on an eta line quoting the
   # Online Resource text. Fix by using single quotes inside the comment.
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
-  bad <- character(0)
-  for (f in list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)) {
-    lines <- readLines(f, warn = FALSE)
-    inIni <- FALSE
-    for (i in seq_along(lines)) {
-      ln <- lines[[i]]
-      if (grepl("^\\s*ini\\(\\{", ln)) {
-        inIni <- TRUE
-        next
-      }
-      if (grepl("^\\s*model\\(\\{", ln)) {
-        inIni <- FALSE
-      }
-      if (!inIni) {
-        next
-      }
-      # A standalone comment line is not attached to a parameter, and a line
-      # that already calls label() is not promoted.
-      if (grepl("^\\s*#", ln)) {
-        next
-      }
-      if (grepl("label(", ln, fixed = TRUE)) {
-        next
-      }
-      # Locate the first # that is not itself inside a string literal.
-      chars <- strsplit(ln, "", fixed = TRUE)[[1]]
-      nq <- 0L
-      hash <- 0L
-      for (k in seq_along(chars)) {
-        if (chars[[k]] == '"') {
-          nq <- nq + 1L
-        } else if (chars[[k]] == "#" && nq %% 2L == 0L) {
-          hash <- k
-          break
-        }
-      }
-      if (hash == 0L) {
-        next
-      }
-      if (grepl('"', substring(ln, hash), fixed = TRUE)) {
-        bad <- c(bad, paste0(basename(f), ":", i))
-      }
-    }
-  }
-  expect_equal(sort(bad), character(0))
+  expect_equal(.promotedQuoteLines(.modelLines()), character(0))
+})
+
+test_that("the quoted-trailing-comment sweep finds the comment rxode2 would promote", {
+  text <- c(
+    "f <- function() {",
+    'x <- 1 # says "before ini"',
+    "  ini({",
+    '    # a whole-line comment says "this"',
+    '    lcl <- 1 # Table 1 says "typical"',
+    '    lvc <- 1; label("Volume (L)") # Table 1 says "typical"',
+    '    lka <- 1 # Table 1',
+    '    s <- "# not a comment" # but this "is"',
+    '    q <- "a # b"',
+    "  })",
+    "  model({",
+    '    cl <- exp(lcl) # says "after ini"',
+    "  })",
+    "}"
+  )
+  ln <- list(text = text, model = rep("M", length(text)), line = seq_along(text))
+  expect_identical(.promotedQuoteLines(ln), c("M:5", "M:8"))
 })
 
 # Within-subject random-effect levels. `etaiov_<param>_<occ>` (inter-occasion)
@@ -2438,90 +2364,6 @@ test_that("an eta_arm_ eta whose parameter has no fixed effect is still flagged"
 })
 
 
-# Reference-register duplicates. The registers resolve in document order,
-# last one wins, so two blocks sharing a name AND a Type silently discard the
-# earlier one. `col`, `mic` and `cloca` each hit this. A name repeated under
-# DIFFERENT Types is deliberate and must not be flagged.
-
-test_that("no register entry is duplicated at the same Type", {
-  # Enumerating: a merge that leaves two same-Type blocks fails here.
-  root <- system.file("references", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "references not installed")
-  issues <- nlmixr2lib:::.referenceDuplicateIssues(
-    Sys.glob(file.path(root, "*.md"))
-  )
-  expect_equal(nrow(issues), 0L)
-})
-
-test_that("two blocks sharing a name and a Type are an error", {
-  tmp <- tempfile(fileext = ".md")
-  on.exit(unlink(tmp), add = TRUE)
-  writeLines(
-    c(
-      "### foo (**canonical foo**)",
-      "- **Type:** compartment",
-      "- **Role:** first.",
-      "",
-      "### foo (**canonical foo again**)",
-      "- **Type:** compartment",
-      "- **Role:** second, silently discarded."
-    ),
-    tmp
-  )
-  issues <- nlmixr2lib:::.referenceDuplicateIssues(tmp)
-  expect_equal(nrow(issues), 1L)
-  expect_equal(issues$severity, "error")
-  expect_equal(issues$category, "reference_duplicate")
-  expect_equal(issues$name, "foo")
-  expect_true(grepl("compartment", issues$message, fixed = TRUE))
-})
-
-test_that("the same name under two different Types is NOT flagged", {
-  # col / complex / dap / lzd / mer / mero / plasma / van are each both a bare
-  # compartment and a metabolite-suffix, on purpose.
-  tmp <- tempfile(fileext = ".md")
-  on.exit(unlink(tmp), add = TRUE)
-  writeLines(
-    c(
-      "### col (**canonical colistin bare drug-state compartment**)",
-      "- **Type:** compartment",
-      "- **Role:** bare state.",
-      "",
-      "### col (**canonical colistin metabolite suffix**)",
-      "- **Type:** metabolite-suffix",
-      "- **Role:** suffix."
-    ),
-    tmp
-  )
-  expect_equal(nrow(nlmixr2lib:::.referenceDuplicateIssues(tmp)), 0L)
-})
-
-test_that("register blocks are parsed with and without the bold parenthetical", {
-  tmp <- tempfile(fileext = ".md")
-  on.exit(unlink(tmp), add = TRUE)
-  writeLines(
-    c(
-      "## A section heading is not an entry",
-      "### bare",
-      "- **Type:** paper-named-param",
-      "",
-      "### withParen (**canonical thing**)",
-      "- **Type:** compartment",
-      "",
-      "### Files using ALB",
-      "(prose heading, no Type line)"
-    ),
-    tmp
-  )
-  b <- nlmixr2lib:::.referenceRegisterBlocks(tmp)
-  expect_true(all(c("bare", "withParen") %in% b$name))
-  expect_equal(b$type[b$name == "bare"], "paper-named-param")
-  expect_equal(b$type[b$name == "withParen"], "compartment")
-  # A prose heading has no Type; it must not collide with other prose headings
-  # on the first word alone.
-  expect_false("Files" %in% b$name)
-})
-
 # nolint end
 
 # Fraction-metabolised pathway family (`fm_<pathway>`). `fm` was registered
@@ -2591,7 +2433,7 @@ test_that("an unregistered pathway is an error pointing at the register", {
   expect_equal(nrow(issues), 1L)
   expect_equal(issues$severity, "error")
   expect_equal(issues$name, "fm_notapathway")
-  expect_true(grepl("parameter-names.md", issues$suggestion, fixed = TRUE))
+  expect_true(grepl("data-raw/registers/parameters/", issues$suggestion, fixed = TRUE))
   # No near-miss exists, so it must not invent one.
   expect_false(grepl("Rename to", issues$suggestion, fixed = TRUE))
 })
@@ -2650,21 +2492,13 @@ test_that("no model in the database binds an unregistered fm_ parameter", {
   # Enumerating: a newly added model using a new or respelled pathway fails
   # here. The candidate set is derived from the tree rather than listed, so a
   # new model file is picked up without editing this test.
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
   conv <- nlmixr2lib:::.nlmixr2libConventions()
-  files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
-  candidates <- Filter(
-    function(f) {
-      any(grepl("\\bfm_[A-Za-z0-9_]+", readLines(f, warn = FALSE), perl = TRUE))
-    },
-    files
-  )
+  ln <- .modelLines()
+  candidates <- unique(ln$model[grepl("\\bfm_[A-Za-z0-9_]+", ln$text, perl = TRUE)])
   # If this drops to zero the test has stopped testing anything.
   expect_gte(length(candidates), 1L)
   bad <- character(0)
-  for (f in candidates) {
-    nm <- sub("[.]R$", "", basename(f))
+  for (nm in candidates) {
     ui <- suppressMessages(suppressWarnings(
       nlmixr2est::nlmixr(readModelDb(nm))
     ))
@@ -2817,71 +2651,26 @@ test_that("no shipped model disagrees with its own logit back-transform", {
   #
   # Deliberately no skip_on_cran(): a check that silently skips is worse than
   # no check, because it reports green over an unexamined library.
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
-  files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
-  expect_gt(length(files), 100L) # the sweep must actually have inputs
+  bodies <- lapply(.modelExprs(), nlmixr2lib:::.modelFileBlock, block = "ini")
+  expect_gt(length(bodies), 100L) # the sweep must actually have inputs
+  offenders <- lapply(bodies, .logitLabelOffenders)
+  expect_identical(offenders[lengths(offenders) > 0L], stats::setNames(list(), character(0)))
+})
 
-  # `logitfoo <- 1.56;  label("... F = 0.826 ...")`  and the forward-transform
-  # spelling `logitfoo <- logit(0.826); label(...)`.
-  pat <- paste0(
-    "^\\s*([A-Za-z_.][A-Za-z0-9_.]*)\\s*<-\\s*",
-    "(logit\\(\\s*[-0-9.eE]+\\s*\\)|-?[0-9.]+(?:[eE][-+]?[0-9]+)?)\\s*;"
-  )
-  offenders <- character(0)
-  for (f in files) {
-    for (ln in readLines(f, warn = FALSE)) {
-      m <- regmatches(ln, regexec(pat, ln, perl = TRUE))[[1]]
-      if (!length(m)) {
-        next
-      }
-      nm <- m[[2]]
-      if (!grepl("logit", nm, ignore.case = TRUE)) {
-        next
-      }
-      if (grepl("^eta", nm)) {
-        next
-      }
-      raw <- m[[3]]
-      est <- if (grepl("^logit\\(", raw)) {
-        p <- as.numeric(gsub("[^-0-9.eE]", "", raw))
-        if (!is.finite(p) || p <= 0 || p >= 1) {
-          next
-        }
-        log(p / (1 - p))
-      } else {
-        as.numeric(raw)
-      }
-      if (!is.finite(est)) {
-        next
-      }
-      lbl <- sub("^.*?label\\(\\s*\"", "", ln)
-      lbl <- sub("\"\\s*\\).*$", "", lbl)
-      docs <- nlmixr2lib:::.labelDocumentedProportions(lbl)
-      docs <- docs[abs(docs - est) > 1e-9]
-      if (!length(docs)) {
-        next
-      }
-      pos <- nlmixr2lib:::.expit(est)
-      neg <- nlmixr2lib:::.expit(-est)
-      if (any(abs(pos - docs) <= 0.005) || any(abs(neg - docs) <= 0.005)) {
-        next
-      }
-      offenders <- c(
-        offenders,
-        sprintf(
-          "%s: %s = %g -> expit %.4f / %.4f, label says %s",
-          basename(f),
-          nm,
-          est,
-          pos,
-          neg,
-          paste(docs, collapse = ", ")
-        )
-      )
-    }
-  }
-  expect_equal(offenders, character(0))
+test_that("the logit back-transform sweep goes red on a label the estimate contradicts", {
+  # 1.56 back-transforms to 0.826, and -1.56 to 0.174.
+  found <- .logitLabelOffenders(quote({
+    logitfdepot <- 1.56; label("Bioavailability F = 0.826 (unitless)")
+    logitfa <- 1.56
+    label("Fraction absorbed F = 0.5 (unitless)")
+    logitfb <- logit(0.3); label("Fraction F = 0.3 (unitless)")
+    logitfc <- logit(0.3); label("Fraction F = 0.9 (unitless)")
+    logitfd <- 1.56; label("Fraction F = 0.174 (unitless)")
+    etalogitfa ~ 0.1
+    lcl <- 1.56; label("Clearance, F = 0.5 (L/h)")
+  }))
+  expect_match(found, "^logit(fa|fc) = ")
+  expect_length(found, 2L)
 })
 
 # Hand-written inverse logit -------------------------------------------------
@@ -3006,9 +2795,7 @@ test_that("no shipped model spells an inverse logit by hand", {
   # Enumerating over the source text, like the sibling register sweeps.
   # Deliberately no skip_on_cran(): a check that silently skips reports green
   # over an unexamined library.
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
-  bodies <- .modelDbModelBodies(root)
+  bodies <- Filter(Negate(is.null), .modelBlocks())
   expect_gt(length(bodies), 100L)
   offenders <- character(0)
   for (nm in names(bodies)) {
@@ -3132,13 +2919,11 @@ test_that("the Redhi form and a plain exponent raise no offset issue", {
 })
 
 test_that("no shipped model offsets a covariate exponent", {
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
-  bodies <- .modelDbModelBodies(root)
+  bodies <- Filter(Negate(is.null), .modelBlocks())
   expect_gt(length(bodies), 100L)
   # The Redhi form must be in the walked set, or the negative case above is
   # not what keeps it out of the offenders.
-  expect_true("Redhi_2026_berzosertib_human.R" %in% names(bodies))
+  expect_true("Redhi_2026_berzosertib_human" %in% names(bodies))
   offenders <- character(0)
   for (nm in names(bodies)) {
     for (h in nlmixr2lib:::.offsetExponentOffenders(bodies[[nm]])) {
@@ -3201,7 +2986,7 @@ test_that(".checkCentralConcentrationName fires in BOTH directions", {
 #
 # Operator ruling 2026-09-11: the `prob_<endpoint>` SHAPE is canonical, so a
 # landmark ER model with no ODE state and no concentration output no longer
-# needs its endpoint hand-added to inst/references/compartment-names.md.
+# needs its endpoint hand-added to data-raw/registers/compartments/.
 # These tests pin the shape, and -- just as importantly -- pin that the check
 # was NOT blanket-weakened for outputs that are genuinely non-canonical.
 # ---------------------------------------------------------------------------
@@ -3283,19 +3068,9 @@ test_that("probOutputRegex accepts every prob_ output shipped in the library", {
   # Enumerating test: a newly-added prob_ output that violates the shape
   # fails here rather than silently shipping a convention warning.
   conv <- nlmixr2lib:::.nlmixr2libConventions()
-  files <- list.files(
-    system.file("modeldb", package = "nlmixr2lib"),
-    pattern = "\\.R$",
-    recursive = TRUE,
-    full.names = TRUE
-  )
-  used <- character()
-  for (f in files) {
-    ln <- readLines(f, warn = FALSE)
-    m <- regmatches(ln, regexpr("^\\s+prob_[A-Za-z0-9_]+(?= ~)", ln, perl = TRUE))
-    if (length(m)) used <- c(used, trimws(m))
-  }
-  used <- sort(unique(used))
+  text <- .modelLines()$text
+  used <- regmatches(text, regexpr("^\\s+prob_[A-Za-z0-9_]+(?= ~)", text, perl = TRUE))
+  used <- sort(unique(trimws(used)))
   expect_gt(length(used), 30L)
   expect_true(
     all(grepl(conv$probOutputRegex, used)),
@@ -4057,10 +3832,9 @@ test_that("a residual error with an unregistered level is reported", {
 
 # ---- Parameter registration ---------------------------------------------------
 
-# Every ini() fixed effect must be registered in parameter-names.md, by name or
-# by a registered stem. Names that shipped before the rule are listed in
-# unregistered-parameter-names.txt and reported at info severity; anything else
-# is an error, so a new stem cannot reach the library unregistered.
+# Every ini() fixed effect must be registered in data-raw/registers/parameters/, by name or
+# by a registered stem, or declared by the model as its own. Anything else is
+# an error, so a new stem cannot reach the library unregistered.
 .registrationFixture <- function(extra) {
   f <- function() {
     description <- "A"
@@ -4100,11 +3874,11 @@ test_that("registered names and members of registered families pass the registra
     "lkkill",
     "lkkill_docetaxel",
     "lhaz_base_os",
-    "llam_haz",
-    "lk0",
+    "lhaz_rate",
+    "lk0_elimination",
     "lrbase_vegf",
     "lauc50_pbtk",
-    "ltime_haz",
+    "lhaz_time",
     "lkkill_max",
     "lkdeath_lung",
     "lkin_cd4t_pre",
@@ -4113,7 +3887,7 @@ test_that("registered names and members of registered families pass the registra
     "lhaz_base_nonmeasurable",
     "lrbase_target_cd3_bonemarrow",
     "rpg0_os",
-    "lclin_liver",
+    "lcl_liver_influx",
     "cov_wt_cl",
     "lcl_female"
   )) {
@@ -4121,21 +3895,19 @@ test_that("registered names and members of registered families pass the registra
   }
 })
 
-test_that("an unregistered name that is not grandfathered is an error", {
+test_that("an unregistered name is an error", {
   hit <- .registrationIssues("lzqx_rate")
   expect_equal(hit$name, "lzqx_rate")
   expect_equal(hit$severity, "error")
-  expect_match(hit$suggestion, "parameter-names.md", fixed = TRUE)
+  expect_match(hit$suggestion, "data-raw/registers/parameters/", fixed = TRUE)
 })
 
 test_that("a deprecated legacy stem is an error once no model uses it", {
-  # `lbl` was migrated to `lrbase`; nothing grandfathers it any more.
-  expect_false("lbl" %in% nlmixr2lib:::.loadUnregisteredParameterNames())
+  # `lbl` was migrated to `lrbase`.
   hit <- .registrationIssues("lbl")
   expect_equal(hit$severity, "error")
   # `lkkillmax` was unified to `lkkill_max`; the run-together spelling is not
   # a member of the `lkkill` family, so it is unregistered.
-  expect_false("lkkillmax" %in% nlmixr2lib:::.loadUnregisteredParameterNames())
   hit <- .registrationIssues("lkkillmax")
   expect_equal(hit$severity, "error")
 })
@@ -4248,10 +4020,156 @@ test_that("a new abbreviated name is an error that a declaration does not lift",
     after = 1L
   ))
   expect_identical(abbreviated(declared)$severity, "error")
-  # `lka2` shipped before the rule.
-  expect_true("lka2" %in% nlmixr2lib:::.loadUnregisteredParameterNames())
-  expect_identical(abbreviated(.registrationFixture("lka2"))$severity, "warning")
   expect_identical(nrow(abbreviated(.registrationFixture("v_blood"))), 0L)
+})
+
+.issuesOfCategory <- function(f, category) {
+  res <- suppressWarnings(checkModelConventions(f, verbose = FALSE))
+  res[res$category == category, , drop = FALSE]
+}
+
+test_that("a name that leads with a Greek letter is an error that a declaration does not lift", {
+  for (nm in c("lam_zqx", "lgam_zqx", "phimax", "alphapop", "lmu12ex", "logiteps_zqx", "rho_zqx")) {
+    hit <- .issuesOfCategory(.registrationFixture(nm), "greek_parameter")
+    expect_identical(hit$name, nm)
+    expect_identical(hit$severity, "error")
+  }
+  declared <- .registrationFixture("lam_zqx")
+  body(declared) <- as.call(append(
+    as.list(body(declared)),
+    quote(paper_specific_parameters <- "lam_zqx"),
+    after = 1L
+  ))
+  expect_identical(.issuesOfCategory(declared, "greek_parameter")$severity, "error")
+  # A registered name is the register's to decide, and a word that only begins
+  # like a letter is not one.
+  for (nm in c("lalpha", "lamp", "lmtt", "taus_zqx", "muscle_zqx")) {
+    expect_identical(nrow(.issuesOfCategory(.registrationFixture(nm), "greek_parameter")), 0L, info = nm)
+  }
+})
+
+test_that("the letter a name leads with is read with and without its transform prefix", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_identical(
+    vapply(
+      c("lam_x", "lambda", "lgam_nefa", "logiteps", "probittheta1", "phi1max", "rhomin", "zeta10pop", "ldelta_k"),
+      nlmixr2lib:::.greekLedName,
+      character(1),
+      conv = conv,
+      USE.NAMES = FALSE
+    ),
+    c("lam", "lambda", "gam", "eps", "theta", "phi", "rho", "zeta", "delta")
+  )
+  expect_identical(
+    vapply(
+      c("lamp", "lcl", "l", "", "epsx", "gamble_zqx", "alpha_secretase_total", "lbeta_secretase_total", "mux"),
+      nlmixr2lib:::.greekLedName,
+      character(1),
+      conv = conv,
+      USE.NAMES = FALSE
+    ),
+    rep(NA_character_, 9L)
+  )
+  # Before a capital, an abbreviation is a letter too; fused to lower case, only
+  # a letter written in full is.
+  expect_identical(
+    vapply(
+      c(
+        "betaAT",
+        "lamCD8",
+        "epsIFN",
+        "llambdap",
+        "gammaent",
+        "lthetamicf",
+        "omegarpop",
+        "log10_beta",
+        "Omega",
+        "Delta_SO2"
+      ),
+      nlmixr2lib:::.greekLedName,
+      character(1),
+      conv = conv,
+      USE.NAMES = FALSE
+    ),
+    c("beta", "lam", "eps", "lambda", "gamma", "theta", "omega", "beta", "omega", "delta")
+  )
+  # Every token is found as itself, so a token added to the list is checked.
+  expect_identical(
+    vapply(conv$greekLetterTokens, nlmixr2lib:::.greekLedName, character(1), conv = conv, USE.NAMES = FALSE),
+    conv$greekLetterTokens
+  )
+})
+
+test_that("a name biology writes with a Greek letter is not a symbol", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_identical(
+    vapply(
+      c("beta_cell_mass", "lbeta_cells", "mu_opioid_occupancy", "alpha1_acid_glycoprotein", "kappa_light"),
+      nlmixr2lib:::.greekLedName,
+      character(1),
+      conv = conv,
+      USE.NAMES = FALSE
+    ),
+    rep(NA_character_, 5L)
+  )
+  # The listed name ends at `_`: a longer word that begins with it is not it.
+  expect_identical(nlmixr2lib:::.greekLedName("beta_cellularity", conv), "beta")
+  expect_identical(nlmixr2lib:::.greekLedName("mu_opioids_zqx", conv), NA_character_)
+  # A drug or analyte whose name begins like a letter, listed or registered.
+  expect_identical(nlmixr2lib:::.greekLedName("lbetaine_zqx", conv), NA_character_)
+  expect_identical(nlmixr2lib:::.greekLedName("deltamethrin", conv), NA_character_)
+  word <- grep("^(alpha|beta|gamma|delta)[a-z]", conv$registeredMetabolites, value = TRUE)[[1L]]
+  expect_identical(nlmixr2lib:::.greekLedName(paste0(word, "_zqx"), conv), NA_character_)
+  expect_identical(nlmixr2lib:::.greekLedName("betazqx", conv), "beta")
+})
+
+.randomEffectFixture <- function(eta) {
+  f <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (CL, L/day)")
+      lvc <- 1; label("Central volume (Vc, L)")
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+      ETA ~ 0.1
+    })
+    model({
+      cl <- exp(lcl + ETA)
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  body(f) <- do.call(substitute, list(body(f), list(ETA = as.name(eta))))
+  f
+}
+
+test_that("a random effect named for a symbol that no parameter owns is an error", {
+  for (nm in c("etaalpha", "etaepsA", "etaldelta", "etaiov_zeta_1")) {
+    hit <- .issuesOfCategory(.randomEffectFixture(nm), "greek_parameter")
+    expect_identical(hit$name, nm)
+    expect_identical(hit$severity, "error")
+  }
+  expect_identical(nrow(.issuesOfCategory(.randomEffectFixture("etalcl"), "greek_parameter")), 0L)
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  # Read through its parameter: on the `ini()` name, on the back-transformed
+  # name, and shared by the stratum values of one.
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("etalalpha", "lalpha", conv), NA_character_)
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("etaalpha", "lalpha", conv), NA_character_)
+  expect_identical(
+    nlmixr2lib:::.greekLedRandomEffect("etalalpha", c("lalpha_fed", "lalpha_fasted"), conv),
+    NA_character_
+  )
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("etalalpha", "lcl", conv), "alpha")
+  # The level of a between-study or between-occasion effect is not its stem.
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("eta_study_llambda", "lhaz_time", conv), "lambda")
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("eta_isv_alpha", "lkdecay", conv), "alpha")
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("eta_study_lalpha", "lalpha", conv), NA_character_)
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("etaiov_lalpha_1", "lalpha", conv), NA_character_)
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("etalbeta_2", "lbeta", conv), NA_character_)
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("eta", "lcl", conv), NA_character_)
 })
 
 test_that("the RECIST measurability levels are registered stratum levels", {
@@ -4262,30 +4180,11 @@ test_that("the RECIST measurability levels are registered stratum levels", {
   )
 })
 
-test_that("a grandfathered unregistered name is reported at info severity", {
-  known <- nlmixr2lib:::.loadUnregisteredParameterNames()
-  conv <- nlmixr2lib:::.nlmixr2libConventions()
-  stems <- nlmixr2lib:::.registeredParameterStems()
-  # A grandfathered name that also collides with a registered concept is
-  # reported at warning, by the collision rule, so it cannot stand in for the
-  # info severity this test is about.
-  cand <- known[grepl("^l[a-z]+$", known)]
-  cand <- cand[vapply(
-    cand,
-    function(x) is.na(nlmixr2lib:::.parameterNearMiss(x, conv, stems)),
-    logical(1)
-  )]
-  nm <- cand[[1L]]
-  hit <- .registrationIssues(nm)
-  expect_equal(hit$name, nm)
-  expect_equal(hit$severity, "info")
-})
-
 test_that("an unregistered name that is a source alias names the canonical", {
-  # `K0C` is the source alias of `lk0`; `lK0C` is its log form.
-  hit <- .registrationIssues("lK0C")
+  # `keo` is a source alias of `ke0` / `lke0`; `lkeo` is its log form.
+  hit <- .registrationIssues("lkeo")
   expect_equal(hit$severity, "error")
-  expect_match(hit$message, "'lk0'", fixed = TRUE)
+  expect_match(hit$message, "the registered 'ke0' spelled differently", fixed = TRUE)
 })
 
 test_that("thetas rxode2 generates for a likelihood are not checked for registration", {
@@ -4310,26 +4209,10 @@ test_that("placeholder headings register exactly the members they admit", {
   expect_identical(pat("lcl"), NA_character_)
 })
 
-test_that("unregistered-parameter-names.txt is sorted, unique and lists no registered name", {
-  known <- nlmixr2lib:::.loadUnregisteredParameterNames(force = TRUE)
-  expect_gt(length(known), 0L)
-  expect_identical(known, sort(unique(known), method = "radix"))
-  conv <- nlmixr2lib:::.nlmixr2libConventions()
-  stems <- nlmixr2lib:::.registeredParameterStems()
-  registered <- known[vapply(known, nlmixr2lib:::.isRegisteredParameterName, logical(1), conv = conv, stems = stems)]
-  # A name registered since it was listed must leave the list.
-  expect_identical(registered, character(0))
-})
-
-test_that("no model file abbreviates a place in a parameter name, apart from the names that predate the rule", {
+test_that("no model file abbreviates a place in a parameter name", {
   # Reads every model file, so it stays out of CRAN runs.
   skip_on_cran()
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
-  used <- setdiff(
-    unique(nlmixr2lib:::.iniAssignedNamesOnDisk(root)$name),
-    nlmixr2lib:::.loadUnregisteredParameterNames()
-  )
+  used <- unique(.modelIniNames()$name)
   spelled <- vapply(
     used,
     nlmixr2lib:::.spelledOutParameterName,
@@ -4339,23 +4222,20 @@ test_that("no model file abbreviates a place in a parameter name, apart from the
   expect_identical(spelled[!is.na(spelled)], stats::setNames(character(0), character(0)))
 })
 
-test_that("unregistered-parameter-names.txt matches the unregistered names the model files use", {
+test_that("every unregistered name a model file uses is declared by that model", {
   # Reads every model file, so it stays out of CRAN runs.
   skip_on_cran()
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
   conv <- nlmixr2lib:::.nlmixr2libConventions()
   stems <- nlmixr2lib:::.registeredParameterStems()
-  onDisk <- nlmixr2lib:::.iniAssignedNamesOnDisk(root)
+  onDisk <- .modelIniNames()
   used <- unique(onDisk$name)
   unregistered <- used[!vapply(used, nlmixr2lib:::.isRegisteredParameterName, logical(1), conv = conv, stems = stems)]
   unregistered <- setdiff(unregistered, names(conv$renamedParameters))
-  known <- nlmixr2lib:::.loadUnregisteredParameterNames()
-  # A model may instead declare a name as its own mechanism's, which the check
-  # accepts at info severity. Declarations are per model, so this works on
+  # A model declares a name as its own mechanism's, which the check accepts at
+  # info severity. Declarations are per model, so this works on
   # (model, name) pairs: a name declared by one model is still a finding when
   # another uses it bare.
-  decl <- nlmixr2lib:::.paperSpecificDeclarationsOnDisk(root)
+  decl <- nlmixr2lib:::.paperSpecificDeclarations(.modelExprs())
   declared <- paste(decl$names$model, decl$names$name, sep = "\r")
   pairs <- onDisk[onDisk$name %in% unregistered, , drop = FALSE]
   pairs <- pairs[!(paste(pairs$model, pairs$name, sep = "\r") %in% declared), , drop = FALSE]
@@ -4371,9 +4251,9 @@ test_that("unregistered-parameter-names.txt matches the unregistered names the m
     )
     pairs <- pairs[keep, , drop = FALSE]
   }
-  # New in a model, unregistered and undeclared: register the stem, declare it
-  # in the model, or rename it. Do not list the name.
-  newNames <- sort(setdiff(unique(pairs$name), known))
+  # Unregistered and undeclared: register the stem, declare it in the model,
+  # or rename it.
+  newNames <- sort(unique(pairs$name))
   expect_identical(
     newNames,
     character(0),
@@ -4382,10 +4262,99 @@ test_that("unregistered-parameter-names.txt matches the unregistered names the m
       paste(unique(pairs$model[pairs$name %in% newNames]), collapse = ", ")
     )
   )
-  # Listed but no longer used anywhere: delete the line.
-  expect_identical(sort(setdiff(known, used)), character(0))
 })
 # nolint end
+
+test_that("a model may cite several sources", {
+  # A model whose analysis is reported twice -- a journal paper and the FDA
+  # review of the same fit -- carries both citations, each its own element.
+  two_refs <- function() {
+    description <- "A"
+    reference <- c("Author A. Paper. J Pharmacokinet 2020;1:1-9.", "FDA. Review of NDA 000000.")
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (L/day)")
+      lvc <- 1; label("Central volume (L)")
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl)
+      vc <- exp(lvc)
+      d/dt(central) <- -(cl / vc) * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  ui <- rxode2::rxode2(two_refs)
+  # rxode2 keeps the vector whole: an article renders every citation it holds.
+  expect_equal(
+    as.list(ui$meta)$reference,
+    c("Author A. Paper. J Pharmacokinet 2020;1:1-9.", "FDA. Review of NDA 000000.")
+  )
+  res <- suppressWarnings(checkModelConventions(two_refs, verbose = FALSE))
+  expect_equal(nrow(res[res$name == "reference", ]), 0L)
+  expect_false(any(res$severity == "error"))
+
+  # NA is how a citation a script could not look up arrives; `nzchar(NA)` is
+  # TRUE, so it would otherwise pass as a filled-in citation.
+  for (bad in list(NA_character_, c("Author A. Paper. J Pharmacokinet 2020;1:1-9.", NA_character_), character(0))) {
+    probe <- two_refs
+    body(probe)[[3]] <- bquote(reference <- .(bad))
+    rows <- suppressWarnings(checkModelConventions(probe, verbose = FALSE))
+    rows <- rows[rows$name == "reference", ]
+    expect_equal(nrow(rows), 1L)
+    expect_equal(rows$severity, "error")
+    expect_match(rows$message, "missing or empty")
+  }
+
+  # An empty element is a citation that was never filled in.
+  one_blank <- function() {
+    description <- "A"
+    reference <- c("Author A. Paper. J Pharmacokinet 2020;1:1-9.", "")
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (L/day)")
+      lvc <- 1; label("Central volume (L)")
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl)
+      vc <- exp(lvc)
+      d/dt(central) <- -(cl / vc) * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  blank_rows <- suppressWarnings(checkModelConventions(one_blank, verbose = FALSE))
+  blank_rows <- blank_rows[blank_rows$name == "reference", ]
+  expect_equal(nrow(blank_rows), 1L)
+  expect_equal(blank_rows$severity, "error")
+  expect_match(blank_rows$message, "missing or empty")
+
+  # The same source listed twice is a copy-paste, not a second source.
+  same_twice <- function() {
+    description <- "A"
+    reference <- c("Author A. Paper. J Pharmacokinet 2020;1:1-9.", "Author A. Paper. J Pharmacokinet 2020;1:1-9.")
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (L/day)")
+      lvc <- 1; label("Central volume (L)")
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl)
+      vc <- exp(lvc)
+      d/dt(central) <- -(cl / vc) * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  dup_rows <- suppressWarnings(checkModelConventions(same_twice, verbose = FALSE))
+  dup_rows <- dup_rows[dup_rows$name == "reference", ]
+  expect_equal(nrow(dup_rows), 1L)
+  expect_equal(dup_rows$severity, "error")
+  expect_match(dup_rows$message, "same citation twice")
+})
 
 # A one-compartment model whose clearance is `clLine`, with one covariateData
 # entry `entry` for covariate `cov`.
@@ -4673,4 +4642,207 @@ test_that("the log-scale wording is matched, and its negations are not", {
     )),
     rep(FALSE, 4)
   )
+})
+
+# Covariates with no register entry --------------------------------------------
+#
+# One paper's column needs no register entry: its covariateData entry is its
+# definition. These pin what still makes such a column a finding.
+
+test_that("a single-paper covariate with a complete covariateData entry is not a finding", {
+  entry <- list(description = "Assay batch", units = "(binary)", type = "binary")
+  usage <- list(ASSAY_BATCH2 = c("Smith_2020_drug", "Smith_2020_drug_pd"))
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", entry, "Smith_2020_drug", usage)
+  expect_identical(nrow(res), 0L)
+  # A model the library does not hold yet has no usage at all.
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", entry, "Smith_2020_drug", list())
+  expect_identical(nrow(res), 0L)
+})
+
+test_that("an unregistered covariate that another paper uses must be registered", {
+  entry <- list(description = "Assay batch", units = "(binary)", type = "binary")
+  usage <- list(ASSAY_BATCH2 = c("Smith_2020_drug", "Jones_2021_other"))
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", entry, "Smith_2020_drug", usage)
+  expect_identical(res$severity, "warning")
+  expect_identical(res$category, "covariates")
+  expect_match(res$message, "1 model(s) of another paper use the name (Jones_2021_other)", fixed = TRUE)
+  # A model function that is not in the library is another paper to everyone.
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", entry, "<function>", usage)
+  expect_match(res$message, "2 model(s) of another paper", fixed = TRUE)
+})
+
+test_that("an unregistered covariate must be upper case and defined by its covariateData entry", {
+  entry <- list(description = "Assay batch", units = "(binary)", type = "binary")
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("assayBatch", entry, "Smith_2020_drug", list())
+  expect_match(res$message, "is not an upper-case column name", fixed = TRUE)
+  res <- nlmixr2lib:::.unregisteredCovariateIssues(
+    "ASSAY_BATCH2",
+    list(description = "Assay batch", units = ""),
+    "Smith_2020_drug",
+    list()
+  )
+  expect_match(res$message, "lacks `units`, `type`", fixed = TRUE)
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", "Assay batch", "Smith_2020_drug", list())
+  expect_match(res$message, "lacks `description`, `units`, `type`", fixed = TRUE)
+})
+
+test_that("covariate usage is read from literal covariateData lists only", {
+  exprs <- list(
+    Smith_2020_drug = parse(
+      text = c(
+        "Smith_2020_drug <- function() {",
+        "  covariateData <- list(WT = list(description = 'w'), ASSAY_BATCH2 = list(description = 'b'))",
+        "  ini({lcl <- 1})",
+        "  model({cl <- exp(lcl) * WT})",
+        "}"
+      ),
+      keep.source = FALSE
+    ),
+    Jones_2021_other = parse(
+      text = c(
+        "Jones_2021_other <- function() {",
+        "  covariateData <- stats::setNames(lapply(1:2, list), c('WT', 'AGE'))",
+        "  ini({lcl <- 1})",
+        "  model({cl <- exp(lcl) * WT})",
+        "}"
+      ),
+      keep.source = FALSE
+    ),
+    Lee_2022_third = parse(
+      text = c("Lee_2022_third <- function() {", "  covariateData <- list(WT = list(description = 'w'))", "}"),
+      keep.source = FALSE
+    )
+  )
+  expect_identical(
+    nlmixr2lib:::.covariateUsageFromSource(exprs),
+    list(WT = c("Smith_2020_drug", "Lee_2022_third"), ASSAY_BATCH2 = "Smith_2020_drug")
+  )
+  expect_identical(nlmixr2lib:::.paperOfModel("Smith_2020_drug_pd"), "Smith_2020")
+  expect_identical(nlmixr2lib:::.paperOfModel("Smith_2020b_drug"), "Smith_2020b")
+  expect_identical(nlmixr2lib:::.paperOfModel("PK_1cmt"), "PK_1cmt")
+})
+
+test_that("the library's covariate usage is parsed once per session, not once per name", {
+  cache <- get(".covariateRegisterCache", envir = asNamespace("nlmixr2lib"))
+  before <- cache$covariateUsage
+  withr::defer(assign("covariateUsage", before, envir = cache))
+  parses <- new.env(parent = emptyenv())
+  parses$n <- 0L
+  testthat::local_mocked_bindings(
+    .parseModelFiles = function(root) {
+      parses$n <- parses$n + 1L
+      list()
+    },
+    .package = "nlmixr2lib"
+  )
+  cache$covariateUsage <- NULL
+  entry <- list(description = "Assay batch", units = "(binary)", type = "binary")
+  for (nm in c("ASSAY_BATCH2", "ASSAY_BATCH3", "ASSAY_BATCH4")) {
+    nlmixr2lib:::.unregisteredCovariateIssues(nm, entry, "Smith_2020_drug")
+  }
+  expect_identical(parses$n, 1L)
+  # A finding that needs no other model is settled without reading the library.
+  cache$covariateUsage <- NULL
+  parses$n <- 0L
+  nlmixr2lib:::.unregisteredCovariateIssues("assayBatch", entry, "Smith_2020_drug")
+  nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", list(description = "x"), "Smith_2020_drug")
+  expect_identical(parses$n, 0L)
+  # A package without its model library cannot say that no other paper uses a
+  # column, which an empty result would.
+  expect_error(
+    nlmixr2lib:::.covariateUsage(force = TRUE, root = ""),
+    "the package has no model library",
+    fixed = TRUE
+  )
+  expect_identical(parses$n, 0L)
+  # buildModelDb() hands its workers what the parent read.
+  nlmixr2lib:::.modeldbSeedRegisters(c(
+    nlmixr2lib:::.modeldbRegisterSnapshot()[c("canonical", "parameters", "compartments")],
+    list(covariateUsage = list(ASSAY_BATCH2 = "Jones_2021_other"))
+  ))
+  parses$n <- 0L
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", entry, "Smith_2020_drug")
+  expect_identical(parses$n, 0L)
+  expect_match(res$message, "Jones_2021_other", fixed = TRUE)
+})
+
+test_that("a model's own family column gives its stratum level; a registered meaning wins", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  taken <- names(conv$stratumLevels)[[1L]]
+  with <- nlmixr2lib:::.withModelStratumLevels(conv, c("TUMTP_ZZONLYHERE", paste0("TUMTP_", toupper(taken)), "WT"))
+  expect_identical(with[["zzonlyhere"]], "tumour")
+  expect_identical(with[[taken]], conv$stratumLevels[[taken]])
+  expect_identical(length(with), length(conv$stratumLevels) + 1L)
+  # A model with no covariateData has no names at all.
+  expect_identical(nlmixr2lib:::.withModelStratumLevels(conv, NULL), conv$stratumLevels)
+})
+
+test_that("checkModelConventions() accepts a covariate only this model uses", {
+  skip_on_cran()
+  one <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    covariateData <- list(
+      ZZ_ONLY_THIS_MODEL = list(description = "A flag no other model has", units = "(binary)", type = "binary")
+    )
+    ini({
+      lcl <- 1; label("Clearance (L/day)")
+      lvc <- 1; label("Volume (L)")
+      cov_zz_only_this_model_cl <- 0.1; label("Effect of the flag on clearance (unitless)")
+      propSd <- 0.1; label("Proportional error (fraction)")
+    })
+    model({
+      cl <- exp(lcl + cov_zz_only_this_model_cl * ZZ_ONLY_THIS_MODEL)
+      vc <- exp(lvc)
+      kel <- cl / vc
+      d/dt(central) <- -kel * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(one, verbose = FALSE))
+  expect_identical(nrow(res[res$category == "covariates" & res$name == "ZZ_ONLY_THIS_MODEL", ]), 0L)
+})
+
+test_that("an output the model declares as its own is not a finding", {
+  skip_on_cran()
+  one <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (L/day)")
+      lvc <- 1; label("Volume (L)")
+      propSd <- 0.1; label("Proportional error (fraction)")
+    })
+    model({
+      cl <- exp(lcl)
+      vc <- exp(lvc)
+      kel <- cl / vc
+      d/dt(central) <- -kel * central
+      zz_score_only_here <- central / vc
+      zz_score_only_here ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(one, verbose = FALSE))
+  expect_identical(sum(res$category == "observation" & res$name == "zz_score_only_here"), 1L)
+  declared <- one
+  body(declared) <- as.call(append(
+    as.list(body(one)),
+    list(quote(paper_specific_compartments <- "zz_score_only_here")),
+    after = 1L
+  ))
+  res <- suppressWarnings(checkModelConventions(declared, verbose = FALSE))
+  expect_identical(sum(res$category == "observation"), 0L)
+  # By pattern too, and a state is declared the same way.
+  expect_true(nlmixr2lib:::.isPaperSpecificCompartment(
+    "zz_state",
+    list(meta = list(paper_specific_compartment_pattern = "^zz_"))
+  ))
+  expect_true(nlmixr2lib:::.isPaperSpecificCompartment(
+    "zz_state",
+    list(meta = list(paper_specific_compartments = c("a", "zz_state")))
+  ))
+  expect_false(nlmixr2lib:::.isPaperSpecificCompartment("zz_state", list(meta = list())))
 })

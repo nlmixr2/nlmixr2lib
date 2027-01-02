@@ -68,7 +68,7 @@ MocWilleford_2024_rlyb212 <- function() {
     lvp       <- log(5.61);     label("Apparent RLYB212 peripheral volume V2/F (L)")                                # Moc Willeford 2024 Table 2: V2/F = 5.61 L, RSE 0.06%
     lq        <- log(0.693);    label("Apparent RLYB212 inter-compartmental clearance Q/F (L/h)")                   # Moc Willeford 2024 Table 2: Q/F = 0.693 L/h, RSE 3.8%
     lkdeg     <- log(0.0123);   label("First-order HPA-1a-positive platelet natural degradation rate kdeg (1/h)")   # Moc Willeford 2024 Table 2: kdeg = 0.0123 1/h, RSE 0.4%
-    lqp       <- log(2.45);     label("Target inter-compartmental clearance QP (L/h)")                              # Moc Willeford 2024 Table 2: QP = 2.45 L/h, RSE 1.7%
+    lq_target       <- log(2.45);     label("Target inter-compartmental clearance QP (L/h)")                              # Moc Willeford 2024 Table 2: QP = 2.45 L/h, RSE 1.7%
     lvp_target <- log(0.523);   label("Target peripheral volume V3 (L)")                                            # Moc Willeford 2024 Table 2: V3 = 0.523 L, RSE 2.6%
     lkphag    <- log(0.197);    label("Threshold-gated phagocytic elimination rate of coated platelets (1/h)")      # Moc Willeford 2024 Table 2: kphagocytosis = 0.197 1/h, RSE 2.3%
 
@@ -81,7 +81,7 @@ MocWilleford_2024_rlyb212 <- function() {
     # Allometric scaling anchors used in simulation (fixed exponents; not estimated in Moc Willeford 2024).
     cov_wt_cl    <- fixed(0.75);  label("Allometric exponent on CL (unitless)")                                       # Moc Willeford 2024 Table 1 / Methods: exponent 0.75 applied to CL FIXED
     cov_wt_q     <- fixed(0.75);  label("Allometric exponent on Q (unitless)")                                        # Moc Willeford 2024 Table 1 / Methods: exponent 0.75 applied to intercompartmental clearance Q FIXED
-    cov_wt_qp    <- fixed(0.75);  label("Allometric exponent on QP (unitless)")                                       # Moc Willeford 2024 Table 1 / Methods: exponent 0.75 applied to target intercompartmental clearance QP FIXED
+    cov_wt_q_target    <- fixed(0.75);  label("Allometric exponent on QP (unitless)")                                       # Moc Willeford 2024 Table 1 / Methods: exponent 0.75 applied to target intercompartmental clearance QP FIXED
     cov_wt_vc    <- fixed(1);     label("Allometric exponent on V1 (unitless)")                                       # Moc Willeford 2024 Table 1 / Methods: exponent 1 applied to central volume V1 FIXED
     cov_wt_vp    <- fixed(1);     label("Allometric exponent on V2 (unitless)")                                       # Moc Willeford 2024 Table 1 / Methods: exponent 1 applied to peripheral volume V2 FIXED
     cov_wt_vp_target <- fixed(1); label("Allometric exponent on V3 (unitless)")                                       # Moc Willeford 2024 Table 1 / Methods: exponent 1 applied to target peripheral volume V3 FIXED
@@ -124,7 +124,7 @@ MocWilleford_2024_rlyb212 <- function() {
     vc        <- exp(lvc + etalvc)      * (WT / 70)^cov_wt_vc
     vp        <- exp(lvp)               * (WT / 70)^cov_wt_vp
     q         <- exp(lq)                * (WT / 70)^cov_wt_q
-    qp        <- exp(lqp)               * (WT / 70)^cov_wt_qp
+    q_target        <- exp(lq_target)               * (WT / 70)^cov_wt_q_target
     vp_target <- exp(lvp_target)        * (WT / 70)^cov_wt_vp_target
     kdeg      <- exp(lkdeg)
     kphag     <- exp(lkphag + etalkphag)
@@ -136,8 +136,8 @@ MocWilleford_2024_rlyb212 <- function() {
     k12 <- q  / vc
     k21 <- q  / vp
     # Target compartment rate constants (target central shares vc with drug; peripheral is vp_target).
-    ktc12 <- qp / vc
-    ktc21 <- qp / vp_target
+    ktc12 <- q_target / vc
+    ktc21 <- q_target / vp_target
 
     # Receptor occupancy (percent of platelet HPA-1a sites bound by RLYB212 in the central compartment).
     # complex and target are amounts in nmol; the numerator/denominator ratio is unit-free.

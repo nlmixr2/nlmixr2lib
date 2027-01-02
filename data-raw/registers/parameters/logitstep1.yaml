@@ -17,6 +17,7 @@ source_aliases:
     `logite0`.'
   from: bullet
 example_models:
+- Yin_2021_pexidartinib_orr.R
 - Tran_2026_pioglitazone_steatosis_mbma.R
 - Tran_2026_pioglitazone_inflammation_mbma.R
 - Tran_2026_pioglitazone_ballooning_mbma.R

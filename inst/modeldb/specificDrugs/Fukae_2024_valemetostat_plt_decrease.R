@@ -9,7 +9,7 @@ Fukae_2024_valemetostat_plt_decrease <- function() {
     "150-300 mg once daily). The probability of the event is ",
     "expit(mu + bE*zE + x'b1 + x'b2*zE) where zE is the ",
     "centred-and-scaled unbound valemetostat steady-state AUC ",
-    "(AUCU_VALE - 375)/250 ng*h/mL, x is the baseline covariate vector ",
+    "(AUC_VALE_UNBOUND - 375)/250 ng*h/mL, x is the baseline covariate vector ",
     "(age, LDH, weight and baseline platelet count ",
     "centred-and-scaled; sex, mild hepatic impairment, White race, ",
     "Black race and United States enrollment as 0/1 indicators), b1 ",
@@ -50,12 +50,12 @@ Fukae_2024_valemetostat_plt_decrease <- function() {
   vignette <- "Fukae_2024_valemetostat_exposure_response"
   units <- list(
     time = "n/a (static landmark exposure-safety model; no time dimension)",
-    dosing = "n/a (no dose events; exposure enters as the AUCU_VALE covariate column)",
+    dosing = "n/a (no dose events; exposure enters as the AUC_VALE_UNBOUND covariate column)",
     concentration = "prob_plt_decrease (probability of Grade >= 3 PLT decrease, 0-1; also logit_plt_decrease)"
   )
 
   covariateData <- list(
-    AUCU_VALE = list(
+    AUC_VALE_UNBOUND = list(
       description = "Unbound (free) valemetostat plasma AUC over the once-daily 24 h dosing interval at steady state, per subject. Supplied as data: this model has no PK layer, and the source analysis used empirical-Bayes individual predictions from the companion population PK model (Fukae 2024, doi:10.1002/psp4.13201).",
       units = "ng*h/mL",
       type = "continuous",
@@ -183,7 +183,7 @@ Fukae_2024_valemetostat_plt_decrease <- function() {
     logit_ref             <- log(0.165 / (1 - 0.165)) ; label("Logit of the grade >= 3 platelet decrease probability for the reference patient (unitless)")  # Fukae 2024 Table 3, "Population mean" 0.165 (0.0863, 0.257); ESS 2999, Rhat 1.00
 
     # ----- Exposure slope on the logit (beta*_E) -----
-    cov_aucu_logit          <- log(2.03)     ; label("Log-odds of grade >= 3 platelet decrease per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")  # Fukae 2024 Table 3, OR 2.03 (1.23, 3.68); ESS 6209, Rhat 1.00
+    cov_auc_unbound_logit          <- log(2.03)     ; label("Log-odds of grade >= 3 platelet decrease per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")  # Fukae 2024 Table 3, OR 2.03 (1.23, 3.68); ESS 6209, Rhat 1.00
 
     # ----- Covariate effects on the logit intercept (beta*_1) -----
     cov_age_logit           <- log(0.961)    ; label("Log-odds shift on the grade >= 3 platelet decrease logit per 10-year increase in age (unitless)")  # Fukae 2024 Table 3, OR 0.961 (0.764, 1.14); ESS 9788, Rhat 1.00
@@ -214,7 +214,7 @@ Fukae_2024_valemetostat_plt_decrease <- function() {
 
   model({
     # ----- Centre and scale the continuous predictors -----
-    zauc  <- (AUCU_VALE - 375) / 250
+    zauc  <- (AUC_VALE_UNBOUND - 375) / 250
     zage  <- (AGE - 65) / 10
     zldh  <- (LDH - 250) / 300
     zwt   <- (WT - 63) / 20
@@ -245,7 +245,7 @@ Fukae_2024_valemetostat_plt_decrease <- function() {
     # ----- Linear predictor (Fukae 2024 Methods equation) -----
     # logit P(Y = 1 | E, x) = mu + beta*_E E + x' beta*_1 + x' beta*_2 E
     logit_plt_decrease <- logit_ref +
-                    cov_aucu_logit * zauc +
+                    cov_auc_unbound_logit * zauc +
                     cov_logit +
                     cov_slope * zauc
 

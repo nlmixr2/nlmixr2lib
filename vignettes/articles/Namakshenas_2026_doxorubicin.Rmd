@@ -49,7 +49,7 @@ slowly (time constant 120 s), while at 42 &deg;C a fraction
 dominant tumor-delivery route is the intravascular burst `floss` during the 5 s
 tumor transit (Equation 1b): heating converts ~73% of the transiting liposomal
 payload to free DOX right in the tumor vasculature. Cellular uptake (Equation
-6b) is a linear + saturable influx minus a `k5ci`-controlled efflux; `k5ci` is
+6b) is a linear + saturable influx minus a `slope_efflux`-controlled efflux; `slope_efflux` is
 the paper's MDR control variable (baseline 1, raised to 10 for strongly
 resistant cells).
 
@@ -80,9 +80,9 @@ simulation below is a single typical tumor per scenario.
 # The three cellular-uptake parameter sets (Table 2). L-DAN is the default
 # baked into the model (used for the Lewis lung carcinoma validation).
 cell_lines <- list(
-  "L-DAN"   = c(k1ci = 0.3274, k2ci = 7.9109, k3ci = 0.9599, kici = 0.5861),
-  "MCF-7"   = c(k1ci = 0.017,  k2ci = 284.46, k3ci = 0.334,  kici = 3.15),
-  "MDA-468" = c(k1ci = 114.07, k2ci = 27.44,  k3ci = 0.2189, kici = 35.22)
+  "L-DAN"   = c(slope_uptake = 0.3274, bmax_uptake = 7.9109, k_uptake_efflux = 0.9599, km_uptake = 0.5861),
+  "MCF-7"   = c(slope_uptake = 0.017,  bmax_uptake = 284.46, k_uptake_efflux = 0.334,  km_uptake = 3.15),
+  "MDA-468" = c(slope_uptake = 114.07, bmax_uptake = 27.44,  k_uptake_efflux = 0.2189, km_uptake = 35.22)
 )
 ```
 
@@ -124,10 +124,10 @@ inside `model()` (`r37 <- 3600/tau37`, `fpst_h <- fpst*3600`,
 The cellular-uptake constants K1ci, K2ci (Table 2) are reported per 10<sup>5</sup>
 cells. The intracellular state `cdox_it` is carried in &micro;g/mL "consistent
 with the other compartments" (Methods), so the influx terms are converted with
-`conv = rho_cells / 1e8` (a per-cell amount of 1 ng/10<sup>5</sup> cells at
+`conv = density_cell_tumor / 1e8` (a per-cell amount of 1 ng/10<sup>5</sup> cells at
 5 &times; 10<sup>8</sup> cells/mL is 5 &micro;g/mL). The efflux term
 `k3ci * k5ci * cdox_it` carries **no** `conv` factor: `cdox_it` is already in
-&micro;g/mL and `k5ci` acts on the per-cell intracellular amount, so the
+&micro;g/mL and `slope_efflux` acts on the per-cell intracellular amount, so the
 conversion cancels (`conv * k5ci * (cdox_it / conv) = k5ci * cdox_it`).
 
 # Figure 2: cellular-uptake calibration (dimensional self-consistency)
@@ -143,15 +143,15 @@ Equation 6b.
 ```{r uptake-equilibrium}
 conv <- 5e8 / 1e8 # rho_cells / 1e8
 equil <- function(pars, ce, k5 = 1) {
-  as.numeric(conv * (pars["k1ci"] * ce + pars["k2ci"] * ce / (pars["kici"] + ce)) / k5)
+  as.numeric(conv * (pars["slope_uptake"] * ce + pars["bmax_uptake"] * ce / (pars["km_uptake"] + ce)) / k5)
 }
 # Clamp the EES by dosing a tiny model: solve uptake alone against a fixed ce.
 check_equil <- function(pars, ce = 1, k5 = 1) {
   m <- rxode2::rxode2({
-    d / dt(ci) <- conv * k3ci * (k1ci * ce + k2ci * ce / (kici + ce)) - k3ci * k5ci * ci
+    d / dt(ci) <- conv * k_uptake_efflux * (slope_uptake * ce + bmax_uptake * ce / (km_uptake + ce)) - k_uptake_efflux * slope_efflux * ci
   })
-  p <- c(conv = conv, ce = ce, k5ci = k5, pars["k1ci"], pars["k2ci"],
-         pars["k3ci"], pars["kici"])
+  p <- c(conv = conv, ce = ce, slope_efflux = k5, pars["slope_uptake"], pars["bmax_uptake"],
+         pars["k_uptake_efflux"], pars["km_uptake"])
   s <- rxode2::rxSolve(m, params = p, events = rxode2::et(seq(0, 200, by = 1)))
   tail(s$ci, 1)
 }
@@ -177,7 +177,7 @@ solve_scenario <- function(dur_min, k5 = 1, start_min = 0, cell = "L-DAN",
   tmax_h <- tmax_h %or% max(2, tend_heat)
   ev <- rxode2::et(seq(0, tmax_h, by = 1 / 600))
   p <- c(cell_lines[[cell]],
-         theat_start = start_min / 60, theat_end = tend_heat, k5ci = k5)
+         theat_start = start_min / 60, theat_end = tend_heat, slope_efflux = k5)
   # Square-wave heating window in t: cap hmax at the sub-window resolution so
   # the solver does not step over the 42 C burst (see Assumptions).
   rxode2::rxSolve(mod, params = p, events = ev, hmax = 1 / 600,
@@ -362,13 +362,13 @@ stopifnot(sel$pct_change_15_to_90[1] > sel$pct_change_15_to_90[2])
 
 # Assumptions and deviations
 
-* **`k5ci` baseline and units.** Table 2 does not tabulate an efflux constant,
+* **`slope_efflux` baseline and units.** Table 2 does not tabulate an efflux constant,
   because K5ci is the quantity the paper *varies* (Figures 5-9, over 1-10, with
   1 the DOX-sensitive baseline and Figure 9 using the mid-range 5). It is
   therefore encoded as a parameter with baseline 1.0. In the El-Kareh and Secomb
   uptake law the efflux coefficient is dimensionless and acts on the per-cell
   intracellular amount; the influx constants K1ci/K2ci are converted to the
-  &micro;g/mL state basis via `conv = rho_cells/1e8`, and the conversion cancels
+  &micro;g/mL state basis via `conv = density_cell_tumor/1e8`, and the conversion cancels
   on the efflux term. The baseline-1 reading is validated by the Figure 6 gate
   above: it reproduces the paper's L-DAN C<sub>i,max</sub> at all nine
   (duration, efflux) conditions within ~15% at the centre.

@@ -18,6 +18,10 @@ example_models:
 - Sinnollareddy_2026_epcoritamab_fl_teae_grade3.R
 - Chen_2025_tarlatamab_teae_grade3_cavg.R
 - Badawi_2024_venetoclax_teae_grade3.R
+- Gupta_2022b_mobocertinib_teae_grade3.R
+- FDA_2018_nivolumab_ae_grade3_ctrough.R
+- FDA_2018_nivolumab_ae_grade3_cavg.R
+- FDA_2018_nivolumab_ae_grade3_cmax.R
 notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Composite
   and therefore not mutually exclusive with the laboratory-value endpoints (`prob_anemia`,
   `prob_anc_decrease`, `prob_plt_decrease`), which are subsets of it; a model consuming

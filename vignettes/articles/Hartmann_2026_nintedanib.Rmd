@@ -949,7 +949,7 @@ sim_pp |>
    a direct sibling already in the register: `fev1pp`, the same
    percent-of-predicted construct applied to a different spirometric volume.
    On that basis they were promoted to canonical compartments in
-   `inst/references/compartment-names.md` on their founding paper, in the same
+   `data-raw/registers/compartments/` on their founding paper, in the same
    way `fev1pp`, `walk_dist` and `ms_headache_days` were each registered from a
    single paper. `checkModelConventions()` is consequently clean on all three
    models. Note that `fvcz` is a *signed* standardised score, typically

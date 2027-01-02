@@ -66,6 +66,8 @@ Bhatnagar_2024_upadacitinib_asas40_as <- function() {
     notes = "ASAS40 response is defined in Bhatnagar 2024 Methods as at least 40% improvement and an absolute improvement of at least two units on a 0-10 numerical rating scale from baseline in at least three of four domains (patient global assessment of disease activity, patient assessment of back pain, Bath Ankylosing Spondylitis Functional Index, and inflammation taken as the mean of the two Bath Ankylosing Spondylitis Disease Activity Index morning-stiffness questions), with no worsening in the remaining domain. It was the primary end point of all three studies and was assessed at week 14. The exposure-response analysis population is larger than the population PK analysis population (339 versus 173 patients with AS) because PK samples were collected in only about 30% of SELECT-AXIS 2 patients. Fitted with the glm function in R 4.2.0; model selection by Akaike Information Criterion plus visual checks."
   )
 
+  paper_specific_parameters <- c("logitasas40")
+
   ini({
     # ======================================================================
     # Bhatnagar 2024 Table S4, "ASAS40 Response in AS" block. The model form

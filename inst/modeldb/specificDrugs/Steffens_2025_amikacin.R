@@ -10,7 +10,7 @@ Steffens_2025_amikacin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Estimated by the Cockcroft-Gault equation in raw mL/min (Steffens 2025 Section 4.3), NOT BSA-normalized to mL/min/1.73 m^2. Stored under the canonical CRCL column per inst/references/covariate-columns.md, which admits raw mL/min when the source paper applies no BSA normalization; the same convention is used by the sibling amikacin model Delattre_2010_amikacin.R. Entered UNCENTERED on the log scale: log(CL) = log(1.49) + 0.004 * CRCL, so exp(lcl) is CL extrapolated to CRCL = 0 rather than CL at a typical patient. See the ini() comment on cov_crcl_cl for the reconciliation that establishes the uncentered form. Population median 79.01 mL/min, range 12.97-517.97 (Steffens 2025 Table 1).",
+      notes = "Source column CLCR. Estimated by the Cockcroft-Gault equation in raw mL/min (Steffens 2025 Section 4.3), NOT BSA-normalized to mL/min/1.73 m^2. Stored under the canonical CRCL column per data-raw/registers/covariates/, which admits raw mL/min when the source paper applies no BSA normalization; the same convention is used by the sibling amikacin model Delattre_2010_amikacin.R. Entered UNCENTERED on the log scale: log(CL) = log(1.49) + 0.004 * CRCL, so exp(lcl) is CL extrapolated to CRCL = 0 rather than CL at a typical patient. See the ini() comment on cov_crcl_cl for the reconciliation that establishes the uncentered form. Population median 79.01 mL/min, range 12.97-517.97 (Steffens 2025 Table 1).",
       source_name = "CLCR"
     )
   )

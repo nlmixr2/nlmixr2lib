@@ -43,7 +43,7 @@ Ahmad_2015_tetracycline_ecoli_resistant <- function() {
   )
   vignette <- "Ahmad_2015_tetracycline_ecoli"
 
-  paper_specific_parameters <- c("cfu0", "lkgrowth", "micref")
+  paper_specific_parameters <- c("micref")
   units <- list(
     time = "h",
     dosing = "not applicable (static in-vitro concentration supplied as the CONC_TETRACYCLINE_MGL covariate)",
@@ -142,7 +142,7 @@ Ahmad_2015_tetracycline_ecoli_resistant <- function() {
     #   alpha(c) = alphamax - alphamax*(c/EC50)^gamma/(1+(c/EC50)^gamma)
     #            = alphamax / (1 + (c/EC50)^gamma)
     # =================================================================
-    lkgrowth <- log(1.85)
+    lkgrow <- log(1.85)
     label("Log maximum net growth rate without tetracycline alphamax (1/h)") # Figure 3b (digitised): alphamax about 1.85 /h, no susceptible-vs-resistant difference (P = 0.97)
 
     # EC50 increases linearly with MIC on a log-log scale (Figure 3d,
@@ -159,7 +159,7 @@ Ahmad_2015_tetracycline_ecoli_resistant <- function() {
     lhill <- log(7.9)
     label("Log Hill coefficient gamma, resistant strains (unitless)") # Figure 3c (digitised): resistant group mean gamma about 7.9 (n-weighted; individual group means 4.1-13.7, large uncertainty). Larger than susceptible (P < 0.00001)
 
-    cfu0 <- fixed(5e4)
+    inoculum <- fixed(5e4)
     label("Initial bacterial density; design input (CFU/mL)") # Methods (Growth curves): final inoculum about 5 x 10^4 CFU/mL
 
     # Ahmad 2015 reports R^2 only (per-strain nls fits) and no residual
@@ -169,7 +169,7 @@ Ahmad_2015_tetracycline_ecoli_resistant <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrowth)
+    kgrow <- exp(lkgrow)
     hill <- exp(lhill)
 
     # EC50 as a power function of the strain MIC (Figure 3d log-log line).
@@ -179,13 +179,13 @@ Ahmad_2015_tetracycline_ecoli_resistant <- function() {
     # static tetracycline concentration. alpha = alphamax at zero drug and
     # declines toward zero (bacteriostatic: the net growth rate is bounded
     # below by zero, not negative) as concentration rises.
-    alpha <- kgrowth / (1 + (CONC_TETRACYCLINE_MGL / ec50)^hill)
+    alpha <- kgrow / (1 + (CONC_TETRACYCLINE_MGL / ec50)^hill)
 
     # Equation 1 growth: with a constant net rate the exponential-phase
     # count (OD taken proportional to CFU) grows as cfu0 * exp(alpha * t),
     # so log10(cfu) rises linearly at alpha / ln(10) per hour.
     d/dt(cfu) <- alpha * cfu
-    cfu(0) <- cfu0
+    cfu(0) <- inoculum
     log_cfu <- log10(cfu)
     log_cfu ~ add(addSd_log_cfu)
   })

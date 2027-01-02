@@ -80,7 +80,7 @@ deVriesSchultink_2018_anthracycline_troponinT <- function() {
     # Doxorubicin is the reference anthracycline; epirubicin scales SLOPE by
     # the multiplicative factor of 0.524 (Table 2, "Proportional
     # anthracycline-type effect on SLOPE", RSE 17.5%).
-    ltrp0  <- log(4.72);    label("Baseline serum troponin T concentration (ng/L)")             # Table 2: TRP0 = 4.72 ng/L, RSE 3.5%
+    lrbase_troponin_t  <- log(4.72);    label("Baseline serum troponin T concentration (ng/L)")             # Table 2: TRP0 = 4.72 ng/L, RSE 3.5%
     lkel   <- log(8.49e-3); label("K-PD body-amount elimination rate constant (1/day)")          # Table 2: ke = 8.49e-3 /day, RSE 4.0%
     lslope <- log(8.84e-3); label("Doxorubicin direct-effect SLOPE on troponin T; 1 / mg of K-PD anthracycline amount (1/mg)") # Table 2: SLOPE = 8.84e-3 (ng/L)^-1, but the equation reads TRP = TRP0 * (1 + SLOPE * Aant) so SLOPE has units 1/Aant = 1/mg
 
@@ -101,7 +101,7 @@ deVriesSchultink_2018_anthracycline_troponinT <- function() {
     # (39.2% CV, shrinkage 12.6%). No off-diagonal covariance reported.
     # omega^2 = log(CV^2 + 1) under the log-normal convention.
     etalslope ~ log(1 + 0.577^2)  # Table 2: omega_SLOPE = 57.7% CV
-    etaltrp0  ~ log(1 + 0.392^2)  # Table 2: omega_TRP0  = 39.2% CV
+    etalrbase_troponin_t  ~ log(1 + 0.392^2)  # Table 2: omega_TRP0  = 39.2% CV
 
     # Residual error: proportional 30.1% on troponin T (Table 2,
     # shrinkage 11.2%). Single-output model -> use the bare-suffix
@@ -113,7 +113,7 @@ deVriesSchultink_2018_anthracycline_troponinT <- function() {
     # Individual parameters (log-normal IIV; population point estimates
     # exponentiated to the linear scale). Doxorubicin is the reference
     # category; epirubicin scales SLOPE by the 0.524 multiplier.
-    trp0    <- exp(ltrp0 + etaltrp0)
+    rbase_troponin_t    <- exp(lrbase_troponin_t + etalrbase_troponin_t)
     kel     <- exp(lkel)
     slope_i <- exp(lslope + etalslope) *
                  (CONMED_DOXORUBICIN + cov_epirubicin_slope * CONMED_EPIRUBICIN)
@@ -126,7 +126,7 @@ deVriesSchultink_2018_anthracycline_troponinT <- function() {
     # Direct-effect troponin T (de Vries Schultink 2018 p. 435,
     # TRP = TRP0 * (1 + SLOPE * Aant) equation). Algebraic output with no
     # ODE state -- troponin_t is the observable concentration in ng/L.
-    troponin_t <- trp0 * (1 + slope_i * depot_kpd)
+    troponin_t <- rbase_troponin_t * (1 + slope_i * depot_kpd)
 
     troponin_t ~ prop(propSd)
   })

@@ -25,7 +25,7 @@ Garmann_2017_BAY81_8973 <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power scaling on CL and Vc with reference LBW = 51.1 kg, the cohort median (Garmann 2017 Table 2 footnote; Table 1 reports median LBW 51.1 kg). Body-composition formula not stated in the paper; in haemophilia popPK literature LBW is most commonly computed via the Hume (1966) or James (1976) formula. Stored under canonical LBM (lean body mass) per inst/references/covariate-columns.md; LBW and LBM refer to the same quantity. Body weight, height, and BMI were screened during covariate analysis but only LBW was retained in the final model.",
+      notes = "Power scaling on CL and Vc with reference LBW = 51.1 kg, the cohort median (Garmann 2017 Table 2 footnote; Table 1 reports median LBW 51.1 kg). Body-composition formula not stated in the paper; in haemophilia popPK literature LBW is most commonly computed via the Hume (1966) or James (1976) formula. Stored under canonical LBM (lean body mass) per data-raw/registers/covariates/; LBW and LBM refer to the same quantity. Body weight, height, and BMI were screened during covariate analysis but only LBW was retained in the final model.",
       source_name = "LBW"
     )
   )

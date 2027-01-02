@@ -39,7 +39,7 @@ Lefevre_2024_tce_tnf_mouse_qsp <- function() {
     "tdesens"
   )
   paper_specific_parameters <- c(
-    "alpha_cyt",
+    "pow_tact_cyt",
     "k_apop",
     "k_desensitization",
     "k_il2",
@@ -182,7 +182,7 @@ Lefevre_2024_tce_tnf_mouse_qsp <- function() {
     emax_cyt <- fixed(0.00096); label("Cytokine release potency factor for TNF-alpha; Supplementary Table S.II, Eq 7-8 use fKCyt as unitless multiplier (1/(cells/uL)^2)") # Supp Table S.II: Emax,cyt = 0.00096 (updated from 0.00086)
     h_cyt <- fixed(2.5); label("Hill coefficient for cytokine release exposure-response; calibrated (unitless)") # Table 1: hcyt = 2.5
     ec50_cyt <- fixed(5); label("TCE plasma concentration for half-maximal cytokine release; calibrated (ug/mL)") # Table 1: EC50cyt = 5 ug/mL
-    alpha_cyt <- fixed(2); label("Exponent on fifth-transit activated T-cells in cytokine release function; calibrated (unitless)") # Table 1: alpha = 2
+    pow_tact_cyt <- fixed(2); label("Exponent on fifth-transit activated T-cells in cytokine release function; calibrated (unitless)") # Table 1: alpha = 2
 
     # T-cell proliferation by IL-2 (Table 1)
     k_il2 <- fixed(0.0008); label("Maximum IL-2-induced T-cell proliferation rate constant; from Macallan et al. (1/h)") # Table 1: kIL2 = 0.0008 1/h
@@ -226,7 +226,7 @@ Lefevre_2024_tce_tnf_mouse_qsp <- function() {
 
     # Equation 8: Dimensionless fold-stimulation of TNF-alpha synthesis
     kin_cyt <- rbase_tnf * kdeg_cyt
-    fKCyt <- emax_cyt * (cpla_pos^h_cyt / (cpla_pos^h_cyt + ec50_cyt^h_cyt)) * (tact5_pos^alpha_cyt)
+    fKCyt <- emax_cyt * (cpla_pos^h_cyt / (cpla_pos^h_cyt + ec50_cyt^h_cyt)) * (tact5_pos^pow_tact_cyt)
 
     # Equations 14-15: Tumor cell killing rate (1/h)
     t_kill <- tactdelay1 + tactdelay2 + tactdelay3 + tactdelay4 + tactdelay5 + tdesens

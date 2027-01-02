@@ -68,8 +68,8 @@ unless noted.
 | Age effect on log(V1): `cov_age_vc` (power exponent on AGE/54) | -0.881 | Table 3, Age row; footnote d ("median age = 54 years") |
 | `lq` = log(Q) | 2.42 | Table 3, `theta_pop,3` |
 | `lvp` = log(V2) | 4.80 | Table 3, `theta_pop,4` |
-| `lka1` = log(XKA1) at 74 kg reference | -2.02 | Table 3, `theta_pop,5` |
-| `lka2` = log(XKA2) at 74 kg reference | -1.62 | Table 3, `theta_pop,6` |
+| `lka_early` = log(XKA1) at 74 kg reference | -2.02 | Table 3, `theta_pop,5` |
+| `lka_late` = log(XKA2) at 74 kg reference | -1.62 | Table 3, `theta_pop,6` |
 | Body-weight effect on log(ka): `cov_wt_ka` (power exponent on WT/74, shared XKA1 + XKA2) | -0.787 | Table 3, Bodyweight row in ka block; footnote e ("median bodyweight = 74 kg") |
 | `MTIME` = time of ka change-point | 0.811 h | Table 3, MTIME row |
 | `ALAG1` = absorption lag time | 0.233 h | Table 3, ALAG1 row |

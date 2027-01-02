@@ -61,7 +61,7 @@ Eechoute_2012_imatinib <- function() {
         "liver metastasis (cm^3)' and prints the effect as ",
         "CL = 9.12 x (1 - 0.000381 x LIVM) with LIVM in cm^3. The ",
         "canonical TUM_VOL column is carried in mm^3 (see ",
-        "inst/references/covariate-columns.md, which instructs models to ",
+        "data-raw/registers/covariates/, which instructs models to ",
         "convert on ingestion and rescale the per-model reference so the ",
         "covariate term stays numerically invariant), and 1 cm^3 = 1000 ",
         "mm^3. The model therefore writes the term as ",
@@ -133,6 +133,8 @@ Eechoute_2012_imatinib <- function() {
       "the secondary source and must be read from the primary publication."
     )
   )
+
+  paper_specific_parameters <- c("k_tfirstdose")
 
   ini({
     # ----- Disposition (Yang 2025 Table 1, Eechoute row) -----

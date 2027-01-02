@@ -92,7 +92,7 @@ model uses 61.8 h.
 
 # Unit convention for the age covariate
 
-The canonical `PNA` column in `inst/references/covariate-columns.md` carries
+The canonical `PNA` column in `data-raw/registers/covariates/` carries
 **months**, while Bardhi 2026 reports foal age in **hours**. `model()` converts
 back with 1 month = 30.4375 days = 730.5 h before forming the age ratio -- the
 same reparameterisation `Zhao_2018_omeprazole.R` applies to a PNA reported in

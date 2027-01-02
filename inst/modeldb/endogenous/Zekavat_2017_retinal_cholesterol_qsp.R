@@ -66,11 +66,12 @@ Zekavat_2017_retinal_cholesterol_qsp <- function() {
     "la_disc",
     "lf_apical_basal",
     "ln_discs_cmt",
-    "lrho_ce",
-    "lrho_ch",
-    "lsigma_rhod",
-    "lsigma_ros",
-    "scale_vmax_mac"
+    "lsurface_density_rhodopsin",
+    "lsurface_density_ros",
+    "scale_vmax_mac",
+    "lperm_ldl_choriocapillaris_influx",
+    "ratio_perm_ldl_efflux_influx",
+    "lperm_apoa1_choriocapillaris"
   )
   units <- list(
     time = "day",
@@ -206,14 +207,14 @@ Zekavat_2017_retinal_cholesterol_qsp <- function() {
     lkout_ros <- fixed(log(0.19)); label("First-order rate constant of cholesterol efflux from ROS compartments 2 to 10 (1/day)") # Table 1, S1 p. 3: 0.19 (34%) day^-1
     f_ch_pl <- fixed(0.3); label("Molar ratio of cholesterol to phospholipid in newly formed ROS discs (unitless)") # Table S1: 0.3 (17%) mol/mol
     f_pl_rhod <- fixed(72.3); label("Molar ratio of phospholipid to rhodopsin in ROS discs (unitless)") # Table S1: 72.3 (18%) mol/mol
-    lsigma_rhod <- fixed(log(29800)); label("Surface density of rhodopsin in the ROS disc membrane (molecules/um^2)") # Table S1: 29,800 (37%) molecules/um^2
+    lsurface_density_rhodopsin <- fixed(log(29800)); label("Surface density of rhodopsin in the ROS disc membrane (molecules/um^2)") # Table S1: 29,800 (37%) molecules/um^2
     la_disc <- fixed(log(2.53)); label("Membrane surface area of a single ROS disc, two bilayers (um^2)") # Table S1: 2.53 (0%) um^2/disc
-    lsigma_ros <- fixed(log(94000)); label("Surface density of rod outer segments in retinal tissue (1/mm^2)") # Table S1: 94,000 (20%) ROS/mm^2
+    lsurface_density_ros <- fixed(log(94000)); label("Surface density of rod outer segments in retinal tissue (1/mm^2)") # Table S1: 94,000 (20%) ROS/mm^2
     f_recycling <- fixed(0.5); label("Fractional cholesterol recycling from recyclable pool to RIS, k2/(k1+k2); range 0 to 1 (fraction)") # Table 1, Fig 5B: ranges 0 to 1; midpoint 0.5 default
 
     # --- Module 2: CC-to-RPE LDL-cholesterol delivery (Table 2, S2-S4) --------
-    lp_in_ldl <- fixed(log(1.2e-7)); label("Effective permeability for luminal-to-abluminal LDL transcytosis across CC endothelium (cm/s)") # Table 2, S2 p. 6: 1.2e-7 (7%) cm/s
-    p_out_in_ratio <- fixed(1); label("Ratio of abluminal-to-luminal to luminal-to-abluminal LDL permeability; range 0.1 to 1 (unitless)") # Table 2, Fig 6: PoutLDL/PinLDL in {0.1, 0.5, 1}
+    lperm_ldl_choriocapillaris_influx <- fixed(log(1.2e-7)); label("Effective permeability for luminal-to-abluminal LDL transcytosis across CC endothelium (cm/s)") # Table 2, S2 p. 6: 1.2e-7 (7%) cm/s
+    ratio_perm_ldl_efflux_influx <- fixed(1); label("Ratio of abluminal-to-luminal to luminal-to-abluminal LDL permeability; range 0.1 to 1 (unitless)") # Table 2, Fig 6: PoutLDL/PinLDL in {0.1, 0.5, 1}
     lvmax_ldlr <- fixed(log(13.1)); label("Maximal LDLR-mediated cholesterol uptake flux per basal RPE area, downregulated state (pg/(mm^2*min))") # Table 2, S3 p. 7: 13.1 (50%) pg/mm^2/min
     lkm_ldlr <- fixed(log(5.4)); label("Michaelis constant for LDLR-mediated uptake as LDL-cholesterol concentration (mg/dL)") # Table 2, S3 p. 7: 5.4 (9%) mg/dL
     lh_brm <- fixed(log(3)); label("Physiological thickness of Bruch's membrane (um)") # S3 p. 7: h_BrM = 3 um
@@ -222,9 +223,9 @@ Zekavat_2017_retinal_cholesterol_qsp <- function() {
 
     # --- Module 3: RPE efflux, ApoA-I-Ch clearance, drusen growth & macrophage clearance (Table 3, S5-S9)
     lf_apical_basal <- fixed(log(6.37)); label("Apical-to-basal ABCA1 expression ratio in RPE cells (unitless)") # S5 Eq S5.1 & Fig S5.1 p. 8: 6.37 (yields KoutABCA1 = 1.06 pg/mm^2/min)
-    lp_apoa1_cc <- fixed(log(1.2e-4)); label("Permeability coefficient of 6.3 nm ApoA-I-cholesterol particles across CC fenestrations (cm/s)") # Table 3, S6 p. 10: 1.2e-4 (41%) cm/s
-    lrho_ch <- fixed(log(1.0)); label("Mass density of unesterified cholesterol (g/cm^3)") # S8 p. 12: rho_C = 1 g/cm^3
-    lrho_ce <- fixed(log(0.991)); label("Mass density of cholesteryl ester (g/cm^3)") # S8 p. 12: rho_CE = 0.991 g/cm^3
+    lperm_apoa1_choriocapillaris <- fixed(log(1.2e-4)); label("Permeability coefficient of 6.3 nm ApoA-I-cholesterol particles across CC fenestrations (cm/s)") # Table 3, S6 p. 10: 1.2e-4 (41%) cm/s
+    ldensity_cholesterol <- fixed(log(1.0)); label("Mass density of unesterified cholesterol (g/cm^3)") # S8 p. 12: rho_C = 1 g/cm^3
+    ldensity_cholesteryl_ester <- fixed(log(0.991)); label("Mass density of cholesteryl ester (g/cm^3)") # S8 p. 12: rho_CE = 0.991 g/cm^3
     lmw_ce <- fixed(log(650)); label("Molecular weight of cholesteryl ester (g/mol)") # S8 p. 12: M_CE = 650 g/mol
     lvmax_mac <- fixed(log(0.0579)); label("Maximal ABCA1-mediated cholesterol efflux rate per macrophage (pg/(cell*min))") # Table 3, S9 p. 13: 5.79e-2 (27%) pg/cell/min
     lkm_mac <- fixed(log(5)); label("Michaelis constant for macrophage ABCA1 cholesterol efflux as ApoA-I concentration (ug/mL)") # Table 3, S9 p. 13: 5 (35%) ug/mL
@@ -240,21 +241,21 @@ Zekavat_2017_retinal_cholesterol_qsp <- function() {
     kin_discs <- exp(lkin_discs)
     n_discs_cmt <- exp(ln_discs_cmt)
     kout_ros <- exp(lkout_ros)
-    sigma_rhod <- exp(lsigma_rhod)
+    surface_density_rhodopsin <- exp(lsurface_density_rhodopsin)
     a_disc <- exp(la_disc)
-    sigma_ros <- exp(lsigma_ros)
+    surface_density_ros <- exp(lsurface_density_ros)
 
-    p_in_ldl <- exp(lp_in_ldl)
-    p_out_ldl <- p_out_in_ratio * p_in_ldl
+    perm_ldl_choriocapillaris_influx <- exp(lperm_ldl_choriocapillaris_influx)
+    p_out_ldl <- ratio_perm_ldl_efflux_influx * perm_ldl_choriocapillaris_influx
     vmax_ldlr <- exp(lvmax_ldlr)
     km_ldlr <- exp(lkm_ldlr)
     h_brm <- exp(lh_brm)
     kin_abca1 <- exp(lkin_abca1)
 
     f_apical_basal <- exp(lf_apical_basal)
-    p_apoa1_cc <- exp(lp_apoa1_cc)
-    rho_ch <- exp(lrho_ch)
-    rho_ce <- exp(lrho_ce)
+    perm_apoa1_choriocapillaris <- exp(lperm_apoa1_choriocapillaris)
+    density_cholesterol <- exp(ldensity_cholesterol)
+    density_cholesteryl_ester <- exp(ldensity_cholesteryl_ester)
     mw_ce <- exp(lmw_ce)
     vmax_mac <- exp(lvmax_mac) * scale_vmax_mac
     km_mac <- exp(lkm_mac)
@@ -267,7 +268,7 @@ Zekavat_2017_retinal_cholesterol_qsp <- function() {
     # Retention factor per transit step (Eq. S1.4): alpha = kt / (kt + kout)
     alpha_ros <- kt_ros / (kt_ros + kout_ros)
     # Newly formed disc cholesterol content (Eq. S1.17, molecules/disc)
-    c1_ch_disc <- f_ch_pl * f_pl_rhod * sigma_rhod * a_disc
+    c1_ch_disc <- f_ch_pl * f_pl_rhod * surface_density_rhodopsin * a_disc
     # Steady-state zero-order cholesterol input per disc in cmt 1 (Eq. S1.13,
     # molecules/disc/day); maintains ros_ch1 = c1_ch_disc at steady state.
     kin_ch_disc_day <- kt_ros * c1_ch_disc * (1 - f_recycling * (1 - alpha_ros^9))
@@ -275,7 +276,7 @@ Zekavat_2017_retinal_cholesterol_qsp <- function() {
     # Conversion from molecules/(disc*day) across n_discs_cmt discs per ROS
     # to retinal area flux in pg/(mm^2*min) (Eq. S1.16; MW_Ch = 386.65 g/mol,
     # N_A = 6.02e23 molecules/mol, 1440 min/day).
-    conv_ros_flux <- n_discs_cmt * sigma_ros * (386.65 / 6.02e23) * 1e12 / 1440
+    conv_ros_flux <- n_discs_cmt * surface_density_ros * (386.65 / 6.02e23) * 1e12 / 1440
     kin_ch <- kin_ch_disc_day * conv_ros_flux
 
     # Quasi-steady-state recyclable pool efflux (Eq. S1.5 with f_recycling =
@@ -318,7 +319,7 @@ Zekavat_2017_retinal_cholesterol_qsp <- function() {
     # =========================================================================
     # Permeability-to-flux conversion: 1 cm/s = 600 mm/min and
     # 1 mg/dL = 1e4 pg/mm^3 -> factor = 6e6 (pg/(mm^2*min)) / ((cm/s)*(mg/dL)).
-    p_in_ldl_flux <- p_in_ldl * 6e6
+    p_in_ldl_flux <- perm_ldl_choriocapillaris_influx * 6e6
     p_out_ldl_flux <- p_out_ldl * 6e6
 
     # Flux-to-concentration-rate conversion in Bruch's membrane:
@@ -350,7 +351,7 @@ Zekavat_2017_retinal_cholesterol_qsp <- function() {
     flux_apoa1_mac <- v_abca1_mac * c_retina_mac
 
     # BrM ApoA-I-Ch concentration ODE (Eq. S6.5, mg/dL/day)
-    p_apoa1_cc_flux <- p_apoa1_cc * 6e6
+    p_apoa1_cc_flux <- perm_apoa1_choriocapillaris * 6e6
     d/dt(apoa1_ch_brm) <- (kout_abca1 + flux_apoa1_mac - p_apoa1_cc_flux * apoa1_ch_brm) * brm_rate_scale
     # Exact steady state (Eq. S6.6, mg Ch/dL)
     apoa1_ch_brm(0) <- (kout_abca1 + flux_apoa1_mac) / p_apoa1_cc_flux
@@ -359,7 +360,7 @@ Zekavat_2017_retinal_cholesterol_qsp <- function() {
     # drusen thickness rate (um/day) assuming an equimolar mixture of
     # unesterified Ch and cholesteryl ester (Eq. S8.1; 1440 min/day vs
     # 525,600 = 365 * 1440 min/year, giving 0.7086 um/year per pg/(mm^2*min)).
-    conv_ch_to_um_day <- 1e-12 * 0.5 * (1 / rho_ch + (mw_ce / 386.65) / rho_ce) * 1e6 * 1440
+    conv_ch_to_um_day <- 1e-12 * 0.5 * (1 / density_cholesterol + (mw_ce / 386.65) / density_cholesteryl_ester) * 1e6 * 1440
 
     # Drusen growth rate (Eq. S8.1) and macrophage clearance rate (Eq. S9.2)
     # in um/day
@@ -370,8 +371,8 @@ Zekavat_2017_retinal_cholesterol_qsp <- function() {
     drusen_height(0) <- h_drusen0
 
     # Derived diagnostic outputs
-    ch_pl_ratio_disc1 <- ros_ch1 / (f_pl_rhod * sigma_rhod * a_disc)
-    ch_pl_ratio_disc10 <- ros_ch10 / (f_pl_rhod * sigma_rhod * a_disc)
+    ch_pl_ratio_disc1 <- ros_ch1 / (f_pl_rhod * surface_density_rhodopsin * a_disc)
+    ch_pl_ratio_disc10 <- ros_ch10 / (f_pl_rhod * surface_density_rhodopsin * a_disc)
     drusen_height_pos <- ifelse(drusen_height > 0, drusen_height, 0)
   })
 }

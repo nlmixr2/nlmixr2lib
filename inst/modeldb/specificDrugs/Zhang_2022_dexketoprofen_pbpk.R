@@ -94,6 +94,8 @@ Zhang_2022_dexketoprofen_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkdiss_stomach", "lkdiss_duodenum", "lkdiss_intestine", "lr_intestine")
+
   ini({
     # Dissolution (Table 1 'Kdis', curve fit to Supplementary Figure S1)
     lkdiss_stomach <- log(8.16); label("Dissolution rate constant in the stomach, pH 1.2 (1/h)") # Table 1 Kdis 8.16 (pH 1.2); Methods: pH 1.2 profile applied to the stomach

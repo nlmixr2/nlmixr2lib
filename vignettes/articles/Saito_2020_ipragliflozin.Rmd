@@ -47,7 +47,7 @@ developed two separate NONMEM `$PRED` models, both of which are packaged:
   delay normalized to 52 weeks (`lke0`) before entering an Emax drug-effect
   term whose Emax scales as `(FPG / 162)^2.52`. Disease progression is an
   exponential rise `pmax * (1 - exp(-kpbo * t))` with correlated IIV on
-  `lec50` and `pmax` plus IIV on `lkpbo`.
+  `lec50` and `pmax` plus IIV on `lkplacebo`.
 * `Saito_2020_ipragliflozin_hba1c` -- empirical disease-progression plus
   delayed Emax model for absolute HbA1c (`Hba1c`, % NGSP) over 0-52 weeks.
   Uses the same embedded fixed Saito 2019 UGE submodel, scaled linearly over
@@ -109,11 +109,11 @@ consolidates the full provenance across both models.
 | Model | Element | Value | Source |
 |---|---|---|---|
 | Shared UGE layer | `FAC = FPG * CRCL` threshold | `18000` (mg/dL x mL/min) | ESM pp. 2-3 NONMEM `$PRED`; Saito 2019 |
-| Shared UGE layer | `lumax` (`FAC <= 18000`) | `72.3 g/24 h` (fixed; `72300 mg/24 h / 1000`) | ESM pp. 2-3 NONMEM `$PRED` |
+| Shared UGE layer | `lemax_uge` (`FAC <= 18000`) | `72.3 g/24 h` (fixed; `72300 mg/24 h / 1000`) | ESM pp. 2-3 NONMEM `$PRED` |
 | Shared UGE layer | `lumax_hifac` (`FAC > 18000`) | `107 g/24 h` (fixed; `107000 mg/24 h / 1000`) | ESM pp. 2-3 NONMEM `$PRED` |
 | Shared UGE layer | `luec50` | `1590 ng*h/mL` (fixed) | ESM pp. 2-3 NONMEM `$PRED` |
-| Shared UGE layer | `cov_fpg_umax` | `1.37` (fixed; ref `100 mg/dL`) | ESM pp. 2-3 NONMEM `$PRED` |
-| Shared UGE layer | `cov_crcl_umax` | `0.623` (fixed; ref `90 mL/min`) | ESM pp. 2-3 NONMEM `$PRED` |
+| Shared UGE layer | `cov_fpg_emax_uge` | `1.37` (fixed; ref `100 mg/dL`) | ESM pp. 2-3 NONMEM `$PRED` |
+| Shared UGE layer | `cov_crcl_emax_uge` | `0.623` (fixed; ref `90 mL/min`) | ESM pp. 2-3 NONMEM `$PRED` |
 | FPG | Combined equation `fpg = FPG + st - de` | n/a | Main text Eq. 1; ESM p. 2 `$PRED` |
 | FPG | Delay `ce = uged * (1 - exp(-ke0 * t)) / (1 - exp(-ke0 * 52))` | `T = 52 weeks` | Main text Eqs. 3 & 6; ESM p. 2 `$PRED` |
 | FPG | Disease progression `st = dp * (1 - exp(-kpbo * t))` | n/a | Main text Eq. 4; ESM p. 2 `$PRED` |
@@ -122,11 +122,11 @@ consolidates the full provenance across both models.
 | FPG | `cov_fpg_emax` (`FPGB effect on Emax`) | `2.52` (RSE 5.30%, ref `162 mg/dL`) | ESM Table S1; main text Eq. 5 |
 | FPG | `lke0` (`keq`) | `0.283 /week` (RSE 14.5%) | ESM Table S1; main text Eq. 6 |
 | FPG | `pmax` (`DP`) | `5.48 mg/dL` (RSE 28.5%) | ESM Table S1; main text Eq. 4 |
-| FPG | `lkpbo` (`K`) | `0.553 /week` (RSE 32.7%) | ESM Table S1; main text Eq. 4 |
+| FPG | `lkplacebo` (`K`) | `0.553 /week` (RSE 32.7%) | ESM Table S1; main text Eq. 4 |
 | FPG | `etalec50` variance | `2.16` (RSE 33.2%, CV 277%) | ESM Table S1; ESM p. 2 `$OMEGA BLOCK(2)` |
 | FPG | `cov(etalec50, etapmax)` | `-14.8` (RSE 39.4%, R = -0.602) | ESM Table S1; ESM p. 2 `$OMEGA BLOCK(2)` |
 | FPG | `etapmax` variance (additive on `DP`) | `280` (RSE 16.5%, SD 16.7 mg/dL) | ESM Table S1; ESM p. 2 `$OMEGA BLOCK(2)` |
-| FPG | `etalkpbo` variance | `0.816` (RSE 35.5%, CV 112%) | ESM Table S1; ESM p. 2 `$OMEGA` |
+| FPG | `etalkplacebo` variance | `0.816` (RSE 35.5%, CV 112%) | ESM Table S1; ESM p. 2 `$OMEGA` |
 | FPG | `propSd` | `0.0795` (7.95% CV; RSE 2.2%) | ESM p. 2 `$PRED` + Table S1 `SIGMA(1,1) = 0.0795` (see Assumptions and deviations) |
 | HbA1c | Combined equation `Hba1c = HBA1C + st - de` | n/a | Main text Eq. 1; ESM p. 3 `$PRED` |
 | HbA1c | Delay `ce = uged * t / 52` | `T = 52 weeks` | Main text Eq. 9; ESM p. 3 `$PRED` |
@@ -135,11 +135,11 @@ consolidates the full provenance across both models.
 | HbA1c | `lemax` (`Emax` at `HBA1C = 7.9%`) | `1.56 %` (RSE 9.40%) | ESM Table S2; main text Eq. 8 |
 | HbA1c | `cov_hba1c_emax` (`HBA1CB effect on Emax`) | `3.36` (RSE 13.8%, ref `7.9%`) | ESM Table S2; main text Eq. 8 |
 | HbA1c | `pmax` (`DP`) | `0.0229 %` (RSE 795%) | ESM Table S2; main text Eq. 7 |
-| HbA1c | `lkpbo` (`K`) | `0.0708 /week` (RSE 22.2%) | ESM Table S2; main text Eq. 7 |
+| HbA1c | `lkplacebo` (`K`) | `0.0708 /week` (RSE 22.2%) | ESM Table S2; main text Eq. 7 |
 | HbA1c | `slope_placebo` (`SL`) | `0.0123 %/week` (RSE 15.1%) | ESM Table S2; Discussion p. 960 (`0.0123% per week`) |
 | HbA1c | `etalec50` variance | `0.593` (RSE 24.8%, CV 90.0%) | ESM Table S2; ESM p. 3 `$OMEGA` |
 | HbA1c | `etapmax` variance (additive on `DP`) | `0.404` (RSE 17.4%, SD 0.636%) | ESM Table S2; ESM p. 3 `$OMEGA` |
-| HbA1c | `etalkpbo` variance | `1.10` (RSE 20.9%, CV 142%) | ESM Table S2; ESM p. 3 `$OMEGA` |
+| HbA1c | `etalkplacebo` variance | `1.10` (RSE 20.9%, CV 142%) | ESM Table S2; ESM p. 3 `$OMEGA` |
 | HbA1c | `propSd` | `0.0235` (2.35% CV; RSE 3.34%) | ESM p. 3 `$PRED` + Table S2 `SIGMA(1,1) = 0.0235` (see Assumptions and deviations) |
 
 # Deterministic checks of structural equations

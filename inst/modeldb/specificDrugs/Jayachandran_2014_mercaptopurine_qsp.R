@@ -33,20 +33,12 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     "ECR50",
     "ELmax",
     "ERmax",
-    "M0",
     "conv_wbc",
-    "e",
-    "gammal",
-    "gammar",
-    "kdr",
+    "activity_tpmt",
     "kpl_max",
-    "kpm",
     "kpr_max",
-    "kpt",
-    "kte",
-    "ktl",
-    "vpm",
-    "vpt"
+    "stoich_central_rbc_memp",
+    "stoich_central_rbc_tgn"
   )
   units <- list(time = "day", dosing = "pmol", concentration = "pmol/8e8 cells")
   dosing <- "depot"
@@ -162,16 +154,16 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     # ---------------------------------------------------------------------
     lka <- fixed(log(4.8))  ; label("6-MP absorption rate from gut (1/day)")  # Table 1 ka = 4.8
     kel <- fixed(5.0)        ; label("6-MP elimination rate from plasma (1/day)")  # Table 1 ke = 5.0
-    kpt <- fixed(29.8)      ; label("6-MP to 6-TGN maximum conversion rate (pmol/day)")  # Table 1 kpt = 29.8 (pmol 6-MP converted per day)
+    vmax_central_rbc_tgn <- fixed(29.8)      ; label("6-MP to 6-TGN maximum conversion rate (pmol/day)")  # Table 1 kpt = 29.8 (pmol 6-MP converted per day)
     km_tgn <- fixed(4.04e5) ; label("Michaelis-Menten constant for the 6-TGN pathway (pmol)")  # Table 1 Kt = 4.04e5
-    kpm <- fixed(655.8)     ; label("6-MP to MeMP maximum conversion rate (pmol/day)")  # Table 1 kpm = 655.8 (pmol 6-MP converted per day)
+    vmax_central_rbc_memp <- fixed(655.8)     ; label("6-MP to MeMP maximum conversion rate (pmol/day)")  # Table 1 kpm = 655.8 (pmol 6-MP converted per day)
     km_memp <- fixed(3.28e5); label("Michaelis-Menten constant for the MeMP pathway (pmol)")  # Table 1 Km = 3.28e5
-    kte <- fixed(0.0714)    ; label("6-TGN elimination rate from RBCs (1/day)")  # Table 1 kte = 0.0714
+    kel_rbc_tgn <- fixed(0.0714)    ; label("6-TGN elimination rate from RBCs (1/day)")  # Table 1 kte = 0.0714
     kel_rbc_memp <- fixed(0.06)      ; label("MeMP elimination rate from RBCs (1/day)")  # Table 1 kme = 0.06
-    e <- fixed(13)          ; label("Actual TPMT enzyme activity (U/mL)")  # Table 1 e = 13 (median; units per mL RBC)
+    activity_tpmt <- fixed(13)          ; label("Actual TPMT enzyme activity (U/mL)")  # Table 1 e = 13 (median; units per mL RBC)
     emax <- fixed(26)       ; label("Maximum TPMT enzyme activity (U/mL)")  # Table 1 emax = 26 (units per mL RBC)
-    vpt <- fixed(1)         ; label("Stoichiometric coefficient for 6-TGN conversion (unitless)")  # Table 1 nu_pt = 1 (pmol 6-TGN per pmol 6-MP/8e8 RBCs; unit-consistency factor)
-    vpm <- fixed(1)         ; label("Stoichiometric coefficient for MeMP conversion (unitless)")  # Table 1 nu_pm = 1 (pmol MeMP per pmol 6-MP/8e8 RBCs; unit-consistency factor)
+    stoich_central_rbc_tgn <- fixed(1)         ; label("Stoichiometric coefficient for 6-TGN conversion (unitless)")  # Table 1 nu_pt = 1 (pmol 6-TGN per pmol 6-MP/8e8 RBCs; unit-consistency factor)
+    stoich_central_rbc_memp <- fixed(1)         ; label("Stoichiometric coefficient for MeMP conversion (unitless)")  # Table 1 nu_pm = 1 (pmol MeMP per pmol 6-MP/8e8 RBCs; unit-consistency factor)
 
     # ---------------------------------------------------------------------
     # Leukopoiesis model (Jayachandran 2014 Table 2, final values).
@@ -179,26 +171,26 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     # cells/L blood (converted with conv_wbc, see model()).
     # ---------------------------------------------------------------------
     kpl_max <- fixed(0.3287) ; label("Maximum leukocyte-progenitor proliferation rate (1/day)")  # Table 2 kpl_max = 0.3287
-    rho <- fixed(8.2e9)      ; label("Leukocyte feedback parameter (cells/L)")  # Table 2 rho = 8.2e9 (cells per liter blood)
-    gammal <- fixed(0.4368)  ; label("Steepness parameter for leukocyte feedback (unitless)")  # Table 2 gamma_l = 0.4368
+    ic50_circ_wbc <- fixed(8.2e9)      ; label("Leukocyte feedback parameter (cells/L)")  # Table 2 rho = 8.2e9 (cells per liter blood)
+    hill_feedback_leukocyte <- fixed(0.4368)  ; label("Steepness parameter for leukocyte feedback (unitless)")  # Table 2 gamma_l = 0.4368
     ELmax <- fixed(0.0782)   ; label("Maximum 6-TGN effect on leukocyte progenitors (1/day)")  # Table 2 ELmax = 0.0782
     ECL50 <- fixed(84)       ; label("6-TGN concentration for half-maximal leukocyte effect (pmol/8e8 cells)")  # Table 2 ECL50 = 84 (pmol/8e8 RBCs)
-    ktl <- fixed(0.1207)     ; label("Leukocyte inter-compartmental transfer rate (1/day)")  # Table 2 ktl = 0.1207
-    kdl <- fixed(0.5346)     ; label("Clearance rate of circulating leukocytes (1/day)")  # Table 2 kdl = 0.5346
+    ktr_leukocyte <- fixed(0.1207)     ; label("Leukocyte inter-compartmental transfer rate (1/day)")  # Table 2 ktl = 0.1207
+    kdeath_leukocyte <- fixed(0.5346)     ; label("Clearance rate of circulating leukocytes (1/day)")  # Table 2 kdl = 0.5346
 
     # ---------------------------------------------------------------------
     # Erythropoiesis / MCV model (Jayachandran 2014 Table 3, final values).
     # Erythroid amounts and circulating erythrocytes in cells/kg; MCV in fL.
     # ---------------------------------------------------------------------
     kpr_max <- fixed(1.4)    ; label("Maximum erythroid-progenitor proliferation rate (1/day)")  # Table 3 kpr_max = 1.4
-    psi <- fixed(4.02e11)    ; label("Erythrocyte feedback parameter (cells/kg)")  # Table 3 psi = 4.02e11
-    gammar <- fixed(0.1)     ; label("Steepness parameter for erythrocyte feedback (unitless)")  # Table 3 gamma_r = 0.1
+    ic50_feedback_erythrocytes <- fixed(4.02e11)    ; label("Erythrocyte feedback parameter (cells/kg)")  # Table 3 psi = 4.02e11
+    hill_feedback_erythrocytes <- fixed(0.1)     ; label("Steepness parameter for erythrocyte feedback (unitless)")  # Table 3 gamma_r = 0.1
     ERmax <- fixed(0.0022)   ; label("Maximum 6-TGN effect on erythroid progenitors (1/day)")  # Table 3 ERmax = 0.0022
     ECR50 <- fixed(82.2)     ; label("6-TGN concentration for half-maximal erythroid effect (pmol/8e8 cells)")  # Table 3 ECR50 = 82.2 (pmol/8e8 RBCs)
     ktr <- fixed(0.702)      ; label("Erythroid inter-compartmental transfer rate (1/day)")  # Table 3 ktr = 0.702
-    kdr <- fixed(0.0085)     ; label("Clearance rate of circulating erythrocytes (1/day)")  # Table 3 kdr = 0.0085
-    alpha <- fixed(0.055)    ; label("Empiric coefficient for 6-TGN effect on MCV (fL*8e8 cells/pmol)")  # Table 3 alpha = 0.055 (fL per pmol/8e8 RBCs)
-    M0 <- fixed(85)          ; label("Baseline (untreated) MCV (fL)")  # Table 3 M0 = 85
+    kdeg_erythrocytes <- fixed(0.0085)     ; label("Clearance rate of circulating erythrocytes (1/day)")  # Table 3 kdr = 0.0085
+    slope_6tgn_mcv <- fixed(0.055)    ; label("Empiric coefficient for 6-TGN effect on MCV (fL*8e8 cells/pmol)")  # Table 3 alpha = 0.055 (fL per pmol/8e8 RBCs)
+    rbase_mcv <- fixed(85)          ; label("Baseline (untreated) MCV (fL)")  # Table 3 M0 = 85
 
     # Unit-conversion factor applied to the leukocyte inflow so that the
     # circulating-leukocyte compartment carries cells/L blood while the
@@ -213,14 +205,14 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     # Relative TPMT enzyme activity (Eqn. 3). A fraction erel of 6-MP is
     # methylated to MeMP (TPMT pathway); the remaining (1 - erel) forms
     # active 6-TGN (HGPRT pathway).
-    erel <- e / emax
+    erel <- activity_tpmt / emax
     ka <- exp(lka)
 
     # Saturating cytokine feedback on progenitor proliferation (Eqn. 5 for
     # leukocytes, Eqn. 8 for erythrocytes): proliferation is amplified when the
     # circulating count falls below the feedback set-point.
-    kpl <- kpl_max * rho^gammal / (rho^gammal + circ_wbc^gammal)
-    kpr <- kpr_max * psi^gammar / (psi^gammar + erythrocytes^gammar)
+    kpl <- kpl_max * ic50_circ_wbc^hill_feedback_leukocyte / (ic50_circ_wbc^hill_feedback_leukocyte + circ_wbc^hill_feedback_leukocyte)
+    kpr <- kpr_max * ic50_feedback_erythrocytes^hill_feedback_erythrocytes / (ic50_feedback_erythrocytes^hill_feedback_erythrocytes + erythrocytes^hill_feedback_erythrocytes)
 
     # Hill-type 6-TGN cytotoxicity on the proliferating pools (Eqn. 6 for
     # leukocytes, Eqn. 9 for erythrocytes); driven by intracellular 6-TGN.
@@ -232,20 +224,20 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     # active 6-TGN and inactive MeMP, which are eliminated from RBCs.
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central -
-      kpt * (1 - erel) * central / (km_tgn + central) -
-      kpm * erel * central / (km_memp + central)
-    d/dt(rbc_tgn) <- vpt * kpt * (1 - erel) * central / (km_tgn + central) - kte * rbc_tgn
-    d/dt(rbc_memp) <- vpm * kpm * erel * central / (km_memp + central) - kel_rbc_memp * rbc_memp
+      vmax_central_rbc_tgn * (1 - erel) * central / (km_tgn + central) -
+      vmax_central_rbc_memp * erel * central / (km_memp + central)
+    d/dt(rbc_tgn) <- stoich_central_rbc_tgn * vmax_central_rbc_tgn * (1 - erel) * central / (km_tgn + central) - kel_rbc_tgn * rbc_tgn
+    d/dt(rbc_memp) <- stoich_central_rbc_memp * vmax_central_rbc_memp * erel * central / (km_memp + central) - kel_rbc_memp * rbc_memp
 
     # Leukopoiesis (Eqn. 4): proliferating pool under feedback and drug effect,
     # three maturation compartments, and the circulating leukocyte pool. The
     # 15.5 kg/L factor converts the bone-marrow inflow (cells/kg) to the
     # circulating units (cells/L blood).
-    d/dt(prol_wbc) <- kpl * prol_wbc - ELdrug * prol_wbc - ktl * prol_wbc
-    d/dt(mat_wbc1) <- ktl * prol_wbc - ktl * mat_wbc1
-    d/dt(mat_wbc2) <- ktl * mat_wbc1 - ktl * mat_wbc2
-    d/dt(mat_wbc3) <- ktl * mat_wbc2 - ktl * mat_wbc3
-    d/dt(circ_wbc) <- conv_wbc * ktl * mat_wbc3 - kdl * circ_wbc
+    d/dt(prol_wbc) <- kpl * prol_wbc - ELdrug * prol_wbc - ktr_leukocyte * prol_wbc
+    d/dt(mat_wbc1) <- ktr_leukocyte * prol_wbc - ktr_leukocyte * mat_wbc1
+    d/dt(mat_wbc2) <- ktr_leukocyte * mat_wbc1 - ktr_leukocyte * mat_wbc2
+    d/dt(mat_wbc3) <- ktr_leukocyte * mat_wbc2 - ktr_leukocyte * mat_wbc3
+    d/dt(circ_wbc) <- conv_wbc * ktr_leukocyte * mat_wbc3 - kdeath_leukocyte * circ_wbc
 
     # Erythropoiesis and MCV dynamics (Eqn. 7). The erythroid cascade mirrors
     # leukopoiesis; MCV rises with the inflow of new (larger, 6-TGN-enlarged)
@@ -254,24 +246,24 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     d/dt(mat_rbc1) <- ktr * prol_rbc - ktr * mat_rbc1
     d/dt(mat_rbc2) <- ktr * mat_rbc1 - ktr * mat_rbc2
     d/dt(mat_rbc3) <- ktr * mat_rbc2 - ktr * mat_rbc3
-    d/dt(erythrocytes) <- ktr * mat_rbc3 - kdr * erythrocytes
-    d/dt(mcv) <- ((alpha * rbc_tgn + M0) * ktr * mat_rbc3 - kdr * mcv * erythrocytes) / erythrocytes
+    d/dt(erythrocytes) <- ktr * mat_rbc3 - kdeg_erythrocytes * erythrocytes
+    d/dt(mcv) <- ((slope_6tgn_mcv * rbc_tgn + rbase_mcv) * ktr * mat_rbc3 - kdeg_erythrocytes * mcv * erythrocytes) / erythrocytes
 
     # Untreated steady-state initial conditions, derived in closed form from
     # the feedback relations (proliferation balances transfer when kpl = ktl
     # and kpr = ktr). The three maturation compartments equal the proliferating
     # pool at steady state; the circulating pools follow from their clearance.
-    prol_wbc(0) <- kdl * (rho * ((kpl_max / ktl) - 1)^(1 / gammal)) / (conv_wbc * ktl)
-    mat_wbc1(0) <- kdl * (rho * ((kpl_max / ktl) - 1)^(1 / gammal)) / (conv_wbc * ktl)
-    mat_wbc2(0) <- kdl * (rho * ((kpl_max / ktl) - 1)^(1 / gammal)) / (conv_wbc * ktl)
-    mat_wbc3(0) <- kdl * (rho * ((kpl_max / ktl) - 1)^(1 / gammal)) / (conv_wbc * ktl)
-    circ_wbc(0) <- rho * ((kpl_max / ktl) - 1)^(1 / gammal)
-    prol_rbc(0) <- kdr * (psi * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr
-    mat_rbc1(0) <- kdr * (psi * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr
-    mat_rbc2(0) <- kdr * (psi * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr
-    mat_rbc3(0) <- kdr * (psi * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr
-    erythrocytes(0) <- psi * ((kpr_max / ktr) - 1)^(1 / gammar)
-    mcv(0) <- M0
+    prol_wbc(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktr_leukocyte) - 1)^(1 / hill_feedback_leukocyte)) / (conv_wbc * ktr_leukocyte)
+    mat_wbc1(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktr_leukocyte) - 1)^(1 / hill_feedback_leukocyte)) / (conv_wbc * ktr_leukocyte)
+    mat_wbc2(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktr_leukocyte) - 1)^(1 / hill_feedback_leukocyte)) / (conv_wbc * ktr_leukocyte)
+    mat_wbc3(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktr_leukocyte) - 1)^(1 / hill_feedback_leukocyte)) / (conv_wbc * ktr_leukocyte)
+    circ_wbc(0) <- ic50_circ_wbc * ((kpl_max / ktr_leukocyte) - 1)^(1 / hill_feedback_leukocyte)
+    prol_rbc(0) <- kdeg_erythrocytes * (ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / hill_feedback_erythrocytes)) / ktr
+    mat_rbc1(0) <- kdeg_erythrocytes * (ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / hill_feedback_erythrocytes)) / ktr
+    mat_rbc2(0) <- kdeg_erythrocytes * (ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / hill_feedback_erythrocytes)) / ktr
+    mat_rbc3(0) <- kdeg_erythrocytes * (ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / hill_feedback_erythrocytes)) / ktr
+    erythrocytes(0) <- ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / hill_feedback_erythrocytes)
+    mcv(0) <- rbase_mcv
 
     # Reported model outputs (Jayachandran 2014). The deterministic average-
     # patient model is published without a residual-error model, so these are
@@ -279,6 +271,6 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     tgn <- rbc_tgn           # active metabolite 6-TGN (pmol/8e8 RBCs), Figs 4A, 7
     memp <- rbc_memp         # inactive metabolite MeMP (pmol/8e8 RBCs), Fig 4B
     leukocytes <- circ_wbc   # circulating leukocyte count (cells/L blood), Figs 5, 8
-    deltaMCV <- mcv - M0     # change in MCV from baseline (fL), Figs 6, 9
+    deltaMCV <- mcv - rbase_mcv     # change in MCV from baseline (fL), Figs 6, 9
   })
 }

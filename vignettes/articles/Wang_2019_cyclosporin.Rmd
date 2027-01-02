@@ -708,7 +708,7 @@ boot_tab |>
   in its title, abstract, equations and Tables II-III. The rINN is
   spironolactone; the canonical covariate column is `CONMED_SPIRON`,
   with `spirolactone` recorded as a source alias in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.
 
 - **Form of the covariate equation.** The Abstract prints
   `CL/F = 80.7 x (WT/70)^0.75 x (1 - 0.265 x theta_spirolactone)`, which

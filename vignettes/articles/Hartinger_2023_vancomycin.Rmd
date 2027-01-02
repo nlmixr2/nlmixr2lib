@@ -628,7 +628,7 @@ itself.
   median 6.76 as a placeholder, which changes nothing.
 
 - **The peritoneal cavity is declared a paper-specific compartment.** There is no
-  canonical `peritoneum` in `inst/references/compartment-names.md`. It is
+  canonical `peritoneum` in `data-raw/registers/compartments/`. It is
   declared through `paper_specific_compartments`, matching
   `Royer_2011_cisplatin.R`, which carries the same anatomical state for
   intraperitoneal perioperative chemotherapy. Hartinger 2023 is the second

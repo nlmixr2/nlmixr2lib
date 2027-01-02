@@ -116,7 +116,7 @@ Aumente_2006_methotrexate <- function() {
   ini({
     # Structural parameters -- Wang 2023 Table 2, Aumente row. The paper
     # publishes a stratified pair for CL and for V1, so each stratum takes an
-    # explicit suffix per parameter-names.md 'Stratum-suffixed parameters'.
+    # explicit suffix per data-raw/registers/parameters/ 'Stratum-suffixed parameters'.
     # Neither stratum keeps the bare canonical name.
     #
     # No uncertainty (RSE, CI or SE) is reproduced in Wang 2023 for any of

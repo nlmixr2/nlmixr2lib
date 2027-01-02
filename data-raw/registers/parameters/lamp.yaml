@@ -8,6 +8,27 @@ example_models:
 - AnlikerOrt_2023_ACT10146470.R
 - GonzalezSales_2015_testosterone.R
 - Jung_2026_pcab_mbma.R
+former_names:
+- name: a0
+  now: amp_circadian_tsh
+  models: 1
+  step: grandfathered-list
+- name: lramp
+  now: lamp_ksyn_dht
+  models: 1
+  step: short-names
+- name: lra
+  now: lamp
+  models: 9
+  step: short-stems
+- name: lra
+  now: lamp_erfe
+  models: 2
+  step: short-stems
+- name: pdelta
+  now: amp_self_renewal
+  models: 1
+  step: greek-abbreviations
 gloss: canonical amplitude of a circadian cosine oscillation, log-transformed and
   bare
 section: Paper-named mechanistic parameters

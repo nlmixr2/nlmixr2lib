@@ -44,7 +44,7 @@ and hepatic-venous plasma pools, plus lung and a lumped rest-of-body tissue)
 linking three submodels (paper Figure 1, Supplementary Figure S2):
 
 * **Intestine.** Oral glimepiride dissolves from the dose compartment into the
-  gut lumen (`ka_dis_gli`) and is absorbed first order into gut plasma
+  gut lumen (`kdissolution_glimepiride`) and is absorbed first order into gut plasma
   (`gliabs_k`). M1 and M2 pass from gut plasma back into the lumen
   (`mreabs_k`) and leave in feces (`mexc_k`).
 * **Liver.** Glimepiride equilibrates rapidly between liver plasma and tissue
@@ -92,12 +92,12 @@ model source.
 
 | Quantity | Parameters | Source |
 |---|---|---|
-| Fractional organ and blood-pool volumes | `fvol_arterial`, `fvol_gut`, `fvol_hepatic_vein`, `fvol_kidney`, `fvol_liver`, `fvol_lung`, `fvpo`, `fvol_venous` | Archived SBML `FV*` (not printed in the paper) |
+| Fractional organ and blood-pool volumes | `fvol_arterial`, `fvol_gut`, `fvol_hepatic_vein`, `fvol_kidney`, `fvol_liver`, `fvol_lung`, `fvol_portal`, `fvol_venous` | Archived SBML `FV*` (not printed in the paper) |
 | Fractional blood flows | `fq_gut`, `fq_hepatic_vein`, `fq_kidney`, `fq_lung` | Archived SBML `FQ*` |
 | Cardiac output, hematocrit, blood fraction | `covbw`, `fcardio`, `hct`, `fblood` | Archived SBML `COBW`, `f_cardiac_function`, `HCT`, `Fblood` |
 | Molecular weights | `mr_gli`, `mr_m1`, `mr_m2` | Archived SBML `Mr_gli`, `Mr_m1`, `Mr_m2` |
 | Partition coefficient, tissue distribution | `kp_gli`, `ftissue_gli` | Table S1 (10.02060; 0.00071 L/min) |
-| Dissolution | `ka_dis_gli` | Section S3 names it; value 2 /h from the archived SBML |
+| Dissolution | `kdissolution_glimepiride` | Section S3 names it; value 2 /h from the archived SBML |
 | Absorption, food scaling | `gliabs_k`, `f_absorption` | Table S1 (0.01590 /min); `f_absorption` = 1 (fasted) |
 | Intestinal metabolite handling | `mreabs_k`, `mexc_k` | Table S1 (0.01592; 0.00017 /min) |
 | Hepatic import | `gliim_k` | Section S3 names it; value 100 /min from the archived SBML (not optimized) |

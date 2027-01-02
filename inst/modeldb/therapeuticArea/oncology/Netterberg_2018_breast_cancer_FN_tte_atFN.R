@@ -22,7 +22,7 @@ Netterberg_2018_breast_cancer_FN_tte_atFN <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("beta4")
+  paper_specific_parameters <- c("lsa_il6", "lsa_crp", "lsw_il6", "lsw_crp", "lpt_il6", "lpt_crp_plus")
 
   compartmentData <- list(
     il6 = list(analyte = "IL-6", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -77,8 +77,8 @@ Netterberg_2018_breast_cancer_FN_tte_atFN <- function() {
     slope_il6_crp <- 1.05;    label("Slope of RCFB_IL-6(t) into CRP production (unitless)")             # Netterberg 2018 Table 2 Slope = 1.05
 
     # ----- TTE when-FN-occurs parameters (Eq. 3c; Table 2 when-FN-occurs column) -----
-    lh0   <- log(7.61e-5); label("Log baseline FN hazard h0 (1/h)")                       # Netterberg 2018 Table 2 when-FN-occurs h0 = 7.61e-5 (RSE 120%)
-    beta4 <- 2.33;          label("Hazard log-linear coefficient on LN_CRP(t) (unitless)")             # Netterberg 2018 Table 2 when-FN-occurs beta4 = 2.33 (RSE 12%); paper Table units LN_CRP(t)^-1
+    lhaz_rate   <- log(7.61e-5); label("Log baseline FN hazard h0 (1/h)")                       # Netterberg 2018 Table 2 when-FN-occurs h0 = 7.61e-5 (RSE 120%)
+    slope_crp_haz <- 2.33;          label("Hazard log-linear coefficient on LN_CRP(t) (unitless)")             # Netterberg 2018 Table 2 when-FN-occurs beta4 = 2.33 (RSE 12%); paper Table units LN_CRP(t)^-1
 
     # ----- Biomarker IIV / IOV (mirror the biomarker model) -----
     etalrbase_il6     ~ log(1 + 0.68^2)  # IIV(IL-60) = 68.0% CV
@@ -124,8 +124,8 @@ Netterberg_2018_breast_cancer_FN_tte_atFN <- function() {
 
     # ----- Hazard (Eq. 3c) with 3.5-day delay -----
     ln_crp  <- log(crp / bl_crp)
-    h0      <- exp(lh0)
-    haz_raw <- h0 * exp(beta4 * ln_crp)
+    haz_rate      <- exp(lhaz_rate)
+    haz_raw <- haz_rate * exp(slope_crp_haz * ln_crp)
     hazard  <- ifelse(t < 84, 0, haz_raw)
 
     d/dt(cumhaz) <- hazard

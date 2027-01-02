@@ -180,6 +180,8 @@ Yuan_2021_busulfan <- function() {
     )
   )
 
+  paper_specific_parameters <- c("covbsa_cl", "covast_cl", "covbsa_vc")
+
   ini({
     # ---- Structural parameters --------------------------------------------
     # Table 3 final-model estimates, standardised to the median BSA (0.67 m^2),

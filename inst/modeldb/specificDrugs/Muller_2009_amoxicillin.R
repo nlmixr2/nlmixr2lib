@@ -29,8 +29,10 @@ Muller_2009_amoxicillin <- function() {
   # Fauchet_2015_lopinavir_placental.R ("fetal", "amniotic").
   paper_specific_compartments <- c("cord_venous", "neonate")
   paper_specific_parameters <- c(
-    "lk41",
-    "lk50"
+    "lk_cord_venous_central",
+    "lkel_neonate",
+    "lk_cord_venous_neonate",
+    "lk_neonate_cord_venous"
   )
 
   compartmentData <- list(
@@ -252,11 +254,11 @@ Muller_2009_amoxicillin <- function() {
     # subscripts are the ADVAN5 slot indices of Fig. 2, kept verbatim as
     # the source's own parameter names: 1 = maternal central, 4 = venous
     # umbilical cord, 5 = neonate, 0 = eliminated from the system.
-    lk14 <- log(0.76); label("Maternal central to venous umbilical cord transfer rate constant k14 (1/h)") # Table 2 row k14 = 0.76 (SE 0.28, CI 0.21-1.3)
-    lk41 <- log(1.4);  label("Venous umbilical cord to maternal central transfer rate constant k41 (1/h)") # Table 2 row k41 = 1.4  (SE 0.31, CI 0.83-2.1)
-    lk45 <- log(5.1);  label("Venous umbilical cord to neonate transfer rate constant k45 (1/h)")          # Table 2 row k45 = 5.1  (SE 2,    CI 1.1-9.1)
-    lk54 <- log(1.4);  label("Neonate to venous umbilical cord transfer rate constant k54 (1/h)")          # Table 2 row k54 = 1.4  (SE 0.31, CI 0.83-2.1); identical Mean/SE/CI to k41, see the vignette Errata
-    lk50 <- log(0.16); label("Neonatal elimination rate constant k50 (1/h)")                               # Table 2 row k50 = 0.16 (SE 0.033, CI 0.098-0.23)
+    lk_central_cord_venous <- log(0.76); label("Maternal central to venous umbilical cord transfer rate constant k14 (1/h)") # Table 2 row k14 = 0.76 (SE 0.28, CI 0.21-1.3)
+    lk_cord_venous_central <- log(1.4);  label("Venous umbilical cord to maternal central transfer rate constant k41 (1/h)") # Table 2 row k41 = 1.4  (SE 0.31, CI 0.83-2.1)
+    lk_cord_venous_neonate <- log(5.1);  label("Venous umbilical cord to neonate transfer rate constant k45 (1/h)")          # Table 2 row k45 = 5.1  (SE 2,    CI 1.1-9.1)
+    lk_neonate_cord_venous <- log(1.4);  label("Neonate to venous umbilical cord transfer rate constant k54 (1/h)")          # Table 2 row k54 = 1.4  (SE 0.31, CI 0.83-2.1); identical Mean/SE/CI to k41, see the vignette Errata
+    lkel_neonate <- log(0.16); label("Neonatal elimination rate constant k50 (1/h)")                               # Table 2 row k50 = 0.16 (SE 0.033, CI 0.098-0.23)
 
     # Scaling volumes for the two fetal-side compartments. ADVAN5
     # estimates only rate constants for these slots, so the authors
@@ -273,8 +275,8 @@ Muller_2009_amoxicillin <- function() {
     # rounding of the k values, so the reported 3.4 / 11.9 are carried
     # verbatim rather than recomputed. They are reported without a
     # standard error and are not estimated parameters, hence fixed().
-    lv4 <- fixed(log(3.4));  label("Venous umbilical cord scaling volume V4 (L)")  # Results paragraph 4
-    lv5 <- fixed(log(11.9)); label("Neonatal scaling volume V5 (L)")               # Results paragraph 4
+    lv_cord_venous <- fixed(log(3.4));  label("Venous umbilical cord scaling volume V4 (L)")  # Results paragraph 4
+    lv_neonate <- fixed(log(11.9)); label("Neonatal scaling volume V5 (L)")               # Results paragraph 4
 
     # Gestational-age effect on the maternal central volume, entered as
     # the additive-fractional form printed in Results paragraph 4:
@@ -325,8 +327,8 @@ Muller_2009_amoxicillin <- function() {
     vp2 <- exp(lvp2)
     q   <- exp(lq)
     q2  <- exp(lq2)
-    v4  <- exp(lv4)
-    v5  <- exp(lv5)
+    v_cord_venous  <- exp(lv_cord_venous)
+    v_neonate  <- exp(lv_neonate)
 
     # Maternal micro-constants.
     kel <- cl / vc
@@ -336,11 +338,11 @@ Muller_2009_amoxicillin <- function() {
     k31 <- q2 / vp2
 
     # Transplacental and neonatal rate constants, estimated directly.
-    k14 <- exp(lk14)
-    k41 <- exp(lk41)
-    k45 <- exp(lk45)
-    k54 <- exp(lk54)
-    k50 <- exp(lk50)
+    k_central_cord_venous <- exp(lk_central_cord_venous)
+    k_cord_venous_central <- exp(lk_cord_venous_central)
+    k_cord_venous_neonate <- exp(lk_cord_venous_neonate)
+    k_neonate_cord_venous <- exp(lk_neonate_cord_venous)
+    kel_neonate <- exp(lkel_neonate)
 
     # Five-compartment mass-transfer system exactly as drawn in Muller
     # 2009 Fig. 2: the maternal peripheral compartments V2 and V3 and the
@@ -350,21 +352,21 @@ Muller_2009_amoxicillin <- function() {
     # antibiotics in compartment 5 are transferred back to compartment 4
     # and eliminated from the system', Results paragraph 3). Drug enters
     # V1 as an intravenous infusion set on the dose record.
-    d/dt(central)     <- -(kel + k12 + k13 + k14) * central +
+    d/dt(central)     <- -(kel + k12 + k13 + k_central_cord_venous) * central +
                           k21 * peripheral1 +
                           k31 * peripheral2 +
-                          k41 * cord_venous
+                          k_cord_venous_central * cord_venous
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
     d/dt(peripheral2) <-  k13 * central - k31 * peripheral2
-    d/dt(cord_venous) <-  k14 * central - k41 * cord_venous -
-                          k45 * cord_venous + k54 * neonate
-    d/dt(neonate)     <-  k45 * cord_venous - k54 * neonate - k50 * neonate
+    d/dt(cord_venous) <-  k_central_cord_venous * central - k_cord_venous_central * cord_venous -
+                          k_cord_venous_neonate * cord_venous + k_neonate_cord_venous * neonate
+    d/dt(neonate)     <-  k_cord_venous_neonate * cord_venous - k_neonate_cord_venous * neonate - kel_neonate * neonate
 
     # Observations. Dose in mg divided by a volume in L gives mg/L, the
     # unit of every reported amoxicillin concentration in the paper.
     Cc       <- central     / vc
-    Ccord    <- cord_venous / v4
-    Cneonate <- neonate     / v5
+    Ccord    <- cord_venous / v_cord_venous
+    Cneonate <- neonate     / v_neonate
 
     Cc       ~ prop(propSd)
     Ccord    ~ prop(propSd_Ccord)

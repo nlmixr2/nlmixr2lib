@@ -73,12 +73,12 @@ Every `ini()` value carries an in-file comment naming its source. Collected:
 | `etalkin_itac`, `etalrbase_itac_pool` | IIV 48%, 115% | Table 1, ITAC model |
 | `expSd_itac`, `addSd_itac` | 28.3%, 51.8 pg/mL | Table 1, ITAC model |
 | `powExp_itac` | -1 fixed | log-scale form of the combined error |
-| `lrbase_tumor_size`, `lrgrowth` | SLD0 4.75 cm, RGrowth 0.0169 cm/week | Table 1, TGI model |
-| `lkshr_drug`, `llambda_drug` | KShr,Drug 2.75e-6 L/mg/day/week, lambdaDrug 0.0609 1/week | Table 1, TGI model |
-| `lkshr_il18` | KShr,IL-18 0.00282 1/week | Table 1, TGI model |
-| `cov_lmet_rgrowth`, `cov_met_ge3_rbase_tumor_size` | 8.48, 0.927 (as 1 + theta) | Table 1; Results quote 0.16 vs 0.017 cm/week and 9.1 vs 4.8 cm |
-| `kshr_drug_smoke_never` | 0 fixed | Table 1; Results "set to 0 in the final model" |
-| `etalrbase_tumor_size`, `etalrgrowth`, `etalkshr_drug`, `etalkshr_il18` | IIV 62%, 93%, 124%, 181% | Table 1, TGI model |
+| `lrbase_tumor_size`, `lslope_grow` | SLD0 4.75 cm, RGrowth 0.0169 cm/week | Table 1, TGI model |
+| `lkshrink_drug`, `lk_effect_decay_drug` | KShr,Drug 2.75e-6 L/mg/day/week, lambdaDrug 0.0609 1/week | Table 1, TGI model |
+| `lkshrink_il18` | KShr,IL-18 0.00282 1/week | Table 1, TGI model |
+| `cov_lmet_slope_grow`, `cov_met_ge3_rbase_tumor_size` | 8.48, 0.927 (as 1 + theta) | Table 1; Results quote 0.16 vs 0.017 cm/week and 9.1 vs 4.8 cm |
+| `kshrink_drug_smoke_never` | 0 fixed | Table 1; Results "set to 0 in the final model" |
+| `etalrbase_tumor_size`, `etalslope_grow`, `etalkshrink_drug`, `etalkshrink_il18` | IIV 62%, 93%, 124%, 181% | Table 1, TGI model |
 | `expSd_tumor_size` | 13.4% | Table 1, TGI model |
 | `lhaz_base`, `cov_tumor_size_rcfb_hazard` | h0 0.0306 1/week, beta 1.56 | Table 1, dropout model |
 | Pool indirect-response ODEs, `krel = kout * BioM0 / Pool0` | -- | Eq. 3 |

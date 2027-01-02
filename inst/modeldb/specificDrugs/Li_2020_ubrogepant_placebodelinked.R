@@ -163,6 +163,8 @@ Li_2020_ubrogepant_placebodelinked <- function() {
     )
   )
 
+  paper_specific_compartments <- c("headache_pain_2h")
+
   ini({
     # ---- Population PK layer (Li 2018), every value FIXED in the Li 2020
     #      supplementary NONMEM code for the E-R fit. Volumes in L, rate

@@ -96,13 +96,13 @@ OHara_2011_ventricularAP_qsp <- function() {
     "bsrmax",
     "bt_rel",
     "camko",
-    "cao",
+    "conc_calcium_extracellular",
     "cell_len",
     "cell_rad",
     "celltype",
     "cmdnmax",
     "csqnmax",
-    "delta_nak",
+    "f_electrical_distance_nak",
     "djup_camk",
     "dkm_plb",
     "ep_nak",
@@ -110,15 +110,15 @@ OHara_2011_ventricularAP_qsp <- function() {
     "f_vmyo",
     "f_vnsr",
     "f_vss",
-    "gk1",
-    "gkb",
-    "gkr",
-    "gks",
-    "gna",
-    "gnal",
-    "gncx",
-    "gpca",
-    "gto",
+    "conductance_ik1",
+    "conductance_ikb",
+    "conductance_ikr",
+    "conductance_iks",
+    "conductance_ina_fast",
+    "conductance_ina_late",
+    "conductance_incx",
+    "current_max_ipca",
+    "conductance_ito",
     "init_a",
     "init_ap",
     "init_cai",
@@ -177,34 +177,31 @@ OHara_2011_ventricularAP_qsp <- function() {
     "kki_nak",
     "kko_nak",
     "kmgatp",
-    "kna1",
-    "kna2",
-    "kna3",
     "knai0",
     "knao0",
     "knap_nak",
-    "ko",
+    "conc_potassium_extracellular",
     "kxkur_nak",
     "mgadp",
     "mgatp",
-    "nao",
+    "conc_sodium_extracellular",
     "nsr_bar",
-    "pca",
-    "pcab",
-    "pi_ord",
-    "pkna",
-    "pnab",
-    "pnak",
-    "qca",
-    "qna",
-    "rcg",
+    "permeability_ical",
+    "permeability_icab",
+    "const_pi",
+    "ratio_permeability_na_k",
+    "permeability_inab",
+    "current_max_inak",
+    "charge_ca_incx",
+    "charge_na_incx",
+    "ratio_area_capacitive_geometric",
     "stim_amp",
     "stim_cl",
     "stim_dur",
     "stim_start",
     "trpnmax",
-    "wca",
-    "wna",
+    "k_translocation_ca_incx",
+    "k_translocation_na_incx",
     "wnaca"
   )
 
@@ -412,9 +409,9 @@ OHara_2011_ventricularAP_qsp <- function() {
     stim_cl <- fixed(1000.0); label("Pacing cycle length, <=0 disables stimulus (ms)") # main.m L98; main.cpp L65 (CL = 1000 ms)
 
     # --- Extracellular ionic concentrations (Text S1 p. 5) ------------------
-    nao <- fixed(140.0); label("Extracellular Na+ concentration (mM)") # model.m L6; Text S1 p. 5
-    cao <- fixed(1.8); label("Extracellular Ca2+ concentration (mM)") # model.m L7; Text S1 p. 5
-    ko <- fixed(5.4); label("Extracellular K+ concentration (mM)") # model.m L8; Text S1 p. 5
+    conc_sodium_extracellular <- fixed(140.0); label("Extracellular Na+ concentration (mM)") # model.m L6; Text S1 p. 5
+    conc_calcium_extracellular <- fixed(1.8); label("Extracellular Ca2+ concentration (mM)") # model.m L7; Text S1 p. 5
+    conc_potassium_extracellular <- fixed(5.4); label("Extracellular K+ concentration (mM)") # model.m L8; Text S1 p. 5
 
     # --- Physical constants (model.m L11-13) --------------------------------
     gas_constant <- fixed(8314.0); label("Universal gas constant, mJ/(mol*K) (J/(kmol*K))") # model.m L11; main.cpp L143
@@ -424,15 +421,15 @@ OHara_2011_ventricularAP_qsp <- function() {
     # --- Cell geometry (model.m L16-24; Text S1 p. 6) -----------------------
     cell_len <- fixed(0.01); label("Cylindrical myocyte length (cm)") # model.m L16 (L = 0.01 cm); Text S1 p. 6
     cell_rad <- fixed(0.0011); label("Cylindrical myocyte radius (cm)") # model.m L17 (rad = 0.0011 cm); Text S1 p. 6
-    pi_ord <- fixed(3.14); label("Pi approximation used in ORd geometry equations (unitless)") # model.m L18-19; main.cpp L150-151 (literal 3.14)
-    rcg <- fixed(2.0); label("Capacitive-to-geometric membrane area ratio (unitless)") # model.m L20 (Acap = 2*Ageo); Text S1 p. 6 (RCG = 2)
+    const_pi <- fixed(3.14); label("Pi approximation used in ORd geometry equations (unitless)") # model.m L18-19; main.cpp L150-151 (literal 3.14)
+    ratio_area_capacitive_geometric <- fixed(2.0); label("Capacitive-to-geometric membrane area ratio (unitless)") # model.m L20 (Acap = 2*Ageo); Text S1 p. 6 (RCG = 2)
     f_vmyo <- fixed(0.68); label("Myoplasmic volume fraction of cell volume (fraction)") # model.m L21; Text S1 p. 6
     f_vnsr <- fixed(0.0552); label("Network SR volume fraction of cell volume (fraction)") # model.m L22; Text S1 p. 6
     f_vjsr <- fixed(0.0048); label("Junctional SR volume fraction of cell volume (fraction)") # model.m L23; Text S1 p. 6
     f_vss <- fixed(0.02); label("Subspace volume fraction of cell volume (fraction)") # model.m L24; Text S1 p. 6
 
     # --- Reversal potential permeability ratio (Text S1 p. 6) ---------------
-    pkna <- fixed(0.01833); label("Na+/K+ permeability ratio for IKs reversal potential (unitless)") # model.m L90; Text S1 p. 6 (PR_Na,K)
+    ratio_permeability_na_k <- fixed(0.01833); label("Na+/K+ permeability ratio for IKs reversal potential (unitless)") # model.m L90; Text S1 p. 6 (PR_Na,K)
 
     # --- CaMKII signaling constants (model.m L74-79; Text S1 p. 16) ---------
     km_camk <- fixed(0.15); label("Half-saturation CaMKactive for target phosphorylation (unitless)") # model.m L74 (KmCaMK); Text S1 p. 7-18
@@ -442,33 +439,33 @@ OHara_2011_ventricularAP_qsp <- function() {
     km_cam <- fixed(0.0015); label("Half-saturation subspace Ca2+ for CaM binding (mM)") # model.m L79 (KmCaM); Text S1 p. 16
 
     # --- Maximal conductances, permeabilities, and pump rates (Endo base) ---
-    gna <- fixed(75.0); label("Maximal fast Na+ current conductance, mS/uF (1/ms)") # model.m L120; Text S1 p. 7 (GNa,fast = 75 mS/uF)
-    gnal <- fixed(0.0075); label("Maximal late Na+ current conductance, endo, mS/uF (1/ms)") # model.m L134; Text S1 p. 8 (GNa,late = 0.0075 mS/uF)
-    gto <- fixed(0.02); label("Maximal transient outward K+ conductance, endo, mS/uF (1/ms)") # model.m L169; Text S1 p. 9 (Gto = 0.02 mS/uF)
-    pca <- fixed(0.0001); label("L-type Ca2+ channel Ca2+ permeability, endo (cm/s)") # model.m L215; Text S1 p. 10 (PCa = 0.0001 cm/s)
-    gkr <- fixed(0.046); label("Maximal rapid delayed rectifier K+ conductance, endo, mS/uF (1/ms)") # model.m L241; Text S1 p. 11 (GKr = 0.046 mS/uF)
-    gks <- fixed(0.0034); label("Maximal slow delayed rectifier K+ conductance, endo, mS/uF (1/ms)") # model.m L257; Text S1 p. 12 (GKs = 0.0034 mS/uF)
-    gk1 <- fixed(0.1908); label("Maximal inward rectifier K+ conductance, endo, mS/uF (1/ms)") # model.m L267; Text S1 p. 12 (GK1 = 0.1908 mS/uF)
-    gncx <- fixed(0.0008); label("Maximal Na+/Ca2+ exchanger scaling conductance, endo, uC/uF (V)") # model.m L326; Text S1 p. 14 + 2011-09-14 Publisher Note
-    pnak <- fixed(30.0); label("Maximal Na+/K+ ATPase current scaling factor, endo, uA/uF (mV/ms)") # model.m L417; Text S1 p. 15 (30)
-    gkb <- fixed(0.003); label("Background K+ current conductance, endo, mS/uF (1/ms)") # model.m L427; Text S1 p. 16 (GKb = 0.003 mS/uF)
-    pnab <- fixed(3.75e-10); label("Background Na+ current permeability (cm/s)") # model.m L434; Text S1 p. 15 (3.75e-10 cm/s)
-    pcab <- fixed(2.5e-8); label("Background Ca2+ current permeability (cm/s)") # model.m L438; Text S1 p. 15 (2.5e-8 cm/s)
-    gpca <- fixed(0.0005); label("Maximal sarcolemmal Ca2+ pump current, uA/uF (mV/ms)") # model.m L442; Text S1 p. 16 (GpCa = 0.0005)
+    conductance_ina_fast <- fixed(75.0); label("Maximal fast Na+ current conductance, mS/uF (1/ms)") # model.m L120; Text S1 p. 7 (GNa,fast = 75 mS/uF)
+    conductance_ina_late <- fixed(0.0075); label("Maximal late Na+ current conductance, endo, mS/uF (1/ms)") # model.m L134; Text S1 p. 8 (GNa,late = 0.0075 mS/uF)
+    conductance_ito <- fixed(0.02); label("Maximal transient outward K+ conductance, endo, mS/uF (1/ms)") # model.m L169; Text S1 p. 9 (Gto = 0.02 mS/uF)
+    permeability_ical <- fixed(0.0001); label("L-type Ca2+ channel Ca2+ permeability, endo (cm/s)") # model.m L215; Text S1 p. 10 (PCa = 0.0001 cm/s)
+    conductance_ikr <- fixed(0.046); label("Maximal rapid delayed rectifier K+ conductance, endo, mS/uF (1/ms)") # model.m L241; Text S1 p. 11 (GKr = 0.046 mS/uF)
+    conductance_iks <- fixed(0.0034); label("Maximal slow delayed rectifier K+ conductance, endo, mS/uF (1/ms)") # model.m L257; Text S1 p. 12 (GKs = 0.0034 mS/uF)
+    conductance_ik1 <- fixed(0.1908); label("Maximal inward rectifier K+ conductance, endo, mS/uF (1/ms)") # model.m L267; Text S1 p. 12 (GK1 = 0.1908 mS/uF)
+    conductance_incx <- fixed(0.0008); label("Maximal Na+/Ca2+ exchanger scaling conductance, endo, uC/uF (V)") # model.m L326; Text S1 p. 14 + 2011-09-14 Publisher Note
+    current_max_inak <- fixed(30.0); label("Maximal Na+/K+ ATPase current scaling factor, endo, uA/uF (mV/ms)") # model.m L417; Text S1 p. 15 (30)
+    conductance_ikb <- fixed(0.003); label("Background K+ current conductance, endo, mS/uF (1/ms)") # model.m L427; Text S1 p. 16 (GKb = 0.003 mS/uF)
+    permeability_inab <- fixed(3.75e-10); label("Background Na+ current permeability (cm/s)") # model.m L434; Text S1 p. 15 (3.75e-10 cm/s)
+    permeability_icab <- fixed(2.5e-8); label("Background Ca2+ current permeability (cm/s)") # model.m L438; Text S1 p. 15 (2.5e-8 cm/s)
+    current_max_ipca <- fixed(0.0005); label("Maximal sarcolemmal Ca2+ pump current, uA/uF (mV/ms)") # model.m L442; Text S1 p. 16 (GpCa = 0.0005)
     km_pca <- fixed(0.0005); label("Half-saturation myoplasmic Ca2+ for sarcolemmal Ca2+ pump (mM)") # model.m L443; Text S1 p. 16 (0.0005 mM)
 
     # --- INaCa kinetic constants (model.m L276-286, L321; Text S1 p. 12-14) --
-    kna1 <- fixed(15.0); label("INaCa intracellular/extracellular Na+ dissociation constant 1 (mM)") # model.m L276; Text S1 p. 12
-    kna2 <- fixed(5.0); label("INaCa Na+ dissociation constant 2 (mM)") # model.m L277; Text S1 p. 12
-    kna3 <- fixed(88.12); label("INaCa Na+ dissociation constant 3 (mM)") # model.m L278; Text S1 p. 12
+    kd_na_first_incx <- fixed(15.0); label("INaCa intracellular/extracellular Na+ dissociation constant 1 (mM)") # model.m L276; Text S1 p. 12
+    kd_na_second_incx <- fixed(5.0); label("INaCa Na+ dissociation constant 2 (mM)") # model.m L277; Text S1 p. 12
+    kd_na_third_incx <- fixed(88.12); label("INaCa Na+ dissociation constant 3 (mM)") # model.m L278; Text S1 p. 12
     kasymm <- fixed(12.5); label("INaCa membrane symmetry parameter (unitless)") # model.m L279; Text S1 p. 12
-    wna <- fixed(6.0e4); label("INaCa Na+ translocation rate constant (Hz)") # model.m L280; Text S1 p. 12
-    wca <- fixed(6.0e4); label("INaCa Ca2+ translocation rate constant (Hz)") # model.m L281; Text S1 p. 12
+    k_translocation_na_incx <- fixed(6.0e4); label("INaCa Na+ translocation rate constant (Hz)") # model.m L280; Text S1 p. 12
+    k_translocation_ca_incx <- fixed(6.0e4); label("INaCa Ca2+ translocation rate constant (Hz)") # model.m L281; Text S1 p. 12
     wnaca <- fixed(5.0e3); label("INaCa coupled Na+/Ca2+ translocation rate constant (Hz)") # model.m L282; Text S1 p. 12
     kcaon <- fixed(1.5e6); label("INaCa Ca2+ binding rate constant (1/(mM*s))") # model.m L283; Text S1 p. 12 (k_Ca,on = 1.5e6)
     kcaoff <- fixed(5.0e3); label("INaCa Ca2+ unbinding rate constant (Hz)") # model.m L284; Text S1 p. 12
-    qna <- fixed(0.5224); label("INaCa Na+ voltage-dependence charge parameter (unitless)") # model.m L285; Text S1 p. 12
-    qca <- fixed(0.1670); label("INaCa Ca2+ voltage-dependence charge parameter (unitless)") # model.m L286; Text S1 p. 12
+    charge_na_incx <- fixed(0.5224); label("INaCa Na+ voltage-dependence charge parameter (unitless)") # model.m L285; Text S1 p. 12
+    charge_ca_incx <- fixed(0.1670); label("INaCa Ca2+ voltage-dependence charge parameter (unitless)") # model.m L286; Text S1 p. 12
     km_ca_act <- fixed(150.0e-6); label("INaCa allosteric Ca2+ activation half-saturation (mM)") # model.m L321; Text S1 p. 14
 
     # --- INaK kinetic constants (model.m L374-396; Text S1 p. 14) ------------
@@ -482,7 +479,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     k4m_nak <- fixed(40.0); label("INaK reverse rate constant k4- (Hz)") # model.m L381; Text S1 p. 14
     knai0 <- fixed(9.073); label("INaK zero-voltage intracellular Na+ dissociation constant (mM)") # model.m L382; Text S1 p. 14
     knao0 <- fixed(27.78); label("INaK zero-voltage extracellular Na+ dissociation constant (mM)") # model.m L383; Text S1 p. 14
-    delta_nak <- fixed(-0.1550); label("INaK voltage-dependence asymmetry parameter (unitless)") # model.m L384; Text S1 p. 14
+    f_electrical_distance_nak <- fixed(-0.1550); label("INaK voltage-dependence asymmetry parameter (unitless)") # model.m L384; Text S1 p. 14
     kki_nak <- fixed(0.5); label("INaK intracellular K+ dissociation constant (mM)") # model.m L387; Text S1 p. 14
     kko_nak <- fixed(0.3582); label("INaK extracellular K+ dissociation constant (mM)") # model.m L388; Text S1 p. 14
     mgadp <- fixed(0.05); label("Intracellular MgADP concentration for INaK (mM)") # model.m L389; Text S1 p. 14
@@ -495,9 +492,9 @@ OHara_2011_ventricularAP_qsp <- function() {
     kxkur_nak <- fixed(292.0); label("INaK K+-phosphate dissociation constant (mM)") # model.m L396; Text S1 p. 14
 
     # --- Intracellular diffusion, RyR release, SERCA uptake, NSR->JSR -------
-    tau_diff_na <- fixed(2.0); label("Subspace-to-myoplasm Na+ diffusion time constant (ms)") # model.m L464; Text S1 p. 16
-    tau_diff_k <- fixed(2.0); label("Subspace-to-myoplasm K+ diffusion time constant (ms)") # model.m L465; Text S1 p. 16
-    tau_diff_ca <- fixed(0.2); label("Subspace-to-myoplasm Ca2+ diffusion time constant (ms)") # model.m L466; Text S1 p. 16
+    time_constant_diff_na <- fixed(2.0); label("Subspace-to-myoplasm Na+ diffusion time constant (ms)") # model.m L464; Text S1 p. 16
+    time_constant_diff_k <- fixed(2.0); label("Subspace-to-myoplasm K+ diffusion time constant (ms)") # model.m L465; Text S1 p. 16
+    time_constant_diff_ca <- fixed(0.2); label("Subspace-to-myoplasm Ca2+ diffusion time constant (ms)") # model.m L466; Text S1 p. 16
     bt_rel <- fixed(4.75); label("RyR Ca2+ release basal time constant parameter (ms)") # model.m L469 (bt = 4.75); Text S1 p. 17
     a_rel_factor <- fixed(0.5); label("RyR release amplitude factor relative to bt_rel (mM/(ms*mV))") # model.m L470 (a_rel = 0.5*bt; scale by 0.1 for 90% RyR block); Text S1 p. 17
     jup_max <- fixed(0.004375); label("SERCA maximal Ca2+ uptake rate, non-phosphorylated endo (mM/ms)") # model.m L499; Text S1 p. 17
@@ -506,7 +503,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     djup_camk <- fixed(1.75); label("CaMK-mediated fractional increase in SERCA Vmax (unitless)") # model.m L500 (2.75 = 1 + 1.75); Text S1 p. 17
     jleak_max <- fixed(0.0039375); label("NSR Ca2+ leak rate numerator constant (mM/ms)") # model.m L506; Text S1 p. 18
     nsr_bar <- fixed(15.0); label("NSR Ca2+ leak reference concentration (mM)") # model.m L506; Text S1 p. 18
-    tau_tr <- fixed(100.0); label("NSR-to-JSR Ca2+ translocation time constant (ms)") # model.m L510; Text S1 p. 18
+    time_constant_nsr_jsr <- fixed(100.0); label("NSR-to-JSR Ca2+ translocation time constant (ms)") # model.m L510; Text S1 p. 18
 
     # --- Ca2+ buffer parameters (model.m L515-527; Text S1 p. 18) ------------
     cmdnmax <- fixed(0.05); label("Myoplasmic calmodulin total Ca2+ buffer concentration, endo (mM)") # model.m L515; Text S1 p. 18
@@ -566,9 +563,9 @@ OHara_2011_ventricularAP_qsp <- function() {
 
   model({
     # --- Cell geometry (model.m L16-24; Text S1 p. 6) -----------------------
-    vcell <- 1000.0 * pi_ord * cell_rad * cell_rad * cell_len
-    Ageo <- 2.0 * pi_ord * cell_rad * cell_rad + 2.0 * pi_ord * cell_rad * cell_len
-    Acap <- rcg * Ageo
+    vcell <- 1000.0 * const_pi * cell_rad * cell_rad * cell_len
+    Ageo <- 2.0 * const_pi * cell_rad * cell_rad + 2.0 * const_pi * cell_rad * cell_len
+    Acap <- ratio_area_capacitive_geometric * Ageo
     vmyo <- f_vmyo * vcell
     vnsr <- f_vnsr * vcell
     vjsr <- f_vjsr * vcell
@@ -582,9 +579,9 @@ OHara_2011_ventricularAP_qsp <- function() {
 
     # --- Reversal potentials and GHK shorthands (model.m L88-95) ------------
     rt_over_f <- gas_constant * temp_k / faraday
-    ENa <- rt_over_f * log(nao / nai)
-    EK <- rt_over_f * log(ko / ki)
-    EKs <- rt_over_f * log((ko + pkna * nao) / (ki + pkna * nai))
+    ENa <- rt_over_f * log(conc_sodium_extracellular / nai)
+    EK <- rt_over_f * log(conc_potassium_extracellular / ki)
+    EKs <- rt_over_f * log((conc_potassium_extracellular + ratio_permeability_na_k * conc_sodium_extracellular) / (ki + ratio_permeability_na_k * nai))
 
     vfrt <- Vm / rt_over_f
     vfrt2 <- 2.0 * vfrt
@@ -627,7 +624,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     tjp <- 1.46 * tj
     d/dt(jp) <- (jss - jp) / tjp
 
-    INa <- gna * (Vm - ENa) * m^3.0 * ((1.0 - f_camk) * h_gate * j + f_camk * hp_gate * jp)
+    INa <- conductance_ina_fast * (Vm - ENa) * m^3.0 * ((1.0 - f_camk) * h_gate * j + f_camk * hp_gate * jp)
 
     # --- Late Na+ current: INaL (model.m L124-139; Text S1 p. 7-8, 19) ------
     mLss <- expit((Vm + 42.85) / 5.264)
@@ -643,9 +640,9 @@ OHara_2011_ventricularAP_qsp <- function() {
     d/dt(hLp) <- (hLssp - hLp) / thLp
 
     if (celltype == 1) {
-      gnal_eff <- gnal * 0.6
+      gnal_eff <- conductance_ina_late * 0.6
     } else {
-      gnal_eff <- gnal
+      gnal_eff <- conductance_ina_late
     }
     INaL <- gnal_eff * (Vm - ENa) * mL * ((1.0 - f_camk) * hL + f_camk * hLp)
 
@@ -682,11 +679,11 @@ OHara_2011_ventricularAP_qsp <- function() {
     ip_gate <- AiF * iFp + AiS * iSp
 
     if (celltype == 1) {
-      gto_eff <- gto * 4.0
+      gto_eff <- conductance_ito * 4.0
     } else if (celltype == 2) {
-      gto_eff <- gto * 4.0
+      gto_eff <- conductance_ito * 4.0
     } else {
-      gto_eff <- gto
+      gto_eff <- conductance_ito
     }
     Ito <- gto_eff * (Vm - EK) * ((1.0 - f_camk) * a * i_gate + f_camk * ap * ip_gate)
 
@@ -730,16 +727,16 @@ OHara_2011_ventricularAP_qsp <- function() {
     anca <- 1.0 / (k2n / km2n + (1.0 + Kmn / cass)^4.0)
     d/dt(nca) <- anca * k2n - nca * km2n
 
-    PhiCaL <- 2.0 * faraday * ghk_2 * (cass * exp(vfrt2) - 0.341 * cao)
-    PhiCaNa <- faraday * ghk_1 * (0.75 * nass * exp(vfrt) - 0.75 * nao)
-    PhiCaK <- faraday * ghk_1 * (0.75 * kss * exp(vfrt) - 0.75 * ko)
+    PhiCaL <- 2.0 * faraday * ghk_2 * (cass * exp(vfrt2) - 0.341 * conc_calcium_extracellular)
+    PhiCaNa <- faraday * ghk_1 * (0.75 * nass * exp(vfrt) - 0.75 * conc_sodium_extracellular)
+    PhiCaK <- faraday * ghk_1 * (0.75 * kss * exp(vfrt) - 0.75 * conc_potassium_extracellular)
 
     if (celltype == 1) {
-      pca_eff <- pca * 1.2
+      pca_eff <- permeability_ical * 1.2
     } else if (celltype == 2) {
-      pca_eff <- pca * 2.5
+      pca_eff <- permeability_ical * 2.5
     } else {
-      pca_eff <- pca
+      pca_eff <- permeability_ical
     }
     pcap_eff <- 1.1 * pca_eff
     pcana_eff <- 0.00125 * pca_eff
@@ -765,13 +762,13 @@ OHara_2011_ventricularAP_qsp <- function() {
     rkr <- expit(-(Vm + 55.0) / 75.0) * expit(-(Vm - 10.0) / 30.0)
 
     if (celltype == 1) {
-      gkr_eff <- gkr * 1.3
+      gkr_eff <- conductance_ikr * 1.3
     } else if (celltype == 2) {
-      gkr_eff <- gkr * 0.8
+      gkr_eff <- conductance_ikr * 0.8
     } else {
-      gkr_eff <- gkr
+      gkr_eff <- conductance_ikr
     }
-    IKr <- gkr_eff * sqrt(ko / 5.4) * xr * rkr * (Vm - EK)
+    IKr <- gkr_eff * sqrt(conc_potassium_extracellular / 5.4) * xr * rkr * (Vm - EK)
 
     # --- Slow delayed rectifier K+ current: IKs (model.m L249-261; Text S1 p. 12, 19)
     xs1ss <- expit((Vm + 11.60) / 8.932)
@@ -783,64 +780,64 @@ OHara_2011_ventricularAP_qsp <- function() {
     KsCa <- 1.0 + 0.6 / (1.0 + (3.8e-5 / cai)^1.4)
 
     if (celltype == 1) {
-      gks_eff <- gks * 1.4
+      gks_eff <- conductance_iks * 1.4
     } else {
-      gks_eff <- gks
+      gks_eff <- conductance_iks
     }
     IKs <- gks_eff * KsCa * xs1 * xs2 * (Vm - EKs)
 
     # --- Inward rectifier K+ current: IK1 (model.m L263-273; Text S1 p. 12, 19)
-    xk1ss <- expit((Vm + 2.5538 * ko + 144.59) / (1.5692 * ko + 3.8115))
+    xk1ss <- expit((Vm + 2.5538 * conc_potassium_extracellular + 144.59) / (1.5692 * conc_potassium_extracellular + 3.8115))
     txk1 <- 122.2 / (exp(-(Vm + 127.2) / 20.36) + exp((Vm + 236.8) / 69.33))
     d/dt(xk1) <- (xk1ss - xk1) / txk1
-    rk1 <- expit(-(Vm + 105.8 - 2.6 * ko) / 9.493)
+    rk1 <- expit(-(Vm + 105.8 - 2.6 * conc_potassium_extracellular) / 9.493)
 
     if (celltype == 1) {
-      gk1_eff <- gk1 * 1.2
+      gk1_eff <- conductance_ik1 * 1.2
     } else if (celltype == 2) {
-      gk1_eff <- gk1 * 1.3
+      gk1_eff <- conductance_ik1 * 1.3
     } else {
-      gk1_eff <- gk1
+      gk1_eff <- conductance_ik1
     }
-    IK1 <- gk1_eff * sqrt(ko) * rk1 * xk1 * (Vm - EK)
+    IK1 <- gk1_eff * sqrt(conc_potassium_extracellular) * rk1 * xk1 * (Vm - EK)
 
     # --- Na+/Ca2+ exchange current: INaCa_i & INaCa_ss (model.m L275-371) ---
-    hca <- exp(qca * vfrt)
-    hna <- exp(qna * vfrt)
-    h7_ncx <- 1.0 + nao / kna3 * (1.0 + 1.0 / hna)
-    h8_ncx <- nao / (kna3 * hna * h7_ncx)
+    hca <- exp(charge_ca_incx * vfrt)
+    hna <- exp(charge_na_incx * vfrt)
+    h7_ncx <- 1.0 + conc_sodium_extracellular / kd_na_third_incx * (1.0 + 1.0 / hna)
+    h8_ncx <- conc_sodium_extracellular / (kd_na_third_incx * hna * h7_ncx)
     h9_ncx <- 1.0 / h7_ncx
-    h10_ncx <- kasymm + 1.0 + nao / kna1 * (1.0 + nao / kna2)
-    h11_ncx <- nao * nao / (h10_ncx * kna1 * kna2)
+    h10_ncx <- kasymm + 1.0 + conc_sodium_extracellular / kd_na_first_incx * (1.0 + conc_sodium_extracellular / kd_na_second_incx)
+    h11_ncx <- conc_sodium_extracellular * conc_sodium_extracellular / (h10_ncx * kd_na_first_incx * kd_na_second_incx)
     h12_ncx <- 1.0 / h10_ncx
-    k1_ncx <- h12_ncx * cao * kcaon
+    k1_ncx <- h12_ncx * conc_calcium_extracellular * kcaon
     k2_ncx <- kcaoff
-    k3p_ncx <- h9_ncx * wca
+    k3p_ncx <- h9_ncx * k_translocation_ca_incx
     k3pp_ncx <- h8_ncx * wnaca
     k3_ncx <- k3p_ncx + k3pp_ncx
     k5_ncx <- kcaoff
-    k8_ncx <- h8_ncx * h11_ncx * wna
+    k8_ncx <- h8_ncx * h11_ncx * k_translocation_na_incx
 
     if (celltype == 1) {
-      gncx_eff <- gncx * 1.1
+      gncx_eff <- conductance_incx * 1.1
     } else if (celltype == 2) {
-      gncx_eff <- gncx * 1.4
+      gncx_eff <- conductance_incx * 1.4
     } else {
-      gncx_eff <- gncx
+      gncx_eff <- conductance_incx
     }
 
     # Myoplasmic component INaCa_i (80%)
-    h1_i <- 1.0 + nai / kna3 * (1.0 + hna)
-    h2_i <- (nai * hna) / (kna3 * h1_i)
+    h1_i <- 1.0 + nai / kd_na_third_incx * (1.0 + hna)
+    h2_i <- (nai * hna) / (kd_na_third_incx * h1_i)
     h3_i <- 1.0 / h1_i
-    h4_i <- 1.0 + nai / kna1 * (1.0 + nai / kna2)
-    h5_i <- nai * nai / (h4_i * kna1 * kna2)
+    h4_i <- 1.0 + nai / kd_na_first_incx * (1.0 + nai / kd_na_second_incx)
+    h5_i <- nai * nai / (h4_i * kd_na_first_incx * kd_na_second_incx)
     h6_i <- 1.0 / h4_i
-    k4p_i <- h3_i * wca / hca
+    k4p_i <- h3_i * k_translocation_ca_incx / hca
     k4pp_i <- h2_i * wnaca
     k4_i <- k4p_i + k4pp_i
     k6_i <- h6_i * cai * kcaon
-    k7_i <- h5_i * h2_i * wna
+    k7_i <- h5_i * h2_i * k_translocation_na_incx
     x1_i <- k2_ncx * k4_i * (k7_i + k6_i) + k5_ncx * k7_i * (k2_ncx + k3_ncx)
     x2_i <- k1_ncx * k7_i * (k4_i + k5_ncx) + k4_i * k6_i * (k1_ncx + k8_ncx)
     x3_i <- k1_ncx * k3_ncx * (k7_i + k6_i) + k8_ncx * k6_i * (k2_ncx + k3_ncx)
@@ -856,17 +853,17 @@ OHara_2011_ventricularAP_qsp <- function() {
     INaCa_i <- 0.8 * gncx_eff * allo_i * (JncxNa_i + 2.0 * JncxCa_i)
 
     # Subspace component INaCa_ss (20%)
-    h1_ss <- 1.0 + nass / kna3 * (1.0 + hna)
-    h2_ss <- (nass * hna) / (kna3 * h1_ss)
+    h1_ss <- 1.0 + nass / kd_na_third_incx * (1.0 + hna)
+    h2_ss <- (nass * hna) / (kd_na_third_incx * h1_ss)
     h3_ss <- 1.0 / h1_ss
-    h4_ss <- 1.0 + nass / kna1 * (1.0 + nass / kna2)
-    h5_ss <- nass * nass / (h4_ss * kna1 * kna2)
+    h4_ss <- 1.0 + nass / kd_na_first_incx * (1.0 + nass / kd_na_second_incx)
+    h5_ss <- nass * nass / (h4_ss * kd_na_first_incx * kd_na_second_incx)
     h6_ss <- 1.0 / h4_ss
-    k4p_ss <- h3_ss * wca / hca
+    k4p_ss <- h3_ss * k_translocation_ca_incx / hca
     k4pp_ss <- h2_ss * wnaca
     k4_ss <- k4p_ss + k4pp_ss
     k6_ss <- h6_ss * cass * kcaon
-    k7_ss <- h5_ss * h2_ss * wna
+    k7_ss <- h5_ss * h2_ss * k_translocation_na_incx
     x1_ss <- k2_ncx * k4_ss * (k7_ss + k6_ss) + k5_ncx * k7_ss * (k2_ncx + k3_ncx)
     x2_ss <- k1_ncx * k7_ss * (k4_ss + k5_ncx) + k4_ss * k6_ss * (k1_ncx + k8_ncx)
     x3_ss <- k1_ncx * k3_ncx * (k7_ss + k6_ss) + k8_ncx * k6_ss * (k2_ncx + k3_ncx)
@@ -882,16 +879,16 @@ OHara_2011_ventricularAP_qsp <- function() {
     INaCa_ss <- 0.2 * gncx_eff * allo_ss * (JncxNa_ss + 2.0 * JncxCa_ss)
 
     # --- Na+/K+ ATPase current: INaK (model.m L373-423; Text S1 p. 14-15, 19)
-    Knai <- knai0 * exp(delta_nak * vfrt / 3.0)
-    Knao <- knao0 * exp((1.0 - delta_nak) * vfrt / 3.0)
+    Knai <- knai0 * exp(f_electrical_distance_nak * vfrt / 3.0)
+    Knao <- knao0 * exp((1.0 - f_electrical_distance_nak) * vfrt / 3.0)
     P_nak <- ep_nak / (1.0 + h_nak / khp_nak + nai / knap_nak + ki / kxkur_nak)
     denom_i_nak <- (1.0 + nai / Knai)^3.0 + (1.0 + ki / kki_nak)^2.0 - 1.0
-    denom_o_nak <- (1.0 + nao / Knao)^3.0 + (1.0 + ko / kko_nak)^2.0 - 1.0
+    denom_o_nak <- (1.0 + conc_sodium_extracellular / Knao)^3.0 + (1.0 + conc_potassium_extracellular / kko_nak)^2.0 - 1.0
     a1_nak <- (k1p_nak * (nai / Knai)^3.0) / denom_i_nak
     b1_nak <- k1m_nak * mgadp
     a2_nak <- k2p_nak
-    b2_nak <- (k2m_nak * (nao / Knao)^3.0) / denom_o_nak
-    a3_nak <- (k3p_nak * (ko / kko_nak)^2.0) / denom_o_nak
+    b2_nak <- (k2m_nak * (conc_sodium_extracellular / Knao)^3.0) / denom_o_nak
+    a3_nak <- (k3p_nak * (conc_potassium_extracellular / kko_nak)^2.0) / denom_o_nak
     b3_nak <- (k3m_nak * P_nak * h_nak) / (1.0 + mgatp / kmgatp)
     a4_nak <- (k4p_nak * mgatp / kmgatp) / (1.0 + mgatp / kmgatp)
     b4_nak <- (k4m_nak * (ki / kki_nak)^2.0) / denom_i_nak
@@ -909,26 +906,26 @@ OHara_2011_ventricularAP_qsp <- function() {
     JnakK <- 2.0 * (E4_nak * b1_nak - E3_nak * a1_nak)
 
     if (celltype == 1) {
-      pnak_eff <- pnak * 0.9
+      pnak_eff <- current_max_inak * 0.9
     } else if (celltype == 2) {
-      pnak_eff <- pnak * 0.7
+      pnak_eff <- current_max_inak * 0.7
     } else {
-      pnak_eff <- pnak
+      pnak_eff <- current_max_inak
     }
     INaK <- pnak_eff * (JnakNa + JnakK)
 
     # --- Background currents (IKb, INab, ICab) and IpCa (model.m L425-443) --
     xkb <- expit((Vm - 14.48) / 18.34)
     if (celltype == 1) {
-      gkb_eff <- gkb * 0.6
+      gkb_eff <- conductance_ikb * 0.6
     } else {
-      gkb_eff <- gkb
+      gkb_eff <- conductance_ikb
     }
     IKb <- gkb_eff * xkb * (Vm - EK)
 
-    INab <- pnab * faraday * ghk_1 * (nai * exp(vfrt) - nao)
-    ICab <- pcab * 2.0 * faraday * ghk_2 * (cai * exp(vfrt2) - 0.341 * cao)
-    IpCa <- gpca * cai / (km_pca + cai)
+    INab <- permeability_inab * faraday * ghk_1 * (nai * exp(vfrt) - conc_sodium_extracellular)
+    ICab <- permeability_icab * 2.0 * faraday * ghk_2 * (cai * exp(vfrt2) - 0.341 * conc_calcium_extracellular)
+    IpCa <- current_max_ipca * cai / (km_pca + cai)
 
     # --- Periodic rectangular stimulus current Istim (model.m L447-454) -----
     if (stim_cl > 0.0) {
@@ -953,9 +950,9 @@ OHara_2011_ventricularAP_qsp <- function() {
     d/dt(Vm) <- -Itot
 
     # --- Intracellular diffusion fluxes (model.m L464-466; Text S1 p. 16) ---
-    JdiffNa <- (nass - nai) / tau_diff_na
-    JdiffK <- (kss - ki) / tau_diff_k
-    Jdiff <- (cass - cai) / tau_diff_ca
+    JdiffNa <- (nass - nai) / time_constant_diff_na
+    JdiffK <- (kss - ki) / time_constant_diff_k
+    Jdiff <- (cass - cai) / time_constant_diff_ca
 
     # --- SR Ca2+ release via RyR: Jrel (model.m L468-496; Text S1 p. 17, 19) -
     a_rel <- a_rel_factor * bt_rel
@@ -1004,7 +1001,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     Jup <- (1.0 - f_camk) * Jupnp + f_camk * Jupp - Jleak
 
     # --- NSR-to-JSR translocation: Jtr (model.m L510; Text S1 p. 18) --------
-    Jtr <- (cansr - cajsr) / tau_tr
+    Jtr <- (cansr - cajsr) / time_constant_nsr_jsr
 
     # --- Intracellular ion concentration ODEs with rapid Ca2+ buffering -----
     if (celltype == 1) {

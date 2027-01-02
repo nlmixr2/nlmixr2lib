@@ -90,7 +90,7 @@ concentrations", Figure 4b and d), and is verified below.
 | `etalbmax_pb` | 30.4 %CV -> 0.088392 | Table 2 BPV, final model |
 | `etalcl` | 71.6 %CV -> 0.413867 | Table 2 BPV, final model |
 | `expSd` (total) | 0.160 | Table 2 residual variability; Supplementary Appendix 2 (log-additive) |
-| `expSd_Cu` (unbound) | 0.222 | Table 2 residual variability; Supplementary Appendix 2 (log-additive) |
+| `expSd_Cc_unbound` (unbound) | 0.222 | Table 2 residual variability; Supplementary Appendix 2 (log-additive) |
 
 # Binding isotherm
 
@@ -102,10 +102,10 @@ mw <- 453.9
 bmax_mgL <- function(alb) 0.469 * (alb / 20)^1.51 * mw
 kd_mgL <- 0.0441 * mw
 
-binding <- tidyr::expand_grid(ALB = c(15, 21, 34), Cu = c(0.1, 1, 5, 10, 20, 30)) |>
+binding <- tidyr::expand_grid(ALB = c(15, 21, 34), Cc_unbound = c(0.1, 1, 5, 10, 20, 30)) |>
   dplyr::mutate(
-    Cb = bmax_mgL(ALB) * Cu / (kd_mgL + Cu),
-    Ctot = Cu + Cb,
+    Cb = bmax_mgL(ALB) * Cc_unbound / (kd_mgL + Cc_unbound),
+    Ctot = Cc_unbound + Cb,
     pct_bound = 100 * Cb / Ctot
   )
 
@@ -113,7 +113,7 @@ binding |>
   dplyr::mutate(dplyr::across(c(Cb, Ctot, pct_bound), \(x) round(x, 1))) |>
   dplyr::rename(
     "Albumin (g/L)" = ALB,
-    "Unbound (mg/L)" = Cu,
+    "Unbound (mg/L)" = Cc_unbound,
     "Bound (mg/L)" = Cb,
     "Total (mg/L)" = Ctot,
     "Protein binding (%)" = pct_bound
@@ -132,7 +132,7 @@ and must rise with albumin at fixed concentration (Figure 2).
 stopifnot(
   all(binding$pct_bound > 63.4 & binding$pct_bound < 97.2),
   all(tapply(binding$pct_bound, binding$ALB, \(x) all(diff(x) < 0))),
-  all(tapply(binding$pct_bound, binding$Cu, \(x) all(diff(x) > 0)))
+  all(tapply(binding$pct_bound, binding$Cc_unbound, \(x) all(diff(x) > 0)))
 )
 ```
 
@@ -149,7 +149,7 @@ ev_iso <- rxode2::et(amt = 2000, dur = 0.5, cmt = "central", ii = 4, until = 48)
 
 sim_iso <- rxode2::rxSolve(mod_typical, ev_iso, omega = NA, sigma = NA,
                            returnType = "data.frame") |>
-  dplyr::mutate(Cc_closed = Cu + bmax_mgL(21) * Cu / (kd_mgL + Cu))
+  dplyr::mutate(Cc_closed = Cc_unbound + bmax_mgL(21) * Cc_unbound / (kd_mgL + Cc_unbound))
 
 stopifnot(max(abs(sim_iso$Cc - sim_iso$Cc_closed) / sim_iso$Cc_closed, na.rm = TRUE) < 1e-8)
 ```
@@ -186,7 +186,7 @@ sim_fig4 <- rxode2::rxSolve(mod_typical, ev_fig4, omega = NA, sigma = NA,
   dplyr::mutate(scenario = paste0("eGFR ", CRCL, ", Alb ", ALB))
 
 sim_fig4 |>
-  dplyr::select(time, regimen, scenario, Total = Cc, Unbound = Cu) |>
+  dplyr::select(time, regimen, scenario, Total = Cc, Unbound = Cc_unbound) |>
   tidyr::pivot_longer(c(Total, Unbound), names_to = "analyte", values_to = "conc") |>
   ggplot(aes(time, conc, colour = scenario)) +
   geom_line() +
@@ -198,8 +198,8 @@ sim_fig4 |>
 
 ```{r fig4-gate}
 chk4 <- sim_fig4 |>
-  dplyr::select(time, regimen, CRCL, ALB, Cc, Cu) |>
-  tidyr::pivot_wider(names_from = ALB, values_from = c(Cc, Cu))
+  dplyr::select(time, regimen, CRCL, ALB, Cc, Cc_unbound) |>
+  tidyr::pivot_wider(names_from = ALB, values_from = c(Cc, Cc_unbound))
 
 stopifnot(
   # Albumin does not change unbound concentrations (Results, Figure 4b/d).
@@ -213,7 +213,7 @@ tr24 <- sim_fig4 |> dplyr::filter(time == 24)
 stopifnot(all(
   tapply(seq_len(nrow(tr24)), paste(tr24$regimen, tr24$ALB), function(i) {
     d <- tr24[i, ]
-    d$Cu[d$CRCL == 153] < d$Cu[d$CRCL == 33] && d$Cc[d$CRCL == 153] < d$Cc[d$CRCL == 33]
+    d$Cc_unbound[d$CRCL == 153] < d$Cc_unbound[d$CRCL == 33] && d$Cc[d$CRCL == 153] < d$Cc[d$CRCL == 33]
   })
 ))
 ```
@@ -244,14 +244,14 @@ sim_nca <- rxode2::rxSolve(mod_typical, ev_nca, omega = NA, sigma = NA,
                            returnType = "data.frame")
 
 conc_df <- sim_nca |>
-  dplyr::filter(!is.na(Cu)) |>
-  dplyr::select(id, time, Cu, treatment)
+  dplyr::filter(!is.na(Cc_unbound)) |>
+  dplyr::select(id, time, Cc_unbound, treatment)
 
 dose_df <- ev_nca |>
   dplyr::filter(evid == 1) |>
   dplyr::select(id, time, amt, treatment)
 
-conc_obj <- PKNCA::PKNCAconc(conc_df, Cu ~ time | treatment + id)
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc_unbound ~ time | treatment + id)
 dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
 
 intervals <- data.frame(start = 96, end = 100, auclast = TRUE, cmax = TRUE,
@@ -359,7 +359,7 @@ pta <- sim_pta |>
   dplyr::filter(time == 24) |>
   tidyr::crossing(MIC = mics) |>
   dplyr::group_by(regimen, CRCL, MIC) |>
-  dplyr::summarise(PTA = 100 * mean(Cu >= MIC), .groups = "drop")
+  dplyr::summarise(PTA = 100 * mean(Cc_unbound >= MIC), .groups = "drop")
 
 ggplot(pta, aes(MIC, PTA, colour = factor(CRCL))) +
   geom_line() +

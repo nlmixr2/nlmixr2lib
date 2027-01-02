@@ -78,7 +78,7 @@ Table 2.
 |---|---|---|---|
 | `kgrowth` (1/h) | 1.84 | 0.502 | Table 2, bacterial growth, in vitro and in vivo rows |
 | `kdeath` (1/h) | 0.179 fixed | 0.179 fixed | Table 2 (from Nielsen 2007) |
-| `klag` (1/h) | 0.290 | -- | Table 2; bacteria start in the growing state in vivo |
+| `kgrow_lag` (1/h) | 0.290 | -- | Table 2; bacteria start in the growing state in vivo |
 | `Bmax` (CFU/mL or CFU/g) | 2.5 x 10^9 fixed | 2.5 x 10^9 fixed | Table 2; Data S2 shares `BMAX` |
 | `kN,max` (1/h) | 8.85 | 0.820 | Table 2; shared by phagocytosis and digestion |
 | `kN,loss` (1/h) | 0.779 | 0 fixed | Table 2 |
@@ -89,7 +89,7 @@ Table 2.
 | `kM,loss` (1/h) | -- | 0.0111 | Table 2 |
 | `ka`, `CL`, `V` (cyclophosphamide) | -- | 20.9 1/h, 0.311 mL/h, 0.153 mL | Table 2 ("Scaled"); Data S2 `$PK` scaling expressions |
 | `MTT` (h) | -- | 37.7 | Table 2 ("Scaled"); Data S2 `52.8 * (0.025/0.295)**0.136` |
-| `gamma` | -- | 0.149 fixed | Table 2 |
+| `pow_feedback` | -- | 0.149 fixed | Table 2 |
 | `DSLP` (mL/mg) | -- | 1.26 | Table 2 |
 | `Ncirc,T0` (cells/mL) | -- | 1.69 x 10^6 | Table 2 |
 | `NAMP`, `NT0`, `NSW` | -- | 44.2, 50.5 h, 28.2 h | Table 2 |
@@ -425,7 +425,7 @@ this rate implies at the "critical neutrophil concentration" range of 0.3 and
 ```{r closed-form}
 p_v <- with(as.list(ui_vitro$theta), list(
   kgrowth = exp(lkgrow), kdeath = exp(lkdeath), knmax = exp(lkn_max),
-  n50 = exp(ln50_phag), pn50 = exp(lpn50), klag = exp(lklag)))
+  n50 = exp(ln50_phag), ic50_phagocytosed_per_neutrophil = exp(lic50_phagocytosed_per_neutrophil), kgrow_lag = exp(lkgrow_lag)))
 p_m <- with(as.list(ui_mouse$theta), list(
   kgrowth = exp(lkgrow), kdeath = exp(lkdeath), knmax = exp(lkn_max),
   n50 = exp(ln50_phag), kmkill = exp(lkm_kill), kmloss = exp(lkm_loss)))
@@ -435,7 +435,7 @@ net_mouse <- function(n) p_m$kgrowth - p_m$kdeath - p_m$knmax * n / (p_m$n50 + n
 cf <- tibble::tribble(
   ~quantity, ~published, ~model,
   "In vitro doubling time (h)", 0.377, log(2) / p_v$kgrowth,
-  "klag half-life (h)", 2.39, log(2) / p_v$klag,
+  "klag half-life (h)", 2.39, log(2) / p_v$kgrow_lag,
   "In vitro initial bacterial half-life at 0.3 x 10^6 N/mL (h)", 5.73, -log(2) / net_vitro(0.3e6),
   "In vitro initial bacterial half-life at 0.5 x 10^6 N/mL (h)", 0.724, -log(2) / net_vitro(0.5e6),
   "In vivo initial bacterial half-life at 0.3 x 10^6 N/mL (h)", 5.72, -log(2) / net_mouse(0.3e6),
@@ -444,7 +444,7 @@ cf <- tibble::tribble(
   "kN,max half-life in vivo (h)", 0.845, log(2) / p_m$knmax,
   "kM,kill half-life, immune-competent (h)", 2.42, log(2) / p_m$kmkill,
   "kM,loss half-life (h)", 62, log(2) / p_m$kmloss,
-  "Rate reduction at 50 CFU per neutrophil (%)", 94, 100 * 50 / (50 + p_v$pn50)
+  "Rate reduction at 50 CFU per neutrophil (%)", 94, 100 * 50 / (50 + p_v$ic50_phagocytosed_per_neutrophil)
 ) |>
   mutate(pct_diff = 100 * (model - published) / published)
 cf |>

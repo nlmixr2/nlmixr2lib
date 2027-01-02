@@ -38,8 +38,8 @@ Equations were extracted from `Executable_SLD.mod` (`$PK` and `$DES` blocks) and
 | `d/dt(tumor_size)`              | n/a                            | `Executable_SLD.mod` `$DES` (`DADT(1) = KG/1000 * A(1) - (KD0/1000 * E0 + KD1/100 * E1) * A(1)`) |
 | Initial tumour size            | `ibase * 1000` mm              | `Executable_SLD.mod` `$PK` (`A_0(1) = IBASE*1000`)                                            |
 | `lkgrow` (tumour growth rate)     | `log(0.611)`                   | `Output_real_SLD.lst` FINAL TH1                                                               |
-| `lkd0` (carboplatin death)     | `log(0.0497)`                  | `Output_real_SLD.lst` FINAL TH2                                                               |
-| `lkd1` (gemcitabine death)     | `log(0.0164)`                  | `Output_real_SLD.lst` FINAL TH3                                                               |
+| `lkkill_carboplatin` (carboplatin death)     | `log(0.0497)`                  | `Output_real_SLD.lst` FINAL TH2                                                               |
+| `lkkill_gemcitabine` (gemcitabine death)     | `log(0.0164)`                  | `Output_real_SLD.lst` FINAL TH3                                                               |
 | `libase` (baseline SLD, m)     | `log(0.0713)`                  | `Output_real_SLD.lst` FINAL TH4                                                               |
 | `addSd_tumor_size` (mm)         | `18.4`                         | `Output_real_SLD.lst` FINAL TH5                                                               |
 | `etalkgrow`                       | `1.72`                         | `Output_real_SLD.lst` FINAL OMEGA(1,1)                                                        |

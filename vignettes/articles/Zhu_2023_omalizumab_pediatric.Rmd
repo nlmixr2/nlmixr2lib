@@ -23,9 +23,9 @@ library(ggplot2)
 * nlmixr2lib model: `modellib("Zhu_2023_omalizumab_pediatric")`
 
 This is a PD-only model. Free IgE is supplied as the exogenous time-varying
-covariate `IGE_FREE` (ng/mL); the model has no PK ODE for omalizumab itself. For
-sequential PK-PD use, the `freeIgE` observable of `Hayashi_2007_omalizumab` can
-be fed into `IGE_FREE` (both are in ng/mL).
+covariate `IGE_UNBOUND` (ng/mL); the model has no PK ODE for omalizumab itself. For
+sequential PK-PD use, the `IgE_unbound` observable of `Hayashi_2007_omalizumab` can
+be fed into `IGE_UNBOUND` (both are in ng/mL).
 
 # Population
 
@@ -66,14 +66,14 @@ collects them in one place.
 | `etalogitimax`, `etalrbase` | ~ 0.0952 | Zhu 2023 Table II: Omega(2,2) = Omega(3,3) = 0.0952 (SD 0.309); paper-stated equality constraint |
 | `addSd` (additive SD on fev1pp fraction) | 0.0704 | Zhu 2023 Table II: additive SD = 0.0704 (95% CI 0.0674, 0.0734) |
 | ODE: `d/dt(fev1pp) = kout * rbase * (1 - inh) - kout * fev1pp` | n/a | Zhu 2023 PDF page 2 (structural-model equation) |
-| Inhibition: `inh = imax * IGE_FREE^hill / (ec50^hill + IGE_FREE^hill)` | n/a | Zhu 2023 PDF page 2 (within parentheses of the structural equation) |
+| Inhibition: `inh = imax * IGE_UNBOUND^hill / (ec50^hill + IGE_UNBOUND^hill)` | n/a | Zhu 2023 PDF page 2 (within parentheses of the structural equation) |
 
 # Virtual cohort
 
 The original IA05 dataset is not publicly available. The figures below use
 small virtual populations (200 subjects per arm; below the 200/arm cap) whose
 IgE inputs reflect the paper's reported placebo-versus-omalizumab IgE
-trajectories: placebo subjects carry a constant high IGE_FREE near the cohort
+trajectories: placebo subjects carry a constant high IGE_UNBOUND near the cohort
 baseline mean, and omalizumab-treated subjects switch from baseline IgE at
 week 0 to a target-suppressed level near the paper's reported on-treatment
 free IgE (~16-21 ng/mL).
@@ -92,7 +92,7 @@ make_cohort <- function(n, arm, ige_baseline, ige_on_treat, n_steps = 25L,
       evid     = 0L,
       cmt      = "fev1pp",
       arm      = arm,
-      IGE_FREE = ifelse(arm == "Omalizumab" & time > 0, ige_on_treat, ige_baseline)
+      IGE_UNBOUND = ifelse(arm == "Omalizumab" & time > 0, ige_on_treat, ige_baseline)
     )
 }
 
@@ -128,7 +128,7 @@ mod_tv <- rxode2::zeroRe(mod)
 Figure 2 of the source paper plots the model-predicted steady-state FEV1
 (percent predicted) against free IgE concentration on a log scale, with the
 solid line showing the population mean and dashed lines showing the 90%
-confidence band. We reproduce the typical-value curve by sweeping IGE_FREE
+confidence band. We reproduce the typical-value curve by sweeping IGE_UNBOUND
 over a wide range and evaluating the model at long enough times for fev1pp to
 equilibrate.
 
@@ -142,15 +142,15 @@ ss_events <- tidyr::expand_grid(
   dplyr::mutate(
     evid     = 0L,
     cmt      = "fev1pp",
-    IGE_FREE = ige_grid[id]
+    IGE_UNBOUND = ige_grid[id]
   )
 
 ss_sim <- rxode2::rxSolve(mod_tv, events = ss_events,
-                          keep = c("IGE_FREE")) |>
+                          keep = c("IGE_UNBOUND")) |>
   as.data.frame() |>
   dplyr::filter(time == 1000) |>
   dplyr::transmute(
-    free_ige_ng_per_mL = IGE_FREE,
+    free_ige_ng_per_mL = IGE_UNBOUND,
     fev1pp_percent     = 100 * fev1pp
   )
 
@@ -244,8 +244,8 @@ PD-only PKNCA does not apply here (there is no drug Cc to integrate against
 time). Instead, we verify two structural invariants:
 
 **1. Steady-state hold under constant IgE.** With the random effects zeroed
-and IGE_FREE held constant, fev1pp must converge to the algebraic
-steady-state rbase * (1 - imax * IGE_FREE^hill / (ec50^hill + IGE_FREE^hill))
+and IGE_UNBOUND held constant, fev1pp must converge to the algebraic
+steady-state rbase * (1 - imax * IGE_UNBOUND^hill / (ec50^hill + IGE_UNBOUND^hill))
 within numerical tolerance.
 
 ```{r ss-hold}
@@ -272,7 +272,7 @@ cat(sprintf("Max |sim - algebraic SS| over the IgE sweep: %.3e %% predicted\n",
 ```
 
 **2. Approach time-constant matches Kdet.** Starting from fev1pp(0) = rbase
-and holding IGE_FREE at a high value (placebo cohort baseline = 950 ng/mL),
+and holding IGE_UNBOUND at a high value (placebo cohort baseline = 950 ng/mL),
 fev1pp should decay toward rbase * (1 - imax) with a first-order time
 constant 1/Kdet = 1/0.0198 = 50.5 weeks. We confirm the simulated half-time
 matches log(2) / 0.0198 = 35 weeks within numerical tolerance.
@@ -283,7 +283,7 @@ long_events <- data.frame(
   time     = seq(0, 200, by = 1),
   evid     = 0L,
   cmt      = "fev1pp",
-  IGE_FREE = 950
+  IGE_UNBOUND = 950
 )
 long_sim <- rxode2::rxSolve(mod_tv, events = long_events) |> as.data.frame()
 
@@ -334,8 +334,8 @@ implementation is consistent with the source paper's equation.
   baseline covariates revealed no clear trends (Supplementary Figure S1).
   The packaged `covariatesDataExcluded` list preserves the screen for
   downstream reference.
-* **Sequential PK-PD compatibility.** `IGE_FREE` is a general-scope canonical
-  covariate column registered in `inst/references/covariate-columns.md`. For
+* **Sequential PK-PD compatibility.** `IGE_UNBOUND` is a general-scope canonical
+  covariate column registered in `data-raw/registers/covariates/`. For
   joint PK + PD simulations of omalizumab dose -> free IgE -> FEV1, populate
-  `IGE_FREE` from the `freeIgE` observable of `Hayashi_2007_omalizumab` (both
+  `IGE_UNBOUND` from the `IgE_unbound` observable of `Hayashi_2007_omalizumab` (both
   in ng/mL).

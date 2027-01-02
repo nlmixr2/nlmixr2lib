@@ -90,6 +90,8 @@ Bukkems_2023_lonoctocogAlfa <- function() {
     notes = "Pooled from CSL627_1001 (phase I-III, >= 12 years; NCT01486927), CSL627_3002 (children < 12 years; NCT02093897) and the CSL627_3001 extension (all ages; NCT02172950); 124 subjects who continued into the extension were analysed as one person (Table 1). 3052 OSA and 2545 CSA FVIII levels; 6.9% were below the LLOQ (0.1 IU/dL OSA, 1 IU/dL CSA) and were set to half the LLOQ. Estimated with FOCE-I in NONMEM 7.4.1."
   )
 
+  paper_specific_parameters <- c("lfprior_dose", "powSd_osa")
+
   ini({
     # Structural parameters (CSA scale). Appendix S2 $THETA final estimates;
     # Table 2 prints them rounded.

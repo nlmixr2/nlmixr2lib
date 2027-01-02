@@ -195,7 +195,7 @@ Chen_2016_ritonavir <- function() {
     # the vignette).
     # ==================================================================
     propSd <- 0.269; label("Proportional residual error on total plasma ritonavir Cc (fraction)") # Table 2 RTV residual error Total = 26.9 %CV; bootstrap 27.8 (23.1, 33.4)
-    propSd_Cu <- 0.427; label("Proportional residual error on unbound plasma ritonavir Cu (fraction)") # Table 2 RTV residual error Unbound = 42.7 %CV; bootstrap 43.0 (38.2, 50.5)
+    propSd_Cc_unbound <- 0.427; label("Proportional residual error on unbound plasma ritonavir Cu (fraction)") # Table 2 RTV residual error Unbound = 42.7 %CV; bootstrap 43.0 (38.2, 50.5)
   })
 
   model({
@@ -230,10 +230,10 @@ Chen_2016_ritonavir <- function() {
 
     # ---- Concentrations (control stream $ERROR) ----------------------
     # CU = A(2)/V; CTOTAL = CU/FU. mg / L = mg/L (= ug/mL).
-    Cu <- central / vc
-    Cc <- Cu / fu
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound / fu
 
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

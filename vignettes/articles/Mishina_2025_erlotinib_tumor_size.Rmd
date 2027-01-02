@@ -45,15 +45,16 @@ All individual parameters are log-normal. Continuous covariates enter as
 `log(COV / median)` on the log parameter (a power model), with the medians of
 Supplement Table S1. The dependent variable was `log(SLD + 1)` with an additive
 residual error (S5 model code `LN_DV = log(... + 1)`), which the package
-expresses as `tumor_size ~ add(addSd) + yeoJohnson(lambda_tumor_size)` with
-`lambda_tumor_size` fixed to 0: for non-negative SLD the Yeo-Johnson transform
+expresses as `tumor_size ~ add(addSd) + yeoJohnson(yeojohnson_resid_tumor_size)` with
+`yeojohnson_resid_tumor_size` fixed to 0: for non-negative SLD the Yeo-Johnson transform
 with lambda 0 is exactly `log(SLD + 1)`. The output `tumor_size` is in cm, the
 unit the model was fitted in (the `+ 1` is 1 cm).
 
 Package parameter names: `Base` is `rbase`. In BiExp, `kd` is `kse` and `kg` is
 `kge` (the Stein bi-exponential pair). In LExp, `kd` is `kse` and the linear
-growth rate `kg` (cm/month) is `p`. In TGI, `kd` is `kkill`, `kg` is `p` and
-`lambda` is `res`, as in the other Claret-type models in the package.
+growth rate `kg` (cm/month) is `kgrow_linear`. In TGI, `kd` is `kkill`, `kg` is
+`kgrow` and
+`lambda` is `kdecay_drug_effect`, as in the other Claret-type models in the package.
 
 # Population
 
@@ -187,11 +188,11 @@ ln_dv <- list(
     log(Base * (exp(k_g * t) + exp(-k_d * t) - 1) + 1)
   }),
   LExp = with(as.list(th("LExp")), {
-    Base <- exp(lrbase); k_d <- exp(lkse); k_g <- exp(lp)
+    Base <- exp(lrbase); k_d <- exp(lkse); k_g <- exp(lkgrow_linear)
     log(Base * exp(-k_d * t) + k_g * t + 1)
   }),
   TGI = with(as.list(th("TGI")), {
-    Base <- exp(lrbase); k_d <- exp(lkkill); k_g <- exp(lp); la <- exp(lres)
+    Base <- exp(lrbase); k_d <- exp(lkkill); k_g <- exp(lkgrow); la <- exp(lkdecay_drug_effect)
     log(Base * exp(k_g * t - (k_d / la) * (1 - exp(-la * t))) + 1)
   })
 )
@@ -219,7 +220,7 @@ nadir <- typ |>
             `SLD at 16 months (cm)` = tumor_size[time == 16])
 knitr::kable(nadir, digits = 2)
 th_tgi <- th("TGI")
-t_nadir_tgi <- log(exp(th_tgi[["lkkill"]]) / exp(th_tgi[["lp"]])) / exp(th_tgi[["lres"]])
+t_nadir_tgi <- log(exp(th_tgi[["lkkill"]]) / exp(th_tgi[["lkgrow"]])) / exp(th_tgi[["lkdecay_drug_effect"]])
 t_nadir_tgi
 stopifnot(
   # Typical never smoker shrinks by less than 10% in every model.

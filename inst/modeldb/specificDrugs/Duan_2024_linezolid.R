@@ -76,7 +76,7 @@ Duan_2024_linezolid <- function() {
   # covariate screen is preserved without declaring covariates that
   # model() never references. Platelet count and the 1-minute / 5-minute
   # Apgar scores were also screened; neither has a canonical continuous
-  # covariate-column name in inst/references/covariate-columns.md and
+  # covariate-column name in data-raw/registers/covariates/ and
   # neither was retained, so they are recorded in this comment rather
   # than given register entries.
   covariatesDataExcluded <- list(

@@ -137,6 +137,8 @@ Elkomy_2015_morphine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkeo_m3g", "lkeo_m6g")
+
   ini({
     # ================================================================
     # Morphine 2-compartment PK -- allometric body-weight scaling with

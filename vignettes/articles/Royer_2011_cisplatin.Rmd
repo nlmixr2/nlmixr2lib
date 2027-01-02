@@ -157,7 +157,7 @@ build_events <- function(cohort) {
       cmt        = c(rep("peritoneum", length(BATH_TIMES)),
                      rep("Cip",        length(obs_t)),
                      rep("Cc",         length(obs_t)),
-                     rep("Cbound",     length(obs_t))),
+                     rep("Cc_bound",     length(obs_t))),
       evid       = c(rep(1L, length(BATH_TIMES)),
                      rep(0L, 3 * length(obs_t))),
       CONMED_EPI = row$CONMED_EPI,
@@ -279,9 +279,9 @@ epinephrine (Figure 3C, both means +/- SD).
 # simulation, matching how the paper computed the reported means and
 # standard deviations across the population.
 per_subject_params <- sim |>
-  dplyr::distinct(id, treatment, ipv, cl_peritoneum, CONMED_EPI)
+  dplyr::distinct(id, treatment, v_peritoneum, cl_peritoneum, CONMED_EPI)
 first_bath_duration <- per_subject_params |>
-  dplyr::mutate(duration_h = (ipv / cl_peritoneum) * log(DOSE_MG / (10 * ipv))) |>
+  dplyr::mutate(duration_h = (v_peritoneum / cl_peritoneum) * log(DOSE_MG / (10 * v_peritoneum))) |>
   dplyr::group_by(treatment) |>
   dplyr::summarise(
     duration_min_mean = mean(duration_h) * 60,
@@ -298,14 +298,14 @@ knitr::kable(first_bath_duration,
 ```{r typical-profiles}
 sim_typical_long <- sim_typical |>
   dplyr::filter(time > 0, time <= 8) |>
-  dplyr::select(time, treatment, Cip, Cc, Cbound) |>
-  tidyr::pivot_longer(cols = c(Cip, Cc, Cbound),
+  dplyr::select(time, treatment, Cip, Cc, Cc_bound) |>
+  tidyr::pivot_longer(cols = c(Cip, Cc, Cc_bound),
                       names_to = "output",
                       values_to = "conc") |>
   dplyr::mutate(output_label = dplyr::recode(output,
                                              Cip    = "Peritoneum Pt (mg/L)",
                                              Cc     = "Unbound plasma Pt (mg/L)",
-                                             Cbound = "Bound plasma Pt (mg/L)"))
+                                             Cc_bound = "Bound plasma Pt (mg/L)"))
 ggplot(sim_typical_long, aes(time, conc, colour = treatment)) +
   geom_line() +
   facet_wrap(~ output_label, scales = "free_y", ncol = 1) +
@@ -324,8 +324,10 @@ These thresholds are cohort statistics derived from the joint fit and are
 compared below against typical-value NCA on the simulated cohorts.
 
 ```{r pknca-serum}
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 sim_nca_serum <- sim |>
   dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, time, Cc, treatment)
 # Time-zero guarantee: pre-dose Cc = 0 (extravascular route).
 sim_nca_serum <- dplyr::bind_rows(
@@ -365,7 +367,8 @@ nca_res_serum  <- PKNCA::pk.nca(nca_data_serum)
 sim_nca_ip <- sim |>
   dplyr::filter(!is.na(Cip)) |>
   dplyr::select(id, time, Cip, treatment) |>
-  dplyr::rename(Cc = Cip)  # PKNCA expects the concentration column to be
+  dplyr::rename(Cc = Cip) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))  # PKNCA expects the concentration column to be
                            # generic; we rename Cip -> Cc for the PKNCA call
                            # only, and note the identity in the caption.
 # Time-zero guarantee: pre-dose Cip = 0.

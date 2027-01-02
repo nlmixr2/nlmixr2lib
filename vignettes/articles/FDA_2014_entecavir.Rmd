@@ -1,0 +1,519 @@
+---
+title: "Entecavir PK and HBV DNA response (FDA 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Entecavir PK and HBV DNA response (FDA 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r ui}
+ui_pk <- rxode2::rxode(readModelDb("FDA_2014_entecavir_pk"))
+ui_pd <- rxode2::rxode(readModelDb("FDA_2014_entecavir_pd"))
+```
+
+* Citation (PK): `r ui_pk$reference`
+* Citation (PD): `r ui_pd$reference`
+* PK model: `r ui_pk$description`
+* PD model: `r ui_pd$description`
+* Regulatory review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/21797%20entecavir%20clinpharm%20bpca.pdf>
+
+Both models were fitted by the **sponsor** (Bristol-Myers Squibb; pediatric
+modeling and simulation report) in NONMEM and are reproduced, with their
+equations and parameter tables, in Appendix 4.2 (Pharmacometrics Review, Jeffry
+Florian, Ph.D.) of the FDA Clinical Pharmacology Review of the pediatric
+supplements NDA 21-797 S-18 and NDA 21-798 S-19 (submitted September 20, 2013;
+review signed February 24, 2014). The FDA pharmacometrics reviewer states that
+he was able to recreate the sponsor's analysis and identified a similar model
+structure and covariates (Review p. 48), but the printed estimates are the
+sponsor's.
+
+The review date gives the models their year. Drugs@FDA files this document
+under the original application NDA 21-797 (approved March 29, 2005), but the
+document itself is the 2014 pediatric supplement review.
+
+The PD model takes the individual steady-state entecavir AUC as a covariate:
+the sponsor fixed the PK parameters to their final estimates and used the post
+hoc AUC (Review p. 50). In this article the PK model generates that AUC for
+the PD simulation.
+
+No other entecavir model is in nlmixr2lib. The review also prints, in the
+companion Statistical Review, a logistic regression of week-48 virologic
+suppression on treatment arm, HBV genotype and baseline HBV DNA (Table 3.1.2 A).
+It is not packaged: the coding of its treatment and genotype terms and the
+direction of its modelled event are not printed, and the curves plotted from
+it on the following page do not agree with the tabulated coefficients, so it
+cannot be rebuilt unambiguously. The reviewer's own exploratory Emax analyses
+(Review pp. 33-35) print no parameter table apart from an EC50 and are not
+packaged either.
+
+# Population
+
+**PK.** 298 subjects from five studies: 121 children aged 2 to <18 years with
+HBeAg-positive chronic hepatitis B (open-label PK study AI463028 and the
+placebo-controlled phase 3 study AI463189) and 177 adults from three phase 2
+dose-ranging studies (AI463004, AI463005, AI463014), with 1529 plasma
+concentrations (Review p. 38, Table 3). Children received 0.015 mg/kg once
+daily up to 0.5 mg (nucleoside-naive) or 0.030 mg/kg up to 1 mg
+(lamivudine-experienced) as tablet or 0.05 mg/mL oral solution; adults received
+0.01 to 1.0 mg capsules (Table 2). The number of adults was limited on purpose
+so that adult data would not dominate the estimates (Review p. 41). The review
+does not tabulate weight, sex or race for the modelling dataset.
+
+**PD.** 249 nucleoside-naive subjects (139 children, 110 adults from AI463004
+and AI463005) with 1292 HBV DNA measurements; lamivudine-experienced subjects
+were excluded (Review pp. 37-38, Table 3).
+
+```{r population}
+str(ui_pk$population)
+str(ui_pd$population)
+```
+
+# Source trace
+
+All locations refer to the FDA Clinical Pharmacology Review (Reference ID
+3459635); page numbers are the review's printed page numbers.
+
+| Item | Value | Source |
+|---|---|---|
+| Structure: 2-compartment, first-order absorption | | p. 42, 'Pharmacokinetic Structural Model' |
+| `lka` | log(3.25) 1/h | Table 4 (p. 44), theta1 |
+| `cov_age_ka`, reference 45 years | 0.26 | Table 4, theta11; equation 'Ka = theta1 * (Age/45)^theta11' |
+| `lcl` | log(29.6) L/h | Table 4, theta2 |
+| `cov_wt_cl` | 0.75 (fixed) | Table 4 CL/F equation; p. 43 |
+| `cov_crcl_cl`, '((CrCL/100) * (70/WT))' | 0.294 | Table 4, theta10 and CL/F equation |
+| `lvc` | log(120) L | Table 4, theta3 |
+| `cov_wt_vc` | 1 (fixed) | Table 4 'TVVc' equation; p. 43 |
+| `boxcox_lvc` | 0.75 | Table 4 'LAMV2S', theta7; 'ET2 = (exp(eta2 * LAMV2) - 1)/LAMV2' |
+| `lvp` | log(1800) L | Table 4, theta4 |
+| `cov_wt_vp` | 1 (fixed) | Table 4 Vp/F equation |
+| `scale_etalvp` | 1.21 | Table 4 'SHARE', theta8; 'Vp/F = theta4 * (WT/70) * exp(eta2 * Share)' |
+| `lq` | log(81.5) L/h | Table 4, theta5 |
+| `cov_wt_q` | 0.75 (fixed) | Table 4 Q/F equation |
+| `cov_dose_entecavir_ug_q`, reference 100 ug | -0.39 | Table 4, theta9; 'Q/F = theta5 * (Dose (ug)/100)^theta9 * ...' |
+| `etalcl`, `etalvc`, `etalq` | 18.57, 54.95, 39.12 %CV | Table 4 'IIV CL/Vc/Q (%CV)' |
+| correlations CL-Vc, CL-Q, Vc-Q | 0.461, 0.5, 0.828 | Table 4 'Corr' rows |
+| `propSd` | 0.426 | Table 4 'Residual error (%CV)', theta6 |
+| PD structure: inhibitory Emax in time, E0 = 0 | | p. 42 'Pharmacodynamic Structural Model'; p. 50 |
+| `lt50max` | log(111) day | Table 7 (p. 51), theta12 |
+| `cov_auc_t50max`, reference 100 ug*h/L | 0.477 | Table 7, theta15; TDay50 equation |
+| `cov_alt_t50max`, reference 30 IU/L | 0.386 | Table 7, theta18; TDay50 equation |
+| `imax` | 9.26 log10 copies/mL | Table 7, theta13 |
+| `cov_auc_imax` | 0.222 | Table 7, theta16; RespMax equation |
+| `cov_hbv_vload_alt_imax`, '(log10 baseline viral load / ALT)' | -0.0511 | Table 7, theta17; RespMax equation |
+| `etalt50max` | 61.73 %CV | Table 7 'IIV TDay50 (%CV)', eta4 |
+| `etaimax` (additive) | 0.928 log10 copies/mL | Table 7 'IIV RespMax (additive)', eta5 |
+| correlation TDay50-RespMax | 0.487 | Table 7 'Corr (TDay50,RespMax)' |
+| `addSd` | 0.652 log10 copies/mL | Table 7 'Residual error', theta14 |
+
+# Pharmacokinetics: steady-state exposure by age group
+
+The sponsor simulated steady state at the recommended doses and reported the
+10th to 90th percentiles of AUC, Cmin and Cmax for adults and three pediatric
+age groups (Review Table 5, p. 47). The pediatric doses behind Table 5 are the
+sponsor's original weight-band table (Review Table 1), which is redacted in
+the public review. The virtual children below are therefore dosed by the FDA's
+revised Option 1 table (Review Table 2: 3 to 10 mL of the 0.05 mg/mL solution
+by weight band, 0.5 mg above 30 kg), which the review describes as giving
+minimal changes in overall AUC. Adults receive 0.5 mg once daily.
+
+Dosing continues for 30 days (the terminal half-life is several days because
+Vp/F is large) and the last interval is sampled at the sponsor's times 0,
+0.25, 0.5, 1, 1.5, 2, 4, 6, 8, 12 and 24 h (Review p. 47).
+
+```{r pk-cohort}
+set.seed(2014)
+rxode2::rxSetSeed(2014)
+n_per_group <- 200
+
+option1_dose_ug <- function(wt) {
+  ml <- cut(
+    wt,
+    breaks = c(-Inf, 11, 14, 17, 20, 23, 26, 30, Inf),
+    labels = FALSE, right = TRUE
+  ) + 2
+  ml * 0.05 * 1000 # mL x 0.05 mg/mL x 1000 ug/mg
+}
+
+make_children <- function(n, age_lo, age_hi, group, id0) {
+  age <- runif(n, age_lo, age_hi)
+  # Approximate median weight for age, with 15% between-child variability.
+  wt_med <- ifelse(age < 12, 2.2 * age + 8, 4.2 * age - 12)
+  wt <- pmax(wt_med * exp(rnorm(n, 0, 0.15)), 10)
+  data.frame(
+    id = id0 + seq_len(n), group = group, AGE = age, WT = wt,
+    # Raw CrCL from a normal pediatric GFR of 120 mL/min/1.73 m^2 and the
+    # Livingston-Scott weight-only body surface area.
+    CRCL = 120 * (0.1173 * wt^0.6466) / 1.73 * exp(rnorm(n, 0, 0.2)),
+    dose = option1_dose_ug(wt)
+  )
+}
+
+cohort <- bind_rows(
+  data.frame(
+    id = seq_len(n_per_group), group = "Adult",
+    AGE = runif(n_per_group, 18, 65),
+    WT = 70 * exp(rnorm(n_per_group, 0, 0.18)),
+    CRCL = 100 * exp(rnorm(n_per_group, 0, 0.25)),
+    dose = 500
+  ),
+  make_children(n_per_group, 2, 6, "2 to <6 yrs", 1000),
+  make_children(n_per_group, 6, 12, "6 to <12 yrs", 2000),
+  make_children(n_per_group, 12, 18, "12 to <18 yrs", 3000)
+) |>
+  mutate(
+    group = factor(group, levels = c("Adult", "2 to <6 yrs", "6 to <12 yrs", "12 to <18 yrs")),
+    DOSE_ENTECAVIR_UG = dose
+  )
+
+tau <- 24
+n_doses <- 30
+t_last <- (n_doses - 1) * tau
+samp <- c(0, 0.25, 0.5, 1, 1.5, 2, 4, 6, 8, 12, 24)
+
+doses <- cohort |>
+  tidyr::crossing(time = seq(0, by = tau, length.out = n_doses)) |>
+  mutate(amt = dose, evid = 1L, cmt = "depot")
+obs <- cohort |>
+  tidyr::crossing(time = t_last + samp) |>
+  mutate(amt = 0, evid = 0L, cmt = "central")
+ev_pk <- bind_rows(doses, obs) |>
+  arrange(id, time, desc(evid))
+
+sim_pk <- rxSolve(ui_pk, ev_pk, keep = c("group", "dose"), returnType = "data.frame")
+stopifnot(!anyNA(sim_pk$Cc), all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
+```
+
+```{r pk-profiles}
+sim_pk |>
+  mutate(tad = time - t_last) |>
+  group_by(group, tad) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~group) +
+  scale_y_log10() +
+  labs(
+    x = "Time after the last dose (h)", y = "Entecavir Cc (ug/L)",
+    caption = "Median and 90% prediction interval (IPRED) at steady state."
+  ) +
+  theme_bw()
+```
+
+## NCA over the last dosing interval
+
+```{r pk-nca}
+conc_pk <- sim_pk |>
+  select(id, time, Cc, group) |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+dose_pk <- ev_pk |>
+  filter(evid == 1, time == t_last) |>
+  select(id, time, amt, group)
+
+nca_pk <- pk.nca(PKNCAdata(
+  PKNCAconc(conc_pk, Cc ~ time | group + id),
+  PKNCAdose(dose_pk, amt ~ time | group + id),
+  intervals = data.frame(
+    start = t_last, end = t_last + tau,
+    auclast = TRUE, cmax = TRUE, cmin = TRUE
+  )
+))
+
+ind <- as.data.frame(nca_pk$result) |>
+  select(id, group, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Cmax with residual error over the sponsor's sampling grid.
+cmax_ruv <- sim_pk |>
+  group_by(id, group) |>
+  summarise(cmax_ruv = max(sim), .groups = "drop")
+```
+
+Review Table 5 prints percentiles of the simulated exposures. Its spread (for
+adults, AUC 12.4 to 23.0 ug*h/L between the 10th and 90th percentiles) is the
+between-subject spread, so the table is read as percentiles of individual
+values, and its Cmax as including the residual error (the individual-prediction
+Cmax of a typical adult is 3.4 ug/L against the printed median of 4.40).
+
+```{r pk-table5}
+table5 <- data.frame(
+  group = rep(c("Adult", "2 to <6 yrs", "6 to <12 yrs", "12 to <18 yrs"), 3),
+  metric = rep(c("AUC (ug*h/L)", "Cmin (ug/L)", "Cmax with residual error (ug/L)"), each = 4),
+  p10 = c(12.36, 13.25, 14.24, 11.32, 0.18, 0.16, 0.18, 0.15, 2.02, 2.38, 2.45, 1.82),
+  p50 = c(16.96, 18.18, 20.72, 16.91, 0.39, 0.36, 0.42, 0.36, 4.40, 5.15, 5.89, 4.45),
+  p90 = c(23.00, 24.15, 25.83, 23.11, 0.82, 0.77, 0.94, 0.77, 8.88, 10.33, 10.13, 9.45)
+)
+
+sim_q <- ind |>
+  left_join(cmax_ruv, by = c("id", "group")) |>
+  tidyr::pivot_longer(c(auclast, cmin, cmax_ruv), names_to = "m", values_to = "v") |>
+  mutate(metric = c(
+    auclast = "AUC (ug*h/L)", cmin = "Cmin (ug/L)",
+    cmax_ruv = "Cmax with residual error (ug/L)"
+  )[m]) |>
+  group_by(group, metric) |>
+  summarise(
+    sim_p10 = quantile(v, 0.1), sim_p50 = median(v), sim_p90 = quantile(v, 0.9),
+    .groups = "drop"
+  ) |>
+  mutate(group = as.character(group))
+
+cmp5 <- table5 |>
+  left_join(sim_q, by = c("group", "metric")) |>
+  mutate(pct_diff_median = 100 * (sim_p50 / p50 - 1))
+
+cmp5 |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Age group" = group, "Metric" = metric,
+    "Table 5 P10" = p10, "Table 5 median" = p50, "Table 5 P90" = p90,
+    "Simulated P10" = sim_p10, "Simulated median" = sim_p50,
+    "Simulated P90" = sim_p90, "Median % difference" = pct_diff_median
+  ) |>
+  knitr::kable(caption = "Steady-state exposure percentiles: simulated vs. Review Table 5.")
+```
+
+Replicates Table 5 of the review. The adult row is the clean comparison (same
+dose, 0.5 mg). The pediatric rows differ in dosing table (see above) and in
+the virtual weight, age and creatinine-clearance distributions, which the
+sponsor resampled from the observed subjects. The simulated pediatric medians
+sit about 15 to 25% above Table 5 in every age group; the observed geometric
+mean AUC in children 2 to <12 years on the sponsor's regimen was itself 20 to
+22% above adults (Review p. 30), so the assumed pediatric covariates and the
+revised dosing table, not the model, are the likely source. The simulated
+Cmin is the individual prediction, so its 10th to 90th percentile range is
+narrower than Table 5's, which appears to include the residual error as the
+Cmax column does.
+
+```{r pk-nca-table}
+ref_auc <- table5 |>
+  filter(metric != "Cmax with residual error (ug/L)") |>
+  mutate(PPTESTCD = ifelse(grepl("AUC", metric), "auclast", "cmin")) |>
+  select(group, PPTESTCD, p50) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = p50)
+med_nca <- ind |>
+  group_by(group) |>
+  summarise(auclast = median(auclast), cmin = median(cmin), .groups = "drop") |>
+  mutate(group = as.character(group))
+knitr::kable(
+  ncaComparisonTable(
+    med_nca, ref_auc,
+    by = "group", params = c("auclast", "cmin"),
+    units = c(auclast = "ug*h/L", cmin = "ug/L")
+  ),
+  caption = "Median steady-state AUC0-24 and Cmin, simulated vs. Review Table 5."
+)
+```
+
+```{r pk-assert}
+adult <- cmp5 |> filter(group == "Adult")
+# A mis-transcribed CL/F, dose unit or volume moves the adult medians by tens of percent.
+stopifnot(
+  abs(adult$pct_diff_median[adult$metric == "AUC (ug*h/L)"]) < 10,
+  abs(adult$pct_diff_median[adult$metric == "Cmin (ug/L)"]) < 20,
+  abs(adult$pct_diff_median[adult$metric == "Cmax with residual error (ug/L)"]) < 20
+)
+# Pediatric medians: different dosing table and assumed covariates, so a looser envelope.
+stopifnot(all(abs(cmp5$pct_diff_median[cmp5$metric == "AUC (ug*h/L)"]) < 30))
+```
+
+# Pharmacodynamics: HBV DNA decline
+
+## Covariate effects (Review Figure 11)
+
+Figure 11 of the review plots the covariate effects on TDay50 and RespMax,
+relative to the printed typical values, at the extremes of each covariate. The
+TDay50 panel can be reproduced from the Table 7 estimates exactly; the
+calculation below uses the packaged model.
+
+```{r pd-fig11}
+z_pd <- rxode2::zeroRe(ui_pd)
+fig11 <- data.frame(
+  id = 1:5, time = 1,
+  AUC_ENTECAVIR = c(100, 0.24, 43.6, 100, 100),
+  ALT = c(30, 30, 30, 14, 564),
+  HBV_VLOAD = 10^8
+)
+t50 <- rxSolve(z_pd, fig11, returnType = "data.frame")$t50max
+fig11_cmp <- data.frame(
+  Covariate = c("AUC 0.24 ug*h/L", "AUC 43.6 ug*h/L", "ALT 14 IU/L", "ALT 564 IU/L"),
+  Figure11 = c(0.06, 0.67, 0.75, 3.1),
+  Model = t50[2:5] / t50[1]
+)
+knitr::kable(
+  fig11_cmp |> dplyr::rename("Relative TDay50, Figure 11" = Figure11, "Relative TDay50, model" = Model),
+  digits = 3,
+  caption = "Replicates the TDay50 panel of Review Figure 11."
+)
+stopifnot(all(abs(fig11_cmp$Model - fig11_cmp$Figure11) <= 0.006 + 0.01 * fig11_cmp$Figure11))
+```
+
+The figure confirms the sign of the AUC effect on TDay50 printed in Table 7: a
+higher AUC gives a *longer* TDay50. The prose on page 50 says the opposite
+(see Assumptions and deviations). The RespMax panel of Figure 11 does not match
+Table 7 and is not used; it is discussed below.
+
+## Typical trajectories and a pediatric cohort
+
+The reviewer's own Emax-in-time fit of the same pediatric data (Review
+Figure 3, left; a different model) passes through about -4.2 log10 copies/mL
+at day 84 and about -5.0 at day 168 (read from the figure by eye). The
+packaged model's typical child is placed at the pediatric median AUC of 19.2
+ug*h/L (Review p. 33), a baseline HBV DNA of 8.7 log10 copies/mL (Review
+p. 33) and ALT 30 IU/L (the model's reference; the review does not print
+baseline ALT).
+
+```{r pd-typical}
+typ <- expand.grid(time = seq(0, 200, by = 2), who = c("Pediatric", "Adult")) |>
+  mutate(
+    id = as.integer(who),
+    AUC_ENTECAVIR = ifelse(who == "Pediatric", 19.2, 16.4),
+    HBV_VLOAD = ifelse(who == "Pediatric", 10^8.7, 10^8.1),
+    ALT = 30
+  ) |>
+  arrange(id, time)
+sim_typ <- rxSolve(z_pd, typ, keep = "who", returnType = "data.frame")
+stopifnot(!anyNA(sim_typ$d_viral_load))
+
+fig3_ped <- data.frame(time = c(84, 168), d_viral_load = c(-4.2, -5.0))
+ggplot(sim_typ, aes(time, d_viral_load, colour = who)) +
+  geom_line(linewidth = 1) +
+  geom_point(data = fig3_ped, colour = "black", shape = 4, size = 3, stroke = 1.5, inherit.aes = FALSE,
+             aes(time, d_viral_load)) +
+  labs(
+    x = "Time (days)", y = "Change from baseline HBV DNA (log10 copies/mL)", colour = NULL,
+    caption = "Crosses: reviewer's pediatric fit, Review Figure 3 (left), read by eye."
+  ) +
+  theme_bw()
+
+ped84 <- sim_typ$d_viral_load[sim_typ$who == "Pediatric" & sim_typ$time == 84]
+ped168 <- sim_typ$d_viral_load[sim_typ$who == "Pediatric" & sim_typ$time == 168]
+c(day84 = ped84, day168 = ped168)
+# A different model of the same data: agreement within half a log is expected.
+stopifnot(abs(ped84 - -4.2) < 0.5, abs(ped168 - -5.0) < 0.5)
+```
+
+Compare with Review Figure 3 (left panel).
+
+A stochastic pediatric cohort combines the PD model's random effects with
+between-child variability in exposure and baseline. AUC is drawn around the
+pediatric median of 19.2 ug*h/L with the observed interquartile range of 16.7
+to 22.4 (Review p. 33), baseline HBV DNA around 8.7 log10 copies/mL with SD 1,
+and ALT log-normally around 60 IU/L, kept inside the 14 to 564 IU/L range of
+Figure 11.
+
+```{r pd-vpc}
+rxode2::rxSetSeed(20140224)
+set.seed(20140224)
+n_pd <- 200
+ped <- data.frame(
+  id = seq_len(n_pd),
+  AUC_ENTECAVIR = 19.2 * exp(rnorm(n_pd, 0, (log(22.4) - log(16.7)) / 1.349)),
+  HBV_VLOAD = 10^pmin(pmax(rnorm(n_pd, 8.7, 1), 5), 11),
+  ALT = pmin(pmax(60 * exp(rnorm(n_pd, 0, 0.6)), 14), 564)
+)
+ev_pd <- ped |> tidyr::crossing(time = c(0, 7, 14, 28, 56, 84, 112, 140, 168))
+sim_pd <- rxSolve(ui_pd, ev_pd, returnType = "data.frame")
+stopifnot(!anyNA(sim_pd$d_viral_load), !anyNA(sim_pd$sim))
+
+vpc <- sim_pd |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    ipred50 = median(d_viral_load), .groups = "drop"
+  )
+ggplot(vpc, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  geom_line(aes(y = ipred50), linetype = 2) +
+  geom_point(data = fig3_ped, aes(time, d_viral_load), shape = 4, size = 3, stroke = 1.5) +
+  labs(
+    x = "Time (days)", y = "Change from baseline HBV DNA (log10 copies/mL)",
+    caption = paste(
+      "Solid: median and 90% prediction interval with residual error; dashed: median individual prediction.",
+      "Crosses: Review Figure 3 (left).",
+      sep = "\n"
+    )
+  ) +
+  theme_bw()
+vpc
+```
+
+Compare with the pediatric observations in Review Figure 3 (left), which
+spread from about -1 to -7.5 log10 copies/mL at days 84 and 168.
+
+# Assumptions and deviations
+
+* **Year and application.** The review on disk is the 2014 pediatric BPCA
+  review of NDA 21-797 S-18 / NDA 21-798 S-19, so the models are named
+  `FDA_2014_entecavir_*`; Drugs@FDA lists the document under the original
+  2005 approval of NDA 21-797.
+* **IIV scale.** Table 4 and Table 7 print the log-normal IIV as '%CV'. It is
+  read as 100 * sqrt(omega^2), so omega^2 = (CV/100)^2. For the Vc/F random
+  effect this is the only consistent reading, because eta2 enters through the
+  Box-Cox (Manly) transform and its '%CV' can only be the SD of eta2. With
+  omega^2 = log(1 + CV^2) instead, the variances would be 0.034, 0.262 and
+  0.142 (PK) and 0.320 (TDay50); the Table 5 medians are insensitive to the
+  difference.
+* **RespMax random effect.** Table 7 labels the RespMax IIV '(additive)'
+  with value 0.928 and no '%CV', while the equation printed under it ends in
+  '* exp(eta5)'. The table is followed: the random effect is additive on
+  RespMax, with 0.928 taken as its SD in log10 copies/mL (variance 0.861),
+  and the '* exp(eta5)' is treated as a misprint. Because the IIV is additive
+  RespMax is carried on the linear scale (`imax`), not as `limax`.
+* **Figure 11 RespMax panel.** The RespMax panel of Figure 11 implies an AUC
+  exponent of about 0.108, a positive exponent of about 0.5 on the
+  ALT-normalized baseline viral load and a 43% BSV, none of which match
+  Table 7 (0.222, -0.0511, additive 0.928). It appears to come from an earlier
+  model run and is not used. The TDay50 panel matches Table 7 exactly.
+* **Sign of the AUC effect on TDay50.** The text on page 50 says TDay50
+  decreases with increasing AUC, but Table 7 (theta15 = +0.477), the printed
+  TDay50 equation and Figure 11 all give an increase. The table and equation
+  are followed.
+* **AUC units.** The PD equations print AUC in 'ug/L'; it is read as
+  ug*h/L (equal to ng*h/mL), the unit of the PK simulations in Table 5. The
+  Figure 11 axis label 'mg*hr/L' is taken as a typographical error, since its
+  range (0.24 to 43.6) matches the observed ng*h/mL values.
+* **Baseline versus time-varying ALT.** The review does not say whether ALT
+  in the PD model is the baseline or a time-varying value; it is supplied as
+  a baseline covariate, consistent with 'ALT normalized baseline viral load'.
+* **RespMax at the printed typical value.** `imax` = 9.26 is RespMax at
+  AUC 100 ug*h/L and log10(baseline HBV DNA)/ALT = 1, a combination no patient
+  reaches; a typical child (AUC 19.2, 8.7 log10 copies/mL, ALT 30) has
+  RespMax of about 6.8 log10 copies/mL.
+* **Creatinine clearance.** The CL/F equation uses creatinine clearance in
+  mL/min normalized to 70 kg; the review does not state how it was estimated.
+  The virtual adults carry a median of 100 mL/min; the virtual children carry
+  a normal pediatric GFR of 120 mL/min/1.73 m^2 scaled by a weight-only body
+  surface area (Livingston-Scott, 0.1173 * WT^0.6466), with 20% variability.
+  Because children's clearance per kilogram is higher, their renal term
+  (CRCL/100 * 70/WT)^0.294 is about 1.2.
+* **Ka.** The review says body size was included on all parameters, but the
+  printed Ka equation has age only; the equation is followed.
+* **Dose on Q/F.** `DOSE_ENTECAVIR_UG` is the per-administration dose in ug.
+* **Residual error.** Table 4 gives a proportional error as 42.6 %CV
+  (propSd = 0.426); Table 7 gives an additive error of 0.652 log10 copies/mL,
+  read as an SD.
+* **Virtual cohorts.** Weight-for-age, adult covariate distributions, baseline
+  ALT (median 60 IU/L) and the spread of baseline HBV DNA are chosen by the
+  maintainers; the review does not tabulate the modelling population. The
+  pediatric PK simulation uses the FDA's revised Option 1 dosing table because
+  the sponsor's original table behind Table 5 is redacted.

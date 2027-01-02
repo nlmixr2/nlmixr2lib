@@ -28,12 +28,19 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
   # V1/V2 in L/kg, Q and CL in L/h/kg, KIN_Iron in mg/h/kg), so amounts in
   # `central` / `peripheral1` are mg/kg and doses are entered as mg/kg.
 
-  # Compartment names not in inst/references/compartment-names.md. `prol`
+  # Compartment names not in data-raw/registers/compartments/. `prol`
   # (HSPC pool), `hb`, `RBC` and `PLT` are canonical; the erythroid-lineage
   # states and the two aging chains are declared here pending the
   # maintainers' ratification as a canonical hematopoiesis family.
-  paper_specific_compartments <- c("bfue", "cfue", "nor", "ret", "rbc")
-  paper_specific_parameters <- c("lcf")
+  paper_specific_compartments <- c("bfue", "cfue", "nor", "ret")
+  paper_specific_parameters <- c(
+    "lyield_megakaryocyte_platelet",
+    "lkdiff_ery",
+    "dfprog",
+    "lcutoff_iron",
+    "n_doublings_bfue_cfue",
+    "n_doublings_cfue_normoblast"
+  )
 
   paper_specific_compartment_pattern <- "^(mk|plt)[0-9]+$"
 
@@ -60,7 +67,12 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     ),
     nor = list(analyte = "normoblasts", units = "cells/L", specimen = "tissue", verified = TRUE),
     ret = list(analyte = "reticulocytes", units = "cells/L", specimen = "blood cell", verified = TRUE),
-    rbc = list(analyte = "mature red blood cells", units = "cells/L", specimen = "blood cell", verified = TRUE),
+    erythrocytes = list(
+      analyte = "mature red blood cells",
+      units = "cells/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
     hb = list(analyte = "hemoglobin", units = "g/dL", specimen = "whole blood", verified = TRUE),
     mk1 = list(analyte = "megakaryocytic precursor cells", units = "cells/L", specimen = "tissue", verified = TRUE),
     mk2 = list(analyte = "megakaryocytic precursor cells", units = "cells/L", specimen = "tissue", verified = TRUE),
@@ -126,8 +138,8 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     # ---------------------------------------------------------------------
     lvc <- log(2.52)         ; label("Central volume of distribution of iron, V1 (L/kg)")            # Table S2 (RSE 9.5%)
     lvp <- log(0.687)        ; label("Peripheral volume of distribution of iron, V2 (L/kg)")         # Table S2 (RSE 31.4%)
-    lq_cp <- log(0.264)      ; label("Central-to-peripheral distribution clearance, QCP (L/h/kg)")   # Table S2 (RSE 9.4%)
-    lq_pc <- log(0.00132)    ; label("Peripheral-to-central distribution clearance, QPC (L/h/kg)")   # Table S2 (RSE 22.4%)
+    lq_central_peripheral1 <- log(0.264)      ; label("Central-to-peripheral distribution clearance, QCP (L/h/kg)")   # Table S2 (RSE 9.4%)
+    lq_peripheral1_central <- log(0.00132)    ; label("Peripheral-to-central distribution clearance, QPC (L/h/kg)")   # Table S2 (RSE 22.4%)
     lkin_iron <- log(0.000197); label("Endogenous zero-order iron input rate, KIN_Iron (mg/h/kg)")   # Table S2 (RSE 6.7%)
     # There is no regulated mechanism for iron excretion, so CL was fixed to a
     # very small number rather than estimated (Table S2 footnote a; Methods).
@@ -169,12 +181,12 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     # ---------------------------------------------------------------------
     # Megakaryocytic lineage -- Cao 2025 Table 1
     # ---------------------------------------------------------------------
-    lt_mp <- log(3.49)       ; label("Mean lifespan of megakaryocytic precursor cells, T_MP (h)")    # Table 1 (RSE 38.5%)
+    lmtt_megakaryocyte_precursor <- log(3.49)       ; label("Mean lifespan of megakaryocytic precursor cells, T_MP (h)")    # Table 1 (RSE 38.5%)
     lt_plt <- log(85.7)      ; label("Mean lifespan of platelets, T_PLT (h)")                        # Table 1 (RSE 18.79%)
     lrbase_PLT <- log(2.12)  ; label("Baseline platelet count, PLT0 (10^12 cells/L)")               # Table 1 (RSE 18.67%)
     # Average number of platelets shed by a single MK cell; fixed at 4000 from
     # Krzyzanski 2013 (Pharm Res 30:655-669), reference 18.
-    lcf <- fixed(log(4000))  ; label("Platelets produced per megakaryocyte, CF; platelets/cell (unitless)")    # Methods, PD Model; fixed from ref 18
+    lyield_megakaryocyte_platelet <- fixed(log(4000))  ; label("Platelets produced per megakaryocyte, CF; platelets/cell (unitless)")    # Methods, PD Model; fixed from ref 18
 
     # ---------------------------------------------------------------------
     # Erythroid amplification exponents
@@ -187,8 +199,8 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     # RET0/CFUE0 = 2^MNOR and CFUE0/BFUE0 = 2^MCFU. Both ratios evaluate to
     # 32.0, so MCFU = MNOR = 5. Two independent ratios agree, so these are
     # determined rather than assumed.
-    mcfu <- fixed(5)         ; label("log2 of the number of CFU-E generated per BFU-E, MCFU (unitless)") # Determined from Table S3 (see comment); fixed
-    mnor <- fixed(5)         ; label("log2 of the number of normoblasts generated per CFU-E, MNOR (unitless)") # Determined from Table S3 (see comment); fixed
+    n_doublings_bfue_cfue <- fixed(5)         ; label("log2 of the number of CFU-E generated per BFU-E, MCFU (unitless)") # Determined from Table S3 (see comment); fixed
+    n_doublings_cfue_normoblast <- fixed(5)         ; label("log2 of the number of normoblasts generated per CFU-E, MNOR (unitless)") # Determined from Table S3 (see comment); fixed
 
     # ---------------------------------------------------------------------
     # Residual error -- Cao 2025 Table 1
@@ -219,14 +231,14 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     # -------------------------------------------------------------------
     vc <- exp(lvc)
     vp <- exp(lvp)
-    q_cp <- exp(lq_cp)
-    q_pc <- exp(lq_pc)
+    q_central_peripheral1 <- exp(lq_central_peripheral1)
+    q_peripheral1_central <- exp(lq_peripheral1_central)
     cl <- exp(lcl)
     kin_iron <- exp(lkin_iron)
 
     kel <- cl / vc
-    kcp <- q_cp / vc
-    kpc <- q_pc / vp
+    kcp <- q_central_peripheral1 / vc
+    kpc <- q_peripheral1_central / vp
 
     # -------------------------------------------------------------------
     # PD parameters
@@ -242,10 +254,10 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     rbase_hb <- exp(lrbase_hb)
     smax_hgb <- exp(lsmax_hgb)
     sc50_hgb <- exp(lsc50_hgb)
-    t_mp <- exp(lt_mp)
+    mtt_megakaryocyte_precursor <- exp(lmtt_megakaryocyte_precursor)
     t_plt <- exp(lt_plt)
     rbase_PLT <- exp(lrbase_PLT)
-    cf <- exp(lcf)
+    yield_megakaryocyte_platelet <- exp(lyield_megakaryocyte_platelet)
 
     # T_EP is the average time for a precursor to transition to the next cell
     # population. Equations 10-13 carry T_EP1, T_EP2 and T_EP3 separately, but
@@ -264,8 +276,8 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     ret0 <- rbase_RBC * t_ret / (mtt_rbc + t_ret)
     rbc0 <- rbase_RBC * mtt_rbc / (mtt_rbc + t_ret)
     nor0 <- ret0 * t_ep / t_ret
-    cfue0 <- ret0 * t_ep / (t_ep * 2^mnor)
-    bfue0 <- ret0 * t_ep / (t_ret * 2^mnor * 2^mcfu)
+    cfue0 <- ret0 * t_ep / (t_ep * 2^n_doublings_cfue_normoblast)
+    bfue0 <- ret0 * t_ep / (t_ret * 2^n_doublings_cfue_normoblast * 2^n_doublings_bfue_cfue)
     hspc0 <- bfue0 / (t_ep * kdiff_ery)
 
     # First-order rate constant for HSPC differentiation into the MK lineage,
@@ -273,12 +285,12 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     # KM = 28.7e-4 /h; recomputing it here from the published equation keeps
     # the platelet chain in exact steady state at time zero (see vignette
     # Errata for the ~4% arithmetic discrepancy in the printed table).
-    kdiff_mk <- rbase_PLT / (cf * t_plt * hspc0)
+    kdiff_mk <- rbase_PLT / (yield_megakaryocyte_platelet * t_plt * hspc0)
     # Zero-order HSPC production rate (equation 28), evaluated at the healthy
     # steady state, i.e. without the disease factor.
     kin_hspc <- hspc0 * (kdiff_mk + kdiff_ery)
     # Per-compartment MK precursor baseline (equation 27).
-    mk0 <- t_mp * rbase_PLT / (cf * t_plt * nchain)
+    mk0 <- mtt_megakaryocyte_precursor * rbase_PLT / (yield_megakaryocyte_platelet * t_plt * nchain)
 
     # Hemoglobin turnover (equations 15-16). The elimination rate of HGB was
     # assumed to match that of RBC, so KOUT_HGB = 1 / T_RBC and
@@ -318,10 +330,10 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     # -------------------------------------------------------------------
     d/dt(prol) <- kin_hspc - flux_ery - kdiff_mk * prol
     d/dt(bfue) <- flux_ery - bfue / t_ep
-    d/dt(cfue) <- 2^mcfu * bfue / t_ep - cfue / t_ep
-    d/dt(nor) <- 2^mnor * cfue / t_ep - nor / t_ep
+    d/dt(cfue) <- 2^n_doublings_bfue_cfue * bfue / t_ep - cfue / t_ep
+    d/dt(nor) <- 2^n_doublings_cfue_normoblast * cfue / t_ep - nor / t_ep
     d/dt(ret) <- nor / t_ep - ret / t_ret
-    d/dt(rbc) <- ret / t_ret - rbc / mtt_rbc
+    d/dt(erythrocytes) <- ret / t_ret - erythrocytes / mtt_rbc
 
     # -------------------------------------------------------------------
     # Hemoglobin (equation 15)
@@ -331,21 +343,21 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     # -------------------------------------------------------------------
     # Megakaryocytic precursor aging chain, n = 10 (equations 17-18)
     # -------------------------------------------------------------------
-    d/dt(mk1) <- kdiff_mk * prol - (nchain / t_mp) * mk1
-    d/dt(mk2) <- (nchain / t_mp) * (mk1 - mk2)
-    d/dt(mk3) <- (nchain / t_mp) * (mk2 - mk3)
-    d/dt(mk4) <- (nchain / t_mp) * (mk3 - mk4)
-    d/dt(mk5) <- (nchain / t_mp) * (mk4 - mk5)
-    d/dt(mk6) <- (nchain / t_mp) * (mk5 - mk6)
-    d/dt(mk7) <- (nchain / t_mp) * (mk6 - mk7)
-    d/dt(mk8) <- (nchain / t_mp) * (mk7 - mk8)
-    d/dt(mk9) <- (nchain / t_mp) * (mk8 - mk9)
-    d/dt(mk10) <- (nchain / t_mp) * (mk9 - mk10)
+    d/dt(mk1) <- kdiff_mk * prol - (nchain / mtt_megakaryocyte_precursor) * mk1
+    d/dt(mk2) <- (nchain / mtt_megakaryocyte_precursor) * (mk1 - mk2)
+    d/dt(mk3) <- (nchain / mtt_megakaryocyte_precursor) * (mk2 - mk3)
+    d/dt(mk4) <- (nchain / mtt_megakaryocyte_precursor) * (mk3 - mk4)
+    d/dt(mk5) <- (nchain / mtt_megakaryocyte_precursor) * (mk4 - mk5)
+    d/dt(mk6) <- (nchain / mtt_megakaryocyte_precursor) * (mk5 - mk6)
+    d/dt(mk7) <- (nchain / mtt_megakaryocyte_precursor) * (mk6 - mk7)
+    d/dt(mk8) <- (nchain / mtt_megakaryocyte_precursor) * (mk7 - mk8)
+    d/dt(mk9) <- (nchain / mtt_megakaryocyte_precursor) * (mk8 - mk9)
+    d/dt(mk10) <- (nchain / mtt_megakaryocyte_precursor) * (mk9 - mk10)
 
     # -------------------------------------------------------------------
     # Platelet aging chain, n = 10 (equations 19-20)
     # -------------------------------------------------------------------
-    d/dt(plt1) <- cf * (nchain / t_mp) * mk10 - (nchain / t_plt) * plt1
+    d/dt(plt1) <- yield_megakaryocyte_platelet * (nchain / mtt_megakaryocyte_precursor) * mk10 - (nchain / t_plt) * plt1
     d/dt(plt2) <- (nchain / t_plt) * (plt1 - plt2)
     d/dt(plt3) <- (nchain / t_plt) * (plt2 - plt3)
     d/dt(plt4) <- (nchain / t_plt) * (plt3 - plt4)
@@ -367,7 +379,7 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     cfue(0) <- cfue0
     nor(0) <- nor0
     ret(0) <- ret0
-    rbc(0) <- rbc0
+    erythrocytes(0) <- rbc0
     hb(0) <- rbase_hb
     mk1(0) <- mk0
     mk2(0) <- mk0
@@ -397,7 +409,7 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     Cc <- mgL_to_ugdL * central / vc
     # The measured red-cell count includes reticulocytes (see the ret0 / rbc0
     # split above).
-    RBC <- ret + rbc
+    RBC <- ret + erythrocytes
     # Platelets are the total across all 10 aging compartments (equation 21).
     PLT <- plt1 + plt2 + plt3 + plt4 + plt5 + plt6 + plt7 + plt8 + plt9 + plt10
     HGB <- hb

@@ -77,7 +77,7 @@ Table 5.
 | `lcl` (CLTOT, total apparent clearance) | 1.96 L/h | Table 5 |
 | `lvc` (V1, parent central volume) | 161 L | Table 5 |
 | `lkastar` (KAstar absorption offset) | 0.409 /h | Table 5; Eq 9 |
-| `lfm1` (FM1, fraction to hydroxy metabolites) | 0.64 (FIXED) | Table 5 + Methods 2.8 |
+| `lfm_hydroxy` (FM1, fraction to hydroxy metabolites) | 0.64 (FIXED) | Table 5 + Methods 2.8 |
 | `lcl_cbze` (CL2E, CBZE elimination) | 9.71 L/h | Table 5 |
 | `lcl_2oh` (CL3E, 2OH-CBZ elimination) | 726 L/h | Table 5 |
 | `lcl_3oh` (CL4E, 3OH-CBZ elimination) | 543 L/h | Table 5 |
@@ -256,16 +256,16 @@ aucinf_of <- function(df, conc_col) {
 # Reference (non-induced, no PHT, wild-type, 400 mg/day) --------------------
 ref <- solve_typ(autoind = 0, pht = 0, ephx_hom = 0, dose_mgd = 400)
 
-fm1 <- 0.64
+fm_hydroxy <- 0.64
 auc_parent_obs <- aucinf_of(ref, "Cc")
 auc_cbze_obs <- aucinf_of(ref, "Cc_cbze")
 auc_2oh_obs <- aucinf_of(ref, "Cc_2oh")
 auc_3oh_obs <- aucinf_of(ref, "Cc_3oh")
 
 auc_parent_cf <- dose_mmol / 1.96
-auc_cbze_cf <- (1 - fm1) * dose_mmol / 9.71
-auc_2oh_cf <- (fm1 / 2) * dose_mmol / 726
-auc_3oh_cf <- (fm1 / 2) * dose_mmol / 543
+auc_cbze_cf <- (1 - fm_hydroxy) * dose_mmol / 9.71
+auc_2oh_cf <- (fm_hydroxy / 2) * dose_mmol / 726
+auc_3oh_cf <- (fm_hydroxy / 2) * dose_mmol / 543
 
 closed_form <- tibble(
   Analyte = c("CBZ (parent)", "CBZE", "2OH-CBZ", "3OH-CBZ"),

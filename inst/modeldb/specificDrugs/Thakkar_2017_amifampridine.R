@@ -62,7 +62,7 @@ Thakkar_2017_amifampridine <- function() {
         "SCR 0.8 mg/dL from Thakkar 2017 Table 1; the implementation",
         "applies the ratio so that higher SCR decreases CLm). Source",
         "column name SCR is the canonical CREAT alias per",
-        "inst/references/covariate-columns.md."
+        "data-raw/registers/covariates/."
       ),
       source_name = "SCR"
     )

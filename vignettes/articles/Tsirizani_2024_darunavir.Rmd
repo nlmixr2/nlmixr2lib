@@ -154,13 +154,13 @@ ev_ss_long <- dplyr::bind_rows(
 ss_bind_long <- rxode2::rxSolve(rxode2::zeroRe(mod_bind), ev_ss_long,
                                 rtol = 1e-10, atol = 1e-12) |>
   as.data.frame()
-auc_free <- trap(ss_bind_long$time, ss_bind_long$Cu)
+auc_free <- trap(ss_bind_long$time, ss_bind_long$Cc_unbound)
 c(CLint_x_AUCfree = 97.7 * auc_free, Dose = 800)
 stopifnot(abs(97.7 * auc_free / 800 - 1) < 0.01)
 ```
 
 Both identities hold. The binding model predicts an unbound fraction of
-`r sprintf("%.1f", 100 * min(ss_bind$Cu / ss_bind$Cc))`-`r sprintf("%.1f", 100 * max(ss_bind$Cu / ss_bind$Cc))`%
+`r sprintf("%.1f", 100 * min(ss_bind$Cc_unbound / ss_bind$Cc))`-`r sprintf("%.1f", 100 * max(ss_bind$Cc_unbound / ss_bind$Cc))`%
 over a steady-state interval at the median AAG, falling as total
 concentration falls because binding is saturable.
 

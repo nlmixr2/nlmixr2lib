@@ -26,7 +26,7 @@ library(ggplot2)
 Colistin is not absorbed from the chicken gut, so the paper models the drug
 where it acts: in the luminal content of the small intestine (jejunum and
 ileum). The dose is deposited in the crop (`depot`), transits into the
-small-intestine content (`central`) at the first-order rate `ka`, and leaves
+small-intestine content (`central`) at the first-order rate `k_crop_emptying`, and leaves
 towards the colon at an intestinal "clearance" that is really a flow of
 intestinal content. Volume and clearance are expressed in grams of intestinal
 content per kg body weight, and the observation `Cc` is mg colistin per kg of
@@ -61,7 +61,7 @@ The same information is available programmatically via
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lka` | log(0.221) 1/h | Table 1, ka |
+| `lk_crop_emptying` | log(0.221) 1/h | Table 1, ka |
 | `lvc` | log(5.14) g content/kg BW | Table 1, V |
 | `lcl` | log(29.1) g content/kg BW/h | Table 1, Cl (see Assumptions on the 0.291 in the Results text) |
 | `lfdepot` | fixed(log(1)) | Results text after Eq. 1: F = 100% for the gut compartment |

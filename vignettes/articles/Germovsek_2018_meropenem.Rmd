@@ -531,7 +531,7 @@ knitr::kable(
   per-subject behaviour is identical.
 
 - **New canonical `CSF_TPRO` ratified alongside this extraction.** No
-  existing canonical covariate in `inst/references/covariate-columns.md`
+  existing canonical covariate in `data-raw/registers/covariates/`
   covers CSF total protein. The Germovsek 2018 extraction registers a
   new canonical `CSF_TPRO` (units g/L, reference 1.2 g/L) with the
   source-alias `CSF_protein` recorded in the

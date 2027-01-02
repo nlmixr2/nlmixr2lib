@@ -4,5 +4,22 @@ type: log-transformed-pk
 role: Apparent volume of the first peripheral compartment in 2- and 3-compartment
   models (volume).
 notes: Pairs with `peripheral1` compartment and inter-compartmental clearance `lq`.
+former_names:
+- name: lvp_free
+  now: lvp_unencapsulated
+  models: 1
+  step: binding-state
+- name: lv2pl
+  now: lvp_mmae
+  models: 1
+  step: short-names
+- name: lvp_g
+  now: lvp_glucose
+  models: 1
+  step: short-names
+- name: lvpn
+  now: lvp_noresketamine
+  models: 1
+  step: short-names
 gloss: canonical log-transformed first peripheral volume
 section: Log-transformed structural PK parameters

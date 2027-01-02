@@ -101,7 +101,7 @@ knitr::kable(
 **A note on units.** The published model is dimensionally loose: the same state
 appears as an *amount* in some ODE terms (first-order rate constant times state)
 and as a *micromolar concentration* in the Michaelis / Hill saturation ratios
-(for example `[ATG]int / Kmt1` with `Kmt1` in uM). The maintainers therefore
+(for example `[ATG]int / Kmt1` with `km_atg_efflux` in uM). The maintainers therefore
 encode the equations exactly as printed, with the states carried as bare
 numbers, rather than imposing a single consistent unit. A direct consequence is
 that the absolute initial extracellular arsenite that corresponds to a given
@@ -125,10 +125,10 @@ mod <- rxode2::rxode(readModelDb("Stamatelos_2011_arsenic_hepatocyte"))
 ev_ss <- rxode2::et(seq(0, 2880, by = 20)) # 48 h, no dose
 ss <- rxode2::rxSolve(mod, ev_ss, returnType = "data.frame")
 
-TR0 <- ini_df$est[ini_df$name == "TR0"]
+rbase_thioredoxin_reductase <- ini_df$est[ini_df$name == "rbase_thioredoxin_reductase"]
 stopifnot(
   # Regulators hold at baseline to machine precision.
-  max(abs(ss$TR - TR0)) < 1e-6,
+  max(abs(ss$TR - rbase_thioredoxin_reductase)) < 1e-6,
   max(abs(ss$GSH - 1)) < 1e-6,
   max(abs(ss$MRP - 1)) < 1e-6,
   max(abs(ss$AS3MT - 1)) < 1e-6,
@@ -274,7 +274,7 @@ packaged model reproduces the published equations exactly.
   which is not listed separately in Table 1. It is read here as the tabulated
   "Constant of TR inactivation" `TRC = 15` (Table 1 #41), which is the
   half-saturation partner of the Hill coefficient `N` (Table 1 #42, the "Hill
-  coefficient of TR inactivation") that the same equation uses; `TRC` also
+  coefficient of TR inactivation") that the same equation uses; `ic50_thioredoxin_reductase_inactivation` also
   appears as the `S/TRC` divisor in eq. 3a. This is a notation resolution, not an
   invented value.
 

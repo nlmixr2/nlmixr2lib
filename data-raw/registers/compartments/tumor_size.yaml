@@ -26,7 +26,7 @@ example_models:
 notes: '`TS` added 2026-06-28 as a canonical sibling name (upper-case RECIST sum-of-longest-diameters
   abbreviation) for Struemper 2025, which observes `TS = growth + shrink - TSb` from
   the Stein bi-exponential `growth` / `shrink` states; the related time-varying covariate
-  column for an observed-TS data input is `TUM_SLD` in `covariate-columns.md`. The
+  column for an observed-TS data input is `TUM_SLD` in `data-raw/registers/covariates/`. The
   deprecated lower-case `Ts` / `ts` forms remain aliases (no active model uses them
   as the bare observation).'
 gloss: canonical TGI tumor-size output state

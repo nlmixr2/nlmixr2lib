@@ -99,7 +99,7 @@ Kim_2012_clevudine <- function() {
     label("Death rate of target hepatocytes d_T (1/day)") # Table 1: d_T = 0.003
     imax_infection <- fixed(0.5)
     label("Treatment efficacy of inhibiting de novo infection eta (fraction)") # Table 1: eta = 0.5; Methods: partial blocking chosen
-    lbeta_infect <- fixed(log(4e-10))
+    lkinfect <- fixed(log(4e-10))
     label("De novo infection rate constant of target cells b (mL/(copies*day))") # Table 1: b = 4 x 10^-10 mL/(copies.d)
     lkprol_infected <- fixed(log(0.003))
     label("Mitotic production rate of infected hepatocytes m (1/day)") # Table 1: m = 0.003
@@ -111,7 +111,7 @@ Kim_2012_clevudine <- function() {
     label("Clearance rate of free virions c (1/day)") # Table 1: c = 0.7
 
     # Table 3: medians of the 50 individual least-squares estimates.
-    lalpha_immune <- log(7.54e-4)
+    lkkill_infected <- log(7.54e-4)
     label("Immune effector-induced clearance rate of infected cells alpha; per arbitrary effector unit (1/(count*day))") # Table 3: alpha median 7.54E-04 (range 6.25E-05 to 8.74E-04)
     f_cure <- 0.1
     label("Calibration coefficient of alpha for the noncytolytic cure of infected cells back to target cells f (fraction)") # Table 3: f median 1.00E-01 (range 0 to 1.00E-01)
@@ -134,12 +134,12 @@ Kim_2012_clevudine <- function() {
   model({
     kin_target <- exp(lkin_target)
     kdeg_target <- exp(lkdeg_target)
-    beta_infect <- exp(lbeta_infect)
+    kinfect <- exp(lkinfect)
     kprol_infected <- exp(lkprol_infected)
     kdeg_infected <- exp(lkdeg_infected)
     prod_virus <- exp(lprod_virus)
     kdeg_virus <- exp(lkdeg_virus)
-    alpha_immune <- exp(lalpha_immune)
+    kkill_infected <- exp(lkkill_infected)
     kin_immune <- exp(lkin_immune)
     kprol_immune <- exp(lkprol_immune)
     km_immune <- exp(lkm_immune)
@@ -147,11 +147,11 @@ Kim_2012_clevudine <- function() {
 
     # Methods equations (images e001-e004), with clevudine on from time zero.
     d/dt(target) <- kin_target - kdeg_target * target -
-      (1 - imax_infection) * beta_infect * virus * target +
-      alpha_immune * f_cure * infected * immune
-    d/dt(infected) <- (1 - imax_infection) * beta_infect * virus * target +
+      (1 - imax_infection) * kinfect * virus * target +
+      kkill_infected * f_cure * infected * immune
+    d/dt(infected) <- (1 - imax_infection) * kinfect * virus * target +
       kprol_infected * infected - kdeg_infected * infected -
-      alpha_immune * infected * immune
+      kkill_infected * infected * immune
     d/dt(virus) <- (1 - imax_production) * prod_virus * infected -
       kdeg_virus * virus
     d/dt(immune) <- kin_immune +
@@ -164,19 +164,19 @@ Kim_2012_clevudine <- function() {
     # E = S_E*(I + K_E)/((D_E - B_E)*I + D_E*K_E); substituting into dT/dt = 0
     # leaves a quadratic ss_a2*I^2 + ss_a1*I + ss_a0 = 0 in I.
     ss_k <- kdeg_infected - kprol_infected
-    ss_tfac <- kdeg_target * kdeg_virus / (beta_infect * prod_virus)
+    ss_tfac <- kdeg_target * kdeg_virus / (kinfect * prod_virus)
     ss_d1 <- kdeg_immune - kprol_immune
     ss_d0 <- kdeg_immune * km_immune
     ss_s <- kin_target - ss_tfac * ss_k
-    ss_a2 <- -ss_k * ss_d1 - alpha_immune * (1 - f_cure) * kin_immune
-    ss_a1 <- ss_s * ss_d1 - ss_tfac * alpha_immune * kin_immune -
-      ss_k * ss_d0 - alpha_immune * (1 - f_cure) * kin_immune * km_immune
-    ss_a0 <- ss_s * ss_d0 - ss_tfac * alpha_immune * kin_immune * km_immune
+    ss_a2 <- -ss_k * ss_d1 - kkill_infected * (1 - f_cure) * kin_immune
+    ss_a1 <- ss_s * ss_d1 - ss_tfac * kkill_infected * kin_immune -
+      ss_k * ss_d0 - kkill_infected * (1 - f_cure) * kin_immune * km_immune
+    ss_a0 <- ss_s * ss_d0 - ss_tfac * kkill_infected * kin_immune * km_immune
     # With ss_a2 < 0 < ss_a0 the roots have opposite signs; this is the
     # positive one.
     infected0 <- (-ss_a1 - sqrt(ss_a1^2 - 4 * ss_a2 * ss_a0)) / (2 * ss_a2)
     immune0 <- kin_immune * (infected0 + km_immune) / (ss_d1 * infected0 + ss_d0)
-    target0 <- kdeg_virus * (ss_k + alpha_immune * immune0) / (beta_infect * prod_virus)
+    target0 <- kdeg_virus * (ss_k + kkill_infected * immune0) / (kinfect * prod_virus)
     virus0 <- prod_virus * infected0 / kdeg_virus
 
     target(0) <- target0

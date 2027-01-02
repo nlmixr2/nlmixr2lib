@@ -99,7 +99,7 @@ identifies the block as final rather than initial estimates.
 | `cov_logauc_cloglog_quad` | -1.92752 | Table 2 b2 -1.9; refined so the maximum is at 4,829 mg*h/L (below) |
 | `prob = 1 - exp(-exp(b0 + b1 logAUC + b2 logAUC^2))` | n/a | Methods 'Statistical analysis of PDs'; Results (complementary log-log link) |
 | mortality `cov_auc_haz` | log(1.32) | Table 3 multivariable, per g*h/L |
-| mortality `cov_hsct_hla_mismatch_haz` | log(3.35) | Table 3 multivariable 'Donor - MMFD/MMUD' |
+| mortality `cov_hct_hla_mismatch_haz` | log(3.35) | Table 3 multivariable 'Donor - MMFD/MMUD' |
 | engraftment `cov_auc_haz` | log(0.61) | Table 3 univariable, engraftment column, per g*h/L |
 
 The variance components reproduce Table 2 as `sqrt(variance)`:
@@ -600,13 +600,13 @@ low-engraftment hazard ratio is 0.61.
 cox_events <- data.frame(
   id = 1:4, time = 0, evid = 0L,
   AUC_TREOSULFAN_COURSE = c(0, 1000, 1000, 4800),
-  HSCT_HLA_MISMATCH = c(0, 0, 1, 0)
+  HCT_HLA_MISMATCH = c(0, 0, 1, 0)
 )
 hr_mort <- rxode2::rxSolve(mortality, cox_events, returnType = "data.frame")$hr
-hr_engr <- rxode2::rxSolve(engraftment, select(cox_events, -HSCT_HLA_MISMATCH), returnType = "data.frame")$hr
+hr_engr <- rxode2::rxSolve(engraftment, select(cox_events, -HCT_HLA_MISMATCH), returnType = "data.frame")$hr
 cox_tab <- data.frame(
   AUC = cox_events$AUC_TREOSULFAN_COURSE,
-  mismatched_donor = cox_events$HSCT_HLA_MISMATCH,
+  mismatched_donor = cox_events$HCT_HLA_MISMATCH,
   hr_mortality = hr_mort,
   hr_low_engraftment = hr_engr
 )
@@ -623,11 +623,11 @@ cumulative AUC, set against the 4,800 mg*h/L target:
 
 ```{r cox-cohort}
 cohort_hr <- cauc |>
-  mutate(time = 0, evid = 0L, HSCT_HLA_MISMATCH = 0) |>
-  select(id, time, evid, AUC_TREOSULFAN_COURSE, HSCT_HLA_MISMATCH)
+  mutate(time = 0, evid = 0L, HCT_HLA_MISMATCH = 0) |>
+  select(id, time, evid, AUC_TREOSULFAN_COURSE, HCT_HLA_MISMATCH)
 cohort_hr$hr_mortality <- rxode2::rxSolve(mortality, cohort_hr, returnType = "data.frame")$hr / 1.32^4.8
 cohort_hr$hr_low_engraftment <- rxode2::rxSolve(
-  engraftment, select(cohort_hr, -HSCT_HLA_MISMATCH),
+  engraftment, select(cohort_hr, -HCT_HLA_MISMATCH),
   returnType = "data.frame"
 )$hr / 0.61^4.8
 cohort_hr |>

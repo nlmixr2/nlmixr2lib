@@ -177,10 +177,10 @@ tia_by_id <- function(sim) {
   sim |>
     dplyr::group_by(id) |>
     dplyr::summarise(
-      tia_tumor1 = trapz(time, tot_tumor1_lab) * mbq_per_nmol,
-      tia_kidney = trapz(time, tot_kidney_lab) * mbq_per_nmol,
-      tia_salgland = trapz(time, tot_salgland_lab) * mbq_per_nmol,
-      blood_int = trapz(time, tot_blood_lab),
+      tia_tumor1 = trapz(time, tumor1_lab_total) * mbq_per_nmol,
+      tia_kidney = trapz(time, kidney_lab_total) * mbq_per_nmol,
+      tia_salgland = trapz(time, salgland_lab_total) * mbq_per_nmol,
+      blood_int = trapz(time, blood_lab_total),
       .groups = "drop"
     )
 }
@@ -208,8 +208,8 @@ stopifnot(max(abs(mass[sim_base$time >= 2] - 110)) < 1e-4)
 
 ```{r baseline-plot, fig.cap = "Labelled ligand in the baseline virtual patient after 10 nmol hot plus 100 nmol cold ligand."}
 sim_base[sim_base$time >= 0.5 & sim_base$time <= 1e4, ] |>
-  dplyr::select(time, Tumour1 = tot_tumor1_lab, Kidney = tot_kidney_lab,
-    `Salivary glands` = tot_salgland_lab, `Venous blood` = tot_blood_lab, Liver = tot_liver_lab) |>
+  dplyr::select(time, Tumour1 = tumor1_lab_total, Kidney = kidney_lab_total,
+    `Salivary glands` = salgland_lab_total, `Venous blood` = blood_lab_total, Liver = liver_lab_total) |>
   tidyr::pivot_longer(-time, names_to = "region", values_to = "amount") |>
   ggplot(aes(time / 60, amount, colour = region)) +
   geom_line(linewidth = 0.8) +

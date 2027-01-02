@@ -31,7 +31,7 @@ Eissing_2027_finerenone_cvrtte <- function() {
     sep = " "
   )
   vignette <- "Eissing_2027_finerenone"
-  paper_specific_parameters <- c("gam_haz", "gam_haz_hf270", "lhaz_postev")
+  paper_specific_parameters <- c("lhaz_postev")
   units <- list(
     time = "day",
     dosing = "(oral finerenone average daily dose, mg)",
@@ -39,8 +39,8 @@ Eissing_2027_finerenone_cvrtte <- function() {
   )
 
   # The frailty multiplies the whole Gompertz hazard; it has no ini()
-  # typical value of its own (the log baseline hazard llam_haz carries it).
-  paper_specific_etas <- "etallam_haz"
+  # typical value of its own (the log baseline hazard lhaz_rate carries it).
+  paper_specific_etas <- "etalhaz_rate"
 
   compartmentData <- list(
     depot = list(analyte = "finerenone", units = "mg", specimen = "administration site", verified = TRUE),
@@ -237,7 +237,7 @@ Eissing_2027_finerenone_cvrtte <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability anchor (fraction)") # Eissing 2027 Table S1 'Relative bioavailability (fixed)' = 1
 
     # Baseline hazard and covariates on it: Supplementary Table S4.
-    llam_haz <- -9.33; label("Baseline hazard of the CV composite outcome, log-transformed (1/day)") # Table S4 'Base hazard loglambda (log(/day))' = -9.33; code TH1
+    lhaz_rate <- -9.33; label("Baseline hazard of the CV composite outcome, log-transformed (1/day)") # Table S4 'Base hazard loglambda (log(/day))' = -9.33; code TH1
     cov_pot_lam <- -1.16; label("Power exponent of (POT / 4.4) on the hazard (unitless)") # Table S4 'Effect of logK0 on loglambda' = -1.16; code TH2
     cov_uacr_lam <- 0.117; label("Power exponent of (UACR / 18) on the hazard (unitless)") # Table S4 'Effect of logUACR0 on loglambda' = 0.117; code TH3
     cov_ntprobnp_lam <- 0.487; label("Power exponent of (NT-proBNP / 1041.4 pg/mL) on the hazard (unitless)") # Table S4 'Effect of logNTBNP0 on loglambda' = 0.487; code TH4
@@ -261,8 +261,8 @@ Eissing_2027_finerenone_cvrtte <- function() {
     kdec_postev <- -0.0195; label("Exponential decay rate of the post-event added hazard (1/day)") # Table S4 'Decay rate increased hazard after event (/day)' = -0.0195; code TH17
 
     # Gompertz shape (time in days since randomisation).
-    gam_haz <- 0.000125; label("Gompertz shape, no HF event <= 270 days before randomisation (1/day)") # Table S4 'Gompertz shape (no HFE <=270 days before randomisation) (/day)' = 0.000125; code TH18
-    gam_haz_hf270 <- -0.000436; label("Gompertz shape, HF event <= 270 days before randomisation (1/day)") # Table S4 'Gompertz shape (HFE <=270 days before randomisation) (/day)' = -0.000436; code TH19
+    haz_shape <- 0.000125; label("Gompertz shape, no HF event <= 270 days before randomisation (1/day)") # Table S4 'Gompertz shape (no HFE <=270 days before randomisation) (/day)' = 0.000125; code TH18
+    haz_shape_hf270 <- -0.000436; label("Gompertz shape, HF event <= 270 days before randomisation (1/day)") # Table S4 'Gompertz shape (HFE <=270 days before randomisation) (/day)' = -0.000436; code TH19
     cov_start10_gam <- 0.000530; label("Additive Gompertz-shape shift in the 10 mg starting-dose stratum (1/day)") # Table S4 'Effect of local eGFR <=60 on Gompertz shape' = 0.000530; code TH23 (TREA 1/3)
 
     # Finerenone exposure-response (Figure 3D).
@@ -271,7 +271,7 @@ Eissing_2027_finerenone_cvrtte <- function() {
     hill_er <- fixed(1); label("Hill coefficient of the exposure-response (unitless)") # code TH22 '(0.1,1) FIX'; not listed in Table S4 because fixed
 
     # Frailty on the log hazard.
-    etallam_haz ~ 1.90 # Table S4 'frailty' variance = 1.90 (%CV 239 = 100*sqrt(exp(1.90)-1)); code $OMEGA 1
+    etalhaz_rate ~ 1.90 # Table S4 'frailty' variance = 1.90 (%CV 239 = 100*sqrt(exp(1.90)-1)); code $OMEGA 1
 
     addSd <- 0.001; label("Placeholder additive residual error on the survivor-function output `sur`; not from the source (unitless)")
   })
@@ -298,13 +298,13 @@ Eissing_2027_finerenone_cvrtte <- function() {
       (1 + cov_sglt2i_lam * CONMED_SGLT2I) *
       (1 + cov_nyha34_lam * (DIS_CHF_NYHA3 + DIS_CHF_NYHA4)) *
       (1 + cov_diab_lam * DIS_DIAB)
-    lam <- exp(llam_haz + etallam_haz) * pf
+    lam <- exp(lhaz_rate + etalhaz_rate) * pf
 
     # Starting-dose stratum (TREA 1/3 = 10 mg) selects the dose-percentile
     # EC50 and shifts the Gompertz shape.
     start10 <- CRCL_BASE <= 60
     ec50_dosepct <- start10 * ec50_dosepct_start10 + (1 - start10) * ec50_dosepct_start20
-    gam <- (1 - hf270) * gam_haz + hf270 * gam_haz_hf270 + start10 * cov_start10_gam
+    gam <- (1 - hf270) * haz_shape + hf270 * haz_shape_hf270 + start10 * cov_start10_gam
 
     doseeff <- 1 + exp(kdec_dosepct * t) * emax_dosepct *
       DOSE_AVG_PCTRANK^hill_dosepct /

@@ -1,0 +1,21 @@
+names:
+- lq_milk_healthy
+type: log-transformed-pk
+role: Apparent inter-compartmental clearance between the central compartment and the
+  healthy (uninfected) mammary gland milk compartment `milk_healthy` in a paired
+  healthy-versus-infected udder lactation PK model (volume / time, or volume / kg /
+  time in body-weight-normalised models). Extends `lq_milk` when healthy and mastitic
+  mammary glands are modelled as separate compartments. Bare form `q_milk_healthy`
+  inside `model()`.
+source_aliases:
+- alias: QHG
+  note: '`QHG` in Lorenzutti 2021 Section 2.3 and Figure 1; `QMHpop` in Table 2.'
+  from: bullet
+- alias: QMH
+  note: '`QMHpop` in Lorenzutti 2021 Table 2.'
+  from: bullet
+example_models:
+- Lorenzutti_2021_marbofloxacin_goat_pk.R
+notes: Companion to `lv_milk_healthy`, `lq_milk_infected`, and `lv_milk_infected`.
+gloss: canonical log-transformed central-to-healthy-mammary-gland-milk inter-compartmental clearance
+section: Log-transformed structural PK parameters

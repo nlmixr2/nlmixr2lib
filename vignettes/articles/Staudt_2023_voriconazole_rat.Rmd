@@ -159,7 +159,7 @@ bolus_typ <- rxode2::rxSolve(mod, typ_ev, keep = "arm", useLinCmt = FALSE,
 
 long_endpoints <- function(d) {
   d |>
-    select(id, time, arm, `Total plasma` = Cc, `Unbound plasma` = Cu,
+    select(id, time, arm, `Total plasma` = Cc, `Unbound plasma` = Cc_unbound,
            `Unbound brain ECF` = Cbrain_ecf, CSF = Cbrain_csf) |>
     pivot_longer(c(`Total plasma`, `Unbound plasma`, `Unbound brain ECF`, CSF),
                  names_to = "matrix", values_to = "conc") |>
@@ -313,7 +313,7 @@ run_nca <- function(conc_col, intervals) {
 }
 
 inf_int <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE)
-auc_u <- run_nca("Cu", inf_int)
+auc_u <- run_nca("Cc_unbound", inf_int)
 auc_b <- run_nca("Cbrain_ecf", inf_int)
 
 ratio_chk <- auc_u |>
@@ -357,7 +357,7 @@ interval_for <- function(arm_lvl) {
 s3_int <- dplyr::bind_rows(lapply(levels(arms$arm), interval_for))
 
 s3_sim <- dplyr::bind_rows(
-  run_nca("Cu", s3_int) |> mutate(matrix = "Unbound plasma"),
+  run_nca("Cc_unbound", s3_int) |> mutate(matrix = "Unbound plasma"),
   run_nca("Cbrain_ecf", s3_int) |> mutate(matrix = "Unbound brain"),
   run_nca("Cbrain_csf", s3_int) |> mutate(matrix = "CSF")
 ) |>
@@ -456,7 +456,7 @@ trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
 fauc <- pta_sim |>
   filter(time >= 24, time <= 48) |>
   group_by(regimen, group, id) |>
-  summarise(Plasma = trap(time, Cu), ISF = trap(time, Cbrain_ecf),
+  summarise(Plasma = trap(time, Cc_unbound), ISF = trap(time, Cbrain_ecf),
             CSF = trap(time, Cbrain_csf), .groups = "drop") |>
   pivot_longer(c(Plasma, ISF, CSF), names_to = "matrix", values_to = "fauc") |>
   mutate(matrix = factor(matrix, levels = c("Plasma", "ISF", "CSF")))

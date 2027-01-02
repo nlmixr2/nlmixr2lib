@@ -38,7 +38,7 @@ Oh_2025_remimazolam_mbp <- function() {
   # The single state only accumulates the infused remimazolam dose (no
   # elimination), so the solved amount is the cumulative dose that drives the
   # logistic PD. It is not a PK disposition compartment.
-  paper_specific_compartments <- "cumdose"
+  paper_specific_compartments <- c("cumdose", "map_pct")
   dosing <- "cumdose"
 
   compartmentData <- list(

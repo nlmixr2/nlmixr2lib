@@ -94,9 +94,9 @@ is a literal transcription.
 
 | Parameter | Value | Units | Source location |
 |---|---|---|---|
-| `phicell` | 0.45 | unitless | Table S1, `phi_i`, cited to Foehrenbacher 2013 |
+| `f_volume_intracellular` | 0.45 | unitless | Table S1, `phi_i`, cited to Foehrenbacher 2013 |
 | `kmet0` | 0.0115 | 1/s | Table S1, `k_met,0`; fitted to anoxic HCT116 MCL flux |
-| `ko2` | 0.27 | uM | Suppl. Methods, "Estimation of KO2 for TH-302"; Table S1 prints the same value as 0.2 mmHg |
+| `ic50_oxygen` | 0.27 | uM | Suppl. Methods, "Estimation of KO2 for TH-302"; Table S1 prints the same value as 0.2 mmHg |
 | `kmemin_th302` / `kmemout_th302` | 0.15 / 0.05 | 1/s | Table S1, `k_in` / `k_out`, TH-302 |
 | `kmemin_bripm` / `kmemout_bripm` | 0.001 / 0.001 | 1/s | Table S1, `k_in` / `k_out`, Br-IPM |
 | `kmemin_ipm` / `kmemout_ipm` | 0.0005 / 0.0005 | 1/s | Table S1, `k_in` / `k_out`, IPM |
@@ -108,7 +108,7 @@ is a literal transcription.
 | `ric_bripm` | 0.015 | 1/s | Table S1, `ri`, Br-IPM |
 | `ric_intm` | 0.01 | 1/s | Suppl. Methods, "Kinetics of Br-IPM, intermediate and IPM formation" |
 | `ric_ipm` | 0.015 | 1/s | Table S1, `ri`, IPM |
-| `auc10_metab` | 0.771 | uM*h | Table S1, `AUC10` Br-IPM / IPM (equation 4); Figure S3A |
+| `auc10_metabolite` | 0.771 | uM*h | Table S1, `AUC10` Br-IPM / IPM (equation 4); Figure S3A |
 | `auc10_th302` | 0.695 | uM*h | Table S1, `AUC10` TH-302 (equation 5); Figure S3B |
 | Extracellular mass balance | n/a | n/a | Equation (1) |
 | Intracellular mass balance | n/a | n/a | Equation (2) |
@@ -154,7 +154,7 @@ simulate_cells <- function(o2, phi, amtP = 30, amtB = 0, tmax = 5, by = 0.002) {
   ev <- rxode2::et(amt = amtP, cmt = "th302_ec")
   if (amtB > 0) ev <- rxode2::et(ev, amt = amtB, cmt = "bripm_ec")
   ev <- rxode2::et(ev, seq(0, tmax, by = by))
-  m <- rxode2::ini(mod, phicell = phi)
+  m <- rxode2::ini(mod, f_volume_intracellular = phi)
   rxode2::rxSolve(m, ev, params = c(STIM_OXYGEN_UM = o2), returnType = "data.frame")
 }
 ```
@@ -203,15 +203,15 @@ Equation (3) makes activation hyperbolic in oxygen. The source turns that into
 a testable identity in Supplementary equations (6) and (7): the hypoxic
 cytotoxicity ratio, defined as the ratio of `AUC10` at 20% gas-phase oxygen to
 `AUC10` at 0%, must equal `1 + [O2] / KO2`. With the source's solution oxygen
-concentration of 180 uM under 20% O2, and `ko2` = 0.27 uM, that predicts a HCR
+concentration of 180 uM under 20% O2, and `ic50_oxygen` = 0.27 uM, that predicts a HCR
 of 668 -- against a measured HCR of 650 for HCT116 cells. This is the only
-independent check on `ko2`, since `ko2` was *derived* from the HCR rather than
+independent check on `ic50_oxygen`, since `ic50_oxygen` was *derived* from the HCR rather than
 fitted to a time course.
 
 ```{r hcr}
 o2_20pct <- 180 # uM, Suppl. Methods (humidified 20% O2 at 37 C, citing Wenger 2015)
-ko2 <- 0.27 # uM
-hcr_predicted <- 1 + o2_20pct / ko2
+ic50_oxygen <- 0.27 # uM
+hcr_predicted <- 1 + o2_20pct / ic50_oxygen
 hcr_measured <- 650 # HCT116, Suppl. Methods citing Hong 2018
 
 c(predicted = round(hcr_predicted, 1),
@@ -223,10 +223,10 @@ stopifnot(abs(hcr_predicted - hcr_measured) / hcr_measured < 0.05)
 
 ```{r o2curve, fig.cap = "Oxygen inhibition of TH-302 bioreductive activation, equation (3). The dashed line marks the source's 1 uM definition of the tumour hypoxic fraction; the dotted line marks KO2."}
 o2_grid <- 10^seq(-3, 2.5, length.out = 400)
-ggplot(data.frame(o2 = o2_grid, frac = ko2 / (ko2 + o2_grid)), aes(o2, frac)) +
+ggplot(data.frame(o2 = o2_grid, frac = ic50_oxygen / (ic50_oxygen + o2_grid)), aes(o2, frac)) +
   geom_line(linewidth = 0.9) +
   geom_vline(xintercept = 1, linetype = "dashed", colour = "grey40") +
-  geom_vline(xintercept = ko2, linetype = "dotted", colour = "grey40") +
+  geom_vline(xintercept = ic50_oxygen, linetype = "dotted", colour = "grey40") +
   scale_x_log10() +
   labs(x = "Oxygen concentration (uM)",
        y = "kmet / kmet0 (fraction of anoxic rate)") +
@@ -244,9 +244,9 @@ swapped between the bystander and no-bystander readouts.
 
 ```{r pd-definition}
 anox <- simulate_cells(o2 = 0, phi = 0.45, tmax = 1, by = 0.0005)
-auc10_metab <- 0.771
+auc10_metabolite <- 0.771
 
-i <- which.min(abs(anox$auc_metab_ic - auc10_metab))
+i <- which.min(abs(anox$auc_metab_ic - auc10_metabolite))
 chk <- anox[i, c("auc_metab_ic", "lck_bystander", "sf_bystander")]
 round(chk, 5)
 
@@ -255,7 +255,7 @@ round(chk, 5)
 # LINEAR in accumulated AUC, so interpolating it is exact; the surviving
 # fraction is not, so it is recovered from the interpolated log kill rather
 # than interpolated directly.
-lck_at <- approx(anox$auc_metab_ic, anox$lck_bystander, xout = auc10_metab)$y
+lck_at <- approx(anox$auc_metab_ic, anox$lck_bystander, xout = auc10_metabolite)$y
 sf_at <- 10^(-lck_at)
 
 stopifnot(

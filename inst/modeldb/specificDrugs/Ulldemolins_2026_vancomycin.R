@@ -254,9 +254,9 @@ Ulldemolins_2026_vancomycin <- function() {
     label("Proportional residual error, pre-filter total plasma (fraction)") # Table 2 'Proportional error Cpre = 0.17 (3.3)'
     propSd_Cpostfilter <- 0.10
     label("Proportional residual error, post-filter total plasma (fraction)") # Table 2 'Proportional error Cpost = 0.10 (7.3)'
-    propSd_Cu <- 0.14
+    propSd_Cc_unbound <- 0.14
     label("Proportional residual error, pre-filter unbound plasma (fraction)") # Table 2 'Proportional error Cpre, unbound = 0.14 (7.3)'
-    propSd_Cu_postfilter <- 0.11
+    propSd_Cpostfilter_unbound <- 0.11
     label("Proportional residual error, post-filter unbound plasma (fraction)") # Table 2 'Proportional error Cpost, unbound = 0.11 (7.7)'
     propSd_Ceffluent <- 9.5
     label("Proportional residual error, effluent, transcribed as printed (fraction)") # Table 2 'Proportional error Ceffl = 9.5 (7.8)'; bootstrap 8.4 (4.5-12.3); transcribed as printed
@@ -302,13 +302,13 @@ Ulldemolins_2026_vancomycin <- function() {
 
     # Unbound concentrations: constant unbound fractions (Supplement 5,
     # 'Equations to predict unbound concentrations from total').
-    Cu <- fu * Cc
-    Cu_postfilter <- fu_postfilter * Cpostfilter
+    Cc_unbound <- fu * Cc
+    Cpostfilter_unbound <- fu_postfilter * Cpostfilter
 
     Cc ~ prop(propSd)
     Cpostfilter ~ prop(propSd_Cpostfilter)
-    Cu ~ prop(propSd_Cu)
-    Cu_postfilter ~ prop(propSd_Cu_postfilter)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
+    Cpostfilter_unbound ~ prop(propSd_Cpostfilter_unbound)
     Ceffluent ~ prop(propSd_Ceffluent)
   })
 }

@@ -136,6 +136,19 @@ Goulooze_2022_finerenone_egfr <- function() {
     notes = "78,132 eGFR observations from 5,674 patients (full analysis set). 528 patients used an SGLT2 inhibitor at some point during the treatment period. Baseline demographics from Goulooze 2022 Table 1; the four columns of that table are placebo without SGLT2i (N = 2553), placebo with SGLT2i (N = 288), finerenone without SGLT2i (N = 2593) and finerenone with SGLT2i (N = 240), and the ranges quoted here span those four groups. The final eGFR model was estimated with SAEM followed by an importance-sampling expectation-only step, rather than FOCE, to avoid rounding errors."
   )
 
+  paper_specific_parameters <- c(
+    "pdecline",
+    "legfr_decline_stop",
+    "pslope",
+    "ldslope",
+    "prog_uacr",
+    "cslope1_uacr",
+    "cslope2_uacr",
+    "eslope_uacr",
+    "epow_uacr",
+    "eslope2_uacr"
+  )
+
   ini({
     # -------------------------------------------------------------------------
     # Upstream PK (van den Berg 2022 popPK fit on FIDELIO-DKD; reference [10])
@@ -156,7 +169,7 @@ Goulooze_2022_finerenone_egfr <- function() {
     # -------------------------------------------------------------------------
     lrbase_egfr <- log(exp(3.77));       label("Typical baseline eGFR (mL/min/1.73 m^2)")                              # ESM Table S2: theta_pop,BSLEGFR = ln[BSL_eGFR] = 3.77 (RSE 0.0305%), i.e. 43.4 mL/min/1.73 m^2
     pdecline    <- 3.01;                 label("PMAX, chronic linear eGFR decline rate (mL/min/1.73 m^2/year)")   # ESM Table S2: theta_pop,PMAX = 3.01 (RSE 1.82%)
-    lpint       <- fixed(2.78);          label("PINT, log eGFR stabilisation point at which decline stops (mL/min/1.73 m^2)")  # ESM Table S2: theta_pop,PINT = ln[PINT] = 2.78, fixed to the placebo-model estimate; exp(2.78) = 16.1, matching the 16.2 mL/min/1.73 m^2 quoted in Sect. 3.3
+    legfr_decline_stop       <- fixed(2.78);          label("PINT, log eGFR stabilisation point at which decline stops (mL/min/1.73 m^2)")  # ESM Table S2: theta_pop,PINT = ln[PINT] = 2.78, fixed to the placebo-model estimate; exp(2.78) = 16.1, matching the 16.2 mL/min/1.73 m^2 quoted in Sect. 3.3
     pslope      <- fixed(-0.300);        label("Slope of the eGFR decline stabilisation function ((1.73 m^2)*min/mL)")  # ESM Table S2: theta_pop,PSLOPE = -0.300, fixed to the placebo-model estimate
 
     # -------------------------------------------------------------------------
@@ -165,7 +178,7 @@ Goulooze_2022_finerenone_egfr <- function() {
     #   ADEFFECT = A(2)**DPOW * DSLOPE ;  IPRED = A(1)*(1 - ADEFFECT)*...
     # -------------------------------------------------------------------------
     ldslope <- log(0.0475);   label("DSLOPE, slope of the acute finerenone effect on eGFR (L/mg/h)")            # ESM Table S2: theta_pop,DSLOPE = 0.0475 (RSE 5.24%)
-    dpow    <- 0.555;         label("DPOW, power of the finerenone exposure in the acute eGFR effect (unitless)")  # ESM Table S2: theta_pop,DPOW = 0.555 (RSE 7.05%)
+    pow_drug_effect_egfr    <- 0.555;         label("DPOW, power of the finerenone exposure in the acute eGFR effect (unitless)")  # ESM Table S2: theta_pop,DPOW = 0.555 (RSE 7.05%)
     lke0    <- log(0.00230);  label("Equilibration rate of the acute finerenone eGFR effect compartment (1/h)")  # ESM Table S2: theta_pop,KE0,eGFR = 0.00230 /h (RSE 14.3%)
 
     # -------------------------------------------------------------------------
@@ -242,7 +255,7 @@ Goulooze_2022_finerenone_egfr <- function() {
     etalrbase_egfr + etaldslope ~ c(0.00373,
                                     -0.0453, 0.833)  # ESM Table S2: omega^2 BSL_eGFR = 0.00373 (RSE 3.37%); omega^2 DSLOPE = 0.833 (RSE 8.06%); cov BSL/DSLOPE = -0.0453 (RSE 7.38%)
     etapdecline ~ 8.62                               # ESM Table S2: omega^2 PROG (eGFR decline rate) = 8.62 (RSE 3.57%)
-    etalpint    ~ fixed(0.103)                       # ESM Table S2: omega^2 PINT = 0.103, carried over from the placebo model
+    etalegfr_decline_stop    ~ fixed(0.103)                       # ESM Table S2: omega^2 PINT = 0.103, carried over from the placebo model
 
     # -------------------------------------------------------------------------
     # Residual error
@@ -313,8 +326,8 @@ Goulooze_2022_finerenone_egfr <- function() {
     # PINT for a typical individual; the anchor at 20 mL/min/1.73 m^2 is a
     # numerical convenience in the source and cancels out.
     # -----------------------------------------------------------------------
-    pint <- exp(lpint + etalpint)
-    pa20 <- pdeclineHr / exp((pint - 20) * pslope)
+    egfr_decline_stop <- exp(legfr_decline_stop + etalegfr_decline_stop)
+    pa20 <- pdeclineHr / exp((egfr_decline_stop - 20) * pslope)
     if (pa20 < 0) pa20 <- 0
 
     # -----------------------------------------------------------------------
@@ -358,11 +371,13 @@ Goulooze_2022_finerenone_egfr <- function() {
     if (is.na(aucSs)) aucSs <- 0
 
     # Acute (haemodynamic) finerenone effect, from effect compartment 1
-    acuteEff <- effect1^dpow * dslope
+    # effect1 can dip just below zero in the solve, and a fractional pow_drug_effect_egfr then gives NaN.
+    acuteEff <- max(effect1, 0)^pow_drug_effect_egfr * dslope
     if (effect1 <= 0) acuteEff <- 0
 
     # Finerenone effect on log UACR, from effect compartment 2
-    uacrEff <- eslopeIndUacr * effect2^epow_uacr * exp((uacr - 850) * eslope2_uacr)
+    # effect2 can dip just below zero in the solve, and a fractional epow_uacr then gives NaN.
+    uacrEff <- eslopeIndUacr * max(effect2, 0)^epow_uacr * exp((uacr - 850) * eslope2_uacr)
     if (effect2 <= 0) uacrEff <- 0
 
     # -----------------------------------------------------------------------

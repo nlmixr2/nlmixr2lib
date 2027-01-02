@@ -298,7 +298,7 @@ pta_sim <- rxode2::rxSolve(mod, pta_ev, keep = "regimen", useLinCmt = FALSE) |>
 
 peaks <- pta_sim |>
   group_by(regimen, id) |>
-  summarise(`Unbound plasma` = max(Cu), `Unbound lung` = max(Clung),
+  summarise(`Unbound plasma` = max(Cc_unbound), `Unbound lung` = max(Clung),
             `Unbound ELF` = max(Celf), .groups = "drop") |>
   pivot_longer(-c(regimen, id), names_to = "matrix", values_to = "fcmax")
 ```

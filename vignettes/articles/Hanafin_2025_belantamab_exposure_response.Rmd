@@ -233,7 +233,7 @@ pk_events <- bind_rows(lapply(seq_along(dose_cav$Dose), function(i) {
   ) |>
     mutate(treatment = dose_cav$Dose[i])
 })) |>
-  mutate(WT = wt, BMI = 26.8, ALB = 41, IGG = 11.6, SBCMA = 38.3,
+  mutate(WT = wt, BMI = 26.8, ALB = 41, IMMUNOGLOBULIN_G = 11.6, SBCMA = 38.3,
          RACE_ASIAN = 0, RACE_BLACK = 0, COMBO_BELAMAF = 1)
 
 # Two typical-value subjects; the between-subject variability is zeroed on

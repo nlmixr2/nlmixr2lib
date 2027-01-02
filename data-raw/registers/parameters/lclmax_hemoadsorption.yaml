@@ -14,7 +14,7 @@ role: 'Log-scale MAXIMUM clearance of an extracorporeal hemoadsorption (hemoperf
   via `cl_total / vc`: for some model shapes rxode2 solves the linear system analytically
   from variables named `cl` and `vc` and discards the explicit `d/dt()`, which silently
   disables the gated arm. See the encoding rule in the `RRT_HEMODIAL_ACTIVE` entry
-  of `covariate-columns.md`. The `max` element is load-bearing and must not be dropped
+  of `data-raw/registers/covariates/`. The `max` element is load-bearing and must not be dropped
   to a bare `lcl_hemoadsorption`: the `ini()` value is the ceiling of a saturating
   arm, not the arm''s typical value, and naming it `lcl_hemoadsorption` would misreport
   it as a constant clearance.'

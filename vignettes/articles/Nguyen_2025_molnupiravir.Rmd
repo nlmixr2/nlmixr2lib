@@ -40,7 +40,7 @@ model (Table 1) couples four processes:
   molnupiravir, through an effect compartment, lowering viral production; and
 * a **direct molnupiravir effect** on viral production that follows a
   phenomenologic intracellular-concentration time course between `tstart` and
-  `tend`.
+  `time_treatment_stop`.
 
 The model has four outputs: `log10_viral_load` (log10 copies/mL),
 `log10_spike_ab` (log10 IU/mL), `transition_pct` (percent of mutations that are
@@ -128,11 +128,11 @@ ev <- obs_grid(seq(0, 30, by = 0.1), id = 1L, AGE = 50, SEXF = 1L)
 
 sim <- dplyr::bind_rows(
   rxode2::rxSolve(rxode2::zeroRe(mod), events = ev,
-                  params = c(tstart = 1e6, tend = 1e6),
+                  params = c(tstart = 1e6, time_treatment_stop = 1e6),
                   returnType = "data.frame") |>
     dplyr::mutate(arm = "Usual care"),
   rxode2::rxSolve(rxode2::zeroRe(mod), events = ev,
-                  params = c(tstart = 3, tend = 8),
+                  params = c(tstart = 3, time_treatment_stop = 8),
                   returnType = "data.frame") |>
     dplyr::mutate(arm = "Molnupiravir")
 )
@@ -209,7 +209,7 @@ The packaged typical (fixed-effects) trajectory overshoots the paper's reported
 **population medians** by a modest amount (peak viral load ~9 vs 8.2 log10,
 untreated clearance ~3 days later, day-5 transition proportion ~97% vs 88%).
 This is expected: the random effects are very large (for example the SD of the
-log random effect on the target-to-refractory rate `phi` is 3.17 and on the
+log random effect on the target-to-refractory rate `k_target_refractory` is 3.17 and on the
 direct molnupiravir effect `epsMV` is 1.07), so the median of these nonlinear
 outputs over the cohort differs from the fixed-effects trajectory, and the
 tight population-median confidence intervals in the paper additionally reflect
@@ -222,7 +222,7 @@ deviations).
 
 ```{r antibody}
 ab <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev,
-                      params = c(tstart = 1e6, tend = 1e6),
+                      params = c(tstart = 1e6, time_treatment_stop = 1e6),
                       returnType = "data.frame")
 stopifnot(
   # Gompertz antibody is monotone increasing toward Amax.
@@ -255,7 +255,7 @@ mk_arm <- function(ids, treated) {
     tstart <- if (treated) 3 + stats::runif(1, 0, 2) else 1e6
     data.frame(id = ids[k], time = tt, evid = 0L, dvid = 1L,
                cmt = NA_integer_, AGE = 50, SEXF = 1L,
-               tstart = tstart, tend = if (treated) tstart + 5 else 1e6)
+               tstart = tstart, time_treatment_stop = if (treated) tstart + 5 else 1e6)
   }))
 }
 ev_unt <- mk_arm(1:n_arm, FALSE)
@@ -322,7 +322,7 @@ dplyr::bind_rows(
 
 ```{r inhibition, fig.width = 6, fig.height = 3.5}
 inh <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev,
-                       params = c(tstart = 3, tend = 8),
+                       params = c(tstart = 3, time_treatment_stop = 8),
                        returnType = "data.frame")
 inh |>
   dplyr::filter(tsymptom >= 0, tsymptom <= 12) |>
@@ -347,13 +347,13 @@ stopifnot(
   population medians modestly (peak viral load ~9 vs 8.2 log10 copies/mL,
   untreated clearance ~16 vs 13.5 days after symptom onset, day-5 transition
   proportion ~97% vs 88%, day-5 replication inhibition ~98% vs 93%). The
-  random-effect SDs are very large (`phi` 3.17, `epsMV` 1.07, `ke0` 0.85 on the
+  random-effect SDs are very large (`k_target_refractory` 3.17, `epsMV` 1.07, `ke0` 0.85 on the
   log/logit scale), so the cohort median of these nonlinear outputs is below the
   fixed-effects curve; the paper's tight median confidence intervals also depend
   on the Monolix inter-parameter correlation matrix and on the trial's sampled
   infection- and treatment-initiation times, none of which are reported. Values
   were transcribed exactly from Table 1 and the supplement and were not tuned.
-* **Framework constants and initial conditions.** `T0`, `mu0`, `kappa`, `c`, the
+* **Framework constants and initial conditions.** `T0`, `f_virus_infectious`, `k_eclipse_infected`, `c`, the
   infection-to-symptom delay `tI`, and the seed of one productively infected
   cell per 30 mL (`infected(0) = 1/30`) are taken from Neant et al. (PNAS 2021),
   the framework paper that Nguyen et al. cite for these fixed values; the
@@ -361,10 +361,10 @@ stopifnot(
 * **Molnupiravir time course.** The intracellular concentration is the
   phenomenologic model of Supplementary Text 1 with the steady state normalised
   to 1 (so `EC50 = (1 - epsMV)/epsMV`); the direct efficacy `EMV` and the
-  effect-compartment driver use this normalised concentration. `tstart`/`tend`
+  effect-compartment driver use this normalised concentration. `tstart`/`time_treatment_stop`
   are model inputs in days since infection; untreated subjects keep them at
   `1e6`.
-* **Age-covariate centring.** Table 1 gives the age effects on `phi` and `ke0`
+* **Age-covariate centring.** Table 1 gives the age effects on `k_target_refractory` and `ke0`
   in natural-log units per year, i.e. linear in raw years, but the Monolix
   centring value was not reported. `AGEref` is held at 50 years (the lower
   PANORAMIC eligibility age) so the Table 1 typical values apply at `AGE = 50`;

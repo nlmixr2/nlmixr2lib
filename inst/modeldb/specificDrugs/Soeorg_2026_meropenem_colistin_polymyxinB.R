@@ -113,6 +113,8 @@ Soeorg_2026_meropenem_colistin_polymyxinB <- function() {
     )
   )
 
+  paper_specific_parameters <- c("int_emax_col_mero", "int_ec50_col_mero", "ec50int_col_mero")
+
   ini({
     # --- Growth (Table 1, Eq 1-2) ---
     # Table 1 prints Kgrowth = 0.33. Read as the log-scale estimate, so that

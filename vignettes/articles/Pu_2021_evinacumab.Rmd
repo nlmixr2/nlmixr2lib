@@ -485,7 +485,7 @@ knitr::kable(target_summary, digits = 1,
   `exp(cov_nonwhite_imax * (1 - RACE_WHITE))` so the published
   White-reference TVImax = 0.7435 reproduces unchanged. This matches the
   Hu 2014 bapineuzumab pattern documented in
-  `inst/references/covariate-columns.md` for the same canonical column.
+  `data-raw/registers/covariates/` for the same canonical column.
 - **Per-subject baseline LDL-C is held time-fixed.** The data column
   `LDLC` carries the per-subject baseline value (constant across rows for
   a given subject) and is used both to initialise the `LDL` state

@@ -70,10 +70,10 @@ equations in one place.
 | `llog10n0` (`log10 N0`) | `log(6.56)` (2%) | log10 CFU/g | Table 1; Eq 3; Text S2 (`lN0`) |
 | `la` (`a`) | `log(0.56)` (13%) | 1/day | Table 1; Eq 3; Text S2 (`a`) |
 | `lb` (`b`) | `log(0.002)` (38%) | 1/day | Table 1 (`0.02 x 10^-1`); Eq 3; Text S2 (`b`) |
-| `lalpha_s` (`alpha_S`) | `log(13.66)` (16%) | 1/day | Table 1; Eq 2; Text S2 (`alpha_s`) |
-| `lalpha_r` (`alpha_R`) | `log(1.90)` (21%) | 1/day | Table 1; Eq 2; Text S2 (`alpha_r`) |
-| `lg_s` (`g_S`) | `log(14067)` (82%) | CFU/g/day | Table 1; Eq 2; Text S2 (`g_s`) |
-| `lg_r` (`g_R`) | `log(10)` (22%) | CFU/g/day | Table 1; Eq 2; Text S2 (`g_r`) |
+| `lkgrow_susceptible` (`alpha_S`) | `log(13.66)` (16%) | 1/day | Table 1; Eq 2; Text S2 (`kgrow_susceptible`) |
+| `lkgrow_resistant` (`alpha_R`) | `log(1.90)` (21%) | 1/day | Table 1; Eq 2; Text S2 (`kgrow_resistant`) |
+| `lkin_susceptible` (`g_S`) | `log(14067)` (82%) | CFU/g/day | Table 1; Eq 2; Text S2 (`kin_susceptible`) |
+| `lkin_resistant` (`g_R`) | `log(10)` (22%) | CFU/g/day | Table 1; Eq 2; Text S2 (`kin_resistant`) |
 | `lk_t` (`k_T`) | `log(0.11)` (33%) | 1/day | Table 1; Eq 2; Text S2 (`k_t`) |
 | `lemax` (`delta_max`) | `log(27.14)` (14%) | 1/day | Table 1; Eq 2; Text S2 (`delta_m`) |
 | `lec50` (`C_50S`) | `log(4.91)` (16%) | ug/g | Table 1; Eq 2; Text S2 (`C50s`) |
@@ -83,17 +83,17 @@ equations in one place.
 | `etallog10n0` (`omega_log10N0`) | `0.08^2 = 0.0064` (21%) | variance (SD = 0.08) | Table 1 |
 | `etala` (`omega_a`) | `0.52^2 = 0.2704` (21%) | variance (SD = 0.52) | Table 1 |
 | `etalb` (`omega_b`) | `0.36^2 = 0.1296` (277%) | variance (SD = 0.36) | Table 1 |
-| `etalalpha_r` (`omega_alphaR`) | `0.93^2 = 0.8649` (14%) | variance (SD = 0.93) | Table 1 |
+| `etalkgrow_resistant` (`omega_alphaR`) | `0.93^2 = 0.8649` (14%) | variance (SD = 0.93) | Table 1 |
 | `etalk_t` (`omega_kT`) | `1.28^2 = 1.6384` (29%) | variance (SD = 1.28) | Table 1 |
 | `etalemax` (`omega_deltamax`) | `0.19^2 = 0.0361` (84%) | variance (SD = 0.19) | Table 1 |
 | `addSd` (`sigma_add^CIP`) | `0.04` (26%) | ug/g | Table 1; Methods |
 | `propSd` (`sigma_prop^CIP`) | `0.84` (11%) | fraction | Table 1; Methods |
 | `addSd_CFUres` (`sigma_add^RES`) | `1.04` (6%) | log10 CFU/g | Table 1; Methods |
-| `addSd_CFUtotal` (`sigma_add^TOT`) | `1.01` (5%) | log10 CFU/g | Table 1; Methods |
+| `addSd_CFU_total` (`sigma_add^TOT`) | `1.01` (5%) | log10 CFU/g | Table 1; Methods |
 | `d/dt(central)` | `-kel * central` | mg/kg/day | Eq 1; Text S2 (`C = pkmodel(V, k)`) |
 | `Nmax(t)` | `N0 * (exp(-a*t) - exp(-b*t) + 1)` | CFU/g | Eq 3; Text S2 (shifted to `t0 = 0`) |
-| `d/dt(bact_susceptible)` | Logistic growth + `g_s` - `k_t*S` - Emax kill | CFU/g/day | Eq 2; Text S2 (`ddt_S`) |
-| `d/dt(bact_resistant)` | Logistic growth + `g_r` - `k_t*R` | CFU/g/day | Eq 2 (`C50R/C50S = infinity`); Text S2 (`ddt_R`) |
+| `d/dt(bact_susceptible)` | Logistic growth + `kin_susceptible` - `k_t*S` - Emax kill | CFU/g/day | Eq 2; Text S2 (`ddt_S`) |
+| `d/dt(bact_resistant)` | Logistic growth + `kin_resistant` - `k_t*R` | CFU/g/day | Eq 2 (`C50R/C50S = infinity`); Text S2 (`ddt_R`) |
 | `bact_susceptible(0)`, `bact_resistant(0)` | Pre-treatment equilibrium `S0`, `R0` | CFU/g | Methods (equilibrium eq); Text S2 (`S0`, `R0`) |
 
 ## Dimensional analysis
@@ -107,7 +107,7 @@ equations in one place.
 | `kill_s` | `emax * Cc^hill / (Cc^hill + ec50^hill)` | `1/day` (`Cc`, `ec50` both in `ug/g`) |
 | `crowd` | `1 - (S + R) / Nmax` | `unitless` (`S`, `R`, `Nmax` all in `CFU/g`) |
 | `d/dt(bact_susceptible)`, `d/dt(bact_resistant)` | `alpha * B * crowd + g - k_t * B (- kill_s * S)` | `CFU/g/day` |
-| `CFUres`, `CFUtotal`, `CFUsusc` | `log10(CFU/g)` | `log10 CFU/g` |
+| `CFUres`, `CFU_total`, `CFUsusc` | `log10(CFU/g)` | `log10 CFU/g` |
 
 # Deterministic equilibrium and exposure checks
 
@@ -287,7 +287,7 @@ sim_fig2 <- rxode2::rxSolve(
 stopifnot(
   !anyNA(sim_fig2$Cc),
   !anyNA(sim_fig2$CFUres),
-  !anyNA(sim_fig2$CFUtotal)
+  !anyNA(sim_fig2$CFU_total)
 )
 ```
 
@@ -297,16 +297,16 @@ stopifnot(
 
 ```{r figure-2, fig.height = 6.5}
 fig2_long <- sim_fig2 |>
-  dplyr::select(study_day, treatment, Cc, CFUres, CFUtotal, CFUsusc) |>
+  dplyr::select(study_day, treatment, Cc, CFUres, CFU_total, CFUsusc) |>
   tidyr::pivot_longer(
-    cols = c(Cc, CFUres, CFUtotal, CFUsusc),
+    cols = c(Cc, CFUres, CFU_total, CFUsusc),
     names_to = "endpoint",
     values_to = "value"
   ) |>
   dplyr::mutate(
     endpoint = factor(
       endpoint,
-      levels = c("Cc", "CFUres", "CFUtotal", "CFUsusc"),
+      levels = c("Cc", "CFUres", "CFU_total", "CFUsusc"),
       labels = c(
         "Fecal ciprofloxacin (ug/g)",
         "Resistant enterobacteria (log10 CFU/g)",
@@ -728,9 +728,9 @@ stopifnot(
   (`exp(-a * t) - exp(-b * t) + 1`), so `t = 0` corresponds to Study Day 1
   (treatment initiation) and `study_day = time + 1`.
 - **Multi-endpoint event table (`dvid = 1L`)**: Because the model declares
-  three observed endpoints (`Cc`, `CFUres`, `CFUtotal`), observation rows carry
+  three observed endpoints (`Cc`, `CFUres`, `CFU_total`), observation rows carry
   `cmt = "central"` and `dvid = 1L`; `rxode2` returns all algebraic observables
-  (`Cc`, `CFUres`, `CFUtotal`, `CFUsusc`) on every observation row.
+  (`Cc`, `CFUres`, `CFU_total`, `CFUsusc`) on every observation row.
 - **Zero-order colonic drug arrival**: Following Methods Equation 1, oral
   once-daily ciprofloxacin for `D_dur` days is encoded as a constant zero-order
   infusion into `central` at rate `D` (mg/kg/day) over `[0, D_dur]`
@@ -744,7 +744,7 @@ stopifnot(
   `alpha_R >= alpha_S`, making the denominator non-positive and causing `R(0)`
   to turn negative and diverge under logistic growth. The packaged model
   guards `denom > 0.01 * k_t`, falling back to the paper's Equation 5
-  approximation `g_r / k_t` only in that ~1.7% extreme tail; the typical
+  approximation `kin_resistant / k_t` only in that ~1.7% extreme tail; the typical
   piglet (`denom / k_t = 0.87`) and >98% of stochastic subjects evaluate the
   exact Text S2 formula unchanged.
 - **Constant carrying capacity in forward predictions**: Per Methods
@@ -762,7 +762,7 @@ stopifnot(
   (compared to `n = 1000` in the paper's Monte Carlo analysis) so the article
   renders rapidly; minor Monte Carlo sampling differences (~0.1-0.3 log10 CFU)
   in Table 3 reflect this smaller cohort size combined with the large BSV on
-  `k_t` (`omega = 1.28`) and `alpha_r` (`omega = 0.93`).
+  `k_t` (`omega = 1.28`) and `kgrow_resistant` (`omega = 0.93`).
 - **Errata check**: No correction notice or erratum tag is recorded in the PMC
   JATS XML record for `PMC4161292` as of 2026-12-24 (offline environment;
   external publisher check not performed).

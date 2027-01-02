@@ -98,6 +98,18 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "energy_expenditure_per_fat",
+    "energy_expenditure_resting_per_ffm",
+    "tat_slope",
+    "tat_int",
+    "ed_fat",
+    "ed_lean",
+    "bwc_0",
+    "bwc_inf",
+    "pow_overfeeding"
+  )
+
   ini({
     # PK (Methods, 'PK/PD modeling for BW loss in DIO mouse'; all fixed, none fitted)
     lka <- fixed(log(log(2) / 48)); label("First-order SC absorption rate constant (1/h)") # Methods: 'transfers to the central compartment with a characteristic time (i.e., half-life) of 48 hours'
@@ -110,16 +122,16 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
     mw <- fixed(192000); label("Molecular weight of PF-05231023 (g/mol)") # Not printed; read from Fig 5a (10 mg/kg IV, ~1300 nM at t = 0 in 4% of body weight)
 
     # Receptor binding in adipose (Eq 4)
-    rtot <- fixed(4.15); label("Total extracellular KLB/FGFR1c receptor complex in adipose (nM)") # Methods: 'set at 4.15 nM; this corresponds to 10,000 sites per adipocyte'
+    target_total <- fixed(4.15); label("Total extracellular KLB/FGFR1c receptor complex in adipose (nM)") # Methods: 'set at 4.15 nM; this corresponds to 10,000 sites per adipocyte'
     kd_intact <- fixed(0.5); label("Dissociation constant of intact PF-05231023, KD,I (nM)") # Methods: 'set to 0.5 nM based on in vitro hASC measurements'
     kd_nonly <- 94; label("Dissociation constant of the N-only pool, KD,N (nM)") # Fig 7a: 'KD,N 94 nM'
 
     # Transfer function P(RO) (Eq 5) and energy balance (Eqs 6-13)
-    delta <- 0.48; label("Receptor occupancy at half-maximal P, delta (unitless)") # Fig 7a: 'delta 0.48 (dimensionless)'
-    rho <- 3; label("Sigmoidicity of P(RO), rho (unitless)") # Fig 7a: 'rho 3 (dimensionless)'
-    beta <- 1.3; label("Overfeeding exponent, beta (unitless)") # Fig 7a: 'beta 1.3 (dimensionless)'
+    ec50_receptor_occupancy <- 0.48; label("Receptor occupancy at half-maximal P, delta (unitless)") # Fig 7a: 'delta 0.48 (dimensionless)'
+    hill_ro <- 3; label("Sigmoidicity of P(RO), rho (unitless)") # Fig 7a: 'rho 3 (dimensionless)'
+    pow_overfeeding <- 1.3; label("Overfeeding exponent, beta (unitless)") # Fig 7a: 'beta 1.3 (dimensionless)'
     energy_expenditure_per_fat <- 2.3; label("FGF21 energy expenditure per g body fat at P = 1, epsilon (kJ/(day*g))") # Fig 7a: 'epsilon 2.3 kJ/(day*g FFM)'; Eq 11 and the text apply it to total adipose tissue (TAT)
-    rmr <- fixed(0.86); label("Resting metabolic rate; fat-free mass (kJ/(day*g))") # Methods: 'measured as 0.86 kJ/(g fat free mass) [23]'
+    energy_expenditure_resting_per_ffm <- fixed(0.86); label("Resting metabolic rate; fat-free mass (kJ/(day*g))") # Methods: 'measured as 0.86 kJ/(g fat free mass) [23]'
     tat_slope <- fixed(0.46); label("Slope of total adipose tissue on body weight (g/g)") # Eq 6: TAT = 0.46*BW - 9.9 g
     tat_int <- fixed(9.9); label("Intercept of total adipose tissue on body weight (g)") # Eq 6
     ed_fat <- fixed(39.5); label("Energy content of body fat (kJ/g)") # Methods: 'Body fat contains approximately 39.5 kJ/g' [22]
@@ -130,7 +142,7 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
     # Fig 7b vehicle model curve (IV study), digitised and fitted by the maintainers.
     bwc_0 <- fixed(43.25); label("Vehicle-group body weight at day 0 (g)") # Fig 7b black curve, digitised
     bwc_inf <- fixed(56.83); label("Vehicle-group body-weight asymptote (g)") # Fig 7b black curve, digitised
-    kbwc <- fixed(0.01226); label("Vehicle-group body-weight approach rate (1/day)") # Fig 7b black curve, digitised
+    kgrow_body_weight_vehicle <- fixed(0.01226); label("Vehicle-group body-weight approach rate (1/day)") # Fig 7b black curve, digitised
   })
 
   model({
@@ -161,33 +173,33 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
     # Eq 4: rapid-equilibrium competitive binding in adipose. Free receptor
     # is the root in (0, rtot] of R^3 + a R^2 + b R + c = 0 (trigonometric
     # solution of the cubic for two ligands competing for one site).
-    cub_a <- kd_intact + kd_nonly + Cadipose + Cadipose_nonly - rtot
-    cub_b <- kd_nonly * (Cadipose - rtot) + kd_intact * (Cadipose_nonly - rtot) + kd_intact * kd_nonly
-    cub_c <- -kd_intact * kd_nonly * rtot
+    cub_a <- kd_intact + kd_nonly + Cadipose + Cadipose_nonly - target_total
+    cub_b <- kd_nonly * (Cadipose - target_total) + kd_intact * (Cadipose_nonly - target_total) + kd_intact * kd_nonly
+    cub_c <- -kd_intact * kd_nonly * target_total
     cub_arg <- (-2 * cub_a^3 + 9 * cub_a * cub_b - 27 * cub_c) / (2 * sqrt((cub_a^2 - 3 * cub_b)^3))
     cub_arg <- min(max(cub_arg, -1), 1)
-    rfree <- -cub_a / 3 + 2 / 3 * sqrt(cub_a^2 - 3 * cub_b) * cos(acos(cub_arg) / 3)
-    ro <- (Cadipose / (kd_intact + rfree) + Cadipose_nonly / (kd_nonly + rfree)) * rfree / rtot
+    target_unbound <- -cub_a / 3 + 2 / 3 * sqrt(cub_a^2 - 3 * cub_b) * cos(acos(cub_arg) / 3)
+    ro <- (Cadipose / (kd_intact + target_unbound) + Cadipose_nonly / (kd_nonly + target_unbound)) * target_unbound / target_total
 
     # Eq 5: sigmoid transfer function, normalised so that P(RO = 1) = 1
-    peff <- (delta^rho + 1) * ro^rho / (delta^rho + ro^rho)
+    peff <- (ec50_receptor_occupancy^hill_ro + 1) * ro^hill_ro / (ec50_receptor_occupancy^hill_ro + ro^hill_ro)
 
     # Vehicle-group body weight and food intake (Eq 8; g, g/day, kJ/day)
     day <- t / 24
     ed <- tat_slope * ed_fat + (1 - tat_slope) * ed_lean
-    bwc <- bwc_inf - (bwc_inf - bwc_0) * exp(-kbwc * day)
-    dbwc <- kbwc * (bwc_inf - bwc_0) * exp(-kbwc * day)
-    fic <- rmr * (bwc - (tat_slope * bwc - tat_int)) + dbwc * ed
+    bwc <- bwc_inf - (bwc_inf - bwc_0) * exp(-kgrow_body_weight_vehicle * day)
+    dbwc <- kgrow_body_weight_vehicle * (bwc_inf - bwc_0) * exp(-kgrow_body_weight_vehicle * day)
+    fic <- energy_expenditure_resting_per_ffm * (bwc - (tat_slope * bwc - tat_int)) + dbwc * ed
 
     # Treated group (Eqs 6, 9-13)
     bw(0) <- 1000 * WT_BASE
     tat <- tat_slope * bw - tat_int
     ffm <- bw - tat
-    fic_0 <- rmr * (bwc_0 - (tat_slope * bwc_0 - tat_int)) + kbwc * (bwc_inf - bwc_0) * ed
-    fi_0 <- fic_0 * (bwc_0 / (1000 * WT_BASE))^beta
-    fi <- fi_0 * peff + fic * (bwc / bw)^beta * (1 - peff)
+    fic_0 <- energy_expenditure_resting_per_ffm * (bwc_0 - (tat_slope * bwc_0 - tat_int)) + kgrow_body_weight_vehicle * (bwc_inf - bwc_0) * ed
+    fi_0 <- fic_0 * (bwc_0 / (1000 * WT_BASE))^pow_overfeeding
+    fi <- fi_0 * peff + fic * (bwc / bw)^pow_overfeeding * (1 - peff)
     de_fgf21 <- energy_expenditure_per_fat * peff * tat
-    de <- fi - rmr * ffm - de_fgf21
+    de <- fi - energy_expenditure_resting_per_ffm * ffm - de_fgf21
     d/dt(bw) <- de / ed / 24
   })
 }

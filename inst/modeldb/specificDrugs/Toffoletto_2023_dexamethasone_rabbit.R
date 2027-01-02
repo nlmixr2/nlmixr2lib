@@ -62,6 +62,16 @@ Toffoletto_2023_dexamethasone_rabbit <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "f_aqueous_humour",
+    "a_globe",
+    "a_palpebral",
+    "a_bulbar",
+    "perm_conjunctiva",
+    "perm_retinal_pigment_epithelium",
+    "perm_inner_limiting_membrane"
+  )
+
   ini({
     # Lens release (Eqs. 12-13): f = M_Released * (1 - exp(-t/T)), so the
     # release rate R = M_Released / T * exp(-t/T) is first-order release of a
@@ -69,13 +79,13 @@ Toffoletto_2023_dexamethasone_rabbit <- function() {
     # print T or M_Released; both were digitised by the maintainers from the
     # dashed exponential fit in Supplementary Fig. S1 (right panel, 'Release
     # from CL'): M_Released = 1.047e6 ng, T = 2.55 days (fit RMSE 3e3 ng).
-    lka <- log(1 / 2.55); label("Lens release rate constant, 1/T (1/day)") # Supplementary Fig. S1 right-panel fit, digitised: T = 2.55 day
+    lkrel <- log(1 / 2.55); label("Lens release rate constant, 1/T (1/day)") # Supplementary Fig. S1 right-panel fit, digitised: T = 2.55 day
     f_aqueous_humour <- 0.0208; label("Fraction of released drug entering the aqueous humour directly across the cornea, F (fraction)") # Table III 'F' = 2.08 (percent), calculated by Eq. 14
 
     # Drug-specific permeabilities (Table III, cm/s)
-    p_conj <- fixed(2.5e-6); label("Conjunctival permeability P_Conj (cm/s)") # Table III 'PConj' = 2.50E-06 cm/s
-    p_rpe <- fixed(10e-6); label("Retinal-pigment-epithelium permeability P_ScCh-Ret (cm/s)") # Table III 'PScCh-Ret' = 10E-06 cm/s
-    p_ilm <- fixed(13e-6); label("Inner-limiting-membrane permeability P_Ret-Vit (cm/s)") # Table III 'PRet-Vit' = 13E-06 cm/s (30 percent above PScCh-Ret)
+    perm_conjunctiva <- fixed(2.5e-6); label("Conjunctival permeability P_Conj (cm/s)") # Table III 'PConj' = 2.50E-06 cm/s
+    perm_retinal_pigment_epithelium <- fixed(10e-6); label("Retinal-pigment-epithelium permeability P_ScCh-Ret (cm/s)") # Table III 'PScCh-Ret' = 10E-06 cm/s
+    perm_inner_limiting_membrane <- fixed(13e-6); label("Inner-limiting-membrane permeability P_Ret-Vit (cm/s)") # Table III 'PRet-Vit' = 13E-06 cm/s (30 percent above PScCh-Ret)
 
     # Partition coefficients, tissue with respect to buffer (unitless). KScCh
     # and KRet were adapted for dexamethasone and tuned by hand during the
@@ -104,13 +114,13 @@ Toffoletto_2023_dexamethasone_rabbit <- function() {
   })
 
   model({
-    ka <- exp(lka)
+    krel <- exp(lkrel)
 
     # Barrier conductances: cm/s x cm^2 = mL/s; x 86400 s/day gives mL/day
-    ps_palpebral <- p_conj * a_palpebral * 86400
-    ps_bulbar <- p_conj * a_bulbar * 86400
-    ps_rpe <- p_rpe * a_globe * 86400
-    ps_ilm <- p_ilm * a_globe * 86400
+    ps_palpebral <- perm_conjunctiva * a_palpebral * 86400
+    ps_bulbar <- perm_conjunctiva * a_bulbar * 86400
+    ps_rpe <- perm_retinal_pigment_epithelium * a_globe * 86400
+    ps_ilm <- perm_inner_limiting_membrane * a_globe * 86400
 
     # Flows: uL/min x 1440 min/day / 1000 uL/mL = mL/day; mL/min x 1440
     q_uv <- q_uveoscleral * 1.44
@@ -127,7 +137,7 @@ Toffoletto_2023_dexamethasone_rabbit <- function() {
     c_aq <- aqueous_humour / v_aqueous_humour
 
     # Eq. 13 release rate R = ka * depot
-    release <- ka * depot
+    release <- krel * depot
 
     # Transport terms (Fig. 2 arrows): d bulbar conjunctiva, h RPE, i ILM
     flux_bulbar <- ps_bulbar * (c_tear / kp_tear - c_sc / kp_sclera_choroid)

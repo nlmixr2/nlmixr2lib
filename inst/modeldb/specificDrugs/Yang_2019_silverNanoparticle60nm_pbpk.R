@@ -41,7 +41,8 @@ Yang_2019_silverNanoparticle60nm_pbpk <- function() {
     "k_clear",
     "k_interstitium",
     "k_lnode",
-    "k_phag"
+    "k_phag",
+    "lung_burden_threshold"
   )
   units <- list(
     time = "day",
@@ -160,7 +161,7 @@ Yang_2019_silverNanoparticle60nm_pbpk <- function() {
     # Conservative Weibull risk threshold -- Eq. (5), Results & Table S4
     # (Smaterial.pdf p. 4). Fitted threshold for 1% Emax (EC1 CDF).
     # =====================================================================
-    gamma1 <- 1.08
+    lung_burden_threshold <- 1.08
     label("Conservative Weibull threshold lung burden gamma1 for 60 nm AgNPs (mg)") # Abstract, Results & Table S4: 1.08 +/- 0.64 mg
   })
 
@@ -198,6 +199,6 @@ Yang_2019_silverNanoparticle60nm_pbpk <- function() {
     neutrophil_fold <- emax * lung_burden_pos^hill / (ec50^hill + lung_burden_pos^hill)
 
     # 7. Hazard quotient relative to conservative threshold gamma1 (Eq. 5)
-    hq <- lung_burden / gamma1
+    hq <- lung_burden / lung_burden_threshold
   })
 }

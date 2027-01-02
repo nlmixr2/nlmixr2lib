@@ -115,7 +115,7 @@ REACT and OPTIMIZE data (combined dataset)") unless noted.
 | `lvc_noxide` (N-oxide central V3)             | log(13.9 L) FIXED   | Online Resource Table S2 "V3 (L)" |
 | `lq_noxide`  (N-oxide inter-compartmental Qm) | log(4.83 L/h) FIXED | Online Resource Table S2 "Qm (L/h)" |
 | `lvp_noxide` (N-oxide peripheral V6)          | log(12.4 L) FIXED   | Online Resource Table S2 "V6 (L)" |
-| `lf5`        (N-oxide pre-systemic relative bioavailability) | log(0.0649) FIXED | Online Resource Table S2 "F5 (-)" |
+| `lfdepot_noxide`        (N-oxide pre-systemic relative bioavailability) | log(0.0649) FIXED | Online Resource Table S2 "F5 (-)" |
 | `lratio_ka`  (KAm / KAp)                       | log(0.635) FIXED    | Online Resource Table S2 "RatioKAm/KAp" |
 | `cov_pat_ka`        (Phase II-III on KA)        | -0.733 (SE 1.73 percent points)  | Online Resource Table S2 "Effect on KA (%)" |
 | `cov_pat_cl`        (Phase II-III on CLp)       | -0.552 (SE 1.08 percent points)  | Online Resource Table S2 "Effect on CLp (%)" |

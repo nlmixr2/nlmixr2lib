@@ -60,7 +60,7 @@ The same information is available programmatically via
 | `etalvc` | 0.0679 (26.5% CV) | Table 2, IIV 'Vc (CV%)' |
 | `etalkp_adipose` | 0.0755 (28.0% CV) | Table 2, IIV 'TFsub (CV%)' |
 | `etalkp_muscle` | 0.0616 (25.2% CV) | Table 2, IIV 'TFmus (CV%)' |
-| `propSd`, `propSd_Cunbound` | 0.0585 | Table 2, 'Propplasma (CV%)' = 5.85 (one plasma error) |
+| `propSd`, `propSd_Cc_unbound` | 0.0585 | Table 2, 'Propplasma (CV%)' = 5.85 (one plasma error) |
 | `propSd_Cadipose`, `propSd_Cmuscle` | 0.303 | Table 2, 'Proptissue (CV%)' = 30.3 (one tissue error) |
 | `addSd_Cadipose`, `addSd_Cmuscle` | 2.3 mg/L | Table 2, 'Addtissue (mg/L)' = 2.3 |
 | Two-compartment structure, first-order elimination | n/a | Methods 'Population PK analysis'; Results 'Population PK model and PTA analysis' |
@@ -120,7 +120,7 @@ sim_sd <- rxode2::rxSolve(
   dplyr::distinct(id, time, .keep_all = TRUE)
 
 stopifnot(nrow(sim_sd) == n_sub * length(seq(0, 8, by = 0.1)))
-stopifnot(!anyNA(sim_sd[, c("Cc", "Cunbound", "Cadipose", "Cmuscle")]))
+stopifnot(!anyNA(sim_sd[, c("Cc", "Cc_unbound", "Cadipose", "Cmuscle")]))
 ```
 
 # Replicate published figures
@@ -135,7 +135,7 @@ percentiles and the solid line the median, as in the paper.
 ```{r figure-2, fig.width = 9, fig.height = 3.4}
 th <- ui$theta
 long_sd <- sim_sd |>
-  dplyr::select(id, time, Cc, Cunbound, Cadipose, Cmuscle) |>
+  dplyr::select(id, time, Cc, Cc_unbound, Cadipose, Cmuscle) |>
   tidyr::pivot_longer(-c(id, time), names_to = "output", values_to = "ipred")
 
 set.seed(7)
@@ -144,7 +144,7 @@ long_sd <- long_sd |>
   dplyr::mutate(
     prop = dplyr::case_when(
       output == "Cc" ~ th[["propSd"]],
-      output == "Cunbound" ~ th[["propSd_Cunbound"]],
+      output == "Cc_unbound" ~ th[["propSd_Cc_unbound"]],
       output == "Cadipose" ~ th[["propSd_Cadipose"]],
       output == "Cmuscle" ~ th[["propSd_Cmuscle"]]
     ),
@@ -159,7 +159,7 @@ long_sd <- long_sd |>
 
 panel_labels <- c(
   Cc = "Plasma (total)",
-  Cunbound = "Plasma (free)",
+  Cc_unbound = "Plasma (free)",
   Cadipose = "Subcutis (free)",
   Cmuscle = "Muscle (free)"
 )
@@ -200,7 +200,7 @@ unbound output over 0-8 h, matching the non-compartmental analysis of Table 1.
 
 ```{r pknca}
 nca_in <- long_sd |>
-  dplyr::filter(output %in% c("Cunbound", "Cadipose", "Cmuscle"), !is.na(ipred)) |>
+  dplyr::filter(output %in% c("Cc_unbound", "Cadipose", "Cmuscle"), !is.na(ipred)) |>
   dplyr::transmute(
     id,
     time,
@@ -310,12 +310,12 @@ sim_md <- rxode2::rxSolve(
 ) |>
   as.data.frame() |>
   dplyr::distinct(id, time, .keep_all = TRUE)
-stopifnot(!anyNA(sim_md[, c("Cunbound", "Cadipose", "Cmuscle")]))
+stopifnot(!anyNA(sim_md[, c("Cc_unbound", "Cadipose", "Cmuscle")]))
 
 mics <- c(0.5, 1, 2, 4, 8, 16, 32)
 ft_above <- sim_md |>
   dplyr::filter(time < 24) |>
-  dplyr::select(id, Cunbound, Cadipose, Cmuscle) |>
+  dplyr::select(id, Cc_unbound, Cadipose, Cmuscle) |>
   tidyr::pivot_longer(-id, names_to = "output", values_to = "conc") |>
   tidyr::expand_grid(mic = mics) |>
   dplyr::summarise(ft = 100 * mean(conc > mic), .by = c(id, output, mic))
@@ -381,7 +381,7 @@ target is under two binomial standard errors of a 200-subject cohort (about
 - **Shared residual errors.** The paper estimated one proportional error for
   plasma (total and unbound observations) and one combined error for both
   tissues. nlmixr2 carries one error parameter per endpoint, so the shared
-  estimates are repeated (`propSd` = `propSd_Cunbound`; the `_Cadipose` and
+  estimates are repeated (`propSd` = `propSd_Cc_unbound`; the `_Cadipose` and
   `_Cmuscle` pairs are equal). Re-estimating the model would treat them as
   separate parameters.
 - **Combined error form.** The paper does not say whether the tissue combined

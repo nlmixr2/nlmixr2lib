@@ -77,17 +77,17 @@ str(readModelDb("VeyratFollet_2000_docetaxel_os")()$population)
 |----------------------|-------|-----------------|
 | Weibull log hazard $\theta_1 + \theta_2 \log t + \sum \theta_i X_i(t)$ | -- | Methods, Parametric regression models (equation, p. 679) |
 | Time unit of `t` | month | Not printed; pinned below by the drop-out fraction and the median time to progression |
-| TTP `llam_haz` ($\theta_1$) | -3.44 | Table II, time to progression (95% CI -4.19; -2.69) |
+| TTP `lhaz_rate` ($\theta_1$) | -3.44 | Table II, time to progression (95% CI -4.19; -2.69) |
 | TTP `pow_haz` ($\theta_2$) | 0.762 | Table II, time to progression (95% CI 0.569; 0.955) |
 | TTP `cov_auc_docetaxel_cum_haz` ($\theta_3$) | -0.0395 | Table II, time to progression, cumulative AUC (95% CI -0.0527; -0.0263) |
 | TTP `cov_aag_haz` ($\theta_4$) | 1.21 | Table II, time to progression, AAG (95% CI 0.704; 1.72) |
 | TTP `cov_metge2_haz` ($\theta_5$) | 0.739 | Table II, time to progression, >=2 disease sites (95% CI 0.408; 1.07) |
-| OS `llam_haz` ($\theta_1$) | -4.94 | Table II, time to death (95% CI -5.71; -4.18) |
+| OS `lhaz_rate` ($\theta_1$) | -4.94 | Table II, time to death (95% CI -5.71; -4.18) |
 | OS `pow_haz` ($\theta_2$) | 0.368 | Table II, time to death (95% CI 0.172; 0.564) |
 | OS `cov_auc_docetaxel_cum_haz` ($\theta_3$) | -0.0745 | Table II, time to death, cumulative AUC (95% CI -0.115; -0.0339) |
 | OS `cov_aag_haz` ($\theta_4$) | 0.891 | Table II, time to death, AAG (95% CI 0.591; 1.19) |
 | OS `cov_metge2_haz` ($\theta_5$) | 0.938 | Table II, time to death, >=2 disease sites (95% CI 0.468; 1.41) |
-| Drop-out `llam_haz` ($\theta_1$) | -5.76 | Table II, time to drop-out (95% CI -7.07; -4.45) |
+| Drop-out `lhaz_rate` ($\theta_1$) | -5.76 | Table II, time to drop-out (95% CI -7.07; -4.45) |
 | Drop-out `pow_haz` ($\theta_2$) | 1.05 | Table II, time to drop-out (95% CI 0.47; 1.63) |
 
 Every estimate sits at the midpoint of its printed 95% confidence interval,
@@ -109,7 +109,7 @@ mod_do <- rxode2::rxode(readModelDb("VeyratFollet_2000_docetaxel_dropout"))
 tgrid <- seq(0, 24, by = 0.5)
 closed_form <- function(mod, cov) {
   th <- mod$theta
-  lp <- th[["llam_haz"]]
+  lp <- th[["lhaz_rate"]]
   if (length(cov) > 0) {
     lp <- lp + th[["cov_auc_docetaxel_cum_haz"]] * cov$AUC_DOCETAXEL_CUM +
       th[["cov_aag_haz"]] * cov$AAG + th[["cov_metge2_haz"]] * cov$MET_GE2
@@ -144,7 +144,7 @@ patients dropped out before the cut-off date.
 
 ```{r time-unit}
 th_do <- mod_do$theta
-s_do <- function(t) exp(-exp(th_do[["llam_haz"]]) * t^(th_do[["pow_haz"]] + 1) / (th_do[["pow_haz"]] + 1))
+s_do <- function(t) exp(-exp(th_do[["lhaz_rate"]]) * t^(th_do[["pow_haz"]] + 1) / (th_do[["pow_haz"]] + 1))
 # 12 months written in each candidate unit
 unit_tab <- data.frame(
   unit = c("day", "week", "month", "year"),

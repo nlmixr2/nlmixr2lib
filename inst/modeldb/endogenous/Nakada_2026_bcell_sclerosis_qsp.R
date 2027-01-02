@@ -161,34 +161,20 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
   paper_specific_parameters <- c(
     "bsref_cd19",
     "c50_afnb",
-    "gam_afnb",
-    "gam_afpc",
-    "gam_b",
-    "gam_gcb",
-    "gam_mb",
+    "pow_gcb_transduction",
     "kap_b",
     "kap_bm",
     "kap_slo",
     "kbcv_mp",
-    "kc50_ineb",
-    "kc50_mp",
-    "kc50_pn",
     "kc50pc_ineb",
     "kelm_rtx",
     "kkillpc_ineb",
-    "kls",
+    "k_migration_b_cell",
     "ktrans_afnb",
     "ktrans_gcb",
-    "l1",
-    "l2",
     "qperi",
-    "rd20",
-    "sbw",
-    "sf_cd20preb",
-    "sigma1_ineb",
-    "sigma1_rtx",
-    "sigma2_ineb",
-    "sigma2_rtx"
+    "cd20_per_cell",
+    "sf_cd20preb"
   )
 
   population <- list(
@@ -219,11 +205,11 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     emax_gcb <- fixed(0.059216) ; label("Maximum GCB stimulatory effect on PB (unitless)")   # S4 Step-3 Emax,GCB=0.0592 (CV 0.4%)
     fu_MP <- fixed(0.768) ; label("Plasma unbound fraction of methylprednisolone (unitless)")   # Table S1/S3 (physiological/systems parameter)
     fu_PNS <- fixed(0.5) ; label("Plasma unbound fraction of prednisone (unitless)")   # Table S1/S3 (physiological/systems parameter)
-    gam_afnb <- fixed(11.877) ; label("Hill coefficient of NB-to-PB feedback (unitless)")   # S4 Step-3 gamAFNB=11.9 (CV 0.2%)
-    gam_afpc <- fixed(1.9165) ; label("Hill coefficient of PC auto-feedback (unitless)")   # S4 Step-2c gamAFPC=1.92 (CV 5.8%)
-    gam_b <- fixed(0.2) ; label("Hill coefficient of CD20+ B-cell feedback (unitless)")   # Table S1/S3; Manually calibrated value.
-    gam_gcb <- fixed(1) ; label("Hill coefficient of GCB transduction (unitless)")   # Table S1/S3 (physiological/systems parameter)
-    gam_mb <- fixed(0.2) ; label("Hill coefficient of MB feedback (unitless)")   # Table S1/S3 (physiological/systems parameter)
+    hill_afnb <- fixed(11.877) ; label("Hill coefficient of NB-to-PB feedback (unitless)")   # S4 Step-3 gamAFNB=11.9 (CV 0.2%)
+    pow_feedback_plasma_cell <- fixed(1.9165) ; label("Hill coefficient of PC auto-feedback (unitless)")   # S4 Step-2c gamAFPC=1.92 (CV 5.8%)
+    pow_feedback_b_cell <- fixed(0.2) ; label("Hill coefficient of CD20+ B-cell feedback (unitless)")   # Table S1/S3; Manually calibrated value.
+    pow_gcb_transduction <- fixed(1) ; label("Hill coefficient of GCB transduction (unitless)")   # Table S1/S3 (physiological/systems parameter)
+    pow_feedback_memory_b_cell <- fixed(0.2) ; label("Hill coefficient of MB feedback (unitless)")   # Table S1/S3 (physiological/systems parameter)
     kp_bone_marrow_b_cell <- fixed(50.183) ; label("Partition coefficient to BM for CD20+ B cells (unitless)")   # Table S1/S3; Calculated based on B cells density and tissue volume in the human body [Sender
     kp_bone_marrow_plasma_cell <- fixed(564.69) ; label("Partition coefficient to BM for ASCs (unitless)")   # Table S1/S3; Calculated based on plasma cells density and tissue volume in the human body [Se
     kp_secondary_lymphoid_organ_b_cell <- fixed(2387.7) ; label("Partition coefficient to SLOs for CD20+ B cells (unitless)")   # Table S1/S3; Calculated based on B cells density and tissue volume in the human body [Sender
@@ -243,36 +229,36 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     kkill_PNL <- fixed(19.502) ; label("Maximum prednisolone apoptotic induction (unitless)")   # Table S1/S3 (physiological/systems parameter)
     kkill_RTX <- fixed(1) ; label("Maximum RTX apoptotic induction on CD20+ cells (unitless)")   # S4 Step-3 kkill,RTX=1 FIX
     kkillpc_ineb <- fixed(2147.5) ; label("Maximum INEB apoptotic induction on ASCs (unitless)")   # S4 Step-2c kkill,ASC,INEB=2.15e3 (CV 13.3%)
-    kls <- fixed(6.6667) ; label("B-cell/ASC migration rate constant between compartments (1/h)")   # Table S1/S3; B cells migrated irrespective of the direction of blood flow usually
+    k_migration_b_cell <- fixed(6.6667) ; label("B-cell/ASC migration rate constant between compartments (1/h)")   # Table S1/S3; B cells migrated irrespective of the direction of blood flow usually
     kp_bone_marrow <- fixed(0.17) ; label("mAb partition coefficient to bone marrow (unitless)")   # Table S1/S3; [131]I-Rituximab for NHL patients. Red marrow-to-plasma activity concentration r
     kp_bone_marrow_mp <- fixed(0.86064) ; label("Methylprednisolone partition coefficient to BM (unitless)")   # Table S1/S3; In silico calculation [Nakada T & Mager DE, RA-BCD model].
     ktrans_afnb <- fixed(0.027778) ; label("NB-to-PB transduction transit rate constant (1/h)")   # Table S1/S3; NB-to-PB transit, median time ~1.5 days (Cyster & Allen 2019)
     ktrans_gcb <- fixed(0.002) ; label("GCB transduction transit rate constant (1/h)")   # Table S1/S3; Ag-specific GCB cells have been widely observed for 14-28 days (median, 21 days)
-    l1 <- fixed(0.04028) ; label("One-third of total lymph flow (L/h)")   # Table S1/S3 (physiological/systems parameter)
-    l2 <- fixed(0.08056) ; label("Two-thirds of total lymph flow (L/h)")   # Table S1/S3 (physiological/systems parameter)
+    q_lymph_tight <- fixed(0.04028) ; label("One-third of total lymph flow (L/h)")   # Table S1/S3 (physiological/systems parameter)
+    q_lymph_leaky <- fixed(0.08056) ; label("Two-thirds of total lymph flow (L/h)")   # Table S1/S3 (physiological/systems parameter)
     q_lymph_total <- fixed(0.1208) ; label("Total lymph flow (L/h)")   # Table S1/S3 (physiological/systems parameter)
     mw_ineb <- fixed(149000) ; label("Molecular weight of INEB (g/mol)")   # Table S1/S3 (physiological/systems parameter)
     mw_rtx <- fixed(144510) ; label("Molecular weight of RTX (ng/nmol)")   # Table S1/S3 (physiological/systems parameter)
     q_bone_marrow <- fixed(2.554) ; label("Bone-marrow blood flow (L/h)")   # Table S1/S3 (physiological/systems parameter)
     qperi <- fixed(28.2583) ; label("Peripheral steroid distribution flow (L/h)")   # Table S1/S3; [Nakada T & Mager DE, RA-BCD model]
-    rd20 <- fixed(56334) ; label("Surface CD20 receptor density (molecules/cell)")   # Table S1/S3; Surface CD20 density per cell [D'Arena G, 2000]
-    sbw <- fixed(70) ; label("Reference body weight (kg)")   # Table S1/S3; Standard BW per person.
+    cd20_per_cell <- fixed(56334) ; label("Surface CD20 receptor density (molecules/cell)")   # Table S1/S3; Surface CD20 density per cell [D'Arena G, 2000]
+    wt_ref <- fixed(70) ; label("Reference body weight (kg)")   # Table S1/S3; Standard BW per person.
     sf_cd20preb <- fixed(0.5) ; label("Fractional CD20 expression on pre-B cells (unitless)")   # Table S1/S3; Manually set value. CD20 Expression of PreB-I cells is not as much as plasmablas
-    sigma1_ineb <- fixed(0.84084) ; label("Vascular reflection coefficient, leaky tissues, INEB (unitless)")   # S4 Step-1a sigma1,INEB=0.841 (CV 5.7%)
-    sigma1_rtx <- fixed(0.81723) ; label("Vascular reflection coefficient, leaky tissues, RTX (unitless)")   # S4 Step-1b sigma1,RTX=0.817 (CV 30.1%)
-    sigma2_ineb <- fixed(0.91712) ; label("Vascular reflection coefficient, tight tissues, INEB (unitless)")   # S4 Step-1a sigma2,INEB=0.917 (CV 8.3%)
-    sigma2_rtx <- fixed(1) ; label("Vascular reflection coefficient, tight tissues, RTX (unitless)")   # S4 Step-1b sigma2,RTX=1.00 (CV <0.1%)
-    sigma_l <- fixed(0.2) ; label("Lymphatic capillary reflection coefficient (unitless)")   # Table S1/S3 (physiological/systems parameter)
+    reflection_vascular_leaky_ineb <- fixed(0.84084) ; label("Vascular reflection coefficient, leaky tissues, INEB (unitless)")   # S4 Step-1a sigma1,INEB=0.841 (CV 5.7%)
+    reflection_vascular_leaky_rtx <- fixed(0.81723) ; label("Vascular reflection coefficient, leaky tissues, RTX (unitless)")   # S4 Step-1b sigma1,RTX=0.817 (CV 30.1%)
+    reflection_vascular_tight_ineb <- fixed(0.91712) ; label("Vascular reflection coefficient, tight tissues, INEB (unitless)")   # S4 Step-1a sigma2,INEB=0.917 (CV 8.3%)
+    reflection_vascular_tight_rtx <- fixed(1) ; label("Vascular reflection coefficient, tight tissues, RTX (unitless)")   # S4 Step-1b sigma2,RTX=1.00 (CV <0.1%)
+    reflection_lymph <- fixed(0.2) ; label("Lymphatic capillary reflection coefficient (unitless)")   # Table S1/S3 (physiological/systems parameter)
     smax_gcb_st <- fixed(38008) ; label("Maximum glucocorticoid stimulation of GCB transduction (unitless)")   # S4 Step-2c Smax,GCB,ST=3.80e4 (CV 27.4%)
     smax_mp <- fixed(0.01783) ; label("Maximum glucocorticoid stimulation of B-cell differentiation (unitless)")   # S4 Step-2a Smax,BM,ST=0.0178 (CV 5.0%)
     v_bone_marrow <- fixed(1.12192) ; label("Bone-marrow volume (L)")   # Table S1/S3; [Sender R et al, 2023]
-    v_le <- fixed(4.368) ; label("Leaky (fenestrated-endothelium) tissue volume (L)")   # Table S1/S3 (physiological/systems parameter)
+    v_tissue_leaky <- fixed(4.368) ; label("Leaky (fenestrated-endothelium) tissue volume (L)")   # Table S1/S3 (physiological/systems parameter)
     v_lymph <- fixed(5.2) ; label("Total lymph volume (L)")   # Table S1/S3 (physiological/systems parameter)
     v_peri_st <- fixed(41.4985) ; label("Peripheral steroid distribution volume (L)")   # Table S1/S3 (physiological/systems parameter)
     v_serum <- fixed(3) ; label("Serum volume (L)")   # Table S1/S3 (physiological/systems parameter)
     v_slo <- fixed(0.38164) ; label("Secondary lymphoid organ volume (L)")   # Table S1/S3; [Sender R et al, 2023]
     v_sys <- fixed(5.274) ; label("Systemic circulation (peripheral blood) volume (L)")   # Table S1/S3; [Sender R et al, 2023]
-    v_ti <- fixed(8.112) ; label("Tight (continuous-endothelium) tissue volume (L)")   # Table S1/S3 (physiological/systems parameter)
+    v_tissue_tight <- fixed(8.112) ; label("Tight (continuous-endothelium) tissue volume (L)")   # Table S1/S3 (physiological/systems parameter)
     vmax_ineb <- fixed(0.092389) ; label("Maximum CD19-mediated elimination rate of INEB (nmol/h)")   # S4 Step-1a Vmax,INEB=9.24e-2 nmol/h/70kg (CV 44.4%)
   })
 
@@ -282,22 +268,22 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     AVO <- 602200000   # Avogadro constant, megamolecule/nanomole (sheet param named NA)
 
     # --- Body-weight scaling of volumes, flows and clearances (WT covariate; reference SBW) ---
-    Vserum <- v_serum*WT/sbw
-    Vlymph <- v_lymph*WT/sbw
-    Vti <- v_ti*WT/sbw
-    Vle <- v_le*WT/sbw
-    Vsys <- v_sys*WT/sbw
-    Vslo <- v_slo*WT/sbw
-    Vbm <- v_bone_marrow*WT/sbw
-    Vperi <- v_peri_st*WT/sbw
-    L1_BW <- l1*WT/sbw
-    L2_BW <- l2*WT/sbw
-    Ltot_BW <- q_lymph_total*WT/sbw
-    Qbm_BW <- q_bone_marrow*WT/sbw
-    Qperi_BW <- qperi*WT/sbw
-    CL_INEB_BW <- cl_ineb*WT/sbw
-    CL_RTX_BW <- cl_rtx*WT/sbw
-    CL_MP_BW <- cl_mp*WT/sbw
+    Vserum <- v_serum*WT/wt_ref
+    Vlymph <- v_lymph*WT/wt_ref
+    Vti <- v_tissue_tight*WT/wt_ref
+    Vle <- v_tissue_leaky*WT/wt_ref
+    Vsys <- v_sys*WT/wt_ref
+    Vslo <- v_slo*WT/wt_ref
+    Vbm <- v_bone_marrow*WT/wt_ref
+    Vperi <- v_peri_st*WT/wt_ref
+    L1_BW <- q_lymph_tight*WT/wt_ref
+    L2_BW <- q_lymph_leaky*WT/wt_ref
+    Ltot_BW <- q_lymph_total*WT/wt_ref
+    Qbm_BW <- q_bone_marrow*WT/wt_ref
+    Qperi_BW <- qperi*WT/wt_ref
+    CL_INEB_BW <- cl_ineb*WT/wt_ref
+    CL_RTX_BW <- cl_rtx*WT/wt_ref
+    CL_MP_BW <- cl_mp*WT/wt_ref
 
     # --- Derived constants (closed-form steady-state and binding relations from the deposited model's initial/repeated-assignment rules; BW-independent, so inlined at their verified values) ---
     ckdf <- 0.04020866693
@@ -398,12 +384,12 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
 
     # --- Reaction rates (verbatim from the deposited SimBiology model; concentration/time in each reaction's own compartment) ---
     r_RTX_CL <- CL_RTX_BW*RTX_s
-    r_Dist_s_to_ti_RTX <- (1-sigma1_rtx)*L1_BW*RTX_s
-    r_Dist_s_to_le_RTX <- (1-sigma2_rtx)*L2_BW*RTX_s
-    r_Dist_ti_to_ly_RTX <- (1-sigma_l)*L1_BW*RTX_ti
-    r_Dist_le_to_ly_RTX <- (1-sigma_l)*L2_BW*RTX_le
+    r_Dist_s_to_ti_RTX <- (1-reflection_vascular_leaky_rtx)*L1_BW*RTX_s
+    r_Dist_s_to_le_RTX <- (1-reflection_vascular_tight_rtx)*L2_BW*RTX_s
+    r_Dist_ti_to_ly_RTX <- (1-reflection_lymph)*L1_BW*RTX_ti
+    r_Dist_le_to_ly_RTX <- (1-reflection_lymph)*L2_BW*RTX_le
     r_Dist_ly_to_s_RTX <- Ltot_BW*RTX_ly
-    r_Synthesis_ProB <- kin_B*(1/AF_B)^(gam_b)
+    r_Synthesis_ProB <- kin_B*(1/AF_B)^(pow_feedback_b_cell)
     r_Migration_Systemic_BM_PC <- ksb_PC*PC_s-kbs*PC_bm/kp_bone_marrow_plasma_cell*Vbm/Vsys
     r_Migration_Systemic_BM_MB <- kbs*MB_s-kbs*MB_bm/kp_bone_marrow_b_cell*Vbm/Vsys
     r_Apop_TB_s <- kap_b*TB_s * (1+kkill_INEB*INEB_s/(kc50_ineb+INEB_s)) * (1+kkill_RTX*RTX_s/(KC50_RTX+RTX_s)) * (1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pl)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pl/kc50_mp)+1))
@@ -414,9 +400,9 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     r_Differentiation_TB_2a <- ckdf*TB_bm2/kp_bone_marrow_b_cell*(1+smax_mp*Eff_MPbm)
     r_Migration_TB <- km_TB*TB_bm1/kp_bone_marrow_b_cell
     r_Migration_NB <- km_NB*NB_bm/kp_bone_marrow_b_cell
-    r_Migration_SLO_Systemic_MB <- kls*MB_s-kls*MB_slo/kp_secondary_lymphoid_organ_b_cell*Vslo/Vsys
-    r_Migration_SLO_Systemic_PC <- ksl_PC*PC_s-kls*PC_slo/kp_secondary_lymphoid_organ_plasma_cell*Vslo/Vsys
-    r_Differentiation_to_MB_in_GCB <- kin_MB * vGCB2^gam_mb * Eff_IL6_df * (1/AF_MB)^gam_mb
+    r_Migration_SLO_Systemic_MB <- k_migration_b_cell*MB_s-k_migration_b_cell*MB_slo/kp_secondary_lymphoid_organ_b_cell*Vslo/Vsys
+    r_Migration_SLO_Systemic_PC <- ksl_PC*PC_s-k_migration_b_cell*PC_slo/kp_secondary_lymphoid_organ_plasma_cell*Vslo/Vsys
+    r_Differentiation_to_MB_in_GCB <- kin_MB * vGCB2^pow_feedback_memory_b_cell * Eff_IL6_df * (1/AF_MB)^pow_feedback_memory_b_cell
     r_Differentiation_TB_1b <- alpha*ckdf*TB_bm1/kp_bone_marrow_b_cell*(1+smax_mp*Eff_MPbm)
     r_Differentiation_TB_2b <- alpha*ckdf*TB_bm2/kp_bone_marrow_b_cell*(1+smax_mp*Eff_MPbm)
     r_Apop_PC_slo <- ckap_P*PC_slo/kp_secondary_lymphoid_organ_plasma_cell *(1+kkillpc_ineb*INEB_ly/(kc50pc_ineb+INEB_ly)) * (1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pe)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pe/kc50_mp)+1))
@@ -440,47 +426,47 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     r_Apop_PreB_b <- kap_b*PreB_bm/kp_bone_marrow_b_cell*(1+kkill_INEB*INEB_bm/(kc50_ineb+INEB_bm))*(1+sf_cd20preb*kkill_RTX*RTX_bm/(KC50_RTX+RTX_bm))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
     r_Apop_ProB_b <- kap_b*ProB_bm/kp_bone_marrow_b_cell *(1+kkill_INEB*INEB_bm/(kc50_ineb+INEB_bm))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
     r_Bioconversion_Prodrug_to_MP <- kbcv_mp*MP_prodrug
-    r_Drug_Mediated_Int_PreBbm <- kon_RTX*(RTX_bm)*(PreB_bm)/kp_bone_marrow_b_cell-koff_RTX*RPreB_bm/kp_bone_marrow_b_cell*AVO/rd20
-    r_Drug_Mediated_Int_IBbm <- kon_RTX*(RTX_bm)*(IB_bm)/kp_bone_marrow_b_cell-koff_RTX*RIB_bm/kp_bone_marrow_b_cell*AVO/rd20
-    r_Drug_Mediated_Int_NBbm <- kon_RTX*(RTX_bm)*(NB_bm)/kp_bone_marrow_b_cell-koff_RTX*RNB_bm/kp_bone_marrow_b_cell*AVO/rd20
-    r_Drug_Mediated_Int_TBbm <- kon_RTX*(RTX_bm)*(TB_bm1)/kp_bone_marrow_b_cell-koff_RTX*RTB_bm1/kp_bone_marrow_b_cell*AVO/rd20
+    r_Drug_Mediated_Int_PreBbm <- kon_RTX*(RTX_bm)*(PreB_bm)/kp_bone_marrow_b_cell-koff_RTX*RPreB_bm/kp_bone_marrow_b_cell*AVO/cd20_per_cell
+    r_Drug_Mediated_Int_IBbm <- kon_RTX*(RTX_bm)*(IB_bm)/kp_bone_marrow_b_cell-koff_RTX*RIB_bm/kp_bone_marrow_b_cell*AVO/cd20_per_cell
+    r_Drug_Mediated_Int_NBbm <- kon_RTX*(RTX_bm)*(NB_bm)/kp_bone_marrow_b_cell-koff_RTX*RNB_bm/kp_bone_marrow_b_cell*AVO/cd20_per_cell
+    r_Drug_Mediated_Int_TBbm <- kon_RTX*(RTX_bm)*(TB_bm1)/kp_bone_marrow_b_cell-koff_RTX*RTB_bm1/kp_bone_marrow_b_cell*AVO/cd20_per_cell
     r_Apop_trPreB_b <- kelm_rtx*RPreB_bm/kp_bone_marrow_b_cell
     r_Apop_trTB_b1 <- kelm_rtx*RTB_bm1/kp_bone_marrow_b_cell
     r_Apop_trIB_b <- kelm_rtx*RIB_bm/kp_bone_marrow_b_cell
     r_Apop_trNB_b <- kelm_rtx*RNB_bm/kp_bone_marrow_b_cell
-    r_Drug_Mediated_Int_TBs <- kon_RTX*(RTX_s)*(TB_s)-koff_RTX*RTB_s*AVO/rd20
+    r_Drug_Mediated_Int_TBs <- kon_RTX*(RTX_s)*(TB_s)-koff_RTX*RTB_s*AVO/cd20_per_cell
     r_Apop_iTB <- kelm_rtx*RTB_s
     r_Apop_iNB <- kelm_rtx*RNB_s
-    r_Drug_Mediated_Int_NBs <- kon_RTX*(RTX_s)*(NB_s)-koff_RTX*RNB_s*AVO/rd20
-    r_Drug_Mediated_Int_MBs <- kon_RTX*(RTX_s)*(MB_s)-koff_RTX*RMB_s*AVO/rd20
+    r_Drug_Mediated_Int_NBs <- kon_RTX*(RTX_s)*(NB_s)-koff_RTX*RNB_s*AVO/cd20_per_cell
+    r_Drug_Mediated_Int_MBs <- kon_RTX*(RTX_s)*(MB_s)-koff_RTX*RMB_s*AVO/cd20_per_cell
     r_Apop_trMBs <- kelm_rtx*RMB_s
     r_INEB_CL <- CL_INEB_BW*INEB_s
     r_Dist_bm_to_s_INEB <- Qbm_BW*(INEB_s-INEB_bm/kp_bone_marrow)
     r_Dist_ly_to_s_INEB <- Ltot_BW*INEB_ly
-    r_Dist_ti_to_ly_INEB <- (1-sigma_l)*L1_BW*INEB_ti
-    r_Dist_s_to_ti_INEB <- (1-sigma1_ineb)*L1_BW*INEB_s
-    r_Dist_le_to_ly_INEB <- (1-sigma_l)*L2_BW*INEB_le
-    r_Dist_s_to_le_INEB <- (1-sigma2_ineb)*L2_BW*INEB_s
+    r_Dist_ti_to_ly_INEB <- (1-reflection_lymph)*L1_BW*INEB_ti
+    r_Dist_s_to_ti_INEB <- (1-reflection_vascular_leaky_ineb)*L1_BW*INEB_s
+    r_Dist_le_to_ly_INEB <- (1-reflection_lymph)*L2_BW*INEB_le
+    r_Dist_s_to_le_INEB <- (1-reflection_vascular_tight_ineb)*L2_BW*INEB_s
     r_INEB_CL_TMDD <- vmax_ineb*INEB_s/(kd_ineb+INEB_s) * BS_CD19/bsref_cd19
     r_Apop_PB_s <- ckap_P*PB_s*(1+kkillpc_ineb*INEB_s/(kc50pc_ineb+INEB_s))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pl)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pl/kc50_mp)+1))
-    r_Differentiation_to_PB_via_NB_s <- kin_PB*Vsys*(1-(abs(log(1)-log(AF_NB)))^gam_afnb/(c50_afnb^gam_afnb+abs(log(1)-log(AF_NB))^gam_afnb))*max(0,(1+emax_gcb*(log(1/vGCB1)-log(1))))
+    r_Differentiation_to_PB_via_NB_s <- kin_PB*Vsys*(1-(abs(log(1)-log(AF_NB)))^hill_afnb/(c50_afnb^hill_afnb+abs(log(1)-log(AF_NB))^hill_afnb))*max(0,(1+emax_gcb*(log(1/vGCB1)-log(1))))
     r_Apop_PB_b <- ckap_P*PB_bm/1*(1+kkillpc_ineb*INEB_bm/(kc50pc_ineb+INEB_bm))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
     r_Apop_PB_slo <- ckap_P*PB_slo/1*(1+kkillpc_ineb*INEB_ly/(kc50pc_ineb+INEB_ly))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pe)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pe/kc50_mp)+1))
-    r_Migration_SLO_Systemic_PB <- ksl_PC*PB_s-kls*PB_slo/1*Vslo/Vsys
+    r_Migration_SLO_Systemic_PB <- ksl_PC*PB_s-k_migration_b_cell*PB_slo/1*Vslo/Vsys
     r_Migration_Systemic_BM_PB <- ksb_PC*PB_s-kbs*PB_bm/1*Vbm/Vsys
-    r_Drug_Mediated_Int_MBbm <- kon_RTX*(RTX_bm)*(MB_bm)/kp_bone_marrow_b_cell-koff_RTX*RMB_bm/kp_bone_marrow_b_cell*AVO/rd20
+    r_Drug_Mediated_Int_MBbm <- kon_RTX*(RTX_bm)*(MB_bm)/kp_bone_marrow_b_cell-koff_RTX*RMB_bm/kp_bone_marrow_b_cell*AVO/cd20_per_cell
     r_Apop_trNB_b_1 <- kelm_rtx*RMB_bm/kp_bone_marrow_b_cell
-    r_Drug_Mediated_Int_MBslo <- kon_RTX*(RTX_ly)*(RMB_slo)/kp_secondary_lymphoid_organ_b_cell-koff_RTX*RMB_slo/kp_secondary_lymphoid_organ_b_cell*AVO/rd20
+    r_Drug_Mediated_Int_MBslo <- kon_RTX*(RTX_ly)*(RMB_slo)/kp_secondary_lymphoid_organ_b_cell-koff_RTX*RMB_slo/kp_secondary_lymphoid_organ_b_cell*AVO/cd20_per_cell
     r_Apop_trNB_b_2 <- kelm_rtx*RMB_slo/kp_secondary_lymphoid_organ_b_cell
-    r_Drug_Mediated_Int_MBslo_1 <- kon_RTX*(RTX_ly)*(RMB_slo*rd20/AVO)/kp_secondary_lymphoid_organ_b_cell-koff_RTX*RMB_slo/kp_secondary_lymphoid_organ_b_cell
-    r_Drug_Mediated_Int_MBs_1 <- kon_RTX*(RTX_s)*(MB_s*rd20/AVO)-koff_RTX*RMB_s
-    r_Drug_Mediated_Int_MBbm_1 <- kon_RTX*(RTX_bm)*(MB_bm*rd20/AVO)/kp_bone_marrow_b_cell-koff_RTX*RMB_bm/kp_bone_marrow_b_cell
-    r_Drug_Mediated_Int_NBs_1 <- kon_RTX*(RTX_s)*(NB_s*rd20/AVO)-koff_RTX*RNB_s
-    r_Drug_Mediated_Int_TBs_1 <- kon_RTX*(RTX_s)*(TB_s*rd20/AVO)-koff_RTX*RTB_s
-    r_Drug_Mediated_Int_TBbm_1 <- kon_RTX*(RTX_bm)*(TB_bm1*rd20/AVO)/kp_bone_marrow_b_cell-koff_RTX*RTB_bm1/kp_bone_marrow_b_cell
-    r_Drug_Mediated_Int_IBbm_1 <- kon_RTX*(RTX_bm)*(IB_bm*rd20/AVO)/kp_bone_marrow_b_cell-koff_RTX*RIB_bm/kp_bone_marrow_b_cell
-    r_Drug_Mediated_Int_PreBbm_1 <- kon_RTX*(RTX_bm)*(PreB_bm*rd20/AVO)/kp_bone_marrow_b_cell-koff_RTX*RPreB_bm/kp_bone_marrow_b_cell
-    r_Drug_Mediated_Int_NBbm_1 <- kon_RTX*(RTX_bm)*(NB_bm*rd20/AVO)/kp_bone_marrow_b_cell-koff_RTX*RNB_bm/kp_bone_marrow_b_cell
+    r_Drug_Mediated_Int_MBslo_1 <- kon_RTX*(RTX_ly)*(RMB_slo*cd20_per_cell/AVO)/kp_secondary_lymphoid_organ_b_cell-koff_RTX*RMB_slo/kp_secondary_lymphoid_organ_b_cell
+    r_Drug_Mediated_Int_MBs_1 <- kon_RTX*(RTX_s)*(MB_s*cd20_per_cell/AVO)-koff_RTX*RMB_s
+    r_Drug_Mediated_Int_MBbm_1 <- kon_RTX*(RTX_bm)*(MB_bm*cd20_per_cell/AVO)/kp_bone_marrow_b_cell-koff_RTX*RMB_bm/kp_bone_marrow_b_cell
+    r_Drug_Mediated_Int_NBs_1 <- kon_RTX*(RTX_s)*(NB_s*cd20_per_cell/AVO)-koff_RTX*RNB_s
+    r_Drug_Mediated_Int_TBs_1 <- kon_RTX*(RTX_s)*(TB_s*cd20_per_cell/AVO)-koff_RTX*RTB_s
+    r_Drug_Mediated_Int_TBbm_1 <- kon_RTX*(RTX_bm)*(TB_bm1*cd20_per_cell/AVO)/kp_bone_marrow_b_cell-koff_RTX*RTB_bm1/kp_bone_marrow_b_cell
+    r_Drug_Mediated_Int_IBbm_1 <- kon_RTX*(RTX_bm)*(IB_bm*cd20_per_cell/AVO)/kp_bone_marrow_b_cell-koff_RTX*RIB_bm/kp_bone_marrow_b_cell
+    r_Drug_Mediated_Int_PreBbm_1 <- kon_RTX*(RTX_bm)*(PreB_bm*cd20_per_cell/AVO)/kp_bone_marrow_b_cell-koff_RTX*RPreB_bm/kp_bone_marrow_b_cell
+    r_Drug_Mediated_Int_NBbm_1 <- kon_RTX*(RTX_bm)*(NB_bm*cd20_per_cell/AVO)/kp_bone_marrow_b_cell-koff_RTX*RNB_bm/kp_bone_marrow_b_cell
 
     # --- ODEs (amount space): d/dt(amount) = sum of stoichiometry * rate * reaction-compartment volume ---
     d/dt(A_RTX_s) <- -1*r_RTX_CL*Vserum -1*r_Dist_s_to_ti_RTX*Vserum -1*r_Dist_s_to_le_RTX*Vserum +1*r_Dist_ly_to_s_RTX*Vlymph -1*r_Dist_bm_to_s_RTX*Vserum
@@ -525,8 +511,8 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     d/dt(A_INEB_bm) <- +1*r_Dist_bm_to_s_INEB*Vserum
 
     # --- Transduction-compartment rate rules ---
-    d/dt(vGCB1) <- kin_GCB*(NB_s/BS_NB_s)*(1+1*(smax_gcb_st/kc50_mp*fu_MP*MP_pe)/((fu_MP*MP_pe/kc50_mp)+1))*(1/AF_PC)^gam_afpc-ktrans_gcb*vGCB1
-    d/dt(vGCB2) <- ktrans_gcb*(vGCB1^gam_gcb-vGCB2)
+    d/dt(vGCB1) <- kin_GCB*(NB_s/BS_NB_s)*(1+1*(smax_gcb_st/kc50_mp*fu_MP*MP_pe)/((fu_MP*MP_pe/kc50_mp)+1))*(1/AF_PC)^pow_feedback_plasma_cell-ktrans_gcb*vGCB1
+    d/dt(vGCB2) <- ktrans_gcb*(vGCB1^pow_gcb_transduction-vGCB2)
     d/dt(AF_NB) <- kin_transAFNB*(NB_s/BS_NB_s) - ktrans_afnb*AF_NB
 
     # --- Observables: percentage of baseline in peripheral blood, and serum drug concentrations ---

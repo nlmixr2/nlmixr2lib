@@ -130,6 +130,8 @@ Lin_2024_alectinib <- function() {
     )
   )
 
+  paper_specific_compartments <- c("auc_ttc", "ttc")
+
   ini({
     # Longitudinal sub-model: JMbayes2 'Longitudinal Outcome: effect
     # (family = gaussian, link = identity)', Lin 2024 Supplementary

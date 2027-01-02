@@ -126,7 +126,7 @@ Park_2025_donepezil_im <- function() {
     # steady-state simulation confirms (see the vignette source-trace table:
     # AUCtau = dose / CL requires the three fractions to sum to one).
     lka <- log(0.00173); label("Absorption rate constant from the first IM depot; KA3 (1/h)") # Table 6: KA3 = 0.00173 1/h (SE 0.000141; 95% CI 0.00145-0.00201)
-    lka2 <- log(0.0113); label("Absorption rate constant from the second IM depot; KA4 (1/h)") # Table 6: KA4 = 0.0113 1/h (SE 0.00481; 95% CI 0.00187-0.0207)
+    lka_depot2 <- log(0.0113); label("Absorption rate constant from the second IM depot; KA4 (1/h)") # Table 6: KA4 = 0.0113 1/h (SE 0.00481; 95% CI 0.00187-0.0207)
     lfdepot <- log(0.657); label("Fraction of the IM dose entering the first depot; F3 (fraction)") # Table 6: F3 = 0.657 (SE 0.0172; 95% CI 0.623-0.691)
     lfdepot2 <- log(0.195); label("Fraction of the IM dose entering the second depot; F4 (fraction)") # Table 6: F4 = 0.195 (SE 0.0142; 95% CI 0.167-0.223)
     ltlag <- log(299); label("Absorption lag time of the first IM depot; ALAG3 (h)") # Table 6: ALAG3 = 299 h (SE 6.97; 95% CI 285.456-312.544)
@@ -173,7 +173,7 @@ Park_2025_donepezil_im <- function() {
   model({
     # Individual parameters
     ka <- exp(lka)
-    ka2 <- exp(lka2)
+    ka_depot2 <- exp(lka_depot2)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
@@ -199,8 +199,8 @@ Park_2025_donepezil_im <- function() {
     # The f() multipliers perform the dose split, so each record carries the
     # full nominal dose. See the vignette for a worked event table.
     d/dt(depot) <- -ka * depot
-    d/dt(depot2) <- -ka2 * depot2
-    d/dt(central) <- ka * depot + ka2 * depot2 - kel * central - k12 * central + k21 * peripheral1
+    d/dt(depot2) <- -ka_depot2 * depot2
+    d/dt(central) <- ka * depot + ka_depot2 * depot2 - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     f(depot) <- fdepot

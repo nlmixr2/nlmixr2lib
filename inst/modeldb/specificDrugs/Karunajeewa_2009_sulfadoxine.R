@@ -40,7 +40,7 @@ Karunajeewa_2009_sulfadoxine <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lclm")
+  paper_specific_parameters <- c("lcl_formation_nasdox")
 
   compartmentData <- list(
     depot = list(analyte = "sulfadoxine", units = "mg", specimen = "administration site", verified = FALSE),
@@ -137,7 +137,7 @@ Karunajeewa_2009_sulfadoxine <- function() {
     label("SDOX apparent inter-compartmental clearance Q/F at WT = 70 kg (L/h)")                 # Table 2: CL_Q/F = 0.0052 L/h/70kg
     lvp <- log(1.11)
     label("SDOX apparent peripheral volume Vp/F at WT = 70 kg (L)")                              # Table 2: Vp/F SDOX = 1.11 L/70kg
-    lclm <- log(0.0227)
+    lcl_formation_nasdox <- log(0.0227)
     label("SDOX -> NASDOX formation (metabolic) apparent clearance CLM/F at WT = 70 kg (L/h)")   # Table 2: CL_M/F = 0.0227 L/h/70kg
     lvc_nasdox <- log(3.69)
     label("NASDOX apparent volume V/F at WT = 70 kg (L)")                                        # Table 2: V/F NASDOX = 3.69 L/70kg
@@ -163,7 +163,7 @@ Karunajeewa_2009_sulfadoxine <- function() {
     # Table 2: BSV V_C/F SDOX = 19.9% CV  ->  omega^2 = log(1 + 0.199^2)
     etalka  ~ log(1 + 0.996^2)
     # Table 2: BSV ka = 99.6% CV          ->  omega^2 = log(1 + 0.996^2)
-    etalclm ~ log(1 + 0.273^2)
+    etalcl_formation_nasdox ~ log(1 + 0.273^2)
     # Table 2: BSV CL_M/F = 27.3% CV      ->  omega^2 = log(1 + 0.273^2)
 
     # ============================================================
@@ -202,7 +202,7 @@ Karunajeewa_2009_sulfadoxine <- function() {
     q  <- exp(lq)           * wt_ratio^0.75
     vp <- exp(lvp)          * wt_ratio
     ka <- exp(lka + etalka)
-    clm <- exp(lclm + etalclm) * wt_ratio^0.75
+    cl_formation_nasdox <- exp(lcl_formation_nasdox + etalcl_formation_nasdox) * wt_ratio^0.75
     vc_nasdox <- exp(lvc_nasdox) * wt_ratio
 
     # NASDOX elimination clearance fixed at 10 x SDOX non-metabolic
@@ -220,7 +220,7 @@ Karunajeewa_2009_sulfadoxine <- function() {
     # ------------------------------------------------------------
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot -
-                          (cl + clm) * central / vc -
+                          (cl + cl_formation_nasdox) * central / vc -
                           q * central / vc +
                           q * peripheral1 / vp
     d/dt(peripheral1) <-  q * central / vc -
@@ -228,7 +228,7 @@ Karunajeewa_2009_sulfadoxine <- function() {
 
     # NASDOX formation from SDOX central; 1-compartment metabolite
     # disposition with first-order elimination (Figure 2).
-    d/dt(central_nasdox) <-  clm * central / vc -
+    d/dt(central_nasdox) <-  cl_formation_nasdox * central / vc -
                              cl_nasdox * central_nasdox / vc_nasdox
 
     # SDOX bioavailability anchored at 1 (FIXED).

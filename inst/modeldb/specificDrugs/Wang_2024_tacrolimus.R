@@ -77,7 +77,7 @@ Wang_2024_tacrolimus <- function() {
         "2 - (2 * CYP3A5_STAR1_HOM + CYP3A5_STAR1_HET). Encoding via the ",
         "existing paired binaries (the Passey_2011_tacrolimus.R precedent) ",
         "avoids registering a redundant CYP3A5 genotype-count canonical, ",
-        "which inst/references/covariate-columns.md explicitly discourages ",
+        "which data-raw/registers/covariates/ explicitly discourages ",
         "under the CYP3A5_EXPR entry. Wang 2024 Table 1: 35/103 (34%) of the ",
         "training set and 8/24 (33.3%) of the test set were *1/*3."
       ),
@@ -115,7 +115,7 @@ Wang_2024_tacrolimus <- function() {
   # of the covariate screen is preserved without declaring covariates that
   # model() never references. Platelet count and total bilirubin were also
   # screened but have no canonical entry in
-  # inst/references/covariate-columns.md, so they are recorded in
+  # data-raw/registers/covariates/, so they are recorded in
   # population$notes instead of here.
   covariatesDataExcluded <- list(
     POD = list(
@@ -223,7 +223,7 @@ Wang_2024_tacrolimus <- function() {
       "4.3.0. Covariate selection used forward inclusion (dOFV <= -6.63, ",
       "p < 0.01, df = 1) and backward elimination (dOFV >= 7.88, p < 0.005, ",
       "df = 1). Additional covariates that were collected and screened but ",
-      "have no canonical column name in inst/references/covariate-columns.md ",
+      "have no canonical column name in data-raw/registers/covariates/ ",
       "are platelet count (150.6 +/- 54.3 x 10^9/L training) and total ",
       "bilirubin (11.3 +/- 4.49 umol/L training); neither was retained. ",
       "White blood cell count and blood urea nitrogen were also tabulated. ",

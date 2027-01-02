@@ -22,7 +22,7 @@ Boucher_2018_naproxen_mbma <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-flare design)",
-      notes = "MBMA study-arm-level covariate (a property of the trial design, not of an individual patient). Documented inline rather than in the individual-level pop-PK canonical register inst/references/covariate-columns.md, following the Vargo_2014_statins_ezetimibe_mbma and Sadouki_2025 in-file-documentation precedent for MBMA / multi-drug study-arm covariates. Encoded as the indicator 'If' in Boucher 2018 Eqs 2 and 3: flare shifts both baseline E0 (cov_flare_e0) and Emax (cov_flare_emax). Of the 18 trials, 12 were flare designs and 6 were non-flare.",
+      notes = "MBMA study-arm-level covariate (a property of the trial design, not of an individual patient). Documented inline rather than in the individual-level pop-PK canonical register data-raw/registers/covariates/, following the Vargo_2014_statins_ezetimibe_mbma and Sadouki_2025 in-file-documentation precedent for MBMA / multi-drug study-arm covariates. Encoded as the indicator 'If' in Boucher 2018 Eqs 2 and 3: flare shifts both baseline E0 (cov_flare_e0) and Emax (cov_flare_emax). Of the 18 trials, 12 were flare designs and 6 were non-flare.",
       source_name = "If (Boucher 2018 Eqs 2-3)"
     ),
     NAPROXEN = list(

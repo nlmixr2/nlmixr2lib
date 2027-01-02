@@ -244,7 +244,7 @@ Tseng_2026_piperacillin <- function() {
     #    contrast, a TOTAL trough concentration -- compare it against Cc, not
     #    Cfree.
     Cc <- central / vc
-    Cfree <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     Cc ~ prop(propSd)
   })

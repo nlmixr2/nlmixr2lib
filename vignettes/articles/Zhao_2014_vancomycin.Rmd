@@ -315,7 +315,7 @@ cross-checked against:
   BSA-normalised eGFR scale typical of pediatric Schwartz-formula
   values when serum creatinine is low. The packaged model stores CRCL
   in mL/min/1.73 m^2 (canonical units in
-  `inst/references/covariate-columns.md`) and the
+  `data-raw/registers/covariates/`) and the
   `covariateData[[CRCL]]$notes` field records the unit clarification.
 - **Dose regimen used in the virtual cohort.** The packaged virtual
   cohort uses 60 mg/kg/day in four divided IV doses Q6H to mirror the

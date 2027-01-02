@@ -86,7 +86,7 @@ below collects the key entries in one place for review.
 | `K_PDE` (radiation decay)   | 0.0141 x 0.72 /h                | Harrold 2020 Table 2 footnote a, Methods 1.2             |
 | `K_PDKILL` (cell kill)      | 0.425 x 0.72 /h                 | Harrold 2020 Table 2 footnote a, Methods 1.2             |
 | `TGAMMA`                    | 2.20                            | Harrold 2020 Table 2 footnote c, Eq. 2                   |
-| `dr50` (50% TGAMMA)         | 0.028 Gy/h                      | Harrold 2020 Table 2 footnote c, Eq. 2                   |
+| `ec50_dose_rate` (50% TGAMMA)         | 0.028 Gy/h                      | Harrold 2020 Table 2 footnote c, Eq. 2                   |
 | `lambda_ANC` (hazard slope) | -2.14                           | Harrold 2020 Table 2                                     |
 | `k_e0`                      | 0.0278 /h                       | Harrold 2020 Table 2                                     |
 | `lambda_BC` (Box-Cox)       | -0.347                          | Harrold 2020 Table 2                                     |
@@ -482,11 +482,11 @@ range as a structural sanity check.
 - **Radiation dose rate `DR`.** The base scenario uses
   `DR = 1 Gy/h`. Different dose-rate scenarios from Harrold 2020
   Table 1 (0.01 - 1000 Gy/h) can be simulated by overriding
-  `ldr` via `rxode2::rxSolve(..., params = c(ldr = log(<rate>)))`
+  `ldose_rate_radiation` via `rxode2::rxSolve(..., params = c(ldr = log(<rate>)))`
   before solving. The dependence on `DR` flows only through
   `gamma = tgamma * DR / (DR + dr50)` (Eq. 2). The packaged model
   hardcodes `DR = 1` as the simulation-default; the parameter is
-  log-transformed (`ldr`) so it can be overridden through standard
+  log-transformed (`ldose_rate_radiation`) so it can be overridden through standard
   `rxode2::rxSolve(params = ...)` plumbing without modifying the
   model file.
 

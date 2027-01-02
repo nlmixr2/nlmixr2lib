@@ -70,8 +70,8 @@ collects the provenance in one place for review.
 | `cov_wt_vc` (allometric WT exponent on V1)    | `0.757`                  | Brussee 2016 Table 2, k2 |
 | `cov_papuan_cl` (Papuan multiplicative on CL) | `1.9`                    | Brussee 2016 Table 2, f |
 | `lrbase_arg` (Arg_0)                        | `log(6.07)` mg/L         | Brussee 2016 Table 2, Arg_0 |
-| `theta_t1` (recovery 1st order)             | `0.0365` mg/L/h          | Brussee 2016 Table 2, theta_t1 |
-| `theta_t2` (recovery 2nd order)             | `-3.48e-5` mg/L/h^2      | Brussee 2016 Table 2, theta_t2 |
+| `coef_rbase_arg_time` (recovery 1st order)             | `0.0365` mg/L/h          | Brussee 2016 Table 2, theta_t1 |
+| `coef_rbase_arg_time_squared` (recovery 2nd order)             | `-3.48e-5` mg/L/h^2      | Brussee 2016 Table 2, theta_t2 |
 | `lrbase_no` (BL_NO)                         | `log(18.2)` ppb          | Brussee 2016 Table 3, BL_NO |
 | `lsl_no` (SL_NO)                            | `log(0.0243)` ppb/(mg/L) | Brussee 2016 Table 3, SL_NO |
 | `lrbase_ef` (BL_EF)                         | `log(1.86)`              | Brussee 2016 Table 3, BL_EF |

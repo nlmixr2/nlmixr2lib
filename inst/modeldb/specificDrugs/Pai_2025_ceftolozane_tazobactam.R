@@ -93,11 +93,13 @@ Pai_2025_ceftolozane_tazobactam <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_depot_outflow")
+
   ini({
     # Dosing-compartment outflow. Supplement Figure S1 writes
     # ddt_A1 = -F*A1 - (1-F)*A1, i.e. A1 empties with an implicit first-order
     # rate constant of 1/h, a fraction F to tazobactam and 1 - F to ceftolozane.
-    lka <- fixed(log(1)); label("Dosing-compartment outflow rate constant (1/h)") # Supplement Figure S1 ODE 'ddt_A1 = -F*A1 - (1-F)*A1' (unit rate constant, not estimated)
+    lk_depot_outflow <- fixed(log(1)); label("Dosing-compartment outflow rate constant (1/h)") # Supplement Figure S1 ODE 'ddt_A1 = -F*A1 - (1-F)*A1' (unit rate constant, not estimated)
 
     # Fraction of the combined dose that is tazobactam. Supplement Figure S1:
     # 'F represented in this model was set based on the known formulation
@@ -143,7 +145,7 @@ Pai_2025_ceftolozane_tazobactam <- function() {
   model({
     # Individual parameters; clearances are power functions of the
     # BSA-de-indexed CKD-EPI 2021 eGFR centred at 60 mL/min.
-    ka <- exp(lka)
+    k_depot_outflow <- exp(lk_depot_outflow)
     cl <- exp(lcl + etalcl) * (CRCL / 60)^cov_crcl_cl
     cl_taz <- exp(lcl_taz + etalcl_taz) * (CRCL / 60)^cov_crcl_cl_taz
     vc <- exp(lvc + etalvc)
@@ -155,9 +157,9 @@ Pai_2025_ceftolozane_tazobactam <- function() {
     # Supplement Figure S1: zero-order input of the combined dose into A1
     # (rate or dur on the dosing records), split F to tazobactam (A3) and
     # 1 - F to ceftolozane (A2).
-    d/dt(depot) <- -ka * depot
-    d/dt(central) <- (1 - frac) * ka * depot - kel * central
-    d/dt(central_taz) <- frac * ka * depot - kel_taz * central_taz
+    d/dt(depot) <- -k_depot_outflow * depot
+    d/dt(central) <- (1 - frac) * k_depot_outflow * depot - kel * central
+    d/dt(central_taz) <- frac * k_depot_outflow * depot - kel_taz * central_taz
 
     # Total plasma concentrations (mg/L). The paper's PK/PD targets use free
     # concentrations, 0.81 x Cc for ceftolozane and 0.70 x Cc_taz for

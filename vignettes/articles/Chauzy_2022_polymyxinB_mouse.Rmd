@@ -68,12 +68,12 @@ str(mod$population)
 | `lq` (Q) | 0.315 L/h/kg | Table 1 |
 | `fu` | 0.166 | Table 1 |
 | `propSd`, `addSd` (total) | 24%, 0.0115 mg/L | Table 1 |
-| `propSd_Cu`, `addSd_Cu` (unbound) | 35%, 0.0457 mg/L | Table 1 |
+| `propSd_Cc_unbound`, `addSd_Cc_unbound` (unbound) | 35%, 0.0457 mg/L | Table 1 |
 | `lknet` (knet) | 0.594 1/h | Table 2 |
 | `log10_cfumax` (Bmax) | 8.00 log10 CFU/thigh | Table 2 |
 | `slope` (kslope,med) | 1.00 | Table 2 |
 | `cov_inoc_slope` (kinoc) | -0.194 | Table 2 |
-| `lgamma` (gamma) | 0.162 | Table 2 |
+| `lpow_drug_effect` (gamma) | 0.162 | Table 2 |
 | `addSd_log_cfu` | sqrt(1.63) = 1.277 log10 CFU/thigh | Table 2 (sigma = 1.63, read as a variance; see Assumptions) |
 | Saturable SC absorption, 2 compartments, linear elimination | n/a | Results, "Polymyxin B Pharmacokinetics Study"; Figure 1 |
 | `Cu <- fu * Cc` | n/a | Results: binding concentration independent, fu used for unbound fitting |
@@ -308,7 +308,7 @@ th <- mod$theta
 conc <- c(0.5, 1, 2, 3, 4)
 ikhl <- t(sapply(5:7, function(inoc) {
   kslope <- th[["slope"]] + th[["cov_inoc_slope"]] * (inoc - 6)
-  log(2) / (kslope * conc^exp(th[["lgamma"]])) * 60
+  log(2) / (kslope * conc^exp(th[["lpow_drug_effect"]])) * 60
 }))
 dimnames(ikhl) <- list(c("1e5", "1e6", "1e7"), paste(conc, "mg/L"))
 table3 <- rbind(c(39, 35, 31, 29, 28), c(47, 42, 37, 35, 33), c(58, 52, 46, 43, 41))
@@ -321,7 +321,7 @@ stopifnot(
   round(th[["slope"]] + th[["cov_inoc_slope"]], 2) == 0.81
 )
 # Discussion: kPMB = 1.25 1/h at 1e6 CFU/thigh and 4 mg/L.
-stopifnot(round(th[["slope"]] * 4^exp(th[["lgamma"]]), 2) == 1.25)
+stopifnot(round(th[["slope"]] * 4^exp(th[["lpow_drug_effect"]]), 2) == 1.25)
 ```
 
 # PKNCA validation
@@ -430,5 +430,5 @@ Tmax are consistent with them.
   censored.
 * **Non-specific binding correction.** Equations 3-4 correct the measured
   ultrafiltrate for binding to the device. That is part of the assay, not of
-  the model; the model's `Cu` is the corrected unbound concentration.
+  the model; the model's `Cc_unbound` is the corrected unbound concentration.
 * **No errata** were found for this article (Europe PMC search, 2026-12-07).

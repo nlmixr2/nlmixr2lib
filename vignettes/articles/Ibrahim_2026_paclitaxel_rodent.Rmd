@@ -213,12 +213,12 @@ amt_sd <- sim_sd |>
   dplyr::filter(dose == "10 mg/kg", time > 0) |>
   dplyr::transmute(
     time,
-    `DRG|Unbound extracellular` = ecf_drg, `DRG|Unbound intracellular` = cu_icf_drg * vicf_drg,
-    `DRG|Bound intracellular` = bound_drg, `DRG|Total` = tot_drg,
-    `Peripheral nerves|Unbound extracellular` = ecf_pn, `Peripheral nerves|Unbound intracellular` = cu_icf_pn * vicf_pn,
-    `Peripheral nerves|Bound intracellular` = bound_pn, `Peripheral nerves|Total` = tot_pn,
-    `Brain|Unbound extracellular` = brain_ecf, `Brain|Unbound intracellular` = cu_icf_brain * vicf_brain,
-    `Brain|Bound intracellular` = bound_brain, `Brain|Total` = tot_brain
+    `DRG|Unbound extracellular` = ecf_drg, `DRG|Unbound intracellular` = c_icf_drg_unbound * vicf_drg,
+    `DRG|Bound intracellular` = drg_bound, `DRG|Total` = drg_total,
+    `Peripheral nerves|Unbound extracellular` = ecf_pn, `Peripheral nerves|Unbound intracellular` = c_icf_pn_unbound * vicf_pn,
+    `Peripheral nerves|Bound intracellular` = pn_bound, `Peripheral nerves|Total` = pn_total,
+    `Brain|Unbound extracellular` = brain_ecf, `Brain|Unbound intracellular` = c_icf_brain_unbound * vicf_brain,
+    `Brain|Bound intracellular` = brain_bound, `Brain|Total` = brain_total
   ) |>
   tidyr::pivot_longer(-time, names_to = "key", values_to = "amount_mg") |>
   tidyr::separate(key, into = c("site", "pool"), sep = "\\|")

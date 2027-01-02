@@ -379,7 +379,7 @@ higher rituximab exposure through R-CHOP.
   the observed 20.7% event rate.
 - **Canonical column name `PFS_EVENT` (introduced by this paper).** The
   paper's prose descriptor "disease progression" is registered in
-  `inst/references/covariate-columns.md` under the standard oncology-
+  `data-raw/registers/covariates/` under the standard oncology-
   trial name `PFS_EVENT` (progression-free-survival event indicator).
   Rozman 2017 does not disclose the NONMEM `$INPUT` column name; the
   canonical follows the widely used PFS-event convention rather than a

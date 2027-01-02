@@ -7,7 +7,7 @@ Kloos_2021_pegasparaginase <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("scale_etalvc")
+  paper_specific_parameters <- c("tsplit", "scale_etalvc")
 
   compartmentData <- list(
     central = list(analyte = "pegasparaginase", units = "IU", specimen = "plasma", verified = FALSE)

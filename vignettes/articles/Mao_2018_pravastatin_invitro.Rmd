@@ -87,10 +87,10 @@ Methods).
 | Michaelis-Menten fit on nominal concentration | equation | Methods, 'Net pravastatin uptake calculation' (GraphPad Prism 7) |
 | `lvmax` (plasma) | log(134.4) pmol/min/million cells | Abstract; Results; Table 1 'Jmax, OATP' |
 | `lkm` (plasma) | log(76.77) uM | Abstract; Results; Table 1 'Km, OATP' |
-| `fu_inc` (plasma) | 0.485, fixed | Table 1 'fu,inc ... Same as fu,p'; Methods, 'Clearance' |
+| `fu_incubation` (plasma) | 0.485, fixed | Table 1 'fu,inc ... Same as fu,p'; Methods, 'Clearance' |
 | `lvmax` (HIM) | log(28.49) pmol/min/million cells | Discussion, paragraph 2; Supplementary Figure S2 and S3 captions |
 | `lkm` (HIM) | log(11.72) uM | Discussion, paragraph 2; Supplementary Figure S2 and S3 captions |
-| `fu_inc` (HIM) | 0.98, fixed | Supplementary Figure S2 and S3 captions (the Discussion prints 0.96) |
+| `fu_incubation` (HIM) | 0.98, fixed | Supplementary Figure S2 and S3 captions (the Discussion prints 0.96) |
 | `addSd` | 0, fixed | not reported |
 | `km_u = km * fu_inc` | derived | Discussion: "the apparent Km was corrected with human plasma protein binding" |
 | `clint_uptake = vmax / km` | derived | linear limit of the Michaelis-Menten law |
@@ -153,7 +153,7 @@ sim <- dplyr::bind_rows(
 rates <- sim |>
   dplyr::filter(time == 3) |>
   dplyr::mutate(rate_assay = hep_pravastatin / 3) |>
-  dplyr::select(medium, conc, rate_assay, uptake, km_u, clint_uptake, clint_uptake_u)
+  dplyr::select(medium, conc, rate_assay, uptake, km_unbound, clint_uptake, clint_uptake_unbound)
 knitr::kable(rates, digits = 3)
 ```
 
@@ -287,7 +287,7 @@ earlier pravastatin PBPK models.
 
 ```{r check-clint}
 clint <- rates |>
-  dplyr::distinct(medium, km_u, clint_uptake, clint_uptake_u)
+  dplyr::distinct(medium, km_unbound, clint_uptake, clint_uptake_unbound)
 knitr::kable(clint, digits = 3)
 
 # Supplementary Table S1 (uL/min/million cells): the Simcyp default value fitted
@@ -301,15 +301,15 @@ knitr::kable(table_s1, digits = 1)
 
 # The two media should give similar unbound clearances: the paper reports that
 # both reproduce the in vivo profiles without a scaling factor.
-ratio_media <- clint$clint_uptake_u[clint$medium == "100% human plasma"] /
-  clint$clint_uptake_u[clint$medium == "Induction medium (HIM)"]
+ratio_media <- clint$clint_uptake_unbound[clint$medium == "100% human plasma"] /
+  clint$clint_uptake_unbound[clint$medium == "Induction medium (HIM)"]
 ratio_media
 stopifnot(ratio_media > 1, ratio_media < 2)
 ```
 
 The two media agree within 1.5-fold on the unbound uptake clearance
-(`r round(clint$clint_uptake_u[1], 2)` and
-`r round(clint$clint_uptake_u[2], 2)` uL/min/million cells). They differ
+(`r round(clint$clint_uptake_unbound[1], 2)` and
+`r round(clint$clint_uptake_unbound[2], 2)` uL/min/million cells). They differ
 almost fivefold in Jmax and more than threefold in unbound Km. This is
 consistent with the paper's finding that either pair, entered unscaled, lets
 the Simcyp model reproduce the intravenous profile. Both values are well below
@@ -352,7 +352,7 @@ analysis applies to this in vitro model.
 * **fu,inc in induction medium: 0.98 vs 0.96.** The Discussion gives 0.96
   (citing Menochet 2012), while both Supplementary Figure S2 and S3 captions,
   which list the simulation inputs, give 0.98. The model carries 0.98. The
-  choice changes only the derived `km_u` and `clint_uptake_u`, by 2%.
+  choice changes only the derived `km_unbound` and `clint_uptake_unbound`, by 2%.
 * **Rifampicin concentration differs by medium.** The main Methods give
   125 uM rifampicin for the plasma-medium assay. The Supplementary Methods,
   which describe the induction-medium incubation, give 25 uM. The model

@@ -52,7 +52,7 @@ Lin_2024_casirivimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-White, pooling Black/African American, Asian, American Indian/Alaska Native, Native Hawaiian/Pacific Islander, Other, Not reported, Unknown per Table 1 of Lin 2024)",
-      notes = "Multiplicative effect on CL relative to the non-White reference. Renamed from source column RACE to canonical RACE_WHITE per inst/references/covariate-columns.md.",
+      notes = "Multiplicative effect on CL relative to the non-White reference. Renamed from source column RACE to canonical RACE_WHITE per data-raw/registers/covariates/.",
       source_name = "RACE"
     ),
     ALB = list(
@@ -68,7 +68,7 @@ Lin_2024_casirivimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (normal hepatic function or pooled moderate/severe; reference complement per Lin 2024)",
-      notes = "Multiplicative effect on CL. Renamed from source column HEPIMP to canonical HEPIMP_MILD per inst/references/covariate-columns.md.",
+      notes = "Multiplicative effect on CL. Renamed from source column HEPIMP to canonical HEPIMP_MILD per data-raw/registers/covariates/.",
       source_name = "HEPIMP"
     ),
     SARS_VLOAD = list(
@@ -84,7 +84,7 @@ Lin_2024_casirivimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (seronegative; 'Other' / unknown pooled into reference per Lin 2024 analysis plan)",
-      notes = "Multiplicative effect on CL. Renamed from source column SERPOS to canonical SARS_SEROPOS per inst/references/covariate-columns.md.",
+      notes = "Multiplicative effect on CL. Renamed from source column SERPOS to canonical SARS_SEROPOS per data-raw/registers/covariates/.",
       source_name = "SERPOS"
     ),
     CRP = list(
@@ -108,7 +108,7 @@ Lin_2024_casirivimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no supplemental oxygen at baseline)",
-      notes = "Multiplicative effect on CL. Renamed from source column OXYSTAT1 to canonical OXYSUP_LOW per inst/references/covariate-columns.md.",
+      notes = "Multiplicative effect on CL. Renamed from source column OXYSTAT1 to canonical OXYSUP_LOW per data-raw/registers/covariates/.",
       source_name = "OXYSTAT1"
     ),
     OXYSUP_HIGH = list(
@@ -116,7 +116,7 @@ Lin_2024_casirivimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no supplemental oxygen at baseline)",
-      notes = "Multiplicative effect on CL. In Lin 2024 the small mechanical-ventilation subset was pooled into the high-flow indicator. Renamed from source column OXYSTAT2 to canonical OXYSUP_HIGH per inst/references/covariate-columns.md.",
+      notes = "Multiplicative effect on CL. In Lin 2024 the small mechanical-ventilation subset was pooled into the high-flow indicator. Renamed from source column OXYSTAT2 to canonical OXYSUP_HIGH per data-raw/registers/covariates/.",
       source_name = "OXYSTAT2"
     )
   )

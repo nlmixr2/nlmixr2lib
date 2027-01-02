@@ -25,8 +25,6 @@ Mulyukov_2026_brolucizumab_qsp <- function() {
     "deg_vr_aq",
     "deg_rvr_aq"
   )
-  paper_specific_parameters <- c("lvin")
-
   units <- list(
     time = "day",
     dosing = "mg (intravitreal injection into brol_vit)",
@@ -134,7 +132,7 @@ Mulyukov_2026_brolucizumab_qsp <- function() {
     lkd <- fixed(log(2070.5)); label("Single-site VEGF-brolucizumab dissociation constant Kd (pM)") # supplement 1 p9 Kd = 2070.5 pM; supplement 2 'Drug_Kd = 101*20.5'
 
     # VEGF synthesis in the retina; the mean of the three simulated rates
-    lvin <- fixed(log(17.5)); label("Retinal VEGF synthesis rate vin (fmol/day)") # Results 'mean (17.5 fmol/day)'; supplement 2 VEGF_prod = [3.7 17.5 31.3]
+    lksyn_vegf_retina <- fixed(log(17.5)); label("Retinal VEGF synthesis rate vin (fmol/day)") # Results 'mean (17.5 fmol/day)'; supplement 2 VEGF_prod = [3.7 17.5 31.3]
 
     # Ocular half-life of brolucizumab
     lthalf_brol <- fixed(log(4.4)); label("Ocular half-life of brolucizumab (day)") # supplement 1 p9 thalf_R = 4.4 day; supplement 2 'Drug_t12_R = 4.4'
@@ -211,12 +209,12 @@ Mulyukov_2026_brolucizumab_qsp <- function() {
     kon2 <- 2 * kon
     koff2 <- 2 * koff
 
-    vin <- exp(lvin)
+    ksyn_vegf_retina <- exp(lksyn_vegf_retina)
     cl_aq <- exp(lcl_aq)
 
     # Pre-dose VEGF steady state (createModel.m rules 31-35; EQ_unit = 1)
     eq_denom <- ps_rpe_v / (vol_vit * kel_v) + 1 + prpe_v / pilm_v
-    vegf_vit_ss <- vin / (vol_vit * kel_v) / eq_denom
+    vegf_vit_ss <- ksyn_vegf_retina / (vol_vit * kel_v) / eq_denom
     vegf_ret_ss <- vegf_vit_ss * (1 + kel_v / (sret / vol_vit * pilm_v))
     vegf_aq_ss <- vegf_vit_ss * vol_vit / cl_aq * kel_v
 
@@ -253,7 +251,7 @@ Mulyukov_2026_brolucizumab_qsp <- function() {
     rvr_off_aq <- koff2 * c_rvr_aq * vol_aq
 
     # Retina (supplement 1 p6 'ODEs', multiplied through by the volume)
-    d/dt(vegf_ret) <- -vr_on_ret + vr_off_ret + vin - ps_rpe_v * c_v_ret -
+    d/dt(vegf_ret) <- -vr_on_ret + vr_off_ret + ksyn_vegf_retina - ps_rpe_v * c_v_ret -
       ps_ilm_v * c_v_ret + ps_ilm_v * c_v_vit
     d/dt(brol_ret) <- -vr_on_ret + vr_off_ret - rvr_on_ret + rvr_off_ret -
       ps_rpe_r * c_r_ret - ps_ilm_r * c_r_ret + ps_ilm_r * c_r_vit

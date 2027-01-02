@@ -75,7 +75,7 @@ patients on 600 mg oral) and 7 patients with intraventricular shunts given
 | `lclint_max_exp_thalf` (t1/2 of induction) | 4.5 days = 108 h, fixed | Table 2 |
 | `lkm` (Km) | 3.35 mg/L, fixed | Table 2 |
 | `lke0` (Ke0) | 0.081 1/h | Table 2, footnote c |
-| `lppc` (PC) | 0.18 | Table 2, footnote c |
+| `lkp_csf` (PC) | 0.18 | Table 2, footnote c |
 | `cov_wt_vc`, `cov_wt_vh` | 1, fixed | Table 2, footnote a |
 | `cov_wt_clint_max`, `cov_wt_qh` | 0.75, fixed | Table 2, footnote b |
 | `addSd` (serum) | 0.2 mg/L | Table 2 |
@@ -83,7 +83,7 @@ patients on 600 mg oral) and 7 patients with intraventricular shunts given
 | `propSd_Ccsf` (CSF) | 0.5 | Table 2 |
 | `etalclint_max` | 20% CV, fixed | Table 2; Methods 'reasonable levels were set' |
 | `etalvc` | 20% CV, fixed | Table 2; Methods |
-| `etalppc` | 30% CV, fixed | Table 2; Methods |
+| `etalkp_csf` | 30% CV, fixed | Table 2; Methods |
 
 # Structural checks
 

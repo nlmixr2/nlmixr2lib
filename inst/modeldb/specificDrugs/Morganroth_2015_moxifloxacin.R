@@ -140,6 +140,8 @@ Morganroth_2015_moxifloxacin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("int_ddqtcf")
+
   ini({
     # ------------------------------------------------------------------
     # Typical-value PK driver (Morganroth 2015 Table 1 pooled NCA

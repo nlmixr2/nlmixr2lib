@@ -158,11 +158,11 @@ make_events <- function(cohort) {
 # as in the paper (pracma trapezoidal integration).
 daily_fauc <- function(sim) {
   sim |>
-    dplyr::select(id, time, Ccu) |>
+    dplyr::select(id, time, Cc_unbound) |>
     dplyr::arrange(id, time) |>
     dplyr::group_by(id) |>
     dplyr::mutate(
-      seg = (Ccu + dplyr::lead(Ccu)) / 2 * (dplyr::lead(time) - time),
+      seg = (Cc_unbound + dplyr::lead(Cc_unbound)) / 2 * (dplyr::lead(time) - time),
       day = floor(time / hours_per_day) + 1
     ) |>
     dplyr::filter(!is.na(seg), day <= 100) |>
@@ -198,7 +198,7 @@ two_dose <- cohort |>
 ev2 <- make_events(two_dose)
 
 sim2 <- rxode2::rxSolve(mod_sim, ev2, returnType = "data.frame")
-stopifnot(all(sim2$Ccu >= 0))
+stopifnot(all(sim2$Cc_unbound >= 0))
 
 pta2 <- pta_by_day(daily_fauc(sim2), cohort)
 from2 <- tidyr::expand_grid(
@@ -479,7 +479,7 @@ stopifnot(max(abs(auc_check$pct_error)) < 2)
   log-normal random effect (CV% 17.5 for omega 0.17, i.e. sqrt(exp(omega^2) - 1));
   the variances in `ini()` are the squared SDs. No correlations between random
   effects were reported, so the omega matrix is diagonal.
-* **Unbound fraction.** `fu = 0.07` and the unbound output `Ccu` are not part
+* **Unbound fraction.** `fu = 0.07` and the unbound output `Cc_unbound` are not part
   of the fitted model; they reproduce the paper's conversion for the PTA
   simulations.
 * **PTA simulation details not reported.** The within-stratum covariate

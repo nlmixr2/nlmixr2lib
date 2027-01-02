@@ -70,10 +70,10 @@ progression-free at day 42 (observed median PFS 7.07 months), the OS model the
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `d/dt(tumor_size) = kgl - kkill * exp(-res * t) * AUC_PTX * tumor_size` | -- | Supplementary Section S1a, Equation 1 |
-| `lkgl` | 1.03e-4 cm/h = 1.03e-3 mm/h, fixed | Table S4 (population, from Ojara 2023) |
+| `ltumor_lin_growth` | 1.03e-4 cm/h = 1.03e-3 mm/h, fixed | Table S4 (population, from Ojara 2023) |
 | `lkkill` | 2.30e-5 (umol/L*h)^-1 h^-1, fixed | Table S4; Results |
-| `lres` | 8.75e-4 1/h, fixed | Table S4; Results (0.021 1/day) |
-| `etalkgl`, `etalkkill`, `etalres` | 1.3689, 0.744769, 0.290521, fixed | Ojara 2023 Table 1 (via `Ojara_2023_paclitaxel_tgi`) |
+| `lkdecay_drug_effect` | 8.75e-4 1/h, fixed | Table S4; Results (0.021 1/day) |
+| `etaltumor_lin_growth`, `etalkkill`, `etalkdecay_drug_effect` | 1.3689, 0.744769, 0.290521, fixed | Ojara 2023 Table 1 (via `Ojara_2023_paclitaxel_tgi`) |
 | `kin = kin_ref * (1 + e_il6 * (IL6 - 2.57)) * smoking * stage` | -- | Supplementary Section S1e, Equation 5 (baseline tumor size term removed, Results) |
 | `d/dt(crp) = kin_basal + kin * slope * TS(t)/TS(0) - kout * crp` | -- | Results 'Linking Tumor Dynamics'; Figure 3 |
 | `crp(0) = (kin_basal + kin * slope) / kout` | -- | Methods (steady state at baseline) |
@@ -90,7 +90,7 @@ progression-free at day 42 (observed median PFS 7.07 months), the OS model the
 | `lt_median`, `sd_log_time` | 9.11, 0.906 | Table 3 |
 | `cov_crpday42_haz`, `cov_crpchange_haz` (PFS) | 0.109, -0.26 | Table 3 |
 | OS hazard, Equations 3-4 | -- | Results 'Overall Survival Model' |
-| `llam_haz`, `lalfa_haz` | 1.6e-5 1/h, 1.68 | Table 4 |
+| `lhaz_rate`, `lhaz_shape` | 1.6e-5 1/h, 1.68 | Table 4 |
 | `cov_crpday42_haz`, `cov_crpchange_haz`, `cov_tumsz_haz`, `cov_lmet_haz` (OS) | 0.781, -0.392, 0.491, 1.02 | Table 4 |
 | Landmark 1008 h | day 42 | Methods 2.2.2 |
 
@@ -121,7 +121,7 @@ checks_crp <- data.frame(
     "CRP half-life ln2 / kout (h)"
   ),
   Model = c(
-    100 * (1 - exp(-exp(th[["lres"]]) * 1008)),
+    100 * (1 - exp(-exp(th[["lkdecay_drug_effect"]]) * 1008)),
     exp(th[["lkin"]] + th[["lslope"]]),
     0.5 * exp(th[["lkin"]] + th[["lslope"]]),
     exp(th[["lkin_basal"]] - th[["lkout"]]),

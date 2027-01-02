@@ -1,0 +1,15 @@
+names:
+- sd_resid_low
+type: paper-named-param
+role: Log-scale residual standard deviation at low concentrations.
+example_models:
+- Gibiansky_2019_obinutuzumab.R
+- Gibiansky_2021_rituximab.R
+- Ide_2020_elotuzumab.R
+former_names:
+- name: sdl
+  now: sd_resid_low
+  models: 8
+  step: short-stems
+gloss: canonical log-scale residual standard deviation at low concentrations
+section: Paper-named mechanistic parameters

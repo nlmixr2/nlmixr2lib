@@ -50,10 +50,7 @@ Kloprogge_2015_artesunate <- function() {
   # Methods state "Plasma concentrations were converted into molar units and
   # modelled simultaneously as their natural logarithms"; the 1:1 molar
   # conversion of AS to DHA therefore needs no molecular-weight factor.
-  paper_specific_parameters <- c(
-    "ldur",
-    "logitfp"
-  )
+  paper_specific_parameters <- c("logitf_escape_first_pass")
 
   compartmentData <- list(
     depot = list(analyte = "artesunate", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -227,13 +224,13 @@ Kloprogge_2015_artesunate <- function() {
     # ---------------------------------------------------------------------
     lfdepot <- log(0.494)
     label("Absolute oral bioavailability of artesunate at the reference covariates (fraction)")  # Table 2 'F (%)' = 49.4 (%RSE 3.53); typical non-pregnant, non-acute patient of 46 kg
-    logitfp <- logit(0.171)
+    logitf_escape_first_pass <- logit(0.171)
     label("Logit of the first-pass fraction BIO, the share of the absorbed oral dose entering the circulation as artesunate (unitless)")  # Table 2 'BIO (%)' = 17.1 (%RSE 6.98); Figure 1 defines bio as 'fraction of dose absorbed as AS'
     lmtt <- log(0.407)
     label("Mean transit time of the oral absorption chain (h)")  # Table 2 'MTT (h)' = 0.407 (%RSE 7.24)
     lka <- log(1.57)
     label("First-order absorption rate constant out of the final transit compartment (1/h)")  # Table 2 'ka (h-1)' = 1.57 (%RSE 8.59)
-    ldur <- fixed(log(0.0167))
+    ldur_iv <- fixed(log(0.0167))
     label("Zero-order duration of the intravenous artesunate infusion (h)")  # Table 2 'DUR (h)' = 0.0167 (fixed); 1 min
 
     # ---------------------------------------------------------------------
@@ -334,14 +331,14 @@ Kloprogge_2015_artesunate <- function() {
     # dihydroartemisinin. Held on the logit scale so it cannot leave [0, 1],
     # following Bertrand_2011_S33138.R, which encodes the same
     # parent-presystemic-fraction construct.
-    fp <- expit(logitfp)
+    f_escape_first_pass <- expit(logitf_escape_first_pass)
 
     # ---------------------------------------------------------------------
     # Individual PK parameters with allometric weight scaling on 46 kg.
     # ---------------------------------------------------------------------
     mtt <- exp(lmtt + etalmtt)
     ka <- exp(lka + etalka)
-    dur_iv <- exp(ldur)
+    dur_iv <- exp(ldur_iv)
 
     vc <- exp(lvc) * (WT / 46)^cov_wt_vc
     q <- exp(lq + etalq) * (WT / 46)^cov_wt_cl
@@ -395,11 +392,11 @@ Kloprogge_2015_artesunate <- function() {
     d/dt(transit6) <-  ktr * transit5 - ktr * transit6
     d/dt(transit7) <-  ktr * transit6 - ka * transit7
 
-    d/dt(central) <- ka * fp * transit7 -
+    d/dt(central) <- ka * f_escape_first_pass * transit7 -
       kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
-    d/dt(central_dihydroart) <- ka * (1 - fp) * transit7 +
+    d/dt(central_dihydroart) <- ka * (1 - f_escape_first_pass) * transit7 +
       kel * central -
       kel_dihydroart * central_dihydroart -
       k12_dihydroart * central_dihydroart +

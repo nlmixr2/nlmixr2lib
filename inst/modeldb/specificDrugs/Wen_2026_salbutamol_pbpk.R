@@ -43,10 +43,7 @@ Wen_2026_salbutamol_pbpk <- function() {
   # sub_ layer naming is used by the authors' rat model Wen_2025_salbutamol_rat_pbpk.
   paper_specific_compartment_pattern <- c("^depot_lung_", "^elf_", "^epi_", "^sub_")
 
-  paper_specific_parameters <- c(
-    "lfuelf",
-    "lkdiss"
-  )
+  paper_specific_parameters <- c("lfu_elf", "lk_dissolution_lung", "fdep_bronchial", "fdep_bronchiolar")
 
   compartmentData <- list(
     depot_lung_bronchial = list(
@@ -103,7 +100,7 @@ Wen_2026_salbutamol_pbpk <- function() {
     lcl <- log(32.8); label("Plasma clearance CL (L/h)") # Table 3: Clearance 32.8 L/h (RSE 6.87%)
     lvc <- log(211); label("Volume of distribution V (L)") # Table 3: Volume of distribution 211 L (RSE 4.55%)
     lka_oral <- log(2.01); label("First-order absorption rate constant of the swallowed fraction ka (1/h)") # Table 3: ka 2.01 /h (RSE 31.9%)
-    lkdiss <- fixed(log(1000)); label("Dissolution rate constant from lung deposition depots into ELF kdiss (1/h)") # Table 3: kdiss 1000 /h FIX; Methods: 'fixed as 1000/h, assuming instantaneous dissolution'
+    lk_dissolution_lung <- fixed(log(1000)); label("Dissolution rate constant from lung deposition depots into ELF kdiss (1/h)") # Table 3: kdiss 1000 /h FIX; Methods: 'fixed as 1000/h, assuming instantaneous dissolution'
     logitfdepot_lung <- fixed(0); label("Logit of the total lung deposition fraction F1 (unitless)") # Table 3: F1 (lung) 0.500 FIX; logit(0.5) = 0
     lfdepot_oral <- fixed(log(0.418)); label("Oral bioavailability of the swallowed fraction F2 (fraction)") # Table 3: F2 (oral) 0.418 FIX
 
@@ -114,7 +111,7 @@ Wen_2026_salbutamol_pbpk <- function() {
 
     # Compound-specific parameters (Table 3, 'Compound-specific parameters').
     lbpr <- fixed(log(0.96)); label("Blood-to-plasma concentration ratio R (unitless)") # Table 3: B:P ratio 0.96 FIX
-    lfuelf <- fixed(log(0.74)); label("Fraction unbound in epithelial lining fluid (fraction)") # Table 3: fu_ELF 0.74 FIX
+    lfu_elf <- fixed(log(0.74)); label("Fraction unbound in epithelial lining fluid (fraction)") # Table 3: fu_ELF 0.74 FIX
     lfu <- fixed(log(0.65)); label("Fraction unbound in plasma (fraction)") # Table 3: fu 0.65 FIX
 
     # Pulmonary PK parameters (Table 3, 'Pulmonary PK parameters').
@@ -140,13 +137,13 @@ Wen_2026_salbutamol_pbpk <- function() {
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc)
     ka_oral <- exp(lka_oral)
-    kdiss <- exp(lkdiss)
+    k_dissolution_lung <- exp(lk_dissolution_lung)
     fdepot_lung <- expit(logitfdepot_lung + etalogitfdepot_lung)
     fdepot_oral <- exp(lfdepot_oral)
     fdep_alveolar <- 1 - fdep_bronchial - fdep_bronchiolar
 
     bpr <- exp(lbpr)
-    fuelf <- exp(lfuelf)
+    fu_elf <- exp(lfu_elf)
     fu <- exp(lfu)
     kpu_lung <- exp(lkpu_lung)
     peff <- exp(lpeff)
@@ -179,30 +176,30 @@ Wen_2026_salbutamol_pbpk <- function() {
 
     # Passive diffusion (Eqs 2-4): ELF -> epithelium, epithelium ->
     # interstitium, interstitium -> plasma.
-    j_elf_bronchial <- peff * a_elf_bronchial * (fuelf * elf_bronchial / v_elf_bronchial - epi_bronchial / v_epi_bronchial / kpu_lung)
+    j_elf_bronchial <- peff * a_elf_bronchial * (fu_elf * elf_bronchial / v_elf_bronchial - epi_bronchial / v_epi_bronchial / kpu_lung)
     j_epi_bronchial <- peff * a_epi_bronchial * (epi_bronchial / v_epi_bronchial / kpu_lung - sub_bronchial / v_sub_bronchial / kpu_lung)
     j_bld_bronchial <- q_bronchial * (bpr * sub_bronchial / v_sub_bronchial / kplung - Cc)
 
-    j_elf_bronchiolar <- peff * a_elf_bronchiolar * (fuelf * elf_bronchiolar / v_elf_bronchiolar - epi_bronchiolar / v_epi_bronchiolar / kpu_lung)
+    j_elf_bronchiolar <- peff * a_elf_bronchiolar * (fu_elf * elf_bronchiolar / v_elf_bronchiolar - epi_bronchiolar / v_epi_bronchiolar / kpu_lung)
     j_epi_bronchiolar <- peff * a_epi_bronchiolar * (epi_bronchiolar / v_epi_bronchiolar / kpu_lung - sub_bronchiolar / v_sub_bronchiolar / kpu_lung)
     j_bld_bronchiolar <- q_bronchiolar * (bpr * sub_bronchiolar / v_sub_bronchiolar / kplung - Cc)
 
-    j_elf_alveolar <- peff * a_elf_alveolar * (fuelf * elf_alveolar / v_elf_alveolar - epi_alveolar / v_epi_alveolar / kpu_lung)
+    j_elf_alveolar <- peff * a_elf_alveolar * (fu_elf * elf_alveolar / v_elf_alveolar - epi_alveolar / v_epi_alveolar / kpu_lung)
     j_epi_alveolar <- peff * a_epi_alveolar * (epi_alveolar / v_epi_alveolar / kpu_lung - sub_alveolar / v_sub_alveolar / kpu_lung)
     j_bld_alveolar <- q_alveolar * (bpr * sub_alveolar / v_sub_alveolar / kplung - Cc)
 
-    d/dt(depot_lung_bronchial) <- -kdiss * depot_lung_bronchial
-    d/dt(depot_lung_bronchiolar) <- -kdiss * depot_lung_bronchiolar
-    d/dt(depot_lung_alveolar) <- -kdiss * depot_lung_alveolar
+    d/dt(depot_lung_bronchial) <- -k_dissolution_lung * depot_lung_bronchial
+    d/dt(depot_lung_bronchiolar) <- -k_dissolution_lung * depot_lung_bronchiolar
+    d/dt(depot_lung_alveolar) <- -k_dissolution_lung * depot_lung_alveolar
     d/dt(depot_oral) <- -ka_oral * depot_oral
 
-    d/dt(elf_bronchial) <- kdiss * depot_lung_bronchial - j_elf_bronchial
+    d/dt(elf_bronchial) <- k_dissolution_lung * depot_lung_bronchial - j_elf_bronchial
     d/dt(epi_bronchial) <- j_elf_bronchial - j_epi_bronchial
     d/dt(sub_bronchial) <- j_epi_bronchial - j_bld_bronchial
-    d/dt(elf_bronchiolar) <- kdiss * depot_lung_bronchiolar - j_elf_bronchiolar
+    d/dt(elf_bronchiolar) <- k_dissolution_lung * depot_lung_bronchiolar - j_elf_bronchiolar
     d/dt(epi_bronchiolar) <- j_elf_bronchiolar - j_epi_bronchiolar
     d/dt(sub_bronchiolar) <- j_epi_bronchiolar - j_bld_bronchiolar
-    d/dt(elf_alveolar) <- kdiss * depot_lung_alveolar - j_elf_alveolar
+    d/dt(elf_alveolar) <- k_dissolution_lung * depot_lung_alveolar - j_elf_alveolar
     d/dt(epi_alveolar) <- j_elf_alveolar - j_epi_alveolar
     d/dt(sub_alveolar) <- j_epi_alveolar - j_bld_alveolar
 

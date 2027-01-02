@@ -118,6 +118,16 @@ Krippendorff_2012_zalutumumab_cyno <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "krecy_target",
+    "f_recy_cyno",
+    "f_kint_cyno",
+    "sfiviv",
+    "f_kint_drug",
+    "fold_ksyn_tumor",
+    "fold_kint_tumor"
+  )
+
   ini({
     # ---- PK backbone (Table 1; Lammerts van Bueren 2006 monkey model) ----
     lvc <- fixed(log(70)); label("Plasma volume Vpla (mL/kg)") # Table 1: V pla = 70 ml/kg
@@ -139,7 +149,7 @@ Krippendorff_2012_zalutumumab_cyno <- function() {
     mw <- fixed(148000); label("Antibody molecular weight MWmAbs (g/mol)") # Table 2: MWmAbs = 148000 Dalton (g/mol)
     f_recy_cyno <- fixed(4); label("Monkey multiplier on krecyRi (unitless)") # Table 2 footnote: krecyRi multiplied by 4 for monkeys
     f_kint_cyno <- fixed(0.25); label("Monkey multiplier on kdegR (unitless)") # Table 2 footnote: kdegR multiplied by 1/4 for monkeys
-    egf <- fixed(2.36e-3); label("Interstitial EGF concentration L (nM)") # Theoretical section, after Eq. 6: L = 2.36e-3 nM
+    conc_egf <- fixed(2.36e-3); label("Interstitial EGF concentration L (nM)") # Theoretical section, after Eq. 6: L = 2.36e-3 nM
     avogadro <- fixed(6.02e23); label("Avogadro constant Navo (1/mol)") # After Eq. 11: Navo = 6.02e23 1/mol
 
     # ---- Drug-receptor binding (zalutumumab) ----
@@ -195,12 +205,12 @@ Krippendorff_2012_zalutumumab_cyno <- function() {
     n_tumor <- frac_tumor * n_normal
 
     # Pre-treatment steady state of each cell type (Methods)
-    egf_term_n <- egf * kon_egf_h * kint_rl_n / (koff_egf_h + kint_rl_n)
-    egf_term_t <- egf * kon_egf_h * kint_rl_t / (koff_egf_h + kint_rl_t)
+    egf_term_n <- conc_egf * kon_egf_h * kint_rl_n / (koff_egf_h + kint_rl_n)
+    egf_term_t <- conc_egf * kon_egf_h * kint_rl_t / (koff_egf_h + kint_rl_t)
     r_ss_n <- ksyn_n / (kint_r_n * kdeg_int_h / (krecy_h + kdeg_int_h) + egf_term_n)
     r_ss_t <- ksyn_t / (kint_r_t * kdeg_int_h / (krecy_h + kdeg_int_h) + egf_term_t)
-    rl_ss_n <- kon_egf_h * egf * r_ss_n / (koff_egf_h + kint_rl_n)
-    rl_ss_t <- kon_egf_h * egf * r_ss_t / (koff_egf_h + kint_rl_t)
+    rl_ss_n <- kon_egf_h * conc_egf * r_ss_n / (koff_egf_h + kint_rl_n)
+    rl_ss_t <- kon_egf_h * conc_egf * r_ss_t / (koff_egf_h + kint_rl_t)
 
     target_normal(0) <- r_ss_n
     target_int_normal(0) <- kint_r_n * r_ss_n / (krecy_h + kdeg_int_h)
@@ -223,22 +233,22 @@ Krippendorff_2012_zalutumumab_cyno <- function() {
       (n_normal * bind_n + n_tumor * bind_t) * sf_unit * mw / 1e6
 
     # Eqs. 33-36 (normal cells)
-    d/dt(target_normal) <- ksyn_n - kon_egf_h * target_normal * egf - kon * target_normal * c_isf_nm +
+    d/dt(target_normal) <- ksyn_n - kon_egf_h * target_normal * conc_egf - kon * target_normal * c_isf_nm +
       koff_egf_h * complex_egf_normal + koff * complex_normal - kint_r_n * target_normal +
       krecy_h * target_int_normal
     d/dt(target_int_normal) <- kint_r_n * target_normal - krecy_h * target_int_normal -
       kdeg_int_h * target_int_normal
-    d/dt(complex_egf_normal) <- kon_egf_h * egf * target_normal - koff_egf_h * complex_egf_normal -
+    d/dt(complex_egf_normal) <- kon_egf_h * conc_egf * target_normal - koff_egf_h * complex_egf_normal -
       kint_rl_n * complex_egf_normal
     d/dt(complex_normal) <- bind_n - kint_drug * complex_normal
 
     # Eqs. 37-40 (tumour cells)
-    d/dt(target_tumor) <- ksyn_t - kon_egf_h * target_tumor * egf - kon * target_tumor * c_isf_nm +
+    d/dt(target_tumor) <- ksyn_t - kon_egf_h * target_tumor * conc_egf - kon * target_tumor * c_isf_nm +
       koff_egf_h * complex_egf_tumor + koff * complex_tumor - kint_r_t * target_tumor +
       krecy_h * target_int_tumor
     d/dt(target_int_tumor) <- kint_r_t * target_tumor - krecy_h * target_int_tumor -
       kdeg_int_h * target_int_tumor
-    d/dt(complex_egf_tumor) <- kon_egf_h * egf * target_tumor - koff_egf_h * complex_egf_tumor -
+    d/dt(complex_egf_tumor) <- kon_egf_h * conc_egf * target_tumor - koff_egf_h * complex_egf_tumor -
       kint_rl_t * complex_egf_tumor
     d/dt(complex_tumor) <- bind_t - kint_drug * complex_tumor
 

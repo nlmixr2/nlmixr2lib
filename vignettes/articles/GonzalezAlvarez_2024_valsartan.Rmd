@@ -107,7 +107,7 @@ multiplied by `Fsys`.
 | `Cp = X_cen / V_c` | n/a | Supplement, 'Plasma drug concentration' |
 | `lvc` (Vc/Fsys) | 25,120.7 mL | Table 5 |
 | `lkel`, `lk12`, `lk21` | 0.26753, 0.06743, 0.05925 1/h | Table 5 |
-| `fsys` | 0.39 | Table 7 |
+| `f_systemic_available` | 0.39 | Table 7 |
 | `lkt_jejunum` | 0.0056 1/min | Table 7; supplement 'Definition of terms' |
 | `radius`, `dflat` | 1.5 cm, 2 | Table 7; supplement 'Definition of terms' |
 | `v_stomach0`, `v_duodenum`, `ksec` | 300 mL, 50 mL, 1 mL/min | Table 3; Table 2; Section 2.3 |
@@ -115,10 +115,10 @@ multiplied by `Fsys`.
 | `cend_stomach` | 0.08 mg/mL | not printed; see Assumptions |
 | `thalf_ge` (GIS) | 8 min | Table 3; Section 2.3 |
 | `thalf_ge`, `_low`, `_supra` (in vivo) | 13, 15, 13 min | Table 7 |
-| `tcut`, `_low`, `_supra` | 600, 360, 600 min | Table 7; Section 3.2 |
+| `time_absorption_window`, `_low`, `_supra` | 600, 360, 600 min | Table 7; Section 3.2 |
 | `lpeff`, `_low`, `_supra` | 41.6, 47.0, 59.5 x 10^-4 cm/min | Table 7 |
-| GIS `lkpre`, `lzs`, `lzd`, `lzj` (three products each) | see model file | Table 4 |
-| In vivo `lkpre`, `lzs`, `lzd`, `lzj` (three products each) | see model file | Table 7 (Table 4 x 0.2, x 4, x 4, x 10) |
+| GIS `lkprecip_stomach`, `lcoef_dissolution_stomach`, `lcoef_dissolution_duodenum`, `lcoef_dissolution_jejunum` (three products each) | see model file | Table 4 |
+| In vivo `lkprecip_stomach`, `lcoef_dissolution_stomach`, `lcoef_dissolution_duodenum`, `lcoef_dissolution_jejunum` (three products each) | see model file | Table 7 (Table 4 x 0.2, x 4, x 4, x 10) |
 
 # In vitro GIS model (Figure 3)
 
@@ -375,7 +375,7 @@ every value of Tables 3, 4, 5 and 7. They found the following.
    would imply. No single factor fits all three products.
 3. **Quantities used but not given a value.** `Cend(s)`, the "final
    concentration in GIS stomach", appears in the precipitation term but
-   has no value. `tcut` ("total transit time in the absorption window")
+   has no value. `time_absorption_window` ("total transit time in the absorption window")
    appears in no equation. No pH is assigned to the duodenal and jejunal
    solubility. The resolutions are listed under Assumptions.
 
@@ -404,9 +404,9 @@ record.
   and jejunum use pH 6.8 (9.21 mg/mL), the pH of the GIS duodenal buffer.
   The pH 4.5 value is not used.
 - **`Cend(s)`** is not printed; it is set to the gastric solubility,
-  0.08 mg/mL. Because `kpre` is at most 4.8 x 10^-4 1/min in vivo and
+  0.08 mg/mL. Because `kprecip_stomach` is at most 4.8 x 10^-4 1/min in vivo and
   2.4 x 10^-3 1/min in vitro, its value has a negligible effect.
-- **`tcut`.** The paper calls `tcut` the total transit time in the
+- **`time_absorption_window`.** The paper calls `time_absorption_window` the total transit time in the
   absorption window, and Figure 2 marks it at the end of the jejunum, but
   it appears in no equation. The model switches absorption from both
   segments off for `t > tcut`.
@@ -434,7 +434,7 @@ record.
   coefficients of Table 4 were fitted and are left unfixed. The in vivo
   dissolution and precipitation coefficients of Table 7 are the Table 4
   values times the scaling factors 0.2, 4, 4 and 10, and are `fixed()`, as
-  are the literature and experimental inputs (`Peff`, `t1/2G`, `tcut`,
+  are the literature and experimental inputs (`Peff`, `t1/2G`, `time_absorption_window`,
   `Fsys`, `kt`, `R`, `DF`, volumes, secretion rates and solubilities).
 - **Other inconsistencies noted.** In Table 6 the rat absorption rate
   constant is higher for `VALS_BE/HCTZ_Low` (1.01 1/h) than for

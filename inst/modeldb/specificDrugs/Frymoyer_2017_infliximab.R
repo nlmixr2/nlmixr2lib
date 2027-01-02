@@ -48,7 +48,7 @@ Frymoyer_2017_infliximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ADA-negative)",
-      notes = "Power-of-coefficient effect on CL: CL_typ * 1.292^ADA_POS (i.e. +29.2% when ADA-positive). Source paper labels this covariate 'ATI' (antibodies to infliximab); renamed to canonical ADA_POS per covariate-columns.md.",
+      notes = "Power-of-coefficient effect on CL: CL_typ * 1.292^ADA_POS (i.e. +29.2% when ADA-positive). Source paper labels this covariate 'ATI' (antibodies to infliximab); renamed to canonical ADA_POS per data-raw/registers/covariates/.",
       source_name = "ATI"
     ),
     CONMED_IMMUNOMOD = list(
@@ -56,7 +56,7 @@ Frymoyer_2017_infliximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant immunomodulator)",
-      notes = "Power-of-coefficient effect on CL: CL_typ * 0.863^CONMED_IMMUNOMOD (i.e. -13.7% when on an immunomodulator). Composite of CONMED_AZA, CONMED_MP, and CONMED_MTX -- the source paper pools all three under the single 'IMM' indicator (Table 1 footnote: 'Concomitant immunomodulation refers to purine-analogue or methotrexate.'). Source paper labels this covariate 'IMM'; renamed to canonical CONMED_IMMUNOMOD per covariate-columns.md.",
+      notes = "Power-of-coefficient effect on CL: CL_typ * 0.863^CONMED_IMMUNOMOD (i.e. -13.7% when on an immunomodulator). Composite of CONMED_AZA, CONMED_MP, and CONMED_MTX -- the source paper pools all three under the single 'IMM' indicator (Table 1 footnote: 'Concomitant immunomodulation refers to purine-analogue or methotrexate.'). Source paper labels this covariate 'IMM'; renamed to canonical CONMED_IMMUNOMOD per data-raw/registers/covariates/.",
       source_name = "IMM"
     )
   )

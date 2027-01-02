@@ -57,9 +57,9 @@ Every parameter and ODE state is traced to Chang et al. (2019) and its Electroni
 | Liver vascular plasma and blood cells (portal inflows) | Eqs. 21-22 | Chang 2019 p. 12, Eqs. 21-22 |
 | `lkdeg` (endosomal degradation of unbound mAb) | `log(26.6)` 1/h (CV 12.7%; estimated in rat, fixed in other species) | Chang 2019 Table 3, p. 34 |
 | `lclup_brain` (brain capillary/BCSFB pinocytosis rate) | `log(0.03)` L/h/L (CV 38.2%; Discussion p. 16 notes 0.03047) | Chang 2019 Table 3, p. 34 |
-| `sigma_v_bcsfb` (BCSFB vascular reflection coefficient) | `0.9974` (CV 0.039%) | Chang 2019 Table 3, p. 34 |
+| `reflection_vascular_bcsfb` (BCSFB vascular reflection coefficient) | `0.9974` (CV 0.039%) | Chang 2019 Table 3, p. 34 |
 | `sigma_v_bbb` (BBB vascular reflection coefficient) | `1.0` (fixed; no paracellular entry across BBB) | Chang 2019 p. 6 |
-| `lclup` (peripheral tissue pinocytosis rate) | `fixed(log(0.55))` L/h/L | Chang 2019 p. 13 and Supp. Table 6 |
+| `lk_pinocytosis` (peripheral tissue pinocytosis rate) | `fixed(log(0.55))` L/h/L | Chang 2019 p. 13 and Supp. Table 6 |
 | `lfcrn` (endosomal free FcRn initial concentration) | `fixed(log(4.982e-5))` mol/L (49820 nM) | Chang 2019 pp. 12-13 and Supp. Table 6 |
 | `lf_lymph_node_flow` (lymph-node flow proportionality) | `fixed(log(9.1))` (unitless) | Chang 2019 pp. 12-13 and Supp. Table 6 |
 | `FR` (FcRn recycling fraction to vascular space) | `0.715` | Chang 2019 p. 12 and Supp. Table 6 |
@@ -109,8 +109,8 @@ mab_cols <- c(
   "plasma", "bcc", "lnode",
   paste0("vp_", c(organs, "brain")),
   paste0("bc_", c(organs, "brain")),
-  paste0("eu_", organs), paste0("eb_", organs), paste0("is_", organs),
-  "bbb_endo_u", "bbb_endo_b", "bcsfb_endo_u", "bcsfb_endo_b",
+  paste0(organs, "_endosome_unbound"), paste0(organs, "_endosome_bound"), paste0("is_", organs),
+  "bbb_endosome_unbound", "bbb_endosome_bound", "bcsfb_endosome_unbound", "bcsfb_endosome_bound",
   "is_brain", "brain_csf_lv", "brain_csf_tfv", "brain_csf_cm", "brain_csf_sas"
 )
 sim_cons$total_mab_nmol <- rowSums(sim_cons[, mab_cols])
@@ -119,8 +119,8 @@ sim_cons$pct_dose       <- 100 * sim_cons$total_mab_nmol / dose_rat_10
 # Expected initial FcRn amounts in BBB and BCSFB endosomes (rat V_br_e = 1.14e-5 L, SA ratio = 6.2)
 fcrn_bbb_init   <- 4.982e-5 * 1e9 * (6.2 / 7.2) * 1.14e-5
 fcrn_bcsfb_init <- 4.982e-5 * 1e9 * (1.0 / 7.2) * 1.14e-5
-sim_cons$bbb_fcrn_total   <- sim_cons$bbb_fcrn   + sim_cons$bbb_endo_b
-sim_cons$bcsfb_fcrn_total <- sim_cons$bcsfb_fcrn + sim_cons$bcsfb_endo_b
+sim_cons$bbb_fcrn_total   <- sim_cons$bbb_fcrn   + sim_cons$bbb_endosome_bound
+sim_cons$bcsfb_fcrn_total <- sim_cons$bcsfb_fcrn + sim_cons$bcsfb_endosome_bound
 
 stopifnot(
   max(abs(sim_cons$total_mab_nmol / dose_rat_10 - 1)) < 1e-5,

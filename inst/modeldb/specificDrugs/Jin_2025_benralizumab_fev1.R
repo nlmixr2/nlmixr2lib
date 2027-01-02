@@ -285,7 +285,7 @@ Jin_2025_benralizumab_fev1 <- function() {
 
     # Benralizumab treatment effect. Time-driven, not concentration-driven.
     lemax <- log(104);   label("Maximum benralizumab treatment effect on FEV1 (mL)")                 # Jin 2025 Resource 4, "Emax" = 104 (RSE 11%)
-    lt50  <- log(9.21);  label("Time to half of the maximum benralizumab FEV1 effect T50 (day)")     # Jin 2025 Resource 4, "T50" = 9.21 (RSE 14%)
+    lemax_t50  <- log(9.21);  label("Time to half of the maximum benralizumab FEV1 effect T50 (day)")     # Jin 2025 Resource 4, "T50" = 9.21 (RSE 14%)
 
     # Covariate effects.
     cov_sexf_rbase <- -0.09;   label("Log-scale effect of female sex on baseline FEV1; 8.6% (unitless)")           # Jin 2025 Resource 4, "Beta_FEVB (SEXF_1)" = -0.09 (RSE 16%)
@@ -339,8 +339,8 @@ Jin_2025_benralizumab_fev1 <- function() {
     # Driven by TIME, not by concentration, so it must be gated by the
     # treatment-arm indicator to reproduce the placebo profile.
     emaxi   <- exp(lemax + etalemax) * (EOS / 380)^cov_eos_emax
-    t50     <- exp(lt50)
-    drugeff <- emaxi * t / (t50 + t) * TRT_BENRALIZUMAB
+    emax_t50     <- exp(lemax_t50)
+    drugeff <- emaxi * t / (emax_t50 + t) * TRT_BENRALIZUMAB
 
     # --- Observation --------------------------------------------------------
     FEV1 <- rbase + plbeff + drugeff

@@ -64,7 +64,7 @@ Wang_2019_linezolid <- function() {
   # test once platelet count was in the model (dOFV -2.181, P > 0.05).
   # Four screened analytes -- globulin, the albumin/globulin ratio, mean
   # corpuscular hemoglobin and mean corpuscular hemoglobin concentration --
-  # have no canonical entry in inst/references/covariate-columns.md; because
+  # have no canonical entry in data-raw/registers/covariates/; because
   # they were not retained, no new canonical is minted for them here. They
   # are recorded with their dOFV values in population$covariate_screen below,
   # together with the four shock strata other than sepsis.

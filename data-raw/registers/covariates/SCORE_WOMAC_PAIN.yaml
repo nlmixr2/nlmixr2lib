@@ -27,6 +27,6 @@ notes: 'Reference: continuous. Wen 2022 centres each subscale at the median arm 
   FIXES the 0-10-per-item standardization and a dataset on another version must be
   converted with the factors above. In MBMA models record the grain (arm mean) and
   the centring constant in the per-model notes. The matching model outputs are `womacpain`
-  / `womacstiffness` / `womacfunction` in `compartment-names.md`.'
+  / `womacstiffness` / `womacfunction` in `data-raw/registers/compartments/`.'
 gloss: canonical for WOMAC osteoarthritis subscale scores on the 0-10-per-item scale
 section: Disease severity scores

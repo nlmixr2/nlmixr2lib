@@ -66,6 +66,8 @@ Seeger_2021_levofloxacin_ecoli_st58_static2mic <- function() {
     notes = "Supplementary Table S1 fit for ST58, static exposure at 2-fold MIC. The exposure-effect models were fitted by nonlinear regression in R (optim, Nelder-Mead then conjugate gradient) to the observations of all replicates pooled, so there is no between-replicate variability; residual variability is proportional. Across the three isolates the analysis used 43 static and 12 dynamic replicates (Methods 4.2); this isolate contributed 5 of the dynamic replicates (Supplementary Figure S1); its number of static replicates is not stated."
   )
 
+  paper_specific_compartments <- c("area_between_log_cfu_curves_fraction")
+
   ini({
     # Seeger 2021 Supplementary Table S1, Sequence type 58, column CLVX=2 MIC;
     # estimate [RSE, %].

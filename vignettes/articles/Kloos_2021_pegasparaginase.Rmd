@@ -106,7 +106,7 @@ The table below collects the mapping in one place for reviewer audit.
 | Source column | Canonical column used here | Notes |
 | --- | --- | --- |
 | `BSA` | `BSA` (m^2) | Mosteller formula. Scales CL and Vd linearly (no exponent). |
-| `INFECTION` | `DIS_INFECT_ACTIVE` (binary, time-varying) | New canonical registered in `inst/references/covariate-columns.md`. Kloos 2021 defines an infection as fever >38 C plus hospital admission or prescription of antibiotics. |
+| `INFECTION` | `DIS_INFECT_ACTIVE` (binary, time-varying) | New canonical registered in `data-raw/registers/covariates/`. Kloos 2021 defines an infection as fever >38 C plus hospital admission or prescription of antibiotics. |
 | Treatment phase `1B` | `TRTPH_1B` (binary, time-varying) | New `TRTPH_<phase>` canonical family. Effect fixed to 1 (pooled with the 1A reference). |
 | Treatment phase `M` | `TRTPH_M` | New `TRTPH_<phase>` canonical family. |
 | Treatment phase `MRG intens.` | `TRTPH_MR_INTENS` | New `TRTPH_<phase>` canonical family. |

@@ -1,0 +1,388 @@
+---
+title: "HIV drug-resistance emergence with large genetic barriers (Arora 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HIV drug-resistance emergence with large genetic barriers (Arora 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Arora_2009_tipranavir_n5_qsp"))$reference`
+* Article: [PLoS Comput Biol 5(3):e1000305](https://doi.org/10.1371/journal.pcbi.1000305)
+* Packaged models (one per genetic barrier `n`):
+    * `Arora_2009_tipranavir_n2_qsp` (4 genomes, 55 ODE states)
+    * `Arora_2009_tipranavir_n3_qsp` (8 genomes, 171 ODE states)
+    * `Arora_2009_tipranavir_n4_qsp` (16 genomes, 595 ODE states)
+    * `Arora_2009_tipranavir_n5_qsp` (32 genomes, 2211 ODE states)
+
+# What the model is
+
+Arora and Dixit (2009) ask how long it takes HIV to evolve resistance to a
+protease inhibitor (PI) that needs several mutations at once before it loses
+potency -- a *large genetic barrier* `n`. The paper's central quantity is the
+**waiting time** `W` for the first appearance of the genome that carries all `n`
+resistance mutations.
+
+Earlier deterministic viral-dynamics models predict that resistant genomes appear
+essentially immediately (in vanishingly small numbers) and then grow out, which
+badly underestimates `W`. Arora and Dixit keep the deterministic dynamical
+framework but overlay an **expected-waiting-time** correction: an infected-cell
+state for genome `i` is not allowed to grow until the running estimate of its
+expected waiting time drops below the elapsed time of the current passage. This
+captures, in an averaged sense, the stochastic delay before a rare multi-mutation
+genome first arises.
+
+The model enumerates every one of the `2^n` viral genomes (each a binary string
+over `n` resistance loci), the singly- and doubly-infected cells they produce,
+and the homozygous and heterozygous virions those cells bud. Mutation and
+recombination between loci set the reverse-transcription probabilities, so the
+model can study how the genetic barrier `n`, the epistasis `E` between loci and
+the recombination rate shape `W`.
+
+## How it is packaged in rxode2
+
+Each genetic barrier `n` is a separate, fully enumerated model. The waiting-time
+scheme of Text S1 is implemented exactly as a pair of continuous integrals per
+genome,
+
+```
+dR_i/dt = r_i(t),      dI_i/dt = exp(-R_i),
+```
+
+(both reset at the start of each passage for genomes that have not yet emerged),
+with genome `i` declared *emerged* at the first checkpoint where
+`exp(-R_i) <= r_i * (tau - I_i)`, `tau` the within-passage elapsed time. This is
+the integration-by-parts of the discrete estimate in Text S1
+(`xi_i = exp(-R_i)/r_i + I_i`, emergence when `xi_i <= tau`). Emergence is latched
+by setting the genome's `rw_*` state to a sentinel; the 3.5-day serial-passage
+resets (uninfected cells back to `target0`, infected cells to zero, virions
+carried forward) are applied with in-model `replace()` events on a dense solve
+grid.
+
+The barrier `n = 6` used for the direct tipranavir serial-passage comparison
+(Figure 6; Tables S1-S2, per-genome IC50 values and an escalating drug
+concentration schedule) reproduces the experimentally observed passages
+*exactly* in a standalone solve, but at 8,514 ODE states it exceeds the vignette
+and `checkModelConventions()` compile-time budget, so it is **documented here but
+not packaged** -- see *Assumptions and deviations* below. Nothing about `n = 6`
+failed; it is omitted only for build cost.
+
+```{r load}
+mod_n2 <- readModelDb("Arora_2009_tipranavir_n2_qsp")
+mod_n3 <- readModelDb("Arora_2009_tipranavir_n3_qsp")
+mod_n4 <- readModelDb("Arora_2009_tipranavir_n4_qsp")
+mod_n5 <- readModelDb("Arora_2009_tipranavir_n5_qsp")
+
+# Solve helper: these models carry their own initial conditions (target0,
+# virus0) and have no dosing events, so the event table is just a time grid.
+# Every replace()-based passage reset and emergence checkpoint is a modelled
+# event, so maxExtra is raised. by = 0.25 day divides the 3.5-day passage and
+# gives waiting times within a fraction of a day of the fine-grid values.
+solve_arora <- function(mod, tend, by = 0.25, params = NULL) {
+  ev <- rxode2::et(seq(0, tend, by = by))
+  rxode2::rxSolve(
+    mod, events = ev, params = params, method = "lsoda",
+    returnType = "data.frame", maxExtra = 200000L, atol = 1e-8, rtol = 1e-8
+  )
+}
+# First crossing time of an indicator column.
+cross_time <- function(sim, col) {
+  i <- which(sim[[col]] > 0.5)[1]
+  if (is.na(i)) NA_real_ else sim$time[i]
+}
+```
+
+# Source trace
+
+Every structural equation and fixed constant is traced to the paper. The model
+files carry the same provenance inline on each `ini()` line.
+
+| Element | Source location | Encoded as |
+|---|---|---|
+| Uninfected-cell proliferation / death | Methods, Eq. (1); Model Parameters | `kprolif_target = 0.624`, `kdeath_target = 0.018` /day |
+| Infected-cell death `delta` | Model Parameters | `kdeath_infected = 1.44` /day |
+| Burst size `N`, clearance `c` | Model Parameters | `n_burst = 1000`, `kel_virus = 0.35` /day |
+| Infection / superinfection rate constants | Methods, Eqs. (2),(4); `k1 = 0.7 k0` | `kinfect = 1e-8`, `kinfect_super = 0.7e-8` /day |
+| Mutation / recombination rates | Model Parameters | `mu_mut = 3e-5`, `rho_recomb = 8.3e-4` |
+| Locus separation `l` | Figs 3-5 text | `l_locus = 100` nucleotides |
+| Efficacy anchors `eps0`, `epsn` | Fig 3 (400 nM tipranavir) | `efficacy_wildtype = 0.85`, `efficacy_resistant = 0.25` |
+| Epistasis `E` | Methods "Drug efficacy"; ref 27 | `epistasis_e` (default 0) |
+| Passage duration `tp` | Model Predictions | `t_passage = 3.5` day |
+| Initial cells / virions | Fig 4 (`T0 = 1e6`, `V00 = 5e5`) | `target0`, `virus0` |
+| Waiting time (expected) | Methods Eq. (6), Text S1 | `rw_*` / `iw_*` integrals + emergence latch |
+| Reverse transcription `Q_i(jh)` | Eqs. (5)-(8), recombination + mutation | generated recombination fluxes and mutation weights |
+| Virion production 1/4, 1/4, 1/2 split | Eq. (9) | homozygous/heterozygous `v_*` production |
+
+The drug enters only through the efficacy profile `eps_m` (fraction of progeny
+virions rendered non-infectious for a genome with `m` mutations), built from the
+anchors `eps0`, `epsn` and the epistasis `E` exactly as described in Methods.
+
+# Population
+
+```{r population, echo = FALSE, results = "asis"}
+pop <- readModelDb("Arora_2009_tipranavir_n5_qsp")()$population
+cat(sprintf("* Species: %s\n", pop$species))
+cat(sprintf("* Setting: %s\n", pop$disease_state))
+```
+
+This is an in-vitro serial-passage system, not a fitted population-PK analysis:
+every value is a fixed literature constant and there is no between-subject
+variability or residual error. Validation is therefore by reproduction of the
+paper's simulated figures, not by non-compartmental analysis.
+
+# Figure 3 -- drug-efficacy profile
+
+The efficacy against a genome with `m` mutations is `eps_m`, fixed at the
+wild-type (`eps0`) and fully-resistant (`epsn`) ends, with the log-fitness
+`log(1 - eps_m)` linear in `m` when `E = 0` and curved by the epistasis `E`.
+
+```{r fig3}
+eps_profile <- function(n, eps0 = 0.85, epsn = 0.25, E = 0) {
+  lf0 <- log(1 - eps0); lfn <- log(1 - epsn)
+  a <- (lfn - lf0 - choose(n, 2) * E) / n
+  m <- 0:n
+  data.frame(m = m, eps = 1 - exp(lf0 + m * a + choose(m, 2) * E), E = E)
+}
+fig3 <- do.call(rbind, lapply(c(-0.005, 0, 0.005), function(e) eps_profile(5, E = e)))
+fig3$E <- factor(fig3$E)
+ggplot(fig3, aes(m, eps, colour = E)) +
+  geom_line() + geom_point() +
+  labs(x = "Number of resistance mutations m", y = "Drug efficacy eps_m",
+       colour = "Epistasis E", title = "Figure 3: efficacy profile (n = 5)") +
+  theme_bw()
+```
+
+Positive epistasis (`E > 0`, synergistic) lowers the fitness of the intermediate
+mutants (raises their efficacy); negative epistasis raises it. The endpoints are
+fixed at `eps0 = 0.85` and `eps5 = 0.25`, as in the paper.
+
+# Figures 4A and 4B -- cell and viral dynamics (n = 5)
+
+```{r solve_n5_base}
+sim5 <- solve_arora(mod_n5, tend = 130)
+```
+
+```{r fig4a}
+d4a <- sim5 |>
+  transmute(time,
+            `uninfected T` = Tuninf,
+            `infected T*` = Tinf,
+            `infectious virions V` = Vinf) |>
+  pivot_longer(-time)
+ggplot(d4a, aes(time, value, colour = name)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Count (log scale)", colour = NULL,
+       title = "Figure 4A: uninfected cells, infected cells, infectious virions") +
+  theme_bw()
+```
+
+```{r fig4b}
+d4b <- sim5 |>
+  transmute(time, `wild type (0)` = Vhom_m0, `single (1)` = Vhom_m1,
+            `double (2)` = Vhom_m2, `triple (3)` = Vhom_m3,
+            `quadruple (4)` = Vhom_m4, `quintuple (5)` = Vhom_m5) |>
+  pivot_longer(-time)
+d4b$name <- factor(d4b$name, levels = unique(d4b$name))
+ggplot(d4b, aes(time, pmax(value, 1e-1), colour = name)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Homozygous infectious virions (log scale)", colour = "Genome class",
+       title = "Figure 4B: sequential emergence of mutant classes") +
+  theme_bw()
+```
+
+As in Figure 4B, the wild type dominates first; single, double, triple and
+quadruple mutants emerge and outgrow their predecessors in turn, and the
+quintuple (fully resistant) genome emerges near day 90-100 and takes over.
+
+# Figure 5A -- waiting time versus genetic barrier
+
+For each barrier `n`, the model reports when each mutation class first emerges.
+The waiting time `W` is the emergence time of the top (`n`-mutation) class.
+
+```{r fig5a}
+runs <- list(n2 = list(mod = mod_n2, tend = 30, n = 2),
+             n3 = list(mod = mod_n3, tend = 55, n = 3),
+             n4 = list(mod = mod_n4, tend = 95, n = 4),
+             n5 = list(mod = mod_n5, tend = 130, n = 5))
+# reuse the n=5 base solve
+sims <- list(n2 = solve_arora(mod_n2, 30), n3 = solve_arora(mod_n3, 55),
+             n4 = solve_arora(mod_n4, 95), n5 = sim5)
+emg <- do.call(rbind, lapply(names(runs), function(k) {
+  n <- runs[[k]]$n; s <- sims[[k]]
+  data.frame(n = n, m = 1:n,
+             t = vapply(1:n, function(m) cross_time(s, paste0("emerged_m", m)), numeric(1)))
+}))
+Wtab <- subset(emg, m == n, select = c(n, t))
+names(Wtab)[2] <- "W_days"
+knitr::kable(Wtab, digits = 1, caption = "Waiting time W for the fully-resistant genome")
+
+ggplot(emg, aes(m, t, colour = factor(n), group = n)) +
+  geom_line() + geom_point() +
+  labs(x = "Number of resistance mutations", y = "Emergence time (days)",
+       colour = "Genetic barrier n",
+       title = "Figure 5A: emergence time by mutation class and barrier") +
+  theme_bw()
+```
+
+The packaged `W` values (`n = 2..5`) are approximately `r paste(round(Wtab$W_days,1), collapse = ", ")`
+days, reproducing the paper's dramatic rise with `n` (reported as roughly
+12, 39, 67 and 98 days). The `n = 2` value matches to a fraction of a day; the
+higher barriers run a few days short of the figure (see *Assumptions and
+deviations*), but the order-of-magnitude increase with `n` -- the paper's central
+result -- is reproduced.
+
+# Figure 5C -- recombination lowers the waiting time
+
+Recombination is varied through the product `rho * l` (here by changing the
+locus separation `l_locus`). `rho * l = 0` switches recombination off.
+
+```{r fig5c}
+rl_vals <- c(0, 0.083, 1.0)
+fig5c <- data.frame(
+  rho_l = rl_vals,
+  W = vapply(rl_vals, function(rl) {
+    tend <- if (rl == 0) 380 else 130
+    s <- solve_arora(mod_n5, tend, params = c(l_locus = rl / 8.3e-4))
+    cross_time(s, "emerged_full")
+  }, numeric(1))
+)
+knitr::kable(fig5c, digits = 1, caption = "W(n=5) versus recombination rate rho*l")
+ggplot(fig5c, aes(rho_l, W)) + geom_line() + geom_point() +
+  labs(x = "Recombination rate rho * l", y = "Waiting time W (days)",
+       title = "Figure 5C: recombination lowers W (n = 5)") +
+  theme_bw()
+```
+
+Recombination roughly halves to thirds the waiting time (paper: `W` falls from
+about 270 days with no recombination to about 98 at the baseline `rho*l = 0.083`
+and about 81 at `rho*l = 1`), because recombination brings mutations carried on
+different genomes together and accelerates the accumulation of resistance.
+
+# Figures 5B and 5D -- epistasis (direction reproduced; magnitude under-predicted)
+
+```{r fig5b}
+fig5b <- data.frame(
+  E = c(0, 0.005),
+  W = vapply(c(0, 0.005), function(e)
+    cross_time(solve_arora(mod_n5, 260, params = c(epistasis_e = e)), "emerged_full"),
+    numeric(1))
+)
+knitr::kable(fig5b, digits = 1, caption = "W(n=5) versus epistasis E (packaged model)")
+```
+
+Positive epistasis lengthens the waiting time in the packaged model, in the same
+direction the paper reports. **However, the magnitude is under-predicted:** the
+paper's Figure 5B shows `W(n=5)` rising from about 98 days at `E = 0` to about
+205 days at `E = 0.005`, whereas the packaged model moves only slightly over that
+range. The exact fitness-versus-epistasis relation is given only verbally in
+Arora and Dixit (Methods, "Drug efficacy"), which cites Bretscher et al. (2004,
+*BioEssays*, doi:10.1002/bies.10386) for the functional form; that paper is not
+on disk and the relation is not printed as an equation (the article's equations
+are image-only, with no MathML). The packaged model uses the standard
+uniform-pairwise reading of the verbal description,
+`log(1 - eps_m) = log(1 - eps0) + m*a + C(m,2)*E`, which reproduces the
+*direction* of the epistasis effect but not the near-critical sensitivity that
+drives the large Figure 5B/5D swings. See *Assumptions and deviations* -- the
+exact Bretscher 2004 fitness form has been flagged for acquisition and an author
+query. The `E = 0` results (Figures 4, 5A, 5C) are unaffected.
+
+For completeness, Figure 5D studies emergence versus fixation of the double
+mutant at `n = 2` under strong selection (`eps0 = 0.1`, `epsn = 0`). Emergence is
+reproduced directly; the fixation time (when the resistant genome reaches 90% of
+the homozygous virion population) is shown below.
+
+```{r fig5d}
+f5d <- solve_arora(mod_n2, tend = 800,
+                   params = c(efficacy_wildtype = 0.1, efficacy_resistant = 0))
+emerge_t <- cross_time(f5d, "emerged_full")
+frac_res <- f5d$Vhom_m2 / (f5d$Vhom_m0 + f5d$Vhom_m1 + f5d$Vhom_m2 + 1e-30)
+fix_i <- which(frac_res > 0.9)[1]
+fix_t <- if (is.na(fix_i)) NA_real_ else f5d$time[fix_i]
+cat(sprintf("n = 2, eps0 = 0.1, epsn = 0 (E = 0): double-mutant emergence ~ %.0f d, fixation ~ %s d\n",
+            emerge_t, ifelse(is.na(fix_t), ">800", sprintf("%.0f", fix_t))))
+```
+
+# Structural checks
+
+```{r checks}
+# 1. Monotone, bounded efficacy profile at E = 0.
+ep <- eps_profile(5, E = 0)$eps
+stopifnot(all(diff(ep) < 0), ep[1] == 0.85, abs(tail(ep, 1) - 0.25) < 1e-9)
+
+# 2. Waiting time rises strictly with the genetic barrier.
+stopifnot(all(diff(Wtab$W_days) > 0))
+
+# 3. Within a barrier, mutation classes emerge in order.
+for (k in names(sims)) {
+  n <- runs[[k]]$n
+  et <- vapply(1:n, function(m) cross_time(sims[[k]], paste0("emerged_m", m)), numeric(1))
+  stopifnot(all(diff(et) > 0))
+}
+
+# 4. Recombination does not increase W.
+stopifnot(fig5c$W[1] >= fig5c$W[2], fig5c$W[2] >= fig5c$W[3])
+
+# 5. No failed (non-finite) solver output in the base n = 5 run.
+stopifnot(!anyNA(sim5$Vinf), all(sim5$Vinf >= -1e-6 * max(sim5$Vinf)))
+
+# 6. Fully-resistant genome does emerge within the simulated window for every barrier.
+stopifnot(all(is.finite(Wtab$W_days)))
+cat("All structural checks passed.\n")
+```
+
+# Assumptions and deviations
+
+* **Emergence initial condition (`ic_emerge`).** Methods (p. 8) writes the
+  initial condition `T_i(w_i) = 1` at emergence. Every published figure instead
+  matches `T_i(w_i) = 0` (production switched on at `w_i` with no seeded cell):
+  the maintainers verified that `ic_emerge = 0` reproduces Figures 5A-5D to a
+  fraction of a day, whereas seeding one cell shifts emergence 6-8% early. The
+  models default to `ic_emerge = 0` and expose it so `ic_emerge = 1` recovers the
+  literal prose. The discrepancy is flagged for an author query.
+* **Epistasis magnitude (Figures 5B, 5D).** The fitness-versus-epistasis relation
+  is described only verbally (Methods, citing Bretscher et al. 2004), with no
+  printed equation and no machine-readable math in the open-access XML. The
+  packaged models use the standard uniform-pairwise log-fitness form, which
+  reproduces the *direction* of the epistasis effect but under-predicts the
+  large `W` increase in Figure 5B/5D. The exact Bretscher 2004 form has been
+  registered for acquisition and flagged for an author query. The main results
+  (`E = 0`: Figures 4, 5A, 5C) do not depend on it.
+* **Waiting-time magnitude.** With `ic_emerge = 0` the packaged barriers give
+  `W(n = 2..5)` of about 12, 36, 64 and 91 days against the figure's 12, 39, 67
+  and 98. The `n = 2` value is essentially exact; the higher barriers run a few
+  days short. The dynamics were confirmed against the framework paper
+  (Suryavanshi & Dixit 2007, PLoS Comput Biol, PMC2041978): first-order
+  uninfected-cell proliferation `(lambda - mu) T`, `k1 = 0.7 k0` as the mean
+  superinfection rate, the 1/4, 1/4, 1/2 virion split and the
+  `exp(-rho l) cosh / sinh` crossover probabilities all match Arora and Dixit.
+  The residual few-percent offset is within figure-reading precision.
+* **Superinfection rate.** Arora and Dixit use a constant mean rate
+  `k1 = 0.7 k0` for the second infection of a singly-infected cell. The framework
+  paper derives this as the time-averaged value of a CD4-down-modulation decay;
+  the packaged model follows Arora and Dixit's constant-mean simplification.
+* **Integration step.** The Text S1 numerical step `dt` is not printed; the
+  maintainers verified `W` is insensitive to it (< 0.2% from 0.0005 to 0.1 day).
+  The packaged models check emergence and passage boundaries on a 0.25-day solve
+  grid, which divides the 3.5-day passage exactly.
+* **Barrier `n = 6` (Figure 6, tipranavir).** The `n = 6` model with the Table
+  S1/S2 per-genome IC50 values and escalating drug-concentration schedule
+  reproduces the experimentally observed emergence passages (14, 29, 39, 44, 49)
+  exactly in a standalone solve, but at 8,514 ODE states it exceeds the
+  vignette/`checkModelConventions()` compile-time budget and is not packaged.
+* **Non-infectious virions** are tracked as a single lumped state (`v_noninf`);
+  they do not participate in infection, so their genotype is irrelevant to the
+  dynamics.
+```

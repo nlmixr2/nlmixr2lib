@@ -69,6 +69,20 @@ LiemMoolenaar_2011_scopolamine <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lintercept_hr",
+    "lintercept_spv",
+    "lintercept_tracking",
+    "lintercept_vasext",
+    "lintercept_bodysway",
+    "lintercept_vasalert",
+    "lintercept_vasint",
+    "lintercept_smoothpursuit",
+    "lintercept_vashigh",
+    "lintercept_tapping",
+    "time_slope_tapping"
+  )
+
   ini({
     # =================================================================
     # PK structural parameters (Liem-Moolenaar 2011 Table 2)

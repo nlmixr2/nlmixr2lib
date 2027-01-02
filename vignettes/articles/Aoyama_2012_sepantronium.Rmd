@@ -501,7 +501,7 @@ knitr::kable(
   `MEL` (not `MM`) to disambiguate from the existing canonical `MM`
   column for active multiple myeloma; the Aoyama 2012 paper's `MM`
   abbreviation denotes malignant (unresectable) melanoma, NOT multiple
-  myeloma. See `inst/references/covariate-columns.md` for the full
+  myeloma. See `data-raw/registers/covariates/` for the full
   entries.
 
 - **CRPC vs HRPC nomenclature.** The Aoyama 2012 trial cohort is

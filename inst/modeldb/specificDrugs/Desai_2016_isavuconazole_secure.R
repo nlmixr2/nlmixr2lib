@@ -72,8 +72,8 @@ Desai_2016_isavuconazole_secure <- function() {
     # the Weibull form was chosen over first-order absorption on a drop in
     # objective function value of more than 1,000 points.
     lkamax <- log(1.08); label("Weibull-absorption asymptotic maximum absorption rate; KAMAX (1/h)") # Desai 2016 Table 5: theta_5 (KAMAX) = 1.08 1/h
-    lra    <- log(0.72); label("Weibull-absorption rate-scaling parameter; RA (1/h)")                # Desai 2016 Table 5: theta_6 (RA) = 0.72 1/h
-    lgam1  <- log(4.88); label("Weibull-absorption shape parameter; GAM1 (unitless)")                # Desai 2016 Table 5: theta_7 (GAM1) = 4.88
+    lrate_weibull    <- log(0.72); label("Weibull-absorption rate-scaling parameter; RA (1/h)")                # Desai 2016 Table 5: theta_6 (RA) = 0.72 1/h
+    lshape_weibull  <- log(4.88); label("Weibull-absorption shape parameter; GAM1 (unitless)")                # Desai 2016 Table 5: theta_7 (GAM1) = 4.88
 
     # Absolute bioavailability, fixed (not estimated) at 1 on the strength of
     # prior noncompartmental analyses in healthy subjects. Applies to the p.o.
@@ -117,8 +117,8 @@ Desai_2016_isavuconazole_secure <- function() {
     etalcl_pt ~ 0.32921  # Desai 2016 Table 5 Variability: 'CL (patients)' = 62.44% CV; omega^2 = log(1 + 0.6244^2)
     etalvp    ~ 0.09622  # Desai 2016 Table 5 Variability: 'V p' = 31.78% CV; omega^2 = log(1 + 0.3178^2)
     etalq     ~ 0.21590  # Desai 2016 Table 5 Variability: 'Q' = 49.09% CV; omega^2 = log(1 + 0.4909^2)
-    etalra    ~ 0.15008  # Desai 2016 Table 5 Variability: 'RA' = 40.24% CV; omega^2 = log(1 + 0.4024^2)
-    etalgam1  ~ 0.18974  # Desai 2016 Table 5 Variability: 'GAM1' = 45.71% CV; omega^2 = log(1 + 0.4571^2)
+    etalrate_weibull    ~ 0.15008  # Desai 2016 Table 5 Variability: 'RA' = 40.24% CV; omega^2 = log(1 + 0.4024^2)
+    etalshape_weibull  ~ 0.18974  # Desai 2016 Table 5 Variability: 'GAM1' = 45.71% CV; omega^2 = log(1 + 0.4571^2)
 
     # Residual error. Desai 2016 Methods: 'The Ln-Ln transformations of both
     # the output equation in the model and the data were used to stabilize the
@@ -151,8 +151,8 @@ Desai_2016_isavuconazole_secure <- function() {
 
     # Weibull absorption parameters.
     kamax <- exp(lkamax)
-    ra    <- exp(lra + etalra)
-    gam1  <- exp(lgam1 + etalgam1)
+    rate_weibull    <- exp(lrate_weibull + etalrate_weibull)
+    shape_weibull  <- exp(lshape_weibull + etalshape_weibull)
 
     # Micro-constants. Kcp and Kpc of the paper's equation system.
     kel <- cl / vc
@@ -166,7 +166,7 @@ Desai_2016_isavuconazole_secure <- function() {
     # otherwise propagate NaN through the whole system; same pattern as
     # Cirincione_2017_exenatide.R and the sibling Desai_2016_isavuconazole.R.
     wb <- 0.0
-    if (tad(depot) >= 0.0) wb <- kamax * (1 - exp(-(ra * tad(depot))^gam1))
+    if (tad(depot) >= 0.0) wb <- kamax * (1 - exp(-(rate_weibull * tad(depot))^shape_weibull))
 
     # Desai 2016 p. 5484, three-ODE structural model.
     d/dt(depot)       <- -wb * depot

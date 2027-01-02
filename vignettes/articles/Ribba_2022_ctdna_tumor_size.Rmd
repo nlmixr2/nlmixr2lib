@@ -41,7 +41,7 @@ mod_joint <- rxode2::rxode(readModelDb("Ribba_2022_ctdna_sld_joint"))
 |---|---|---|---|
 | Eq. 1 on ctDNA | `Ribba_2022_ctdna` | log10 ctDNA (MMPM) | growth + decay rate, both IIVs, constant residual error |
 | Eq. 1 on tumor size | `Ribba_2022_sld` | SLD (mm) | growth + decay rate, both IIVs, combined residual error |
-| Eq. 2, coupled | `Ribba_2022_ctdna_sld_joint` | both | `zeta` and its IIV only; everything else fixed to the two fits above |
+| Eq. 2, coupled | `Ribba_2022_ctdna_sld_joint` | both | `ratio_kse_ctdna_sld` and its IIV only; everything else fixed to the two fits above |
 
 The paper is typed as a *Perspective*, but the three fits above are
 original modeling work on original (Roche-held) individual patient data,
@@ -55,7 +55,7 @@ to SLD):
 $$y(t) = y_0 \left( e^{-k_s t} + e^{k_g t} - 1 \right)$$
 
 Ribba 2022 Eq. 2 (joint model). The ctDNA decay exponent is *not* free:
-it is the SLD decay rate scaled by the link parameter `zeta`, which is
+it is the SLD decay rate scaled by the link parameter `ratio_kse_ctdna_sld`, which is
 what couples the two endpoints.
 
 $$\mathrm{SLD}(t) = \mathrm{SLD}_0 \left( e^{-k_{sT} t} + e^{k_{gT} t} - 1 \right)$$
@@ -146,8 +146,8 @@ table. Nothing in these models comes from outside the paper.
 | `Ribba_2022_sld` | `omega_ksT` -> `etalkse` | 1.64 (RSE 15.4%) -> 2.6896 | Appendix tumor-size table |
 | `Ribba_2022_sld` | `addSd` additive error (mm) | 0.65 (RSE 28.1%) | Appendix tumor-size table |
 | `Ribba_2022_sld` | `propSd` proportional error | 0.08 (RSE 7.1%) | Appendix tumor-size table |
-| `Ribba_2022_ctdna_sld_joint` | `zeta` link parameter | 1.94 (RSE 37.3%) | Appendix joint-model table |
-| `Ribba_2022_ctdna_sld_joint` | `omega_zeta` -> `etalzeta` | 0.86 (RSE 35.0%) -> 0.7396 | Appendix joint-model table |
+| `Ribba_2022_ctdna_sld_joint` | `ratio_kse_ctdna_sld` link parameter | 1.94 (RSE 37.3%) | Appendix joint-model table |
+| `Ribba_2022_ctdna_sld_joint` | `omega_zeta` -> `etalratio_kse_ctdna_sld` | 0.86 (RSE 35.0%) -> 0.7396 | Appendix joint-model table |
 | `Ribba_2022_ctdna_sld_joint` | `addSd_ctdna` (log10) | 0.024 (RSE 6.25%) | Appendix joint-model table |
 | `Ribba_2022_ctdna_sld_joint` | `addSd_TS` (mm) | 7.91 (RSE 5.07%) | Appendix joint-model table |
 | `Ribba_2022_ctdna_sld_joint` | all other population parameters | FIXED to the two single-endpoint fits | Appendix, joint-model paragraph |
@@ -162,7 +162,7 @@ squared (for example `1.02^2 = 1.0404`).
 | Term | Units | Check |
 |---|---|---|
 | `kge_ctdna * t`, `kse_ctdna * t` | (1/day) * day = dimensionless | exponent must be dimensionless -- OK |
-| `zeta * kse` | dimensionless * (1/day) = 1/day | `zeta` is a pure ratio of two rate constants -- OK |
+| `zeta * kse` | dimensionless * (1/day) = 1/day | `ratio_kse_ctdna_sld` is a pure ratio of two rate constants -- OK |
 | `growth_ctdna`, `shrink_ctdna`, `rbase_ctdna`, `ctdna` | log10(MMPM) | all four share one scale, so the sum `growth + shrink - rbase` is well formed -- OK |
 | `addSd` (ctDNA model) | log10(MMPM) | additive error on a log10 observable -- OK |
 | `growth`, `shrink`, `TUM_SLD`, `TS` | mm | -- OK |
@@ -409,7 +409,7 @@ The paper's claim for the joint model is qualitative but specific: it
 model's random-effects structure, so it can be checked directly. The two
 endpoints share the decay rate `kse` (through `kse_ctdna = zeta * kse`)
 but have **independent** growth rates and an independent random effect
-on `zeta`, which is precisely what allows discordant profiles.
+on `ratio_kse_ctdna_sld`, which is precisely what allows discordant profiles.
 
 ```{r joint-sim}
 ev_joint <- make_events(tibble::tibble(dvid = 1L))
@@ -535,7 +535,7 @@ paper reports no NCA of its own to compare against.
   Appendix: "We assumed no correlation between the random effects
   associated to the two parameters." Both single-endpoint models
   therefore use diagonal omega matrices, and the joint model adds only
-  the independent `etalzeta`.
+  the independent `etalratio_kse_ctdna_sld`.
 - **Publication-year skew.** The DOI, journal volume (13) and the Europe PMC
   record all say 2022, while the Frontiers citation block on page 1
   says 2023 (the article was accepted 01 December 2022 and published

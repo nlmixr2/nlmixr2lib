@@ -95,6 +95,8 @@ Coutinho_2025_itraconazole_ivivc <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkdiss_nonsink_fast", "lkdiss_nonsink_medium", "lkdiss_nonsink_slow", "lvdiss")
+
   ini({
     # Disposition, fitted to the oral-solution mean profile in Phoenix NLME
     # (MLE object), 'Oral Solution Disposition Model and Parameters'.

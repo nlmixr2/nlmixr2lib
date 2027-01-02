@@ -54,6 +54,8 @@ Suri_2019_brentuximab_pn <- function() {
     notes = "Grade 2 or worse peripheral neuropathy included peripheral sensory and motor neuropathy, paresthesia, hypoesthesia, polyneuropathy, muscular weakness and demyelinating polyneuropathy (CTCAE). ADC AUC/time was a significant predictor (P = 0.004); MMAE AUC/time was not (Figure S1c), so no MMAE-driven PN model exists. Events occurring from the first dose until 30 days after the last dose of frontline therapy."
   )
 
+  paper_specific_parameters <- c("b0_pn")
+
   ini({
     # ==================================================================
     # Provenance: DIGITISED FROM FIGURE 4b, not read from text or a table;

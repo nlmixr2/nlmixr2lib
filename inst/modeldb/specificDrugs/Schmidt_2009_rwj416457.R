@@ -88,13 +88,15 @@ Schmidt_2009_rwj416457 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("k_persister_susceptible", "lninit", "lk_susceptible_persister")
+
   ini({
     # =================================================================
     # Bacterial growth, death, and subpopulation transfer (Schmidt 2009
     # Table 1; the model equations are stated in Materials and Methods
     # 'Mathematical modeling', Eqs 1-3).
     # =================================================================
-    lks   <- log(1.19);   label("Log growth-rate constant ks (1/h)")                    # Table 1: ks = 1.19 +/- 0.061
+    lkgrow   <- log(1.19);   label("Log growth-rate constant ks (1/h)")                    # Table 1: ks = 1.19 +/- 0.061
     lkkill <- log(1.65);   label("Log maximum drug-induced kill-rate constant kmax (1/h)") # Table 1: kmax = 1.65 +/- 0.065
 
     # EC50 is the only structural parameter that differs between the two
@@ -108,26 +110,26 @@ Schmidt_2009_rwj416457 <- function() {
     # assumed to be constant." Their between-experiment IIVs are still
     # estimated, however -- see the variance block below.
     lpopmax <- fixed(log(3.39e9));  label("Log maximum bacterial population Nmax; from growth control (CFU/mL)") # Table 1: Nmax FIXED to 3.39e9
-    ldgs  <- fixed(log(0.24));    label("Log growth-onset delay-rate dgs; from growth control (1/h)")          # Table 1: dgs FIXED to 0.24
+    lkdecay_growth_delay  <- fixed(log(0.24));    label("Log growth-onset delay-rate dgs; from growth control (1/h)")          # Table 1: dgs FIXED to 0.24
 
     # dks is estimated in the joint fit
-    ldks  <- log(0.50);   label("Log kill-onset delay-rate dks (1/h)")                  # Table 1: dks = 0.50 +/- 0.049
+    lkdecay_kill_delay  <- log(0.50);   label("Log kill-onset delay-rate dks (1/h)")                  # Table 1: dks = 0.50 +/- 0.049
 
     # Persister-pool transfer rates. Schmidt 2009 fixes kps to 0
     # (reference 22) because the experimental data did not identify a
     # back-transfer rate; kps therefore stays in linear scale so the
     # zero value can be encoded exactly.
-    lksp  <- log(0.004);  label("Log susceptible-to-persister transfer rate ksp (1/h)") # Table 1: ksp = 0.004 +/- 0.002
-    kps   <- fixed(0);    label("Persister-to-susceptible transfer rate kps; 0 per Schmidt 2009 ref 22 (1/h)")
+    lk_susceptible_persister  <- log(0.004);  label("Log susceptible-to-persister transfer rate ksp (1/h)") # Table 1: ksp = 0.004 +/- 0.002
+    k_persister_susceptible   <- fixed(0);    label("Persister-to-susceptible transfer rate kps; 0 per Schmidt 2009 ref 22 (1/h)")
 
     # Natural-death rate of both pools (estimated from the growth-control
     # fit and then held fixed in the joint fit).
-    lkd   <- fixed(log(0.015));   label("Log natural death-rate kd; from growth control (1/h)")  # Table 1: kd FIXED to 0.015
+    lkdeath   <- fixed(log(0.015));   label("Log natural death-rate kd; from growth control (1/h)")  # Table 1: kd FIXED to 0.015
 
     # Initial fraction of the inoculum in the susceptible pool F (the
     # rest 1-F seeds the persister pool). Logit-transformed to keep F in
     # (0,1) at simulation time.
-    logitf <- log(0.83 / (1 - 0.83)); label("Logit-transformed initial susceptible fraction F; F=0.83 (unitless)") # Table 1: F = 0.83 +/- 0.023
+    logitfsen <- log(0.83 / (1 - 0.83)); label("Logit-transformed initial susceptible fraction F; F=0.83 (unitless)") # Table 1: F = 0.83 +/- 0.023
 
     # First-order antibiotic loss from the MHB medium. For RWJ-416457
     # the published drug-stability assay shows ~10% degradation over 24 h
@@ -150,10 +152,10 @@ Schmidt_2009_rwj416457 <- function() {
     # convention; the bootstrap column in Table 1 prints the matching SD
     # (sqrt(omega^2)) which is how each value below was checked.
     # =================================================================
-    etalks    ~ 0.013   # Table 1: eta(ks)   = 0.013 +/- 0.005 (bootstrap SD 0.11 ~ sqrt(0.013))
+    etalkgrow    ~ 0.013   # Table 1: eta(ks)   = 0.013 +/- 0.005 (bootstrap SD 0.11 ~ sqrt(0.013))
     etalpopmax  ~ 0.219   # Table 1: eta(Nmax) = 0.219 +/- 0.082 (bootstrap SD 0.51 ~ sqrt(0.219))
-    etaldgs   ~ 0.184   # Table 1: eta(dgs)  = 0.184 +/- 0.071 (bootstrap SD 0.43 ~ sqrt(0.184))
-    etaldks   ~ 0.079   # Table 1: eta(dks)  = 0.079 +/- 0.029 (bootstrap SD 0.26 ~ sqrt(0.079))
+    etalkdecay_growth_delay   ~ 0.184   # Table 1: eta(dgs)  = 0.184 +/- 0.071 (bootstrap SD 0.43 ~ sqrt(0.184))
+    etalkdecay_kill_delay   ~ 0.079   # Table 1: eta(dks)  = 0.079 +/- 0.029 (bootstrap SD 0.26 ~ sqrt(0.079))
 
     # =================================================================
     # Residual error. Schmidt 2009 fits a "log error model" (Data
@@ -172,43 +174,43 @@ Schmidt_2009_rwj416457 <- function() {
 
   model({
     # ---- Back-transform structural parameters from the log scale ----
-    ks    <- exp(lks   + etalks)
+    kgrow    <- exp(lkgrow   + etalkgrow)
     kmax  <- exp(lkkill)
     ec50  <- exp(lec50)
     popmax  <- exp(lpopmax + etalpopmax)
-    dgs   <- exp(ldgs  + etaldgs)
-    dks   <- exp(ldks  + etaldks)
-    ksp   <- exp(lksp)
-    kd    <- exp(lkd)
-    fsusc <- expit(logitf)   # back-transform logit -> initial susceptible fraction
+    kdecay_growth_delay   <- exp(lkdecay_growth_delay  + etalkdecay_growth_delay)
+    kdecay_kill_delay   <- exp(lkdecay_kill_delay  + etalkdecay_kill_delay)
+    k_susceptible_persister   <- exp(lk_susceptible_persister)
+    kdeath    <- exp(lkdeath)
+    fsusc <- expit(logitfsen)   # back-transform logit -> initial susceptible fraction
     ninit <- exp(lninit)
 
     # ---- Time-varying turn-on terms for growth and killing ----
     # Schmidt 2009 Eqs 2-3: growth and drug-induced killing each ramp
     # from 0 -> 1 via (1 - exp(-d*t)) to model the observed initial
     # lag phase before either process becomes effective.
-    delay_growth <- 1 - exp(-dgs * t)
-    delay_kill   <- 1 - exp(-dks * t)
+    delay_growth <- 1 - exp(-kdecay_growth_delay * t)
+    delay_kill   <- 1 - exp(-kdecay_kill_delay * t)
 
     # ---- Logistic carrying-capacity factor (plat in (0,1)) ----
-    ntot <- bact_susceptible + bact_persister
-    plat <- 1 - ntot / popmax
+    n_total <- bact_susceptible + bact_persister
+    plat <- 1 - n_total / popmax
 
     # ---- Emax drug-induced killing of the susceptible subpopulation ----
     kill <- kmax * central / (ec50 + central) * delay_kill
 
     # ---- Susceptible pool (Schmidt 2009 Eq 2) ----
-    d/dt(bact_susceptible) <- ks  * plat * delay_growth * bact_susceptible -
-                              kd  * bact_susceptible -
-                              ksp * bact_susceptible +
-                              kps * bact_persister -
+    d/dt(bact_susceptible) <- kgrow  * plat * delay_growth * bact_susceptible -
+                              kdeath  * bact_susceptible -
+                              k_susceptible_persister * bact_susceptible +
+                              k_persister_susceptible * bact_persister -
                               kill * bact_susceptible
 
     # ---- Persister pool (Schmidt 2009 Eq 3) ----
     # Insusceptible to the antibiotic; only S<->P transfer and natural death apply.
-    d/dt(bact_persister)   <- ksp * bact_susceptible -
-                              kps * bact_persister -
-                              kd  * bact_persister
+    d/dt(bact_persister)   <- k_susceptible_persister * bact_susceptible -
+                              k_persister_susceptible * bact_persister -
+                              kdeath  * bact_persister
 
     # ---- Antibiotic concentration in the MHB medium (first-order) ----
     # The central state numerically equals the broth concentration (no
@@ -223,7 +225,7 @@ Schmidt_2009_rwj416457 <- function() {
     bact_persister(0)   <- ninit * (1 - fsusc)
 
     # ---- Observation: log10 of total viable count ----
-    log_cfu <- log10(ntot)
+    log_cfu <- log10(n_total)
     log_cfu ~ add(addSd)
   })
 }

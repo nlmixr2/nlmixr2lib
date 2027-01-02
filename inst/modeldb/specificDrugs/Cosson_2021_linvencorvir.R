@@ -70,6 +70,8 @@ Cosson_2021_linvencorvir <- function() {
     notes = "Cosson 2021 Methods and Table S1. 2,994 linvencorvir and 1,983 M5 plasma concentrations. 7 of 105 healthy volunteers (all non-Asian) and 11 of 30 patients (all Asian) were female; 35 healthy volunteers and 26 patients were Asian. LLOQ 1.0 ng/mL for both analytes."
   )
 
+  paper_specific_parameters <- c("lk_m5_form")
+
   ini({
     # Saturable active hepatic uptake (OATP1B). Both constants are AMOUNTS in
     # mmol (Table 1 footnote b: molecular weight 598.69 g/mol); the control

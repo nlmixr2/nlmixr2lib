@@ -21,7 +21,7 @@ Sheng_2016_quinine_rat <- function() {
       units = "mM",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source paper presented seven concentrations: 0, 0.01, 0.03, 0.1, 0.3, 1, 3 mM (Table 1). Set to 0 for the water (control) presentation. Per-record covariate; no PK is modeled. New canonical entry registered alongside this model in inst/references/covariate-columns.md. Distinct from CAV (systemic plasma concentration of an administered drug) - STIM_QUININE_MM is the applied stimulus concentration in solution that contacts the taste receptors directly during a brief-access trial.",
+      notes = "Source paper presented seven concentrations: 0, 0.01, 0.03, 0.1, 0.3, 1, 3 mM (Table 1). Set to 0 for the water (control) presentation. Per-record covariate; no PK is modeled. New canonical entry registered alongside this model in data-raw/registers/covariates/. Distinct from CAV (systemic plasma concentration of an administered drug) - STIM_QUININE_MM is the applied stimulus concentration in solution that contacts the taste receptors directly during a brief-access trial.",
       source_name = "QUININE"
     )
   )
@@ -37,6 +37,14 @@ Sheng_2016_quinine_rat <- function() {
     dose_range = "Seven concentrations of quinine HCl dihydrate: 0 (deionized water), 0.01, 0.03, 0.1, 0.3, 1, 3 mM, presented via sipper tube for 8 s with a 2 s water-rinse between trials. Each quinine concentration was presented four times and water six times per 40-minute session; experiments were repeated weekly for 8 weeks with a 1-week washout between sessions.",
     regions = "(not applicable; preclinical)",
     notes = "5,400 lick-count records total (Table 1: water n=1,080; each quinine concentration n=718-722). The observed maximum lick number across all trials was 61, which fixes the right-truncation upper bound used by the second (high-count) generalized-Poisson distribution. Lick counts followed a bimodal distribution (Figure 1b) with one peak in 0-20 and a second peak in 40-60; the proportion in the low-count peak increased monotonically with quinine concentration (Figure 2b). The Sheng 2016 publication does not report rat strain, sex, or age, and no supplementary methods document was available when this model was built."
+  )
+
+  paper_specific_parameters <- c(
+    "lric50",
+    "llocation_gpois_low",
+    "llocation_gpois_high",
+    "dispersion_gpois_low",
+    "dispersion_gpois_high"
   )
 
   ini({
@@ -70,24 +78,24 @@ Sheng_2016_quinine_rat <- function() {
     # distribution (water group baseline). Negative typical value; IIV
     # encoded as multiplicative log-normal preserves sign.
 
-    lk1    <- log(1.8);     label("Log of theta-1, location-like parameter of the first generalized-Poisson distribution (unitless)")
+    llocation_gpois_low    <- log(1.8);     label("Log of theta-1, location-like parameter of the first generalized-Poisson distribution (unitless)")
     # Table 2 2GP column: k1 = 1.8 (RSE 2.1%); bootstrap CI (1.4, 2.27).
     # Mean of GP1 = k1/(1-d1) = 1.8/(1-0.693) = 5.86 lick counts.
 
-    lk2    <- log(75);      label("Log of theta-2, location-like parameter of the second (right-truncated at 61) generalized-Poisson distribution (unitless)")
+    llocation_gpois_high    <- log(75);      label("Log of theta-2, location-like parameter of the second (right-truncated at 61) generalized-Poisson distribution (unitless)")
     # Table 2 2GP column: k2 = 75 (RSE 0.9%); bootstrap CI (65.6, 85.4).
     # Mean of untruncated GP2 = k2/(1-d2) = 75/(1+0.479) = 50.71 lick counts.
 
-    d1     <- 0.693;        label("Dispersion parameter of the first generalized-Poisson distribution; bounded in [-1, 1] (unitless)")
+    dispersion_gpois_low     <- 0.693;        label("Dispersion parameter of the first generalized-Poisson distribution; bounded in [-1, 1] (unitless)")
     # Table 2 2GP column: d1 = 0.693 (RSE 2.8%); bootstrap CI (0.655, 0.742).
     # d1 > 0 -> overdispersion in the low-count peak (Methods).
 
-    d2     <- -0.479;       label("Dispersion parameter of the second generalized-Poisson distribution; bounded in [-1, 1] (unitless)")
+    dispersion_gpois_high     <- -0.479;       label("Dispersion parameter of the second generalized-Poisson distribution; bounded in [-1, 1] (unitless)")
     # Table 2 2GP column: d2 = -0.479 (RSE 3.9%); bootstrap CI (-0.697, -0.303).
     # d2 < 0 -> underdispersion in the high-count peak (Methods);
     # this is what the 2NB model could not capture and motivated the 2GP.
 
-    lc     <- log(0.701);   label("Log of the sigmoid emax slope coefficient c; Hill exponent (unitless)")
+    lhill     <- log(0.701);   label("Log of the sigmoid emax slope coefficient c; Hill exponent (unitless)")
     # Table 2 2GP column: c = 0.701 (RSE 1.2%); bootstrap CI (0.705, 0.715).
     # Methods: c is the only structural parameter that does NOT carry IIV.
 
@@ -124,13 +132,13 @@ Sheng_2016_quinine_rat <- function() {
     # Table 2 2GP column: omega^2 on RIC50 reported as CV% = 1% (RSE 35.6).
     etae0     ~ 0.000484
     # Table 2 2GP column: omega^2 on e0 reported as CV% = 2.2% (RSE 8.8).
-    etalk1    ~ 0.169
+    etallocation_gpois_low    ~ 0.169
     # Table 2 2GP column: omega^2 on k1 reported as CV% = 42.9% (RSE 4.8).
-    etalk2    ~ 0.0335
+    etallocation_gpois_high    ~ 0.0335
     # Table 2 2GP column: omega^2 on k2 reported as CV% = 18.4% (RSE 5.4).
-    etad1     ~ 0.0129
+    etadispersion_gpois_low     ~ 0.0129
     # Table 2 2GP column: omega^2 on d1 reported as CV% = 11.4% (RSE 26.3).
-    etad2     ~ 0.270
+    etadispersion_gpois_high     ~ 0.270
     # Table 2 2GP column: omega^2 on d2 reported as CV% = 56.3% (RSE 0.9).
     # Note: with a 56.3% CV the log-normal multiplicative encoding can
     # push a small fraction (~2.5%) of simulated d2 samples below -1,
@@ -156,11 +164,11 @@ Sheng_2016_quinine_rat <- function() {
     emax_i  <- exp(lemax  + etalemax)
     RIC50_i <- exp(lric50 + etalric50)
     e0_i    <- e0    * exp(etae0)     # negative typical value; sign preserved
-    k1_i    <- exp(lk1    + etalk1)
-    k2_i    <- exp(lk2    + etalk2)
-    d1_i    <- d1    * exp(etad1)
-    d2_i    <- d2    * exp(etad2)     # negative typical value; sign preserved
-    c_i     <- exp(lc)                # no IIV per source
+    k1_i    <- exp(llocation_gpois_low    + etallocation_gpois_low)
+    k2_i    <- exp(llocation_gpois_high    + etallocation_gpois_high)
+    d1_i    <- dispersion_gpois_low    * exp(etadispersion_gpois_low)
+    d2_i    <- dispersion_gpois_high    * exp(etadispersion_gpois_high)     # negative typical value; sign preserved
+    c_i     <- exp(lhill)                # no IIV per source
 
     # ------------------------------------------------------------------
     # Sigmoid emax drug effect on the LOGIT of the low-count mixture

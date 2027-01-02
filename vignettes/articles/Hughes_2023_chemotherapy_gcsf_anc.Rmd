@@ -83,15 +83,15 @@ model uses those digits.
 | `lfdepot`, `cov_peg_fdepot` | 1; x 0.646 for pegfilgrastim, fixed | Table 2; Appendix S2 `F7 = 0.646 ** PEG` |
 | `lslope` | 106.682 | Appendix S2 THETA(3); Table 2 SLOPE = 107 |
 | `lmtt` | 126.246 h | Appendix S2 THETA(4); Table 2 MTT = 126 h |
-| `lgamma` | 0.16, fixed | Table 2 (Kloft 2006 mean); Appendix S2 THETA(5) |
-| `lstm1` (ST1) | 0.960093 | Appendix S2 THETA(20); Table 2 ST1 = 0.960 |
-| `lstm2` (ST2) | 0.701233 | Appendix S2 THETA(21); Table 2 ST2 = 0.701 |
+| `lpow_feedback` | 0.16, fixed | Table 2 (Kloft 2006 mean); Appendix S2 THETA(5) |
+| `lslope_gcsf_proliferation` (ST1) | 0.960093 | Appendix S2 THETA(20); Table 2 ST1 = 0.960 |
+| `lslope_gcsf_maturation` (ST2) | 0.701233 | Appendix S2 THETA(21); Table 2 ST2 = 0.701 |
 | `cov_age_slope` | 0.751727 on (AGE / 57.2) | Appendix S2 THETA(27); Table 2 Sage |
-| `cov_age_stm1` | 0.160139 on (AGE / 57.2) | Appendix S2 THETA(28); Table 2 Page |
+| `cov_age_slope_gcsf_proliferation` | 0.160139 on (AGE / 57.2) | Appendix S2 THETA(28); Table 2 Page |
 | `cov_alb_mtt` | 0.325695 on (ALB / 4.1 g/dL) | Appendix S2 THETA(29); Table 2 Malb |
 | Regimen effects on SLOPE | 0.26865-1.74323 | Appendix S2 THETA(6, 7, 9-14, 16); Table 2 Sdrug 0.269-1.74; Figure 2b |
 | Regimen effects on MTT | 0.457641-1.88982 | Appendix S2 THETA(22-25); Table 2 Mdrug 0.458-1.89; Figure 2b |
-| `etalslope`, `etalmtt`, `etalstm1` | 0.608128, 0.108427, 0.00997778 | Appendix S2 `$OMEGA`; Table 2 omega 78.0%, 32.9%, 9.99% |
+| `etalslope`, `etalmtt`, `etalslope_gcsf_proliferation` | 0.608128, 0.108427, 0.00997778 | Appendix S2 `$OMEGA`; Table 2 omega 78.0%, 32.9%, 9.99% |
 | `etalcirc0` | 0.162848, fixed | Appendix S2 `CIRC0 = CIRCBL*EXP(ETA(3)*SIGMA(1,1)**0.5)`, `$OMEGA` 1 FIX |
 | `expSd` | sqrt(0.162848) = 0.4035 | Appendix S2 `$SIGMA`, `Y = LOG(IPRED + FLAG) + EPS(1)`; Table 2 sigma 40.4% |
 | ODE system and feedback | n/a | Appendix S2 `$DES`; Figure S1 |

@@ -476,7 +476,7 @@ documented so reviewers can reconcile the model with the source.
    would require re-fitting the original data.
 5. **Sex source-column orientation.** The paper used `S = 1` for boys and
    `S = 0` for girls. The canonical `SEXF` column inverts this (1 = female,
-   0 = male) per the nlmixr2lib `inst/references/covariate-columns.md`
+   0 = male) per the nlmixr2lib `data-raw/registers/covariates/`
    register. The published `1.39^S` multiplier is preserved as
    `exp(cov_sexf_cl * (1 - SEXF) * (AGE > 12))` inside `model()`, with
    `cov_sexf_cl = log(1.39)`. The effect direction (boys > girls) and the

@@ -14,7 +14,7 @@ Tang_2026_vixarelimab <- function() {
     depot = list(analyte = "vixarelimab", units = "nmol", specimen = "administration site", verified = TRUE),
     central = list(analyte = "vixarelimab", units = "nmol", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "vixarelimab", units = "nmol", specimen = "serum", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "oncostatin M receptor beta (OSMR-beta), free + drug-bound",
       units = "nM",
       specimen = "serum",
@@ -209,9 +209,9 @@ Tang_2026_vixarelimab <- function() {
     # Ctot = Ac/Vc is the TOTAL drug concentration in the central compartment;
     # Cfree is the free drug concentration obtained from the positive root of the
     # quasi-steady-state binding quadratic.
-    ctot  <- central / vc
-    qss_d <- ctot - total_target - kss
-    cfree <- 0.5 * (qss_d + sqrt(qss_d * qss_d + 4 * kss * ctot))
+    Cc_total  <- central / vc
+    qss_d <- Cc_total - target_total - kss
+    Cc_unbound <- 0.5 * (qss_d + sqrt(qss_d * qss_d + 4 * kss * Cc_total))
 
     # ---- Dosing ----
     # Doses are supplied in mg and converted to nmol. Subcutaneous doses go into
@@ -222,19 +222,19 @@ Tang_2026_vixarelimab <- function() {
 
     # ---- ODEs (Equations 2-5) ----
     d/dt(depot)        <- -ka * depot                                                   # Equation 2
-    d/dt(central)      <- ka * depot - (kel + kpt) * cfree * vc + ktp * peripheral1 -
-      total_target * kint * cfree * vc / (kss + cfree)                                  # Equation 3
-    d/dt(peripheral1)  <- kpt * cfree * vc - ktp * peripheral1                          # Equation 4
-    d/dt(total_target) <- ksyn - kdeg * total_target -
-      (kint - kdeg) * total_target * cfree / (kss + cfree)                              # Equation 5
-    total_target(0)    <- rbase_target  # Supporting Information $PK: A_0(3) = BLR
+    d/dt(central)      <- ka * depot - (kel + kpt) * Cc_unbound * vc + ktp * peripheral1 -
+      target_total * kint * Cc_unbound * vc / (kss + Cc_unbound)                                  # Equation 3
+    d/dt(peripheral1)  <- kpt * Cc_unbound * vc - ktp * peripheral1                          # Equation 4
+    d/dt(target_total) <- ksyn - kdeg * target_total -
+      (kint - kdeg) * target_total * Cc_unbound / (kss + Cc_unbound)                              # Equation 5
+    target_total(0)    <- rbase_target  # Supporting Information $PK: A_0(3) = BLR
 
     # ---- Observation ----
     # The assay does not detect vixarelimab when both binding sites are occupied
     # (Section 2.2), and the authors' $ERROR block predicts the FREE concentration
     # (IPRED = LOG(CFREE + DEL)), so the observed quantity is Cfree, not Ctot.
     # nM -> ug/mL: 1 nM = MW * 1e-9 g/L = MW / 1e6 mg/L = MW / 1e6 ug/mL.
-    Cc <- cfree * mw / 1e6
+    Cc <- Cc_unbound * mw / 1e6
     Cc ~ lnorm(expSd)
   })
 }

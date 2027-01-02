@@ -5,5 +5,14 @@ role: Minimum fractional enzyme activity at maximal suppression.
 example_models:
 - Chen_2024_interleukin6_cyp3a_pbpk.R
 - Machavaram_2013_interleukin6_cyp3a_pbpk.R
+former_names:
+- name: rho_cmx_oc
+  now: emin_cmx_oc
+  models: 1
+  step: greek-letters
+- name: e0
+  now: emin
+  models: 4
+  step: short-stems
 gloss: canonical minimum fractional enzyme activity at maximal suppression
 section: Paper-named mechanistic parameters

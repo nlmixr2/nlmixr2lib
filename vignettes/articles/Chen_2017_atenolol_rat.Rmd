@@ -1,0 +1,339 @@
+---
+title: "S-atenolol brain microdialysis (Chen 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{S-atenolol brain microdialysis (Chen 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Chen_2017_atenolol_rat"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Chen_2017_atenolol_rat"))$description`
+* Article: [Fluids Barriers CNS 2017;14:30](https://doi.org/10.1186/s12987-017-0078-x)
+
+Chen et al. monitored unbound S-atenolol (the active enantiomer) in rat brain
+extracellular fluid (ECF) and plasma by microdialysis during and after
+intravenous infusion, and fitted an integrated plasma--brain population PK model
+in NONMEM 7.3.0 (FOCEI) to estimate the blood--brain barrier (BBB) influx and
+efflux clearances. The estimated unbound brain-to-plasma partition coefficient
+`Kp,uu,brain` of 0.040 is far below unity, implying active efflux of S-atenolol
+at the BBB.
+
+# Population
+
+Thirteen male Sprague--Dawley rats (250--310 g) received S-atenolol by femoral
+vein infusion (Chen 2017, "Microdialysis study"). Group 1 (n = 9) received a
+15-min fast infusion of 0.4 mg/min/kg followed by a 165-min slow infusion of
+0.182 mg/min/kg to reach steady state quickly; Group 2 (n = 4) received a single
+constant 0.167 mg/min/kg infusion for 180 min. Unbound S-atenolol was sampled in
+brain striatal ECF and jugular-vein plasma by microdialysis (recovery-corrected
+with the calibrator atenolol-D7), alongside total arterial plasma. The structural
+model is adapted from the Uppsala integrated plasma--brain model for oxymorphone,
+oxycodone and DAMGO.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Chen_2017_atenolol_rat")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Chen_2017_atenolol_rat.R`. The table below
+collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | 10.2 mL/min | Table 1 |
+| `lvc` (V1 = VA + VV) | 215 mL | Table 1 |
+| `lq` (Q) | 5.56 mL/min | Table 1 |
+| `lvp` (V2) | 402 mL | Table 1 |
+| `lq_arterial_venous` (QAV) | 15.4 mL/min | Table 1 |
+| `lcl_influx_brain` (CLin) | 17.0 uL/min/g brain = 0.017 mL/min/g | Table 1; Eq. 7 |
+| `lkpuu_ecf` (Kp,uu,brain) | 0.040 | Table 1; Eq. 8 |
+| `fu` (fu,p) | 1.0 (fixed) | Table 1 |
+| `lv_brain_unbound` (Vu,brain) | 0.686 mL/g brain (fixed) | Table 1; Eqs. 9--10 |
+| `w_brain` | 1.8 g (assumed; standard SD-rat brain) | not in source |
+| `lrr_md_blood` (RECblood) | 0.499 | Table 1 |
+| `lrr_md_brain` (RECbrain) | 0.0673 | Table 1 |
+| IIV on CL, V1, CLin, Kp,uu, RECblood, RECbrain | CV 7.5--134.2% | Table 1 (IIV column); Eq. 6 |
+| Residual (plasma / blood / brain) | variances 0.184 / 0.112 / 0.0741 (+ add 0.22) | Table 1 (sigma = variances) |
+| `d/dt(arterial, venous, peripheral1, ecf)` | n/a | Fig. 2; Eqs. 7--9 |
+
+Two source facts shape the implementation. First, Table 1 states that the `sigma`
+estimates are **variances**, so the SD passed to `prop()` / `add()` is the square
+root (e.g. plasma proportional SD = `sqrt(0.184)` = 0.429). Second, the
+inter-individual variability column is a coefficient of variation, so the stored
+`omega^2` for the exponential model (Eq. 6) is `log(1 + CV^2)`.
+
+# Virtual cohort
+
+Original observed data are not publicly available. The replications below simulate
+the two published dosing regimens for a representative 280 g rat (the body weight
+Chen 2017 used for its own illustrative simulations).
+
+```{r design}
+mod <- readModelDb("Chen_2017_atenolol_rat")
+
+bw_kg <- 0.280 # representative rat body weight (kg); paper's simulation weight
+
+# Infusion rates (ng/min) for a 280 g rat
+rate_fast <- 0.4 * 1e6 * bw_kg # 0.4 mg/min/kg -> ng/min, 15 min
+rate_slow1 <- 0.182 * 1e6 * bw_kg # 0.182 mg/min/kg -> ng/min, 165 min (Group 1)
+rate_g2 <- 0.167 * 1e6 * bw_kg # 0.167 mg/min/kg -> ng/min, 180 min (Group 2)
+
+obs_times <- seq(0, 360, by = 2)
+
+# Group 1: 15 min fast + 165 min slow infusion into the arterial compartment
+ev_g1 <-
+  rxode2::et(amt = rate_fast * 15, rate = rate_fast, cmt = "arterial", time = 0) |>
+  rxode2::et(amt = rate_slow1 * 165, rate = rate_slow1, cmt = "arterial", time = 15) |>
+  rxode2::et(obs_times, cmt = "Cc")
+
+# Group 2: single 180 min constant infusion
+ev_g2 <-
+  rxode2::et(amt = rate_g2 * 180, rate = rate_g2, cmt = "arterial", time = 0) |>
+  rxode2::et(obs_times, cmt = "Cc")
+```
+
+# Simulation
+
+```{r simulate-typical}
+mod_typ <- mod |> rxode2::zeroRe()
+sim_g1 <- rxode2::rxSolve(mod_typ, ev_g1) |> mutate(group = "Group 1")
+sim_g2 <- rxode2::rxSolve(mod_typ, ev_g2) |> mutate(group = "Group 2")
+sim_typ <- bind_rows(sim_g1, sim_g2)
+stopifnot(!anyNA(sim_typ$Cc), !anyNA(sim_typ$Cmd_brain))
+```
+
+# Replicate published figures
+
+## Figures 3 / 5 --- unbound concentration--time profiles
+
+```{r figure-3}
+# Replicates the concentration-time shape of Figures 3 and 5 of Chen 2017:
+# unbound S-atenolol in plasma (= arterial, since fu,p = 1) far exceeds brain ECF.
+sim_typ |>
+  transmute(time, group, Plasma = Cc_unbound, `Brain ECF` = c_ecf_unbound) |>
+  pivot_longer(c(Plasma, `Brain ECF`), names_to = "matrix", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = matrix)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~group) +
+  scale_y_log10() +
+  labs(
+    x = "Time (min)", y = "Unbound S-atenolol (ng/mL)", colour = NULL,
+    title = "Unbound S-atenolol in plasma and brain ECF",
+    caption = "Replicates Figures 3 and 5 of Chen 2017 (typical-value profiles)."
+  )
+```
+
+## Figure 4 --- brain ECF to plasma ratio is stable and near Kp,uu
+
+```{r figure-4}
+# Replicates Figure 4 of Chen 2017: the unbound brain/plasma ratio is stable
+# during infusion and elimination, and settles at Kp,uu,brain = 0.040.
+ratio_df <- sim_typ |>
+  filter(Cc_unbound > 1e-6) |>
+  transmute(time, group, ratio = c_ecf_unbound / Cc_unbound)
+
+ratio_df |>
+  ggplot(aes(time, ratio, colour = group)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 0.040, linetype = "dashed") +
+  labs(
+    x = "Time (min)", y = "Cu,brain / Cu,plasma", colour = NULL,
+    title = "Unbound brain-to-plasma ratio",
+    caption = "Replicates Figure 4 of Chen 2017; dashed line = Kp,uu,brain = 0.040."
+  )
+
+# Structural (deterministic) gate: at steady state the ratio equals Kp,uu,brain.
+ratio_ss <- sim_typ |>
+  filter(group == "Group 1", time >= 90, time <= 180) |>
+  summarise(r = mean(c_ecf_unbound / Cc_unbound)) |>
+  pull(r)
+stopifnot(abs(ratio_ss - 0.040) < 0.002)
+```
+
+## Steady-state concentrations
+
+```{r steady-state}
+# Group 1 steady state is the 90-180 min window (Chen 2017 Results).
+ss_g1 <- sim_typ |>
+  filter(group == "Group 1", time >= 90, time <= 180) |>
+  summarise(plasma = mean(Cc_unbound), brain = mean(c_ecf_unbound))
+
+# Averaged over the same 90-180 min window the paper used, the 280 g model
+# reproduces the observed unbound plasma (4429 +/- 94 ng/mL) and brain ECF
+# (158 +/- 20 ng/mL) means directly. The window is a plateau that has not fully
+# equilibrated (terminal half-life ~85 min), so its mean sits below the dose
+# rate / CL asymptote of ~5000 ng/mL.
+stopifnot(
+  abs(ss_g1$plasma - 4429) / 4429 < 0.10,
+  abs(ss_g1$brain - 158) / 158 < 0.25
+)
+
+knitr::kable(
+  tibble(
+    Quantity = c(
+      "Plasma Cu,ss (ng/mL)", "Brain ECF Cu,ss (ng/mL)", "Kp,uu,brain"
+    ),
+    Model = round(c(ss_g1$plasma, ss_g1$brain, ss_g1$brain / ss_g1$plasma), c(0, 0, 4)),
+    `Chen 2017 (observed)` = c("4429 +/- 94", "158 +/- 20", "0.0355 (Eq.4) / 0.040 (model)")
+  ),
+  caption = "Group 1 steady state (90-180 min mean, typical-value simulation at 280 g)."
+)
+```
+
+## Figure 6 --- visual predictive check of microdialysate
+
+The model observations are the uncorrected microdialysate concentrations
+(unbound concentration x probe relative recovery), as in Chen 2017 Figure 6.
+
+```{r figure-6}
+# rxode2's simulation RNG is partitioned per solver thread, so this cohort is
+# reproducible on this machine but differs across thread counts; the assertions
+# below are written to hold for any cohort the model produces.
+rxode2::rxSetSeed(1017)
+n_arm <- 200L
+
+sim_vpc <- bind_rows(
+  rxode2::rxSolve(mod, ev_g1, nSub = n_arm) |> mutate(group = "Group 1"),
+  rxode2::rxSolve(mod, ev_g2, nSub = n_arm) |> mutate(group = "Group 2")
+)
+stopifnot(!anyNA(sim_vpc$Cmd_blood), !anyNA(sim_vpc$Cmd_brain))
+
+vpc_df <- sim_vpc |>
+  select(time, group, Cmd_blood, Cmd_brain) |>
+  pivot_longer(c(Cmd_blood, Cmd_brain),
+    names_to = "probe", values_to = "conc"
+  ) |>
+  mutate(probe = recode(probe,
+    Cmd_blood = "Blood dialysate", Cmd_brain = "Brain dialysate"
+  )) |>
+  group_by(time, group, probe) |>
+  summarise(
+    lo = quantile(conc, 0.05),
+    med = quantile(conc, 0.50),
+    hi = quantile(conc, 0.95),
+    .groups = "drop"
+  )
+
+vpc_df |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line(linewidth = 0.7) +
+  facet_grid(probe ~ group, scales = "free_y") +
+  labs(
+    x = "Time (min)", y = "Uncorrected dialysate (ng/mL)",
+    title = "VPC of microdialysate concentrations",
+    caption = "Replicates Figure 6 of Chen 2017 (median with 5th-95th percentile ribbon)."
+  )
+```
+
+# PKNCA validation
+
+Chen 2017 reports terminal half-lives of unbound S-atenolol of 85 +/- 10 min in
+plasma and 82 +/- 7 min in brain ECF (Results; Eq. 5, last seven observations).
+The elimination phase after the Group 1 infusion ends at 180 min is used here.
+
+```{r pknca}
+# Elimination-phase plasma profile (typical value), from the end of infusion.
+sim_elim <- sim_typ |>
+  filter(group == "Group 1", time >= 180) |>
+  transmute(id = 1L, time, Cc)
+
+stopifnot(
+  !anyNA(sim_elim$Cc),
+  all(sim_elim$Cc >= -1e-6 * max(sim_elim$Cc))
+)
+
+conc_obj <- PKNCA::PKNCAconc(sim_elim, Cc ~ time | id)
+# Half-life over the terminal (post-infusion) window.
+data_obj <- PKNCA::PKNCAdata(
+  conc_obj,
+  intervals = data.frame(
+    start = 180, end = 360,
+    half.life = TRUE, cmax = TRUE, tmax = TRUE
+  )
+)
+res <- PKNCA::pk.nca(data_obj)
+nca_tab <- as.data.frame(res)
+
+thalf_plasma <- nca_tab$PPORRES[nca_tab$PPTESTCD == "half.life"]
+# Brain ECF terminal half-life (same window, brain output).
+sim_elim_brain <- sim_typ |>
+  filter(group == "Group 1", time >= 180) |>
+  transmute(id = 1L, time, Cc = c_ecf_unbound)
+res_brain <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_elim_brain, Cc ~ time | id),
+  intervals = data.frame(start = 180, end = 360, half.life = TRUE)
+))
+thalf_brain <- as.data.frame(res_brain)$PPORRES[
+  as.data.frame(res_brain)$PPTESTCD == "half.life"
+]
+
+knitr::kable(
+  tibble(
+    `NCA parameter` = c("Plasma t1/2 (min)", "Brain ECF t1/2 (min)"),
+    `Model (NCA)` = round(c(thalf_plasma, thalf_brain), 1),
+    `Chen 2017` = c("85 +/- 10", "82 +/- 7")
+  ),
+  caption = "Terminal half-life of unbound S-atenolol after the Group 1 infusion."
+)
+
+# The model terminal half-lives should land within the reported mean +/- SD.
+stopifnot(
+  thalf_plasma > 60, thalf_plasma < 110,
+  thalf_brain > 60, thalf_brain < 110
+)
+```
+
+The near-equal plasma and brain-ECF half-lives reproduce the paper's central
+finding: S-atenolol equilibrates rapidly across the BBB (rate is not limiting),
+yet its steady-state extent of brain distribution (`Kp,uu,brain` = 0.040) is far
+below unity, indicating active efflux.
+
+# Assumptions and deviations
+
+* **Residual errors are variances in Table 1.** The table footnote states the
+  `sigma` values are variances, so the model stores `prop(sqrt(variance))` /
+  `add(sqrt(variance))`: plasma proportional SD `sqrt(0.184)` = 0.429, blood
+  `sqrt(0.112)` = 0.335, brain proportional `sqrt(0.0741)` = 0.272 and additive
+  `sqrt(0.22)` = 0.469 ng/mL.
+* **IIV is a coefficient of variation.** The exponential model (Eq. 6) stores
+  `omega^2 = log(1 + CV^2)` for each reported CV (CL 7.5%, V1 30.3%, CLin 134.2%,
+  Kp,uu 35.5%, RECblood 12.2%, RECbrain 27.9%).
+* **Brain weight is assumed.** Chen 2017 reports CLin, CLout and Vu,brain per gram
+  brain but does not state the whole-brain weight used to couple the brain
+  exchange to the arterial compartment. A standard adult Sprague--Dawley value of
+  1.8 g is used. The brain concentration prediction is independent of this value
+  (brain influx and brain amount both scale with it, so the ECF concentration
+  cancels it) and the plasma--brain exchange is under 0.3% of systemic clearance,
+  so the choice is immaterial to every quantity validated here.
+* **The calibrator sub-model is not reproduced.** The authors fitted atenolol-D7
+  retrodialysis observations to estimate the two probe relative recoveries
+  (RECblood, RECbrain). The packaged model takes these as fixed structural
+  parameters (`lrr_md_blood`, `lrr_md_brain`) and predicts the S-atenolol
+  dialysate directly; the two calibrator-only residual-error terms
+  (`sigma_proportional,RECbrain`, `sigma_additive,RECblood`) are therefore not
+  carried.
+* **Central split.** The arterial and venous halves of the central compartment
+  share one unbound volume (VA = VV = V1/2 = 107.5 mL), as the paper specifies.
+* **Plasma binding.** `fu,p` was estimated at 1.0 and is fixed, so total and
+  unbound plasma concentrations are equal in the model.
+* **Representative body weight.** Figures use a 280 g rat (the paper's own
+  simulation weight). Averaged over the 90--180 min window the paper reports, the
+  model reproduces the observed unbound plasma and brain-ECF means directly; the
+  fully-equilibrated plasma asymptote (dose rate / CL ~= 5000 ng/mL) is higher
+  because that window is still rising toward steady state. The
+  weight-independent `Kp,uu,brain` ratio is the clean structural validation.

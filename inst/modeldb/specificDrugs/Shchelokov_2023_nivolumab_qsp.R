@@ -16,7 +16,7 @@ Shchelokov_2023_nivolumab_qsp <- function() {
   # and the registered `trimer` is the drug:CD3:antigen ternary complex of a
   # T-cell engager, not a receptor:mAb:receptor crosslink. Declared per the
   # `paper_specific_compartments` mechanism documented in
-  # inst/references/compartment-names.md (QSP cell-binding states).
+  # data-raw/registers/compartments/ (QSP cell-binding states).
   paper_specific_compartments <- c(
     "pd1_cd4",
     "nivo_pd1_cd4",
@@ -25,7 +25,7 @@ Shchelokov_2023_nivolumab_qsp <- function() {
     "nivo_pd1_cd8",
     "pd1_nivo_pd1_cd8"
   )
-  paper_specific_parameters <- c("sa_cell")
+  paper_specific_parameters <- c("sa_tcell", "f_expression")
 
   covariateData <- list(
     WT = list(
@@ -102,7 +102,7 @@ Shchelokov_2023_nivolumab_qsp <- function() {
     f_expression <- fixed(0.752);  label("Fold change in PD-1 surface expression during treatment (unitless)") # Table 1: Expression = 0.752; Methods "median fold change ~0.75"
     koff        <- fixed(2.7648);  label("Dissociation rate constant of the nivolumab:PD-1 complex (1/h)")     # Table 1: koff = 2.7648 1/h
     kd_3d       <- fixed(3.06);    label("Equilibrium dissociation constant of nivolumab:PD-1 in solution (nM)") # Table 1: Kd(3D) = 3.06 nM
-    sa_cell     <- fixed(152);     label("Surface area of a T cell (um^2)")                           # Table 1: SAcell = 152 um^2; estimated from the spherical volume of a mononuclear cell (Chapman 1981)
+    sa_tcell     <- fixed(152);     label("Surface area of a T cell (um^2)")                           # Table 1: SAcell = 152 um^2; estimated from the spherical volume of a mononuclear cell (Chapman 1981)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Shchelokov 2023 Eq. 5 applies a single
@@ -220,14 +220,14 @@ Shchelokov_2023_nivolumab_qsp <- function() {
     # release. Kd(2D) * SAcell converts the surface density into the
     # molecules-per-cell units of the states.
     bind1_cd4 <- koff * (2 * Cc_nM * pd1_cd4 / kd_3d - nivo_pd1_cd4)
-    bind2_cd4 <- koff * (nivo_pd1_cd4 * pd1_cd4 / (kd_2d * sa_cell) - 2 * pd1_nivo_pd1_cd4)
+    bind2_cd4 <- koff * (nivo_pd1_cd4 * pd1_cd4 / (kd_2d * sa_tcell) - 2 * pd1_nivo_pd1_cd4)
 
     d/dt(pd1_cd4)          <- ksyn_cd4 - kdeg_i * pd1_cd4 - bind1_cd4 - bind2_cd4
     d/dt(nivo_pd1_cd4)     <- bind1_cd4 - bind2_cd4 - kint * nivo_pd1_cd4
     d/dt(pd1_nivo_pd1_cd4) <- bind2_cd4 - kint * pd1_nivo_pd1_cd4
 
     bind1_cd8 <- koff * (2 * Cc_nM * pd1_cd8 / kd_3d - nivo_pd1_cd8)
-    bind2_cd8 <- koff * (nivo_pd1_cd8 * pd1_cd8 / (kd_2d * sa_cell) - 2 * pd1_nivo_pd1_cd8)
+    bind2_cd8 <- koff * (nivo_pd1_cd8 * pd1_cd8 / (kd_2d * sa_tcell) - 2 * pd1_nivo_pd1_cd8)
 
     d/dt(pd1_cd8)          <- ksyn_cd8 - kdeg_i * pd1_cd8 - bind1_cd8 - bind2_cd8
     d/dt(nivo_pd1_cd8)     <- bind1_cd8 - bind2_cd8 - kint * nivo_pd1_cd8
@@ -252,19 +252,19 @@ Shchelokov_2023_nivolumab_qsp <- function() {
     # DRUG bound to receptor, [mAb:R] + [R:mAb:R], not the amount of bound
     # receptor (Results: "the bound strategy detects the drug bound to
     # receptors ... instead of bound receptors").
-    pd1_total_cd4 <- pd1_cd4 + nivo_pd1_cd4 + 2 * pd1_nivo_pd1_cd4
-    pd1_bound_cd4 <- nivo_pd1_cd4 + pd1_nivo_pd1_cd4
-    pd1_total_cd8 <- pd1_cd8 + nivo_pd1_cd8 + 2 * pd1_nivo_pd1_cd8
-    pd1_bound_cd8 <- nivo_pd1_cd8 + pd1_nivo_pd1_cd8
+    pd1_cd4_total <- pd1_cd4 + nivo_pd1_cd4 + 2 * pd1_nivo_pd1_cd4
+    pd1_cd4_bound <- nivo_pd1_cd4 + pd1_nivo_pd1_cd4
+    pd1_cd8_total <- pd1_cd8 + nivo_pd1_cd8 + 2 * pd1_nivo_pd1_cd8
+    pd1_cd8_bound <- nivo_pd1_cd8 + pd1_nivo_pd1_cd8
 
     ro1_cd4 <- 100 * (1 - pd1_cd4 / bl_pd1_cd4_i) # Eq. 1: free receptor, normalized to baseline
-    ro2_cd4 <- 100 * (1 - pd1_cd4 / pd1_total_cd4) # Eq. 2: free receptor, normalized to total at each time point
-    ro3_cd4 <- 100 * pd1_bound_cd4 / bl_pd1_cd4_i # Eq. 3: bound receptor, normalized to baseline
-    ro4_cd4 <- 100 * pd1_bound_cd4 / pd1_total_cd4 # Eq. 4: bound receptor, normalized to total at each time point
+    ro2_cd4 <- 100 * (1 - pd1_cd4 / pd1_cd4_total) # Eq. 2: free receptor, normalized to total at each time point
+    ro3_cd4 <- 100 * pd1_cd4_bound / bl_pd1_cd4_i # Eq. 3: bound receptor, normalized to baseline
+    ro4_cd4 <- 100 * pd1_cd4_bound / pd1_cd4_total # Eq. 4: bound receptor, normalized to total at each time point
 
     ro1_cd8 <- 100 * (1 - pd1_cd8 / bl_pd1_cd8_i) # Eq. 1
-    ro2_cd8 <- 100 * (1 - pd1_cd8 / pd1_total_cd8) # Eq. 2
-    ro3_cd8 <- 100 * pd1_bound_cd8 / bl_pd1_cd8_i # Eq. 3
-    ro4_cd8 <- 100 * pd1_bound_cd8 / pd1_total_cd8 # Eq. 4
+    ro2_cd8 <- 100 * (1 - pd1_cd8 / pd1_cd8_total) # Eq. 2
+    ro3_cd8 <- 100 * pd1_cd8_bound / bl_pd1_cd8_i # Eq. 3
+    ro4_cd8 <- 100 * pd1_cd8_bound / pd1_cd8_total # Eq. 4
   })
 }

@@ -163,7 +163,7 @@ Bukkems_2021_raltegravir <- function() {
   ini({
     # ---- Structural fixed effects (Bukkems 2021 Table 2 'Parameter estimate' column, at 70 kg reference) ----
     lka  <- log(0.741); label("First-order absorption rate constant ka from transit3 to central (1/h)")            # Table 2: Ka = 0.741 h^-1 (RSE 2%)
-    lmat <- log(0.336); label("Mean transit time MAT through the three ktr-governed transit steps at fasted reference (h)") # Table 2: MAT = 0.336 h fasted (RSE 8%)
+    lmtt <- log(0.336); label("Mean transit time MAT through the three ktr-governed transit steps at fasted reference (h)") # Table 2: MAT = 0.336 h fasted (RSE 8%)
     lvc  <- log(44.3);  label("Apparent central volume of distribution Vc/F at 70 kg (L)")                          # Table 2: V_c/F = 44.3 L at 70 kg (RSE 7%)
     lcl  <- log(55.8);  label("Apparent oral clearance CL/F at 70 kg (L/h)")                                        # Table 2: CL/F = 55.8 L/h at 70 kg (RSE 5%)
     lq   <- log(5.68);  label("Apparent inter-compartmental clearance Q/F at 70 kg (L/h)")                          # Table 2: Q/F = 5.68 L/h at 70 kg (RSE 7%)
@@ -178,7 +178,7 @@ Bukkems_2021_raltegravir <- function() {
     # All applied via the linear additive form: parameter *= (1 + coefficient * indicator).
     # Table 2 footnote (a) makes the parameterisation explicit for each of the six retained
     # covariate-parameter relationships.
-    cov_fed_mat            <-  1.6;    label("Factor change in MAT with any food; +160% with FED = 1 (fraction)")                                 # Table 2: Factor change in MAT fed = 1.6 (RSE 19%)
+    cov_fed_mtt            <-  1.6;    label("Factor change in MAT with any food; +160% with FED = 1 (fraction)")                                 # Table 2: Factor change in MAT fed = 1.6 (RSE 19%)
     cov_atazanavir_cl      <- -0.17;   label("Factor change in CL with concomitant atazanavir; 17% with CONMED_ATAZANAVIR = 1 (fraction)")       # Table 2: Factor change in CL with atazanavir = -0.17 (RSE 25%)
     cov_ral_600_fdepot     <-  0.209;  label("Factor change in F for the 600 mg tablet; +21% with FORM_RAL_600 = 1 (fraction)")                   # Table 2: Factor change in F 600 mg formulation = 0.209 (RSE 26%)
     cov_lowfat_fdepot      <- -0.459;  label("Factor change in F for a low-fat meal; 46% with FED_LOWFAT = 1 (fraction)")                        # Table 2: Factor change in F low-fat meal = -0.459 (RSE 9%)
@@ -221,7 +221,7 @@ Bukkems_2021_raltegravir <- function() {
     # ---- Derived multiplicative covariate factors ----
     # Each evaluates to 1 at the reference covariate values (all indicators at 0),
     # preserving the paper's structural typical values in Table 2.
-    mat_fed_factor  <- 1 + cov_fed_mat            * FED
+    mat_fed_factor  <- 1 + cov_fed_mtt            * FED
     cl_atv_factor   <- 1 + cov_atazanavir_cl      * CONMED_ATAZANAVIR
     f_form_factor   <- 1 + cov_ral_600_fdepot     * FORM_RAL_600
     f_lowfat_factor <- 1 + cov_lowfat_fdepot      * FED_LOWFAT
@@ -236,7 +236,7 @@ Bukkems_2021_raltegravir <- function() {
     # pregnancy does NOT change the allometric term itself; the pregnancy effect enters
     # only through the F multiplier below.
     ka  <- exp(lka)
-    mat <- exp(lmat) * mat_fed_factor
+    mtt <- exp(lmtt) * mat_fed_factor
     vc  <- exp(lvc  + etalvc) * (WT / 70)^cov_wt_vc
     cl  <- exp(lcl  + etalcl) * (WT / 70)^cov_wt_cl * cl_atv_factor
     q   <- exp(lq   + etalq)  * (WT / 70)^cov_wt_cl
@@ -247,7 +247,7 @@ Bukkems_2021_raltegravir <- function() {
     # all lose their content at rate ktr into the next; transit3 loses at rate ka into
     # central. Total mean-absorption-time contribution from the four compartments is
     # 3 / ktr + 1 / ka = MAT + 1 / ka.
-    ktr <- 3 / mat
+    ktr <- 3 / mtt
 
     # Two-compartment disposition micro-constants.
     kel <- cl / vc

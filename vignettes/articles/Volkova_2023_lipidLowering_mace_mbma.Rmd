@@ -165,7 +165,7 @@ trace_tbl <- tibble::tribble(
   "cov_pcsk9_nfmi",        0.242,  0.100,  "Table 1, nfMI beta_1",
   "cov_dldlc_nfmi",        0.008,  0.003,  "Table 1, nfMI beta_2",
   "cov_rd_dldlc_nfmi",    -0.005,  0.002,  "Table 1, nfMI beta_3",
-  "z975",                1.96,   NA,     "Section 2.4 / Supplementary File 2 (fixed constant)"
+  "quantile_normal_975",                1.96,   NA,     "Section 2.4 / Supplementary File 2 (fixed constant)"
 )
 
 trace_tbl |>
@@ -881,7 +881,7 @@ failure "did not provide significant benefit".
 * **New canonical covariate names.** This extraction registers
   `LDLC_DELTA`, `REMC`, `DIS_HYPERT_PERCENT`, `TRT_PCSK9I`,
   `PREVENT_PRIMARY`, `PREVENT_SECONDARY`, `PREVENT_MIXED`, `K_CTRL` and
-  `LOGRR_TARGET` in `inst/references/covariate-columns.md`.
+  `LOGRR_TARGET` in `data-raw/registers/covariates/`.
 
 * **`units` are placeholders.** The model consumes no dose events and
   produces dimensionless risk ratios plus a subject count. The `dosing`

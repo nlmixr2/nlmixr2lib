@@ -79,14 +79,14 @@ log transform.
 | Model name | Paper name | Meaning |
 |---|---|---|
 | `central`, `peripheral1` | ADCc, ADCp | Total belantamab mafodotin (mg) |
-| `total_target` | SBCMAt | Total sBCMA in the central compartment (nM) |
+| `target_total` | SBCMAt | Total sBCMA in the central compartment (nM) |
 | `precursor1` | SBCMAr | sBCMA reservoir (nM) |
 | `mprotein` | MPROT | Serum M-protein (g/L) |
 | `kkill` | KDEATH | M-protein kill rate per unit free drug |
-| `p` | KGR | M-protein growth rate |
-| `kpout` | KDIFF | Diffusion out of the sBCMA reservoir |
+| `kgrow` | KGR | M-protein growth rate |
+| `kout_precursor` | KDIFF | Diffusion out of the sBCMA reservoir |
 | `Cc` | CP1C | Total belantamab mafodotin (nM) |
-| `sbcma_free`, `sbcma_complex` | CP3FC, CP3CC | Free and complexed sBCMA as measured (nM) |
+| `sbcma_unbound`, `sbcma_complex` | CP3FC, CP3CC | Free and complexed sBCMA as measured (nM) |
 | `mprotein_obs` | CPM | M-protein as measured (g/L) |
 
 # Source trace
@@ -100,8 +100,8 @@ log transform.
 | `lkdeg` (KDEG) | 0.671 1/day | Table 2 |
 | `lkd` (KD) | 1.11 nM | Table 2 |
 | `lkkill` (KDEATH) | 0.00019 1/(nM*day) | Table 2 |
-| `lp` (KGR) | 0.00319 1/day | Table 2 |
-| `lkpout` (KDIFF) | 4.45 1/day | Table 2 |
+| `lkgrow` (KGR) | 0.00319 1/day | Table 2 |
+| `lkout_precursor` (KDIFF) | 4.45 1/day | Table 2 |
 | `cov_alb_cl` | -0.879 | Table 2; reference 38 g/L from control stream |
 | `cov_sbcma_cl` | 0.258 | Table 2; reference 72.85 ng/mL from control stream |
 | `cov_sexf_cl` | -0.126 | Table 2; form (1 + theta) from control stream |
@@ -110,9 +110,9 @@ log transform.
 | `cov_sexf_vc` | -0.136 | Table 2 |
 | `cov_wt_vc` | 0.506 | Table 2 |
 | `cov_dis_emd_kkill` | -0.684 | Table 2 |
-| `etalcl`, `etalvc`, `etalvp`, `etalkkill`, `etalp` | 0.152, 0.063, 1.038, 1.028, 2.385 | Table 2 BSV CV% 40.5, 25.5, 135, 134, 314, as log(1 + CV^2) |
-| `etalq`, `etalkdeg`, `etalkd`, `etalkpout` | 0.0225 (fixed) | Control stream `$OMEGA` (FIX) |
-| `expSd_sbcma_free`, `expSd_sbcma_complex`, `expSd`, `expSd_mprotein_obs` | sqrt of 0.424, 0.609, 0.131, 0.108 | Table 2 residual variances (additive on log scale) |
+| `etalcl`, `etalvc`, `etalvp`, `etalkkill`, `etalkgrow` | 0.152, 0.063, 1.038, 1.028, 2.385 | Table 2 BSV CV% 40.5, 25.5, 135, 134, 314, as log(1 + CV^2) |
+| `etalq`, `etalkdeg`, `etalkd`, `etalkout_precursor` | 0.0225 (fixed) | Control stream `$OMEGA` (FIX) |
+| `expSd_sbcma_unbound`, `expSd_sbcma_complex`, `expSd`, `expSd_mprotein_obs` | sqrt of 0.424, 0.609, 0.131, 0.108 | Table 2 residual variances (additive on log scale) |
 | Binding, ODEs, initial conditions | -- | Control stream `$PK` / `$DES`; Figure 2; Figure S3 |
 | Molecular weights 152.1 and 6 kDa | -- | Control stream `MWADC`, `MWSBCMA` |
 | Carrying capacity 150 g/L | -- | Control stream `DADT(4)`; Figure 2 |
@@ -163,8 +163,8 @@ same solve, so the tolerance is numerical.
 chk_bind <- sim_typ |>
   filter(time > 0) |>
   mutate(
-    kd_implied = cf_obs * sbcma_free_true / sbcma_cplx_true,
-    mass_err = (sbcma_free_true + sbcma_cplx_true) / total_target - 1
+    kd_implied = Cc_obs_unbound * sbcma_true_unbound / sbcma_cplx_true,
+    mass_err = (sbcma_true_unbound + sbcma_cplx_true) / target_total - 1
   )
 stopifnot(
   max(abs(chk_bind$kd_implied / 1.11 - 1)) < 1e-6,
@@ -198,7 +198,7 @@ twocmt_infusion <- function(t, dose, tinf, cl, v1, q, v2) {
 chk_lin <- sim_typ |>
   filter(time > 0) |>
   mutate(closed = twocmt_infusion(time, 200, inf_dur, 0.7, 4.81, 0.771, 12.7) * 1000 / mw_adc)
-stopifnot(max(abs(chk_lin$ctot / chk_lin$closed - 1)) < 1e-5)
+stopifnot(max(abs(chk_lin$Cc_total / chk_lin$closed - 1)) < 1e-5)
 ```
 
 **Drug-free sBCMA transient.** The reservoir starts at the baseline sBCMA
@@ -219,13 +219,13 @@ s0 <- 72.85 / 6
 y0 <- s0 * (1 - 0.671 / 4.45)
 chk_tr <- sim_nodrug |>
   mutate(analytic = s0 + 4.45 * y0 / (0.671 - 4.45) * (exp(-4.45 * time) - exp(-0.671 * time)))
-stopifnot(max(abs(chk_tr$total_target / chk_tr$analytic - 1)) < 0.02)
-max(chk_tr$total_target) / s0
+stopifnot(max(abs(chk_tr$target_total / chk_tr$analytic - 1)) < 0.02)
+max(chk_tr$target_total) / s0
 ```
 
 Free sBCMA in a drug-free patient therefore peaks at about
-`r round(max(chk_tr$total_target) / s0, 2)` times its baseline value
-`r round(chk_tr$time[which.max(chk_tr$total_target)], 1)` days after time zero.
+`r round(max(chk_tr$target_total) / s0, 2)` times its baseline value
+`r round(chk_tr$time[which.max(chk_tr$target_total)], 1)` days after time zero.
 This is a property of the published model, not a physiological claim, and in
 practice the first dose is given at time zero.
 
@@ -274,10 +274,10 @@ fig5 <- lapply(seq_len(nrow(regimens)), function(i) {
 
 fig5_med <- fig5 |>
   mutate(
-    total_ngml = ctot * mw_adc,
-    free_adc_nM = cfree,
-    pct_unbound = 100 * cfree / pmax(ctot, 1e-12),
-    free_sbcma_ngml = sbcma_free_true * 6,
+    total_ngml = Cc_total * mw_adc,
+    free_adc_nM = Cc_unbound,
+    pct_unbound = 100 * Cc_unbound / pmax(Cc_total, 1e-12),
+    free_sbcma_ngml = sbcma_true_unbound * 6,
     cplx_sbcma_ngml = sbcma_cplx_true * 6,
     mprot_ratio = mprotein / MCPROT
   ) |>
@@ -371,7 +371,7 @@ fig3 <- rxode2::rxSolve(mod, ev3, returnType = "data.frame", keep = "treatment")
 if (!"id" %in% names(fig3)) fig3$id <- 1L
 
 fig3_pct <- fig3 |>
-  select(id, time, `Total ADC (nM)` = Cc, `Free sBCMA (nM)` = sbcma_free,
+  select(id, time, `Total ADC (nM)` = Cc, `Free sBCMA (nM)` = sbcma_unbound,
          `Complexed sBCMA (nM)` = sbcma_complex, `M-protein (g/L)` = mprotein_obs) |>
   pivot_longer(-c(id, time)) |>
   group_by(name, time) |>
@@ -464,7 +464,7 @@ The paper reports no NCA. Two PKNCA analyses check the total-drug PK.
 ```{r pknca-cohort}
 conc_first <- fig3 |>
   filter(time <= 21) |>
-  transmute(id, time, Cc = ctot, treatment) |>
+  transmute(id, time, Cc = Cc_total, treatment) |>
   filter(!is.na(Cc))
 dose_first <- ev3 |>
   filter(evid == 1, time == 0) |>
@@ -494,7 +494,7 @@ sim_sd <- lapply(doses_sd, function(d) {
 }) |> bind_rows()
 
 conc_sd <- sim_sd |>
-  transmute(id = 1L, time, Cc = ctot, treatment = paste(dose, "mg")) |>
+  transmute(id = 1L, time, Cc = Cc_total, treatment = paste(dose, "mg")) |>
   filter(!is.na(Cc))
 dose_sd <- data.frame(id = 1L, time = 0, amt = doses_sd, treatment = paste(doses_sd, "mg"))
 sd_nca <- pk.nca(PKNCAdata(

@@ -10,6 +10,84 @@ example_models:
 - Siebinga_2023_lu177psma617.R
 - Nguyen_2026_linezolid.R
 - Kreuer_2014_propofol_lungcmt.R
+- Nixon_2022_ketoprofen_pge2_piglet.R
 - Goryanin_2026_semaglutide_aging_qsp.R
+former_names:
+- name: kout_free
+  now: kout_unbound
+  models: 1
+  step: binding-state
+- name: k3_dntp
+  now: kout_nucp
+  models: 9
+  step: numbered-series
+- name: k5_dntp
+  now: kout_salvage_nucp
+  models: 9
+  step: numbered-series
+- name: k9_dntp
+  now: kout_salvage
+  models: 9
+  step: numbered-series
+- name: alpha
+  now: kout_provision
+  models: 2
+  step: grandfathered-list
+- name: kpdl
+  now: kout_pdl1
+  models: 2
+  step: grandfathered-list
+- name: alpha_sec
+  now: kout_provision
+  models: 2
+  step: greek-letters
+- name: lalpha
+  now: lkout_provision
+  models: 3
+  step: greek-letters
+- name: k_i2
+  now: kout_insulin_action_remote
+  models: 2
+  step: short-names
+- name: kd_f
+  now: kout_ffa
+  models: 1
+  step: short-names
+- name: kd_g
+  now: kout_glucose
+  models: 1
+  step: short-names
+- name: kd_i
+  now: kout_insulin
+  models: 1
+  step: short-names
+- name: kd_p
+  now: kout_pepck
+  models: 1
+  step: short-names
+- name: lka1c
+  now: lkout_hba1c
+  models: 1
+  step: short-names
+- name: lkcl
+  now: lkout_clearance_capacity
+  models: 2
+  step: short-names
+- name: lkmod
+  now: lkout_modulator
+  models: 1
+  step: short-names
+- name: lkout
+  now: lkout_tissue
+  models: 2
+  step: short-stems
+- name: lkpout
+  now: lkout_precursor
+  models: 2
+  step: short-stems
+- name: lkpout
+  now: lkout_precursor
+  models: 5
+  step: partners
 gloss: canonical indirect-response elimination rate
 section: Paper-named mechanistic parameters

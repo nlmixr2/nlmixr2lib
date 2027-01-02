@@ -56,7 +56,7 @@ Hahn_2026_crystalloid_sheep <- function() {
       notes = "Carried as a candidate covariate (PML 'BW') but not retained in the final model.",
       source_name = "BW"
     ),
-    MAP = list(
+    MEAN_ARTERIAL_PRESSURE = list(
       description = "Mean arterial pressure",
       units = "mmHg",
       type = "continuous",

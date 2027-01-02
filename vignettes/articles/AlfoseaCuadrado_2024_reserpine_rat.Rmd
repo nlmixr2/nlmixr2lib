@@ -81,7 +81,7 @@ $M_1(0)=M_2(0)=M_3(0)=1$ a steady state, which is why Table 2 reports a single
 value for the chain.
 
 In package naming these map onto the registered precursor-pool canonicals: the
-paper's $k_{in}$ (zero-order production of the precursor) is `kpin`, its $k_p$
+paper's $k_{in}$ (zero-order production of the precursor) is `kprod_precursor`, its $k_p$
 (precursor to response) is `kin`, and its $k_{out}$ is `kout` -- the same
 convention as the library template `indirect_prec_1cpt_stim_CLV`.
 
@@ -94,14 +94,14 @@ convention as the library template `indirect_prec_1cpt_stim_CLV`.
 | `logitfdepot` (F1) | 0.95 | Table 2, row `F1` |
 | `lvc` (V) | 1.3 mL/kg = 1.3e-3 L/kg | Table 2, row `V` (unit conversion) |
 | `lcl` (CL) | 4.5e-1 mL/h/kg = 4.5e-4 L/h/kg | Table 2, row `CL` (unit conversion) |
-| `lkpin` (kin, AMY) | 6.97 | Table 2, row `kin (mg/h) AMY` |
-| `lkpin_pfc` (kin, PFC) | 2.10 | Table 2, row `kin (mg/h) PFC` |
-| `lkpin_sc` (kin, SC) | 1.78 | Table 2, row `kin (mg/h) SC` |
+| `lkprod_precursor` (kin, AMY) | 6.97 | Table 2, row `kin (mg/h) AMY` |
+| `lkprod_precursor_pfc` (kin, PFC) | 2.10 | Table 2, row `kin (mg/h) PFC` |
+| `lkprod_precursor_spinal_cord` (kin, SC) | 1.78 | Table 2, row `kin (mg/h) SC` |
 | `lkin` (kp) | 8.6e-4 1/h | Table 2, row `kp` |
 | `lkout` (kout) | 2.7e-2 1/h | Table 2, row `kout` |
 | `lktr` (k0) | 1.9e-1 1/h | Table 2, row `k0` |
-| `lslp1` (SLP1) | 1.1e-1 | Table 2, row `SLP1` |
-| `lslp2` (SLP2) | 1.25 | Table 2, row `SLP2` |
+| `lslope_kin` (SLP1) | 1.1e-1 | Table 2, row `SLP1` |
+| `lslope_ktr` (SLP2) | 1.25 | Table 2, row `SLP2` |
 | IIV (all `eta*`) | CV% -> `omega^2 = log(1 + CV^2)` | Table 2, "Inter-Animal Variability" column |
 | `propSd` (PK RUV) | 0.54 | Table 2, "Residual unexplained variability", PK (%) |
 | `propSd_effect` (PD RUV) | 0.71 | Table 2, "Residual unexplained variability", PD (%) |
@@ -156,7 +156,7 @@ $P(0)=k_{in}/k_p$ and $R(0)=k_{in}/k_{out}$ this is an exact identity, so it is
 asserted rather than eyeballed.
 
 ```{r baselines}
-kpin <- c(AMY = 6.97, PFC = 2.10, SC = 1.78)   # Table 2
+kprod_precursor <- c(AMY = 6.97, PFC = 2.10, SC = 1.78)   # Table 2
 kp   <- 8.6e-4
 kout <- 2.7e-2
 
@@ -165,9 +165,9 @@ baseline <- lapply(names(REGION), function(rg) {
   data.frame(
     Region        = rg,
     precursor1_0  = s$precursor1[s$time == 0],
-    expected_P0   = kpin[[rg]] / kp,
+    expected_P0   = kprod_precursor[[rg]] / kp,
     effect_0      = s$effect[s$time == 0],
-    expected_R0   = kpin[[rg]] / kout
+    expected_R0   = kprod_precursor[[rg]] / kout
   )
 }) |> dplyr::bind_rows()
 
@@ -187,7 +187,7 @@ baseline |>
                caption = "Simulated baselines equal the algebraic steady state exactly.")
 ```
 
-The amygdala precursor pool starts at `r round(kpin[["AMY"]] / kp)`, matching the
+The amygdala precursor pool starts at `r round(kprod_precursor[["AMY"]] / kp)`, matching the
 ~8000 read off the top-left panel of Figure 3 and the paper's observation
 (Section 4) that "the more remarkable MA synthesis of the analyzed centers is
 found in the AMY precursor pool".
@@ -233,7 +233,7 @@ fig3 |>
   knitr::kable(digits = 2, caption = "Amygdala end-of-study values (Figure 3, left column).")
 ```
 
-The 1 mg/kg precursor pool falls from `r round(kpin[["AMY"]]/kp)` to
+The 1 mg/kg precursor pool falls from `r round(kprod_precursor[["AMY"]]/kp)` to
 `r round(fig3$Precursor[fig3$Region == "AMY" & fig3$Dose == 1 & fig3$time == 96])`
 and the 4 mg/kg pool to
 `r round(fig3$Precursor[fig3$Region == "AMY" & fig3$Dose == 4 & fig3$time == 96])`,

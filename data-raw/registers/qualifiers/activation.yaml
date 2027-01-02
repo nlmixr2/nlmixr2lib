@@ -1,0 +1,10 @@
+names:
+- activation
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: activation.'
+example_models:
+- Augustin_2023_warfarin_qsp.R
+- BoivinChampeaux_2026_hepatitisB_qsp.R
+- Dasti_2025_bnt162b2_over60_qsp.R
+gloss: process word
+section: Processes

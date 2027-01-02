@@ -20,6 +20,7 @@ example_models:
 - Daryani_2016_fluorouracil_scaled_adult.R
 - Boonsathorn_2019_posaconazole.R
 - Liu_2022_rituximab.R
+- FDA_2018_nilotinib_pk.R
 notes: 'Reference: used with power scaling `(BSA / ref)^exponent` or with linear centering
   `(1 + slope * (BSA - ref))`. Reference values observed: 1.70 m^2 (Yamada 2025, adult
   oncology), 1.11 m^2 (Park 2023, paediatric HSCT cohort median). Oncology mAbs dosed

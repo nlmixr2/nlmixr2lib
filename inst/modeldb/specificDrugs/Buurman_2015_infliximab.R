@@ -50,7 +50,7 @@ Buurman_2015_infliximab <- function() {
         "assayed at week 54 by radioimmunoassay (2/42 patients positive).",
         "Multiplicative factor 1.722 (+72.2%, reported as +72% in Table 3) on",
         "CL (Equation 1, p. 533). Renamed from source column 'ATI' to canonical",
-        "ADA_POS per inst/references/covariate-columns.md."
+        "ADA_POS per data-raw/registers/covariates/."
       ),
       source_name = "ATI"
     ),

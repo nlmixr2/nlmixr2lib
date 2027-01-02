@@ -243,7 +243,7 @@ Liu_2024_saf189s <- function() {
     # ------------------------------------------------------------------
     # Time-dependent clearance, Liu 2024 Eq. 2:
     #   CL_i = TVCL1 + TVCL2 * exp(-Kout * (DAY - 1)) * exp(eta_i)
-    # Registered `cl_exp_` role names (parameter-names.md, "Time-varying
+    # Registered `cl_exp_` role names (data-raw/registers/parameters/, "Time-varying
     # clearance"): the constant the curve decays TO is cl_exp_inf and
     # the decaying increment is cl_exp_component.
     #

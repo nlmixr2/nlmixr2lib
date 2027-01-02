@@ -194,7 +194,7 @@ formulation coefficients on V, CL, ka and F, and the dosing compartments.
 closed_form <- function(arms, tv, indicator) {
   arms |>
     mutate(
-      v = tv$v * (1 + tv$e_v * .data[[indicator]]),
+      v = tv$v * (1 + tv$cov_v * .data[[indicator]]),
       cl = tv$cl * (1 + tv$e_cl * .data[[indicator]]),
       ka = tv$ka * (1 + tv$e_ka * .data[[indicator]]),
       f = tv$f * (1 + tv$e_f * .data[[indicator]]),
@@ -204,9 +204,9 @@ closed_form <- function(arms, tv, indicator) {
 }
 
 tv_ne <- list(v = 18.832, cl = 9.167, ka = 0.714, f = 0.334,
-              e_v = -0.986, e_cl = -0.990, e_ka = 1.552, e_f = 0.193)
+              cov_v = -0.986, e_cl = -0.990, e_ka = 1.552, e_f = 0.193)
 tv_nano <- list(v = 14.889, cl = 14.577, ka = 0.582, f = 0.272,
-                e_v = 0.429, e_cl = -0.355, e_ka = 10.883, e_f = 4.246)
+                cov_v = 0.429, e_cl = -0.355, e_ka = 10.883, e_f = 4.246)
 
 check_closed_form <- function(typ, params) {
   typ |>

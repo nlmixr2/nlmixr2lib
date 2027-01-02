@@ -93,7 +93,7 @@ Hanke_2026_iclepertin_hemoglobin <- function() {
     )
   )
 
-  paper_specific_parameters <- c("fb")
+  paper_specific_parameters <- c("pow_hemoglobin_rbc_production")
 
   compartmentData <- list(
     mch1 = list(analyte = "hemoglobin per erythrocyte", units = "pg", specimen = "blood cell", verified = TRUE),
@@ -135,7 +135,7 @@ Hanke_2026_iclepertin_hemoglobin <- function() {
     lkin_rbc <- log(0.0351); label("Baseline RBC production rate Kin_RBC (10^12/L/day)") # Table 2 = 0.0351 (RSE 0.365%)
     lemax <- log(0.552); label("Maximum fractional inhibition of MCH production Emax (unitless)") # Table 2 = 0.552 (RSE 19.3%)
     lauc50 <- log(43500); label("Iclepertin AUCtau,ss giving half-maximal inhibition AUC50 (nmol*h/L)") # Table 2 = 43500 (RSE 22.7%)
-    fb <- -1.41; label("Power exponent of the hemoglobin feedback on RBC production Feedbk (unitless)") # Table 2 'Feedback on RBC production rate' = -1.41 (RSE 9.46%)
+    pow_hemoglobin_rbc_production <- -1.41; label("Power exponent of the hemoglobin feedback on RBC production Feedbk (unitless)") # Table 2 'Feedback on RBC production rate' = -1.41 (RSE 9.46%)
 
     cov_age_kin_mch <- 0.0235; label("Power exponent of AGE/59 on Kin_MCH (unitless)") # Table 2 = 0.0235 (RSE 20.3%); control stream AgeEff2 = THETA(15)
     cov_bmi_kin_mch <- -0.0583; label("Power exponent of BMI/26.8 on Kin_MCH (unitless)") # Table 2 = -0.0583 (RSE 14.9%); control stream BMIEff = THETA(12)
@@ -152,7 +152,7 @@ Hanke_2026_iclepertin_hemoglobin <- function() {
     etalkin_mch ~ 0.0033123 # Table 2 IIV MCH production rate 5.76 CV%: log(1 + 0.0576^2)
     etalkin_rbc ~ 0.0055943 # Table 2 IIV RBC production rate 7.49 CV%: log(1 + 0.0749^2)
     etalauc50 ~ 0.5240774 # Table 2 IIV AUC50 83.0 CV%: log(1 + 0.830^2)
-    etafb ~ 0.4917706 # Table 2 IIV feedback 79.7 CV%: log(1 + 0.797^2)
+    etapow_hemoglobin_rbc_production ~ 0.4917706 # Table 2 IIV feedback 79.7 CV%: log(1 + 0.797^2)
 
     # Residual error: Y = IPRED + THETA * EPS(1) with $SIGMA 1 FIX, so the
     # THETAs are additive standard deviations.
@@ -168,7 +168,7 @@ Hanke_2026_iclepertin_hemoglobin <- function() {
     kinRbc0 <- exp(lkin_rbc + etalkin_rbc) * cov_sexm_kin_rbc^(1 - SEXF) *
       (AGE / 59)^cov_age_kin_rbc * (BMI / 26.8)^cov_bmi_kin_rbc *
       cov_race_asian_kin_rbc^RACE_ASIAN * (ALT / 18)^cov_alt_kin_rbc
-    feedback <- fb * exp(etafb)
+    feedback <- pow_hemoglobin_rbc_production * exp(etapow_hemoglobin_rbc_production)
     emax <- exp(lemax)
     auc50 <- exp(lauc50 + etalauc50)
 

@@ -121,7 +121,7 @@ place in Kawuma 2023 it came from.
 | `lka_tdf` | Ka_TDF 3.04 /h (2.11-3.88) | Table 2, `Ka_TDF (1/h)` row |
 | `lfdepot_tdf` | F_TDF 1, fixed | Table 2, `F_TDF` row, "1-Fixed" |
 | `lfdepot_taf` | F_TAF 0.822 (0.723-0.939) | Table 2, `F_TAF` row; Results text repeats 82.2% (72.3-93.9) |
-| `logitffo` | Frac_TAF-Fast 32.4% (27.0-37.7) | Table 2, `Frac_TAF-Fast (%)` row |
+| `logitf_taf_fast` | Frac_TAF-Fast 32.4% (27.0-37.7) | Table 2, `Frac_TAF-Fast (%)` row |
 | `lka_taf_fast` | Ka_TAF 1.45 /h (0.924-2.60) | Table 2, `Ka_TAF (1/h)` row |
 | `lka_taf_slow` | t1/2 6.83 days, fixed; rate = log(2)/(6.83 x 24) /h | Table 2, `t1/2_TAF-Slow, days` row, "6.83-Fixed" |
 | `etalcl` | BSV on CL 20.1% (16.1-24.7) | Table 2 CL row, variability column, footnote d |

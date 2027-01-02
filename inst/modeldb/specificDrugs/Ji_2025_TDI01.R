@@ -33,10 +33,7 @@ Ji_2025_TDI01 <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "ldgb",
-    "ltgb"
-  )
+  paper_specific_parameters <- c("ldur_ehc")
 
   compartmentData <- list(
     depot = list(analyte = "TDI01", units = "mg", specimen = "administration site", verified = FALSE),
@@ -137,15 +134,15 @@ Ji_2025_TDI01 <- function() {
 
     # Hepato-enteral (enterohepatic) circulation rate constants. Both were
     # held FIX by the authors, so both carry fixed().
-    lkbm  <- fixed(log(0.023)); label("Central -> gallbladder biliary transfer rate constant k2G/F (1/h)")            # Table 1 k2G/F = 0.023 (FIX)
+    lk_central_gallbladder  <- fixed(log(0.023)); label("Central -> gallbladder biliary transfer rate constant k2G/F (1/h)")            # Table 1 k2G/F = 0.023 (FIX)
     lkehc <- fixed(log(2));     label("Gallbladder -> depot release rate constant kG1/F; open only while FLAG = 1 (1/h)") # Table 1 kG1/F = 2 (FIX)
 
     # FLAG time switch bounds. Results: "the starting and ending time of
     # hepato-enteral circulation was set as 8-10 h". Set by the authors rather
     # than estimated (they carry no estimate, RSE, or bootstrap CI in Table 1),
     # so both are fixed().
-    ltgb <- fixed(log(8)); label("Hepato-enteral circulation start time, FLAG onset; h post-dose (unitless)")   # Results: hepato-enteral circulation "set as 8-10 h" -> onset 8 h
-    ldgb <- fixed(log(2)); label("Hepato-enteral circulation window duration, FLAG open span (h)")    # Results: hepato-enteral circulation "set as 8-10 h" -> duration 10 - 8 = 2 h
+    lt_ehc <- fixed(log(8)); label("Hepato-enteral circulation start time, FLAG onset; h post-dose (unitless)")   # Results: hepato-enteral circulation "set as 8-10 h" -> onset 8 h
+    ldur_ehc <- fixed(log(2)); label("Hepato-enteral circulation window duration, FLAG open span (h)")    # Results: hepato-enteral circulation "set as 8-10 h" -> duration 10 - 8 = 2 h
 
     # Inter-individual variability. Methods Equation 1 is an exponential IIV
     # model (Pi = theta * exp(eta_i)), so the Table 1 percentages are CVs of a
@@ -170,10 +167,10 @@ Ji_2025_TDI01 <- function() {
     cl   <- exp(lcl + etalcl)
     vc   <- exp(lvc + etalvc)
     ka   <- exp(lka + etalka)
-    kbm  <- exp(lkbm)
+    k_central_gallbladder  <- exp(lk_central_gallbladder)
     kehc <- exp(lkehc)
-    tgb  <- exp(ltgb)
-    dgb  <- exp(ldgb)
+    t_ehc  <- exp(lt_ehc)
+    dur_ehc  <- exp(ldur_ehc)
 
     # K20 = CL/Vc, the elimination rate constant of the central compartment
     # (Ji 2025, line preceding Equation 3).
@@ -185,7 +182,7 @@ Ji_2025_TDI01 <- function() {
     # comparison against NaN is false in C, so the else branch is taken).
     tdose <- tad(depot)
     if (tdose > 0) {
-      flag <- (tdose >= tgb) * (tdose <= tgb + dgb)
+      flag <- (tdose >= t_ehc) * (tdose <= t_ehc + dur_ehc)
     } else {
       flag <- 0
     }
@@ -193,8 +190,8 @@ Ji_2025_TDI01 <- function() {
     # ODE system, Ji 2025 Equations 3-5 (see the compartment-indexing note
     # above for the mapping of the source's A / A(1) / A(2) onto these states).
     d/dt(depot)       <- -ka * depot + flag * kehc * gallbladder
-    d/dt(central)     <-  ka * depot - kel * central - kbm * central
-    d/dt(gallbladder) <-  kbm * central - flag * kehc * gallbladder
+    d/dt(central)     <-  ka * depot - kel * central - k_central_gallbladder * central
+    d/dt(gallbladder) <-  k_central_gallbladder * central - flag * kehc * gallbladder
 
     # TDI01 plasma concentration. `central` is in mg (dose units) and vc is in
     # L, so central/vc is mg/L; 1 mg/L = 1,000 ng/mL, hence the factor 1000 to

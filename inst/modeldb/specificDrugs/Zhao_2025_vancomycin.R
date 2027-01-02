@@ -68,7 +68,7 @@ Zhao_2025_vancomycin <- function() {
       description = "Preterm birth indicator: 1 = born before 37 weeks gestation",
       units = "(binary)",
       type = "categorical",
-      notes = "Zhao 2025 Table 1 'Prematurity': 93/126 (73.8%), defined in footnote b as birth before 37 weeks gestation. Abbreviated PM in Table 2. Univariate dOFV -36.347 on CL and -20.705 on V; not carried into the multivariate model. Documentation only, so this name is deliberately NOT registered in inst/references/covariate-columns.md."
+      notes = "Zhao 2025 Table 1 'Prematurity': 93/126 (73.8%), defined in footnote b as birth before 37 weeks gestation. Abbreviated PM in Table 2. Univariate dOFV -36.347 on CL and -20.705 on V; not carried into the multivariate model. Documentation only, so this name is deliberately NOT registered in data-raw/registers/covariates/."
     ),
     SEXF = list(
       description = "Female sex indicator",
@@ -116,25 +116,25 @@ Zhao_2025_vancomycin <- function() {
       description = "Neonatal critical illness score at admission, three-level (>90 non-critical, 70-90 critical, <70 extremely critical)",
       units = "(score)",
       type = "categorical",
-      notes = "Zhao 2025 Table 1: >90 in 10/126 (7.9%), 70-90 in 88/126 (69.9%), <70 in 28/126 (22.2%); the only baseline characteristic differing significantly between the modeling and validation groups (P = 0.038). Univariate dOFV -2.626 on CL and -1.831 on V; not retained. Zhao 2025 lists as a limitation that NCIS was assessed at admission rather than at the time of study inclusion, 'which may have led to the omission of certain significant covariates'. Documentation only, so this name is deliberately NOT registered in inst/references/covariate-columns.md."
+      notes = "Zhao 2025 Table 1: >90 in 10/126 (7.9%), 70-90 in 88/126 (69.9%), <70 in 28/126 (22.2%); the only baseline characteristic differing significantly between the modeling and validation groups (P = 0.038). Univariate dOFV -2.626 on CL and -1.831 on V; not retained. Zhao 2025 lists as a limitation that NCIS was assessed at admission rather than at the time of study inclusion, 'which may have led to the omission of certain significant covariates'. Documentation only, so this name is deliberately NOT registered in data-raw/registers/covariates/."
     ),
     CONMED_VASOACTIVE = list(
       description = "Concomitant vasoactive drug indicator (dopamine, dobutamine, epinephrine, norepinephrine)",
       units = "(binary)",
       type = "categorical",
-      notes = "Zhao 2025 Table 1: 40/126 (31.7%). Abbreviated VAA in Table 2. Univariate dOFV -1.992 on CL and -0.348 on V; not retained. Zhao 2025 Discussion explicitly contrasts this null result with Tang et al., who reported that concomitant vasoactive drugs decrease vancomycin clearance, and notes that this cohort's 31.7% exposure rate was HIGHER than the 21.4% in that study, so the null is not an exposure-prevalence artifact. Documentation only, so this name is deliberately NOT registered in inst/references/covariate-columns.md."
+      notes = "Zhao 2025 Table 1: 40/126 (31.7%). Abbreviated VAA in Table 2. Univariate dOFV -1.992 on CL and -0.348 on V; not retained. Zhao 2025 Discussion explicitly contrasts this null result with Tang et al., who reported that concomitant vasoactive drugs decrease vancomycin clearance, and notes that this cohort's 31.7% exposure rate was HIGHER than the 21.4% in that study, so the null is not an exposure-prevalence artifact. Documentation only, so this name is deliberately NOT registered in data-raw/registers/covariates/."
     ),
     CONMED_ALBUMIN = list(
       description = "Concomitant human serum albumin administration indicator",
       units = "(binary)",
       type = "categorical",
-      notes = "Zhao 2025 Table 1: 25/126 (19.8%). Abbreviated HA in Table 2. Exactly zero univariate signal on CL (dOFV 0) and a modest one on V (-5.145); it nonetheless entered the multivariate model on V at forward-inclusion step 3 (dOFV -6.709) before being removed at backward-elimination step 4 (dOFV +5.651 < 7.88). Documentation only, so this name is deliberately NOT registered in inst/references/covariate-columns.md."
+      notes = "Zhao 2025 Table 1: 25/126 (19.8%). Abbreviated HA in Table 2. Exactly zero univariate signal on CL (dOFV 0) and a modest one on V (-5.145); it nonetheless entered the multivariate model on V at forward-inclusion step 3 (dOFV -6.709) before being removed at backward-elimination step 4 (dOFV +5.651 < 7.88). Documentation only, so this name is deliberately NOT registered in data-raw/registers/covariates/."
     ),
     CONMED_PIPTAZ = list(
       description = "Concomitant piperacillin-tazobactam indicator",
       units = "(binary)",
       type = "categorical",
-      notes = "Zhao 2025 Table 1: 12/126 (9.5%). Abbreviated PTZ in Table 2. Essentially no univariate signal (dOFV -0.001 on both CL and V); it nonetheless entered the multivariate model on CL at forward-inclusion step 5 (dOFV -5.639) before being removed at backward-elimination step 2 (dOFV +5.458 < 7.88). Documentation only, so this name is deliberately NOT registered in inst/references/covariate-columns.md."
+      notes = "Zhao 2025 Table 1: 12/126 (9.5%). Abbreviated PTZ in Table 2. Essentially no univariate signal (dOFV -0.001 on both CL and V); it nonetheless entered the multivariate model on CL at forward-inclusion step 5 (dOFV -5.639) before being removed at backward-elimination step 2 (dOFV +5.458 < 7.88). Documentation only, so this name is deliberately NOT registered in data-raw/registers/covariates/."
     )
   )
 

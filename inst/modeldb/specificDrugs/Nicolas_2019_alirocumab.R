@@ -367,7 +367,8 @@ Nicolas_2019_alirocumab <- function() {
     d/dt(peripheral1) <- (q / vc) * central - (q / vp) * peripheral1
 
     # LDL-C turnover: type IV indirect response, drug stimulating the loss.
-    d/dt(ldl) <- kin - kout * (1 + emax * Cc^hill / (ec50^hill + Cc^hill)) * ldl
+    # Cc can dip just below zero in the solve, and a fractional hill then gives NaN.
+    d/dt(ldl) <- kin - kout * (1 + emax * max(Cc, 0)^hill / (ec50^hill + max(Cc, 0)^hill)) * ldl
     ldl(0) <- LDLC
 
     # SC bioavailability and absorption lag apply to the depot; an IV dose

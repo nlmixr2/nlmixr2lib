@@ -94,7 +94,7 @@ Table 3 "Final covariate model" column (page 178) unless otherwise noted.
 | `cov_wt_cl_ind` (WT-on-CL slope, inducer) | 0.013 | Table 3 row "WT on CL (%)" footnote e |
 | `cov_wt_vc` (WT-on-V1 slope) | 0.013 | Table 3 row "WT on V1 (%)" footnote f |
 | `cov_wt_vp` (WT-on-V2 slope) | 0.014 | Table 3 row "WT on V2 (%)" footnote g |
-| `wt50` (WT cap for piecewise CL) | 100 kg | Table 3 row "WT50" footnote c |
+| `wt_cap_cl` (WT cap for piecewise CL) | 100 kg | Table 3 row "WT50" footnote c |
 | `cov_cyp3a4_ind_cl` (Inducer +CL fraction) | 0.399 | Table 3 row "Inducer effect on CL" |
 | `expSd` (log-scale residual SD) | 0.44 | Table 3 row "Residual error" (44% CV, additive on log-transformed data) |
 | Block-omega 4x4 with constant off-diagonal | diag (0.170, 0.207, 0.122, 0.215); off-diag 0.0412 | Table 3 rows for marginal CV_X and the 22% pairwise PK correlation |
@@ -289,14 +289,14 @@ the line traces the typical-individual prediction.
 # fixed-effect ini() parameters and the covariates at zeroRe().
 wt_grid <- seq(31, 157, by = 1)
 cl_pop_75 <- 52.7
-wt50      <- 100
+wt_cap_cl      <- 100
 slope_ni  <- 0.009
 slope_i   <- 0.013
 ind_shift <- 0.399
 
 cl_typical <- function(WT, IND) {
-  f_wt    <- WT^50 / (WT^50 + wt50^50)
-  wt_eff  <- WT * (1 - f_wt) + wt50 * f_wt
+  f_wt    <- WT^50 / (WT^50 + wt_cap_cl^50)
+  wt_eff  <- WT * (1 - f_wt) + wt_cap_cl * f_wt
   slope   <- slope_ni * (1 - IND) + slope_i * IND
   cl_pop_75 * (1 + ind_shift * IND) * (1 + slope * (wt_eff - 75))
 }
@@ -461,7 +461,7 @@ knitr::kable(
   by NONMEM's $MIXNUM/$MIXP but not by the standard rxode2 / nlmixr2 model
   syntax), and (b) the NIH stroke-scale covariate that drives one of the
   two piecewise-nonlinear PT effects is not in the canonical
-  `inst/references/covariate-columns.md` register and registering a new
+  `data-raw/registers/covariates/` register and registering a new
   canonical requires maintainer sign-off. Both decisions could be revisited
   in a follow-up extraction that introduces a new canonical for
   `NIHSS` and a mixture-encoding precedent.

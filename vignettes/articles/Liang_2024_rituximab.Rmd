@@ -97,7 +97,7 @@ for review.
 # Units and molar conversion
 
 The authors fitted the model entirely in molar units, so the packaged model takes
-doses in umol and returns `Cc` in umol/L and `total_target` in umol/L. Two
+doses in umol and returns `Cc` in umol/L and `target_total` in umol/L. Two
 conversions are needed to compare against the paper's figures, which are plotted
 in ug/mL and cells/uL.
 
@@ -203,7 +203,7 @@ sim <- rxode2::rxSolve(mod, events = events, keep = c("arm", "label", "dose_mg")
   dplyr::as_tibble() |>
   dplyr::mutate(month = time / MONTH,
                 cug   = umol_to_ugml(Cc),
-                bcell = umolL_to_cells(total_target))
+                bcell = umolL_to_cells(target_total))
 
 # The captions of Figures 3 and 4 describe the solid line as the population MEAN
 # (Section 3.7 calls it the median when discussing panel D). Both are carried
@@ -586,7 +586,7 @@ stopifnot(abs(nca_wide$cl.obs[nca_wide$arm == "100 mg"] - cl_L_per_day) < 0.02)
   because the duration would otherwise have to be invented.
 * **Residual error.** Both outputs used a proportional error model (Eq. 2,
   Supplementary Table 2) but no sigma is reported anywhere in the paper or its
-  Supplementary Material, so `propSd` and `propSd_total_target` are both encoded
+  Supplementary Material, so `propSd` and `propSd_target_total` are both encoded
   as zero rather than invented. Simulated concentrations are therefore
   individual predictions with no residual scatter.
 * **One month = 30 days**, matching the monthly dosing and month axis of
@@ -595,7 +595,7 @@ stopifnot(abs(nca_wide$cl.obs[nca_wide$arm == "100 mg"] - cl_L_per_day) < 0.02)
   to measure total (free + CD20-bound) rituximab. The complex concentration
   never exceeds `ksyn/kdeg` = 3.1e-5 umol/L, about 0.01% of the peak, so the free
   versus total distinction is numerically immaterial.
-* **CD20 output is total target.** `total_target` (free + bound CD20) is used as
+* **CD20 output is total target.** `target_total` (free + bound CD20) is used as
   the surrogate for the measured CD20+ B cell count, because CD20 is
   non-internalising and rituximab-bound cells are removed by ADCC/CDC rather
   than stripped of CD20 (Section 2.3). Free target would sit near 0.04 cells/uL

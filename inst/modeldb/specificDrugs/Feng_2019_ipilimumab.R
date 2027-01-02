@@ -62,6 +62,20 @@ Feng_2019_ipilimumab <- function() {
     notes = "Analysis population is the 688 of the CA184-169 randomised patients for whom tumor burden data were available. Baseline LDH ratio to ULN median 1.0 (range 0.4-40.5). The paper's final tumor-dynamics model is TGD-Model 11 (mixture with three subpopulations, Cavg1 effect on TG, LDH effect on TG and TB0; BIC 6032.321, the reference model in Table S1), and it is the model encoded here. The companion overall-survival analysis is a semiparametric Cox proportional-hazards model (OS-Model 1 / S3) that is NOT encoded in this file because its nonparametric baseline hazard is not reported."
   )
 
+  paper_specific_parameters <- c(
+    "ltb0_fast",
+    "ltg_fast",
+    "lts_fast",
+    "ltb0_nogrow",
+    "lts_nogrow",
+    "ltbss_nogrow",
+    "ltb0_inter",
+    "ltg_inter",
+    "lts_inter",
+    "ratio_fast_growth_no_growth",
+    "ratio_intermediate_growth_no_growth"
+  )
+
   ini({
     # ---------------------------------------------------------------------
     # Structural typical values, Feng 2019 Table 2 "Estimate" column.
@@ -104,8 +118,8 @@ Feng_2019_ipilimumab <- function() {
     # parameters of the published model and are carried here so a user can
     # draw the latent class. model() exposes them as p_fast / p_nogrow /
     # p_inter.
-    tp1 <- 1.20  ; label("Mixture proportion parameter TP1; fast-growth class weight (unitless)")   # Feng 2019 Table 2: TP1 = 1.20 (95% CI 0.719-1.67)
-    tp2 <- 0.878 ; label("Mixture proportion parameter TP2; intermediate class weight (unitless)")  # Feng 2019 Table 2: TP2 = 0.878 (95% CI 0.456-1.30)
+    ratio_fast_growth_no_growth <- 1.20  ; label("Mixture proportion parameter TP1; fast-growth class weight (unitless)")   # Feng 2019 Table 2: TP1 = 1.20 (95% CI 0.719-1.67)
+    ratio_intermediate_growth_no_growth <- 0.878 ; label("Mixture proportion parameter TP2; intermediate class weight (unitless)")  # Feng 2019 Table 2: TP2 = 0.878 (95% CI 0.456-1.30)
 
     # ---------------------------------------------------------------------
     # Covariate effects, Feng 2019 Table 2 footnote f:
@@ -187,9 +201,9 @@ Feng_2019_ipilimumab <- function() {
     # Carried as derived quantities so the TP1 / TP2 estimates stay attached
     # to the model; they do not feed the tumor-burden prediction, which uses
     # the user-supplied class indicators instead.
-    p_fast   <- tp1 / (1 + tp1 + tp2)
-    p_nogrow <- 1   / (1 + tp1 + tp2)
-    p_inter  <- tp2 / (1 + tp1 + tp2)
+    p_fast   <- ratio_fast_growth_no_growth / (1 + ratio_fast_growth_no_growth + ratio_intermediate_growth_no_growth)
+    p_nogrow <- 1   / (1 + ratio_fast_growth_no_growth + ratio_intermediate_growth_no_growth)
+    p_inter  <- ratio_intermediate_growth_no_growth / (1 + ratio_fast_growth_no_growth + ratio_intermediate_growth_no_growth)
 
     # Subpopulation-specific typical values. Exactly one of the three gates
     # is 1 for any given subject, so each of these selects a single anchor.

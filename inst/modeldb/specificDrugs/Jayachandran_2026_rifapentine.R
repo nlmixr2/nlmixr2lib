@@ -97,9 +97,9 @@ Jayachandran_2026_rifapentine <- function() {
     # Equations 7-8), the only parameters estimated in this analysis.
     # ------------------------------------------------------------------
     lke0 <- log(1.22); label("Plasma-to-breast-milk equilibration rate constant kP-BM of rifapentine (1/h)")                    # Table 2 'KP-BM' 1.22 1/h (RSE 12%); $THETA 13 initial 1.22
-    lppc <- log(0.0236); label("Breast-milk-to-plasma concentration ratio RP-BM of rifapentine (unitless)")                    # Table 2 'RP-BM' 0.0236 (RSE 6%); $THETA 14 initial 0.0236
+    lratio_milk_plasma <- log(0.0236); label("Breast-milk-to-plasma concentration ratio RP-BM of rifapentine (unitless)")                    # Table 2 'RP-BM' 0.0236 (RSE 6%); $THETA 14 initial 0.0236
     lke0_desrpt <- log(1.58); label("Plasma-to-breast-milk equilibration rate constant kP-BMmet of desacetyl rifapentine (1/h)") # Table 2 'KP-BMmet' 1.58 1/h (RSE 4%)
-    lppc_desrpt <- log(0.0411); label("Breast-milk-to-plasma concentration ratio RP-BMmet of desacetyl rifapentine (unitless)") # Table 2 'RP-BMmet' 0.0411 (RSE 2%)
+    lratio_milk_plasma_desrpt <- log(0.0411); label("Breast-milk-to-plasma concentration ratio RP-BMmet of desacetyl rifapentine (unitless)") # Table 2 'RP-BMmet' 0.0411 (RSE 2%)
 
     # ------------------------------------------------------------------
     # IIV. The control stream's $OMEGA variances give Table 2's CV% as
@@ -113,7 +113,7 @@ Jayachandran_2026_rifapentine <- function() {
     etalmtt ~ fixed(0.212)         # $OMEGA 3 = 0.212 (MTT); Table 2 'MTT' IIV 46.0% CV
     etalfdepot ~ fixed(0.0631)     # $OMEGA 4 = 0.0631 (F1); Table 2 'F' IIV 25.1% CV
     etalcl_desrpt ~ fixed(0.0526)  # $OMEGA 5 = 0.0526 (CLM); Table 2 'CLmet/(F*fm)' IIV 22.9% CV
-    etalppc ~ 0.0322               # $OMEGA 8 '0.0322' (RPB); Table 2 'RP-BM' IIV 17.9% CV (RSE 5%)
+    etalratio_milk_plasma ~ 0.0322               # $OMEGA 8 '0.0322' (RPB); Table 2 'RP-BM' IIV 17.9% CV (RSE 5%)
     etalke0_desrpt ~ 1.510441      # Table 2 'KP-BMmet' IIV 122.9% CV (RSE 18%) -> 1.229^2
 
     # ------------------------------------------------------------------
@@ -143,9 +143,9 @@ Jayachandran_2026_rifapentine <- function() {
     cl_desrpt <- exp(lcl_desrpt + etalcl_desrpt)
     vc_desrpt <- exp(lvc_desrpt)
     ke0 <- exp(lke0)
-    ppc <- exp(lppc + etalppc)
+    ratio_milk_plasma <- exp(lratio_milk_plasma + etalratio_milk_plasma)
     ke0_desrpt <- exp(lke0_desrpt + etalke0_desrpt)
-    ppc_desrpt <- exp(lppc_desrpt)
+    ratio_milk_plasma_desrpt <- exp(lratio_milk_plasma_desrpt)
 
     # 3. Micro-constants. The stream has three TRANS compartments and one ABS
     #    compartment ahead of the central compartment, each emptying at
@@ -168,8 +168,8 @@ Jayachandran_2026_rifapentine <- function() {
     Cc_desrpt <- central_desrpt / vc_desrpt
 
     # Breast milk concentration states: dC_BM/dt = kP-BM * (RP-BM * C_P - C_BM).
-    d/dt(milk) <- ke0 * (ppc * Cc - milk)
-    d/dt(milk_desrpt) <- ke0_desrpt * (ppc_desrpt * Cc_desrpt - milk_desrpt)
+    d/dt(milk) <- ke0 * (ratio_milk_plasma * Cc - milk)
+    d/dt(milk_desrpt) <- ke0_desrpt * (ratio_milk_plasma_desrpt * Cc_desrpt - milk_desrpt)
 
     # 5. Bioavailability on the dosing compartment ($PK 'F1=TVF1*EXP(ETA(4))').
     f(depot) <- exp(lfdepot + etalfdepot)

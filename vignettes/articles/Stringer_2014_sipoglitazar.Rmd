@@ -100,7 +100,7 @@ below collect them in one place for review.
 | `lkout_fpg` | KoutG | 0.027 1/day | Table 2 |
 | `lrbase_hba1c` | BSL HbA1c | 7.96 % | Table 2 |
 | `lkout_hba1c` | KoutH | 0.031 1/day | Table 2 |
-| `lgamma` | Gamma (printed as lambda in Eq. 4) | 0.71 | Table 2 |
+| `lpow_glucose_hba1c` | Gamma (printed as lambda in Eq. 4) | 0.71 | Table 2 |
 | `lemax` | Emax | 48.7 % -> 0.487 fraction | Table 2 |
 | `lauc50` | AUC50 | 1.15 mg*day/L | Table 2 |
 | `cov_rosi_kout_fpg` | ROTE | 0.28 | Table 2 |
@@ -137,7 +137,7 @@ standard indirect-response parameterisation.
 | `KoutH * HbA1c` | `(1/day) * %` | `%/day` |
 
 Both ODE right-hand sides reduce to `[state]/day`, and the `mmol/L` raised to
-the fractional power `gamma` cancels exactly between `KinH` and the `FPG^gamma`
+the fractional power `pow_glucose_hba1c` cancels exactly between `KinH` and the `FPG^gamma`
 driver, so the fractional-power term introduces no residual unit. The one
 non-obvious conversion is the `* 24` that turns the Table 1 clearances (L/h)
 into L/day; without it, `AUC` would be 24-fold too large and every drug effect
@@ -322,7 +322,7 @@ stopifnot(
 All eight published values are reproduced to within 0.06 units. That is a
 strong joint test: it simultaneously pins the `Emax` percent-to-fraction
 rescaling, the L/h to L/day clearance conversion, the total-daily-dose basis of
-`AUC`, the value of `gamma`, the LEHB reading of Equation (2), and the absence
+`AUC`, the value of `pow_glucose_hba1c`, the LEHB reading of Equation (2), and the absence
 of a lifestyle effect on the rosiglitazone arm. Getting any one of those wrong
 moves at least one row well outside the bound.
 
@@ -719,8 +719,8 @@ stopifnot(
   glucose production, i.e. loss of glycemic control.
 
 * **Equation (4) writes the FPG exponent as `lambda` while the Methods text and
-  Table 2 call it `gamma`.** These are the same parameter (0.71); the file uses
-  `lgamma` / `gamma`.
+  Table 2 call it `pow_glucose_hba1c`.** These are the same parameter (0.71); the file uses
+  `lpow_glucose_hba1c` / `pow_glucose_hba1c`.
 
 # Errata
 

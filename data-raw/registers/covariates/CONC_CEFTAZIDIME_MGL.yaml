@@ -26,6 +26,7 @@ source_aliases:
   from: header
 example_models:
 - LopezArguello_2023_ceftazidime_qsp.R
+- Kroemer_2022_ceftazidime_fosfomycin_tkc.R
 - Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc.R
 - Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect.R
 - Aubry_2025_ceftazidime_avibactam_colistin_noInoculumEffect.R

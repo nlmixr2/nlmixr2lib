@@ -123,7 +123,7 @@ Foster_2023_enrofloxacin_ciprofloxacin_cat <- function() {
       description = "Symmetric dimethylarginine concentration",
       units = "ug/dL",
       type = "continuous",
-      notes = "Screened against all five etas (Figure 5 column 4); not retained. Cohort mean 39.8 +/- 27.0 ug/dL. SDMA has no canonical entry in inst/references/covariate-columns.md; none is proposed here because the covariate is documentation only and carries no published point estimate."
+      notes = "Screened against all five etas (Figure 5 column 4); not retained. Cohort mean 39.8 +/- 27.0 ug/dL. SDMA has no canonical entry in data-raw/registers/covariates/; none is proposed here because the covariate is documentation only and carries no published point estimate."
     )
   )
 

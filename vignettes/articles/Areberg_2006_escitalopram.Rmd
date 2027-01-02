@@ -310,7 +310,7 @@ ranges rather than from the unreported per-subject covariate sheet.
   (`cov_cyp2c19_cl = -17`) reproduces the paper's reported per-group
   CL/F ordering (healthy 25.2 > mild 20.3 > moderate 16.2 L/h) and the
   S/R ratio ordering (lower in healthy, higher in moderate hepatic
-  impairment). See covariate-columns.md CYP2C19 entry Notes for the
+  impairment). See data-raw/registers/covariates/ CYP2C19 entry Notes for the
   general convention.
 - **ka was fixed at 3.6 1/h with eta retained.** Areberg 2006 reports
   that 'k_a had to be fixed in order to run the model successfully' and

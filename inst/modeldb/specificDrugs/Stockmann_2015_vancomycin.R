@@ -53,7 +53,7 @@ Stockmann_2015_vancomycin <- function() {
       notes = paste(
         "WEEKS, not the register-default months. Equation 1 writes PMA explicitly as 'PMA_weeks' and",
         "its maturation constant TM50 = 34.8 is only meaningful on a week scale (see the PAGE entry",
-        "in inst/references/covariate-columns.md, which provides for this). Time-varying. Drives the",
+        "in data-raw/registers/covariates/, which provides for this). Time-varying. Drives the",
         "sigmoidal maturation fraction 1 / (1 + (PMA/34.8)^-4.53) on clearance, described in the text",
         "as 'an indicator of maturation'. Table 1: model development cohort median 39 weeks (range",
         "24-53); external validation cohort median 33 weeks (range 23-54). Study inclusion required",

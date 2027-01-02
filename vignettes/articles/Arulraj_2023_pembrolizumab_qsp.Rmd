@@ -188,10 +188,10 @@ data.frame(
 The SimBiology model was built with unit conversion switched on. Every `ini()`
 value is converted to one base system: day, litre (dm^3), dm^2, nmol, cell and
 ug. Each line keeps the tabulated value and unit in its trailing comment. The
-authors' driver script defines two user units. `cell` is a molecule-like count,
+authors' driver script defines two user units. `unit_cell` is a molecule-like count,
 and `mU` (arginase-I activity) is a concentration equal to mole/liter.
 Dimensional analysis of every rate law and rule in the export is consistent in
-this system with `cell` kept as its own dimension. Of the 1428 rate laws,
+this system with `unit_cell` kept as its own dimension. Of the 1428 rate laws,
 1170 are amount rates as written. The other 258 are concentration rates whose
 species all sit in one compartment: 226 binding reactions on the synapse
 surfaces and 32 tumour reactions (first-order decay of the angiogenic factor,
@@ -244,17 +244,17 @@ diam_cols <- paste0("tumour_diameter_", c("primary", mets), "_cm")
 The paper takes its pembrolizumab PK from Ahamadi et al. (PMID 27863186). In the
 QSP form, clearance acts on the central concentration and the plasma
 concentration is the central concentration over the available volume fraction
-`gamma_c_apd1`. The plasma clearance is therefore `k_cl_apd1 * gamma_c_apd1`,
-the plasma volume is `vol_v_c * gamma_c_apd1`, and the peripheral volume is
-`vol_v_p * gamma_p_apd1`. These reproduce Ahamadi's typical values, which the
+`f_volume_available_c_apd1`. The plasma clearance is therefore `k_cl_apd1 * f_volume_available_c_apd1`,
+the plasma volume is `vol_v_c * f_volume_available_c_apd1`, and the peripheral volume is
+`vol_v_p * f_volume_available_p_apd1`. These reproduce Ahamadi's typical values, which the
 package also ships as `Ahamadi_2017_pembrolizumab`:
 
 ```{r pk_constants}
 qsp_pk <- c(
-  CL = th[["k_cl_apd1"]] * th[["gamma_c_apd1"]],
-  Vc = th[["vol_v_c"]] * th[["gamma_c_apd1"]],
+  CL = th[["k_cl_apd1"]] * th[["f_volume_available_c_apd1"]],
+  Vc = th[["vol_v_c"]] * th[["f_volume_available_c_apd1"]],
   Q = th[["q_P_aPD1"]],
-  Vp = th[["vol_v_p"]] * th[["gamma_p_apd1"]]
+  Vp = th[["vol_v_p"]] * th[["f_volume_available_p_apd1"]]
 )
 aha <- rxode2::rxode2(readModelDb("Ahamadi_2017_pembrolizumab"))
 aha_pk <- exp(c(CL = aha$theta[["lcl"]], Vc = aha$theta[["lvc"]],
@@ -284,7 +284,7 @@ aha_sim <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(aha), aha_ev, aha_cov))
 
 cmp_t <- c(1, 7, 20, 22, 42)
 pk_cmp <- data.frame(
-  day = cmp_t,
+  unit_day = cmp_t,
   QSP = pk$Cp_ug_mL[match(cmp_t, pk$time)],
   Ahamadi_2017 = aha_sim$Cc[match(cmp_t, aha_sim$time)]
 )
@@ -443,7 +443,7 @@ typ |>
 ```
 
 ```{r typical_summary}
-at <- function(d, arm, day, col) d[[col]][d$Arm == arm & d$time == day]
+at <- function(d, arm, unit_day, col) d[[col]][d$Arm == arm & d$time == unit_day]
 tr <- "Pembrolizumab 200 mg Q3W"
 un <- "No treatment"
 typ_tab <- data.frame(
@@ -673,7 +673,7 @@ table(vct$status)
    rules; these species also take part in reactions) and every other rule is
    repeated.
 
-10. **User units and constants.** `cell` is a molecule-like count and `mU` is
+10. **User units and constants.** `unit_cell` is a molecule-like count and `mU` is
    mole/liter, both defined in the authors' driver script. Molecule counts are
    converted to nmol with the SI Avogadro constant. All 501 converted `ini()`
    values were re-derived independently with udunits from the tabulated value

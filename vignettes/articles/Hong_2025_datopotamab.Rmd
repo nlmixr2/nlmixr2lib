@@ -113,7 +113,7 @@ Equations 8-15. The table below collates them.
 | `lcl_dxd` -> CL_DXd     | 63.84          | L/day    | Table 2, Eq. 14 (2.66 L/h * 24) |
 | `lvc_dxd` -> Vc_DXd     | 25.1           | L        | Table 2, Eq. 15          |
 | `lfactor1` -> Factor1   | 0.696          | -        | Table 2, Eq. 13          |
-| `lbeta`   -> beta       | 0.259          | 1/day    | Table 2, Eq. 13          |
+| `lkdecay_dar`   -> beta       | 0.259          | 1/day    | Table 2, Eq. 13          |
 | `cov_wt_cl_dxd`           | 0.298 (fixed)  | -        | Table 2                  |
 | `cov_wt_vc_dxd`           | 0.530 (fixed)  | -        | Table 2                  |
 | `cov_alb_cl_dxd`          | 0.343          | -        | Table 2                  |
@@ -549,7 +549,7 @@ resolve; they do not affect the final-model parameter point estimates.
   interpreted as a typographical error.
 - **Methods text: AST unit label `g/L`.** The Methods reference value for
   AST is given as `22 g/L`. AST is an enzyme activity reported in U/L
-  (= IU/L); the canonical AST unit per `inst/references/covariate-columns.md`
+  (= IU/L); the canonical AST unit per `data-raw/registers/covariates/`
   is U/L. The numerical value 22 is consistent with U/L only.
 - **DAR equation typesetting.** Equation 1 / Equation 13 uses a piecewise
   inline notation for the `Factor1`-vs-1 cycle scaling that flattens

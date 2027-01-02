@@ -926,7 +926,7 @@ The PBMC influx / efflux rate constants had no registered equivalent. The
 `lkinf_pbmc` (parent-driven, plasma TAF), `lkinf_pbmc_tfv` (plasma-TFV-driven)
 and `lkeff_pbmc` family was ratified for this extraction as the PBMC parallel of
 the existing `lkinf_rbc` / `lkeff_rbc` family, and registered in
-`inst/references/parameter-names.md`. The red-cell pair keeps its registered bare
+`data-raw/registers/parameters/`. The red-cell pair keeps its registered bare
 names even though this file's dosed parent is TAF while the red-cell influx is
 driven by plasma TFV, because the pool has a single influx and forking to a
 suffixed name away from an existing canonical would defeat reuse. The paper's

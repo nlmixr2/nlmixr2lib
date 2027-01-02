@@ -643,7 +643,7 @@ ggplot2::ggplot(treated_delta, ggplot2::aes(delta)) +
   pediatric arms, and 200 for the placebo arm; Lee 2024 used 200 per arm drawn
   from 1000 virtual patients.
 * **`dp_slope` is a new canonical name**, registered in
-  `inst/references/parameter-names.md` with this model as the founding example.
+  `data-raw/registers/parameters/` with this model as the founding example.
   It is deliberately untransformed so the normal random effect the paper reports
   can admit negative individual slopes.
 

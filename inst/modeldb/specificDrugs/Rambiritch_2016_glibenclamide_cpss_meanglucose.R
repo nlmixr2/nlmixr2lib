@@ -40,6 +40,8 @@ Rambiritch_2016_glibenclamide_cpss_meanglucose <- function() {
     notes = "Rambiritch 2016 Patients and methods: 24 subjects; subject 16 did not escalate beyond 5 mg/day (hypoglycaemia) and subjects 20, 21 and 24 had incomplete data sets, but all 24 were included in the PKPD data set. The paper does not reprint baseline demographics; the age and weight ranges are those of the same study cohort as printed in the companion population PK paper (Rambiritch 2016, Clin Pharmacol 2016;8:83-92, Table 1, which characterises 22 subjects at entry: 20 female, 2 male). Glucose was measured with a glucometer over an 8-hour sampling day (breakfast at time 0, lunch about 4 hours later) at each dose level; the mean glucose concentration is the area under the glucose-time curve over the sampling day divided by its duration (Rambiritch 2016, Model 4 description)."
   )
 
+  paper_specific_compartments <- c("glucose_mean")
+
   ini({
     # CL/F is not re-estimated here: Equation 3 uses the CL/F of the companion
     # population PK model (Rambiritch 2016 reference 9), which the Table 2

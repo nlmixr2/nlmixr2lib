@@ -59,7 +59,7 @@ Bardol_2025_clonidine_midazolam_comfortb <- function() {
       units = "weeks",
       type = "continuous",
       reference_category = NULL,
-      notes = "WEEKS, not the register-default months (see the PAGE entry in inst/references/covariate-columns.md). Drives the sigmoidal maturation fraction PAGE^Hill / (PMA50^Hill + PAGE^Hill) on each drug's clearance, with parameters fixed to published literature values: clonidine PMA50 = 61.6 weeks, Hill = 2.42 (Larsson et al.); midazolam PMA50 = 73.6 weeks, Hill = 3 (Anderson et al.) (Table 2). Time-varying.",
+      notes = "WEEKS, not the register-default months (see the PAGE entry in data-raw/registers/covariates/). Drives the sigmoidal maturation fraction PAGE^Hill / (PMA50^Hill + PAGE^Hill) on each drug's clearance, with parameters fixed to published literature values: clonidine PMA50 = 61.6 weeks, Hill = 2.42 (Larsson et al.); midazolam PMA50 = 73.6 weeks, Hill = 3 (Anderson et al.) (Table 2). Time-varying.",
       source_name = "PMA"
     ),
     PRIOR_SURG = list(

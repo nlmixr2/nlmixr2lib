@@ -65,6 +65,8 @@ Tang_2026_datopotamab_dose_reduction <- function() {
     notes = "Safety analysis set (data cut-off 29 April 2024). Observed incidence 2% (1/50), 21% (193/918) and 28% (23/82) at 4, 6 and 8 mg/kg (Table 2)."
   )
 
+  paper_specific_parameters <- c("tumsz_ref")
+
   ini({
     # Tang 2026 Supporting Information Table S4, 'Dose Reduction' rows,
     # printed on the log-odds scale. The tumor-size check against the

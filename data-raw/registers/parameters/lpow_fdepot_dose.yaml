@@ -1,0 +1,19 @@
+names:
+- lpow_fdepot_dose
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lpow_fdepot_dose: Log of the exponent on the dose in excess of a reference dose in a dose-dependent relative bioavailability, `frel = 1 - ifdepot50 * (dose_excess / span)^pow_fdepot_dose` (the apixaban population models).
+example_models:
+- AjavonHartmann_2025_apixaban.R
+- Cirincione_2018_apixaban.R
+- Cirincione_2018_apixaban_asian_subgroups.R
+- Jarugula_2025_apixaban.R
+- Merali_2023_apixaban.R
+former_names:
+- name: lgamma
+  now: lpow_fdepot_dose
+  models: 5
+  step: lgamma
+gloss: dose exponent of a dose-dependent bioavailability
+section: Parameters shared within one model lineage

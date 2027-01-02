@@ -61,7 +61,7 @@ All values are from review Appendix 4.3 (pp. 66-72). Table 2 is on p. 72.
 | `lcl` | log(0.829) L/h | Table 2, row 'CL (L/h)' = 0.829 x (WT/70)^0.635 |
 | `cov_wt_cl` | 0.635 (estimated) | Table 2, row 'CL'; p. 70 'estimated allometric scaling exponent, 0.635' |
 | `fe` | 0.6 (fixed) | Table 2 rows 'CLr' and 'CLnr' and note 'fixed at 0.6 and 0.4'; p. 67 |
-| `tm50_cl` | 47.7 weeks (fixed) | Table 2, row 'CLr' = 0.6 x CL x PMA^3.4/(PMA^3.4 + 47.7^3.4); p. 68 'fixed' |
+| `page50_cl_renal` | 47.7 weeks (fixed) | Table 2, row 'CLr' = 0.6 x CL x PMA^3.4/(PMA^3.4 + 47.7^3.4); p. 68 'fixed' |
 | `hill_cl` | 3.4 (fixed) | Table 2, row 'CLr'; p. 68 'gamma ... fixed at 3.4' |
 | `lvc` | log(16.7) L | Table 2, row 'Vc (L)' |
 | `cov_wt_vc` | 1 (fixed) | Table 2, row 'Vc (L)' = 16.7 x (WT/70) x ... |

@@ -380,7 +380,7 @@ Voller et al.
   and is wrapped in `fixed(...)` in `ini()`.
 
 - **Canonical PNA units (months) vs source-paper units (days).** The
-  covariate-columns register fixes `PNA` in months. The Voller 2017 source
+  covariate register fixes `PNA` in months. The Voller 2017 source
   uses `AGE` in days with a 4.50-day reference offset and a 0.0533/day
   slope. To preserve the `.lst` final-estimate values verbatim, the model
   file converts the canonical-input `PNA` back to days at use site
@@ -388,7 +388,7 @@ Voller et al.
   on the source-paper days scale.
 
 - **`WT_BIRTH` is a new canonical covariate.** Birth weight was not in the
-  covariate-columns register before this extraction; the canonical
+  covariate register before this extraction; the canonical
   `WT_BIRTH` (general scope, kg) was added alongside this model and an
   alias map `BWEIGHT -> WT_BIRTH` was recorded. The conventional
   clinical-PK abbreviation `BWT` was rejected as the canonical because it

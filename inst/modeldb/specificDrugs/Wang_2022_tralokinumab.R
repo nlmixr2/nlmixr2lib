@@ -14,8 +14,6 @@ Wang_2022_tralokinumab <- function() {
     "central_hybrid",
     "peripheral1_hybrid"
   )
-  paper_specific_parameters <- c("lbl_igg")
-
   # Every state is an amount expressed as intact-IgG4 mass equivalents: the
   # molar amount (nmol) times the 150 kDa molecular weight implied by Wang 2022
   # Results ('21.6 nM or 3.24 ug/ml'). One nmol of half molecule is therefore
@@ -88,8 +86,8 @@ Wang_2022_tralokinumab <- function() {
     lvp <- log(3.18); label("Peripheral volume of distribution, shared by every species (L)") # Table 2 'Vp (L)' = 3.18
     lcl_half_ratio <- log(20.9); label("Ratio of half-molecule clearance to intact IgG4 clearance (unitless)") # Table 2 'CLhf/CL' = 20.9
     lbl_igg <- log(2330); label("Baseline serum endogenous IgG4 as measured by the total IgG4 assay, intact plus half molecules / 2 (nM)") # Table 2 'IgG4baseline (nM)' = 2330
-    lk1 <- log(0.260); label("Association rate constant of IgG4 half molecules (1/(nM*day))") # Table 2 'kon (nM-1 d-1)' = 0.260
-    kd <- fixed(3.8); label("Equilibrium dissociation constant of IgG4 half molecules (nM)") # Table 2 'Kd (nM)' = 3.8 fixed (in-vitro FRET, ref 14/15)
+    lkon_half_igg4 <- log(0.260); label("Association rate constant of IgG4 half molecules (1/(nM*day))") # Table 2 'kon (nM-1 d-1)' = 0.260
+    kd_half_igg4 <- fixed(3.8); label("Equilibrium dissociation constant of IgG4 half molecules (nM)") # Table 2 'Kd (nM)' = 3.8 fixed (in-vitro FRET, ref 14/15)
     cal_slope_hybrid <- 0.685; label("Signal of the monovalent hybrid relative to intact tralokinumab in the total tralokinumab assay (unitless)") # Table 2 'Scaling factor (hybrid)' = 0.685
 
     # Table 2 reports IIV as %CV = 100 * sqrt(omega^2), so omega^2 = (CV/100)^2.
@@ -106,7 +104,7 @@ Wang_2022_tralokinumab <- function() {
     # analysis'); the Table 2 %CV is read as the SD on the log scale.
     expSd <- 0.122; label("Residual error, intact tralokinumab assay; SD on log scale (unitless)") # Table 2 'Intact tralokinumab assay' 12.2 %CV
     expSd_tab <- 0.150; label("Residual error, total tralokinumab assay; SD on log scale (unitless)") # Table 2 'Total tralokinumab assay' 15.0 %CV
-    expSd_total_igg4 <- 0.155; label("Residual error, total IgG4 assay; SD on log scale (unitless)") # Table 2 'Total IgG4 assay' 15.5 %CV
+    expSd_igg4_total <- 0.155; label("Residual error, total IgG4 assay; SD on log scale (unitless)") # Table 2 'Total IgG4 assay' 15.5 %CV
   })
 
   model({
@@ -121,8 +119,8 @@ Wang_2022_tralokinumab <- function() {
     vp <- exp(lvp + etalvp)
     cl_half <- cl * exp(lcl_half_ratio)
     bl_igg <- exp(lbl_igg + etalbl_igg)
-    k1 <- exp(lk1)
-    k2 <- k1 * kd # Methods: koff = kon * Kd (0.988 1/day at the typical values)
+    kon_half_igg4 <- exp(lkon_half_igg4)
+    k2 <- kon_half_igg4 * kd_half_igg4 # Methods: koff = kon * Kd (0.988 1/day at the typical values)
 
     kel <- cl / vc
     kel_half <- cl_half / vc
@@ -132,7 +130,7 @@ Wang_2022_tralokinumab <- function() {
     # Pre-dose steady state of endogenous IgG4 (Supplement Eq. 13-16):
     # bl_igg = XX0 + X0 / 2 on the molar scale; X0 solves
     # 2 * k1 * X0^2 + (kel_half + k2) * X0 - 2 * k2 * bl_igg = 0.
-    half_igg0 <- (-(kel_half + k2) + sqrt((kel_half + k2)^2 + 16 * k1 * k2 * bl_igg)) / (4 * k1)
+    half_igg0 <- (-(kel_half + k2) + sqrt((kel_half + k2)^2 + 16 * kon_half_igg4 * k2 * bl_igg)) / (4 * kon_half_igg4)
     igg0 <- bl_igg - half_igg0 / 2
     ksyn <- (kel * igg0 + 0.5 * kel_half * half_igg0) * vc * mwc # Supplement Eq. 15, mg-equivalent/day
 
@@ -146,9 +144,9 @@ Wang_2022_tralokinumab <- function() {
     half_igg_nm <- central_half_igg / vc / mwc
 
     # Association fluxes (mg-equivalent/day of dimer formed).
-    form_aa <- k1 * half_nm * half_nm * vc * mwc
-    form_xx <- k1 * half_igg_nm * half_igg_nm * vc * mwc
-    form_ax <- 2 * k1 * half_nm * half_igg_nm * vc * mwc
+    form_aa <- kon_half_igg4 * half_nm * half_nm * vc * mwc
+    form_xx <- kon_half_igg4 * half_igg_nm * half_igg_nm * vc * mwc
+    form_ax <- 2 * kon_half_igg4 * half_nm * half_igg_nm * vc * mwc
 
     # Supplement Eq. 5-6: intact bivalent tralokinumab (AA)
     d/dt(central) <- -kel * central + form_aa - k2 * central - k12 * central + k21 * peripheral1
@@ -171,10 +169,10 @@ Wang_2022_tralokinumab <- function() {
     # Total tralokinumab (Supplement Eq. 12)
     Cc_tab <- (central + central_half / 2 + cal_slope_hybrid * central_hybrid) / vc
     # Total IgG4 (Supplement Eq. 11)
-    total_igg4 <- (central + central_igg + central_hybrid + central_half / 2 + central_half_igg / 2) / vc
+    igg4_total <- (central + central_igg + central_hybrid + central_half / 2 + central_half_igg / 2) / vc
 
     Cc ~ lnorm(expSd)
     Cc_tab ~ lnorm(expSd_tab)
-    total_igg4 ~ lnorm(expSd_total_igg4)
+    igg4_total ~ lnorm(expSd_igg4_total)
   })
 }

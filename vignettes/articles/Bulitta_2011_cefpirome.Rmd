@@ -389,7 +389,7 @@ typicals are expected.
   factors FCYF_CLR, FCYF_CLNR, and FCYF_VSS that multiply HV typical values
   for CF subjects. The model file encodes the cohort flag as the new canonical
   binary covariate `DIS_CF` (1 = CF patient, 0 = HV reference) registered in
-  `inst/references/covariate-columns.md` alongside this extraction. Typical
+  `data-raw/registers/covariates/` alongside this extraction. Typical
   values are anchored to the HV column of paper Table 3 so the published
   FCYF values are recovered as positive log-scale effects under the
   `exp(cov_cf_<param> * DIS_CF)` form.
@@ -400,7 +400,7 @@ typicals are expected.
   The model file declares this as a single shared covariate effect
   `cov_cf_vc_vp_vp2` applied uniformly to vc, vp, and vp2 in `model()`,
   extending the existing two-volume shared-exponent pattern
-  `cov_<cov>_vc_vp` (per `parameter-names.md`) to the three-volume case.
+  `cov_<cov>_vc_vp` (per `data-raw/registers/parameters/`) to the three-volume case.
 - **Inter-compartmental CL BSVs fixed at 0.** Bulitta 2011 Table 3 reports
   BSV(CLic_shallow) and BSV(CLic_deep) as `0 (fixed)` for the NONMEM
   analysis and `0.15 (fixed)` for the S-ADAPT analysis; the paper used the

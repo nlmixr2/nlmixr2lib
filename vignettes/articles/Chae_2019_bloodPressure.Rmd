@@ -75,17 +75,17 @@ the table drops them.
 | `le0_sbp` | log(119) mmHg | Table 2, Mesor SBP |
 | `le0_dbp` | log(69.5) mmHg | Table 2, Mesor DBP |
 | `cov_wt_e0_sbp` | 0.0067 1/kg | Table 2, theta |
-| `lamp24_sbp`, `lamp24_dbp` (dippers) | log(0.0294), log(0.0214) | Table 2, Amp24 (%) |
+| `le0_circ_famp1_sbp`, `le0_circ_famp1_dbp` (dippers) | log(0.0294), log(0.0214) | Table 2, Amp24 (%) |
 | `phase24_sbp`, `phase24_dbp` (dippers) | 14.6, 14.3 h | Table 2, Phase24 |
-| `lamp12_sbp`, `lamp12_dbp` (dippers) | log(0.0298), log(0.0593) | Table 2, Amp12 (%) |
+| `le0_circ_famp2_sbp`, `le0_circ_famp2_dbp` (dippers) | log(0.0298), log(0.0593) | Table 2, Amp12 (%) |
 | `phase12_sbp`, `phase12_dbp` (dippers) | 9.81, 9.18 h | Table 2, Phase12 |
-| `lamp24_sbp_nondip`, `lamp24_dbp_nondip` | log(0.0272), log(0.0731) | Table 2, Amp24 (%) non-dippers |
+| `le0_circ_famp1_sbp_nondip`, `le0_circ_famp1_dbp_nondip` | log(0.0272), log(0.0731) | Table 2, Amp24 (%) non-dippers |
 | `phase24_sbp_nondip`, `phase24_dbp_nondip` | 24.7, 27.3 h | Table 2, Phase24 non-dippers |
-| `lamp12_sbp_nondip`, `lamp12_dbp_nondip` | log(0.0205), log(0.0148) | Table 2, Amp12 (%) non-dippers |
+| `le0_circ_famp2_sbp_nondip`, `le0_circ_famp2_dbp_nondip` | log(0.0205), log(0.0148) | Table 2, Amp12 (%) non-dippers |
 | `phase12_sbp_nondip`, `phase12_dbp_nondip` | 12.8, 12.0 h | Table 2, Phase12 non-dippers |
 | Probability of the dipper class | 0.783 (so P(`MIX_NONDIPPER` = 1) = 0.217) | Table 2, 'Proportion of major subject group' |
 | `etale0_sbp`, `etale0_dbp` | CV 5.6%, 9.6%, correlation 0.47 | Table 2 image, omega2 Mesor |
-| `etalamp24_sbp`, `etalamp24_dbp` (dippers only) | CV 70.3%, 103.7% | Table 2 image, omega2 AMP24; non-dippers '0 FIX' |
+| `etale0_circ_famp1_sbp`, `etale0_circ_famp1_dbp` (dippers only) | CV 70.3%, 103.7% | Table 2 image, omega2 AMP24; non-dippers '0 FIX' |
 | `propSd_sbp`, `propSd_dbp` | sqrt(0.0026) = 0.051 | Table 2 image, sigma2 Pro (CV%) 0.26 |
 | `addSd_sbp`, `addSd_dbp` | sqrt(14.1) = 3.75 mmHg | Table 2 image, sigma2 Add (mmHg) 14.1 |
 

@@ -56,7 +56,7 @@ Zhang_2019_nivolumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (white or other; the Zhang 2019 reference combines white and 'other' into one reference group)",
-      notes = "Exponential effect on CL (CL_RAAA = 0.0374; not statistically significant in Zhang 2019, 95% CI -0.0308 to 0.111). Source column name RAAA, defined in the Zhang 2019 Table 2 footnote as 'African American race'. Renamed to canonical RACE_BLACK per covariate-columns.md.",
+      notes = "Exponential effect on CL (CL_RAAA = 0.0374; not statistically significant in Zhang 2019, 95% CI -0.0308 to 0.111). Source column name RAAA, defined in the Zhang 2019 Table 2 footnote as 'African American race'. Renamed to canonical RACE_BLACK per data-raw/registers/covariates/.",
       source_name = "RAAA"
     ),
     RACE_ASIAN = list(
@@ -64,7 +64,7 @@ Zhang_2019_nivolumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (white or other; same composite reference as RACE_BLACK)",
-      notes = "Exponential effect on CL (CL_RAAS = -0.0354 = 3.5% lower CL than the reference group). Source column name RAAS, defined in the Zhang 2019 Table 2 footnote as 'Asian race'. Renamed to canonical RACE_ASIAN per covariate-columns.md.",
+      notes = "Exponential effect on CL (CL_RAAS = -0.0354 = 3.5% lower CL than the reference group). Source column name RAAS, defined in the Zhang 2019 Table 2 footnote as 'Asian race'. Renamed to canonical RACE_ASIAN per data-raw/registers/covariates/.",
       source_name = "RAAS"
     ),
     CONMED_IPI_3Q3W = list(

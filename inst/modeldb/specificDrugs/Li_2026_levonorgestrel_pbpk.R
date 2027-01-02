@@ -164,6 +164,49 @@ Li_2026_levonorgestrel_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "f_unionised_lumen",
+    "f_unionised_tissue",
+    "bwfrac_cervix",
+    "bwfrac_cervical_fluid",
+    "bwfrac_vaginal_lumen",
+    "bwfrac_vaginal_epithelium",
+    "bwfrac_vaginal_stroma",
+    "sol_lumen",
+    "k_vl_ve",
+    "k_ve_vl",
+    "k_ve_vs",
+    "k_ve_vs_active",
+    "k_vs_ve",
+    "k_vs_pb_active",
+    "k_vs_pb",
+    "k_pb_vs",
+    "k_vl_cf",
+    "k_cf_vl",
+    "k_ve_ce",
+    "k_ce_ve",
+    "k_vs_cm",
+    "k_cm_vs",
+    "k_cf_ce",
+    "k_ce_cf",
+    "k_ce_cm",
+    "k_cm_ce",
+    "k_cm_pb",
+    "k_pb_cm",
+    "k_cf_uf",
+    "k_uf_cf",
+    "k_ce_ue",
+    "k_ue_ce",
+    "k_cm_um",
+    "k_um_cm",
+    "k_uf_ue",
+    "k_ue_uf",
+    "k_ue_um",
+    "k_um_ue",
+    "k_um_pb",
+    "k_pb_um"
+  )
+
   ini({
     # ---- Blood flows (Supplemental Table S1; mrgsolve code S2 $MAIN) --------
     q_cardiac <- fixed(294); label("Cardiac output (L/h)") # Table S1, QCO = 294 (70 bpm x 70 mL/beat); S2 Q_CO = 4.9 * 60
@@ -195,8 +238,8 @@ Li_2026_levonorgestrel_pbpk <- function() {
     # ---- Drug-specific physicochemistry (Supplemental Table S3) -------------
     fu <- fixed(0.015); label("Fraction unbound in the genital-tract luminal fluids (fraction)") # Table S3, funbound = 0.015 (S2 code carries 0.02)
     bpr <- fixed(1.07); label("Blood-to-plasma concentration ratio (unitless)") # Table S3, BP = 1.07, predicted
-    funi_lumen <- fixed(1); label("Un-ionised fraction in the vaginal luminal fluid (fraction)") # Table S3, funi = 1 (LNG neutral)
-    funi_tissue <- fixed(1); label("Un-ionised fraction in the vaginal epithelium and stroma (fraction)") # Table S3, funibo = 1 (LNG neutral)
+    f_unionised_lumen <- fixed(1); label("Un-ionised fraction in the vaginal luminal fluid (fraction)") # Table S3, funi = 1 (LNG neutral)
+    f_unionised_tissue <- fixed(1); label("Un-ionised fraction in the vaginal epithelium and stroma (fraction)") # Table S3, funibo = 1 (LNG neutral)
     sol_lumen <- fixed(2.05); label("Aqueous solubility of LNG in the vaginal luminal fluid (mg/L)") # Table S3, solubility = 2.05 mg/L
     hill_sol <- fixed(5); label("Hill exponent of the vaginal-lumen solubility switch (unitless)") # Main text Eq. 9 text, gamma = 5; S2 gamma = 5.0
 
@@ -254,7 +297,7 @@ Li_2026_levonorgestrel_pbpk <- function() {
     k_pb_um <- fixed(3); label("Pelvic blood to uterine myometrium (1/h)") # Table S3, kUM_BtoT = 3
 
     # ---- Dosing function (mrgsolve code S2 $PARAM) --------------------------
-    lka <- fixed(log(1.5)); label("First-order release rate constant from the oral and vaginal depots (1/h)") # S2 TVka = 1.5
+    lkrel <- fixed(log(1.5)); label("First-order release rate constant from the oral and vaginal depots (1/h)") # S2 TVka = 1.5
     lfdepot <- fixed(log(1)); label("Bioavailability of the oral and vaginal doses (fraction)") # S2 F = 1.0
   })
 
@@ -262,7 +305,7 @@ Li_2026_levonorgestrel_pbpk <- function() {
     # ---- 1. Derived terms --------------------------------------------------
     cl <- exp(lcl)
     cl_lumen <- exp(lcl_lumen)
-    ka <- exp(lka)
+    krel <- exp(lkrel)
     kp_liver <- exp(lkp_liver)
     kp_kidney <- exp(lkp_kidney)
     kp_lung <- exp(lkp_lung)
@@ -336,18 +379,18 @@ Li_2026_levonorgestrel_pbpk <- function() {
 
     # ---- 2. Mass fluxes (mg/h), S2 $ODE Flux1-Flux43 ----------------------
     # Each S2 flux is k * C * V; with amount states the volume cancels.
-    rel_oral <- ka * depot
-    rel_vaginal <- ka * depot_vaginal
+    rel_oral <- krel * depot
+    rel_vaginal <- krel * depot_vaginal
 
     # Vaginal tissues (S1 dC_VL, dC_VE, dC_VS; S2 Flux1-3, 16, 17, 37, 38)
-    j_vl_ve <- k_vl_ve * vaginal_lumen * fu * funi_lumen -
-      k_ve_vl * vaginal_epithelium * funi_tissue
-    j_ve_vs <- k_ve_vs * vaginal_epithelium * funi_tissue -
-      k_vs_ve * vaginal_stroma * funi_tissue
-    j_vs_pb <- k_vs_pb * bpr * vaginal_stroma * funi_tissue / kp_vaginal_stroma -
+    j_vl_ve <- k_vl_ve * vaginal_lumen * fu * f_unionised_lumen -
+      k_ve_vl * vaginal_epithelium * f_unionised_tissue
+    j_ve_vs <- k_ve_vs * vaginal_epithelium * f_unionised_tissue -
+      k_vs_ve * vaginal_stroma * f_unionised_tissue
+    j_vs_pb <- k_vs_pb * bpr * vaginal_stroma * f_unionised_tissue / kp_vaginal_stroma -
       k_pb_vs * pelvic_blood
-    j_ve_vs_active <- k_ve_vs_active * vaginal_epithelium * (1 - funi_tissue)
-    j_vs_pb_active <- k_vs_pb_active * vaginal_stroma * (1 - funi_tissue)
+    j_ve_vs_active <- k_ve_vs_active * vaginal_epithelium * (1 - f_unionised_tissue)
+    j_vs_pb_active <- k_vs_pb_active * vaginal_stroma * (1 - f_unionised_tissue)
     j_vl_out <- cl_lumen * vaginal_lumen / v_vaginal_lumen
     j_vlp_out <- cl_lumen * vaginal_lumen_precip / v_vaginal_lumen
 

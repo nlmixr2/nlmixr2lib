@@ -252,9 +252,9 @@ sim_tmp <- rxode2::rxSolve(mod_tmp, events = ev_tmp,
 for (df in list(sim_sdz, sim_smx, sim_tmp)) {
   stopifnot(
     !anyNA(df$Cc),
-    !anyNA(df$Cu),
+    !anyNA(df$Cc_unbound),
     all(df$Cc >= -1e-6 * max(df$Cc)),
-    all(df$Cu >= -1e-6 * max(df$Cu))
+    all(df$Cc_unbound >= -1e-6 * max(df$Cc_unbound))
   )
 }
 ```
@@ -382,7 +382,7 @@ slope_df <- tibble::tibble(
   fu_pop = c(0.50, 0.33, 0.43)
 )
 
-ggplot(pb_df, aes(x = Cc, y = Cu)) +
+ggplot(pb_df, aes(x = Cc, y = Cc_unbound)) +
   geom_point(alpha = 0.75, size = 1.6) +
   geom_abline(data = slope_df, aes(intercept = 0, slope = fu_pop),
               linewidth = 0.8) +
@@ -415,7 +415,7 @@ get_cu <- function(df, trt) {
     dplyr::filter(treatment == trt, time %in% ratio_times) |>
     dplyr::arrange(time)
   stopifnot(nrow(sub) == length(ratio_times))
-  sub$Cu
+  sub$Cc_unbound
 }
 
 ratio_cmp <- tibble::tibble(
@@ -737,8 +737,8 @@ stoch_tbl |>
   clearances in `L/h/kg` and volumes in `L/kg` with no body-weight covariate
   retained; Figures 1-4 and Supplementary Tables S1-S2 report concentrations in
   `ng/mL`. Each model accepts doses in `mg/kg` and multiplies `central / vc`
-  (mg/L = ug/mL) by `1000` to return `Cc` and `Cu` directly in `ng/mL`.
-* **Coupled protein-binding sub-model (`fu`, `Cu`)**: Ekstrand 2026 estimated
+  (mg/L = ug/mL) by `1000` to return `Cc` and `Cc_unbound` directly in `ng/mL`.
+* **Coupled protein-binding sub-model (`fu`, `Cc_unbound`)**: Ekstrand 2026 estimated
   plasma protein binding separately in R (`lme4`) as a linear mixed-effects
   model through the origin (`C_free = fu * C_total`) with a random slope per
   dog (`CV% = 100 * sqrt(omega^2) / fu`, Methods Eq. 2, Table 3). Each model

@@ -13,9 +13,14 @@ source_aliases:
   note: '`k30` -- Kaikousidis 2023 Figures 2 and 4 and Tables 2-4 ("brain elimination
     constant"; Section 3.1 lists the lumped processes).'
   from: bullet
-example_models: Kaikousidis_2023_donepezil_oral_meandata_mouse.R
+example_models:
+- Kaikousidis_2023_donepezil_oral_meandata_mouse.R
+- Pascoal_2018_florquinitau.R
 notes: Brain-compartment sibling of `lkeff_elf` / `lkeff_milk` in the `keff_<pool>`
-  family. The founding paper adopts the lumped brain-elimination rate from Stevens
+  family. Also used as the blood-brain-barrier efflux rate constant (`k2`, 1/min)
+  in exogenous-input PET brain tissue-kinetics models (`Pascoal_2018_florquinitau.R`),
+  where there is no `central` state and arterial plasma is supplied as a forcing
+  function. The founding paper adopts the lumped brain-elimination rate from Stevens
   et al. (2011), and notes the structure is the parent-metabolite one, in which only
   the ratio of the influx rate to the brain volume is identifiable unless the blood
   volume is fixed.

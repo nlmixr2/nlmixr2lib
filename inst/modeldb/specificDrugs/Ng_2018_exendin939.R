@@ -48,6 +48,8 @@ Ng_2018_exendin939 <- function() {
     notes = "Baseline demographics from Ng 2018 Table 1. Bioanalytical: LC-MS/MS, linear range 10-1390 ng/mL, LLOQ 10 ng/mL (limit of detection 1.3 ng/mL). Below-LLOQ samples (16/182) were retained via the Beal M3 method during the original NONMEM 7.3 fit (FOCE-I). PopPK is human-only; preclinical TK in rats (Sprague-Dawley) and beagle dogs was used for NOAEL / dose-selection only and is not part of this model."
   )
 
+  paper_specific_parameters <- c("powSd")
+
   ini({
     # Structural parameters (Ng 2018 Table 2 final-model column; reference adult
     # body weight 70 kg). Log-transformed for positivity.

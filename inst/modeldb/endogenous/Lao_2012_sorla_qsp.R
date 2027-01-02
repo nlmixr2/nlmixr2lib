@@ -27,7 +27,7 @@ Lao_2012_sorla_qsp <- function() {
     sep = " "
   )
   vignette <- "Lao_2012_sorla_qsp"
-  dosing <- c("app_tot", "sorla_tot")
+  dosing <- c("app_total", "sorla_total")
 
   # Every state is a species of the published reaction network; none maps
   # onto a canonical PK compartment role. app_tot and sorla_tot hold the
@@ -35,8 +35,8 @@ Lao_2012_sorla_qsp <- function() {
   # 3-4) and are set by a bolus; the four product states integrate the
   # production rates of Equations 16-17.
   paper_specific_compartments <- c(
-    "app_tot",
-    "sorla_tot",
+    "app_total",
+    "sorla_total",
     "sappa1",
     "sappa2",
     "sappb1",
@@ -44,8 +44,8 @@ Lao_2012_sorla_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "alpha_tot",
-    "beta_tot",
+    "alpha_secretase_total",
+    "beta_secretase_total",
     "keq_b1",
     "keq_b2",
     "keq_b3",
@@ -73,13 +73,13 @@ Lao_2012_sorla_qsp <- function() {
   covariateData <- list()
 
   compartmentData <- list(
-    app_tot = list(
+    app_total = list(
       analyte = "total amyloid precursor protein (APP), all forms (conserved, APP_Tot)",
       units = "fmol",
       specimen = "not applicable",
       verified = TRUE
     ),
-    sorla_tot = list(
+    sorla_total = list(
       analyte = "total sorting receptor SORLA, free and APP-bound (conserved, SORLA_Tot)",
       units = "fmol",
       specimen = "not applicable",
@@ -149,8 +149,8 @@ Lao_2012_sorla_qsp <- function() {
 
     # --- Conserved secretase totals and the SORLA partition at 100%
     #     SORLA_Tot (Equations 1, 2, 4).
-    alpha_tot <- fixed(5.52e3) ; label("Total alpha-secretase, alpha_Tot (fmol)")  # Table S4 alpha_Tot = 5.52 x 10^3 fmol
-    beta_tot <- fixed(1.31e1) ; label("Total beta-secretase, beta_Tot (fmol)")  # Table S4 beta_Tot = 1.31 x 10^1 fmol
+    alpha_secretase_total <- fixed(5.52e3) ; label("Total alpha-secretase, alpha_Tot (fmol)")  # Table S4 alpha_Tot = 5.52 x 10^3 fmol
+    beta_secretase_total <- fixed(1.31e1) ; label("Total beta-secretase, beta_Tot (fmol)")  # Table S4 beta_Tot = 1.31 x 10^1 fmol
     sorla_mono <- fixed(1.23e1) ; label("SORLA assigned to monomer processing at 100% SORLA_Tot (fmol)")  # Table S4 SORLA_monomer = 1.23 x 10^1 fmol
     sorla_dim <- fixed(2.43e5) ; label("SORLA assigned to dimer processing at 100% SORLA_Tot (fmol)")  # Table S4 SORLA_dimer = 2.43 x 10^5 fmol
 
@@ -210,12 +210,12 @@ Lao_2012_sorla_qsp <- function() {
 
     # SORLA at the dosed total, split between the pathways in the Table S4
     # proportion (Equation 4; the paper's 3%-100% levels scale both halves).
-    sorla_g1tot <- sorla_tot * sorla_mono / (sorla_mono + sorla_dim)
-    sorla_g2tot <- sorla_tot * sorla_dim / (sorla_mono + sorla_dim)
+    sorla_g1_total <- sorla_total * sorla_mono / (sorla_mono + sorla_dim)
+    sorla_g2_total <- sorla_total * sorla_dim / (sorla_mono + sorla_dim)
 
-    if (app_tot > 0) {
+    if (app_total > 0) {
       # --- Without SORLA: solve Equation 6 for free initial APP, APP_init.
-      lhi <- log(app_tot)
+      lhi <- log(app_total)
       llo <- lhi - 80
       while (lhi - llo > 1e-12) {
         lmid <- 0.5 * (llo + lhi)
@@ -229,15 +229,15 @@ Lao_2012_sorla_qsp <- function() {
         e2d <- keq_e2 * cs2d
         aqa <- 2 * keq_c3 * keq_c2^2 * (1 + cs2d / km_a2d)
         aqb <- 1 + keq_c1 * (1 + cs1 / km_a1) + keq_c2
-        ainit <- 2 * alpha_tot / (aqb + sqrt(aqb^2 + 4 * aqa * alpha_tot))
+        ainit <- 2 * alpha_secretase_total / (aqb + sqrt(aqb^2 + 4 * aqa * alpha_secretase_total))
         bqa <- 2 * keq_b3 * keq_b2^2 * (1 + e2d / km_b2d)
         bqb <- 1 + keq_b1 * (1 + e1 / km_b1) + keq_b2
-        binit <- 2 * beta_tot / (bqb + sqrt(bqb^2 + 4 * bqa * beta_tot))
-        ftot <- x0 + g1 + cs1 + e1 + keq_c1 * ainit * cs1 / km_a1 +
+        binit <- 2 * beta_secretase_total / (bqb + sqrt(bqb^2 + 4 * bqa * beta_secretase_total))
+        f_total <- x0 + g1 + cs1 + e1 + keq_c1 * ainit * cs1 / km_a1 +
           keq_b1 * binit * e1 / km_b1 + g2 +
           2 * (g2d + cs2d + e2d + keq_c3 * (keq_c2 * ainit)^2 * cs2d / km_a2d +
             keq_b3 * (keq_b2 * binit)^2 * e2d / km_b2d)
-        if (ftot > app_tot) {
+        if (f_total > app_total) {
           lhi <- lmid
         } else {
           llo <- lmid
@@ -255,10 +255,10 @@ Lao_2012_sorla_qsp <- function() {
       e2d <- keq_e2 * cs2d
       aqa <- 2 * keq_c3 * keq_c2^2 * (1 + cs2d / km_a2d)
       aqb <- 1 + keq_c1 * (1 + cs1 / km_a1) + keq_c2
-      alpha_init <- 2 * alpha_tot / (aqb + sqrt(aqb^2 + 4 * aqa * alpha_tot))
+      alpha_init <- 2 * alpha_secretase_total / (aqb + sqrt(aqb^2 + 4 * aqa * alpha_secretase_total))
       bqa <- 2 * keq_b3 * keq_b2^2 * (1 + e2d / km_b2d)
       bqb <- 1 + keq_b1 * (1 + e1 / km_b1) + keq_b2
-      beta_init <- 2 * beta_tot / (bqb + sqrt(bqb^2 + 4 * bqa * beta_tot))
+      beta_init <- 2 * beta_secretase_total / (bqb + sqrt(bqb^2 + 4 * bqa * beta_secretase_total))
       a1n <- keq_c1 * alpha_init
       a2dn <- keq_c3 * (keq_c2 * alpha_init)^2
       b1n <- keq_b1 * beta_init
@@ -282,9 +282,9 @@ Lao_2012_sorla_qsp <- function() {
         e1 <- keq_e1 * cs1
         a1 <- alpha_mono / (1 + cs1 / km_a1)
         b1 <- beta_mono / (1 + e1 / km_b1)
-        ftot <- x1 + cs1 + e1 + a1 * cs1 / km_a1 + b1 * e1 / km_b1 +
-          keq_s1 * x1 * sorla_g1tot / (1 + keq_s1 * x1)
-        if (ftot > app_mono) {
+        f_total <- x1 + cs1 + e1 + a1 * cs1 / km_a1 + b1 * e1 / km_b1 +
+          keq_s1 * x1 * sorla_g1_total / (1 + keq_s1 * x1)
+        if (f_total > app_mono) {
           lhi <- lmid
         } else {
           llo <- lmid
@@ -307,10 +307,10 @@ Lao_2012_sorla_qsp <- function() {
         a2 <- 2 * alpha_dim / (1 + sqrt(1 + 4 * aqa * alpha_dim))
         bqa <- 2 * keq_b3 * (1 + e2d / km_b2d)
         b2 <- 2 * beta_dim / (1 + sqrt(1 + 4 * bqa * beta_dim))
-        ftot <- x2 + 2 * (g2d + cs2d + e2d + keq_c3 * a2^2 * cs2d / km_a2d +
+        f_total <- x2 + 2 * (g2d + cs2d + e2d + keq_c3 * a2^2 * cs2d / km_a2d +
           keq_b3 * b2^2 * e2d / km_b2d) +
-          keq_s2 * x2 * sorla_g2tot / (1 + keq_s2 * x2)
-        if (ftot > app_dim) {
+          keq_s2 * x2 * sorla_g2_total / (1 + keq_s2 * x2)
+        if (f_total > app_dim) {
           lhi <- lmid
         } else {
           llo <- lmid
@@ -336,8 +336,8 @@ Lao_2012_sorla_qsp <- function() {
       c_app_beta1 <- beta_1 * app_e1 / km_b1
       c_app_alpha2d <- alpha_2d * app_cs2d / km_a2d
       c_app_beta2d <- beta_2d * app_e2d / km_b2d
-      c_app_sorla1 <- keq_s1 * app_g1 * sorla_g1tot / (1 + keq_s1 * app_g1)
-      c_app_sorla2 <- keq_s2 * app_g2 * sorla_g2tot / (1 + keq_s2 * app_g2)
+      c_app_sorla1 <- keq_s1 * app_g1 * sorla_g1_total / (1 + keq_s1 * app_g1)
+      c_app_sorla2 <- keq_s2 * app_g2 * sorla_g2_total / (1 + keq_s2 * app_g2)
     } else {
       app_init <- 0
       app_g1 <- 0
@@ -362,8 +362,8 @@ Lao_2012_sorla_qsp <- function() {
 
     # --- Conserved totals and accumulated products (Additional file 1
     #     section 1.2, 'products').
-    d/dt(app_tot) <- 0
-    d/dt(sorla_tot) <- 0
+    d/dt(app_total) <- 0
+    d/dt(sorla_total) <- 0
     d/dt(sappa1) <- rate_sappa1
     d/dt(sappa2) <- rate_sappa2
     d/dt(sappb1) <- rate_sappb1

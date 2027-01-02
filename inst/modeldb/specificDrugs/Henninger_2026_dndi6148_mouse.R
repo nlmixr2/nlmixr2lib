@@ -106,6 +106,8 @@ Henninger_2026_dndi6148_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkheal")
+
   ini({
     # =================================================================
     # Plasma PK -- Henninger 2026 Table 1, typical values for a 22 g mouse.

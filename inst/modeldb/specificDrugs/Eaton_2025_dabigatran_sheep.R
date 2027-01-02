@@ -48,6 +48,8 @@ Eaton_2025_dabigatran_sheep <- function() {
     notes = "Demographics from Eaton 2025 Table 1. Parameter estimates were obtained in NONMEM 7.5 (ADVAN6, FOCE with INTERACTION) using a sequential PPP&D approach for the pharmacodynamic parameters; the full control stream is reproduced in the article's Supplementary NM-TRAN Code."
   )
 
+  paper_specific_parameters <- c("ldur_ida")
+
   ini({
     # -----------------------------------------------------------------
     # Dabigatran pharmacokinetics -- standardised to a 70 kg body weight

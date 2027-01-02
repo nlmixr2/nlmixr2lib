@@ -7,7 +7,7 @@ indirect_1cpt_inhi_kout_r0rmaxcrmax <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("ls1")
+  paper_specific_parameters <- c("lslope_effect_initial", "leffect_crmax")
 
   compartmentData <- list(
     depot = list(analyte = "drug", units = NA_character_, specimen = "administration site", verified = FALSE),
@@ -20,8 +20,8 @@ indirect_1cpt_inhi_kout_r0rmaxcrmax <- function() {
     lvc     <- 3.45 ; label("Central volume of distribution; Vc (vol_unit)")
     lcl     <- 0.85 ; label("Clearance; Cl (vol_unit/time_unit)")
     lrbase     <- 0.2  ; label("Baseline response prior to drug administration; R0 (not stated)")
-    lrmax   <- 0.9  ; label("Highest response, reached when the concentration is CRmax; Rmax (not stated)")
-    ls1     <- 1.0  ; label("Magnitude of the initial slope of the response versus time curve at high concentration; |S1| (not stated)")
+    leffect_crmax   <- 0.9  ; label("Highest response, reached when the concentration is CRmax; Rmax (not stated)")
+    lslope_effect_initial     <- 1.0  ; label("Magnitude of the initial slope of the response versus time curve at high concentration; |S1| (not stated)")
     limax   <- log(0.8) ; label("Maximum inhibitory factor attributed to drug; Imax (unitless)")
     lcrmax  <- 0.67 ; label("Plasma concentration of drug at the time of maximal response; CRmax (conc_unit)")
     lfdepot <- 0.4  ; label("Bioavailability; F (fraction)")
@@ -32,8 +32,8 @@ indirect_1cpt_inhi_kout_r0rmaxcrmax <- function() {
     vc     <- exp(lvc)
     cl     <- exp(lcl)
     rbase     <- exp(lrbase)
-    rmax   <- exp(lrmax)
-    s1     <- exp(ls1)
+    effect_crmax   <- exp(leffect_crmax)
+    slope_effect_initial     <- exp(lslope_effect_initial)
     imax   <- exp(limax)
     crmax  <- exp(lcrmax)
     fdepot <- exp(lfdepot)
@@ -44,9 +44,9 @@ indirect_1cpt_inhi_kout_r0rmaxcrmax <- function() {
     # when dR/dt = 0 at concentration CRmax:
     #   kin = kout*(1 - Imax*CRmax/(CRmax + IC50))*Rmax,
     # which gives IC50 below and needs R0 < Rmax < R0/(1 - Imax).
-    kin <- s1/imax
+    kin <- slope_effect_initial/imax
     kout <- kin/rbase
-    IC50 <- crmax*(rbase-(1-imax)*rmax)/(rmax-rbase)
+    IC50 <- crmax*(rbase-(1-imax)*effect_crmax)/(effect_crmax-rbase)
     Cc <-  central/vc
     
     d/dt(depot)      <- -ka*depot

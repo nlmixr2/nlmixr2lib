@@ -68,9 +68,9 @@ collects the source-paper anchors in one place for review.
 | `lvp`  (Vp1) | 1350 L | Table 2 row Vp1 (RSE 12%) |
 | `lq2`  (Q2) | 9.34 L/h | Table 2 row Q2 (RSE 11%) |
 | `lvp2` (Vp2) | 17 L | Table 2 row Vp2 (RSE 13%) |
-| `lvcpc`  (CPC634 central) | 3.56 L | Table 2 row Vcpc (RSE 4%) |
+| `lvc_entrapped`  (CPC634 central) | 3.56 L | Table 2 row Vcpc (RSE 4%) |
 | `lvpcpc` (CPC634 peripheral) | 0.408 L | Table 2 row VPcpc (RSE 17%) |
-| `lqcpc`  (Qcpc, subpop 1) | 0.00122 L/h | Table 2 row Qcpc1 (RSE 38%); P = 0.69 |
+| `lq_entrapped`  (Qcpc, subpop 1) | 0.00122 L/h | Table 2 row Qcpc1 (RSE 38%); P = 0.69 |
 | Qcpc subpop 2 (omitted; see Assumptions) | 0.00769 L/h | Table 2 row Qcpc2 (RSE 51%); P = 0.31 |
 | `lclcpc` (CPC634 clearance) | 0.0156 L/h | Table 2 row CLcpc (RSE 19%) |
 | `lk_release_1` (K122, 0-0.5 h) | 0.162 1/h | Table 2 row K122 (RSE 12%) |
@@ -79,7 +79,7 @@ collects the source-paper anchors in one place for review.
 | `lk_release_4` (K125, 2-6 h) | 0.0448 1/h | Table 2 row K125 (RSE 5%) |
 | `lk_release_5` (K126, 6-168 h) | 0.0199 1/h | Table 2 row K126 (RSE 5%) |
 | `lk_release_terminal` (K12, >168 h) | 0.0157 1/h | Table 2 row K12 (RSE 18%) |
-| `lkbtn`       (plasma -> tumour, unreleased) | 0.00017 1/h | Table 2 row Kbtn (RSE 26%) |
+| `lk_entrapped_tumor_entrapped`       (plasma -> tumour, unreleased) | 0.00017 1/h | Table 2 row Kbtn (RSE 26%) |
 | `lkbt_dtx`    (tumour balance, released)    | 0.0112 1/h  | Table 2 row KbtDTX (RSE 18%) |
 | `lkrel_tumor` (intra-tumour release, KrelT) | 0.00123 1/h | Table 2 row KrelT (RSE 41%) |
 | `lv_tumor`        (VcT, tumour volume)          | 220 L       | Table 2 row VcT (RSE 14%) |

@@ -7,5 +7,58 @@ example_models:
 - Hazra_2008_methylprednisolone_ureacycle_qsp.R
 - Scholze_2020_linuron_pbpk.R
 - Guo_2025_mucus_spatial_pk.R
+former_names:
+- name: MW_h
+  now: mw_hemoglobin
+  models: 1
+  step: short-names
+- name: lmwab
+  now: lmw_antibody
+  models: 1
+  step: short-names
+- name: lmwpl
+  now: lmw_payload
+  models: 1
+  step: short-names
+- name: m_l
+  now: mw_lea
+  models: 1
+  step: short-names
+- name: m_o
+  now: mw_oea
+  models: 1
+  step: short-names
+- name: m_pf
+  now: mw_pf04457845
+  models: 1
+  step: short-names
+- name: m_s
+  now: mw_sea
+  models: 1
+  step: short-names
+- name: mw_r
+  now: mw_r_methadone
+  models: 2
+  step: short-names
+- name: mw_s
+  now: mw_s_methadone
+  models: 2
+  step: short-names
+- name: mwab
+  now: mw_igg
+  models: 3
+  step: short-names
+- name: mwrg
+  now: mw_rg7652
+  models: 1
+  step: short-names
+- name: nmw
+  now: mw_napa
+  models: 1
+  step: short-names
+- name: p_mw
+  now: mw_perpetrator
+  models: 1
+  step: short-names
 gloss: canonical molecular weight
 section: Paper-named mechanistic parameters

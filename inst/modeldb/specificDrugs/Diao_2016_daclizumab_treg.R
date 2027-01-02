@@ -67,6 +67,8 @@ Diao_2016_daclizumab_treg <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ltreg_e0", "ltreg_ic50", "treggamma", "ltreg_emax")
+
   ini({
     # ----------------------------------------------------------------------
     # PK backbone (copied verbatim from Othman_2014_daclizumab.R).

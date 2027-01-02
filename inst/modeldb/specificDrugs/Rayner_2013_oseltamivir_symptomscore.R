@@ -143,6 +143,8 @@ Rayner_2013_oseltamivir_symptomscore <- function() {
     )
   )
 
+  paper_specific_parameters <- c("aucsc_int", "auc_cut1", "auc_cut2")
+
   ini({
     # ==================================================================
     # Rayner 2013 Table 6, final multivariable linear-regression model

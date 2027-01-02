@@ -46,12 +46,12 @@ Per-parameter origins are recorded as in-file comments in the two model files; t
 | `lka` (log Ka, 1/h) | log(0.408) | Table 2 row Ka |
 | `lcl` (log apparent unbound CL/F, L/h) | log(316) | Table 2 row CL |
 | `lvc` (log apparent unbound V/F, L) | log(2220) | Table 2 row V |
-| `lkhsa` (log K_HSA, L/umol; linear HSA term) | log(0.036) | Table 2 row K_HSA |
-| `lkaag` (log K_AAG, umol/L; saturable AAG dissociation) | log(0.159) | Table 2 row N_AAG K_AAG |
-| `naag` (LPV binding sites on AAG, fixed) | 1 | Table 2 footnote c; Results paragraph 'The N_AAG value was fixed to 1 in the final model' |
+| `lslope_binding_hsa` (log K_HSA, L/umol; linear HSA term) | log(0.036) | Table 2 row K_HSA |
+| `lkd_aag` (log K_AAG, umol/L; saturable AAG dissociation) | log(0.159) | Table 2 row N_AAG K_AAG |
+| `n_sites_aag` (LPV binding sites on AAG, fixed) | 1 | Table 2 footnote c; Results paragraph 'The N_AAG value was fixed to 1 in the final model' |
 | `etalcl` variance | 0.228^2 = 0.052 | Table 2 row omega_Cl (SD form) |
 | `propSd` (total LPV) | 0.450 | Table 2 row sigma_total |
-| `propSd_Cunbound` | 0.282 | Table 2 row sigma_unbound |
+| `propSd_Cc_unbound` | 0.282 | Table 2 row sigma_unbound |
 | Linear HSA + saturable AAG binding equation | n/a | Appendix equation 2 |
 
 **MFLA submodel (Table 4).** Ka was fixed because the data did not support estimation; Fauchet 2015 used the value reported in Bouillon-Pichault et al. 2011 (reference 37 in the source paper).
@@ -61,13 +61,13 @@ Per-parameter origins are recorded as in-file comments in the two model files; t
 | `lka` (log Ka, 1/h, fixed) | log(0.255) | Table 4 row Ka, footnote c; Results 'MFLA model' paragraph |
 | `lcl` (log nonpregnant apparent maternal CL/F, L/h) | log(4.12) | Table 4 row CL |
 | `lvc` (log apparent maternal V/F, L) | log(43.1) | Table 4 row V |
-| `lk1f` (log maternal-to-fetal rate, 1/h) | log(0.035) | Table 4 row K_1F |
-| `lkfla` (log fetal-to-amniotic rate, 1/h) | log(0.289) | Table 4 row K_FLA |
-| `lkla` (log amniotic elimination rate, 1/h) | log(0.453) | Table 4 row K_LA |
+| `lk_central_fetal` (log maternal-to-fetal rate, 1/h) | log(0.035) | Table 4 row K_1F |
+| `lk_fetal_amniotic` (log fetal-to-amniotic rate, 1/h) | log(0.289) | Table 4 row K_FLA |
+| `lkel_amniotic` (log amniotic elimination rate, 1/h) | log(0.453) | Table 4 row K_LA |
 | `cov_preg_cl` (multiplicative pregnancy effect on CL) | 1.39 | Table 4 row beta_CL/ENC; Results 'Pregnant women were found to have a clearance that was 39% higher' |
 | `etalcl` variance | 0.148^2 = 0.0219 | Table 4 row omega_Cl |
 | `etalvc` variance | 0.443^2 = 0.1963 | Table 4 row omega_V |
-| `etalk1f` variance | 0.886^2 = 0.7850 | Table 4 row omega_K1F |
+| `etalk_central_fetal` variance | 0.886^2 = 0.7850 | Table 4 row omega_K1F |
 | `propSd` (maternal) | 0.434 | Table 4 row sigma_maternal |
 | `propSd_Cfetal` | 0.455 | Table 4 row sigma_fetal |
 | `propSd_Camniotic` | 0.497 | Table 4 row sigma_amniotic liquid |
@@ -122,7 +122,7 @@ sims_unbound <- lapply(seq_len(nrow(cohorts_unbound)), function(i) {
 ss_unbound <- sims_unbound |>
   dplyr::filter(time >= 156, time <= 168) |>
   dplyr::mutate(t_in_tau = time - 156,
-                fu = Cunbound / Cc)
+                fu = Cc_unbound / Cc)
 
 ggplot(ss_unbound, aes(t_in_tau, Cc, colour = cohort)) +
   geom_line() +
@@ -140,8 +140,8 @@ fu_summary <- ss_unbound |>
     Cmax_total_mgL = max(Cc),
     Cmin_total_mgL = min(Cc),
     Cavg_total_mgL = mean(Cc),
-    Cmax_unbound_mgL = max(Cunbound),
-    Cmin_unbound_mgL = min(Cunbound),
+    Cmax_unbound_mgL = max(Cc_unbound),
+    Cmin_unbound_mgL = min(Cc_unbound),
     median_fu_pct = 100 * median(fu),
     .groups = "drop"
   )

@@ -64,7 +64,7 @@ only as its relative-response curve.
 * IV doses go into `venous`. Clearance acts on the venous blood
   concentration; a molecular-weight-corrected fraction of the cleared morphine
   appears as M6G in venous blood.
-* Outputs: `Cc` (plasma morphine), `Cc_m6g`, `Cbrain_u` (unbound brain mass,
+* Outputs: `Cc` (plasma morphine), `Cc_m6g`, `Cbrain_unbound` (unbound brain mass,
   the paper's surrogate for microdialysis ECF), `Ccsf` (cranial CSF),
   `Ccsf_spinal` and the M6G equivalents, plus `effect_rel` (relative response).
 
@@ -209,7 +209,7 @@ bind_rows(coh_adult, coh_paed, coh_adult_ecf, coh_paed_ecf) |>
 
 ```{r simulate}
 mod <- readModelDb("Verscheijden_2021_morphine_pbpk")
-keep_cols <- c("Cc", "Cc_m6g", "Cbrain_u", "Ccsf", "Ccsf_spinal", "Cbrain_u_m6g", "Ccsf_m6g", "Ccsf_spinal_m6g")
+keep_cols <- c("Cc", "Cc_m6g", "Cbrain_unbound", "Ccsf", "Ccsf_spinal", "Cbrain_m6g_unbound", "Ccsf_m6g", "Ccsf_spinal_m6g")
 sim <- rxode2::rxSolve(mod, ev, keep = "arm", returnType = "data.frame") |>
   select(id, time, arm, all_of(keep_cols), cl, bp)
 
@@ -235,7 +235,7 @@ panel_labels <- c(
   Cc = "Plasma morphine", Cc_m6g = "Plasma M6G",
   Ccsf = "Cranial CSF morphine", Ccsf_m6g = "Cranial CSF M6G",
   Ccsf_spinal = "Spinal CSF morphine", Ccsf_spinal_m6g = "Spinal CSF M6G",
-  Cbrain_u = "Unbound brain (ECF) morphine"
+  Cbrain_unbound = "Unbound brain (ECF) morphine"
 )
 ```
 
@@ -269,7 +269,7 @@ compared with the spinal CSF compartment.
 
 ```{r fig2a, fig.height = 6}
 summ |>
-  filter(grepl("Fig 2A", arm), output %in% c("Cc", "Cbrain_u"), time > 0) |>
+  filter(grepl("Fig 2A", arm), output %in% c("Cc", "Cbrain_unbound"), time > 0) |>
   mutate(panel = paste(panel_labels[output], "|", sub(" \\(Fig 2A\\)", "", arm))) |>
   plot_band("Plasma and unbound brain (ECF) morphine")
 ```
@@ -327,14 +327,14 @@ s_pgp <- rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame")
 s_nopgp <- rxode2::rxSolve(mod_nopgp, ev_typ, returnType = "data.frame")
 
 trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
-auc_ratio <- trap(s_nopgp$time, s_nopgp$Cbrain_u) / trap(s_pgp$time, s_pgp$Cbrain_u)
+auc_ratio <- trap(s_nopgp$time, s_nopgp$Cbrain_unbound) / trap(s_pgp$time, s_pgp$Cbrain_unbound)
 
 bind_rows(
   mutate(s_pgp, scenario = "Pgp included"),
   mutate(s_nopgp, scenario = "Pgp not included")
 ) |>
   filter(time > 0, time <= 24) |>
-  ggplot(aes(time, Cbrain_u, colour = scenario)) +
+  ggplot(aes(time, Cbrain_unbound, colour = scenario)) +
   geom_line() +
   scale_colour_manual(values = c("Pgp included" = "red", "Pgp not included" = "black")) +
   labs(x = "Time (h)", y = "Unbound brain (ECF) morphine (mg/L)", colour = NULL,
@@ -391,7 +391,7 @@ fig2d <- data.frame(
 )
 ecf_at <- function(m) {
   s <- rxode2::rxSolve(m, ev_typ, returnType = "data.frame")
-  approx(s$time, s$Cbrain_u * 1000, fig2d$time)$y
+  approx(s$time, s$Cbrain_unbound * 1000, fig2d$time)$y
 }
 fig2d$model <- ecf_at(mod_typ)
 fig2d$deposited <- ecf_at(mod_deposited)
@@ -406,7 +406,7 @@ child <- data.frame(id = 1, arm = "9.5 y", AGE = age_c, WT = wt_c, HT = ht_c, SE
 ev_child <- make_events(child, 0.03 * wt_c * 100, 100, c(0, 80))
 ss_ratio <- function(m) {
   s <- rxode2::rxSolve(m, ev_child, returnType = "data.frame")
-  s$Cbrain_u[s$time == 80] / s$Cc[s$time == 80]
+  s$Cbrain_unbound[s$time == 80] / s$Cc[s$time == 80]
 }
 ratios <- c(figure = 12.2 / 26, model = ss_ratio(mod_typ), deposited = ss_ratio(mod_deposited))
 ratios
@@ -505,13 +505,13 @@ v_t <- unlist(r[paste0("v_", tissues)])
 v_blood <- r$v_venous + r$v_arterial
 # Brain blood holds blood concentration; brain mass and CSF equilibrate with
 # the unbound blood concentration.
-brain_vol <- function(bp, fu_bb, fu_bm, fu_c) {
-  r$v_bb * bp + r$v_bm * fu_bb * bp / fu_bm + (r$v_ccsf + r$v_scsf) * fu_bb * bp / fu_c
+brain_vol <- function(bp, fu_brain_blood, fu_bm, fu_c) {
+  r$v_bb * bp + r$v_bm * fu_brain_blood * bp / fu_bm + (r$v_ccsf + r$v_scsf) * fu_brain_blood * bp / fu_c
 }
 vss_plasma <- sum(v_t * unlist(r[paste0("kp_", tissues)])) + r$v_other +
-  v_blood * r$bp + brain_vol(r$bp, r$fu_bb, 0.5, 1)
+  v_blood * r$bp + brain_vol(r$bp, r$fu_brain_blood, 0.5, 1)
 vss_plasma_m6g <- sum(v_t * unlist(r[paste0("kp_", tissues, "_m6g")])) + r$v_other * r$kp_other_m6g +
-  v_blood * r$bp_m6g + brain_vol(r$bp_m6g, r$fu_bb_m6g, 0.99, 1)
+  v_blood * r$bp_m6g + brain_vol(r$bp_m6g, r$fu_brain_blood_m6g, 0.99, 1)
 
 vss <- data.frame(
   analyte = c("Morphine", "M6G"),

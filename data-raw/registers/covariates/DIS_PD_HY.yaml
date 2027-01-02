@@ -18,7 +18,9 @@ source_aliases:
   note: '`HY` -- Senek 2018 Methods ("Hoehn and Yahr score (HY, disease stage, set
     to 0 for healthy subjects)") and Table 2 rows `CL/F-HY`.'
   from: bullet
-example_models: Senek_2018_levodopa_carbidopa.R
+example_models:
+- Senek_2018_levodopa_carbidopa.R
+- Mao_2016_levodopa.R
 notes: 'Registered in the `DIS_<disease>_<staging>` family on the `DIS_COPD_GOLD`
   precedent rather than in the `SCORE_<INSTRUMENT>` family: Hoehn and Yahr is a clinician-ASSIGNED
   single stage, like the GOLD stage, whereas every `SCORE_` member (`SCORE_UPDRS_II`,

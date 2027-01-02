@@ -1260,7 +1260,7 @@ load-bearing gate here is the typical-value ratio, which matches the analytic
   explicitly tested the pooling (Table III runs 12 and 17). `CYP2C9_PM_IM`
   could **not** be reused, because this paper places its intermediate
   metabolizers in the *reference* group. See
-  `inst/references/covariate-columns.md` for the full rationale.
+  `data-raw/registers/covariates/` for the full rationale.
 * **One new canonical structural parameter was registered:** `led50` / `ed50`,
   the half-maximal **dose**, the dose-axis sibling of `lec50` / `ec50`.
   Reusing `lec50` would have been wrong on both axis and units (221 mg of

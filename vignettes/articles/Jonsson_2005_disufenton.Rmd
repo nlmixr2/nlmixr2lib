@@ -359,7 +359,7 @@ knitr::kable(
   providing independent corroboration of the publication mapping.
 
 - **CRCL covariate semantics deviate from the canonical register entry.**
-  The canonical `CRCL` in `inst/references/covariate-columns.md` is
+  The canonical `CRCL` in `data-raw/registers/covariates/` is
   BSA-normalised (mL/min/1.73 m^2); Jonsson 2005 uses raw measured
   creatinine clearance in mL/min, and the slope `0.0187 / mL/min` was
   estimated under that raw-mL/min parameterisation. The model file uses
