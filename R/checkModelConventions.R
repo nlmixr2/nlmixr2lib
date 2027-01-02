@@ -1476,6 +1476,16 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
+# TRUE when `name` is declared by the model's `paper_specific_compartments`
+# vector or matches its `paper_specific_compartment_pattern` regex(es). Used
+# for ODE states (.checkCompartments) and for a single algebraic observation
+# output (.checkObservation), so one declaration covers both.
+.isPaperSpecificCompartment <- function(name, meta) {
+  paper_specific <- meta$paper_specific_compartments %||% character()
+  paper_specific_re <- meta$paper_specific_compartment_pattern %||% character()
+  name %in% paper_specific || any(vapply(paper_specific_re, grepl, logical(1), x = name))
+}
+
 .checkCompartments <- function(ui, conv) {
   issues <- .emptyIssues()
   cmts <- ui$props$cmt %||% character()
@@ -1492,8 +1502,12 @@ checkModelConventions <- function(model, verbose = TRUE) {
   #   paper_specific_compartment_pattern <- "^bact_"
   #     a single regex pattern matched against compartment names; if
   #     any element matches, the name is skipped
+  meta <- as.list(ui$meta)
   for (cm in cmts) {
-    if (.matchesCompartment(cm, conv) || .isPaperSpecificCompartment(cm, ui)) {
+    if (.matchesCompartment(cm, conv)) {
+      next
+    }
+    if (.isPaperSpecificCompartment(cm, meta)) {
       next
     }
     # Tailor the message: a capital-prefixed name is almost never
@@ -1586,11 +1600,12 @@ checkModelConventions <- function(model, verbose = TRUE) {
     # register nor the Cc/C<cmt> concentration aliases can cover them; per
     # the 2026-09-11 maintainer ruling the shape itself is canonical rather
     # than each endpoint needing a hand-added register entry.
-    # An output the model declares as its own needs no register entry, as a
-    # state does not.
+    # A paper-specific output declared in `paper_specific_compartments`
+    # (e.g. an MBMA effect-size output such as `bdnf_smd`) is accepted the
+    # same way as a declared paper-specific ODE state.
     is_canon_pd <- .matchesCompartment(obs, conv) ||
       .matchesProbOutput(obs, conv) ||
-      .isPaperSpecificCompartment(obs, ui) ||
+      .isPaperSpecificCompartment(obs, as.list(ui$meta)) ||
       startsWith(obs, "Cc_") ||
       (startsWith(obs, "C") && nchar(obs) > 1 && .matchesCompartment(substr(obs, 2, nchar(obs)), conv))
     if (!is_canon_pd) {
