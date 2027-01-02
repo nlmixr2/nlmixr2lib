@@ -9,7 +9,11 @@ description: Binary indicator that the extracorporeal circuit's internal polymer
   phosphorylcholine PH.I.S.I.O). Time-fixed per circuit run.
 reference_category: 0 (non-PMEA coating, e.g., Rheoparin or PH.I.S.I.O).
 example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
-notes: Ratified by the maintainers 2026-12-19 (spelling `COATING`, not `COAT`). Selects
+notes: 'Ratified by the maintainers 2026-12-19 (spelling `COATING`, not `COAT`). Selects
   between the `pmea` and `nopmea` circuit-coating stratum levels in `data-raw/registers/parameters/`.
+  Chemistry-specific child of `CIRCUIT_COATING`: `CIRCUIT_COATING_PMEA` contrasts
+  PMEA coating against other coatings (1 = PMEA, 0 = non-PMEA coating), whereas
+  `CIRCUIT_COATING` contrasts any coating versus uncoated tubing (1 = coated, 0 =
+  uncoated).'
 gloss: canonical for poly-2-methoxyethyl acrylate extracorporeal circuit coating indicator
 section: Surgical history / disease state

@@ -1,0 +1,28 @@
+names:
+- RRT_STATUS
+type: binary
+scope: general
+units: (binary)
+description: Subject-level binary indicator for whether the patient received any
+  renal replacement therapy (RRT) during the modeled period, when the source
+  publication does not specify the RRT modality (continuous vs intermittent vs
+  peritoneal). 1 = receiving RRT (modality unspecified); 0 = not receiving RRT.
+reference_category: 0 (no renal replacement therapy).
+source_aliases:
+- alias: RRT
+  note: '`RRT` -- used in `Zuppa_2019_cefepime.R` (binary indicator for renal
+    replacement therapy during ECMO in 2 of 17 infants; modality never named in
+    the source; multiplies cefepime CL by 0.60).'
+  from: bullet
+example_models:
+- Zuppa_2019_cefepime.R
+notes: Modality-neutral parent of the `RRT_<MODALITY>_STATUS` family (`RRT_CRRT_STATUS`,
+  `RRT_HEMODIAL_STATUS`, `RRT_CVVHDF_STATUS`, `RRT_CVVHD_STATUS`, `RRT_HDF_STATUS`,
+  `RRT_SLED_STATUS`). Use `RRT_STATUS` only when the source paper does not name the
+  RRT modality; when the source specifies continuous or extended RRT use
+  `RRT_CRRT_STATUS` (or the finer modality-specific column), and when it specifies
+  intermittent hemodialysis use `RRT_HEMODIAL_STATUS`. Do not infer CRRT to reuse
+  `RRT_CRRT_STATUS` when the paper is silent on modality. Ratified by the maintainers
+  2027-01-01.
+gloss: canonical for modality-neutral renal-replacement-therapy treatment-status indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

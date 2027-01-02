@@ -1,0 +1,25 @@
+names:
+- TRANSF_ACTIVE
+type: binary
+scope: general
+units: (binary)
+description: Within-subject time-varying binary indicator for whether a blood product
+  transfusion was administered during the current dosing or PK sampling period. 1 =
+  blood product transfusion during the period; 0 = no blood product transfusion.
+reference_category: 0 (no blood product transfusion during the dosing or sampling period).
+source_aliases:
+- alias: BT
+  note: '`BT` -- used in `Zuppa_2019_cefepime.R` (binary per-occasion indicator for
+    whether the infant received a blood transfusion during a cefepime PK sampling
+    period; 11 of 17 subjects received a blood transfusion during a sampling period;
+    multiplies central volume V1 by 2.86).'
+  from: bullet
+example_models:
+- Zuppa_2019_cefepime.R
+notes: Follows the register's `_ACTIVE` convention for a within-subject time-varying
+  gate (alongside `RRT_HEMODIAL_ACTIVE`, `RRT_CRRT_ACTIVE`, and `ECMO_ACTIVE`), rather
+  than `_STATUS` (subject-level time-fixed flag over the modeled period). Extends the
+  `TRANSF_` stem; distinct from baseline transfusion-burden or transfusional-iron
+  quantity columns. Ratified by the maintainers 2027-01-01.
+gloss: canonical for time-varying blood product transfusion indicator
+section: Surgical history / disease state

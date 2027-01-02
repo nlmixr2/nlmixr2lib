@@ -1,0 +1,26 @@
+names:
+- T_OXYGENATOR
+type: continuous
+scope: general
+units: day
+description: Age of (time elapsed since installation of) the extracorporeal membrane
+  oxygenation (ECMO) circuit oxygenator at the time of PK sampling. Time-varying
+  across dosing occasions and resets when the oxygenator or circuit is changed.
+source_aliases:
+- alias: OXYDAY
+  note: '`OXYDAY` / `oxygenator day` -- used in `Zuppa_2019_cefepime.R` (age of the
+    ECMO circuit oxygenator in days at the time of PK sampling, range 1 to 6 days;
+    enters central volume V1 as `(T_OXYGENATOR)^(-0.29)`).'
+  from: bullet
+example_models:
+- Zuppa_2019_cefepime.R
+notes: 'Member of the `T_<event>` time-since-event family (alongside `T_ECMO` and
+  `T_CPB`). Distinct from `T_ECMO` (wall-clock time since ECMO cannulation): an
+  oxygenator can be replaced mid-run without decannulating the patient, so oxygenator
+  age tracks surface-binding saturation of the active oxygenator rather than total
+  ECMO run duration. When entered as a power term `T_OXYGENATOR^exponent` with a
+  negative exponent (Zuppa 2019), values must be strictly positive (1 to 6 days in
+  the Zuppa 2019 cohort, where `T_OXYGENATOR = 1` day yields a neutral multiplier of
+  1).'
+gloss: canonical for age of the ECMO circuit oxygenator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

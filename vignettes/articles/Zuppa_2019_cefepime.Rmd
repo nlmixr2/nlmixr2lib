@@ -1,0 +1,572 @@
+---
+title: "Cefepime (Zuppa 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefepime (Zuppa 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zuppa_2019_cefepime"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zuppa_2019_cefepime"))$description`
+* Article: [Pediatr Crit Care Med 2019;20(1):62-70](https://doi.org/10.1097/PCC.0000000000001786)
+* Open-access full text: [PMC6323642](https://pmc.ncbi.nlm.nih.gov/articles/PMC6323642/)
+
+# Population
+
+Zuppa et al. (2019) conducted a multicenter, prospective observational
+pharmacokinetic study across six pediatric and cardiac intensive care units of
+the Collaborative Pediatric Critical Care Research Network (CPCCRN) between
+January 4, 2014 and August 24, 2015. Seventeen critically ill infants aged
+30 days to <2 years receiving extracorporeal membrane oxygenation (ECMO) and
+standard-of-care intravenous cefepime were enrolled (Table 1 of the paper). One
+subject (Subject 6, a 3.3 kg, 2.9-month-old female with cardiac arrest on VA
+ECMO) had undetectable cefepime concentrations for an undetermined reason and
+was excluded from population PK modeling, leaving 16 modeled subjects
+contributing 196 plasma concentrations across 22 dosing intervals (6 subjects
+sampled across two doses separated by at least 24 hours; 10 subjects sampled
+across one dose).
+
+Across the 16 modeled infants (Table 1), body weight ranged from 3.3 to 10.0 kg
+(median 5.4 kg; 5.3 kg across all 17 enrolled; the model sets the reference
+body weight to 5.8 kg), age ranged from 1.3 to 22.2 months (median 5.25 months
+in the 16 modeled subjects; 5.2 months in all 17 enrolled), and 7 of 16 (43.8%;
+8/17 or 47.1% enrolled) were female. Ethnicity in the 16 modeled infants was
+81.2% Not Hispanic/Latino (n = 13), 12.5% Hispanic/Latino (n = 2), and 6.2%
+Unknown (n = 1). Fifteen of 16 modeled infants (16/17 enrolled) received
+veno-arterial (VA) ECMO and one received veno-venous (VV) ECMO, split evenly
+between roller (n = 8 modeled) and centrifugal (n = 8) pumps. Primary diagnoses
+among all 17 enrolled infants were congenital cardiovascular disease (n = 12),
+cardiac arrest (n = 2), respiratory failure (n = 1), acquired cardiovascular
+disease (n = 1), and 73% BSA burn injury (n = 1). All subjects received
+50 mg/kg IV cefepime every 12 h (n = 12 modeled), every 8 h (n = 3), or every
+24 h (n = 1). Among all 17 enrolled infants, serum creatinine ranged from 0.1
+to 0.9 mg/dL, 2 received renal replacement therapy (RRT; modality not named),
+14 had coated ECMO circuit tubing, 11 received a blood transfusion during a
+sampling period, and oxygenator age ranged from 1 to 6 days during PK sampling.
+Total plasma cefepime was assayed by LC-MS/MS; ultrafiltration failed due to
+protein-binding dissociation, so the authors assumed a free fraction of 0.80
+(20% protein binding) for pharmacodynamic target attainment (`fT > MIC` of
+16 mg/L for >70% of the dosing interval).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Zuppa_2019_cefepime"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Zuppa_2019_cefepime.R`. The table
+below collects every parameter and structural equation in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL` at 5.8 kg, SCr 1 mg/dL, no RRT) | `log(7.05)` mL/min | Table 3 legend equation (`7.05`); Table 3 row rounds to `7.1` mL/min (RSE 24.3%) |
+| `lvc` (`V1` at 5.8 kg, uncoated, no BT, 1 oxy day) | `log(1170)` mL | Table 3 row `V1 (mL/5.8kg)` = `1170` (RSE 46.3%); Table 3 legend |
+| `lq` (`Q` at 5.8 kg) | `log(12.5)` mL/min | Table 3 row `Q (mL/min/5.8kg)` = `12.5` (RSE 19.8%); Table 3 legend |
+| `lvp` (`V2` at 5.8 kg) | `log(1130)` mL | Table 3 row `V2 (mL/5.8kg)` = `1130` (RSE 26.8%); Table 3 legend |
+| `cov_wt_cl_q` | `fixed(0.75)` | Materials and Methods, Pharmacokinetic Analysis; Table 3 legend |
+| `cov_wt_vc_vp` | `fixed(1)` | Materials and Methods, Pharmacokinetic Analysis; Table 3 legend |
+| `cov_rrt_status_cl` | `0.60` | Table 3 row `RRT CL` = `0.60` (RSE 25.6%); Table 3 legend |
+| `cov_creat_cl` | `-0.22` | Table 3 row `SCr CL` = `-0.22` (RSE 78.7%, 95% CI crosses null); Table 3 legend |
+| `cov_transf_active_vc` | `2.86` | Table 3 row `BT OXYDAY V1` = `2.86` (RSE 25.0%); Table 3 legend |
+| `cov_circuit_coating_vc` | `1.37` | Table 3 row `TC V1` = `1.37` (RSE 56.9%, 95% CI crosses null); Table 3 legend |
+| `cov_t_oxygenator_vc` | `-0.29` | Table 3 row `OXYDAY V1` = `-0.29` (RSE 66.0%); Table 3 legend |
+| `etalcl` | `0.297025` (`0.545^2`) | Table 3 IIV `CL` = `54.5%` (RSE 51.5%); footnote: `CV% = sqrt(var) * 100` |
+| `etalvc` | `0.544644` (`0.738^2`) | Table 3 IIV `V1` = `73.8%` (RSE 38.4%); footnote: `CV% = sqrt(var) * 100` |
+| `etalvp` | `0.223729` (`0.473^2`) | Table 3 IIV `V2` = `47.3%` (RSE 86.2%); footnote: `CV% = sqrt(var) * 100` |
+| `propSd` | `0.304` | Table 3 Residual `Proportional` = `30.4%` (RSE 17.9%); footnote: `sqrt(var) * 100` |
+| `cl` equation | `exp(lcl + etalcl) * (WT/5.8)^0.75 * 0.60^RRT_STATUS * CREAT^-0.22` | Table 3 legend |
+| `vc` equation | `exp(lvc + etalvc) * (WT/5.8)^1 * 1.37^CIRCUIT_COATING * T_OXYGENATOR^-0.29 * 2.86^TRANSF_ACTIVE` | Table 3 legend (using 5.8 kg; see Assumptions and deviations) |
+| `q`, `vp` equations | `exp(lq) * (WT/5.8)^0.75`; `exp(lvp + etalvp) * (WT/5.8)^1` | Table 3 legend; IIV on Q removed (Results) |
+| 2-compartment ODEs & `Cc` | `d/dt(central)`, `d/dt(peripheral1)`; `Cc = central / vc * 1000` (mg/L) | Materials and Methods; Results; Table 3 units (`mL`, `mL/min`, `mg`) |
+
+# Virtual cohort
+
+Original individual concentration-time data are not publicly available. Two
+simulation sets are constructed below:
+
+1. **Deterministic covariate benchmarks** (`n = 4` typical 5.8 kg infants,
+   SCr = 1.0 mg/dL, single 50 mg/kg = 290 mg IV bolus followed over 48 h /
+   2880 min) to verify every typical-value clearance and volume of distribution
+   reported in Table 3 and the Discussion (`1.9 mL/min/kg^0.75`, `Vss = 0.4`,
+   `1.0`, and `0.7 L/kg`, and the 40% CL reduction with RRT).
+2. **Stochastic virtual ECMO infant cohorts** (`n = 200` infants per regimen,
+   two regimens from Table 1: `50 mg/kg q12h` and `50 mg/kg q8h`, followed for
+   48 h / 2880 min) sampling body weights from the 16 modeled Table 1 infants
+   and covariates from the marginal frequencies and ranges reported in Results.
+
+```{r cohort}
+set.seed(2019062)
+
+# ------------------------------------------------------------------
+# 1. Deterministic covariate scenarios (5.8 kg reference infant)
+# ------------------------------------------------------------------
+det_scenarios <- tibble::tribble(
+  ~id, ~scenario,                          ~RRT_STATUS, ~TRANSF_ACTIVE, ~CIRCUIT_COATING, ~T_OXYGENATOR,
+  1L,  "Reference (no BT/TC/RRT, day 1)",  0,           0,              0,                1,
+  2L,  "BT + coated tubing (day 1 oxy)",   0,           1,              1,                1,
+  3L,  "BT + coated tubing (day 6 oxy)",   0,           1,              1,                6,
+  4L,  "Receiving RRT (day 1 oxy)",        1,           0,              0,                1
+) |>
+  dplyr::mutate(WT = 5.8, CREAT = 1.0)
+
+# Dense observation grid over 48 h (2880 min) including time = 0 and Table 2 times
+obs_times_det <- sort(unique(c(
+  0, 5, 15, 30, 60, 90, 120, 180, 240, 300, 360, 480, 600, 720,
+  seq(840, 2880, by = 120)
+)))
+
+det_doses <- det_scenarios |>
+  dplyr::mutate(time = 0, evid = 1L, amt = 50 * WT, cmt = "central")
+
+det_obs <- det_scenarios |>
+  tidyr::crossing(time = obs_times_det) |>
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+
+events_det <- dplyr::bind_rows(det_doses, det_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+# ------------------------------------------------------------------
+# 2. Stochastic virtual infant cohorts (n = 200 per regimen)
+# ------------------------------------------------------------------
+# Weights of the 16 modeled infants from Table 1 (excluding Subject 6)
+table1_wt_modeled <- c(
+  4.0, 4.3, 6.3, 5.0, 6.9, 9.7, 7.3, 3.8,
+  8.0, 5.3, 4.8, 7.5, 5.5, 10.0, 3.3, 4.2
+)
+
+make_cohort <- function(n, interval_h, treatment_label, id_offset = 0L) {
+  tau_min <- interval_h * 60
+  n_doses <- as.integer(48 / interval_h)
+  dose_times <- seq(0, by = tau_min, length.out = n_doses)
+
+  # Observation grid every 30 min plus 15 min post-dose for early peaks
+  obs_times <- sort(unique(c(
+    seq(0, 2880, by = 30),
+    dose_times + 15
+  )))
+  obs_times <- obs_times[obs_times <= 2880]
+
+  subj <- tibble::tibble(
+    id              = id_offset + seq_len(n),
+    treatment       = treatment_label,
+    WT              = sample(table1_wt_modeled, size = n, replace = TRUE),
+    CREAT           = stats::runif(n, min = 0.1, max = 0.9),
+    RRT_STATUS      = stats::rbinom(n, size = 1L, prob = 2 / 17),
+    CIRCUIT_COATING = stats::rbinom(n, size = 1L, prob = 14 / 17),
+    TRANSF_ACTIVE   = stats::rbinom(n, size = 1L, prob = 11 / 17),
+    T_OXYGENATOR    = as.numeric(sample(1:6, size = n, replace = TRUE))
+  )
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(evid = 1L, amt = 50 * WT, cmt = "central")
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_pop <- dplyr::bind_rows(
+  make_cohort(n = 200L, interval_h = 12, treatment_label = "50 mg/kg q12h", id_offset = 0L),
+  make_cohort(n = 200L, interval_h = 8,  treatment_label = "50 mg/kg q8h",  id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events_pop[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Zuppa_2019_cefepime")
+
+# Deterministic typical-value solve across the 4 covariate scenarios
+mod_typical <- mod |> rxode2::zeroRe()
+sim_det <- rxode2::rxSolve(
+  mod_typical,
+  events = events_det,
+  keep = c("scenario", "WT", "RRT_STATUS", "TRANSF_ACTIVE", "CIRCUIT_COATING", "T_OXYGENATOR"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_det$Cc),
+  all(sim_det$Cc >= -1e-6 * max(sim_det$Cc))
+)
+
+# Stochastic population solve (n = 200 per regimen)
+sim_pop <- rxode2::rxSolve(
+  mod,
+  events = events_pop,
+  keep = c("treatment", "WT", "RRT_STATUS", "TRANSF_ACTIVE", "CIRCUIT_COATING", "T_OXYGENATOR"),
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_pop$Cc),
+  all(sim_pop$Cc >= -1e-6 * max(sim_pop$Cc))
+)
+```
+
+# Replicate published figures
+
+## Simulated concentration-time profiles and MIC target
+
+Figure 1 of Zuppa et al. (2019) plots individual total cefepime
+concentration-time curves against the *Pseudomonas aeruginosa* MIC90 reference
+line of 16 mg/L. The plot below reproduces that layout across 48 hours for
+50 mg/kg q12h and 50 mg/kg q8h, displaying both total plasma cefepime (`Cc`)
+and estimated unbound cefepime (`0.80 * Cc`, assuming 20% protein binding per
+Materials and Methods).
+
+```{r figure-1}
+# Replicates Figure 1 of Zuppa 2019: concentration-time curves vs 16 mg/L MIC.
+vpc_df <- sim_pop |>
+  dplyr::mutate(
+    time_h = time / 60,
+    Total = Cc,
+    Free = 0.80 * Cc
+  ) |>
+  tidyr::pivot_longer(
+    cols = c(Total, Free),
+    names_to = "fraction",
+    values_to = "conc"
+  ) |>
+  dplyr::group_by(treatment, fraction, time_h) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(conc, 0.05),
+    Q50 = stats::quantile(conc, 0.50),
+    Q95 = stats::quantile(conc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_df, ggplot2::aes(x = time_h, y = Q50, color = fraction, fill = fraction)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.18, color = NA) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_hline(yintercept = 16, linetype = "dashed", color = "red", linewidth = 0.7) +
+  ggplot2::facet_wrap(~treatment) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time after first dose (h)",
+    y = "Cefepime concentration (mg/L)",
+    color = "Concentration",
+    fill = "Concentration",
+    title = "Simulated cefepime concentration-time profiles in infants on ECMO",
+    subtitle = "Lines: median; ribbons: 5th-95th percentiles (n = 200/regimen); red dashed line: MIC = 16 mg/L",
+    caption = "Replicates Figure 1 of Zuppa et al. (2019)."
+  ) +
+  ggplot2::theme_minimal()
+```
+
+## Covariate effects on typical-value profiles
+
+The Discussion highlights how blood transfusion (`2.86x` on `V1`), coated ECMO
+circuit tubing (`1.37x` on `V1`), oxygenator age (`day^-0.29` on `V1`), and
+renal replacement therapy (`0.60x` on `CL`) alter cefepime exposure in a
+typical 5.8 kg infant receiving 50 mg/kg (290 mg).
+
+```{r figure-covariates}
+# Illustrates Table 3 and Discussion covariate effects in a 5.8 kg infant.
+sim_det |>
+  dplyr::filter(time <= 1440) |>
+  dplyr::mutate(time_h = time / 60) |>
+  ggplot2::ggplot(ggplot2::aes(x = time_h, y = Cc, color = scenario)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::geom_hline(yintercept = 16, linetype = "dashed", color = "red", linewidth = 0.7) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time after 50 mg/kg (290 mg) IV dose (h)",
+    y = "Total plasma cefepime (mg/L)",
+    color = "Scenario (WT = 5.8 kg, SCr = 1 mg/dL)",
+    title = "Typical-value covariate impact on cefepime PK on ECMO",
+    caption = "Derived from Table 3 equations and Discussion scenarios of Zuppa et al. (2019)."
+  ) +
+  ggplot2::theme_minimal() +
+  ggplot2::theme(legend.position = "bottom") +
+  ggplot2::guides(color = ggplot2::guide_legend(nrow = 2))
+```
+
+## Target attainment (`fT > MIC` of 16 mg/L)
+
+Zuppa et al. reported that 16 of 19 evaluated doses (84%) maintained total
+cefepime above 16 mg/L for >70% of the dosing interval, and 14 of 19 doses
+(74%) maintained free cefepime (`0.80 * Cc`) above 16 mg/L for >70% of the
+dosing interval, noting that failures occurred predominantly on early doses
+prior to steady state. We compute the same probability of target attainment
+(PTA) over the first dosing interval and the final (steady-state) dosing
+interval in the virtual cohort.
+
+```{r pta}
+pta_summary <- sim_pop |>
+  dplyr::mutate(
+    tau_min = ifelse(treatment == "50 mg/kg q12h", 720, 480),
+    window = dplyr::case_when(
+      time >= 0 & time <= tau_min ~ "First dose",
+      time >= (2880 - tau_min) & time <= 2880 ~ "Steady state (final interval)",
+      TRUE ~ NA_character_
+    )
+  ) |>
+  dplyr::filter(!is.na(window)) |>
+  dplyr::group_by(treatment, window, id) |>
+  dplyr::summarise(
+    pct_total_gt16 = 100 * mean(Cc >= 16),
+    pct_free_gt16  = 100 * mean(0.80 * Cc >= 16),
+    .groups = "drop"
+  ) |>
+  dplyr::group_by(treatment, window) |>
+  dplyr::summarise(
+    pta_total_70 = round(100 * mean(pct_total_gt16 >= 70), 1),
+    pta_free_70  = round(100 * mean(pct_free_gt16 >= 70), 1),
+    median_fT    = round(stats::median(pct_free_gt16), 1),
+    .groups = "drop"
+  )
+
+pta_summary |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Interval" = window,
+    "Total T>16 >= 70% (%)" = pta_total_70,
+    "Free fT>16 >= 70% (%)" = pta_free_70,
+    "Median free fT>16 (%)" = median_fT
+  ) |>
+  knitr::kable(
+    caption = "Simulated target attainment (MIC = 16 mg/L, 20% protein binding) in virtual infants on ECMO (n = 200/regimen)."
+  )
+```
+
+# PKNCA validation
+
+## Deterministic single-dose NCA vs. published Discussion benchmarks
+
+Because Zuppa et al. (2019) report typical clearance (`7.05 mL/min` /
+`1.9 mL/min/kg^0.75` at 5.8 kg; `0.60x` with RRT) and total steady-state volume
+of distribution (`V1 + V2` of `0.4 L/kg` at reference, `1.0 L/kg` with blood
+transfusion and coated tubing on oxygenator day 1, and `0.7 L/kg` on oxygenator
+day 6), we validate the compiled ODE model directly via PKNCA on the 4
+deterministic single-dose profiles.
+
+```{r pknca-det}
+sim_det_nca <- sim_det |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, scenario) |>
+  dplyr::group_by(id, scenario) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+conc_det <- PKNCA::PKNCAconc(
+  sim_det_nca,
+  Cc ~ time | scenario + id,
+  concu = "mg/L",
+  timeu = "min"
+)
+dose_det_df <- det_doses |>
+  dplyr::select(id, time, amt, scenario)
+dose_det <- PKNCA::PKNCAdose(
+  dose_det_df,
+  amt ~ time | scenario + id,
+  route = "intravascular",
+  doseu = "mg"
+)
+
+intervals_det <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  aucinf.obs = TRUE,
+  cl.obs     = TRUE,
+  vss.obs    = TRUE,
+  half.life  = TRUE
+)
+
+nca_det_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_det, dose_det, intervals = intervals_det))
+
+# Compare PKNCA cl.obs (L/min) and vss.obs (L) against exact Table 3 / Discussion values
+# Reference values in PKNCA output units (L/min and L) for a 5.8 kg infant:
+#   Ref:         CL = 7.05 mL/min = 0.00705 L/min; Vss = (1170 + 1130) mL = 2.30 L (0.40 L/kg)
+#   BT+TC day 1: CL = 0.00705 L/min;               Vss = (1170*1.37*2.86 + 1130)/1000 = 5.714 L (0.99 L/kg -> 1.0 L/kg)
+#   BT+TC day 6: CL = 0.00705 L/min;               Vss = (1170*1.37*2.86*6^-0.29 + 1130)/1000 = 3.857 L (0.66 L/kg -> 0.7 L/kg)
+#   RRT:         CL = 7.05*0.60/1000 = 0.00423 L/min; Vss = 2.30 L
+published_ref <- tibble::tribble(
+  ~scenario,                          ~cl.obs, ~vss.obs,
+  "Reference (no BT/TC/RRT, day 1)",  0.00705, 2.300,
+  "BT + coated tubing (day 1 oxy)",   0.00705, 5.714,
+  "BT + coated tubing (day 6 oxy)",   0.00705, 3.857,
+  "Receiving RRT (day 1 oxy)",        0.00423, 2.300
+)
+
+cmp_det <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_det_res,
+  reference = published_ref,
+  by = "scenario",
+  units = c(cl.obs = "L/min", vss.obs = "L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_det,
+  caption = "Deterministic PKNCA CL and Vss vs. Table 3 / Discussion analytical values (5.8 kg infant). * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Verify exact recovery of CL and Vss within 2% on the dense deterministic grid
+det_check <- as.data.frame(nca_det_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cl.obs", "vss.obs")) |>
+  tidyr::pivot_wider(id_cols = scenario, names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(published_ref, by = "scenario", suffix = c("_sim", "_ref")) |>
+  dplyr::mutate(
+    cl_pct_err  = 100 * abs(cl.obs_sim - cl.obs_ref) / cl.obs_ref,
+    vss_pct_err = 100 * abs(vss.obs_sim - vss.obs_ref) / vss.obs_ref,
+    cl_per_kg075 = (cl.obs_sim * 1000) / (5.8^0.75),
+    vss_L_per_kg = vss.obs_sim / 5.8
+  )
+
+stopifnot(
+  nrow(det_check) == 4L,
+  all(det_check$cl_pct_err < 2),
+  all(det_check$vss_pct_err < 2),
+  abs(det_check$cl_per_kg075[det_check$scenario == "Reference (no BT/TC/RRT, day 1)"] - 1.9) < 0.05,
+  abs(det_check$vss_L_per_kg[det_check$scenario == "Reference (no BT/TC/RRT, day 1)"] - 0.4) < 0.02,
+  abs(det_check$vss_L_per_kg[det_check$scenario == "BT + coated tubing (day 1 oxy)"] - 1.0) < 0.03,
+  abs(det_check$vss_L_per_kg[det_check$scenario == "BT + coated tubing (day 6 oxy)"] - 0.7) < 0.05
+)
+```
+
+## Stochastic steady-state NCA by dosing regimen
+
+We compute steady-state NCA metrics (`Cmax`, `Cmin`, `AUC0-tau`, `Cavg`, and
+`Ctau`) over the final dosing interval (36-48 h for q12h; 40-48 h for q8h)
+across the virtual ECMO infant cohort.
+
+```{r pknca-pop}
+sim_pop_nca <- sim_pop |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_pop <- PKNCA::PKNCAconc(
+  sim_pop_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "min"
+)
+
+dose_pop_df <- events_pop |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_pop <- PKNCA::PKNCAdose(
+  dose_pop_df,
+  amt ~ time | treatment + id,
+  route = "intravascular",
+  doseu = "mg"
+)
+
+intervals_pop <- tibble::tibble(
+  treatment = c("50 mg/kg q12h", "50 mg/kg q8h"),
+  start     = c(2160, 2400),
+  end       = c(2880, 2880),
+  cmax      = TRUE,
+  cmin      = TRUE,
+  auclast   = TRUE,
+  cav       = TRUE,
+  clast.obs = TRUE
+)
+
+nca_pop_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_pop, dose_pop, intervals = intervals_pop))
+
+nca_pop_summary <- as.data.frame(nca_pop_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "auclast", "cav", "clast.obs")) |>
+  dplyr::mutate(
+    # Express AUC0-tau in mg*h/L alongside mg/L concentrations
+    val = ifelse(PPTESTCD == "auclast", PPORRES / 60, PPORRES)
+  ) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    summary = sprintf(
+      "%.1f (%.1f-%.1f)",
+      stats::median(val),
+      stats::quantile(val, 0.05),
+      stats::quantile(val, 0.95)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, cmin, clast.obs, cav, auclast)
+
+nca_pop_summary |>
+  dplyr::rename(
+    "Regimen"              = treatment,
+    "Cmax (mg/L)"          = cmax,
+    "Cmin (mg/L)"          = cmin,
+    "Ctau (mg/L)"          = clast.obs,
+    "Cavg (mg/L)"          = cav,
+    "AUC0-tau (mg*h/L)"    = auclast
+  ) |>
+  knitr::kable(
+    caption = "Steady-state cefepime NCA in virtual ECMO infants (n = 200/regimen): median (5th-95th percentile) over the final dosing interval."
+  )
+```
+
+# Assumptions and deviations
+
+- **Reference weight in the `V1` equation (`5.8 kg` vs. `5.58 kg`).** The
+  Table 3 legend prints `(WT/5.58)` twice in the `V1` equations, whereas
+  Materials and Methods explicitly states that reference weight was "set at
+  the median weight for the cohort, 5.8 kg", the Table 3 row header prints
+  `V1 (mL/5.8kg)`, and the `CL`, `Q`, and `V2` equations all use `5.8 kg`. The
+  maintainers treated `5.58` as a typographical error and implemented `5.8 kg`
+  across all four parameters.
+- **Typical clearance precision (`7.05` vs. `7.1 mL/min`).** The Table 3
+  legend equation prints `CL (mL/min) = 7.05*(WT/5.8)^0.75 ...`, while the
+  Table 3 row, Abstract, and Discussion round this to `7.1 mL/min` (both give
+  `1.9 mL/min/kg^0.75` to two significant digits). The model retains `7.05`
+  from the equation.
+- **Oxygenator age at 0 vs. 1 day.** The Table 3 footnote informally describes
+  the reference subject as having "0 oxygenator days", whereas the published
+  power equation `(oxygenator day)^-0.29` is undefined at 0 and evaluates to 1
+  at `T_OXYGENATOR = 1` day (matching the observed study range of 1-6 days and
+  reproducing the Discussion's total volumes of distribution of `0.4`, `1.0`,
+  and `0.7 L/kg`). Users must supply strictly positive `T_OXYGENATOR` values
+  (and strictly positive `CREAT` values for `CREAT^-0.22`).
+- **IIV and residual-error variance definition.** The Table 3 footnote states
+  that interindividual and residual variability are presented as
+  `sqrt(variance) * 100`. Accordingly, the variances in `ini()` are
+  `(CV%/100)^2` (`0.297025`, `0.544644`, `0.223729`) rather than
+  `log(CV^2 + 1)`, and `propSd = 0.304`.
+- **RRT modality and circuit coating chemistry.** Zuppa et al. do not report
+  which RRT modality the two RRT subjects received or the coating chemistry of
+  the 14 coated ECMO circuits. The model therefore uses the modality-neutral
+  `RRT_STATUS` and chemistry-neutral `CIRCUIT_COATING` covariates rather than
+  inferring a specific modality or polymer.
+- **IV infusion duration.** The publication does not report the duration of IV
+  cefepime infusions. Simulations above administer doses as IV boluses, which
+  preserves exact `AUC`, `CL`, and `Vss` while providing conservative `Cmax`
+  estimates.
+- **Unbound fraction.** Total plasma cefepime is modeled (`Cc`); free
+  concentrations (`0.80 * Cc`) are computed outside the model following the
+  authors' assumption of 20% protein binding after ultrafiltration failed due
+  to dissociation.
+- **Supplements and errata.** Supplemental Tables 1-3 (per-subject covariates
+  and `fT > MIC`, transfusion details, and covariate-development progression)
+  were not archived alongside the PMC manuscript XML; all final model
+  equations and parameter estimates appear in Table 3 and its legend, so the
+  missing supplemental tables do not affect model specification. No erratum or
+  correction notice was present in the PMC archive as of 2027-01-02.
+- **Virtual cohort sampling.** Because joint subject-level covariate
+  distributions were in Supplemental Table 1, virtual cohort covariates
+  (`WT`, `CREAT`, `RRT_STATUS`, `CIRCUIT_COATING`, `TRANSF_ACTIVE`, and
+  `T_OXYGENATOR`) were sampled independently from the marginal distributions
+  and ranges reported in Table 1 and Results.

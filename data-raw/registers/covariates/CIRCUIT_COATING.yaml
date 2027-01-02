@@ -1,0 +1,25 @@
+names:
+- CIRCUIT_COATING
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator for whether the extracorporeal circuit (e.g., ECMO
+  or cardiopulmonary bypass) tubing carries any biocompatible surface coating versus
+  uncoated tubing, regardless of coating chemistry. 1 = coated circuit tubing (any
+  coating); 0 = uncoated circuit tubing.
+reference_category: 0 (uncoated circuit tubing).
+source_aliases:
+- alias: TC
+  note: '`TC` -- used in `Zuppa_2019_cefepime.R` (binary indicator for coated vs
+    uncoated ECMO circuit tubing; coating chemistry not specified; 14 of 17 infants
+    had coated circuits; multiplies central volume V1 by 1.37).'
+  from: bullet
+example_models:
+- Zuppa_2019_cefepime.R
+notes: 'Chemistry-neutral parent of `CIRCUIT_COATING_PMEA`: `CIRCUIT_COATING` contrasts
+  any coating versus uncoated tubing (1 = coated, 0 = uncoated), whereas
+  `CIRCUIT_COATING_PMEA` contrasts PMEA coating against other coatings (1 = PMEA,
+  0 = non-PMEA coating such as heparin-based Rheoparin or phosphorylcholine
+  PH.I.S.I.O). Ratified by the maintainers 2027-01-01.'
+gloss: canonical for extracorporeal circuit tubing coating indicator (any coating vs uncoated)
+section: Surgical history / disease state
