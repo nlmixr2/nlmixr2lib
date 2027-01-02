@@ -1,0 +1,17 @@
+names:
+- osi420
+role: OSI-420, an active O-demethylated isomer metabolite of erlotinib formed
+  predominantly via CYP3A4 and CYP1A2 with EGFR inhibitory activity comparable
+  to the parent drug.
+source_aliases:
+- alias: OSI420
+  note: Paper symbol in `CL_OSI420`, `CLD_OSI420`, `X1,OSI420`, `X2,OSI420` (Kim 2017).
+- alias: OSI-420
+  note: Hyphenated metabolite name in Kim 2017 prose, tables and figures.
+example_models:
+- Kim_2017_erlotinib_rat.R
+notes: Suffix starts with a letter and contains digits, matching registered
+  alphanumeric metabolite suffixes such as `az5104`, `ac886` and `cdb4453`.
+  Distinct from its positional O-demethylated isomer [[osi413]].
+gloss: canonical OSI-420 erlotinib O-demethylated metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

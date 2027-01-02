@@ -1,0 +1,718 @@
+---
+title: "Erlotinib / OSI-420 / OSI-413 with Hyangsayukgunja-tang in rats (Kim 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Erlotinib / OSI-420 / OSI-413 with Hyangsayukgunja-tang in rats (Kim 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Kim_2017_erlotinib_rat"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Kim_2017_erlotinib_rat"))$description`
+* Article: <https://doi.org/10.3390/molecules22091515> (open access, PMC6151743)
+
+No supplementary material accompanies this article, and no published erratum or
+corrigendum was located as of 2027-01-02; every value below comes from the main
+text, Table 2, Table 3, Figure 3, or Figure 4.
+
+# Population
+
+Kim 2017 studied male Sprague-Dawley rats (8 weeks old, 280-300 g, fasted
+overnight prior to chemotherapy dosing) at the Catholic University of Daegu
+(Section 4.2). Rats were pretreated orally with either Hyangsayukgunja-tang
+(HYT, 1200 mg/kg/day suspended in 1% CMC-Na, approximately 10-fold the 9 g/day
+human clinical dose on a mg/kg basis) or 1% CMC-Na vehicle control as a single
+dose (control n = 7, HYT n = 6) or once daily for 14 consecutive days (control
+n = 4, HYT n = 5; total study n = 22). Immediately after the final pretreatment
+dose, rats received intravenous gemcitabine 10 mg/kg (in saline) and oral
+erlotinib 20 mg/kg (suspended in 0.5% methyl cellulose). Jugular-vein blood
+samples (0.3 mL) were collected predose and at 5, 15, 30 min and 1, 2, 4, 8,
+12, 24, 36, 48, 60 and 72 h post-dose. Erlotinib and its active O-demethylated
+isomer metabolites OSI-420 and OSI-413 were assayed simultaneously by LC-MS/MS
+(LLOQ 1 ng/mL each; Section 4.3).
+
+Because single-dose HYT pretreatment did not alter the pharmacokinetics of
+gemcitabine, dFdU, erlotinib, OSI-420 or OSI-413 (Tables 1-2), and 14-day HYT
+did not alter gemcitabine or dFdU (Table 1), the population PK model (Section
+2.3 and Section 4.5) was fitted exclusively to the erlotinib, OSI-420 and
+OSI-413 plasma concentration-time profiles of the 14-day multiple-dose
+experiment (control n = 4, 14-day HYT n = 5; total n = 9, confirmed by the
+observed data points plotted in Figure 4). Estimation used importance-sampling
+MC-PEM (`pmethod = 4`) in parallelised S-ADAPT 1.57.
+
+The same information is available programmatically via
+`readModelDb("Kim_2017_erlotinib_rat")()$population`.
+
+# Model structure
+
+The structural model (Kim 2017 Figure 3 and Section 4.5 Equations 1-7) couples
+an oral two-compartment parent model for erlotinib to two parallel
+two-compartment models for its active O-demethylated metabolites OSI-420 and
+OSI-413:
+
+* Oral erlotinib is absorbed from `depot` into `central` via first-order rate
+  constant `ka` after an absorption lag time `tlag` (`alag(depot) <- tlag`),
+  and distributes reversibly into `peripheral1` (`q`, `vc`, `vp`).
+* An assumed fraction `fm = 0.1` of erlotinib systemic clearance (`cl * Cc`)
+  feeds `central_osi420`, an equal fraction `fm = 0.1` feeds `central_osi413`,
+  and the remaining `(1 - 2 * fm) * cl * Cc` leaves the system via other
+  elimination routes (Figure 3).
+* Each metabolite distributes reversibly into its own peripheral compartment
+  (`peripheral1_osi420`, `peripheral1_osi413`) and is cleared from its central
+  compartment (`cl_osi420`, `cl_osi413`).
+* Fourteen-day HYT pretreatment enters as the time-fixed binary covariate
+  `CONMED_HYANGSAYUKGUNJATANG`, which selects between separately estimated
+  control (`_ctl`) and 14-day HYT-pretreated (`_hyangsayukgunjatang`) systemic
+  clearances for OSI-420 (1.88-fold higher with HYT) and OSI-413 (1.92-fold
+  higher with HYT). All other structural parameters are shared across arms.
+
+Because both metabolites are cleared faster than erlotinib is eliminated
+(typical metabolite intrinsic half-lives are much shorter than the erlotinib
+terminal half-life of 4.21 h), both OSI-420 and OSI-413 exhibit **flip-flop
+kinetics**: their terminal plasma slope is governed by parent elimination
+(4.21 h), which explains why 14-day HYT reduces metabolite Cmax and AUC nearly
+two-fold without shortening their apparent terminal half-life (Section 3).
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment naming its source location in
+`inst/modeldb/specificDrugs/Kim_2017_erlotinib_rat.R`. They are collected here
+for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(depot)` and `alag(depot)` | n/a | Section 4.5 Equation 1, Figure 3 |
+| `d/dt(central)` | n/a | Section 4.5 Equation 2, Figure 3 |
+| `d/dt(peripheral1)` | n/a | Section 4.5 Equation 3, Figure 3 |
+| `d/dt(central_osi420)` | n/a | Section 4.5 Equation 4, Figure 3 (restoring `* C1,erlotinib`; see Errata) |
+| `d/dt(peripheral1_osi420)` | n/a | Section 4.5 Equation 5, Figure 3 |
+| `d/dt(central_osi413)` | n/a | Section 4.5 Equation 6, Figure 3 (restoring `* C1,erlotinib`; see Errata) |
+| `d/dt(peripheral1_osi413)` | n/a | Section 4.5 Equation 7, Figure 3 |
+| `lka` (`ka`) | 1.14 1/h (BSV SD 0.81) | Table 3 row 1 |
+| `ltlag` (`Tlag`) | 0.155 h (BSV SD 0.777) | Table 3 row 2 |
+| `lcl` (`CLerlotinib/F`) | 1.5 L/h/kg (BSV SD 0.148) | Table 3 row 3 |
+| `fm` (`Fmet`) | `fixed(0.1)` (assumed) | Section 4.5, Table 3 row 4 |
+| `lcl_osi420_ctl` (`CLOSI420,con/F`) | 1.18 L/h/kg (BSV SD 0.257) | Table 3 row 7 (CL labels swapped; see Errata) |
+| `lcl_osi420_hyangsayukgunjatang` (`CLOSI420,HYT/F`) | 2.22 L/h/kg (BSV SD 0.163) | Table 3 row 8 (CL labels swapped; 2.22/1.18 = 1.88x per Section 2.3/3) |
+| `lcl_osi413_ctl` (`CLOSI413,con/F`) | 0.182 L/h/kg (BSV SD 0.174) | Table 3 row 5 (CL labels swapped; see Errata) |
+| `lcl_osi413_hyangsayukgunjatang` (`CLOSI413,HYT/F`) | 0.35 L/h/kg (BSV SD 0.122) | Table 3 row 6 (CL labels swapped; 0.35/0.182 = 1.92x per Section 2.3/3) |
+| `lq` (`CLDerlotinib/F`) | 2.68 L/h/kg (BSV SD 0.655) | Table 3 row 9 |
+| `lq_osi420` (`CLDOSI420/F`) | 4.51 L/h/kg (BSV SD 0.0598) | Table 3 row 10 |
+| `lq_osi413` (`CLDOSI413/F`) | 0.943 L/h/kg (BSV SD 0.0244) | Table 3 row 11 |
+| `lvc` (`V1,erlotinib/F`) | 3.97 L/kg (BSV SD 0.0473) | Table 3 row 12 |
+| `lvp` (`V2,erlotinib/F`) | 3.91 L/kg (BSV SD 0.554) | Table 3 row 13 |
+| `lvc_osi420` (`V1,OSI420/F`) | 0.0278 L/kg (BSV SD 0.316) | Table 3 row 14 |
+| `lvp_osi420` (`V2,OSI420/F`) | 1.88 L/kg (BSV SD 0.047) | Table 3 row 15 |
+| `lvc_osi413` (`V1,OSI413/F`) | 0.00235 L/kg (BSV SD 0.359) | Table 3 row 16 |
+| `lvp_osi413` (`V2,OSI413/F`) | 0.4 L/kg (BSV SD 0.0394) | Table 3 row 17 |
+| `propSd`, `propSd_osi420`, `propSd_osi413` | `fixed(0)` (not published) | Section 4.5 and Table 3 omit residual error |
+| Dose 20 mg/kg erlotinib | 20000 ug/kg | Section 4.2 |
+| Sampling schedule | 0 to 72 h (VPC plotted 0-48 h) | Section 4.2, Figure 4 |
+
+# Units
+
+Clearances and volumes in Table 3 are body-weight normalised (`L/h/kg` and
+`L/kg`). Carrying amounts in `ug/kg` yields concentrations in `ug/L = ng/mL`,
+matching Table 2 and Figures 2 and 4. The oral erlotinib dose of 20 mg/kg is
+entered as `amt = 20000`.
+
+```{r units-check}
+mod <- readModelDb("Kim_2017_erlotinib_rat")
+ui <- rxode2::rxode2(mod)
+stopifnot(identical(ui$meta$units$concentration, "ng/mL"))
+```
+
+# Virtual cohort
+
+Original observed data are not publicly available. Two virtual arms of 200 rats
+each (vehicle control and 14-day HYT pretreatment) are simulated on the paper's
+actual blood-sampling schedule for PKNCA validation, and on a denser 0-48 h
+grid for reproducing the smooth VPC curves of Figure 4.
+
+```{r cohort}
+# rxode2's RNG stream is partitioned per solver thread, so a stochastic cohort
+# differs across machines with different thread counts. All numerical gates
+# below are therefore written against deterministic typical-value quantities
+# or broad structural invariants that hold for any draw.
+set.seed(20170911)
+rxode2::rxSetSeed(20170911)
+
+sample_times <- c(0, 5 / 60, 15 / 60, 30 / 60, 1, 2, 4, 8, 12, 24, 36, 48, 60, 72)
+vpc_times <- sort(unique(c(0, seq(0.25, 4, by = 0.25), seq(5, 48, by = 1))))
+n_per_arm <- 200L
+erlotinib_dose_ug_kg <- 20000
+
+make_arm <- function(n, hyt, label, times, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  dosing <- tibble(
+    id = ids, time = 0, amt = erlotinib_dose_ug_kg,
+    evid = 1L, cmt = "depot"
+  )
+  # Three endpoints are declared (Cc, Cc_osi420, Cc_osi413); observation rows
+  # sit on the erlotinib central ODE state with dvid = 1L. All three algebraic
+  # observables are returned as columns on every output row.
+  obs <- tidyr::expand_grid(id = ids, time = times) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  bind_rows(dosing, obs) |>
+    mutate(CONMED_HYANGSAYUKGUNJATANG = hyt, arm = label) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_arm(n_per_arm, 0, "Control", sample_times, id_offset = 0L),
+  make_arm(n_per_arm, 1, "14-day HYT", sample_times, id_offset = n_per_arm)
+)
+
+events_vpc <- bind_rows(
+  make_arm(n_per_arm, 0, "Control", vpc_times, id_offset = 0L),
+  make_arm(n_per_arm, 1, "14-day HYT", vpc_times, id_offset = n_per_arm)
+)
+
+# Disjoint subject IDs across arms are mandatory so rxSolve does not merge
+# subjects from different arms.
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+stopifnot(length(intersect(
+  events$id[events$arm == "Control"], events$id[events$arm == "14-day HYT"]
+)) == 0)
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("arm", "CONMED_HYANGSAYUKGUNJATANG"),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = events_vpc,
+  keep = c("arm", "CONMED_HYANGSAYUKGUNJATANG"),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(c("Cc", "Cc_osi420", "Cc_osi413", "arm") %in% names(sim)),
+  !anyNA(sim$Cc), !anyNA(sim$Cc_osi420), !anyNA(sim$Cc_osi413),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  all(sim$Cc_osi420 >= -1e-6 * max(sim$Cc_osi420)),
+  all(sim$Cc_osi413 >= -1e-6 * max(sim$Cc_osi413)),
+  !anyNA(sim_vpc$Cc), !anyNA(sim_vpc$Cc_osi420), !anyNA(sim_vpc$Cc_osi413)
+)
+```
+
+A deterministic typical-value simulation (`rxode2::zeroRe()`) on a fine time
+grid is used for the structural verification against Table 2 and Section 2.3/3:
+
+```{r simulate-typical}
+mod_typical <- rxode2::zeroRe(mod)
+ev_typ <- bind_rows(
+  lapply(c(0, 1), function(hyt) {
+    lbl <- if (hyt == 0) "Control" else "14-day HYT"
+    bind_rows(
+      tibble(
+        id = hyt + 1L, time = 0, amt = erlotinib_dose_ug_kg,
+        evid = 1L, cmt = "depot", CONMED_HYANGSAYUKGUNJATANG = hyt, arm = lbl
+      ),
+      tibble(
+        id = hyt + 1L, time = seq(0, 72, by = 0.05), amt = NA_real_,
+        evid = 0L, cmt = "central", dvid = 1L,
+        CONMED_HYANGSAYUKGUNJATANG = hyt, arm = lbl
+      )
+    ) |>
+      arrange(time, desc(evid))
+  })
+)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_typ,
+  keep = c("arm", "CONMED_HYANGSAYUKGUNJATANG"),
+  addlKeepsCov = FALSE,
+  rtol = 1e-9, atol = 1e-11
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_typ$Cc), !anyNA(sim_typ$Cc_osi420), !anyNA(sim_typ$Cc_osi413))
+```
+
+# Replicate published figures
+
+## Figure 2B -- Mean concentration-time profiles (multiple-dose HYT pretreatment)
+
+```{r figure-2b, fig.height = 6.5}
+# Replicates Figure 2B of Kim 2017: mean (+/- SD) plasma concentration-time
+# profiles of erlotinib, OSI-420 and OSI-413 after oral erlotinib 20 mg/kg
+# in vehicle control vs 14-day HYT-pretreated rats.
+fig2_dat <- sim |>
+  filter(time <= 48) |>
+  select(id, time, arm, Erlotinib = Cc, `OSI-420` = Cc_osi420, `OSI-413` = Cc_osi413) |>
+  pivot_longer(c(Erlotinib, `OSI-420`, `OSI-413`), names_to = "analyte", values_to = "conc") |>
+  mutate(
+    analyte = factor(analyte, levels = c("Erlotinib", "OSI-420", "OSI-413")),
+    arm = factor(arm, levels = c("Control", "14-day HYT"))
+  ) |>
+  group_by(analyte, arm, time) |>
+  summarise(
+    mean_c = mean(conc),
+    sd_c = sd(conc),
+    .groups = "drop"
+  )
+
+ggplot(fig2_dat, aes(time, mean_c, colour = arm, shape = arm)) +
+  geom_line(linewidth = 0.7) +
+  geom_point(size = 1.8) +
+  geom_errorbar(
+    aes(ymin = pmax(0, mean_c - sd_c), ymax = mean_c + sd_c),
+    width = 0.6, alpha = 0.55
+  ) +
+  facet_wrap(~analyte, ncol = 1, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 48, by = 12)) +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (ng/mL)",
+    colour = NULL, shape = NULL,
+    title = "Figure 2B -- Erlotinib, OSI-420 and OSI-413 after 14-day HYT pretreatment",
+    caption = paste(
+      "Replicates Figure 2B of Kim 2017. Simulated mean +/- SD,",
+      n_per_arm, "virtual rats per arm."
+    )
+  ) +
+  theme_bw()
+```
+
+## Figure 4 -- Visual predictive check (10th, 25th, 50th, 75th and 90th percentiles)
+
+```{r figure-4, fig.height = 7.5}
+# Replicates Figure 4 of Kim 2017: 6-panel VPC showing 10th, 25th, 50th, 75th
+# and 90th simulated percentiles for erlotinib (upper), OSI-420 (middle) and
+# OSI-413 (lower) in control (left) and 14-day HYT pretreatment (right) arms.
+vpc_summary <- sim_vpc |>
+  select(id, time, arm, Erlotinib = Cc, `OSI-420` = Cc_osi420, `OSI-413` = Cc_osi413) |>
+  pivot_longer(c(Erlotinib, `OSI-420`, `OSI-413`), names_to = "analyte", values_to = "conc") |>
+  mutate(
+    analyte = factor(analyte, levels = c("Erlotinib", "OSI-420", "OSI-413")),
+    arm = factor(arm, levels = c("Control", "14-day HYT"))
+  ) |>
+  group_by(analyte, arm, time) |>
+  summarise(
+    Q10 = quantile(conc, 0.10),
+    Q25 = quantile(conc, 0.25),
+    Q50 = quantile(conc, 0.50),
+    Q75 = quantile(conc, 0.75),
+    Q90 = quantile(conc, 0.90),
+    .groups = "drop"
+  ) |>
+  filter(time > 0)
+
+vpc_long <- vpc_summary |>
+  pivot_longer(c(Q10, Q25, Q50, Q75, Q90), names_to = "pct", values_to = "conc") |>
+  mutate(
+    pct = factor(pct, levels = c("Q90", "Q75", "Q50", "Q25", "Q10"),
+                 labels = c("90th", "75th", "50th", "25th", "10th"))
+  ) |>
+  filter(
+    (analyte == "Erlotinib" & conc >= 1) |
+      (analyte != "Erlotinib" & conc >= 0.1)
+  )
+
+ggplot(vpc_long, aes(time, conc, linetype = pct, linewidth = pct)) +
+  geom_line() +
+  facet_grid(analyte ~ arm, scales = "free_y") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 48, by = 12)) +
+  scale_linetype_manual(values = c("90th" = "dotted", "75th" = "dashed",
+                                   "50th" = "solid", "25th" = "dashed",
+                                   "10th" = "dotted")) +
+  scale_linewidth_manual(values = c("90th" = 0.5, "75th" = 0.6, "50th" = 0.9,
+                                    "25th" = 0.6, "10th" = 0.5)) +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (ng/mL)",
+    linetype = "Percentile", linewidth = "Percentile",
+    title = "Figure 4 -- Visual predictive check by analyte and pretreatment arm",
+    caption = paste(
+      "Replicates Figure 4 of Kim 2017 (10th, 25th, 50th, 75th and 90th",
+      "percentiles,", n_per_arm, "virtual rats per arm; y-axes cropped at",
+      "the Figure 4 lower limits of 1 ng/mL for erlotinib and 0.1 ng/mL for",
+      "OSI-420 and OSI-413)."
+    )
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+One PKNCA block is run per analyte, grouped by `arm`, on the paper's sampling
+schedule (`0` to `72` h) with explicit concentration, time and dose units.
+
+```{r pknca-setup}
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, arm)
+
+make_nca <- function(conc_col) {
+  y <- sim[[conc_col]]
+  stopifnot(!anyNA(y), all(y >= -1e-6 * max(y)))
+
+  # Floor tiny solver undershoot and trim only the far post-peak tail below
+  # 1e-6 * Cmax so terminal slope regression does not follow solver noise.
+  # Never filter on time > 0 or Cc > 0, which would drop the time = 0 anchor.
+  d <- sim |>
+    transmute(id, time, arm, Cc = pmax(.data[[conc_col]], 0)) |>
+    group_by(id, arm) |>
+    filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    ungroup()
+
+  d <- bind_rows(
+    d,
+    d |> distinct(id, arm) |> mutate(time = 0, Cc = 0)
+  ) |>
+    distinct(id, arm, time, .keep_all = TRUE) |>
+    arrange(id, arm, time)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    d, Cc ~ time | arm + id,
+    concu = "ng/mL", timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df, amt ~ time | arm + id,
+    doseu = "ug/kg"
+  )
+  intervals <- data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, auclast = TRUE,
+    aucinf.obs = TRUE, half.life = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_erl <- make_nca("Cc")
+nca_420 <- make_nca("Cc_osi420")
+nca_413 <- make_nca("Cc_osi413")
+```
+
+## Comparison against published NCA (Table 2, multiple-dose arms)
+
+Table 2 of Kim 2017 reports arithmetic mean (+/- SD) NCA parameters for the
+14-day multiple-dose control (n = 4) and HYT-pretreated (n = 5) groups, which
+are the two arms modelled in Table 3. `nlmixr2lib::ncaComparisonTable()`
+compares the simulated cohort geometric mean / median PKNCA summaries side by
+side against the published means.
+
+```{r nca-compare-erlotinib}
+published_erl <- tibble::tribble(
+  ~arm,         ~cmax,  ~tmax, ~aucinf.obs, ~half.life,
+  "Control",    2484.5, 1.0,   14237.8,     4.3,
+  "14-day HYT", 2449.3, 1.5,   12509.4,     6.8
+)
+
+cmp_erl <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_erl,
+  reference = published_erl,
+  by = "arm",
+  units = c(
+    cmax = "ng/mL", aucinf.obs = "ng*h/mL",
+    tmax = "h", half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_erl,
+  caption = paste(
+    "Erlotinib: simulated vs Kim 2017 Table 2 (14-day multiple-dose arms).",
+    "* differs from reference by >20%."
+  )
+)
+```
+
+```{r nca-compare-osi420}
+published_420 <- tibble::tribble(
+  ~arm,         ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "Control",    167.3, 4.8,   1689.9,      3.6,
+  "14-day HYT", 114.7, 3.7,    955.6,      5.9
+)
+
+cmp_420 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_420,
+  reference = published_420,
+  by = "arm",
+  units = c(
+    cmax = "ng/mL", aucinf.obs = "ng*h/mL",
+    tmax = "h", half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_420,
+  caption = paste(
+    "OSI-420: simulated vs Kim 2017 Table 2 (14-day multiple-dose arms).",
+    "* differs from reference by >20%."
+  )
+)
+```
+
+```{r nca-compare-osi413}
+published_413 <- tibble::tribble(
+  ~arm,         ~cmax,  ~tmax, ~aucinf.obs, ~half.life,
+  "Control",    1039.0, 4.8,   11219.4,     5.6,
+  "14-day HYT",  649.4, 3.7,    5697.5,     5.7
+)
+
+cmp_413 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_413,
+  reference = published_413,
+  by = "arm",
+  units = c(
+    cmax = "ng/mL", aucinf.obs = "ng*h/mL",
+    tmax = "h", half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_413,
+  caption = paste(
+    "OSI-413: simulated vs Kim 2017 Table 2 (14-day multiple-dose arms).",
+    "* differs from reference by >20%."
+  )
+)
+```
+
+Simulated `Cmax` and `AUCinf` for erlotinib, OSI-420 and OSI-413 closely
+reproduce Kim 2017 Table 2 in both arms. Any starred differences in `Tmax` or
+`t1/2` reflect the small observed sample size (n = 4-5 rats per arm) and the
+coarse observation grid around the peak (`1, 2, 4, 8 h`) where individual
+double-peak profiles (Figure 2B) shift arithmetic mean `Tmax` to 3.7-4.8 h,
+whereas the shared single-absorption-phase model predicts a smooth peak near
+2.3-3.5 h and a common flip-flop terminal `t1/2` of 4.21 h across all three
+analytes.
+
+## Structural gate: deterministic typical-value checks
+
+Because stochastic cohort percentiles vary slightly with solver thread count,
+the hard assertions below test deterministic typical-value (`zeroRe()`) AUC,
+Cmax, flip-flop terminal half-life, metabolite-to-parent AUC ratios, and the
+published HYT clearance fold-ratios.
+
+```{r structural-gate}
+trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+thalf_window <- function(t, y) {
+  idx <- t >= 24 & t <= 48 & y > 0
+  log(2) / (-coef(lm(log(y[idx]) ~ t[idx]))[[2]])
+}
+
+typ <- sim_typ |>
+  group_by(arm) |>
+  summarise(
+    erl_auc = trap(time, Cc),
+    erl_cmax = max(Cc),
+    erl_thalf = thalf_window(time, Cc),
+    m420_auc = trap(time, Cc_osi420),
+    m420_cmax = max(Cc_osi420),
+    m420_thalf = thalf_window(time, Cc_osi420),
+    m413_auc = trap(time, Cc_osi413),
+    m413_cmax = max(Cc_osi413),
+    m413_thalf = thalf_window(time, Cc_osi413),
+    .groups = "drop"
+  ) |>
+  mutate(
+    ratio_420 = m420_auc / erl_auc,
+    ratio_413 = m413_auc / erl_auc
+  )
+
+gate <- typ |>
+  left_join(published_erl |> select(arm, erl_auc_ref = aucinf.obs, erl_cmax_ref = cmax), by = "arm") |>
+  left_join(published_420 |> select(arm, m420_auc_ref = aucinf.obs, m420_cmax_ref = cmax), by = "arm") |>
+  left_join(published_413 |> select(arm, m413_auc_ref = aucinf.obs, m413_cmax_ref = cmax), by = "arm") |>
+  mutate(
+    erl_auc_pct = 100 * (erl_auc - erl_auc_ref) / erl_auc_ref,
+    m420_auc_pct = 100 * (m420_auc - m420_auc_ref) / m420_auc_ref,
+    m413_auc_pct = 100 * (m413_auc - m413_auc_ref) / m413_auc_ref,
+    erl_cmax_pct = 100 * (erl_cmax - erl_cmax_ref) / erl_cmax_ref,
+    m420_cmax_pct = 100 * (m420_cmax - m420_cmax_ref) / m420_cmax_ref,
+    m413_cmax_pct = 100 * (m413_cmax - m413_cmax_ref) / m413_cmax_ref
+  )
+
+gate |>
+  select(
+    arm, erl_auc_pct, m420_auc_pct, m413_auc_pct,
+    erl_cmax_pct, m420_cmax_pct, m413_cmax_pct
+  ) |>
+  rename(
+    "Arm" = arm,
+    "Erlotinib AUC (% diff)" = erl_auc_pct,
+    "OSI-420 AUC (% diff)" = m420_auc_pct,
+    "OSI-413 AUC (% diff)" = m413_auc_pct,
+    "Erlotinib Cmax (% diff)" = erl_cmax_pct,
+    "OSI-420 Cmax (% diff)" = m420_cmax_pct,
+    "OSI-413 Cmax (% diff)" = m413_cmax_pct
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Typical-value prediction vs Kim 2017 Table 2 multiple-dose means."
+  )
+
+ini_tab <- as.data.frame(ui$iniDf)
+val <- function(nm) exp(ini_tab$est[match(nm, ini_tab$name)])
+cl_ratio_420 <- val("lcl_osi420_hyangsayukgunjatang") / val("lcl_osi420_ctl")
+cl_ratio_413 <- val("lcl_osi413_hyangsayukgunjatang") / val("lcl_osi413_ctl")
+
+tibble::tibble(
+  Quantity = c(
+    "OSI-420 clearance ratio (14-day HYT / Control)",
+    "OSI-413 clearance ratio (14-day HYT / Control)",
+    "Analytical erlotinib AUCinf = Dose / (CL/F)",
+    "Flip-flop terminal t1/2 (Control: erlotinib / OSI-420 / OSI-413)"
+  ),
+  Model = c(
+    sprintf("%.3f", cl_ratio_420),
+    sprintf("%.3f", cl_ratio_413),
+    sprintf("%.1f ng*h/mL (sim %.1f)", erlotinib_dose_ug_kg / val("lcl"), typ$erl_auc[typ$arm == "Control"]),
+    sprintf("%.2f / %.2f / %.2f h",
+            typ$erl_thalf[typ$arm == "Control"],
+            typ$m420_thalf[typ$arm == "Control"],
+            typ$m413_thalf[typ$arm == "Control"])
+  ),
+  Published = c(
+    "1.88 (Section 2.3 and Section 3)",
+    "1.92 (Section 2.3 and Section 3)",
+    "14237.8 (Control) / 12509.4 (HYT) ng*h/mL (Table 2)",
+    "Unchanged across arms due to flip-flop kinetics (Section 3)"
+  )
+) |>
+  knitr::kable(caption = "Deterministic structural and HYT-effect checks.")
+
+stopifnot(
+  # Exact reproduction of Section 2.3 / Section 3 fold-ratios
+  abs(cl_ratio_420 - 1.88) < 0.005,
+  abs(cl_ratio_413 - 1.92) < 0.005,
+  # Analytical AUC conservation over 0-72 h (>99.9% of Dose/CL)
+  abs(typ$erl_auc[typ$arm == "Control"] / (erlotinib_dose_ug_kg / val("lcl")) - 1) < 0.002,
+  # Metabolite AUCs match Table 2 within 10% (measured 0.3% to 5.7%)
+  all(abs(gate$m420_auc_pct) < 10),
+  all(abs(gate$m413_auc_pct) < 10),
+  all(abs(gate$erl_auc_pct) < 10),
+  # Metabolite Cmax matches Table 2 within 10% (measured 1.4% to 5.6%);
+  # erlotinib typical Cmax is within 20% of the arithmetic mean peak (-15.5%)
+  all(abs(gate$m420_cmax_pct) < 10),
+  all(abs(gate$m413_cmax_pct) < 10),
+  all(abs(gate$erl_cmax_pct) < 20),
+  # Flip-flop kinetics: all three analytes share the same terminal t1/2
+  max(abs(c(typ$erl_thalf, typ$m420_thalf, typ$m413_thalf) - typ$erl_thalf[1])) < 0.05
+)
+```
+
+# Errata and cross-checks
+
+## Table 3 metabolite clearance row labels are swapped (CL-only correction)
+
+Kim 2017 Table 3 prints `CLOSI420,con/F = 0.182`, `CLOSI420,HYT/F = 0.35`,
+`CLOSI413,con/F = 1.18`, and `CLOSI413,HYT/F = 2.22` L/h/kg. Three independent
+lines of evidence inside the same paper prove that the metabolite labels on
+those four clearance rows are transposed, while `CLD`, `V1` and `V2` are NOT
+transposed:
+
+1. **Section 2.3 and Section 3 fold-ratios.** The text states verbatim: *"The
+   estimated `CL_OSI420` and `CL_OSI413` of the 14-day HYT-pretreated group was
+   1.88-fold and 1.92-fold higher, respectively, than that of the control group
+   (Table 3)."* Computing the ratios from Table 3 gives `2.22 / 1.18 = 1.881`
+   (1.88-fold -> OSI-420) and `0.35 / 0.182 = 1.923` (1.92-fold -> OSI-413).
+2. **Table 2 NCA and Figure 4 VPC exposure magnitudes.** Because both
+   metabolites receive identical formation input (`Fmet = 0.1` of erlotinib
+   clearance, `2000 ug/kg` total), `AUCinf = 2000 / (CL_met/F)`. Table 2 and
+   Figure 4 both show that OSI-413 is the major metabolite (`AUCinf` 11,219
+   control / 5,698 HYT ng*h/mL; `AUCmeta/AUCparent` 0.82 / 0.47) and OSI-420 is
+   the minor metabolite (`AUCinf` 1,690 control / 956 HYT ng*h/mL;
+   `AUCmeta/AUCparent` 0.12 / 0.08). Assigning `1.18 / 2.22` L/h/kg to OSI-420
+   and `0.182 / 0.35` L/h/kg to OSI-413 gives `1,695 / 901` and `10,989 / 5,714`
+   ng*h/mL, matching Table 2 within 0.3-5.7%.
+3. **Why `CLD`, `V1` and `V2` are NOT swapped.** Keeping `CLD`, `V1` and `V2`
+   as printed in Table 3 reproduces both Cmax (within 1.4-5.6% of Table 2) and
+   all six panels of Figure 4 while preserving flip-flop kinetics (`t1/2 = 4.21`
+   h for both metabolites). Swapping all four disposition blocks would pair
+   OSI-413 `CL = 0.182` L/h/kg with `V2 = 1.88` L/kg (`Vss/CL = 10.5` h),
+   breaking flip-flop kinetics, underpredicting OSI-413 Control Cmax by 53%
+   (489 vs 1,039 ng/mL) and overpredicting the 48 h concentration 18-fold
+   (26.4 vs ~1.5 ng/mL in Figure 4).
+
+The packaged model preserves every printed number from Table 3 verbatim and
+corrects only the four transposed metabolite clearance row labels (and their
+accompanying BSV entries). An author query has been logged to confirm this
+misprint.
+
+## Printed Equations (4) and (6) omit `* C1,erlotinib`
+
+In Section 4.5, printed Equations (4) and (6) write the metabolite formation
+input as `Fmet * CLerlotinib` without multiplying by the parent central
+concentration `C1,erlotinib` (units `L/h/kg` instead of `ug/h/kg`). Figure 3
+shows the mass-transfer arrows `CLerlotinib * Fmet` leaving `X1,erlotinib` and
+entering `X1,OSI420` and `X1,OSI413`, confirming the standard clearance-times-
+concentration flux `fm * cl * Cc`. That factor is restored in the model and
+logged as an author query.
+
+# Assumptions and deviations
+
+- **Between-subject variability scale (S-ADAPT log-scale SD).** Table 3 reports
+  one bare-decimal BSV per parameter in the `Population Mean (BSV)` column
+  without a percent sign or variance label; Section 4.5 states log-normal BSV
+  estimated in S-ADAPT 1.57. Following the S-ADAPT / SADAPT-TRAN convention
+  where BSV is reported as log-scale SD (`omega`, apparent CV), `ini()` encodes
+  `eta ~ value^2`. This reading matches all five VPC percentiles (10th, 25th,
+  50th, 75th and 90th) across all six panels of Figure 4 (e.g., OSI-413 Control
+  24 h Q10/Q50/Q90 ~= 24/66/135 vs Figure 4 ~25/60/130 ng/mL; 48 h ~=
+  0.09/1.6/13 vs Figure 4 ~0.1/1.6/14 ng/mL). By contrast, encoding Table 3
+  bare decimals as variances (`eta ~ value`) is decisively falsified by Figure
+  4, producing 2-3x excessive spread at 24-48 h (e.g., OSI-413 Control 48 h Q90
+  ~= 34 vs Figure 4 ~14 ng/mL; erlotinib Control 24 h Q10/Q90 ~= 4/222 vs
+  Figure 4 ~15/130 ng/mL).
+- **Residual unexplained variability is not published.** Neither Section 4.5
+  nor Table 3 reports a residual error model or residual-error parameter
+  estimates. The model carries `propSd`, `propSd_osi420` and `propSd_osi413` as
+  `fixed(0)` so no variance is invented; downstream users needing observation
+  noise should supply their own residual error, and an author query has been
+  logged.
+- **Covariate and metabolite naming.** The maintainers adopted
+  `CONMED_HYANGSAYUKGUNJATANG` (stratum level `hyangsayukgunjatang`, written in
+  full rather than the abbreviation `HYT`, paralleling `CONMED_WUZHI`) as a
+  single-paper covariate defined by its `covariateData` entry without adding a
+  separate covariate register file. The active O-demethylated isomer suffixes
+  `osi420` and `osi413` were ratified and registered in
+  `data-raw/registers/metabolite-suffixes/`, matching existing alphanumeric
+  metabolite suffixes (`az5104`, `ac886`, `cdb4453`).
+- **Scope of modelled arms and analytes.** Only the 14-day repeated-dose
+  control (n = 4) and HYT-pretreated (n = 5) erlotinib / OSI-420 / OSI-413
+  profiles were modelled in Kim 2017 Section 2.3 and Table 3. Single-dose HYT
+  arms (n = 7 control, n = 6 HYT) and co-administered gemcitabine / dFdU were
+  unaffected by HYT and excluded from the authors' population PK model.
+- **No molecular-weight conversion between parent and metabolites.** Consistent
+  with Section 4.5 Equations 2-7 and Figure 3 (and because `Fmet = 0.1` is an
+  assumed scaling anchor), mass flows directly in `ug/kg` between erlotinib and
+  OSI-420 / OSI-413 without a molecular-weight factor (MW ratio 379.41 / 393.44
+  = 0.964 is absorbed into apparent metabolite clearances and volumes).
+- **Lag-time covariate handling and observation records.** Because the model
+  uses `alag(depot) <- tlag`, every `rxSolve()` call explicitly sets
+  `addlKeepsCov = FALSE` and carries time-fixed `CONMED_HYANGSAYUKGUNJATANG` on
+  both dosing and observation records. Observation rows reference the ODE state
+  `cmt = "central"` with `dvid = 1L` rather than an observable name; rxode2
+  returns `Cc`, `Cc_osi420` and `Cc_osi413` on every observation row.
+- **Cohort composition.** Virtual cohorts use 200 rats per arm rather than the
+  source n = 4-5 per arm so VPC percentiles are smooth. Body weight is not a
+  covariate in the model because all clearances and volumes are already
+  weight-normalised (`L/h/kg`, `L/kg`).

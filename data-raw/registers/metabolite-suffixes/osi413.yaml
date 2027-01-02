@@ -1,0 +1,17 @@
+names:
+- osi413
+role: OSI-413, the major active O-demethylated isomer metabolite of erlotinib
+  formed predominantly via CYP3A4 and CYP1A2 with EGFR inhibitory activity
+  comparable to the parent drug.
+source_aliases:
+- alias: OSI413
+  note: Paper symbol in `CL_OSI413`, `CLD_OSI413`, `X1,OSI413`, `X2,OSI413` (Kim 2017).
+- alias: OSI-413
+  note: Hyphenated metabolite name in Kim 2017 prose, tables and figures.
+example_models:
+- Kim_2017_erlotinib_rat.R
+notes: Suffix starts with a letter and contains digits, matching registered
+  alphanumeric metabolite suffixes such as `az5104`, `ac886` and `cdb4453`.
+  Distinct from its positional O-demethylated isomer [[osi420]].
+gloss: canonical OSI-413 erlotinib O-demethylated metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

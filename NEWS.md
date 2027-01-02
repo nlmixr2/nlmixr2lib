@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Kim 2017 erlotinib, OSI-420 and OSI-413 ([doi:10.3390/molecules22091515](https://doi.org/10.3390/molecules22091515)) -- male Sprague-Dawley rats with 14-day Hyangsayukgunja-tang pretreatment (registers metabolite suffixes `osi420`, `osi413`).
+
 - Add FDA 2015 rufinamide steady-state population PK model fitted by the sponsor (`FDA_2015_rufinamide`, [sNDA 201367 Supplement 003 Clinical Pharmacology review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/201367%20rufinamide%20clinpharm%20bpca.pdf); also [doi:10.1016/j.ejpn.2015.12.015](https://doi.org/10.1016/j.ejpn.2015.12.015)) -- patients aged 1-35 years with Lennox-Gastaut syndrome.
 
 - Add FDA 2003 omalizumab-IgE binding population PK/PD model fitted by the sponsor (`FDA_2003_omalizumab`, BLA 103976/S-5149 [Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/103976s5149_Omalizumab_ClinPharm_PREA.pdf)) -- children 6 to under 12 years, adolescents and adults with allergic asthma, and healthy atopic adults.
