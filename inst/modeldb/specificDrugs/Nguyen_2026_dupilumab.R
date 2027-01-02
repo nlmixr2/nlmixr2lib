@@ -18,8 +18,8 @@ Nguyen_2026_dupilumab <- function() {
       reference_category = NULL,
       notes = paste(
         "Allometric power scaling with a 70 kg reference (WGTREF = 70 in the supplementary control stream).",
-        "Three separate exponents: e_wt_cl = 1.08 on linear CL, e_wt_vc_vp = 0.710 shared by Vc and Vp (the",
-        "paper reports this as the effect on Vss = Vc + Vp), and e_wt_q = 0.75 fixed on Q. Replacing baseline",
+        "Three separate exponents: cov_wt_cl = 1.08 on linear CL, cov_wt_vc_vp = 0.710 shared by Vc and Vp (the",
+        "paper reports this as the effect on Vss = Vc + Vp), and cov_wt_q = 0.75 fixed on Q. Replacing baseline",
         "weight with time-varying weight was a retained forward step (Table S5 step 2), so simulations of growing",
         "children should supply WT as a time-varying column; rxode2's default LOCF covariate interpolation should",
         "be changed to covsInterpolation = 'linear' to match the source's linear interpolation between measurements."
@@ -159,13 +159,13 @@ Nguyen_2026_dupilumab <- function() {
     # Both forms are given in Supplementary Methods, 'Description of
     # covariate and pharmacokinetic parameter relationships'.
     # ---------------------------------------------------------------------
-    e_wt_cl         <- 1.08        ; label("Body-weight exponent on linear clearance (unitless)")                                        # Table 2, row 'Time-varying weight on CL (REF: 70 kg)' = 1.08 (1.07, 1.08)
-    e_wt_vc_vp      <- 0.710       ; label("Body-weight exponent shared by central and peripheral volume (unitless)")                    # Table 2, row 'Time-varying weight on Vss (REF: 70 kg)' = 0.710 (0.706, 0.714); Vss = Vc + Vp with the effect shared
-    e_wt_q          <- fixed(0.75) ; label("Body-weight exponent on intercompartmental clearance (unitless)")                            # Table 2, row 'Time-varying weight on Q (REF: 70 kg)' = 0.75 (fixed); estimated allometry on Q was removed in backward elimination, Table S5 step 4
-    e_alb_cl        <- -1.16       ; label("Baseline serum albumin exponent on linear clearance (unitless)")                             # Table 2, row 'Baseline albumin on CL (REF: 45 g/L)' = -1.16 (-1.17, -1.15)
-    e_dis_eoe_cl    <- log(0.944)  ; label("log ratio of linear clearance for patients with EoE vs healthy volunteers (unitless)")       # Table 2, row 'Patient with EoE on CL (REF: healthy volunteer)' = 0.944; the table prints the back-transformed ratio
-    e_dis_eoe_vmax  <- log(0.782)  ; label("log ratio of maximum nonlinear elimination rate for patients with EoE vs healthy volunteers (unitless)")  # Table 2, row 'Patient with EoE on Vmax (REF: healthy volunteer)' = 0.782
-    e_dis_eoe_vc_vp <- log(1.26)   ; label("log ratio of central and peripheral volume for patients with EoE vs healthy volunteers (unitless)")       # Table 2, row 'Patient with EoE on Vss (REF: healthy volunteer)' = 1.26; shared by Vc and Vp
+    cov_wt_cl         <- 1.08        ; label("Body-weight exponent on linear clearance (unitless)")                                        # Table 2, row 'Time-varying weight on CL (REF: 70 kg)' = 1.08 (1.07, 1.08)
+    cov_wt_vc_vp      <- 0.710       ; label("Body-weight exponent shared by central and peripheral volume (unitless)")                    # Table 2, row 'Time-varying weight on Vss (REF: 70 kg)' = 0.710 (0.706, 0.714); Vss = Vc + Vp with the effect shared
+    cov_wt_q          <- fixed(0.75) ; label("Body-weight exponent on intercompartmental clearance (unitless)")                            # Table 2, row 'Time-varying weight on Q (REF: 70 kg)' = 0.75 (fixed); estimated allometry on Q was removed in backward elimination, Table S5 step 4
+    cov_alb_cl        <- -1.16       ; label("Baseline serum albumin exponent on linear clearance (unitless)")                             # Table 2, row 'Baseline albumin on CL (REF: 45 g/L)' = -1.16 (-1.17, -1.15)
+    cov_dis_eoe_cl    <- log(0.944)  ; label("log ratio of linear clearance for patients with EoE vs healthy volunteers (unitless)")       # Table 2, row 'Patient with EoE on CL (REF: healthy volunteer)' = 0.944; the table prints the back-transformed ratio
+    cov_dis_eoe_vmax  <- log(0.782)  ; label("log ratio of maximum nonlinear elimination rate for patients with EoE vs healthy volunteers (unitless)")  # Table 2, row 'Patient with EoE on Vmax (REF: healthy volunteer)' = 0.782
+    cov_dis_eoe_vc_vp <- log(1.26)   ; label("log ratio of central and peripheral volume for patients with EoE vs healthy volunteers (unitless)")       # Table 2, row 'Patient with EoE on Vss (REF: healthy volunteer)' = 1.26; shared by Vc and Vp
 
     # ---------------------------------------------------------------------
     # Interindividual variability. Table 2 reports these on the NONMEM
@@ -196,18 +196,18 @@ Nguyen_2026_dupilumab <- function() {
     # covariates). Reference values WGTREF = 70 kg and ALBBLREF = 45 g/L are
     # listed in the 'COV REFERENCE VALUES' block of the supplementary
     # control stream and restated in the Table 2 row headers.
-    cl <- exp(lcl + e_dis_eoe_cl * DIS_EOE + etalcl) * (WT / 70)^e_wt_cl * (ALB / 45)^e_alb_cl
-    q  <- exp(lq) * (WT / 70)^e_wt_q
+    cl <- exp(lcl + cov_dis_eoe_cl * DIS_EOE + etalcl) * (WT / 70)^cov_wt_cl * (ALB / 45)^cov_alb_cl
+    q  <- exp(lq) * (WT / 70)^cov_wt_q
     # Vc and Vp share both the EoE shift and the weight exponent, and share a
     # single random effect: the source adds ETA_VSS to TVVC and to TVVP and
     # sets VCWT = VPWT = VSSWT. This is what the paper means by Vss "with
     # covariate and random effects shared".
-    vc <- exp(lvc + e_dis_eoe_vc_vp * DIS_EOE + etalvc_vp) * (WT / 70)^e_wt_vc_vp
-    vp <- exp(lvp + e_dis_eoe_vc_vp * DIS_EOE + etalvc_vp) * (WT / 70)^e_wt_vc_vp
+    vc <- exp(lvc + cov_dis_eoe_vc_vp * DIS_EOE + etalvc_vp) * (WT / 70)^cov_wt_vc_vp
+    vp <- exp(lvp + cov_dis_eoe_vc_vp * DIS_EOE + etalvc_vp) * (WT / 70)^cov_wt_vc_vp
 
     ka   <- exp(lka)
     mtt  <- exp(lmtt)
-    vmax <- exp(lvmax + e_dis_eoe_vmax * DIS_EOE)
+    vmax <- exp(lvmax + cov_dis_eoe_vmax * DIS_EOE)
     km   <- exp(lkm)
 
     # Three transit transfers at rate ktr carry the subcutaneous dose from

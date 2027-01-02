@@ -16,7 +16,7 @@ Harun_2019_cysticFibrosis <- function() {
       units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying per-visit z-score; reference value is 0 (population mean for age and sex). Linear-deviation effect on baseline FEV1% predicted: e_bmi_baseline * (BMIZ - 0). Source paper does not state which growth-reference standard was used to compute the z-score; ACFBAL paediatric CF cohorts conventionally use the WHO 2007 Growth Reference for school-aged children and adolescents. Units: z-score.",
+      notes = "Time-varying per-visit z-score; reference value is 0 (population mean for age and sex). Linear-deviation effect on baseline FEV1% predicted: cov_bmi_baseline * (BMIZ - 0). Source paper does not state which growth-reference standard was used to compute the z-score; ACFBAL paediatric CF cohorts conventionally use the WHO 2007 Growth Reference for school-aged children and adolescents. Units: z-score.",
       source_name = "BMI"
     ),
     AIR_TRAP_5Y = list(
@@ -24,7 +24,7 @@ Harun_2019_cysticFibrosis <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no air trapping at age 5)",
-      notes = "Time-fixed per subject; captures the single end-of-study HRCT performed at age 5 in the ACFBAL study. Coefficient e_at_baseline applies only to baseline FEV1% predicted at age 5 (not to dmax or t50max).",
+      notes = "Time-fixed per subject; captures the single end-of-study HRCT performed at age 5 in the ACFBAL study. Coefficient cov_at_baseline applies only to baseline FEV1% predicted at age 5 (not to dmax or t50max).",
       source_name = "ATS5C"
     ),
     HOSPRA = list(
@@ -32,7 +32,7 @@ Harun_2019_cysticFibrosis <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (not hospitalised at this visit)",
-      notes = "Time-varying per-visit indicator; affects both the maximum drop in FEV1% predicted (e_hpe_dmax) and the age at which 50% of the maximum drop occurs (e_hpe_t50max). Hospitalised visits accelerate both the magnitude and the onset of FEV1% decline.",
+      notes = "Time-varying per-visit indicator; affects both the maximum drop in FEV1% predicted (cov_hpe_dmax) and the age at which 50% of the maximum drop occurs (cov_hpe_t50max). Hospitalised visits accelerate both the magnitude and the onset of FEV1% decline.",
       source_name = "HOSPRA"
     )
   )
@@ -52,11 +52,13 @@ Harun_2019_cysticFibrosis <- function() {
     notes = "n=79 from the ACFBAL longitudinal sub-cohort; 2651 FEV1% predicted observations (median 33 per child) collected over a median of 8.0 years of follow-up. The age-5-years baseline FEV1% measurements were obtained from the ACFBAL study; subsequent FEV1% measurements at ages 6-14 years were obtained from the Australian Cystic Fibrosis Data Registry. Population characteristics from Table 1 of the source paper (n=79 column) and Table 2."
   )
 
+  paper_specific_parameters <- c("lfev1pp_baseline")
+
   ini({
     # Structural parameters -- final non-linear progression model, Table E3 of the
     # Harun 2019 supplementary material (PDF page 12 of supplementary-material-1).
     lfev1pp_baseline <- log(99.7)        ; label("Typical baseline FEV1% predicted at age 5 (%)")  # Table E3 final, also NMTRAN $THETA(1)
-    ldmax            <- fixed(log(40))   ; label("Maximum lifetime change in FEV1% predicted; literature value (%)")  # Table E3 final, $THETA(2) FIX; literature value from Harun 2016 systematic review (PMID 26597232)
+    lemax_fev1pp            <- fixed(log(40))   ; label("Maximum lifetime change in FEV1% predicted; literature value (%)")  # Table E3 final, $THETA(2) FIX; literature value from Harun 2016 systematic review (PMID 26597232)
     lt50max          <- log(8.38)        ; label("Age at which 50% of the maximum FEV1% change occurs (year)")  # Table E3 final, $THETA(3)
     lhill            <- log(3.08)        ; label("Hill coefficient on age (unitless)")  # Table E3 final, $THETA(4)
 
@@ -64,10 +66,10 @@ Harun_2019_cysticFibrosis <- function() {
     # supplementary text page 13 ("Structural parameters after inclusion of the
     # influencing factors"). Numerical values from Table E3 final-model column;
     # NMTRAN $THETA(6)..$THETA(9) carry the same values to additional precision.
-    e_bmi_baseline   <- 0.0382           ; label("Fractional change in baseline FEV1% per BMI z-score unit deviation from 0 (unitless)")  # Table E3 (0.038); $THETA(6) = 0.0382
-    e_at_baseline    <- -0.0417          ; label("Fractional change in baseline FEV1% for severe air trapping (AIR_TRAP_5Y = 1) at age 5 (unitless)")  # Table E3 (-0.04); $THETA(9) = -0.0417
-    e_hpe_dmax       <- -0.22            ; label("Fractional change in maximum FEV1% drop when hospitalised due to a pulmonary exacerbation; HOSPRA = 1 (unitless)")  # Table E3 (-0.22); $THETA(7)
-    e_hpe_t50max     <- -0.235           ; label("Fractional change in age of 50% maximum FEV1% drop when hospitalised due to a pulmonary exacerbation; HOSPRA = 1 (unitless)")  # Table E3 (-0.24); $THETA(8) = -0.235
+    cov_bmi_baseline   <- 0.0382           ; label("Fractional change in baseline FEV1% per BMI z-score unit deviation from 0 (unitless)")  # Table E3 (0.038); $THETA(6) = 0.0382
+    cov_at_baseline    <- -0.0417          ; label("Fractional change in baseline FEV1% for severe air trapping (AIR_TRAP_5Y = 1) at age 5 (unitless)")  # Table E3 (-0.04); $THETA(9) = -0.0417
+    cov_hpe_emax_fev1pp       <- -0.22            ; label("Fractional change in maximum FEV1% drop when hospitalised due to a pulmonary exacerbation; HOSPRA = 1 (unitless)")  # Table E3 (-0.22); $THETA(7)
+    cov_hpe_t50max     <- -0.235           ; label("Fractional change in age of 50% maximum FEV1% drop when hospitalised due to a pulmonary exacerbation; HOSPRA = 1 (unitless)")  # Table E3 (-0.24); $THETA(8) = -0.235
 
     # Inter-individual variability -- Harun 2019 supplementary equations E2 and
     # E3 (PDF page 9). The paper uses an exponential stochastic model (Eq E2)
@@ -78,7 +80,7 @@ Harun_2019_cysticFibrosis <- function() {
     # Table E3 are within rounding.
     etalhill                             ~ 0.272                       # $OMEGA(1,1); proportional IIV on Hill (BSV ~ sqrt(0.272) = 52.2%)
     etalfev1pp_baseline                  ~ 0.0172                      # $OMEGA(2,2); proportional IIV on baseline FEV1% (BSV ~ sqrt(0.0172) = 13.1%)
-    etaldmax + etalt50max                ~ c(0.405, 0.15, 0.09)        # $OMEGA BLOCK(2): var(dmax), cov(dmax,t50max), var(t50max). Proportional IIV on dmax (BSV ~ sqrt(0.405) = 63.6%); exponential IIV on t50max (BSV ~ sqrt(0.09) = 30%)
+    etalemax_fev1pp + etalt50max                ~ c(0.405, 0.15, 0.09)        # $OMEGA BLOCK(2): var(dmax), cov(dmax,t50max), var(t50max). Proportional IIV on dmax (BSV ~ sqrt(0.405) = 63.6%); exponential IIV on t50max (BSV ~ sqrt(0.09) = 30%)
 
     # Residual error -- additive on FEV1% predicted, $SIGMA via THETA(5) in NMTRAN
     addSd <- 9.32 ; label("Additive residual error on FEV1% predicted (%)")  # Table E3 final (9.32 [9.27; 8.64, 9.96])
@@ -98,20 +100,20 @@ Harun_2019_cysticFibrosis <- function() {
     # block (PDF pages 19-20 of the supplementary material).
     fev1pp_baseline <- exp(lfev1pp_baseline) *
       (1 + etalfev1pp_baseline) *
-      (1 + e_at_baseline * AIR_TRAP_5Y) *
-      (1 + e_bmi_baseline * (BMIZ - 0))
-    dmax <- exp(ldmax) *
-      (1 + etaldmax) *
-      (1 + e_hpe_dmax * HOSPRA)
+      (1 + cov_at_baseline * AIR_TRAP_5Y) *
+      (1 + cov_bmi_baseline * (BMIZ - 0))
+    emax_fev1pp <- exp(lemax_fev1pp) *
+      (1 + etalemax_fev1pp) *
+      (1 + cov_hpe_emax_fev1pp * HOSPRA)
     t50max <- exp(lt50max + etalt50max) *
-      (1 + e_hpe_t50max * HOSPRA)
+      (1 + cov_hpe_t50max * HOSPRA)
     hill <- exp(lhill) *
       (1 + etalhill)
 
     # Sigmoid-Emax disease-progression model (Equation 1 of Harun 2019; the
     # right-hand-side recurs as Equation E2 of the supplementary material).
     fev1pp <- fev1pp_baseline -
-      (dmax * age_yr^hill) / (t50max^hill + age_yr^hill)
+      (emax_fev1pp * age_yr^hill) / (t50max^hill + age_yr^hill)
 
     fev1pp ~ add(addSd)
   })

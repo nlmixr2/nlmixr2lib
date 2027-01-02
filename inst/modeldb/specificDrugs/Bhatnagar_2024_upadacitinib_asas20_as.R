@@ -66,6 +66,8 @@ Bhatnagar_2024_upadacitinib_asas20_as <- function() {
     notes = "ASAS20 is the Assessment of SpondyloArthritis International Society 20% response criterion, evaluated at week 14 alongside the primary ASAS40 end point; Bhatnagar 2024 Methods spells out the domain-level definition for ASAS40 only. The exposure-response analysis population is larger than the population PK analysis population (339 versus 173 patients with AS) because PK samples were collected in only about 30% of SELECT-AXIS 2 patients. Fitted with the glm function in R 4.2.0; model selection by Akaike Information Criterion plus visual checks."
   )
 
+  paper_specific_parameters <- c("logitasas20")
+
   ini({
     # ======================================================================
     # Bhatnagar 2024 Table S4, "ASAS20 Response in AS" block. The model form
@@ -90,7 +92,7 @@ Bhatnagar_2024_upadacitinib_asas20_as <- function() {
     label("Logit of the probability of an ASAS20 response at week 14 on placebo (unitless)")
     # Table S4, ASAS20 Response in AS, "Intercept": -0.456 (95% CI -0.769, -0.143). expit(-0.456) = 0.388.
 
-    e_on_treatment_logitasas20 <- 0.924
+    cov_on_treatment_logitasas20 <- 0.924
     label("Increase in the ASAS20 log-odds for upadacitinib 15 mg once daily versus placebo (unitless)")
     # Table S4, ASAS20 Response in AS, "Active treatment": 0.924 (95% CI 0.487, 1.36), p = 0.0000344. Odds ratio exp(0.924) = 2.52.
 
@@ -107,7 +109,7 @@ Bhatnagar_2024_upadacitinib_asas20_as <- function() {
 
   model({
     # Treatment-effect logistic regression, Bhatnagar 2024 Equation 3.
-    lpasas20    <- logitasas20 + e_on_treatment_logitasas20 * ON_TREATMENT
+    lpasas20    <- logitasas20 + cov_on_treatment_logitasas20 * ON_TREATMENT
     prob_asas20 <- expit(lpasas20)
 
     prob_asas20 ~ add(addSd)

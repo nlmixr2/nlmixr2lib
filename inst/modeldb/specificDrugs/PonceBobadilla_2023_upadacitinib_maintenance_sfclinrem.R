@@ -125,13 +125,13 @@ PonceBobadilla_2023_upadacitinib_maintenance_sfclinrem <- function() {
     # p-values are as printed.
     logite0 <- -2.24
     label("Logit of the probability of steroid-free clinical remission at Week 52 for a reference placebo patient (unitless)") # OSM Table 7 Intercept = -2.24 (95% CI -2.83, -1.65)
-    e_cav_sfclinrem <- 0.561
+    cov_cav_sfclinrem <- 0.561
     label("Log-odds shift per unit of log(1 + CAV), CAV in ng/mL (unitless)") # OSM Table 7 log(1+CAVG) = 0.561 (95% CI 0.392, 0.730), p < 0.05
-    e_biologic_ir_sfclinrem <- -0.0667
+    cov_biologic_ir_sfclinrem <- -0.0667
     label("Log-odds shift for biologic-intolerant or inadequate responders (unitless)") # OSM Table 7 Bio-IR (yes versus no) = -0.0667 (95% CI -0.513, 0.380), p not significant
-    e_conmed_steroid_sfclinrem <- -0.367
+    cov_conmed_steroid_sfclinrem <- -0.367
     label("Log-odds shift for corticosteroid use at maintenance Week 0 (unitless)") # OSM Table 7 corticosteroid use (yes versus no) = -0.367 (95% CI -0.843, 0.109), p not significant
-    e_clinical_remission_bl_sfclinrem <- 1.04
+    cov_clinical_remission_bl_sfclinrem <- 1.04
     label("Log-odds shift for clinical remission at maintenance Week 0 (unitless)") # OSM Table 7 Clinical Remission at Week 0 of Study 3 (yes versus no) = 1.04 (95% CI 0.592, 1.49), p < 0.05
 
     # The source maximises a Bernoulli likelihood on a 0/1 outcome; this
@@ -143,10 +143,10 @@ PonceBobadilla_2023_upadacitinib_maintenance_sfclinrem <- function() {
   model({
     # OSM Methods: logit P = alpha + f(Cavg) + sum(beta_j * x_j).
     logit_sfclinrem <- logite0 +
-      e_cav_sfclinrem * log(1 + CAV) +
-      e_biologic_ir_sfclinrem * BIOLOGIC_IR +
-      e_conmed_steroid_sfclinrem * CONMED_STEROID +
-      e_clinical_remission_bl_sfclinrem * CLINICAL_REMISSION_BL
+      cov_cav_sfclinrem * log(1 + CAV) +
+      cov_biologic_ir_sfclinrem * BIOLOGIC_IR +
+      cov_conmed_steroid_sfclinrem * CONMED_STEROID +
+      cov_clinical_remission_bl_sfclinrem * CLINICAL_REMISSION_BL
     prob_sfclinrem <- expit(logit_sfclinrem)
     prob_sfclinrem ~ add(addSd_prob_sfclinrem)
   })

@@ -11,6 +11,27 @@ source_aliases:
 example_models: vanSchaick_2016_prucalopride_pediatric.R
 notes: See `lka_early` for the family rationale and for when to prefer the boundary-labelled
   `Othman_2007_carvedilol.R` form instead.
+former_names:
+- name: lka2
+  now: lka_late
+  models: 3
+  step: one-meaning
+- name: lka2_im_na
+  now: lka_late_im_na
+  models: 1
+  step: grandfathered-list
+- name: lka2_peneth1
+  now: lka_late_peneth1
+  models: 1
+  step: grandfathered-list
+- name: lka2_peneth2
+  now: lka_late_peneth2
+  models: 1
+  step: grandfathered-list
+- name: lka2_peneth3
+  now: lka_late_peneth3
+  models: 1
+  step: grandfathered-list
 gloss: canonical log-transformed absorption rate constant after a sequential-absorption
   switch
 section: Log-transformed structural PK parameters

@@ -39,7 +39,7 @@ Fan_2025_ibalizumab_mouse <- function() {
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
   dosing <- c("depot_ip", "depot_sc")
 
-  paper_specific_parameters <- c("lkpv")
+  paper_specific_parameters <- c("lratio_virus_infected")
 
   compartmentData <- list(
     depot_ip = list(analyte = "ibalizumab", units = "ug", specimen = "administration site", verified = TRUE),
@@ -51,7 +51,7 @@ Fan_2025_ibalizumab_mouse <- function() {
       verified = TRUE
     ),
     peripheral1 = list(analyte = "ibalizumab", units = "ug", specimen = "tissue", verified = FALSE),
-    total_target = list(
+    target_total = list(
       analyte = "CD4 receptor (total, free plus drug-bound; carried as a drug-equivalent concentration)",
       units = "ug/mL",
       specimen = "blood cell",
@@ -98,23 +98,23 @@ Fan_2025_ibalizumab_mouse <- function() {
     label("Volume of distribution of the peripheral compartment V4 (mL)")        # Table 1, Ibalizumab row "V 4 (mL)" = 0.12 (%RSE 14.25)
 
     # ---- Target binding and turnover (Table 1, Ibalizumab rows) ---------
-    lkm <- log(12.73)
+    lkd <- log(12.73)
     label("Quasi-equilibrium drug-receptor dissociation constant K_M (ug/mL)")  # Table 1, Ibalizumab row "K M (ug/mL)" = 12.73 (%RSE 308.5)
 
-    lrbase_total_target <- log(11.73)
+    lrbase_target_total <- log(11.73)
     label("Baseline total CD4 receptor RTOT0, in drug-equivalent concentration (ug/mL)")  # Table 1, Ibalizumab row "RTOT 0 (ug/mL)" = 11.73 (%RSE 249.6)
 
     lkint <- log(0.0036)
     label("Drug-receptor complex internalization rate constant kint, also used for free-receptor degradation kdeg (1/h)")  # Table 1, Ibalizumab row "k INT (1/h)" = 0.0036 (%RSE 1121)
 
     # ---- Viral dynamics (Table 2, Ibalizumab rows) ----------------------
-    lkpv <- log(0.027)
+    lkgrow_infected <- log(0.027)
     label("Viral infection / infected-cell expansion rate constant kPV (1/h)")  # Table 2, Ibalizumab row "k PV (1/h)" = 0.027 (%RSE 12.68)
-    lkcv <- log(0.0072)
+    lkdeath_infected <- log(0.0072)
     label("Death rate constant of infected cells kCV (1/h)")                    # Table 2, Ibalizumab row "k CV (1/h)" = 0.0072 (%RSE 38.42)
-    lbeta_virus <- log(2.09e-7)
+    lkel_virus <- log(2.09e-7)
     label("First-order rate constant for HIV-1 release from infected cells beta (1/h)")  # Table 2, Ibalizumab row "beta (1/h)" = 2.09e-7 (%RSE 58)
-    llambda_virus <- log(2.001)
+    lratio_virus_infected <- log(2.001)
     label("Scaling ratio lambda relating the infected-cell pool to viral load (unitless)")  # Table 2, Ibalizumab row "lambda" = 2.001 (%RSE 38.67)
     # Table 2's units cell reads cells/mL, kept verbatim here. Note that
     # this value in cells/mL is 0.8 cells/uL, far below any viable CD4+
@@ -163,27 +163,27 @@ Fan_2025_ibalizumab_mouse <- function() {
     vc    <- exp(lvc + etalvc)
     q     <- exp(lq)
     vp    <- exp(lvp)
-    km    <- exp(lkm)
+    kd    <- exp(lkd)
     kint  <- exp(lkint)
 
     # Paper assumption (text after eq 5): kint == kdeg.
     kdeg  <- kint
 
-    rbase_total_target <- exp(lrbase_total_target)
-    ksyn  <- kdeg * rbase_total_target
+    rbase_target_total <- exp(lrbase_target_total)
+    ksyn  <- kdeg * rbase_target_total
 
-    kpv            <- exp(lkpv)
-    kcv            <- exp(lkcv)
-    beta_virus     <- exp(lbeta_virus)
-    lambda_virus   <- exp(llambda_virus)
+    kgrow_infected            <- exp(lkgrow_infected)
+    kdeath_infected            <- exp(lkdeath_infected)
+    kel_virus     <- exp(lkel_virus)
+    ratio_virus_infected   <- exp(lratio_virus_infected)
     rbase_infected <- exp(lrbase_infected)
     imax           <- exp(limax)
     ic50           <- exp(lic50)
 
     # ---- Quasi-equilibrium free-drug concentration (eq 5) ---------------
-    ctot   <- central / vc
-    qeDisc <- ctot - total_target - km
-    Cc     <- 0.5 * (qeDisc + sqrt(qeDisc * qeDisc + 4 * km * ctot))
+    Cc_total   <- central / vc
+    qeDisc <- Cc_total - target_total - kd
+    Cc     <- 0.5 * (qeDisc + sqrt(qeDisc * qeDisc + 4 * kd * Cc_total))
 
     # Peripheral distribution is driven by the FREE central concentration,
     # the only species available to leave the vascular space; the paper adds
@@ -199,12 +199,12 @@ Fan_2025_ibalizumab_mouse <- function() {
     d/dt(central)  <- ka_ip * depot_ip + ka_sc * depot_sc -
       cl * Cc - (central - Cc * vc) * kint - q * Cc + q * cp                       # eq 3 + two-compartment exchange
     d/dt(peripheral1)  <- q * Cc - q * cp
-    d/dt(total_target) <- ksyn - (kint - kdeg) * (ctot - Cc) - kdeg * total_target # eq 4
-    total_target(0)    <- rbase_total_target                                       # eq 4, A4(0) = RTOT0
+    d/dt(target_total) <- ksyn - (kint - kdeg) * (Cc_total - Cc) - kdeg * target_total # eq 4
+    target_total(0)    <- rbase_target_total                                       # eq 4, A4(0) = RTOT0
 
-    d/dt(infected) <- kpv * infected * (1 - inhVirus) - kcv * infected             # eq 6
+    d/dt(infected) <- kgrow_infected * infected * (1 - inhVirus) - kdeath_infected * infected             # eq 6
     infected(0)    <- rbase_infected                                               # Table 2 BASE_T
-    d/dt(virus)    <- beta_virus * (lambda_virus * infected - virus)               # eq 7
+    d/dt(virus)    <- kel_virus * (ratio_virus_infected * infected - virus)               # eq 7
 
     # ---- Observations ---------------------------------------------------
     Cc    ~ prop(propSd)

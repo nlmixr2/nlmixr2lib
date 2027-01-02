@@ -231,7 +231,7 @@ regimen fully describes each arm.
   1.470 x 200 mg = 294 mg, or 4.8 mg/kg at 61.3 kg. That weight is used only
   to convert this regimen into an infusion rate.
 
-Observations are placed on the `central` ODE state; `Cc`, `Cu` and `Clung` are
+Observations are placed on the `central` ODE state; `Cc`, `Cc_unbound` and `Clung` are
 returned as algebraic outputs on those rows.
 
 ```{r cohort}
@@ -333,7 +333,7 @@ sim_f2 <- sim |>
   dplyr::filter(arm %in% c("200 mg/24 h", "4.8 mg/kg/24 h")) |>
   dplyr::transmute(regimen = arm, time,
                    `Total plasma` = Cc / mw * 1000,
-                   `Unbound plasma` = Cu / mw * 1000,
+                   `Unbound plasma` = Cc_unbound / mw * 1000,
                    `Lung tissue` = Clung / mw * 1000) |>
   tidyr::pivot_longer(-c(regimen, time), names_to = "output",
                       values_to = "nM") |>
@@ -545,8 +545,8 @@ Table 2 ratios are 1.48-1.74 for AUC), not a defect of the reduction.
    so it is used.
 5. **The printed fu is used for the unbound output.** Table 1 gives 0.46; the
    plotted unbound/total ratio in Figure 2 is 0.453. The printed value raises
-   `Cu` by about 1.5% relative to that ratio, which partly offsets the 4%
-   clearance gap of item 4; `Cu` runs about 2.5% below Figure 2B/E.
+   `Cc_unbound` by about 1.5% relative to that ratio, which partly offsets the 4%
+   clearance gap of item 4; `Cc_unbound` runs about 2.5% below Figure 2B/E.
 6. **The lung output is a constant ratio.** The Figure 2 lung curves are
    exactly 5.440 times the plasma curves at every plotted time, in both
    regimens. This is the Simcyp-predicted lung `Kp` times the 2.18 `Kp`

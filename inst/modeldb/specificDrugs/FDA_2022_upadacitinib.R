@@ -129,16 +129,16 @@ FDA_2022_upadacitinib <- function() {
     label("First-order absorption rate constant of the depot arm (1/h)") # Table 91 'KA (1/h)' = 0.0545 (95% CI 0.0490-0.0606)
     ltlag <- log(0.232)
     label("Absorption lag time of both absorption arms (h)") # Table 91 'Absorption Lag time (h)' = 0.232 (95% CI 0.228-0.237)
-    logitffo <- log(0.335 / 0.665)
+    logitf_first_order <- log(0.335 / 0.665)
     label("Logit of the fraction of the dose taking the first-order depot route (unitless)") # Complement of Table 91 'Fraction of Dose Absorbed through Zero-Order Process (%)' = 66.5 (95% CI 64.9-68.1): first-order share 1 - 0.665 = 0.335, logit(0.335)
     ld2 <- log(4.90)
     label("Duration of the zero-order input into the central compartment (h)") # Table 91 'Zero-Order Infusion Duration (h)' = 4.90 (95% CI 4.66-5.16)
 
-    e_crcl_cl <- 0.249
+    cov_crcl_cl <- 0.249
     label("Power exponent of creatinine clearance on CL/F (unitless)") # Table 91 'Creatinine Clearance on CL/F' = 0.249 (95% CI 0.140-0.358)
-    e_sexf_cl <- -0.181
+    cov_sexf_cl <- -0.181
     label("Log-scale effect of female sex on CL/F (unitless)") # Table 91 'Sex on CL/F' = -0.181 (95% CI -0.252 to -0.110)
-    e_dis_atopic_dermatitis_cl <- -0.160
+    cov_dis_atopic_dermatitis_cl <- -0.160
     label("Log-scale effect of atopic dermatitis on CL/F (unitless)") # Table 91 'AD on CL/F' = -0.160 (95% CI -0.282 to -0.0379)
 
     # Table 91 footnote ***: '%ISV was calculated as SQRT(omega^2) x 100', so
@@ -163,16 +163,16 @@ FDA_2022_upadacitinib <- function() {
 
     cl <- exp(
       lcl + etalcl +
-        e_crcl_cl * log(CRCL / ref_crcl) +
-        e_sexf_cl * SEXF +
-        e_dis_atopic_dermatitis_cl * DIS_ATOPIC_DERMATITIS
+        cov_crcl_cl * log(CRCL / ref_crcl) +
+        cov_sexf_cl * SEXF +
+        cov_dis_atopic_dermatitis_cl * DIS_ATOPIC_DERMATITIS
     )
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
-    ffo <- expit(logitffo)
+    f_first_order <- expit(logitf_first_order)
     d2 <- exp(ld2)
 
     kel <- cl / vc
@@ -186,8 +186,8 @@ FDA_2022_upadacitinib <- function() {
     d/dt(central) <- ka * depot - (kel + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
-    f(depot) <- ffo
-    f(central) <- 1 - ffo
+    f(depot) <- f_first_order
+    f(central) <- 1 - f_first_order
     dur(central) <- d2
     alag(depot) <- tlag
     alag(central) <- tlag

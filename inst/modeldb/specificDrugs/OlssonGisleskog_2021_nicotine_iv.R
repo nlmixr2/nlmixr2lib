@@ -108,9 +108,9 @@ OlssonGisleskog_2021_nicotine_iv <- function() {
     lvp2 <- log(53.4189)
     label("Peripheral volume V3 for a 70-kg subject (L)") # Table 3 'V3 (L)' 53.4; ESM $THETA 53.4189
 
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on CL, Q2 and Q3 (unitless)") # Sect. 2.3.1 'allometric exponent for CL and intercompartmental flows was fixed to 0.75'
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on V1, V2 and V3 (unitless)") # Sect. 2.3.1 'and to 1.0 for Vn'
 
     lfcentral <- log(4.90)
@@ -137,8 +137,8 @@ OlssonGisleskog_2021_nicotine_iv <- function() {
   })
   model({
     # 1. Allometric scaling to 70 kg (ESM $PK WTCL, WTV, WTQ).
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
 
     # 2. Individual parameters. Q2 and Q3 carry no IIV (ESM $PK Q2 = TVQ2,
     #    Q3 = TVQ3).

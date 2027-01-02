@@ -1,0 +1,487 @@
+---
+title: "Bilastine (Encinas 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bilastine (Encinas 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Encinas_2021_bilastine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Encinas_2021_bilastine"))$description`
+* Abstract: <https://www.page-meeting.org/?abstract=9618>
+
+# Population
+
+The packaged model was fitted in NONMEM v7.3 (FOCEI) to pooled bilastine plasma concentration data from 24 healthy adult volunteers across two clinical studies:
+
+- **Study BOFT-0318-PK** (n = 12 healthy adult volunteers): bilastine 0.6% (6 mg/mL) ophthalmic solution, 1 drop instilled into each eye once daily for 5 days (total daily ocular dose 0.42 mg, as annotated on the poster schematic and data plots).
+- **Study BILA-2909/BA** (n = 12 healthy adult volunteers): single 10 mg intravenous injection of bilastine (Sadaba et al., Clin Drug Investig 2013;33:375-381).
+
+Neither the conference abstract nor the accompanying poster reports a baseline demographics table (age, body weight, sex, or race/ethnicity), and no covariate analysis was carried out. On the poster, the authors additionally bridged the estimated adult ophthalmic absorption parameters (`Ka`, `F1`) onto systemic disposition parameters from a previously published paediatric oral bilastine model (Vozmediano et al., Eur J Pharm Sci 2019;128:180-192) to simulate 28-day ocular exposure in children aged 2 to <18 years; only the newly estimated adult pooled ocular + IV model is packaged in `Encinas_2021_bilastine`.
+
+The population metadata can be accessed programmatically via `rxode2::rxode(readModelDb("Encinas_2021_bilastine"))$population`.
+
+# Source trace
+
+Every parameter estimate and model equation in `inst/modeldb/specificDrugs/Encinas_2021_bilastine.R` carries a trailing source-trace comment. The table below collects the full audit trail from PAGE 29 (2021) Abstr 9618 and its poster.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`CL`) | `log(12.6)` (`12.6 L/h`, SEE 5.1%) | Poster table 'PopPK parameter estimates for ocular bilastine in adults' |
+| `lvc` (`V2`) | `log(19.5)` (`19.5 L`, SEE 7.3%) | Poster table 'PopPK parameter estimates for ocular bilastine in adults' |
+| `lq` (`Q`) | `log(15.9)` (`15.9 L/h`, SEE 28.3%) | Poster table 'PopPK parameter estimates for ocular bilastine in adults' |
+| `lvp` (`V3`) | `log(31.7)` (`31.7 L`, SEE 18.8%) | Poster table 'PopPK parameter estimates for ocular bilastine in adults' |
+| `lka` (`Ka`) | `log(0.345)` (`0.345 1/h`, SEE 11.3%) | Abstract Results and poster table 'PopPK parameter estimates for ocular bilastine in adults' |
+| `logitfdepot` (`Frac`) | `log(1.45)` (`Frac = 1.45`, SEE 31.2%; typical `F1 = 0.592`) | Poster equation `F1 = 1 - (1/(1 + Frac))` and table row `Frac`; abstract text `F = 59%` |
+| `etalcl` (`omega_CL`) | `log(0.145^2 + 1)` (`14.5%`, SEE 41.5%) | Poster table 'PopPK parameter estimates for ocular bilastine in adults' |
+| `etalq` (`omega_Q`) | `log(0.973^2 + 1)` (`97.3%`, SEE 46.5%) | Poster table 'PopPK parameter estimates for ocular bilastine in adults' |
+| `etalvp` (`omega_V3`) | `log(0.821^2 + 1)` (`82.1%`, SEE 47.5%) | Poster table 'PopPK parameter estimates for ocular bilastine in adults' |
+| `etalka` (`omega_Ka`) | `log(0.113^2 + 1)` (`11.3%`, SEE 189%) | Poster table 'PopPK parameter estimates for ocular bilastine in adults' |
+| `etalogitfdepot` (`omega_Frac`) | `log(0.772^2 + 1)` (`77.2%`, SEE 41.6%) | Poster table 'PopPK parameter estimates for ocular bilastine in adults' |
+| No IIV on `lvc` (`V2`) | omitted | Abstract and poster Results ('significant for all of them except volume of central compartment') |
+| `propSd` (`sigma`) | `0.336` (`33.6%`, SEE 12.7%) | Poster table 'PopPK parameter estimates for ocular bilastine in adults' and Results text |
+| `fdepot <- expit(logitfdepot + etalogitfdepot)` | `F1 = 1 - 1/(1 + Frac_i)` | Poster Results equation (`Frac_i = 1.45 * exp(eta)`) |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt with first-order `Ka`, no `Tlag` | Poster Results schematic and text |
+| `f(depot) <- fdepot` | Ocular `F1`, IV `F = 1` | Poster Results text ('set to F1=1 for the iv route of administration') |
+| `Cc <- central / vc * 1e6` | `mg/L` -> `pg/mL` | Poster GOF and VPC axes (`pg/mL`) with `0.42 mg` ocular and `10 mg` IV doses |
+
+# Virtual cohort
+
+Original individual-level data are not publicly available. Because the model contains no covariates, the virtual cohort reproduces the two clinical dosing regimens studied in healthy adults (200 virtual subjects per arm, with disjoint subject IDs):
+
+1. **Ophthalmic 0.42 mg OD x 5d** (`id = 1..200`): five daily doses of `0.42 mg` into `depot` at `t = 0, 24, 48, 72, 96 h`, sampled densely through Day 1 (`0..24 h`), intermediate troughs, Day 5 (`96..120 h`, the VPC window), and terminal washout to `144 h` (Study BOFT-0318-PK).
+2. **IV 10 mg single dose** (`id = 201..400`): single `10 mg` IV bolus into `central` at `t = 0 h`, sampled densely from `0` to `48 h` (Study BILA-2909/BA).
+
+```{r cohort}
+set.seed(20219618)
+
+n_per_arm <- 200L
+
+make_ophthalmic_cohort <- function(n, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::crossing(
+    id = ids,
+    time = c(0, 24, 48, 72, 96)
+  ) |>
+    dplyr::mutate(
+      amt = 0.42,
+      evid = 1L,
+      cmt = "depot",
+      treatment = "Ophthalmic 0.42 mg OD x 5d"
+    )
+  obs_times <- sort(unique(c(
+    0, 0.25, 0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 12, 16, 24,
+    48, 72, 95,
+    seq(96, 102, by = 0.25),
+    103, 104, 106, 108, 112, 116, 119, 120, 126, 132, 144
+  )))
+  obs <- tidyr::crossing(
+    id = ids,
+    time = obs_times
+  ) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      treatment = "Ophthalmic 0.42 mg OD x 5d"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+make_iv_cohort <- function(n, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = 10,
+    evid = 1L,
+    cmt = "central",
+    treatment = "IV 10 mg single dose"
+  )
+  obs_times <- sort(unique(c(
+    0, 0.05, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 24, 36, 48
+  )))
+  obs <- tidyr::crossing(
+    id = ids,
+    time = obs_times
+  ) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      treatment = "IV 10 mg single dose"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_ophthalmic_cohort(n_per_arm, id_offset = 0L),
+  make_iv_cohort(n_per_arm, id_offset = n_per_arm)
+)
+
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+We solve both the stochastic cohort (with full IIV and proportional residual error) and a single typical-value profile per regimen (`zeroRe(mod)`) with tight solver tolerances for deterministic verification.
+
+```{r simulate}
+mod <- readModelDb("Encinas_2021_bilastine")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+events_typ <- dplyr::bind_rows(
+  make_ophthalmic_cohort(1L, id_offset = 0L),
+  make_iv_cohort(1L, id_offset = 1L)
+)
+
+sim_typ <- rxode2::rxSolve(
+  mod |> rxode2::zeroRe(),
+  events = events_typ,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+
+# Deterministic verification of key structural values:
+# 1. IV bolus C(0) = Dose / V2 = 10 mg / 19.5 L * 1e6 = 512,820.5 pg/mL.
+c0_iv_sim <- sim_typ |>
+  dplyr::filter(treatment == "IV 10 mg single dose", time == 0) |>
+  dplyr::pull(Cc)
+c0_iv_theory <- 10 / 19.5 * 1e6
+stopifnot(length(c0_iv_sim) == 1L, abs(c0_iv_sim / c0_iv_theory - 1) < 1e-6)
+
+# 2. Typical Day 5 ophthalmic Cmax (~2250 pg/mL around t = 98 h).
+cmax_opht_d5_typ <- sim_typ |>
+  dplyr::filter(treatment == "Ophthalmic 0.42 mg OD x 5d", time >= 96, time <= 120) |>
+  dplyr::pull(Cc) |>
+  max()
+stopifnot(abs(cmax_opht_d5_typ - 2249.7) / 2249.7 < 0.01)
+```
+
+# Replicate published figures
+
+## Poster VPC: Multiple-dose ophthalmic bilastine (Day 5)
+
+```{r figure-vpc}
+# Replicates the 'VPC for ophthalmic bilastine (Multiple Dose - 6mg/mL)' panel
+# on the Encinas 2021 PAGE 29 poster (Day 5, t = 96 to 120 h).
+vpc_day5 <- sim |>
+  dplyr::filter(
+    treatment == "Ophthalmic 0.42 mg OD x 5d",
+    time >= 95,
+    time <= 120
+  ) |>
+  dplyr::mutate(obs_sim = pmax(sim, 0)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(obs_sim, 0.05),
+    Q50 = quantile(obs_sim, 0.50),
+    Q95 = quantile(obs_sim, 0.95),
+    .groups = "drop"
+  )
+
+typ_day5 <- sim_typ |>
+  dplyr::filter(
+    treatment == "Ophthalmic 0.42 mg OD x 5d",
+    time >= 95,
+    time <= 120
+  )
+
+# Sanity check against the poster VPC peak median (~2200 pg/mL at t = 98 h);
+# wide cohort-safe band across solver thread counts.
+vpc_peak_med <- vpc_day5 |>
+  dplyr::filter(time == 98) |>
+  dplyr::pull(Q50)
+stopifnot(length(vpc_peak_med) == 1L, vpc_peak_med > 1600, vpc_peak_med < 2900)
+
+ggplot(vpc_day5, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#4E79A7", alpha = 0.25) +
+  geom_line(aes(y = Q50, colour = "Simulated median (with RUV)"), linewidth = 0.9) +
+  geom_line(aes(y = Q05), colour = "#4E79A7", linetype = "dashed") +
+  geom_line(aes(y = Q95), colour = "#4E79A7", linetype = "dashed") +
+  geom_line(
+    data = typ_day5,
+    aes(y = Cc, colour = "Typical-value IPRED"),
+    linewidth = 0.8,
+    linetype = "dotdash"
+  ) +
+  scale_colour_manual(
+    values = c(
+      "Simulated median (with RUV)" = "#D62728",
+      "Typical-value IPRED" = "#111111"
+    ),
+    name = NULL
+  ) +
+  labs(
+    x = "Time (h)",
+    y = "Bilastine plasma concentration (pg/mL)",
+    title = "Ophthalmic bilastine 0.42 mg OD (Day 5) -- simulated VPC",
+    caption = "Replicates the 'VPC for ophthalmic bilastine (Multiple Dose - 6mg/mL)' panel of Encinas 2021 (PAGE 29 Abstr 9618 poster). Shaded ribbon: simulated 5th-95th percentiles including proportional residual error (n = 200)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+At `t = 98 h` (2 h after the Day 5 dose), the simulated 5th / 50th / 95th percentiles (`~800 / 2200 / 4300 pg/mL`) and the decline through `t = 103 h` (`~1120 pg/mL` median) and `t = 108 h` (`~480 pg/mL` median) closely match the corresponding percentile curves in the poster's VPC figure.
+
+## Poster adult study profiles: Study BOFT-0318-PK (ophthalmic) and Study BILA-2909/BA (IV)
+
+```{r figure-studies}
+# Replicates the Study BOFT-0318-PK (ophthalmic 0.42 mg OD x 5d, pg/mL) and
+# Study BILA-2909/BA (IV 10 mg single dose, ng/mL) concentration-time panels
+# on the Encinas 2021 poster.
+prof_summary <- sim |>
+  dplyr::mutate(
+    conc_plot = dplyr::if_else(
+      treatment == "IV 10 mg single dose",
+      Cc / 1000,
+      Cc
+    ),
+    panel = dplyr::if_else(
+      treatment == "IV 10 mg single dose",
+      "Study BILA-2909/BA: IV 10 mg (ng/mL)",
+      "Study BOFT-0318-PK: Ophthalmic 0.42 mg OD x 5d (pg/mL)"
+    )
+  ) |>
+  dplyr::group_by(panel, time) |>
+  dplyr::summarise(
+    Q05 = quantile(conc_plot, 0.05),
+    Q50 = quantile(conc_plot, 0.50),
+    Q95 = quantile(conc_plot, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(prof_summary, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#4E79A7", alpha = 0.25) +
+  geom_line(colour = "#1F4E79", linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free") +
+  labs(
+    x = "Time (h)",
+    y = "Bilastine plasma concentration (panel units)",
+    title = "Simulated adult concentration-time profiles across both pooled studies",
+    caption = "Replicates the Study BOFT-0318-PK (pg/mL, 0-144 h) and Study BILA-2909/BA (ng/mL, 0-48 h) panels of the Encinas 2021 poster. Solid line: median IPRED; shaded ribbon: 5th-95th percentiles (n = 200 per arm)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run PKNCA across both adult regimens using the simulated IPRED (`Cc`) profiles, stratified by `treatment`, with explicit unit declarations matching the model metadata (`concu = "pg/mL"`, `timeu = "h"`, `doseu = "mg"`).
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+sim_nca <- sim |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Defensive time=0 guarantee (existing t=0 rows win via .keep_all = TRUE, so
+# IV retains C(0) = Dose/Vc while ophthalmic has C(0) = 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "pg/mL",
+  timeu = "h"
+)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- tibble::tribble(
+  ~treatment,                    ~start, ~end, ~cmax, ~tmax, ~cmin, ~auclast, ~aucinf.obs, ~cav,  ~half.life,
+  "Ophthalmic 0.42 mg OD x 5d",  0,      24,   TRUE,  TRUE,  FALSE, TRUE,     FALSE,       FALSE, FALSE,
+  "Ophthalmic 0.42 mg OD x 5d",  96,     120,  TRUE,  TRUE,  TRUE,  TRUE,     FALSE,       TRUE,  FALSE,
+  "Ophthalmic 0.42 mg OD x 5d",  96,     144,  FALSE, FALSE, FALSE, FALSE,    FALSE,       FALSE, TRUE,
+  "IV 10 mg single dose",        0,      Inf,  TRUE,  TRUE,  FALSE, TRUE,     TRUE,        FALSE, TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::mutate(
+    window = dplyr::case_when(
+      treatment == "Ophthalmic 0.42 mg OD x 5d" & start == 0 ~ "Day 1 (0-24 h)",
+      treatment == "Ophthalmic 0.42 mg OD x 5d" & end == 120 ~ "Day 5 (96-120 h)",
+      treatment == "Ophthalmic 0.42 mg OD x 5d" & end == 144 ~ "Day 5 washout (96-144 h)",
+      TRUE ~ "Single dose (0-Inf)"
+    )
+  ) |>
+  dplyr::group_by(treatment, window, PPTESTCD) |>
+  dplyr::summarise(
+    median = median(PPORRES),
+    q05 = quantile(PPORRES, 0.05),
+    q95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    parameter = nlmixr2lib::ncaParamLabel(PPTESTCD),
+    unit = dplyr::case_when(
+      PPTESTCD %in% c("cmax", "cmin", "cav") ~ "pg/mL",
+      PPTESTCD %in% c("auclast", "aucinf.obs") ~ "pg*h/mL",
+      PPTESTCD %in% c("tmax", "half.life") ~ "h",
+      TRUE ~ ""
+    )
+  ) |>
+  dplyr::select(treatment, window, parameter, unit, median, q05, q95) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Interval" = window,
+    "NCA parameter" = parameter,
+    "Units" = unit,
+    "Median" = median,
+    "5th percentile" = q05,
+    "95th percentile" = q95
+  )
+
+knitr::kable(
+  nca_summary,
+  digits = 2,
+  caption = "Simulated adult PKNCA summary across both pooled studies (n = 200 per arm)."
+)
+```
+
+## Comparison against theoretical compartmental identities
+
+Encinas 2021 (PAGE 29 Abstr 9618 and its poster) does not report a numerical NCA summary table. To verify mass balance, bioavailability scaling, and terminal elimination quantitatively, we compare typical-value (`zeroRe`) PKNCA metrics against exact closed-form two-compartment theoretical values:
+
+- **IV 10 mg single dose**: theoretical `AUC0-inf = Dose / CL = 10 / 12.6 * 1e6 = 793,651 pg*h/mL`; theoretical terminal half-life `t1/2,beta = log(2) / beta`, where `beta` is the smaller root of the two-compartment characteristic polynomial (`kel = 12.6 / 19.5`, `k12 = 15.9 / 19.5`, `k21 = 15.9 / 31.7`, giving `beta = 0.1801 /h` and `t1/2,beta = 3.85 h`).
+- **Ophthalmic 0.42 mg OD x 5 days (Day 5, near steady state)**: theoretical steady-state `AUC0-24,ss = Dose * F1 / CL = 0.42 * (1.45 / 2.45) / 12.6 * 1e6 = 19,728 pg*h/mL`.
+
+```{r nca-theory-check}
+sim_typ_nca <- sim_typ |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_typ_df <- events_typ |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_typ <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_typ_nca, Cc ~ time | treatment + id, concu = "pg/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_typ_df, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = intervals
+  )
+)
+
+typ_tbl <- as.data.frame(nca_typ$result)
+
+iv_auc_sim <- typ_tbl |>
+  dplyr::filter(treatment == "IV 10 mg single dose", PPTESTCD == "aucinf.obs") |>
+  dplyr::pull(PPORRES)
+iv_thalf_sim <- typ_tbl |>
+  dplyr::filter(treatment == "IV 10 mg single dose", PPTESTCD == "half.life") |>
+  dplyr::pull(PPORRES)
+opht_auc_d5_sim <- typ_tbl |>
+  dplyr::filter(treatment == "Ophthalmic 0.42 mg OD x 5d", start == 96, end == 120, PPTESTCD == "auclast") |>
+  dplyr::pull(PPORRES)
+
+kel_typ <- 12.6 / 19.5
+k12_typ <- 15.9 / 19.5
+k21_typ <- 15.9 / 31.7
+ksum_typ <- kel_typ + k12_typ + k21_typ
+beta_typ <- (ksum_typ - sqrt(ksum_typ^2 - 4 * kel_typ * k21_typ)) / 2
+
+iv_auc_theory <- 10 / 12.6 * 1e6
+iv_thalf_theory <- log(2) / beta_typ
+opht_auc_ss_theory <- 0.42 * (1.45 / 2.45) / 12.6 * 1e6
+
+# Confirm typical-value PKNCA agrees with closed-form theory within 2%
+# (discretisation of the sampling grid accounts for the small trapezoid gap).
+stopifnot(
+  length(iv_auc_sim) == 1L,
+  length(iv_thalf_sim) == 1L,
+  length(opht_auc_d5_sim) == 1L,
+  abs(iv_auc_sim / iv_auc_theory - 1) < 0.02,
+  abs(iv_thalf_sim / iv_thalf_theory - 1) < 0.02,
+  abs(opht_auc_d5_sim / opht_auc_ss_theory - 1) < 0.02
+)
+
+theory_cmp <- tibble::tibble(
+  "Treatment" = c(
+    "IV 10 mg single dose",
+    "IV 10 mg single dose",
+    "Ophthalmic 0.42 mg OD x 5d (Day 5)"
+  ),
+  "NCA parameter" = c("AUC0-inf (obs)", "Terminal half-life", "AUC0-24 (Day 5)"),
+  "Units" = c("pg*h/mL", "h", "pg*h/mL"),
+  "Closed-form theory" = c(iv_auc_theory, iv_thalf_theory, opht_auc_ss_theory),
+  "Typical-value PKNCA" = c(iv_auc_sim, iv_thalf_sim, opht_auc_d5_sim),
+  "% diff" = 100 * (c(iv_auc_sim, iv_thalf_sim, opht_auc_d5_sim) /
+    c(iv_auc_theory, iv_thalf_theory, opht_auc_ss_theory) - 1)
+)
+
+knitr::kable(
+  theory_cmp,
+  digits = 2,
+  caption = "Typical-value PKNCA vs. closed-form two-compartment theoretical identities."
+)
+```
+
+# Assumptions and deviations
+
+- **Conference abstract and poster source**: Encinas 2021 was published as a PAGE 29 conference abstract (Abstr 9618) with an accompanying poster PDF rather than a full journal article; accordingly, no DOI exists and all structural equations and parameter estimates are sourced directly from the abstract and poster.
+- **Bioavailability parameterization (`Frac` -> `logitfdepot`)**: The poster defines ocular relative bioavailability as `F1 = 1 - 1 / (1 + Frac)` with `Frac = 1.45` (SEE 31.2%) and exponential IIV `omega_Frac = 77.2%` (SEE 41.6%), while the abstract reports typical `F = 59%`. Because `1 - 1 / (1 + Frac * exp(eta)) = expit(log(Frac) + eta)`, the model uses the canonical `logitfdepot <- log(1.45)` (typical `F1 = 1.45 / 2.45 = 0.5918`, rounding to 59%) with additive `etalogitfdepot` on the logit scale; this reproduces the poster's `F1` equation and its exponential IIV on `Frac` identically.
+- **IIV scale conversion (`omega` reported as `%`)**: The poster tabulates exponential IIV parameters as percentages (`omega_CL = 14.5%`, `omega_Q = 97.3%`, `omega_V3 = 82.1%`, `omega_Ka = 11.3%`, `omega_Frac = 77.2%`) without stating whether `%` denotes `100 * sqrt(exp(omega^2) - 1)` or `100 * omega`. The packaged model converts each percentage via `omega^2 = log(CV^2 + 1)`, which reproduces the 5th, 50th, and 95th percentiles of the poster's Day 5 ophthalmic VPC closely.
+- **Precision of `omega_Ka`**: The poster table prints `omega_Ka = 11.3%` with `SEE = 189%`. Although `11.3%` coincides numerically with the `SEE%` of `Ka` (`11.3%`) and carries high estimation uncertainty, it is transcribed verbatim as printed on the poster.
+- **No IIV on central volume (`V2`)**: Omitted because the abstract and poster state that exponential IIV was significant for all structural parameters except the volume of the central compartment.
+- **No covariates**: Both the abstract and poster state explicitly that no covariate analysis was carried out.
+- **Units scaling**: Doses are expressed in `mg` (`0.42 mg` ocular, `10 mg` IV) and volumes in `L`, whereas plasma concentrations on the poster's GOF and VPC plots are in `pg/mL`; `model()` multiplies `central / vc` (`mg/L`) by `1e6` so `Cc` is returned directly in `pg/mL`.
+- **Paediatric bridging simulations**: The poster's 28-day paediatric exposure simulations (Scenarios 1-3) combine the adult ophthalmic absorption parameters estimated here with systemic PK parameters from a separate previously published oral paediatric model (Vozmediano et al. 2019). Because no paediatric model was fitted in Encinas 2021, only the adult pooled ophthalmic + IV model is packaged in `Encinas_2021_bilastine`.
+- **Baseline demographics and NCA**: Age, weight, sex, race/ethnicity distributions, and a numerical NCA summary table are not reported in the abstract or poster; PKNCA outputs are therefore verified against closed-form compartmental identities and visual comparison with the poster VPC.

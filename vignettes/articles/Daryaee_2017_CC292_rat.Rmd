@@ -1,0 +1,295 @@
+---
+title: "CC-292 Btk engagement and CIA efficacy (Daryaee 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CC-292 Btk engagement and CIA efficacy (Daryaee 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Daryaee_2017_CC292_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Daryaee_2017_CC292_rat"))$description`
+* Article: <https://doi.org/10.1039/c6sc03306g> (open access, Chem Sci 2017)
+* Supplement: electronic supplementary information at the same DOI (model
+  derivations, equations S1-S27, Tables S1-S3).
+
+Daryaee 2017 builds a quantitative mechanistic model that connects the plasma
+pharmacokinetics of the irreversible covalent Bruton tyrosine kinase (Btk)
+inhibitor **CC-292** (AVL-292, spebrutinib) to intracellular Btk target
+occupancy and to efficacy in a rat collagen-induced-arthritis (CIA) model. The
+packaged model couples three layers:
+
+1. a dose-specific one-compartment oral PK model (ESI Table S3);
+2. an ATP-competitive irreversible covalent Btk occupancy model with target
+   turnover (ESI Eqs. S10-S16, Table 1), where the active enzyme-substrate
+   fraction `btk_es` decays under covalent inactivation and is replenished by
+   first-order turnover, giving time-dependent occupancy
+   `TO = (1 + rho*t - ES) / (1 + rho*t)`; and
+3. a CIA ankle-diameter disease-progression ODE (Eq. 3 / ESI Eq. S17) whose
+   logarithmic growth is suppressed by a sigmoidal target-occupancy
+   vulnerability function.
+
+# Population
+
+The model was fitted to data from **6-8 week old female Lewis rats** (Charles
+River). Plasma PK was measured after single oral doses of 3, 30 and 100 mg/kg
+(three rats per dose); in vivo Btk occupancy in blood lymphocytes was measured
+over 24 h after the same single doses (Methods, "Btk occupancy and turnover in
+rats"). CIA efficacy was measured as ankle diameter in rats given 3, 30 or
+100 mg/kg once daily for 5 days, against a vehicle control group (Methods,
+"Efficacy of CC-292 in a CIA rat model"). The occupancy seed parameters came
+from Ramos human B-lymphocyte cell assays and were re-optimised by a global fit
+of the in vivo rat occupancy across all three doses (Table 1).
+
+The study population metadata are available programmatically via
+`readModelDb("Daryaee_2017_CC292_rat")()$population`.
+
+```{r population}
+readModelDb("Daryaee_2017_CC292_rat")()$population[c("species", "sex_female_pct", "age_range", "disease_state")]
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Daryaee_2017_CC292_rat.R`. The table below
+collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka`, `lkel`, `lvc` (3 mg/kg) | ka 3.5, ke 1.0 /h; Vd/F 8 L/kg | ESI Table S3, 3 mg/kg row |
+| `lka_dose30`, `lkel_dose30`, `lvc_dose30` | ka 3.0, ke 0.6 /h; Vd/F 20 L/kg | ESI Table S3, 30 mg/kg row |
+| `lka_dose100`, `lkel_dose100`, `lvc_dose100` | ka 8.5, ke 0.08 /h; Vd/F 32 L/kg | ESI Table S3, 100 mg/kg row |
+| `fu` | 0.08 | ESI Table S3 footnote (92% protein bound) |
+| `lkd` (Ki_app) | 79 nM | Table 1, output |
+| `lkinact` (k5) | 2.5 /h | Table 1, output |
+| `lkm_s_ratio` (M = Km/[S]) | 0.17 | Table 1, output |
+| `lkdeg` (rho) | 0.013 /h | Table 1, output |
+| `lkgrow` (k_inf) | 0.015 /h | p. 3438 / Fig. 5b (untreated-control fit) |
+| `ltarget_occupancy50` (TO50) | 0.69 | Fig. 5b (treated-group fit) |
+| `hill` (n) | 7 | Fig. 5b (treated-group fit; cross-check Fig. 8 n = 6.8) |
+| `lrbase` (AD0, healthy) | 6.8 mm | p. 3438 |
+| `lrbase_onset` (AD(0), onset) | 7.5 mm | read from Figs. 5b, 5c, 7, 9 by the maintainers |
+| MW (ng/mL -> nM) | 423.45 g/mol | ESI demethylated CC-292 C21H20FN5O3 [M+H]+ 410.16 + CH2; CAS 1202757-89-8 |
+| `d/dt(btk_es)` | n/a | ESI Eqs. S10-S16 |
+| `d/dt(ankle_diameter)` | n/a | Eq. 3 / ESI Eq. S17 |
+
+# Typical-value simulation
+
+The model is deterministic: Daryaee 2017 fitted the mean profiles by least
+squares and reports no between-subject variability and no residual error, so the
+packaged model carries no random effects. Every figure below is a typical-value
+solve of the three dose levels (3, 30, 100 mg/kg) and, for efficacy, a vehicle
+control, with `DOSE_CC292_MGKG` selecting the dose-specific PK parameters. No
+random numbers are drawn, so the results are machine-independent.
+
+```{r model}
+mod <- readModelDb("Daryaee_2017_CC292_rat")
+
+# Single-dose events (PK and occupancy experiments): one dose at t = 0,
+# dense sampling to 24 h, one subject per dose level.
+doses <- c(3, 30, 100)
+sd_events <- bind_rows(lapply(seq_along(doses), function(i) {
+  d <- doses[i]
+  dose_row <- tibble(id = i, time = 0, amt = d, evid = 1, cmt = "depot",
+                     DOSE_CC292_MGKG = d, dose_label = paste0(d, " mg/kg"))
+  obs_row <- tibble(id = i, time = sort(unique(c(0, seq(0, 24, by = 0.1)))),
+                    amt = 0, evid = 0, cmt = "depot",
+                    DOSE_CC292_MGKG = d, dose_label = paste0(d, " mg/kg"))
+  bind_rows(dose_row, obs_row)
+}))
+
+sim_sd <- rxSolve(mod, sd_events, returnType = "data.frame",
+                  keep = c("DOSE_CC292_MGKG", "dose_label"))
+stopifnot(!anyNA(sim_sd$Cc), !anyNA(sim_sd$target_occupancy))
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)))
+```
+
+## Figure 4a - plasma pharmacokinetics
+
+```{r fig4a, fig.cap = "Replicates Figure 4a of Daryaee 2017: plasma CC-292 concentration after single oral doses of 3, 30 and 100 mg/kg."}
+sim_sd |>
+  filter(time > 0) |>
+  mutate(dose_label = factor(dose_label, levels = paste0(doses, " mg/kg"))) |>
+  ggplot(aes(time, Cc, colour = dose_label)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Plasma CC-292 (ng/mL)", colour = "Dose")
+```
+
+## Figure 4b - Btk target occupancy
+
+```{r fig4b, fig.cap = "Replicates Figure 4b of Daryaee 2017: Btk target occupancy over time after single oral doses. Occupancy peaks 1-2 h after dosing and decays slowly, reflecting the slow target turnover rho."}
+sim_sd |>
+  mutate(dose_label = factor(dose_label, levels = paste0(doses, " mg/kg"))) |>
+  ggplot(aes(time, 100 * target_occupancy, colour = dose_label)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Btk target occupancy (%)", colour = "Dose")
+```
+
+## Figure 6 - Btk vulnerability function
+
+```{r fig6, fig.cap = "Replicates the red curve of Figure 6 of Daryaee 2017: the sigmoidal target-occupancy vulnerability function with TO50 = 69% and n = 7 that maps Btk engagement onto fractional efficacy."}
+to50 <- 0.69
+n <- 7
+tibble(TO = seq(0, 1, by = 0.005)) |>
+  mutate(efficacy = TO^n / (TO^n + to50^n)) |>
+  ggplot(aes(100 * TO, 100 * efficacy)) +
+  geom_line(colour = "red") +
+  labs(x = "Btk target occupancy (%)", y = "Fraction of maximum efficacy (%)")
+```
+
+# Efficacy in the CIA model
+
+Rats were dosed once daily for 5 days; ankle diameter was followed from the
+onset of disease (t = 0, AD = 7.5 mm) for 5 days. The control group received
+vehicle, so its occupancy stays at the no-drug level and disease progresses
+unchecked.
+
+```{r efficacy}
+# Daily dosing at 0, 24, 48, 72, 96 h; observe to 120 h. Control arm gets no
+# dose (DOSE_CC292_MGKG = 0 takes the reference PK but amt = 0 so Cc = 0).
+dose_days <- c(0, 24, 48, 72, 96)
+arms <- tibble(id = 1:4, dose = c(0, 3, 30, 100),
+               arm = c("Control", "3 mg/kg", "30 mg/kg", "100 mg/kg"))
+
+eff_events <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  a <- arms[i, ]
+  dose_rows <- if (a$dose > 0) {
+    tibble(id = a$id, time = dose_days, amt = a$dose, evid = 1, cmt = "depot")
+  } else {
+    tibble(id = a$id, time = numeric(0), amt = numeric(0),
+           evid = numeric(0), cmt = character(0))
+  }
+  obs_rows <- tibble(id = a$id, time = seq(0, 120, by = 0.5),
+                     amt = 0, evid = 0, cmt = "depot")
+  out <- bind_rows(dose_rows, obs_rows)
+  out$DOSE_CC292_MGKG <- a$dose
+  out$arm <- a$arm
+  out
+}))
+
+sim_eff <- rxSolve(mod, eff_events, returnType = "data.frame",
+                   keep = c("DOSE_CC292_MGKG", "arm"))
+stopifnot(!anyNA(sim_eff$ankle_diameter))
+```
+
+## Figures 5b and 7 - ankle-diameter time course
+
+```{r fig57, fig.cap = "Replicates Figures 5b and 7 of Daryaee 2017: ankle diameter over 5 days of once-daily dosing. Untreated disease (control) grows logarithmically away from the healthy 6.8 mm, while CC-292 suppresses progression in a dose-dependent manner."}
+sim_eff |>
+  mutate(arm = factor(arm, levels = arms$arm)) |>
+  ggplot(aes(time / 24, ankle_diameter, colour = arm)) +
+  geom_line() +
+  geom_hline(yintercept = 6.8, linetype = "dashed", colour = "grey50") +
+  labs(x = "Time (days)", y = "Ankle diameter (mm)", colour = NULL)
+```
+
+# PKNCA validation against Table S3
+
+The single-dose plasma profiles are passed through PKNCA and the
+non-compartmental Cmax, Tmax and terminal half-life are compared against the
+one-compartment WinNonlin fits reported in ESI Table S3.
+
+```{r pknca}
+conc <- sim_sd |>
+  transmute(id, time, conc = Cc, dose_label)
+dose_tab <- tibble(id = seq_along(doses), time = 0, amt = doses,
+                   dose_label = paste0(doses, " mg/kg"))
+stopifnot(all(conc$time[conc$id == 1] |> (\(x) 0 %in% x)()))
+
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc, conc ~ time | dose_label + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_tab, amt ~ time | dose_label + id, doseu = "mg/kg"),
+  intervals = data.frame(start = 0, end = 24,
+                         cmax = TRUE, tmax = TRUE, half.life = TRUE)
+))
+nca_res <- as.data.frame(nca$result)
+
+# ESI Table S3 reference values (tmax converted from minutes to hours).
+ref_s3 <- tibble(
+  dose_label = paste0(doses, " mg/kg"),
+  cmax = c(235, 1003, 2979),
+  tmax = c(30, 40.2, 36) / 60,
+  half.life = c(0.7, 1.2, 9)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = ref_s3,
+  by = "dose_label",
+  params = c("cmax", "tmax", "half.life"),
+  units = c(cmax = "ng/mL", tmax = "h", half.life = "h"),
+  tolerance_pct = 15
+)
+knitr::kable(cmp, caption = "CC-292 single-dose NCA: PKNCA on the packaged model (Simulated) against the WinNonlin one-compartment fits of ESI Table S3 (Reference). Tmax converted from minutes to hours.")
+```
+
+```{r gate}
+# Structural gates. These are deterministic typical-value solves, so the only
+# difference from the paper is the rounding of the reported ka, ke and Vd.
+cmax_sim <- nca_res |> filter(PPTESTCD == "cmax") |>
+  left_join(ref_s3, by = "dose_label") |>
+  transmute(dose_label, pct = 100 * (PPORRES / cmax - 1))
+stopifnot(all(abs(cmax_sim$pct) < 5))
+
+# No-drug occupancy sits at the definitional floor M / (1 + M) and the control
+# disease progresses; drug suppresses progression dose-dependently.
+ctrl <- sim_eff |> filter(arm == "Control")
+trt100 <- sim_eff |> filter(arm == "100 mg/kg")
+m_ratio <- 0.17
+stopifnot(abs(ctrl$target_occupancy[1] - m_ratio / (1 + m_ratio)) < 1e-3)
+ad_end <- function(df) df$ankle_diameter[which.min(abs(df$time - 120))]
+stopifnot(ad_end(ctrl) > ad_end(sim_eff |> filter(arm == "30 mg/kg")))
+stopifnot(ad_end(sim_eff |> filter(arm == "30 mg/kg")) > ad_end(trt100) - 1e-9)
+# Peak occupancy increases with dose (Fig. 4b).
+peak_to <- sim_sd |> group_by(dose_label) |> summarise(peak = max(target_occupancy), .groups = "drop") |>
+  mutate(dose_label = factor(dose_label, levels = paste0(doses, " mg/kg"))) |> arrange(dose_label)
+stopifnot(all(diff(peak_to$peak) > 0))
+```
+
+# Assumptions and deviations
+
+* **Deterministic model, no variability.** Daryaee 2017 fitted the mean profiles
+  by least squares (WinNonlin for PK, MATLAB for occupancy, Mathematica for
+  efficacy) and reports no between-subject variability and no residual error.
+  The packaged model therefore carries no random effects and no error model, as
+  for `vandenMaagdenberg_2025_a2ar_tme_qsp`. The three observable outputs
+  (`Cc`, `target_occupancy`, `ankle_diameter`) are returned as columns by
+  `rxSolve()`.
+* **Dose-specific PK.** The CC-292 PK is strongly non-linear and was fitted
+  separately at each dose level (ESI Table S3), not as a single structural
+  model. The packaged model reproduces the authors' handling by selecting the
+  dose-level PK through the `DOSE_CC292_MGKG` covariate; the PK must not be
+  interpolated to other doses.
+* **Ankle diameter at onset, AD(0) = 7.5 mm.** The paper prints the healthy
+  baseline AD0 = 6.8 mm but not the ankle diameter at the onset of disease that
+  anchors the efficacy curves. Figures 5b, 5c, 7 and 9 all start at 7.5 mm, and
+  the maintainers read AD(0) = 7.5 mm from those figures; the packaged model
+  reproduces the untreated and treated curves to about 0.01 mm with this value.
+* **Molecular weight for the nM conversion.** The occupancy model needs the free
+  plasma concentration in nM (Ki_app = 79 nM), while the PK is in ng/mL. The
+  CC-292 molecular weight is not printed as a number, so it was derived as
+  423.45 g/mol (C22H22FN5O3) from the ESI characterisation of demethylated
+  CC-292 (C21H20FN5O3, [M+H]+ 410.16) plus the removed methylene, consistent
+  with CAS 1202757-89-8.
+* **Primary efficacy model only.** The exploratory self-resolution variant
+  (Eq. 4 / ESI Eqs. S23-S27) was rejected by the authors for treated rats (it
+  "grossly overestimated the efficacy of CC-292") and is not packaged. The
+  validated Eq. 3 model, externally validated across all three doses in
+  Figures 7-9, is the one encoded here.
+* **TO50 and n.** The packaged values 69% and 7 come from the treated-group fit
+  of Figure 5b. The independent validation of Figure 8 gave 69% and 6.8, and
+  the earlier Liu et al. values (73%, 24) over-predicted efficacy and were not
+  adopted.

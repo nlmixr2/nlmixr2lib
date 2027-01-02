@@ -34,7 +34,7 @@ vanderMeijden_2023_polymyxinB_EcoliATCC25922_fractionation <- function() {
     concentration = "mg/L (Cc); log10 cfu per thigh (log_cfu)"
   )
 
-  paper_specific_compartments <- c("fauc_0_24")
+  paper_specific_compartments <- c("auc_0_24_unbound")
 
   covariateData <- list(
     DOSE = list(
@@ -56,7 +56,7 @@ vanderMeijden_2023_polymyxinB_EcoliATCC25922_fractionation <- function() {
   compartmentData <- list(
     depot = list(analyte = "polymyxin B", units = "mg/kg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "polymyxin B", units = "mg/kg", specimen = "plasma", verified = TRUE),
-    fauc_0_24 = list(analyte = "polymyxin B", units = "mg*h/L", specimen = "plasma", verified = TRUE)
+    auc_0_24_unbound = list(analyte = "polymyxin B", units = "mg*h/L", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
@@ -94,9 +94,9 @@ vanderMeijden_2023_polymyxinB_EcoliATCC25922_fractionation <- function() {
     label("Apparent clearance CL/F at a 10 mg/kg dose (L/h/kg)") # Table 1 'CL/F (L/h/kg)' = 0.384
     lvc <- log(0.774)
     label("Apparent central volume of distribution Vc/F (L/kg)") # Table 1 'Vc/F (L/kg)' = 0.774
-    e_dose_ka <- -0.407
+    cov_dose_ka <- -0.407
     label("Power exponent of dose per administration (DOSE/10 mg/kg) on ka (unitless)") # Table 1 'Dose on ka' = -0.407
-    e_dose_cl <- -0.26
+    cov_dose_cl <- -0.26
     label("Power exponent of dose per administration (DOSE/10 mg/kg) on CL/F (unitless)") # Table 1 'Dose on CL' = -0.26
 
     # Unbound fraction and isolate MIC, both measured inputs to the index.
@@ -126,8 +126,8 @@ vanderMeijden_2023_polymyxinB_EcoliATCC25922_fractionation <- function() {
   })
 
   model({
-    ka <- exp(lka) * (DOSE / 10)^e_dose_ka
-    cl <- exp(lcl) * (DOSE / 10)^e_dose_cl
+    ka <- exp(lka) * (DOSE / 10)^cov_dose_ka
+    cl <- exp(lcl) * (DOSE / 10)^cov_dose_cl
     vc <- exp(lvc)
     kel <- cl / vc
 
@@ -142,12 +142,12 @@ vanderMeijden_2023_polymyxinB_EcoliATCC25922_fractionation <- function() {
 
     # Unbound AUC over the first 24 h after the first dose; the state is
     # constant after 24 h, so the index holds its 24 h value from then on.
-    d/dt(fauc_0_24) <- fu * Cc * (t < 24)
-    fauc_mic <- fauc_0_24 / mic
+    d/dt(auc_0_24_unbound) <- fu * Cc * (t < 24)
+    aucmic_unbound <- auc_0_24_unbound / mic
 
     # Change in log10 cfu per thigh from the start of treatment to 24 h;
     # e0 at zero exposure, approaching e0 - emax at high exposure.
-    dlog10cfu <- e0 - emax * fauc_mic^hill / (fauc_mic^hill + ec50^hill)
+    dlog10cfu <- e0 - emax * aucmic_unbound^hill / (aucmic_unbound^hill + ec50^hill)
     log_cfu <- log10_cfu0 + dlog10cfu
     log_cfu ~ add(addSd)
   })

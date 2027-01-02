@@ -113,7 +113,7 @@ Yu_2026_tenofovir_pregnancy_taf <- function() {
     # Relative bioavailability, estimated separately in each pregnancy
     # state with the non-pregnant state fixed to 1 as the structural
     # anchor. ESM Table S2 prints one absolute F per state, so each
-    # state carries an explicit stratum suffix (parameter-names.md,
+    # state carries an explicit stratum suffix (data-raw/registers/parameters/,
     # "Stratum-suffixed parameters") and none keeps the bare `lfdepot`.
     # Table S2 labels the F rows "(L/h)"; that unit is a copy-paste
     # error in the source table -- a bioavailability is unitless, and

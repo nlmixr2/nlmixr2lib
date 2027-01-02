@@ -118,14 +118,14 @@ Kamigaso_2026_vornorexant <- function() {
     # Doses in mg and vc in L give mg/L; multiply by 1000 for ng/mL.
     Cc <- 1000 * central / vc
     # Unbound human plasma concentration (ng/mL; human fu = 1 - 0.945 = 0.055)
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     # Guard against tiny negative integrator undershoot before fractional Hill
     # powers (1.59 and 0.779).
-    Cu_pos <- max(Cu, 0)
+    Cc_pos_unbound <- max(Cc_unbound, 0)
 
     # Sigmoid Emax receptor occupancy (%), Kamigaso 2026 Methods Section 2.5
-    ro_ox1 <- emax * Cu_pos^hill_ox1 / (ec50_ox1^hill_ox1 + Cu_pos^hill_ox1)
-    ro_ox2 <- emax * Cu_pos^hill_ox2 / (ec50_ox2^hill_ox2 + Cu_pos^hill_ox2)
+    ro_ox1 <- emax * Cc_pos_unbound^hill_ox1 / (ec50_ox1^hill_ox1 + Cc_pos_unbound^hill_ox1)
+    ro_ox2 <- emax * Cc_pos_unbound^hill_ox2 / (ec50_ox2^hill_ox2 + Cc_pos_unbound^hill_ox2)
 
     Cc ~ prop(propSd)
     ro_ox1 ~ add(addSd_ro_ox1)

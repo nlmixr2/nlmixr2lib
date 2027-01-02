@@ -106,9 +106,9 @@ Ni_2010_flavopiridol <- function() {
     lq <- log(8.5); label("Inter-compartmental clearance Q at bilirubin 0.68 mg/dL (L/h)") # Table 7 'thetaQ (L/h)' 8.5 (CV 11.5%)
     lvp <- log(181); label("Peripheral volume V2, ABCC2 rs8187710 G/G (L)") # Table 7 'thetaV2 (L)' 181 (CV 15.4%)
 
-    e_tbili_q <- 0.939; label("Power exponent of baseline total bilirubin on Q (unitless)") # Table 7 'thetaBIL (on Q)' 0.939 (CV 37.2%); Methods Eq. 1
-    e_snp_slco1b1_rs11045819_vc <- 0.417; label("Fractional change in V1 for SLCO1B1 rs11045819 A-allele carriers (unitless)") # Table 7 'thetaSLCO1B1_rs11045819 (on V1)' 0.417 (CV 34.1%); Methods Eq. 2
-    e_snp_abcc2_rs8187710_vp <- -0.68; label("Fractional change in V2 for ABCC2 rs8187710 A-allele carriers (unitless)") # Table 7 'thetaABCC2_rs8187710 (on V2)' -0.68 (CV 22.9%); Methods Eq. 2
+    cov_tbili_q <- 0.939; label("Power exponent of baseline total bilirubin on Q (unitless)") # Table 7 'thetaBIL (on Q)' 0.939 (CV 37.2%); Methods Eq. 1
+    cov_snp_slco1b1_rs11045819_vc <- 0.417; label("Fractional change in V1 for SLCO1B1 rs11045819 A-allele carriers (unitless)") # Table 7 'thetaSLCO1B1_rs11045819 (on V1)' 0.417 (CV 34.1%); Methods Eq. 2
+    cov_snp_abcc2_rs8187710_vp <- -0.68; label("Fractional change in V2 for ABCC2 rs8187710 A-allele carriers (unitless)") # Table 7 'thetaABCC2_rs8187710 (on V2)' -0.68 (CV 22.9%); Methods Eq. 2
 
     # BSV and BOV are reported as CV% (Table 7) and equal the OMEGA values
     # of Table 8 (0.18, 0.23, 0.57, 0.6), i.e. the SD of eta; variance = SD^2.
@@ -132,9 +132,9 @@ Ni_2010_flavopiridol <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2
 
     cl <- exp(lcl + etalcl + iov_cl)
-    vc <- exp(lvc) * (1 + e_snp_slco1b1_rs11045819_vc * SNP_SLCO1B1_RS11045819)
-    q <- exp(lq + etalq) * (tbili_mgdl / 0.68)^e_tbili_q
-    vp <- exp(lvp + etalvp) * (1 + e_snp_abcc2_rs8187710_vp * SNP_ABCC2_RS8187710)
+    vc <- exp(lvc) * (1 + cov_snp_slco1b1_rs11045819_vc * SNP_SLCO1B1_RS11045819)
+    q <- exp(lq + etalq) * (tbili_mgdl / 0.68)^cov_tbili_q
+    vp <- exp(lvp + etalvp) * (1 + cov_snp_abcc2_rs8187710_vp * SNP_ABCC2_RS8187710)
 
     kel <- cl / vc
     k12 <- q / vc

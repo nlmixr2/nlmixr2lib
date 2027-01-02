@@ -75,6 +75,8 @@ Lefevre_2024_tce_il6_pool_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_il6_release")
+
   ini({
     # PK parameters held constant (Supp Eq S1; main paper Table 1; Yu et al. 2019)
     lvc <- fixed(log(2.3)); label("Central volume of distribution; adapted from Yu et al. 2019 (mL)") # Table 1 & Supp Pool model text: V = 2.3 mL
@@ -83,8 +85,8 @@ Lefevre_2024_tce_il6_pool_mouse <- function() {
     # Pool-model PD parameters estimated in Monolix (Supp Table S.III)
     lemax <- log(95.5); label("Maximum TCE stimulation factor on IL-6 pool release (unitless)") # Supp Table S.III: Emax,cyt = 95.5 (RSE 35.7%)
     lec50 <- log(1.2); label("TCE plasma concentration for half-maximal IL-6 pool release (ug/mL)") # Supp Table S.III: EC50 = 1.2 ug/mL (RSE 33.6%)
-    lkpin <- log(3.92); label("Zero-order synthesis rate into the IL-6 precursor pool (pg/mL/h)") # Supp Table S.III: kin,cyt = 3.92 (RSE 4.90%; written kin,pool in Eqs S2-S3)
-    lkpout <- log(0.02); label("First-order baseline IL-6 release rate constant from the precursor pool (1/h)") # Supp Table S.III: kbaseline = 0.02 (RSE 8.09%)
+    lksyn_il6_precursor <- log(3.92); label("Zero-order synthesis rate into the IL-6 precursor pool (pg/mL/h)") # Supp Table S.III: kin,cyt = 3.92 (RSE 4.90%; written kin,pool in Eqs S2-S3)
+    lk_il6_release <- log(0.02); label("First-order baseline IL-6 release rate constant from the precursor pool (1/h)") # Supp Table S.III: kbaseline = 0.02 (RSE 8.09%)
     lkdeg <- fixed(log(0.41)); label("First-order plasma IL-6 degradation rate constant; from Frances et al. 2022 (1/h)") # Supp Table S.III: kdeg = 0.41 (fixed)
 
     # Residual error on plasma IL-6 (Supp Table S.III: proportional error parameter b)
@@ -99,13 +101,13 @@ Lefevre_2024_tce_il6_pool_mouse <- function() {
 
     emax <- exp(lemax)
     ec50 <- exp(lec50)
-    kpin <- exp(lkpin)
-    kpout <- exp(lkpout)
+    ksyn_il6_precursor <- exp(lksyn_il6_precursor)
+    k_il6_release <- exp(lk_il6_release)
     kdeg <- exp(lkdeg)
 
     # 2. Steady-state initial conditions (Supp Eqs S2-S3)
-    precursor1(0) <- kpin / kpout
-    il6(0) <- kpin / kdeg
+    precursor1(0) <- ksyn_il6_precursor / k_il6_release
+    il6(0) <- ksyn_il6_precursor / kdeg
 
     # 3. Drug concentration and Emax release stimulation (Supp Eq S4)
     Cc <- central / vc
@@ -114,8 +116,8 @@ Lefevre_2024_tce_il6_pool_mouse <- function() {
 
     # 4. ODE system (Supp Eqs S1-S3)
     d/dt(central) <- -kel * central
-    d/dt(precursor1) <- kpin - kpout * fKCyt_pool * precursor1
-    d/dt(il6) <- kpout * fKCyt_pool * precursor1 - kdeg * il6
+    d/dt(precursor1) <- ksyn_il6_precursor - k_il6_release * fKCyt_pool * precursor1
+    d/dt(il6) <- k_il6_release * fKCyt_pool * precursor1 - kdeg * il6
 
     # 5. Residual error model (Supp Pool model text & Table S.III)
     il6 ~ prop(propSd_il6)

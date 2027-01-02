@@ -147,7 +147,7 @@ Because Huang 2024 reports typical-value naive-pooled parameters without
 between-animal variability or residual error, simulations represent typical
 animals (one subject per dosing regimen). Every dosing record targets `depot`
 in `mg/kg`, and every observation record sits on `central` so rxode2 computes
-`Cc`, `Cu`, `t_above_ct`, `pct_ft_ct`, and `dlog10cfu` without renumbering
+`Cc`, `Cc_unbound`, `t_above_ct`, `pct_ft_ct`, and `dlog10cfu` without renumbering
 compartment slots.
 
 ```{r helpers}
@@ -697,11 +697,11 @@ sim_all_pk <- solve_regimens(mods$pk, all_regs, dense_grid)
 reg_indices <- sim_all_pk |>
   dplyr::group_by(id, treatment) |>
   dplyr::summarise(
-    fCmax = max(Cu),
-    fAUC = sum((Cu[-1] + Cu[-dplyr::n()]) / 2 * diff(time)),
-    ft_025 = 100 * mean(Cu > 0.25),
-    ft_1 = 100 * mean(Cu > 1.0),
-    ft_4 = 100 * mean(Cu > 4.0),
+    fCmax = max(Cc_unbound),
+    fAUC = sum((Cc_unbound[-1] + Cc_unbound[-dplyr::n()]) / 2 * diff(time)),
+    ft_025 = 100 * mean(Cc_unbound > 0.25),
+    ft_1 = 100 * mean(Cc_unbound > 1.0),
+    ft_4 = 100 * mean(Cc_unbound > 4.0),
     .groups = "drop"
   )
 

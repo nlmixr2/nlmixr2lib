@@ -33,7 +33,7 @@ Wang_2020_vitacoxib_cat <- function() {
         "log(V1i) = log(V1pop) + beta_V1_WT0 * WT0i + eta_V1i and the covariate is the",
         "log-normalised weight evaluated in the covariate search (Methods 'Inclusion of",
         "covariate relationships': log(bodyweight / weighted mean bodyweight)); see the",
-        "e_wt_vc comment in ini() for why the raw-weight reading is excluded.",
+        "cov_wt_vc comment in ini() for why the raw-weight reading is excluded.",
         sep = " "
       ),
       source_name = "WT0"
@@ -166,7 +166,7 @@ Wang_2020_vitacoxib_cat <- function() {
     # Evaluation': absorption parameters were logit-normal. logit(0.578) =
     # 0.3146.
 
-    logitffo <- log(0.20 / (1 - 0.20))
+    logitf_first_order <- log(0.20 / (1 - 0.20))
     label("Logit of the fraction of the bioavailable oral dose absorbed first-order (fraction)")
     # Table 2, row 'Fraction absorbed through 1st order', Fr = 0.20 (RSE 16.4%).
     # Results 'PK Model Evaluation': 'The fraction of drug absorbed by the first-
@@ -176,7 +176,7 @@ Wang_2020_vitacoxib_cat <- function() {
     # structure). logit(0.20) = -1.3863.
 
     # ---- Covariate effect ----------------------------------------------------
-    e_wt_vc <- 0.41
+    cov_wt_vc <- 0.41
     label("Power exponent of body weight (normalised to 2.9 kg) on the central volume (unitless)")
     # Table 2, row 'Bodyweight effect on V1', beta_V1_WT0 = 0.41 (RSE 20.1%);
     # Equation 2: log(V1i) = log(V1pop) + beta_V1_WT0 * WT0i + eta_V1i. WT0 is
@@ -199,7 +199,7 @@ Wang_2020_vitacoxib_cat <- function() {
     # percentage is taken as the logit-scale SD (omega = CV/100).
     etalka ~ fixed(0.01) # Table 2 CV(Ka) = 10.0%; Results: zero-convergent random effects 'were set to 0.1 (CV ~10%)'
     etald1 ~ 0.094605 # Table 2 CV(Tk0) = 31.5%; log(1 + 0.315^2)
-    etalogitffo ~ 0.0064 # Table 2 CV(Fr) = 8.0%; logit-scale SD 0.08
+    etalogitf_first_order ~ 0.0064 # Table 2 CV(Fr) = 8.0%; logit-scale SD 0.08
     etalvc ~ 0.13092 # Table 2 CV(V1) = 37.4%; log(1 + 0.374^2)
     etalvp ~ 0.78303 # Table 2 CV(V2) = 109%; log(1 + 1.09^2)
     etalq ~ fixed(0.01) # Table 2 CV(Q) = 10.0%; Results: zero-convergent random effects 'were set to 0.1 (CV ~10%)'
@@ -217,7 +217,7 @@ Wang_2020_vitacoxib_cat <- function() {
     # ---- Individual parameters ----------------------------------------------
     # Per-kg clearance scaled by body weight (see the lcl comment in ini()).
     cl <- exp(lcl + etalcl) * WT
-    vc <- exp(lvc + e_wt_vc * log(WT / 2.9) + etalvc)
+    vc <- exp(lvc + cov_wt_vc * log(WT / 2.9) + etalvc)
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
     ka <- exp(lka + etalka)
@@ -226,7 +226,7 @@ Wang_2020_vitacoxib_cat <- function() {
     # Oral bioavailability and its split between the two parallel inputs. ffo
     # is the paper's Fr (first-order share); 1 - ffo enters central zero-order.
     fdepot <- expit(logitfdepot + etalogitfdepot)
-    ffo <- expit(logitffo + etalogitffo)
+    f_first_order <- expit(logitf_first_order + etalogitf_first_order)
 
     # ---- Micro-constants -----------------------------------------------------
     kel <- cl / vc
@@ -247,8 +247,8 @@ Wang_2020_vitacoxib_cat <- function() {
     # `depot` and a rate = -2 record into `central`. An intravenous
     # administration is a single plain bolus into `central`; with no rate on
     # that record rxode2 ignores dur(central) and f(central) = 1.
-    f(depot) <- fdepot * ffo
-    f(central) <- ROUTE_IV + (1 - ROUTE_IV) * fdepot * (1 - ffo)
+    f(depot) <- fdepot * f_first_order
+    f(central) <- ROUTE_IV + (1 - ROUTE_IV) * fdepot * (1 - f_first_order)
     dur(central) <- d1
 
     # ---- Observation ---------------------------------------------------------

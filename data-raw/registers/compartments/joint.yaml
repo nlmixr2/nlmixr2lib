@@ -1,0 +1,9 @@
+names:
+- joint
+role: A joint as one lumped place (synovial space and surrounding tissue).
+example_models:
+- Krzyzanski_2021_corticosteroids_tcytotoxic.R
+- Liu_2026_vancomycin.R
+- Yu_2026_dexamethasone_horse_mpbpk.R
+gloss: 'place word: joint'
+section: Whole-organ and tissue places

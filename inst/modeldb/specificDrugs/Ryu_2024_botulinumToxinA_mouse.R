@@ -73,6 +73,8 @@ Ryu_2024_botulinumToxinA_mouse <- function() {
     )
   )
 
+  paper_specific_compartments <- c("cmap", "digit_abduction_score")
+
   ini({
     # Virtual K-PD compartment (Ryu 2024 Table 1, Mice column; Equation 1).
     lkel <- log(0.0886)

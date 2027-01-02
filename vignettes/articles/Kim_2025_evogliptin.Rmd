@@ -79,10 +79,10 @@ naming its origin. They are collected here for review.
 | `lq` (Q/F)     | 46.3 L/h | Table 1, "Q/F"; Results equation `Q/F = 46.3 * (WT/65)^0.75` |
 | `lvp` (Vp/F)   | 465 L    | Table 1, "Vp/F"; Results equation `Vp/F = 465 * (WT/65)` |
 | `lfdepot` (F1) | 1 (fixed) | Table 1, "F1" and footnote c; control stream `$THETA (1) FIX` |
-| `e_wt_cl`, `e_wt_q` | 0.75 (fixed) | Table 1, "WT ~ CL/F", "WT ~ Q/F" and footnote d |
-| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Table 1, "WT ~ Vc/F", "WT ~ Vp/F" and footnote d |
-| `e_amyl_fdepot` | 0.363 | Results equation `F1 = (Amyl/59.5)^0.363 * (TG/112.5)^0.268`; Table 1 "Amyl ~ F1" rounds to 0.36 |
-| `e_trig_fdepot` | 0.268 | Results equation, as above; Table 1 "TG ~ F1" rounds to 0.27 |
+| `cov_wt_cl`, `cov_wt_q` | 0.75 (fixed) | Table 1, "WT ~ CL/F", "WT ~ Q/F" and footnote d |
+| `cov_wt_vc`, `cov_wt_vp` | 1 (fixed) | Table 1, "WT ~ Vc/F", "WT ~ Vp/F" and footnote d |
+| `cov_amyl_fdepot` | 0.363 | Results equation `F1 = (Amyl/59.5)^0.363 * (TG/112.5)^0.268`; Table 1 "Amyl ~ F1" rounds to 0.36 |
+| `cov_trig_fdepot` | 0.268 | Results equation, as above; Table 1 "TG ~ F1" rounds to 0.27 |
 | Reference amylase / triglyceride | 59.5 IU/L, 112.5 mg/dL | Results, "Final covariate model"; Table 1 footnote c |
 | Reference weight | 65 kg | Results equations; control stream `$PK` `(WT/65)` |
 | `etalcl`, `etalvc`, `etalka`, `etalfdepot` | 20.2%, 25.0%, 76.8%, 25.4% | Table 1, "PK IIV" (see "The IIV scale" below) |

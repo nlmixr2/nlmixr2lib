@@ -62,11 +62,11 @@ Leroux_2021_vancomycin_creatinine <- function() {
     # Allometric exponents fixed a priori (Leroux 2021 Results 'Model Building':
     # 'Allometric exponents of 0.75 and 1 were fixed for CL and volume of
     # distribution, respectively').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Leroux 2021 Results and Table 3: (CW/1925)^0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent on V (unitless)") # Leroux 2021 Results and Table 3: V = VTV x (CW/1925)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Leroux 2021 Results and Table 3: (CW/1925)^0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V (unitless)") # Leroux 2021 Results and Table 3: V = VTV x (CW/1925)
 
-    e_page_cl <- 1.47; label("Power exponent of postmenstrual age on CL (unitless)") # Leroux 2021 Table 3: Effage = (PMA/34)^k1, k1 = 1.47 (RSE 23.3%)
-    e_creat_cl <- 0.50; label("Power exponent of (41/serum creatinine) on CL (unitless)") # Leroux 2021 Table 3: Effkidney = (1/(SCR/41))^k2, k2 = 0.50 (RSE 18.3%)
+    cov_page_cl <- 1.47; label("Power exponent of postmenstrual age on CL (unitless)") # Leroux 2021 Table 3: Effage = (PMA/34)^k1, k1 = 1.47 (RSE 23.3%)
+    cov_creat_cl <- 0.50; label("Power exponent of (41/serum creatinine) on CL (unitless)") # Leroux 2021 Table 3: Effkidney = (1/(SCR/41))^k2, k2 = 0.50 (RSE 18.3%)
 
     # IIV on CL only (exponential model): 30.9% CV -> log(1 + 0.309^2)
     etalcl ~ 0.09119 # Leroux 2021 Table 3: IIV CL = 30.9 % (RSE 27.3%)
@@ -79,8 +79,8 @@ Leroux_2021_vancomycin_creatinine <- function() {
     #   CL = CLTV x (CW/1925)^0.75 x (PMA/34)^k1 x (1/(SCR/41))^k2
     #   V  = VTV x (CW/1925)
     # CW in grams in the paper; WT in kg here, so the reference is 1.925 kg.
-    cl <- exp(lcl + etalcl) * (WT / 1.925)^e_wt_cl * (PAGE / 34)^e_page_cl * (41 / CREAT)^e_creat_cl
-    vc <- exp(lvc) * (WT / 1.925)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 1.925)^cov_wt_cl * (PAGE / 34)^cov_page_cl * (41 / CREAT)^cov_creat_cl
+    vc <- exp(lvc) * (WT / 1.925)^cov_wt_vc
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

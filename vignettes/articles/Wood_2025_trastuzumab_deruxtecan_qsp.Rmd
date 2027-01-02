@@ -77,13 +77,13 @@ laws. The per-parameter origin is recorded as an in-file comment next to each
 | `Vce_ADC`, `Vpe_ADC`, `CL_ADC`, `Q_ADC` | 2.77 L, 5.16 L, 0.0175 L/h, 0.0083 L/h | Table D (ADC PK, ref [7]) |
 | `Vce_pay`, `Vpe_pay`, `CL_pay`, `Q_pay` | 10.9 L, 29.79 L, 2.78 L/h, 7.45 L/h | Table D (payload PK = exatecan, ref [8]) |
 | `kon3d`, `kon2d`, `koff` | 2.556 /nM/h, 731.7 um^2/molecule/h, 1.26 /h | Table D |
-| `kint`, `kdeg`, `kdc` | 0.1188 /h, 0.4572 /h, 0 /h | Table D |
+| `kint`, `kdeg`, `kdec` | 0.1188 /h, 0.4572 /h, 0 /h | Table D |
 | `P_ADC_cap`, `P_pay_cap`, `Pmemb`, `Pmemb_Agneg` | 10.8, 3600, 123.2, 123.2 um/h | Table D |
-| `RKrogh`, `Rcap`, `Vcell`, `rho` | 75 um, 8 um, 2e-12 L/cell, 1e6 molecule/cell | Table D |
-| `eps_adc`, `eps_pay` | 0.24, 0.44 | Table D |
-| `k_exp`, `k_lin`, `psi` | 0.0012 /h, 2.5875e-5 L/h, 20 | Table D |
+| `RKrogh`, `Rcap`, `Vcell`, `her2_per_cell` | 75 um, 8 um, 2e-12 L/cell, 1e6 molecule/cell | Table D |
+| `void_frac_adc`, `void_frac_payload` | 0.24, 0.44 | Table D |
+| `k_exp`, `k_lin`, `pow_growth_switch` | 0.0012 /h, 2.5875e-5 L/h, 20 | Table D |
 | `vmax`, `vmax_Agneg`, `hill_n`, `IC50` | 0.01 /h, 0.01 /h, 2, 2.7e-11 nmol/cell | Table D |
-| `ktr`, `DAR0`, `Vtu_init`, `delta` | 0.25 /h, 8, 0.0016 L, 4 | Table D |
+| `ktr`, `DAR0`, `Vtu_init`, `ratio_agneg_agpos` | 0.25 /h, 8, 0.0016 L, 4 | Table D |
 | PK ODEs | n/a | S1 Text 1.5.3 + deposited reactions |
 | Tumor binding / avidity / trafficking ODEs | n/a | S1 Text 1.5.1, 1.6 + deposited reactions |
 | Exponential-linear growth + damaged-cell transit | n/a | S1 Text 1.5.1, ref [20] |
@@ -109,13 +109,13 @@ events <- rxode2::et(amt = dose_nmol, cmt = "A_ce", ii = 504, addl = 3) |>
 
 # Solve one scenario by overriding the two flags (and, for the bystander
 # models, the initial Ag-:Ag+ ratio delta).
-solve_scenario <- function(flag_one_cell, flag_recruitment, delta = 4) {
+solve_scenario <- function(flag_one_cell, flag_recruitment, ratio_agneg_agpos = 4) {
   rxode2::rxSolve(
     mod, events,
     params = c(
       flag_one_cell = flag_one_cell,
       flag_recruitment = flag_recruitment,
-      delta = delta
+      ratio_agneg_agpos = ratio_agneg_agpos
     ),
     atol = 1e-9, rtol = 1e-9,
     returnType = "data.frame"
@@ -157,12 +157,12 @@ onecell_day84
 
 When Ag+ and Ag- cancer cells grow independently, the tumor initially shrinks
 but regrows, driven by the Ag- population. A higher initial fraction of Ag+
-cells delays regrowth. `delta` is the initial Ag-:Ag+ ratio, so smaller `delta`
+cells delays regrowth. `ratio_agneg_agpos` is the initial Ag-:Ag+ ratio, so smaller `ratio_agneg_agpos`
 means a higher Ag+ fraction.
 
 ```{r fig2b}
 ind_ratios <- tibble::tribble(
-  ~delta, ~label,
+  ~ratio_agneg_agpos, ~label,
   4, "20% Ag+",
   1, "50% Ag+",
   0.25, "80% Ag+"
@@ -171,7 +171,7 @@ ind_ratios <- tibble::tribble(
 ind <- ind_ratios |>
   rowwise() |>
   reframe({
-    d <- solve_scenario(0, 0, delta)
+    d <- solve_scenario(0, 0, ratio_agneg_agpos)
     tibble(time = d$time, pct = pct_change(d), label = label)
   })
 
@@ -193,7 +193,7 @@ initial Ag+ fraction is sufficiently high.
 
 ```{r fig2c}
 rec_ratios <- tibble::tribble(
-  ~delta, ~label,
+  ~ratio_agneg_agpos, ~label,
   4, "20% Ag+",
   1, "50% Ag+",
   0.25, "80% Ag+",
@@ -203,7 +203,7 @@ rec_ratios <- tibble::tribble(
 rec <- rec_ratios |>
   rowwise() |>
   reframe({
-    d <- solve_scenario(0, 1, delta)
+    d <- solve_scenario(0, 1, ratio_agneg_agpos)
     tibble(time = d$time, pct = pct_change(d), label = label)
   })
 
@@ -225,7 +225,7 @@ always higher in Ag+ cells. This is what makes Ag+ cells more sensitive and
 leaves Ag- cells to drive regrowth in the Independent Growth model.
 
 ```{r fig2d}
-byst <- solve_scenario(0, 0, delta = 1)
+byst <- solve_scenario(0, 0, ratio_agneg_agpos = 1)
 byst_long <- byst |>
   transmute(
     time = time / 24,
@@ -264,10 +264,10 @@ onecell_day84 <- tail(solve_scenario(1, 0)$tumor_volume, 1) /
   solve_scenario(1, 0)$tumor_volume[1]
 onecell_pct <- 100 * (onecell_day84 - 1)
 
-ind_default <- solve_scenario(0, 0, delta = 1)
+ind_default <- solve_scenario(0, 0, ratio_agneg_agpos = 1)
 ind_pct <- tail(pct_change(ind_default), 1)
 
-rec_default <- solve_scenario(0, 1, delta = 1)
+rec_default <- solve_scenario(0, 1, ratio_agneg_agpos = 1)
 rec_pct <- tail(pct_change(rec_default), 1)
 
 gate_tbl <- tibble::tibble(

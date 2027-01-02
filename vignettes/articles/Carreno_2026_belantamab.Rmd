@@ -134,7 +134,7 @@ are 30-minute infusions in mg (mg/kg x weight), as in File S1.
 
 ```{r typical-cov}
 typ <- data.frame(
-  WT = 75, ALB = 40, SBCMA = 40, IGG = 20, BMI = 27, MCPROT = 19,
+  WT = 75, ALB = 40, SBCMA = 40, IMMUNOGLOBULIN_G = 20, BMI = 27, MCPROT = 19,
   RACE_ASIAN = 0, RACE_BLACK = 0, COMBO_BELAMAF = 1,
   COMBO_BOR_DEX = 0, COMBO_LEN_DEX = 0, COMBO_POM_DEX = 0, STUDY_DREAMM6 = 0
 )
@@ -206,13 +206,13 @@ backbones <- tibble::tribble(
 )
 ev_s7 <- backbones |>
   mutate(id = row_number(), time = 1, evid = 0L, amt = 0, cmt = "central", dvid = 1L,
-         WT = 75, ALB = 40, SBCMA = 50, IGG = 15, BMI = 27,
+         WT = 75, ALB = 40, SBCMA = 50, IMMUNOGLOBULIN_G = 15, BMI = 27,
          RACE_ASIAN = 0, RACE_BLACK = 0, STUDY_DREAMM6 = 0)
 s7 <- rxSolve(mod_kva, ev_s7, omega = NA, sigma = NA, returnType = "data.frame",
               keep = "backbone")
 s7 <- s7 |>
-  transmute(backbone, K10 = lambda10, K21 = lambda21, K32 = lambda32,
-            GNu = gnu, GMu = gmu_i, GNd = gnd)
+  transmute(backbone, K10 = k_kva1_kva0, K21 = k_kva2_kva1, K32 = k_kva34_kva2,
+            GNu = slope_drug_effect_up, GMu = gmu_i, GNd = slope_drug_effect_down)
 paper_s7 <- tibble::tribble(
   ~backbone,     ~K10,     ~K21,     ~K32,    ~GNu,    ~GMu,   ~GNd,
   "Monotherapy", 0.02806,  0.009361, 0.03338, 0.02145, 0.1549, 3.908,
@@ -268,15 +268,15 @@ below plots the model's instantaneous rates for a typical BVd patient.
 conc <- c(0, exp(seq(log(0.01), log(40), length.out = 200)))
 pars <- as.list(rxode2::rxode2(mod_kva)$theta)
 cn <- conc / pars$cref_kva
-gnu <- exp(pars$lgnu) * pars$e_combo_gnu * (40 / 50)^pars$e_sbcma_gnu
-gmu <- pars$gmu * pars$e_bor_gmu
-gnd <- exp(pars$lgnd) * pars$e_bor_gnd
+slope_drug_effect_up <- exp(pars$lslope_drug_effect_up) * pars$cov_combo_slope_drug_effect_up * (40 / 50)^pars$cov_sbcma_slope_drug_effect_up
+pow_drug_effect_up <- pars$pow_drug_effect_up * pars$cov_bor_pow_drug_effect_up
+slope_drug_effect_down <- exp(pars$lslope_drug_effect_down) * pars$cov_bor_slope_drug_effect_down
 rates <- tibble::tibble(
   conc = conc,
-  `up (0->1, 1->2, 2->3/4)` = gnu * cn^gmu,
-  `down 1->0` = exp(pars$llambda10) * pars$e_bor_lambda10 * gnd / (1 + gnd * cn^pars$gmd),
-  `down 2->1` = exp(pars$llambda21) * gnd / (1 + gnd * cn^pars$gmd),
-  `down 3/4->2` = exp(pars$llambda32) * gnd / (1 + gnd * cn^pars$gmd)
+  `up (0->1, 1->2, 2->3/4)` = slope_drug_effect_up * cn^pow_drug_effect_up,
+  `down 1->0` = exp(pars$lk_kva1_kva0) * pars$cov_bor_k_kva1_kva0 * slope_drug_effect_down / (1 + slope_drug_effect_down * cn^pars$pow_drug_effect_down),
+  `down 2->1` = exp(pars$lk_kva2_kva1) * slope_drug_effect_down / (1 + slope_drug_effect_down * cn^pars$pow_drug_effect_down),
+  `down 3/4->2` = exp(pars$lk_kva34_kva2) * slope_drug_effect_down / (1 + slope_drug_effect_down * cn^pars$pow_drug_effect_down)
 )
 rates |>
   filter(conc > 0) |>
@@ -325,7 +325,7 @@ make_cohort <- function(n, tab) {
     WT = rlnorm_range(n, tab$wt[1], tab$wt[2], tab$wt[3]),
     ALB = rlnorm_range(n, tab$alb[1], tab$alb[2], tab$alb[3]),
     SBCMA = rlnorm_range(n, tab$sbcma[1], tab$sbcma[2], tab$sbcma[3]),
-    IGG = rlnorm_range(n, tab$igg[1], tab$igg[2], tab$igg[3]),
+    IMMUNOGLOBULIN_G = rlnorm_range(n, tab$igg[1], tab$igg[2], tab$igg[3]),
     MCPROT = rlnorm_range(n, tab$mprot[1], tab$mprot[2], tab$mprot[3]),
     BMI = 27, RACE_ASIAN = 0, RACE_BLACK = 0, COMBO_BELAMAF = 1,
     COMBO_BOR_DEX = tab$bor, COMBO_LEN_DEX = 0, COMBO_POM_DEX = tab$pom,
@@ -340,7 +340,7 @@ draw_eta <- function(mod, n) {
   as.data.frame(e)
 }
 
-kva_cols <- c("id", "WT", "ALB", "SBCMA", "IGG", "BMI", "RACE_ASIAN", "RACE_BLACK",
+kva_cols <- c("id", "WT", "ALB", "SBCMA", "IMMUNOGLOBULIN_G", "BMI", "RACE_ASIAN", "RACE_BLACK",
               "COMBO_BELAMAF", "COMBO_BOR_DEX", "COMBO_LEN_DEX", "COMBO_POM_DEX",
               "STUDY_DREAMM6")
 
@@ -473,7 +473,7 @@ cohort_bvd <- make_cohort(n_pat, list(
 ))
 eta_kva <- draw_eta(mod_kva, n_pat)
 eta_pk <- eta_kva[, c("etalcl", "etalvc", "etalq", "etalvp", "etacl_time_max", "etalcl_t50")]
-mp_names <- c("etalkgrow", "etalkd", "etallambda", "etalslope", "etala50")
+mp_names <- c("etalkgrow", "etalkkill", "etalk_resistance_on", "etalslope", "etalec50_growth_mprotein")
 eta_mp_bvd <- draw_eta(mod_bvd, n_pat)[, mp_names]
 
 n_cyc_bvd <- ceiling(50 * 30.4375 / 21)

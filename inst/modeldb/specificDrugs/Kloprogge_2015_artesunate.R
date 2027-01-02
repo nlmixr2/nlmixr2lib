@@ -50,10 +50,7 @@ Kloprogge_2015_artesunate <- function() {
   # Methods state "Plasma concentrations were converted into molar units and
   # modelled simultaneously as their natural logarithms"; the 1:1 molar
   # conversion of AS to DHA therefore needs no molecular-weight factor.
-  paper_specific_parameters <- c(
-    "ldur",
-    "logitfp"
-  )
+  paper_specific_parameters <- c("logitf_escape_first_pass")
 
   compartmentData <- list(
     depot = list(analyte = "artesunate", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -105,8 +102,8 @@ Kloprogge_2015_artesunate <- function() {
         "post-partum volunteers, so a subject carries PREG = 1 on the pregnancy",
         "visit and PREG = 0 on the post-partum visit. Applied as a fractional",
         "multiplicative effect on the absolute oral bioavailability of artesunate",
-        "only: fdepot = fdepot_typ * (1 + e_preg_fdepot * PREG) with",
-        "e_preg_fdepot = -0.233, i.e. 23.3% lower bioavailability during",
+        "only: fdepot = fdepot_typ * (1 + cov_preg_fdepot * PREG) with",
+        "cov_preg_fdepot = -0.233, i.e. 23.3% lower bioavailability during",
         "pregnancy (Kloprogge 2015 Table 2 'Pregnancy effect on F (%)' = -23.3,",
         "%RSE 18.7). Pregnancy was also significant on dihydroartemisinin",
         "elimination clearance (+27%, dOFV = -45.1, a larger drop than the",
@@ -138,8 +135,8 @@ Kloprogge_2015_artesunate <- function() {
         "post-partum healthy volunteers' -- which is what allows the malaria and",
         "pregnancy effects to be dissected. Applied as a fractional multiplicative",
         "effect on the absolute oral bioavailability of artesunate only:",
-        "fdepot = fdepot_typ * (1 + e_dis_malaria_acute_fdepot * DIS_MALARIA_ACUTE)",
-        "with e_dis_malaria_acute_fdepot = 0.866, i.e. 86.6% higher bioavailability",
+        "fdepot = fdepot_typ * (1 + cov_dis_malaria_acute_fdepot * DIS_MALARIA_ACUTE)",
+        "with cov_dis_malaria_acute_fdepot = 0.866, i.e. 86.6% higher bioavailability",
         "during acute malaria (Kloprogge 2015 Table 2 'Disease effect on F (%)' =",
         "86.6, %RSE 3.50; dOFV = -66.4). The authors attribute the increase to a",
         "reduced first-pass effect during acute infection. Alternative disease",
@@ -227,13 +224,13 @@ Kloprogge_2015_artesunate <- function() {
     # ---------------------------------------------------------------------
     lfdepot <- log(0.494)
     label("Absolute oral bioavailability of artesunate at the reference covariates (fraction)")  # Table 2 'F (%)' = 49.4 (%RSE 3.53); typical non-pregnant, non-acute patient of 46 kg
-    logitfp <- logit(0.171)
+    logitf_escape_first_pass <- logit(0.171)
     label("Logit of the first-pass fraction BIO, the share of the absorbed oral dose entering the circulation as artesunate (unitless)")  # Table 2 'BIO (%)' = 17.1 (%RSE 6.98); Figure 1 defines bio as 'fraction of dose absorbed as AS'
     lmtt <- log(0.407)
     label("Mean transit time of the oral absorption chain (h)")  # Table 2 'MTT (h)' = 0.407 (%RSE 7.24)
     lka <- log(1.57)
     label("First-order absorption rate constant out of the final transit compartment (1/h)")  # Table 2 'ka (h-1)' = 1.57 (%RSE 8.59)
-    ldur <- fixed(log(0.0167))
+    ldur_iv <- fixed(log(0.0167))
     label("Zero-order duration of the intravenous artesunate infusion (h)")  # Table 2 'DUR (h)' = 0.0167 (fixed); 1 min
 
     # ---------------------------------------------------------------------
@@ -264,9 +261,9 @@ Kloprogge_2015_artesunate <- function() {
     # Allometric exponents, both held fixed by the authors and applied to
     # every clearance and every volume parameter of both species.
     # ---------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on all clearance parameters (unitless)")  # Results: allometry on all clearance, 'power fixed to 3/4'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on all volume parameters (unitless)")  # Results: allometry on all volume parameters, 'power fixed to 1'
 
     # ---------------------------------------------------------------------
@@ -275,9 +272,9 @@ Kloprogge_2015_artesunate <- function() {
     # which reproduces the paper's own post hoc F values (see the vignette
     # source-trace table).
     # ---------------------------------------------------------------------
-    e_dis_malaria_acute_fdepot <- 0.866
+    cov_dis_malaria_acute_fdepot <- 0.866
     label("Fractional change in artesunate oral bioavailability during acute malaria (unitless)")  # Table 2 'Disease effect on F (%)' = 86.6 (%RSE 3.50)
-    e_preg_fdepot <- -0.233
+    cov_preg_fdepot <- -0.233
     label("Fractional change in artesunate oral bioavailability during pregnancy (unitless)")  # Table 2 'Pregnancy effect on F (%)' = -23.3 (%RSE 18.7); the minus sign is stated in Results and Conclusions ('pregnancy decreased oral bioavailability by 23%')
 
     # ---------------------------------------------------------------------
@@ -324,8 +321,8 @@ Kloprogge_2015_artesunate <- function() {
     # directions (Results, Discussion, Conclusions).
     # ---------------------------------------------------------------------
     f_oral <- exp(lfdepot + etalfdepot) *
-      (1 + e_dis_malaria_acute_fdepot * DIS_MALARIA_ACUTE) *
-      (1 + e_preg_fdepot * PREG)
+      (1 + cov_dis_malaria_acute_fdepot * DIS_MALARIA_ACUTE) *
+      (1 + cov_preg_fdepot * PREG)
 
     # First-pass fraction. fp is the share of the absorbed dose that reaches
     # the systemic circulation as artesunate; the complement (1 - fp) is
@@ -334,24 +331,24 @@ Kloprogge_2015_artesunate <- function() {
     # dihydroartemisinin. Held on the logit scale so it cannot leave [0, 1],
     # following Bertrand_2011_S33138.R, which encodes the same
     # parent-presystemic-fraction construct.
-    fp <- expit(logitfp)
+    f_escape_first_pass <- expit(logitf_escape_first_pass)
 
     # ---------------------------------------------------------------------
     # Individual PK parameters with allometric weight scaling on 46 kg.
     # ---------------------------------------------------------------------
     mtt <- exp(lmtt + etalmtt)
     ka <- exp(lka + etalka)
-    dur_iv <- exp(ldur)
+    dur_iv <- exp(ldur_iv)
 
-    vc <- exp(lvc) * (WT / 46)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 46)^e_wt_cl
-    vp <- exp(lvp + etalvp) * (WT / 46)^e_wt_vc
-    cl <- exp(lcl) * (WT / 46)^e_wt_cl
+    vc <- exp(lvc) * (WT / 46)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 46)^cov_wt_cl
+    vp <- exp(lvp + etalvp) * (WT / 46)^cov_wt_vc
+    cl <- exp(lcl) * (WT / 46)^cov_wt_cl
 
-    vc_dihydroart <- exp(lvc_dihydroart) * (WT / 46)^e_wt_vc
-    q_dihydroart <- exp(lq_dihydroart) * (WT / 46)^e_wt_cl
-    vp_dihydroart <- exp(lvp_dihydroart) * (WT / 46)^e_wt_vc
-    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (WT / 46)^e_wt_cl
+    vc_dihydroart <- exp(lvc_dihydroart) * (WT / 46)^cov_wt_vc
+    q_dihydroart <- exp(lq_dihydroart) * (WT / 46)^cov_wt_cl
+    vp_dihydroart <- exp(lvp_dihydroart) * (WT / 46)^cov_wt_vc
+    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (WT / 46)^cov_wt_cl
 
     # ---------------------------------------------------------------------
     # Transit-chain rate constant. Figure 1 caption: 'ktr was calculated as
@@ -395,11 +392,11 @@ Kloprogge_2015_artesunate <- function() {
     d/dt(transit6) <-  ktr * transit5 - ktr * transit6
     d/dt(transit7) <-  ktr * transit6 - ka * transit7
 
-    d/dt(central) <- ka * fp * transit7 -
+    d/dt(central) <- ka * f_escape_first_pass * transit7 -
       kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
-    d/dt(central_dihydroart) <- ka * (1 - fp) * transit7 +
+    d/dt(central_dihydroart) <- ka * (1 - f_escape_first_pass) * transit7 +
       kel * central -
       kel_dihydroart * central_dihydroart -
       k12_dihydroart * central_dihydroart +

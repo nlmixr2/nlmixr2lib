@@ -184,8 +184,8 @@ Reeves_2016_amisulpride <- function() {
     # Allometric weight scaling exponent on CL/F fixed at 0.75 (RSE 'ne').
     # Age power exponent on CL/F estimated at -2.9 (p = 2.3e-7).
     # ====================================================================
-    e_wt_cl  <- fixed(0.75); label("Allometric body-weight exponent on CL/F referenced to 70 kg (unitless)")  # Reeves 2016 Table 3 Combined: beta-Cl,weight = 0.75 (RSE ne)
-    e_age_cl <- -2.9;        label("Power exponent of age on CL/F referenced to mean age 75.98 years (unitless)")  # Reeves 2016 Table 3 Combined: beta-Cl,Age = -2.9 (p = 2.3e-7)
+    cov_wt_cl  <- fixed(0.75); label("Allometric body-weight exponent on CL/F referenced to 70 kg (unitless)")  # Reeves 2016 Table 3 Combined: beta-Cl,weight = 0.75 (RSE ne)
+    cov_age_cl <- -2.9;        label("Power exponent of age on CL/F referenced to mean age 75.98 years (unitless)")  # Reeves 2016 Table 3 Combined: beta-Cl,Age = -2.9 (p = 2.3e-7)
 
     # ====================================================================
     # Inter-individual variability (Reeves 2016 Table 3, 'Combined (n = 45)').
@@ -220,7 +220,7 @@ Reeves_2016_amisulpride <- function() {
   model({
     # 1. Individual PK parameters (Reeves 2016 Methods 'Model predictions' & Table 3)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (AGE / 75.98)^e_age_cl * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (AGE / 75.98)^cov_age_cl * (WT / 70)^cov_wt_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)

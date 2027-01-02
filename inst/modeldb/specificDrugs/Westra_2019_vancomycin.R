@@ -143,6 +143,8 @@ Westra_2019_vancomycin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lf_extraction_dialyser")
+
   ini({
     # ---------------------------------------------------------------------
     # Table 2 'Population parameters for vancomycin during online HDF
@@ -156,7 +158,7 @@ Westra_2019_vancomycin <- function() {
     lcl_nonrenal <- log(0.473)
     label("Non-renal clearance CLm (L/h)") # Table 2 CLm Mean = 0.473 L/h (95% CI 0.291-0.633); Abstract CLm = 0.473 (0.271) L/h
 
-    e_crcl_cl_renal <- fixed(0.1)
+    cov_crcl_cl_renal <- fixed(0.1)
     label("Renal vancomycin clearance as a fraction fr of creatinine clearance (unitless)") # Table 2 Fr Mean = 0.100 (fixed), SD 0; Methods Eq 2
 
     lvc <- log(0.278)
@@ -168,7 +170,7 @@ Westra_2019_vancomycin <- function() {
     lvp <- log(0.686)
     label("Peripheral volume V2 per kg fat-corrected lean body mass; per kg LBMc (L/kg)") # Table 2 V2 Mean = 0.686 L/kgLBMc (95% CI 0.482-1.087)
 
-    ledia <- log(0.212)
+    lf_extraction_dialyser <- log(0.212)
     label("Dialyser extraction ratio Eec applied to extracorporeal blood flow (fraction)") # Table 2 Eec Mean = 0.212 (95% CI 0.126-0.281)
 
     ffat_v <- fixed(0.4)
@@ -178,7 +180,7 @@ Westra_2019_vancomycin <- function() {
     etalcl_nonrenal ~ 0.283869 # Table 2 CLm SD 0.271 / Mean 0.473 = CV 57.29 pct; eta-shrinkage 9.1 pct
     etalvc ~ 0.103926 # Table 2 V1 SD 0.092 / Mean 0.278 = CV 33.09 pct; eta-shrinkage 25.3 pct
     etalvp ~ 0.213880 # Table 2 V2 SD 0.335 / Mean 0.686 = CV 48.83 pct; eta-shrinkage 30.4 pct
-    etaledia ~ 0.100688 # Table 2 Eec SD 0.069 / Mean 0.212 = CV 32.55 pct; eta-shrinkage 63.7 pct
+    etalf_extraction_dialyser ~ 0.100688 # Table 2 Eec SD 0.069 / Mean 0.212 = CV 32.55 pct; eta-shrinkage 63.7 pct
 
     # Residual error. MW\Pharm weighted the fit by the assay error:
     # 'SD = 1.3842 + 0.0626 x C + 0.0018 x C^2, where C is the vancomycin
@@ -206,9 +208,9 @@ Westra_2019_vancomycin <- function() {
     # dialysis session. CLcr and Qec are in mL/min; 0.06 converts to L/h.
     # The gated total is written into `cl` itself.
     cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
-    cl_renal <- e_crcl_cl_renal * CRCL * 0.06
-    edia <- exp(ledia + etaledia)
-    cl_hemodialysis <- BFR * 0.06 * edia
+    cl_renal <- cov_crcl_cl_renal * CRCL * 0.06
+    f_extraction_dialyser <- exp(lf_extraction_dialyser + etalf_extraction_dialyser)
+    cl_hemodialysis <- BFR * 0.06 * f_extraction_dialyser
     cl <- cl_nonrenal + cl_renal + RRT_HEMODIAL_ACTIVE * cl_hemodialysis
 
     vc <- exp(lvc + etalvc) * lbmc

@@ -83,8 +83,8 @@ Cha_2025_phage_clinical_qsp <- function() {
   paper_specific_parameters <- c(
     "burst_mpa",
     "burst_ppa",
-    "kdp",
-    "lerr1",
+    "k_dormant_proliferating",
+    "lsf_inoculum",
     "log10c",
     "log10kinfm_mpa",
     "log10kinfm_ppa",
@@ -178,7 +178,7 @@ Cha_2025_phage_clinical_qsp <- function() {
     label("Bacterial growth rate constant kgrowth (1/h)") # pbi_cocktail g_pop = 1.12
     kdeath <- fixed(0.00992)
     label("Bacterial death rate constant kdeath (1/h)") # pbi_cocktail d_pop = 0.00992
-    kdp <- fixed(0.00872)
+    k_dormant_proliferating <- fixed(0.00872)
     label("Dormant-to-proliferating conversion rate constant kDP (1/h)") # pbi_cocktail kFP_pop = 0.00872
     log10c <- fixed(7.81)
     label("Log10 proliferative carrying capacity log10(C) (log10 CFU/mL)") # pbi_cocktail log10C_pop = 7.81
@@ -206,14 +206,14 @@ Cha_2025_phage_clinical_qsp <- function() {
     label("Logit of the PP-A-resistant bacterial fraction, strain 24_11 (unitless)") # pbi_cocktail lgfrB_pop = -3.41
 
     # ---- Co-resistance correlation (logit-normal) and IC scaling ---------
-    ltheta <- log(0.165535644803623 / (1 - 0.165535644803623))
+    logitfrac_dual_resistant <- log(0.165535644803623 / (1 - 0.165535644803623))
     label("Logit of co-resistance correlation theta (unitless)") # pbi_cocktail theta_pop = 0.1655
-    lerr1 <- fixed(log(1))
+    lsf_inoculum <- fixed(log(1))
     label("Log initial-condition scaling err1, typical value 1 (unitless)") # pbi_cocktail err1_pop = 1 fixed
 
     # ---- Inter-individual variability (pbi_cocktail omega; SD) -----------
-    etaltheta ~ 1.69891306572972^2 # pbi_cocktail omega_theta = 1.699
-    etalerr1 ~ 1.49234398304607^2 # pbi_cocktail omega_err1 = 1.492
+    etalogitfrac_dual_resistant ~ 1.69891306572972^2 # pbi_cocktail omega_theta = 1.699
+    etalsf_inoculum ~ 1.49234398304607^2 # pbi_cocktail omega_err1 = 1.492
 
     # ---- Residual error (proportional on OD600) --------------------------
     propSd <- 0.119
@@ -276,8 +276,8 @@ Cha_2025_phage_clinical_qsp <- function() {
     kinfM_MPA <- 10^log10kinfm_mpa
     kinfW_PPA <- 10^(log10kinfw_ppa + dkPPA)
     kinfM_PPA <- 10^log10kinfm_ppa
-    theta <- expit(ltheta + etaltheta)
-    err1 <- exp(lerr1 + etalerr1)
+    theta <- expit(logitfrac_dual_resistant + etalogitfrac_dual_resistant)
+    sf_inoculum <- exp(lsf_inoculum + etalsf_inoculum)
 
     # Genotype fractions (Eqs S31-S37): per-phage resistant fractions and a
     # co-resistance correlation theta.
@@ -299,21 +299,21 @@ Cha_2025_phage_clinical_qsp <- function() {
     kPD <- B / C
 
     # ---- Initial conditions (nominal inoculum 1e8 CFU/mL, factor-20 corr)--
-    Binit <- (1e8 / 20) * err1
+    Binit <- (1e8 / 20) * sf_inoculum
     BP00(0) <- fr00 * Binit
     BP01(0) <- fr01 * Binit
     BP10(0) <- fr10 * Binit
     BP11(0) <- fr11 * Binit
 
     # ---- Bacterial dynamics (Eqs S28-S29; 2 phages, 4 genotypes) ---------
-    d/dt(BP00) <- kgrow * BP00 - kPD * BP00 + kdp * BF00 - kdeath * BP00 - (kinfW_MPA * PA + kinfW_PPA * PB) * BP00
-    d/dt(BF00) <- kPD * BP00 - kdp * BF00 - kdeath * BF00
-    d/dt(BP01) <- kgrow * BP01 - kPD * BP01 + kdp * BF01 - kdeath * BP01 - (kinfW_MPA * PA + kinfM_PPA * PB) * BP01
-    d/dt(BF01) <- kPD * BP01 - kdp * BF01 - kdeath * BF01
-    d/dt(BP10) <- kgrow * BP10 - kPD * BP10 + kdp * BF10 - kdeath * BP10 - (kinfM_MPA * PA + kinfW_PPA * PB) * BP10
-    d/dt(BF10) <- kPD * BP10 - kdp * BF10 - kdeath * BF10
-    d/dt(BP11) <- kgrow * BP11 - kPD * BP11 + kdp * BF11 - kdeath * BP11 - (kinfM_MPA * PA + kinfM_PPA * PB) * BP11
-    d/dt(BF11) <- kPD * BP11 - kdp * BF11 - kdeath * BF11
+    d/dt(BP00) <- kgrow * BP00 - kPD * BP00 + k_dormant_proliferating * BF00 - kdeath * BP00 - (kinfW_MPA * PA + kinfW_PPA * PB) * BP00
+    d/dt(BF00) <- kPD * BP00 - k_dormant_proliferating * BF00 - kdeath * BF00
+    d/dt(BP01) <- kgrow * BP01 - kPD * BP01 + k_dormant_proliferating * BF01 - kdeath * BP01 - (kinfW_MPA * PA + kinfM_PPA * PB) * BP01
+    d/dt(BF01) <- kPD * BP01 - k_dormant_proliferating * BF01 - kdeath * BF01
+    d/dt(BP10) <- kgrow * BP10 - kPD * BP10 + k_dormant_proliferating * BF10 - kdeath * BP10 - (kinfM_MPA * PA + kinfW_PPA * PB) * BP10
+    d/dt(BF10) <- kPD * BP10 - k_dormant_proliferating * BF10 - kdeath * BF10
+    d/dt(BP11) <- kgrow * BP11 - kPD * BP11 + k_dormant_proliferating * BF11 - kdeath * BP11 - (kinfM_MPA * PA + kinfM_PPA * PB) * BP11
+    d/dt(BF11) <- kPD * BP11 - k_dormant_proliferating * BF11 - kdeath * BF11
 
     # ---- Phage dynamics (Eq S30) -----------------------------------------
     d/dt(PA) <- (burst_mpa - 1) * (kinfW_MPA * BP0x + kinfM_MPA * BP1x) * PA

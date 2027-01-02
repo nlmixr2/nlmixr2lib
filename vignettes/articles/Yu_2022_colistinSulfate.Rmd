@@ -67,12 +67,12 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL intercept, L/h) | 0.994 | Table 3 `TVCL (L/h)` 0.994 (RSE 16%); Eq. 1 |
-| `e_crcl_cl` (L/h per CrCL/66.47) | 0.525 | Table 3 `CrCL on CL (theta 1)` 0.525 (RSE 22%); Eq. 1 |
+| `cov_crcl_cl` (L/h per CrCL/66.47) | 0.525 | Table 3 `CrCL on CL (theta 1)` 0.525 (RSE 22%); Eq. 1 |
 | CrCL divisor | 66.47 mL/min | Eq. 1 and Table 4 only; not tabulated as a cohort statistic |
 | `lvc` (V, L) | 20.7 | Table 3 `TVV (L)` 20.7 (RSE 10%); Eq. 2 |
 | `etalcl` | omega^2 = 0.08839 | Table 3 `BSV_CL [%CV]` 30.40% (RSE 15%, shrinkage 9%); `log(0.304^2 + 1)` |
 | `propSd` | 0.251 | Table 3 `Proportional error [%CV]` 25.10% (RSE 16%, shrinkage 14%) |
-| `cl <- (exp(lcl) + e_crcl_cl * CRCL / 66.47) * exp(etalcl)` | n/a | Eq. 1; Methods "exponential function" for BSV |
+| `cl <- (exp(lcl) + cov_crcl_cl * CRCL / 66.47) * exp(etalcl)` | n/a | Eq. 1; Methods "exponential function" for BSV |
 | `vc <- exp(lvc)` | n/a | Eq. 2 (no covariate, no IIV in the final model) |
 | `d/dt(central) <- -kel * central` | n/a | Results: "one-compartmental model with linear elimination" |
 | `Cc ~ prop(propSd)` | n/a | Results: "The proportional error model was selected" |

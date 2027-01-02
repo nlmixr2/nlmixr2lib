@@ -1,0 +1,278 @@
+---
+title: "QX-314 + bupivacaine nerve block (Yin 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{QX-314 + bupivacaine nerve block (Yin 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5, dpi = 90
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Yin Q, Zhang J, Yang X, Deng Y, Zhang Y, Jiang J, Zhang W, Wang J, Zhang J, Luo A. (2017). The quaternary lidocaine derivative QX-314 in combination with bupivacaine for long-lasting nerve block: Efficacy, toxicity, and the optimal formulation in rats. *PLoS One* 12(3):e0174421.
+* Article (open access): <https://doi.org/10.1371/journal.pone.0174421>
+
+Yin 2017 co-injected the quaternary lidocaine derivative QX-314 and bupivacaine in the vicinity of the rat sciatic nerve and measured how long the resulting sensory and motor nerve block lasted. A **weighted modification model** (Zheng et al.) relates the two applied drug concentrations to the duration of effective block. QX-314 is the main active ingredient and bupivacaine the synergist (it promotes cellular entry of the membrane-impermeant QX-314). Two separate fits are packaged, one per endpoint:
+
+* `Yin_2017_QX314_bupivacaine_sensory_rat` -- duration of effective **sensory** block (h).
+* `Yin_2017_QX314_bupivacaine_motor_rat` -- duration of effective **motor** block (h).
+
+Both are **static** models: there is no PK layer, no ODE and no time axis. The two applied injectate concentrations enter as the covariates `CONC_QX314_MM` and `CONC_BUPIVACAINE_MM` (mmol/L). Each is divided by the mean applied concentration over the fitted combinations to form a standardized concentration (X1 for QX-314, X2 for bupivacaine), and the block duration follows the saturable weighted modification form
+
+$$E_\mathrm{obs} = \frac{E_\max}{\gamma}\cdot\frac{P}{X_{50} + P} + \eta + \varepsilon,
+\qquad P = B_1 X_1 + B_2 X_2 + B_{12} X_1 X_2,$$
+
+where $P$ is a weight-index polynomial, $\eta \sim N(0,\omega^2)$ is a between-group random effect and $\varepsilon \sim N(0,\sigma^2)$ is additive residual error. A larger weight index marks the more active component; $B_{12} > 0$ indicates synergism. The single output `effect` carries the block duration in hours -- the sensory duration in the sensory model, the motor duration in the motor model. The lumped amplitude $E_\max/\gamma$ is encoded as the canonical `emax` and the half-saturation constant $X_{50}$ as `ec50`; the weight indices $B_1$, $B_2$, $B_{12}$ are the canonical `weight_index_qx314`, `weight_index_bupivacaine`, `weight_index_qx314_bupivacaine`.
+
+**Scope.** Because NCA has no meaning for a static, PK-free exposure-response model, this vignette replaces the PKNCA section with closed-form known-answer checks and reproduction of the paper's own model predictions and response surfaces (Figs 2 and 3).
+
+# Population
+
+* Healthy male Sprague-Dawley rats, aged 3-6 months, body weight 274 +/- 46 g (250-367 g) (Methods, "Animal care").
+* Peri-sciatic injection of 0.2 mL test solution at the ischium under isoflurane anaesthesia (Methods, "Sciatic nerve block procedures").
+* Sensory function by paw withdrawal latency on a 56 C hot plate (baseline 1.9 +/- 0.2 s, cut-off 12 s); effective sensory block = latency > 7 s. Motor function by extensor postural thrust (baseline force 150 +/- 20 g); effective motor block = 50% decrease in weight-bearing force (Methods, "Assessment of nerve blockade").
+* 13 QX-314 + bupivacaine combinations, 6-10 rats each (103 rats total; Table 1). 0.5% (15 mmol/L) bupivacaine alone and saline were controls but were **not** in the model fit.
+* Modelling and simulation in DAS 4.0 by the nonlinear mixed-effect method (Methods, "Mathematical model establishment").
+
+# Source trace
+
+Both fits share the structural form; the parameter values are the two columns of Table 2.
+
+| nlmixr2 parameter      | Sensory value | Motor value | Source location |
+|------------------------|---------------|-------------|-----------------|
+| `weight_index_qx314` (B1)              | 0.874   | 0.008   | Table 2, "The weight index of QX-314" |
+| `weight_index_bupivacaine` (B2)        | -0.260  | -0.003  | Table 2, "The weight index of bupivacaine" |
+| `weight_index_qx314_bupivacaine` (B12) | 0.187   | 0.002   | Table 2, "The weight index of drug-interaction" |
+| `emax` (lumped Emax/gamma)             | 40.910 h | 33.944 h | Table 2, "The maximal effect/the flatness of the dose-effect curve" |
+| `ec50` (X50)                           | 3.004   | 0.026   | Table 2, "The concentration to achieve half Emax" |
+| `etadur_re` SD (eta)   | 1.777 h       | 2.429 h     | Table 2, "Covariate between groups" (interpreted as the between-group SD) |
+| `addSd` (eps)          | 1.984 h       | 1.872 h     | Table 2, "Residual error" (interpreted as the residual SD) |
+| `qx_mean`, `bupi_mean` | 20.728, 8.874 mmol/L | (same) | Mean applied molar concentration over the 103 fitted combination records (S1 Data); Methods standardization rule |
+| Weighted modification form | n/a       | n/a         | Formula 1 (equation image e001) + Methods, "Mathematical model establishment" |
+
+The full Formula 1 also allowed quadratic self-terms $B_3 X_1^2 + B_4 X_2^2$, but Table 2 ("Parameters in the final models") reports only `B1`, `B2`, `B12`, `Emax/gamma` and `X50`, so the quadratic terms were screened by objective-function value and not retained; they are omitted here.
+
+# The 13 fitted combinations (Table 1)
+
+```{r combinations}
+combos <- tibble::tribble(
+  ~ group,   ~ CONC_QX314_MM, ~ CONC_BUPIVACAINE_MM, ~ sensory_obs_h, ~ motor_obs_h, ~ n,
+  "Q5B5",     5,   5,   4.2,  4.0,  6L,
+  "Q10B10",   10,  10,  6.0,  5.2,  10L,
+  "Q15B3",    15,  3,   5.8,  5.1,  6L,
+  "Q15B10",   15,  10,  5.8,  5.6,  10L,
+  "Q15B15",   15,  15,  5.2,  3.8,  8L,
+  "Q20B5",    20,  5,   5.8,  5.8,  10L,
+  "Q20B10",   20,  10,  7.3,  6.3,  8L,
+  "Q20B15",   20,  15,  6.8,  6.1,  8L,
+  "Q25B5",    25,  5,   8.6,  6.2,  10L,
+  "Q25B10",   25,  10,  9.0,  5.7,  8L,
+  "Q25B15",   25,  15,  10.1, 10.1, 6L,
+  "Q35B1",    35,  1,   15.2, 14.5, 6L,
+  "Q45B10",   45,  10,  23.8, 23.8, 6L
+)
+knitr::kable(combos, caption = "Yin 2017 Table 1: 13 fitted combinations, applied concentrations (mmol/L) and observed mean durations (h).")
+```
+
+# Simulation (typical-value)
+
+Both models are solved at their typical values (random effects zeroed) over the 13 fitted combinations.
+
+```{r simulate-typical}
+sim_endpoint <- function(model_name, out_col) {
+  mod <- rxode2::zeroRe(rxode2::rxode2(readModelDb(model_name)))
+  ev <- combos |>
+    dplyr::transmute(
+      id = dplyr::row_number(), time = 0, evid = 0,
+      CONC_QX314_MM, CONC_BUPIVACAINE_MM
+    )
+  sim <- rxode2::rxSolve(
+    mod, events = ev,
+    keep = c("CONC_QX314_MM", "CONC_BUPIVACAINE_MM")
+  )
+  as.data.frame(sim)[[out_col]]
+}
+
+pred <- combos |>
+  dplyr::mutate(
+    sensory_pred_h = sim_endpoint("Yin_2017_QX314_bupivacaine_sensory_rat", "effect"),
+    motor_pred_h   = sim_endpoint("Yin_2017_QX314_bupivacaine_motor_rat",   "effect")
+  )
+stopifnot(!anyNA(pred$sensory_pred_h), !anyNA(pred$motor_pred_h))
+stopifnot(all(pred$sensory_pred_h >= -1e-6 * max(pred$sensory_pred_h)))
+knitr::kable(
+  pred |> dplyr::select(group, sensory_obs_h, sensory_pred_h, motor_obs_h, motor_pred_h),
+  digits = 2,
+  caption = "Packaged-model typical-value predictions vs Yin 2017 Table 1 observed means (h)."
+)
+```
+
+# Known-answer check: the model encodes Formula 1 exactly
+
+The packaged `rxSolve` output must equal the closed-form weighted modification formula to machine precision (same drawn parameters, no per-subject mechanism), so a tight bound is appropriate.
+
+```{r known-answer}
+closed_form <- function(conc_qx, conc_bupi, b1, b2, b12, eog, x50) {
+  x1 <- conc_qx / 20.728
+  x2 <- conc_bupi / 8.874
+  p <- b1 * x1 + b2 * x2 + b12 * x1 * x2
+  eog * p / (x50 + p)
+}
+
+cf_sensory <- closed_form(combos$CONC_QX314_MM, combos$CONC_BUPIVACAINE_MM,
+                          0.874, -0.260, 0.187, 40.910, 3.004)
+cf_motor   <- closed_form(combos$CONC_QX314_MM, combos$CONC_BUPIVACAINE_MM,
+                          0.008, -0.003, 0.002, 33.944, 0.026)
+
+stopifnot(
+  isTRUE(all.equal(pred$sensory_pred_h, cf_sensory, tolerance = 1e-6)),
+  isTRUE(all.equal(pred$motor_pred_h,   cf_motor,   tolerance = 1e-6))
+)
+cat("Packaged models reproduce the closed-form weighted modification formula.\n")
+```
+
+# Reproduction of Yin 2017's own model predictions
+
+Yin 2017 reports four explicit model-predicted durations in the Results ("Concentration-effect relationships, drug interaction, and the optimal combination"): the optimal formulation Q25B15 (sensory 10.1 h, motor 9.0 h) and the longest-acting Q45B10 (sensory 16.9 h, motor 14.9 h). The packaged typical-value predictions must match these within the rounding of the published parameters.
+
+```{r paper-predictions}
+paper_pred <- tibble::tribble(
+  ~ group,  ~ endpoint,  ~ paper_h,
+  "Q25B15", "sensory",   10.1,
+  "Q45B10", "sensory",   16.9,
+  "Q25B15", "motor",     9.0,
+  "Q45B10", "motor",     14.9
+)
+
+got <- paper_pred |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    model_h = dplyr::if_else(
+      endpoint == "sensory",
+      pred$sensory_pred_h[pred$group == group],
+      pred$motor_pred_h[pred$group == group]
+    ),
+    pct_diff = 100 * (model_h - paper_h) / paper_h
+  ) |>
+  dplyr::ungroup()
+
+knitr::kable(got, digits = 2,
+             caption = "Packaged typical-value predictions vs Yin 2017 reported model predictions (h).")
+
+# Deterministic structural solve vs the paper's own reported predictions:
+# differences are pure rounding of the published parameters, so a tight
+# relative bound is appropriate.
+stopifnot(max(abs(got$pct_diff)) < 10)
+```
+
+# Structural sanity: QX-314 drives the block, bupivacaine barely does
+
+Yin 2017's central finding (Figs 2E, 3E) is that duration rises with QX-314 (X1) but is nearly flat in bupivacaine (X2). Holding one drug fixed and sweeping the other reproduces this.
+
+```{r response-surface}
+grid <- tidyr::expand_grid(
+  CONC_QX314_MM      = seq(5, 45, by = 1),
+  CONC_BUPIVACAINE_MM = c(1, 5, 10, 15)
+) |>
+  dplyr::mutate(id = dplyr::row_number(), time = 0, evid = 0)
+
+surf <- function(model_name, out_col) {
+  mod <- rxode2::zeroRe(rxode2::rxode2(readModelDb(model_name)))
+  sim <- rxode2::rxSolve(mod, events = grid,
+                         keep = c("CONC_QX314_MM", "CONC_BUPIVACAINE_MM"))
+  as.data.frame(sim)[[out_col]]
+}
+
+surf_df <- grid |>
+  dplyr::mutate(
+    Sensory = surf("Yin_2017_QX314_bupivacaine_sensory_rat", "effect"),
+    Motor   = surf("Yin_2017_QX314_bupivacaine_motor_rat",   "effect")
+  ) |>
+  tidyr::pivot_longer(c(Sensory, Motor), names_to = "endpoint", values_to = "duration_h")
+
+ggplot(surf_df, aes(CONC_QX314_MM, duration_h,
+                    colour = factor(CONC_BUPIVACAINE_MM))) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~ endpoint) +
+  labs(
+    x = "Applied QX-314 (mmol/L)", y = "Predicted block duration (h)",
+    colour = "Bupivacaine\n(mmol/L)",
+    title = "Yin 2017 -- block duration rises with QX-314, nearly flat in bupivacaine",
+    caption = "Replicates the response surfaces of Figs 2E and 3E."
+  )
+
+# Monotone increasing in QX-314 at every bupivacaine level.
+mono <- surf_df |>
+  dplyr::group_by(endpoint, CONC_BUPIVACAINE_MM) |>
+  dplyr::arrange(CONC_QX314_MM, .by_group = TRUE) |>
+  dplyr::summarise(incr = all(diff(duration_h) > 0), .groups = "drop")
+stopifnot(all(mono$incr))
+
+# Duration is far more sensitive to QX-314 than to bupivacaine: at fixed
+# QX-314, the spread across bupivacaine levels is small relative to the
+# QX-314-driven range.
+spread_bupi <- surf_df |>
+  dplyr::group_by(endpoint, CONC_QX314_MM) |>
+  dplyr::summarise(rng = diff(range(duration_h)), .groups = "drop") |>
+  dplyr::group_by(endpoint) |>
+  dplyr::summarise(max_bupi_spread = max(rng), .groups = "drop")
+qx_range <- surf_df |>
+  dplyr::group_by(endpoint) |>
+  dplyr::summarise(qx_range = diff(range(duration_h)), .groups = "drop")
+sens_cmp <- dplyr::left_join(spread_bupi, qx_range, by = "endpoint")
+stopifnot(all(sens_cmp$max_bupi_spread < 0.5 * sens_cmp$qx_range))
+knitr::kable(sens_cmp, digits = 2,
+             caption = "Maximum bupivacaine-driven spread vs the total QX-314-driven range (h).")
+```
+
+# Between-group and residual variability
+
+Table 2 reports a between-group random-effect SD (`eta`) and an additive residual SD (`eps`). Drawing them in base R (so the result does not depend on the rxode2 RNG thread count) illustrates the spread the fitted model implies around the typical-value curve for the optimal formulation Q25B15.
+
+```{r variability}
+set.seed(20261230)
+n_rat <- 60                 # well under the 200-per-arm cap
+omega_sensory <- 1.777      # Table 2 eta (SD, h)
+sigma_sensory <- 1.984      # Table 2 eps (SD, h)
+
+typ_q25b15 <- pred$sensory_pred_h[pred$group == "Q25B15"]
+# One between-group draw shared by the arm, plus per-rat residual.
+eta_g <- rnorm(1, 0, omega_sensory)
+sim_rats <- typ_q25b15 + eta_g + rnorm(n_rat, 0, sigma_sensory)
+
+cat(sprintf(
+  "Q25B15 sensory: typical %.1f h; simulated arm mean %.1f h (observed 10.1 +/- 0.8 h).\n",
+  typ_q25b15, mean(sim_rats)
+))
+# The simulated arm centres on the typical value plus the single group draw;
+# assert only that it is in a plausible duration range, never on the extremes.
+stopifnot(abs(mean(sim_rats) - (typ_q25b15 + eta_g)) < sigma_sensory)
+```
+
+# Assumptions and deviations
+
+- **Two separate fits, two files.** Yin 2017 fitted sensory and motor block with independent nonlinear mixed-effect runs (each with its own `eta` and `eps`), so the extraction packages two model files that share one vignette, following the house policy for independent same-paper models.
+- **`eta` and `eps` read as standard deviations (h).** Table 2 reports `eta` and `eps` as values with a companion SD (the standard error of the estimate). The model form is additive in hours ($E = \text{structural} + \eta + \varepsilon$), and the reported magnitudes (1.8-2.4 h) match the within-group scatter of Table 1 (group SDs 0.8-7.3 h) when read as standard deviations, so `etadur_re` is encoded with variance $\mathrm{SD}^2$ and `addSd` with the SD directly. Were they instead variances, the implied SDs (1.3-1.5 h) would be smaller than, but still the same order as, the observed scatter; the typical-value predictions validated above are unaffected by this choice because both random effects are mean-zero.
+- **Standardization constants from the original data.** The paper standardizes each concentration by "the mean value of all concentrations used" but does not print the means. They are computed from the S1 original data over the 103 fitted combination records: 20.728 mmol/L for QX-314 and 8.874 mmol/L for bupivacaine. These reproduce the paper's four reported model predictions to within 6% (validated above). The bupivacaine-alone and saline controls are excluded from both the fit and this mean, matching the model (at zero QX-314 the standardized form cannot represent the bupivacaine-alone block).
+- **Quadratic self-terms dropped.** Formula 1 allowed $B_3 X_1^2 + B_4 X_2^2$; Table 2 ("final models") retains only `B1`, `B2`, `B12`, so these were screened out by objective-function value and are omitted.
+- **`Emax/gamma` is a single lumped parameter, mapped to `emax`.** Yin 2017 reports `Emax/gamma` as one quantity (Emax and the flatness $\gamma$ were not separately identifiable), so the model carries it as the single bare canonical parameter `emax`; the half-saturation constant $X_{50}$ maps to the bare canonical `ec50`.
+- **Weight-index canonical family.** The weight indices $B_1$, $B_2$, $B_{12}$ are a new canonical parameter family `weight_index_<drug>` / `weight_index_<drugA>_<drugB>` (drug-keyed, spelled out, the interaction keeping the drug tokens in the paper's order: QX-314 before bupivacaine). A larger weight index marks the more active component; a positive interaction index indicates synergism.
+- **Between-group random intercept encoded with a fixed-zero mean.** The additive mean-zero between-group effect $\eta$ is encoded as a fixed(0) population parameter `dur_re` paired with the random effect `etadur_re`, so the mean-zero structure and the variance are both explicit.
+- **Output reuses the canonical `effect`.** The single algebraic output is the existing canonical `effect` (block duration, hours), as in the static ex-vivo concentration-response model `Grzesk_2016_m3M3FBS`; no new output-state canonical was introduced.
+- **No PK, no time, no NCA.** The model is a static algebraic exposure-response relationship; `CONC_QX314_MM` and `CONC_BUPIVACAINE_MM` are applied injectate concentrations, not plasma concentrations, and there is nothing for NCA to integrate.
+
+# Errata
+
+- **No errata identified** for the source paper as of the extraction date (2026-12-30). A PubMed / Google Scholar search ("Yin 2017 QX-314 bupivacaine erratum") returned no correction notices, and the PLoS ONE article page (<https://doi.org/10.1371/journal.pone.0174421>) lists none.

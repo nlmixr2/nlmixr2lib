@@ -65,7 +65,7 @@ discussed under "Assumptions and deviations".
 | `lvc` = log(14.30) | V1 14.30 L | Table 2, row "V1 (L)"; RSE 7.9%, bootstrap median 14.15, 95% CI 12.42-16.17 |
 | `lq` = log(4.67) | Q 4.67 L/h | Table 2, row "Q (L/h)"; RSE 11.5%, bootstrap median 4.64, 95% CI 3.78-5.95 |
 | `lvp` = log(48.84) | V2 48.84 L | Table 2, row "V2 (L)"; RSE 23.5%, bootstrap median 50.64, 95% CI 27.85-81.98 |
-| `e_crcl_cl` = 0.43 | theta eGFR-CL | Table 2, row "theta eGFR-CL"; RSE 16.6%, bootstrap 95% CI 0.25-0.72. Also the printed exponent of the page-6 final-model equation. |
+| `cov_crcl_cl` = 0.43 | theta eGFR-CL | Table 2, row "theta eGFR-CL"; RSE 16.6%, bootstrap 95% CI 0.25-0.72. Also the printed exponent of the page-6 final-model equation. |
 | eGFR normalising constant 42.88 | mL/min/1.73 m^2 | **Only** inside the page-6 typeset equation `CL_i = 1.68 x (eGFR/42.88)^0.43 x exp(eta_CL)`. See below. |
 | Power covariate form | Eq.3 | Methods, Eq.3: `P_ij = P_tv,j x (COV/COV_median)^theta_j x exp(eta_j)`, with the Table 2 note "theta eGFR-CL corresponds to the covariate model in Eq.3" |
 | Exponential IIV | Eq.1 | Methods, Eq.1: `P_i = P_TV x exp(eta_i)`, eta ~ N(0, omega^2) |

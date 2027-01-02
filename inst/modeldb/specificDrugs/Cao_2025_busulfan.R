@@ -60,7 +60,7 @@ Cao_2025_busulfan <- function() {
       units = "nmol/min/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed; sampled once, before the first busulfan dose (Methods 2.2). Enters as a power function on the glutathione-depletion scaling factor, sdep_gsh * (GST_BL_NMOL_MIN_ML / 9.2)^e_gst_sdep_gsh, where 9.2 nmol/min/mL is the model-development cohort median (Table 1). The reference value equalling the reported cohort median is a transcription check on the centering constant. Observed range 0.9-20.7 nmol/min/mL in the development set and 3.7-12.4 in the evaluation set.",
+      notes = "Time-fixed; sampled once, before the first busulfan dose (Methods 2.2). Enters as a power function on the glutathione-depletion scaling factor, sdep_gsh * (GST_BL_NMOL_MIN_ML / 9.2)^cov_gst_sdep_gsh, where 9.2 nmol/min/mL is the model-development cohort median (Table 1). The reference value equalling the reported cohort median is a transcription check on the centering constant. Observed range 0.9-20.7 nmol/min/mL in the development set and 3.7-12.4 in the evaluation set.",
       source_name = "GST"
     ),
     OCC = list(
@@ -157,7 +157,7 @@ Cao_2025_busulfan <- function() {
     # Fat-mass fractions defining parameter-specific normal fat mass. Estimated
     # here (unlike Lawson 2022, which fixed them a priori from McCune 2014).
     ffat_cl <- 0.905;  label("Fraction of fat mass contributing to NFM on CL and Q (unitless)")                  # Table 2 / Text S2 $THETA(5)
-    ffat_vc <- 0.687;  label("Fraction of fat mass contributing to NFM on Vc and Vp (unitless)")                 # Table 2 / Text S2 $THETA(6)
+    ffat_v <- 0.687;  label("Fraction of fat mass contributing to NFM on Vc and Vp (unitless)")                 # Table 2 / Text S2 $THETA(6)
 
     # Sigmoid maturation of CL on postmenstrual age (Equation 1).
     tm50_mat <- 45.0;  label("Postmenstrual age at which CL maturation reaches 50% of the adult value (week)")  # Table 2 / Text S2 $THETA(7)
@@ -168,7 +168,7 @@ Cao_2025_busulfan <- function() {
     # carried over from Langenhorst 2020.
     sdep_gsh <- fixed(0.00259)
     label("Scaling factor coupling busulfan metabolism to the glutathione pool (L/mg)")                          # Table 2 / Text S2 $THETA(9), value from Langenhorst 2020
-    e_gst_sdep_gsh <- 0.28
+    cov_gst_sdep_gsh <- 0.28
     label("Power exponent on baseline GST activity (relative to 9.2 nmol/min/mL) for sdep_gsh (unitless)")       # Table 2 / Text S2 $THETA(10)
 
     # Between-subject variability. Table 2 reports these as percentages that are
@@ -215,9 +215,9 @@ Cao_2025_busulfan <- function() {
     # NFMSTD_V).
     fat        <- WT - FFM
     nfm_cl     <- FFM + ffat_cl * fat
-    nfm_v      <- FFM + ffat_vc * fat
+    nfm_v      <- FFM + ffat_v * fat
     nfm_std_cl <- 56.1 + ffat_cl * (70 - 56.1)
-    nfm_std_v  <- 56.1 + ffat_vc * (70 - 56.1)
+    nfm_std_v  <- 56.1 + ffat_v * (70 - 56.1)
 
     # Theory-based allometric exponents: 0.75 on the flow terms, 1 on the volumes.
     size_cl <- (nfm_cl / nfm_std_cl)^0.75
@@ -245,7 +245,7 @@ Cao_2025_busulfan <- function() {
     # ---- Glutathione coupling (Equation 2) ------------------------------------
     # Baseline GST activity acts as a power function on the depletion scaling
     # factor, centered on the development-cohort median of 9.2 nmol/min/mL.
-    sdep <- sdep_gsh * (GST_BL_NMOL_MIN_ML / 9.2)^e_gst_sdep_gsh
+    sdep <- sdep_gsh * (GST_BL_NMOL_MIN_ML / 9.2)^cov_gst_sdep_gsh
 
     kel  <- cl / vc
     k12  <- q  / vc

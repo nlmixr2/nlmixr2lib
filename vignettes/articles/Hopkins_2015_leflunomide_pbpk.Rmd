@@ -89,7 +89,7 @@ teriflunomide states carry the `_teriflunomide` suffix.
 | 7 ABS | teriflunomide gut | `depot_teriflunomide` |
 | 8 PORT | teriflunomide portal blood | `portal_teriflunomide` |
 | 9 LUNG | teriflunomide lung | `lung_teriflunomide` |
-| 10 LIVB | teriflunomide bound in liver | `bound_liver_teriflunomide` |
+| 10 LIVB | teriflunomide bound in liver | `liver_teriflunomide_bound` |
 | 11 LIVU | teriflunomide unbound in liver | `liver_teriflunomide` |
 | 12 BODY | teriflunomide body (plasma sampling site) | `central_teriflunomide` |
 | 13 BILE | teriflunomide in bile | `bile_transit_teriflunomide` |
@@ -127,12 +127,12 @@ authors' example control stream.
 | `lclint_teriflunomide` (CLINT) | log(176) L/day | Table 1 theta3; Eq. 6 |
 | `lcl_bile_teriflunomide` (QBILE) | log(1870) L/day | Table 1 theta4 |
 | `lvc_teriflunomide` (VBODY) | log(7.95) L | Table 1 theta5 |
-| `e_alt_clint_teriflunomide` | -0.669 | Table 1 COVALT theta6; Eq. 6 |
+| `cov_alt_clint_teriflunomide` | -0.669 | Table 1 COVALT theta6; Eq. 6 |
 | `etalogitfu_teriflunomide` | 0.206^2 | Table 1 omega1 (SD) |
 | `etalclint_teriflunomide` | 1.086^2 | Table 1 omega2 (108.6 %CV) |
 | `etalvc_teriflunomide` | 0.569^2 | Table 1 omega3 (56.9 %CV) |
 | `propSd_teriflunomide` | 0.297 | Table 1 sigma1 (29.7 %CV) |
-| `propSd_Cu_teriflunomide` | 0.392 | Table 1 sigma2 (39.2 %CV) |
+| `propSd_Cc_teriflunomide_unbound` | 0.392 | Table 1 sigma2 (39.2 %CV) |
 | FFM allometry | flows and clearances ^0.75, volumes ^1, reference 70 kg | Methods; code `MFFM = 70` |
 | cholestyramine | reabsorption 0, whole bile flow excreted | Table 1 footnote; code `WASHOUT` |
 | ODEs | rate constants `K12` ... `K1315` | code `$PK` (ADVAN5); Figure 1 |
@@ -184,7 +184,7 @@ ini_df <- rxode2::rxode(mod)$iniDf
 th <- setNames(ini_df$est, ini_df$name)
 clint_at <- function(FFM, ALT) {
   exp(th[["lclint_teriflunomide"]]) * (FFM / 70)^0.75 *
-    (ALT / 26)^th[["e_alt_clint_teriflunomide"]]
+    (ALT / 26)^th[["cov_alt_clint_teriflunomide"]]
 }
 fu_typ <- plogis(th[["logitfu_teriflunomide"]])
 checks <- tibble(
@@ -210,7 +210,7 @@ sim_mb <- rxode2::rxSolve(mod_typ, ev_mb, returnType = "data.frame")
 states <- rxode2::rxode(mod)$state
 dosed <- 20 * ceiling(sim_mb$time + 1e-9)
 mass_err <- rowSums(sim_mb[, states]) - dosed
-sim_mb$bound_ratio <- sim_mb$bound_liver_teriflunomide /
+sim_mb$bound_ratio <- sim_mb$liver_teriflunomide_bound /
   sim_mb$liver_teriflunomide
 ratio_ss <- value_at(sim_mb, "bound_ratio", 364.5)
 c(max_abs_mass_error_mg = max(abs(mass_err)),
@@ -275,7 +275,7 @@ typ <- bind_rows(lapply(names(regimens), function(r) {
   s <- rxode2::rxSolve(mod_typ, ev, returnType = "data.frame")
   tibble(regimen = r,
     total = value_at(s, "Cc_teriflunomide", 365),
-    free = value_at(s, "Cu_teriflunomide", 365))
+    free = value_at(s, "Cc_teriflunomide_unbound", 365))
 }))
 cmp_typ <- left_join(typ, fig4, by = "regimen") |>
   mutate(
@@ -389,8 +389,8 @@ stopifnot(!anyDuplicated(events[events$evid == 1, c("id", "time")]))
 sim <- rxode2::rxSolve(mod, events, keep = "regimen", returnType = "data.frame")
 
 sim_long <- sim |>
-  select(id, time, regimen, Cc_teriflunomide, Cu_teriflunomide) |>
-  pivot_longer(c(Cc_teriflunomide, Cu_teriflunomide),
+  select(id, time, regimen, Cc_teriflunomide, Cc_teriflunomide_unbound) |>
+  pivot_longer(c(Cc_teriflunomide, Cc_teriflunomide_unbound),
     names_to = "analyte", values_to = "conc") |>
   mutate(analyte = ifelse(analyte == "Cc_teriflunomide", "Total", "Free"))
 bands_t <- sim_long |>
@@ -458,7 +458,7 @@ ss_conc <- function(p) {
   s <- rxode2::rxSolve(mod_typ, make_events(1, 0:364, rep(20, 365), 365),
     params = p, returnType = "data.frame")
   c(total = value_at(s, "Cc_teriflunomide", 365),
-    free = value_at(s, "Cu_teriflunomide", 365))
+    free = value_at(s, "Cc_teriflunomide_unbound", 365))
 }
 perturb <- function(name, f) {
   p <- data.frame(

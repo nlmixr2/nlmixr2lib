@@ -77,7 +77,7 @@ equations.
 | `v_adipose`, `v_bone`, `v_brain`, `v_gut`, `v_heart`, `v_kidney`, `v_liver`, `v_liver_intracellular`, `v_liver_vi`, `v_lung`, `v_muscle`, `v_skin`, `v_spleen` | `15.83`, `8.08`, `1.45`, `1.02`, `0.330`, `0.310`, `1.80`, `1.2996`, `0.5004`, `0.500`, `29.0`, `3.30`, `0.150` L | Table S1 (ICRP 2002; Kawai et al. 1994); `ParameterVector.R` |
 | `q_adipose`, `q_bone`, `q_brain`, `q_gut`, `q_heart`, `q_kidney`, `q_liver`, `q_muscle`, `q_skin`, `q_spleen` | `19.5`, `19.5`, `46.8`, `54.6`, `15.6`, `74.1`, `99.45`, `66.3`, `19.5`, `11.7` L/h (`Qc = 360.75` L/h) | Table S1 (ICRP 2002); `ParameterVector.R` |
 | `gfr` | `6.57` L/h | Table S1 (Benjamin et al. 2015) |
-| `bpr`, `fu_p`, `fu_liver_c`, `fu_gut` | `1.08`, `0.600`, `0.600`, `0.600` | Table S1 (Haas et al. 2019) |
+| `bpr`, `fu_plasma`, `fu_liver_c`, `fu_gut` | `1.08`, `0.600`, `0.600`, `0.600` | Table S1 (Haas et al. 2019) |
 | `fn_liver_int`, `fn_liver_c` | `0.7761546`, `0.5798998` | `ParameterVector.R` (Rodgers-Rowland pH 7.4 and 7.0; Table S1 prints `0.776`, `0.701`) |
 | `lkp_adipose` .. `lkp_spleen` | `log(0.2216)` .. `log(1.0484)` | Table S1 (Rodgers & Rowland 2006); `ParameterVector.R` |
 | `kp_liver_vas_vi`, `kp_liver_intu_vi` | `1.0454039`, `0.3484680` | Table S1 (`1.05`, `0.348`, Schweinoch 2014 Eq. S9); `ParameterVector.R` |
@@ -85,7 +85,7 @@ equations.
 | `cl_act_ef`, `cl_bile` | `0`, `0` L/h (fixed) | Table S1 (assumed negligible) |
 | `km_ret`, `vmax_liv_kg` | `25.5` umol/L, `1570` umol/h/kg liver | Table 1 & Table S1 (`25.5` uM, `26.2` nmol/min/g liver); `DrugDatabase.R` |
 | `kcat_3a4_liver`, `kcat_3a4_gut` | `5.59`, `13.0` 1/min (scaled `* 60` to 1/h) | Table S1 (`Vmax / CYP3A4_0`) |
-| `fm_cyp3a4`, `f_si` | `0.527`, `0.5619823` | Table S1 (Ruan et al. 2014; Hanke et al. 2018); `ParameterVector.R` |
+| `fm_cyp3a4`, `f_gut_small_intestine_intracellular` | `0.527`, `0.5619823` | Table S1 (Ruan et al. 2014; Hanke et al. 2018); `ParameterVector.R` |
 | `fa_ret`, `lka` | `0.7829829`, `log(0.9097448)` 1/h | Table S1 (`0.783`, `0.910` 1/h; Lehmann et al. 2023); `ParameterVector.R` |
 | `kdeg_3a4_liver`, `kdeg_3a4_gut` | `0.0192541`, `0.0301368` 1/h (`t1/2 = 36`, `23` h) | Table S1, Fig. S3; `ParameterVector.R` (`log(2)/36`, `log(2)/23`) |
 | `c_cyp3a4_0_liver`, `c_cyp3a4_0_gut` | `6.48`, `0.356` umol/L (`8.42`, `0.363` umol) | Table S1 (Hanke et al. 2018); `ParameterVector.R` |

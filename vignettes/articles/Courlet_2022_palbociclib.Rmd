@@ -93,7 +93,7 @@ The same information is available programmatically via
 | `lmtt` | -- | 122 h | Table 2 |
 | `lemax` | -- | 0.22 | Table 2 |
 | `lec50` (fixed) | -- | 40.1 ng/mL | Table 2; Section 3.2.2 |
-| `lgamma` | -- | 0.13 | Table 2 |
+| `lpow_feedback` | -- | 0.13 | Table 2 |
 | `etalcirc0`, `etalmtt`, `etalemax`, `etalec50` | -- | 35%, 12%, 15%, 93% CV | Table 2 |
 | `expSd_ANC` (additive on log ANC) | -- | 0.31 | Table 2; Section 2.3.2 |
 

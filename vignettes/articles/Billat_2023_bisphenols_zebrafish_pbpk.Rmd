@@ -1,0 +1,509 @@
+---
+title: "Bisphenol A, AF, F, and S zebrafish eleutheroembryo PBPK (Billat 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bisphenol A, AF, F, and S zebrafish eleutheroembryo PBPK (Billat 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+library(tibble)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+ui_bpa <- rxode2::rxode(readModelDb("Billat_2023_bisphenolA_zebrafish_pbpk"))
+ui_bpaf <- rxode2::rxode(readModelDb("Billat_2023_bisphenolAF_zebrafish_pbpk"))
+ui_bpf <- rxode2::rxode(readModelDb("Billat_2023_bisphenolF_zebrafish_pbpk"))
+ui_bps <- rxode2::rxode(readModelDb("Billat_2023_bisphenolS_zebrafish_pbpk"))
+```
+
+* Citation: `r ui_bpa$reference`
+* Description (bisphenol A): `r ui_bpa$description`
+* Article: [Environ Sci Pollut Res Int 2023;30(3):7640-7653](https://doi.org/10.1007/s11356-022-22741-2) ([PMC9894996](https://pmc.ncbi.nlm.nih.gov/articles/PMC9894996/))
+* Correction (Open Choice license notice only): [Environ Sci Pollut Res Int 2023;30(3):7654](https://doi.org/10.1007/s11356-022-22994-x) ([PMC9894944](https://pmc.ncbi.nlm.nih.gov/articles/PMC9894944/))
+
+Billat et al. (2023) developed a whole-body physiologically based pharmacokinetic (PBPK) model for zebrafish (*Danio rerio*) eleutheroembryos from fertilization through 144 hours post-fertilization (hpf), calibrated in GNU MCSim 6.1.0 against literature toxicokinetic data for bisphenol A (BPA) and generalized to three structural analogs -- bisphenol AF (BPAF), bisphenol F (BPF), and bisphenol S (BPS). The package implements each compound as a self-contained model sharing the same 12-compartment zebrafish ontogeny and diffusion structure:
+
+* `Billat_2023_bisphenolA_zebrafish_pbpk` (BPA; primary calibration)
+* `Billat_2023_bisphenolAF_zebrafish_pbpk` (BPAF; generalized analog)
+* `Billat_2023_bisphenolF_zebrafish_pbpk` (BPF; generalized analog)
+* `Billat_2023_bisphenolS_zebrafish_pbpk` (BPS; generalized analog)
+
+# Population
+
+The model was calibrated on pooled whole-embryo and exposure-water concentration measurements compiled from published zebrafish eleutheroembryo toxicokinetic studies (Table S1 of ESM 1). Eligible studies measured internal concentrations in embryos aged `<= 120 hpf` at initial exposure.
+
+* **BPA (9 included studies)**: Brown et al. (2019), Fu et al. (2020a), Gibert et al. (2011), Kim et al. (2020), Moreman et al. (2017), Moreman et al. (2018), Souder and Gorelick (2018), Wu et al. (2017), and Yang et al. (2019), spanning nominal waterborne exposures from 0.438 nM to 50,000 nM, dosing start ages from 0 to 120 hpf, assay temperatures from 26 to 28.5 degC (299.15-301.65 K), and 1 to 60 eleutheroembryos per sample (Saili et al. 2012 was excluded due to bioanalytical uncertainty).
+* **BPAF (1 study)**: Moreman et al. (2017), 297 nM nominal exposure at 3 hpf for 117 h (20 embryos/sample, 28 degC).
+* **BPF (1 calibration study)**: Moreman et al. (2017), 4,990 nM nominal exposure at 3 hpf for 117 h (20 embryos/sample, 28 degC). Gibert et al. (2011) (50,000 nM at 7 hpf for 72 h, 28.5 degC) was excluded from calibration because spine malformations occur above 25 uM and was evaluated separately (Figure 7 and Figure S7).
+* **BPS (3 studies)**: Zhang et al. (2017) (4-120 nM, 500 embryos, 4 hpf for 140 h), Le Fol et al. (2017b) (1,000 nM, 60 embryos, 0 hpf for 96 h), and Moreman et al. (2017) (200,000 nM, 20 embryos, 3 hpf for 117 h), all at 28 degC.
+
+When embryo mass was not reported, Billat et al. harmonized concentrations using a reference eleutheroembryo mass of 0.33 mg (Methods, p. 7641). Because all measurements are destructive pooled samples, no inter-individual variability (IIV) was estimated; residual variability around the geometric mean prediction is modeled as log-normal with geometric standard deviation `sigma` (SI Section 4). The same metadata can be inspected programmatically via `rxode2::rxode(readModelDb("Billat_2023_bisphenolA_zebrafish_pbpk"))$population`.
+
+# Source trace
+
+Every parameter in `ini()` carries an inline source-location comment in `inst/modeldb/specificDrugs/Billat_2023_bisphenol*_zebrafish_pbpk.R`. The table below collects the complete equation and parameter provenance.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(polymer)` (well-wall binding) | ODE (nmol/h) | Main text Eq. 1 (p. 7642); ESM 1 Section 8 MCSim code |
+| `v_k(t)` (organ volumes, Arrhenius-scaled) | Algebraic (uL = mm^3) | Main text Eqs. 3-5 (p. 7642); ESM 1 Section 1 & Section 8 |
+| `f_embryo_dyn` (chorion vs post-hatch flow) | Algebraic (uL/h) | Main text Eqs. 6, 8, 9 (pp. 7642-7643); ESM 1 Section 8 |
+| `d/dt(yolk)`, `d/dt(liver)`, ..., `d/dt(other)` | 10 tissue ODEs (nmol/h) | Main text Eq. 7 (p. 7642); ESM 1 Section 8 |
+| `d/dt(water)` (medium mass balance) | ODE (nmol/h) | ESM 1 Section 8 MCSim code (air volatilization omitted per p. 7644) |
+| `Cc` (`C_embryo_total`) | `(yolk + sum(organs)) / v_embryo_total` | ESM 1 Section 8 MCSim code (nmol/mg wet BW) |
+| `lsf_kp` (BPA / BPAF / BPF / BPS) | `log(0.365)` / `log(1.64e-2)` / `log(1.70)` / `log(0.114)` | Table 1 (BPA) and Table 2 (BPAF, BPF, BPS), MPV column |
+| `lf_embryo` (post-hatch exchange rate) | `log(8.00)` uL/h/mm^2 (estimated BPA; fixed analogs) | Table 1 MPV; Results p. 7650 (fixed to BPA for analogs) |
+| `lf_chorion` (pre-hatch chorion exchange rate) | `log(0.495)` uL/h (estimated BPA; fixed analogs) | Table 1 MPV; Results p. 7650 (fixed to BPA for analogs) |
+| `expSd` (BPA / BPAF / BPF / BPS) | `log(2.76)` / `log(1.07)` / `log(1.14)` / `log(2.36)` | Table 1 & Table 2 `sigma` MPV; SI Section 4 log-normal GSD |
+| `pc_yolk` .. `pc_other` (BPA VIVD priors) | 418, 81.1, 43.5, 64.7, 64.7, 45.9, 73.8, 64.7, 45.9, 66.9 | ESM 1 Table S3 (VIVD QSAR model) |
+| `pc_yolk` .. `pc_other` (BPAF VIVD priors) | 5640, 1130, 600, 897, 897, 632, 1020, 897, 632, 929 | ESM 1 Table S6 (BPAF column, VIVD QSAR) |
+| `pc_yolk` .. `pc_other` (BPF VIVD priors) | 162, 31.5, 17.1, 25.3, 25.3, 18.1, 28.8, 25.3, 18.1, 26.0 | ESM 1 Table S6 (BPF column, VIVD QSAR) |
+| `pc_yolk` .. `pc_other` (BPS VIVD priors) | 8.80, 2.22, 1.45, 1.93, 1.93, 1.64, 2.17, 1.93, 1.64, 1.81 | ESM 1 Table S6 (BPS column, VIVD QSAR) |
+| `pc_polymer`, `f_polymer` | `1e-6` mm (low-binding; `1.74e-3` plastic), `1000` uL/h/mm^2 | ESM 1 Table S3 & Table S5 |
+| `temp_arrhenius`, `temp_ref` | `6930` K, `298.15` K (25 degC) | ESM 1 Section 1, Table S2, Section 8 MCSim code |
+| `v_embryo_init`, `v_embryo_120`, `v_yolk_init` | `0.005`, `0.371`, `0.207` uL | ESM 1 Table S2 & Section 8 MCSim code (Simeon et al. 2020) |
+| `k_yolk_decay` | `0.000313 * 60 = 0.01878` 1/h | ESM 1 Section 8 MCSim code (`0.000313*60`) |
+| `tdelay_growth_liver` .. `tdelay_growth_other` (9 organs) | 16, 10, 48, 11, 9, 30, 24, 60, 0 h | ESM 1 Table S2 & Section 8 MCSim code |
+| `k_growth_liver` .. `k_growth_other` (9 organs) | `60 * c(5.29509e-6, 2.2779e-5, 1.82294e-5, 1.20414e-5, 2.22253e-6, 3.01003e-6, 1.3672e-5, 5.07074e-5, 3.92738e-5)` 1/h | ESM 1 Section 8 MCSim code (Simeon et al. 2020) |
+| `v_water`, `d_well`, `n_embryo`, `t_hatch`, `t_fec` | `2000` uL, `20` mm, `1`, `48` h, `0` h | ESM 1 Section 5 (OECD FET 24-well plate) & Section 8 |
+
+# Simulation setup and mass-balance verification
+
+In the OECD FET 24-well plate protocol (SI Section 5), one eleutheroembryo is placed in 2 mL (`v_water = 2000` uL) of exposure medium in a low-binding well (`d_well = 20` mm, `pc_polymer = 1e-6` mm). A nominal `1 uM` (`1e-3 nmol/uL`) waterborne concentration corresponds to an initial bolus dose of `2 nmol` into `water` at the age of dosing (`time = age_hpf`). Because `BODYTEMP` is a continuous covariate (default `28 degC` = `301.15 K` per the MCSim code), the helper below builds clean dosing-plus-observation event tables on the `water` ODE compartment and runs deterministic typical-value solves (`sigma = NA`).
+
+```{r sim-helpers}
+make_exposure_events <- function(dose_uM, t_dose, t_end, step = 0.25,
+                                 bodytemp = 28, v_water_uL = 2000,
+                                 id = 1L, label = "scenario") {
+  obs_times <- sort(unique(c(t_dose, seq(t_dose, t_end, by = step), t_end)))
+  dose_amt <- dose_uM * 1e-3 * v_water_uL  # uM * 1e-3 (nmol/uL) * uL = nmol
+  dose_row <- tibble::tibble(
+    id = as.integer(id),
+    time = as.numeric(t_dose),
+    amt = dose_amt,
+    evid = 1L,
+    cmt = "water",
+    BODYTEMP = bodytemp,
+    treatment = label
+  )
+  obs_rows <- tibble::tibble(
+    id = as.integer(id),
+    time = obs_times,
+    amt = 0,
+    evid = 0L,
+    cmt = "water",
+    BODYTEMP = bodytemp,
+    treatment = label
+  )
+  dplyr::bind_rows(dose_row, obs_rows)
+}
+
+solve_pbpk <- function(ui, events, params = NULL, keep_cols = "treatment") {
+  args <- list(
+    object = ui,
+    events = events,
+    addDosing = FALSE,
+    sigma = NA,
+    keep = keep_cols,
+    rtol = 1e-8,
+    atol = 1e-10
+  )
+  if (!is.null(params)) {
+    args$params <- params
+  }
+  sim <- do.call(rxode2::rxSolve, args) |> as.data.frame()
+  if (is.null(sim$id)) {
+    sim$id <- unique(events$id)[1L]
+  }
+  stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+  sim
+}
+```
+
+Before replicating the published figures, we verify two structural invariants: (1) total mass balance (`water + polymer + sum(all 10 tissues) == initial dose`) across all four compounds, and (2) exact normalization of the 9 organ growth fractions at 120 hpf at the 25 degC calibration temperature (`v_embryo = 0.371 + 0.005 = 0.376 uL`).
+
+```{r structural-checks}
+# 1. Mass balance check across BPA, BPAF, BPF, BPS (1 uM = 2 nmol in 2 mL at 1 hpf)
+ev_check <- make_exposure_events(dose_uM = 1, t_dose = 1, t_end = 120, step = 0.5,
+                                 bodytemp = 28, id = 1L, label = "1 uM")
+models_list <- list(BPA = ui_bpa, BPAF = ui_bpaf, BPF = ui_bpf, BPS = ui_bps)
+state_cols <- c("water", "polymer", "yolk", "liver", "gut", "muscle",
+                "bone", "eye", "brain", "heart", "skin", "other")
+
+mb_summary <- lapply(names(models_list), function(nm) {
+  s <- solve_pbpk(models_list[[nm]], ev_check)
+  tot_mass <- rowSums(s[, state_cols])
+  tibble::tibble(
+    Molecule = nm,
+    Initial_dose_nmol = 2.0,
+    Max_abs_mass_err_nmol = max(abs(tot_mass - 2.0)),
+    Water_retained_pct_120h = 100 * tail(s$water, 1) / 2.0
+  )
+}) |> dplyr::bind_rows()
+
+stopifnot(all(mb_summary$Max_abs_mass_err_nmol < 1e-8))
+
+# 2. Organ growth calibration check at 25 degC, 120 hpf
+ev_25c <- make_exposure_events(dose_uM = 1, t_dose = 1, t_end = 120, step = 1,
+                               bodytemp = 25, id = 1L, label = "25C")
+sim_25c <- solve_pbpk(ui_bpa, ev_25c)
+v_emb_120 <- sim_25c$v_embryo[nrow(sim_25c)]
+stopifnot(abs(v_emb_120 - (0.371 + 0.005)) < 1e-5)
+
+mb_summary |>
+  dplyr::rename(
+    "Initial dose (nmol)" = Initial_dose_nmol,
+    "Max mass-balance error (nmol)" = Max_abs_mass_err_nmol,
+    "Water retained at 120 hpf (%)" = Water_retained_pct_120h
+  ) |>
+  knitr::kable(
+    digits = c(0, 1, 12, 2),
+    caption = "Mass-balance verification across all four bisphenol PBPK models (1 uM in 2 mL, 1-120 hpf, 28 degC)."
+  )
+```
+
+# Replicate published figures
+
+## Figure 4 -- BPA kinetic profiles across literature protocols
+
+Figure 4 of Billat et al. (2023) compares simulated whole-body BPA concentration (`nmol/mg BW`) against kinetic time-series datasets with at least three sampling points: 10 uM and 20 uM dosed at 120 hpf (Kim et al. 2020, 3 h exposure at 28 degC) and 50 uM dosed at 7 hpf (Gibert et al. 2011, 72 h exposure at 28.5 degC).
+
+```{r figure-4}
+# Replicates Figure 4 of Billat et al. (2023): BPA 10 uM @ 120 hpf, 20 uM @ 120 hpf, 50 uM @ 7 hpf
+ev_fig4 <- dplyr::bind_rows(
+  make_exposure_events(10, t_dose = 120, t_end = 123, step = 0.05, bodytemp = 28.0,
+                       id = 1L, label = "BPA, 10 uM at 120 hpf"),
+  make_exposure_events(20, t_dose = 120, t_end = 123, step = 0.05, bodytemp = 28.0,
+                       id = 2L, label = "BPA, 20 uM at 120 hpf"),
+  make_exposure_events(50, t_dose = 7,   t_end = 85,  step = 0.25, bodytemp = 28.5,
+                       id = 3L, label = "BPA, 50 uM at 7 hpf")
+)
+stopifnot(!anyDuplicated(unique(ev_fig4[, c("id", "time", "evid")])))
+
+sim_fig4 <- solve_pbpk(ui_bpa, ev_fig4)
+sim_fig4$treatment <- factor(
+  sim_fig4$treatment,
+  levels = c("BPA, 10 uM at 120 hpf", "BPA, 20 uM at 120 hpf", "BPA, 50 uM at 7 hpf")
+)
+
+# Check against published Figure 4 curve values: ~0.16 (10 uM @ 123h), ~0.32 (20 uM @ 123h), ~2.65 peak (50 uM @ 7h)
+c10_123 <- sim_fig4$Cc[sim_fig4$treatment == "BPA, 10 uM at 120 hpf" & sim_fig4$time == 123]
+c20_123 <- sim_fig4$Cc[sim_fig4$treatment == "BPA, 20 uM at 120 hpf" & sim_fig4$time == 123]
+c50_max <- max(sim_fig4$Cc[sim_fig4$treatment == "BPA, 50 uM at 7 hpf"])
+stopifnot(abs(c10_123 - 0.16) < 0.02, abs(c20_123 - 0.32) < 0.03, abs(c50_max - 2.65) < 0.20)
+
+ggplot(sim_fig4, aes(x = time, y = Cc)) +
+  geom_line(color = "#2C5AA0", linewidth = 0.9) +
+  facet_wrap(~treatment, scales = "free") +
+  labs(
+    x = "Age (hpf)",
+    y = "Whole-body concentration (nmol/mg BW)",
+    title = "Figure 4 -- Simulated BPA toxicokinetic profiles",
+    caption = "Replicates Figure 4 of Billat et al. (2023): 10 uM and 20 uM at 120 hpf (28 degC), and 50 uM at 7 hpf (28.5 degC)."
+  ) +
+  theme_bw()
+```
+
+## Figure 5 -- Age-at-dosing and chorion effects on BPA internal exposure
+
+Figure 5A of Billat et al. (2023) evaluates the impact of developmental age at treatment onset (`1, 12, 24, 48, 72, 96, 120 hpf`) during continuous `1 uM` BPA exposure up to 144 hpf, and Figure 5B compares chorionated (`t_hatch = 48 hpf`), dechorionated at 24 hpf (`t_hatch = 24 hpf`), and non-chorionated (`t_hatch = 0 hpf`) embryos dosed at 1 hpf. Concentrations are displayed in `pmol/mg BW` (`1000 * nmol/mg BW`, corresponding to the numeric scale of Figures 5 and 8 and Tables S9-S10; see Assumptions and deviations).
+
+```{r figure-5}
+# Figure 5A: dosing ages 1, 12, 24, 48, 72, 96, 120 hpf (1 uM BPA, 28 degC)
+ages_hpf <- c(1, 12, 24, 48, 72, 96, 120)
+ev_fig5a <- lapply(seq_along(ages_hpf), function(i) {
+  a <- ages_hpf[i]
+  make_exposure_events(1, t_dose = a, t_end = 144, step = 0.25, bodytemp = 28,
+                       id = i, label = paste0(a, " hpf"))
+}) |> dplyr::bind_rows()
+stopifnot(!anyDuplicated(unique(ev_fig5a[, c("id", "time", "evid")])))
+
+sim_fig5a <- solve_pbpk(ui_bpa, ev_fig5a) |>
+  dplyr::mutate(
+    Cc_pmol_mg = Cc * 1000,
+    age_hpf = as.numeric(sub(" hpf$", "", treatment))
+  )
+
+p5a <- ggplot(sim_fig5a, aes(x = time, y = Cc_pmol_mg, group = treatment)) +
+  geom_vline(xintercept = 48, linetype = "dotted", color = "red") +
+  geom_line(linewidth = 0.7, color = "#222222") +
+  labs(
+    x = "Age of embryo (hpf)",
+    y = "Whole-body concentration (pmol/mg BW)",
+    title = "Figure 5A -- Impact of age at dosing (1 uM BPA)",
+    caption = "Replicates Figure 5A of Billat et al. (2023). Curves from left to right: dosing at 1, 12, 24, 48, 72, 96, and 120 hpf; red dotted line = hatching (48 hpf)."
+  ) +
+  theme_bw()
+print(p5a)
+
+# Figure 5B: chorionation status (chorionated 48 hpf, dechorionated at 24 hpf, non-chorionated 0 hpf)
+ev_chor_base <- make_exposure_events(1, t_dose = 1, t_end = 144, step = 0.25, bodytemp = 28,
+                                     id = 1L, label = "Chorionated")
+sim_5b <- dplyr::bind_rows(
+  solve_pbpk(ui_bpa, ev_chor_base, params = c(t_hatch = 48)) |>
+    dplyr::mutate(status = "Chorionated"),
+  solve_pbpk(ui_bpa, ev_chor_base, params = c(t_hatch = 24)) |>
+    dplyr::mutate(status = "Dechorionated at 24 hpf"),
+  solve_pbpk(ui_bpa, ev_chor_base, params = c(t_hatch = 0)) |>
+    dplyr::mutate(status = "Non-chorionated")
+) |>
+  dplyr::mutate(
+    Cc_pmol_mg = Cc * 1000,
+    status = factor(status, levels = c("Chorionated", "Dechorionated at 24 hpf", "Non-chorionated"))
+  )
+
+# Verify paper claim (p. 7649): <5% difference between chorionated and non-chorionated by ~66 hpf
+c_chor_66 <- sim_5b$Cc_pmol_mg[sim_5b$status == "Chorionated" & sim_5b$time == 66]
+c_non_66 <- sim_5b$Cc_pmol_mg[sim_5b$status == "Non-chorionated" & sim_5b$time == 66]
+stopifnot(abs(c_non_66 / c_chor_66 - 1) < 0.06)
+
+p5b <- ggplot(sim_5b, aes(x = time, y = Cc_pmol_mg, color = status, linetype = status)) +
+  geom_vline(xintercept = 48, color = "red", linewidth = 0.5) +
+  geom_line(linewidth = 0.9) +
+  scale_color_manual(values = c("Chorionated" = "#E41A1C",
+                                "Dechorionated at 24 hpf" = "#33A02C",
+                                "Non-chorionated" = "#377EB8")) +
+  scale_linetype_manual(values = c("Chorionated" = "solid",
+                                   "Dechorionated at 24 hpf" = "dotted",
+                                   "Non-chorionated" = "dashed")) +
+  labs(
+    x = "Age of embryo (hpf)",
+    y = "Whole-body concentration (pmol/mg BW)",
+    color = "Eleutheroembryo",
+    linetype = "Eleutheroembryo",
+    title = "Figure 5B -- Impact of chorion on BPA internal exposure (1 uM at 1 hpf)",
+    caption = "Replicates Figure 5B of Billat et al. (2023). Vertical red line marks natural hatching at 48 hpf."
+  ) +
+  theme_bw()
+print(p5b)
+```
+
+## Figure 8 -- Comparison of BPA, BPAF, BPF, and BPS profiles
+
+Figure 8 of Billat et al. (2023) compares whole-body concentration-time profiles of all four bisphenols during `1 uM` exposure starting at 1 hpf through 120 hpf.
+
+```{r figure-8}
+# Replicates Figure 8 of Billat et al. (2023): BPA, BPAF, BPF, BPS at 1 uM from 1 to 120 hpf
+ev_fig8_one <- make_exposure_events(1, t_dose = 1, t_end = 120, step = 0.1, bodytemp = 28,
+                                    id = 1L, label = "1 uM")
+
+sim_fig8 <- lapply(seq_along(models_list), function(i) {
+  nm <- names(models_list)[i]
+  ev_i <- ev_fig8_one |> dplyr::mutate(id = i, treatment = nm)
+  solve_pbpk(models_list[[nm]], ev_i)
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(
+    Cc_pmol_mg = Cc * 1000,
+    treatment = factor(treatment, levels = c("BPA", "BPAF", "BPF", "BPS"))
+  )
+
+ggplot(sim_fig8, aes(x = time, y = Cc_pmol_mg, color = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.9) +
+  scale_color_manual(values = c(BPA = "#F8766D", BPAF = "#7CAE00", BPF = "#00BFC4", BPS = "#C77CFF")) +
+  scale_linetype_manual(values = c(BPA = "solid", BPAF = "dotted", BPF = "dotdash", BPS = "twodash")) +
+  labs(
+    x = "Age of embryo (hpf)",
+    y = "Whole-body concentration (pmol/mg BW)",
+    color = "Molecule",
+    linetype = "Molecule",
+    title = "Figure 8 -- Predicted internal exposure of BPA, BPAF, BPF, and BPS (1 uM at 1 hpf)",
+    caption = "Replicates Figure 8 of Billat et al. (2023). BPS internal exposure is <2% of BPA/BPAF/BPF."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Comparison against Table S10 (BPA, BPAF, BPF, and BPS)
+
+We compute `Cmax`, `Tmax` (in hpf), and `AUC0-120hpf` using `PKNCA` for all four compounds under the `1 uM` exposure at 1 hpf (28 degC) and compare side-by-side against ESM 1 Table S10 using `nlmixr2lib::ncaComparisonTable()`. Because Table S10 reports `Cmax` and `AUC0-120hpf` on the `pmol/mg BW` numeric scale (1000x `nmol/mg BW`, see Assumptions and deviations), we pass `Cc` in `pmol/mg` to match Table S10's scale and include a pre-dose `time = 0, Cc = 0` row so PKNCA integrates smoothly over `[0, 120]` hpf without warning.
+
+```{r pknca-table-s10}
+stopifnot(!anyNA(sim_fig8$Cc_pmol_mg), all(sim_fig8$Cc_pmol_mg >= -1e-6 * max(sim_fig8$Cc_pmol_mg)))
+
+sim_s10_nca <- sim_fig8 |>
+  dplyr::transmute(
+    id = id,
+    time = time,
+    Cc = pmax(Cc_pmol_mg, 0),
+    treatment = as.character(treatment)
+  )
+
+# Guarantee time = 0 (pre-dose fertilization anchor, Cc = 0) per (id, treatment)
+sim_s10_nca <- dplyr::bind_rows(
+  sim_s10_nca,
+  sim_s10_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_s10 <- sim_s10_nca |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = 2.0)
+
+conc_s10 <- PKNCA::PKNCAconc(
+  sim_s10_nca,
+  Cc ~ time | treatment + id,
+  concu = "pmol/mg",
+  timeu = "h"
+)
+dose_obj_s10 <- PKNCA::PKNCAdose(
+  dose_s10,
+  amt ~ time | treatment + id,
+  doseu = "nmol"
+)
+intervals_s10 <- data.frame(
+  start = 0,
+  end = 120,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+nca_s10 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_s10, dose_obj_s10, intervals = intervals_s10))
+
+published_s10 <- tibble::tribble(
+  ~treatment, ~cmax,  ~tmax, ~auclast,
+  "BPA",      64.5,   49.3,  4910,
+  "BPAF",     50.1,   37.9,  3550,
+  "BPF",      86.2,   47.6,  7540,
+  "BPS",      0.972,  3.50,  55.8
+)
+
+cmp_s10 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_s10,
+  reference = published_s10,
+  by = "treatment",
+  units = c(cmax = "pmol/mg", auclast = "pmol*h/mg", tmax = "h"),
+  tolerance_pct = 20
+)
+
+# Assert Cmax and AUC0-120hpf agree with Table S10 within 5% across all four bisphenols
+s10_res_df <- as.data.frame(nca_s10$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::left_join(
+    tidyr::pivot_longer(published_s10, c(cmax, auclast), names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES - ref) / ref)
+stopifnot(nrow(s10_res_df) == 8L, all(abs(s10_res_df$pct_diff) < 5))
+
+knitr::kable(
+  cmp_s10,
+  caption = "Simulated vs. published (ESM 1 Table S10) toxicokinetic exposure parameters for 1 uM BPA, BPAF, BPF, and BPS dosed at 1 hpf (28 degC). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+All four compounds reproduce Table S10's `Cmax` and `AUC0-120hpf` within **0.1% to 3.9%** (BPA: -3.3% / -0.2%; BPAF: -2.3% / -2.6%; BPF: +0.1% / -3.9%; BPS: +0.2% / +0.1%). Two minor `Tmax` differences occur near the 48 hpf hatching discontinuity: for BPA the pre-hatch hump at 41.0 hpf (`62.4 pmol/mg`) is 0.7% taller than the post-hatch hump at 49.5 hpf (`61.9 pmol/mg`) at 28 degC (at 27.5 degC the post-hatch peak at 49.5 hpf wins, matching Table S10's 49.3 hpf), and for BPF the post-hatch flow increase shifts the simulated peak to 55.2 hpf versus 47.6 hpf in Figure 8.
+
+## Comparison against Table S9 (BPA age-at-dosing effect)
+
+We also validate the BPA age-at-dosing series (`1, 12, 24, 48, 72, 96, 120 hpf`, 1 uM up to 144 hpf) against ESM 1 Table S9 using `PKNCA` on time post-dose (`time_post_dose = time - age_hpf`).
+
+```{r pknca-table-s9}
+sim_s9_nca <- sim_fig5a |>
+  dplyr::transmute(
+    id = id,
+    time = time - age_hpf,
+    Cc = pmax(Cc_pmol_mg, 0),
+    treatment = treatment
+  ) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_s9 <- sim_s9_nca |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = 2.0)
+
+conc_s9 <- PKNCA::PKNCAconc(
+  sim_s9_nca,
+  Cc ~ time | treatment + id,
+  concu = "pmol/mg",
+  timeu = "h"
+)
+dose_obj_s9 <- PKNCA::PKNCAdose(
+  dose_s9,
+  amt ~ time | treatment + id,
+  doseu = "nmol"
+)
+intervals_s9 <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE
+)
+nca_s9 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_s9, dose_obj_s9, intervals = intervals_s9))
+
+published_s9 <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax,
+  "1 hpf",    61.2,  39.5,
+  "12 hpf",   68.9,  38.9,
+  "24 hpf",   45.2,  33.5,
+  "48 hpf",   39.2,  16.3,
+  "72 hpf",   27.3,  18.3,
+  "96 hpf",   23.0,  20.0,
+  "120 hpf",  21.4,  22.0
+)
+
+cmp_s9 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_s9,
+  reference = published_s9,
+  by = "treatment",
+  units = c(cmax = "pmol/mg", tmax = "h"),
+  tolerance_pct = 20
+)
+
+# Assert all rows except the Table S9 12-hpf Cmax typo (printed 68.9 vs Figure 5A ~51.5) agree within 6%
+s9_res_df <- as.data.frame(nca_s9$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax")) |>
+  dplyr::left_join(
+    tidyr::pivot_longer(published_s9, c(cmax, tmax), names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES - ref) / ref) |>
+  dplyr::filter(!(treatment == "12 hpf" & PPTESTCD == "cmax"))
+stopifnot(nrow(s9_res_df) == 13L, all(abs(s9_res_df$pct_diff) < 7))
+
+knitr::kable(
+  cmp_s9,
+  caption = "Simulated vs. published (ESM 1 Table S9) BPA age-at-dosing exposure metrics (1 uM BPA, 28 degC). * differs from reference by >20% (note Table S9 prints 68.9 for 12 hpf Cmax, whereas Figure 5A peaks at ~51.5).",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Every age-at-dosing metric in Table S9 agrees within **1% to 6%** except the single `12 hpf` `Cmax` cell, where Table S9 prints `68.9` despite Figure 5A showing the 12 hpf curve peaking around `51.5` (below the 1 hpf peak of `61.2`), closely matching our simulated `52.9 pmol/mg`.
+
+# Assumptions and deviations
+
+* **Differences between the paper text, tables, and the published MCSim code (ESM 1 Section 8)**:
+  * *Per-organ exchange flow*: Main text Equation 7 and the MCSim code comment (`# Organ flow (V_i / V_embryo_total ~ S_i / S_embryo_total)`) specify `F_i = F_embryo_dyn * V_i / V_embryo_total`, whereas the pasted MCSim statements omit the `/ V_embryo_total` denominator. Omitting the denominator cuts BPA `Cmax` by more than twofold (`31.5` vs `61.2-64.5`); the Equation 7 form with `/ V_embryo_total` is implemented and reproduces Figures 4, 5, and 8 and Tables S9-S10.
+  * *Brain and heart growth rates and yolk decay constant*: ESM 1 Table S2 prints `kg_brain = 1.33e-3 /h` and `kg_heart = 1.81e-3 /h` (10-fold larger than the MCSim code) and `Kd_yolk = 3.13e-4 /h` (missing the `60 min/h` conversion from Simeon et al. 2020). The published MCSim code values (`60 * 2.22253e-6`, `60 * 3.01003e-6`, and `60 * 0.000313`) are used; at 25 degC and 120 hpf they make the nine organ volume fractions sum to `0.9999994` (exact unity), whereas Table S2 sums to `1.305`.
+  * *Table S8 BPAF corrected partition coefficients*: ESM 1 Table S8 prints BPAF corrected partition coefficients (e.g., `yolk / water = 1300`) roughly 14-fold higher than `Table S6 x Table 2 fpc` (`5640 * 0.0164 = 92.5`). Following the MCSim `Initialize` block (scaling Table S6 VIVD priors dynamically by the calibrated `sf_kp` from Table 2) reproduces BPAF Figure 8 and Table S10 within 2.6%, whereas Table S8's `1300` yields a 4.5-fold overprediction (`Cmax = 228.6`).
+  * *Table S9 12-hpf `Cmax` typo*: ESM 1 Table S9 prints `68.9` for 12 hpf BPA dosing, whereas Figure 5A plots the 12 hpf peak at approximately `51.5` (below the 1 hpf peak of `61.2`). The model yields `52.9`, matching Figure 5A.
+  * *Polymer partition coefficient units*: Main text prose beneath Equation 1 prints `P_pw` in `mm^-1`; dimensional analysis of Equation 1 (`F_polymer * (S_pw * C_water - Q_polymer / P_pw)`) and the MCSim code (`K_plastic = F_plastic / (P_pw * S_p_w)`) shows `P_pw` has units of `mm`.
+* **Concentration unit label on 1 uM figures and Tables S9-S10**: Dimensional analysis of the ODE system (`Q` in `nmol`, `V` in `mm^3 = uL`, tissue density `1 mg/mm^3`) yields whole-body concentrations in `nmol/mg BW`, which matches Figure 4 quantitatively at 10, 20, and 50 uM (`0.16`, `0.32`, and `2.65 nmol/mg BW`). In Figures 5 and 8 and Tables S9-S10 (all for `1 uM` = `1e-3 nmol/uL` exposure), the reported numbers (`61.2`, `64.5`, `50.1`, `86.2`, `0.972`) correspond numerically to `pmol/mg BW` (= `nmol/g BW`, 1000x `nmol/mg BW`) despite the printed `nmol/mg BW` axis/table header. The packaged models preserve the dimensionally consistent `nmol/mg` output matching Figure 4 and the MCSim code.
+* **Experimental temperature**: SI Section 5 mentions `26 degC` for the OECD FET scenario, whereas the MCSim code default is `28 degC` (`301.15 K`, matching the majority of Table S1 studies). `BODYTEMP` is exposed as a continuous covariate in `degC` so users can simulate any assay temperature; validation simulations above use `28 degC` (reproducing Tables S9 and S10 within 0.1-6%).
+* **Simplifications in the final parsimonious model**: Following Table S7 and Results (pp. 7644-7645), air volatilization (Equation 2; Henry's constants `<= 5.7e-10 atm m^3/mol`), hepatic metabolism (Equations 10-12), and uptake saturation (Equations 13-14) are omitted from the four packaged final models. An exploratory saturation-uptake fit on the excluded high-dose BPF dataset (Gibert et al. 2011, 50 uM) estimated `Sat50 = 19.0 uM` (Figure S7).
+* **Zero-volume organ guard**: Before organ growth onset (`t < tau_k + t_fec`, `v_k = 0`), per-organ flow and concentration are set to `0` rather than the MCSim `1e-12` placeholder so that nonexistent organs accumulate zero mass and mass balance holds to `< 1e-8 nmol`.
+* **Compartment naming**: The paper's `skeleton`, `eyes`, and `others` compartments are mapped to canonical `bone` and `other` and paper-specific `eye` (`water`, `polymer`, `yolk`, `eye` declared in `paper_specific_compartments`).
+* **Erratum verification**: The published correction (PMC9894944, PMID 36085227, doi:10.1007/s11356-022-22994-x) was checked and contains only an Open Choice Creative Commons license update with no changes to model equations or parameters.

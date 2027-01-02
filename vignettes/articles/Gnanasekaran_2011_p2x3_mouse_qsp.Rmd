@@ -1,0 +1,434 @@
+---
+title: "P2X3 receptor gating after cholesterol depletion (Gnanasekaran 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{P2X3 receptor gating after cholesterol depletion (Gnanasekaran 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gnanasekaran_2011_p2x3_mouse_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gnanasekaran_2011_p2x3_mouse_qsp"))$description`
+* Article: <https://doi.org/10.1186/1744-8069-7-77> (open access)
+
+Gnanasekaran and colleagues studied P2X3 receptors, the ATP-gated ion channels
+of trigeminal sensory neurons, in wild-type mice and in knock-in mice carrying
+the CaV2.1 R192Q mutation of familial hemiplegic migraine type 1. Depleting
+membrane cholesterol with methyl-beta-cyclodextrin (MbCD) disrupts lipid rafts.
+After MbCD, the current evoked by the selective agonist alpha,beta-methylene ATP
+(alpha,beta-meATP) was about 30% smaller in wild-type neurons. Its slow
+component decayed faster and it recovered less after 30 s. Onset and fast
+decay were unchanged.
+
+To interpret these changes the authors used the cyclic Markov model of P2X3
+operation of Sokolova et al. (2006), with the rate constants re-optimised by
+hand for mouse trigeminal neurons (Table 1, Figure 5A). There are ten
+receptor states. The resting branch runs R, AR, A2R, A3R and then the open
+state A3Ro. The desensitized branch runs D, AD, A2D, A3D and then the rapidly
+desensitized state A3Df. Each step along a branch binds or releases one
+agonist molecule or gates the receptor. Vertical transitions link each resting
+state to its desensitized partner. The fraction of receptors in A3Ro is the
+simulated current. The authors reproduced the MbCD effects by lowering the
+gating constant k4 and raising d5 (A3Ro to A3Df) and n4 (A3Df to A3D). Table 1
+also changes the three unbinding constants n1 to n3 of the desensitized branch.
+The packaged model holds both columns of Table 1 and selects one with the
+`TRT_MBCD` covariate.
+
+# Population
+
+The model describes wild-type mouse trigeminal ganglion neurons in primary
+culture under whole-cell voltage clamp at -60 mV. alpha,beta-meATP (10 uM) was
+applied for 2 s by a rapid solution changer, and recovery was tested with a
+second pulse 30 s later. For MbCD the cells were incubated in 10 mM for 30 min
+first. The model's rate constants were tuned by hand to reproduce the
+wild-type recordings (Figures 3 and 4; 7 to 33 cells per measure). Knock-in
+neurons changed in the same way after MbCD, so only the wild-type currents were
+simulated. There is no between-cell variability and no residual error in the
+model.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Reaction scheme (10 states, arrow directions) | R-AR-A2R-A3R-A3Ro / D-AD-A2D-A3D-A3Df | Figure 5A and legend; Methods "Kinetic modeling" |
+| `kon_resting_monoliganded`, `kon_resting_diliganded`, `kon_resting_triliganded` | 24000, 16000, 8000 mM^-1 s^-1 | Table 1 |
+| `koff_resting_monoliganded`, `koff_resting_diliganded`, `koff_resting_triliganded` | 15, 30, 45 s^-1 | Table 1 |
+| `kopen_channel` / `kopen_channel_mbcd` | 75 / 40 s^-1 | Table 1 (Control / + MbCD) |
+| `kclose_channel` | 10 s^-1 | Table 1 |
+| `kon_desensitized_monoliganded`, `kon_desensitized_diliganded`, `kon_desensitized_triliganded` | 24000, 16000, 8000 mM^-1 s^-1 | Table 1 |
+| `koff_desensitized_monoliganded` / `koff_desensitized_monoliganded_mbcd` | 0.01 / 0.019 s^-1 | Table 1 |
+| `koff_desensitized_diliganded` / `koff_desensitized_diliganded_mbcd` | 0.02 / 0.038 s^-1 | Table 1 |
+| `koff_desensitized_triliganded` / `koff_desensitized_triliganded_mbcd` | 0.03 / 0.057 s^-1 | Table 1 |
+| `k_desensitized_slow_fast` | 0.001 s^-1 | Table 1 |
+| `k_desensitized_fast_slow` / `k_desensitized_fast_slow_mbcd` | 0.44 / 0.68 s^-1 | Table 1 |
+| `kdesensitization_unliganded` to `kdesensitization_triliganded` (paper d1-d4) | 1e-5, 0.12, 1e-5, 1e-5 s^-1 | Table 1 |
+| `kdesensitization_open` / `kdesensitization_open_mbcd` (paper d5) | 9.0 / 13.0 s^-1 | Table 1 |
+| `kresensitization_unliganded` to `kresensitization_open` (paper r1-r5) | 10, 1e-5, 1e-5, 1e-5, 1.1 s^-1 | Table 1 |
+| Direction of d (down) and r (up) | d5 = A3Ro to A3Df; n4 = A3Df to A3D | Figure 5A; Results text on d5 and n4 |
+| Agonist input | 0.01 mM (10 uM) for 2 s, paired pulses 30 s apart | Methods "Drug application"; Figure 5B-C |
+| Initial state | all receptors in R | Figure 5A legend (resting state R) |
+| Output | `fopen` = A3Ro | Figure 5B-C ("fraction of active receptors") |
+
+# Simulation of the paired-pulse protocol
+
+Figure 5B-C shows two 2-s pulses of 10 uM alpha,beta-meATP with a 30-s gap
+between them. The second pulse therefore starts at 32 s. The agonist is the
+time-varying covariate `CONC_ABMEATP_MM`, with a record at every switching
+time so that the last-observation-carried-forward rule puts each step exactly
+on the switch.
+
+```{r simulate}
+mod <- readModelDb("Gnanasekaran_2011_p2x3_mouse_qsp")
+
+pulse_conc <- 0.01 # mM (10 uM)
+pulse_dur <- 2 # s
+pulse2_start <- pulse_dur + 30 # s
+
+make_events <- function(trt, id) {
+  times <- sort(unique(c(
+    seq(0, pulse_dur, by = 0.001),
+    seq(pulse_dur, pulse2_start, by = 0.05),
+    seq(pulse2_start, pulse2_start + 4, by = 0.001)
+  )))
+  data.frame(
+    id = id,
+    time = times,
+    evid = 0L,
+    cmt = "rec_a3ro",
+    CONC_ABMEATP_MM = ifelse(
+      (times < pulse_dur) | (times >= pulse2_start & times < pulse2_start + pulse_dur),
+      pulse_conc,
+      0
+    ),
+    TRT_MBCD = trt
+  )
+}
+
+events <- rbind(make_events(0L, 1L), make_events(1L, 2L))
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  covsInterpolation = "locf",
+  atol = 1e-12,
+  rtol = 1e-10,
+  returnType = "data.frame"
+) |>
+  mutate(condition = ifelse(id == 1, "Control", "+ MbCD"))
+
+state_cols <- c(
+  "rec_r", "rec_ar", "rec_a2r", "rec_a3r", "rec_a3ro",
+  "rec_d", "rec_ad", "rec_a2d", "rec_a3d", "rec_a3df"
+)
+stopifnot(!anyNA(sim[, c("fopen", state_cols)]))
+```
+
+## Figure 5B-C: simulated currents
+
+```{r figure5, fig.cap = "Replicates Figure 5B-C of Gnanasekaran 2011: open fraction during two 2-s pulses of 10 uM alpha,beta-meATP 30 s apart (time axis broken between the pulses). Downward deflection as in the paper's inward-current convention."}
+sim_plot <- sim |>
+  filter(time <= 4 | time >= pulse2_start) |>
+  mutate(
+    pulse = ifelse(time < pulse2_start, "First pulse", "Second pulse (30 s later)"),
+    t_pulse = ifelse(time < pulse2_start, time, time - pulse2_start),
+    condition = factor(condition, levels = c("Control", "+ MbCD"))
+  )
+
+ggplot(sim_plot, aes(t_pulse, -fopen, colour = condition)) +
+  geom_line() +
+  annotate("rect", xmin = 0, xmax = pulse_dur, ymin = 0.02, ymax = 0.04, alpha = 0.3) +
+  facet_grid(condition ~ pulse) +
+  labs(
+    x = "Time from pulse onset (s)",
+    y = "Fraction of receptors open (inverted)",
+    colour = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+# Comparison against the published response properties
+
+The paper reports the simulated recovery for the control condition in the
+Figure 5B legend (24%). The other experimental properties come from the text
+(about 30% fall in wild-type peak amplitude after MbCD) and from the Figure 4
+wild-type bar charts, read by the maintainers to the nearest gridline-fraction.
+They are measurements on neurons, not model output. The authors tuned the
+rate constants to them by hand, so close but not exact agreement is expected.
+
+The simulated properties are computed the same way the paper analysed its
+recordings (Methods "Data analysis"):
+
+* Onset: the 10-90% rise time of the first response.
+* Decay: a biexponential fit (no offset) from the peak to the end of the 2-s
+  pulse, giving tau_fast and tau_slow.
+* Recovery: the second peak as a percentage of the first.
+
+```{r metrics}
+fit_biexp <- function(t, y) {
+  sse <- function(q) {
+    sum((y - (q[1] * exp(-t / exp(q[2])) + q[3] * exp(-t / exp(q[4]))))^2)
+  }
+  o <- stats::optim(c(0.4, log(0.1), 0.1, log(2)), sse, control = list(maxit = 5000, reltol = 1e-14))
+  o <- stats::optim(o$par, sse, method = "BFGS", control = list(maxit = 5000, reltol = 1e-14))
+  c(tau_fast = exp(min(o$par[c(2, 4)])), tau_slow = exp(max(o$par[c(2, 4)])))
+}
+
+response_metrics <- function(d) {
+  p1 <- d[d$time <= pulse_dur, ]
+  i_pk <- which.max(p1$fopen)
+  peak1 <- p1$fopen[i_pk]
+  t_pk <- p1$time[i_pk]
+  rising <- p1[seq_len(i_pk), ]
+  onset_ms <- 1000 * (rising$time[which(rising$fopen >= 0.9 * peak1)[1]] -
+    rising$time[which(rising$fopen >= 0.1 * peak1)[1]])
+  dec <- p1[p1$time >= t_pk, ]
+  taus <- fit_biexp(dec$time - t_pk, dec$fopen)
+  peak2 <- max(d$fopen[d$time >= pulse2_start])
+  data.frame(
+    peak = peak1,
+    onset_ms = onset_ms,
+    tau_fast_ms = 1000 * taus[["tau_fast"]],
+    tau_slow_s = taus[["tau_slow"]],
+    recovery_pct = 100 * peak2 / peak1
+  )
+}
+
+metrics <- sim |>
+  group_by(condition) |>
+  group_modify(~ response_metrics(.x)) |>
+  ungroup()
+
+m_ctl <- metrics[metrics$condition == "Control", ]
+m_mbcd <- metrics[metrics$condition == "+ MbCD", ]
+
+comparison <- data.frame(
+  property = c(
+    "Peak open fraction",
+    "Peak change after MbCD (%)",
+    "Onset, 10-90% rise (ms)",
+    "tau_fast (ms)",
+    "tau_slow (s)",
+    "Recovery after 30 s (%)"
+  ),
+  sim_control = c(
+    m_ctl$peak, NA, m_ctl$onset_ms, m_ctl$tau_fast_ms, m_ctl$tau_slow_s, m_ctl$recovery_pct
+  ),
+  sim_mbcd = c(
+    m_mbcd$peak, 100 * (m_mbcd$peak / m_ctl$peak - 1), m_mbcd$onset_ms,
+    m_mbcd$tau_fast_ms, m_mbcd$tau_slow_s, m_mbcd$recovery_pct
+  ),
+  paper_control = c(
+    "(not reported)", "", "about 47 (Fig. 4A)", "about 103 (Fig. 4B)",
+    "about 1.67 (Fig. 4C)", "24 (Fig. 5B legend; about 24 in Fig. 4D)"
+  ),
+  paper_mbcd = c(
+    "(not reported)", "about -30 (Results text)", "about 54 (Fig. 4A, n.s.)",
+    "about 106 (Fig. 4B, n.s.)", "about 1.24 (Fig. 4C)", "about 19 (Fig. 4D)"
+  )
+)
+
+comparison |>
+  mutate(across(c(sim_control, sim_mbcd), ~ ifelse(is.na(.x), "", formatC(.x, digits = 3, format = "fg")))) |>
+  rename(
+    "Property" = property,
+    "Simulated, control" = sim_control,
+    "Simulated, + MbCD" = sim_mbcd,
+    "Paper, control" = paper_control,
+    "Paper, + MbCD" = paper_mbcd
+  ) |>
+  knitr::kable()
+```
+
+```{r metric-checks}
+stopifnot(
+  # Figure 5B legend: "The amplitude of the second response recovers to 24%".
+  abs(m_ctl$recovery_pct - 24) < 1,
+  # Recovery after MbCD falls to about 19% (Figure 4D).
+  m_mbcd$recovery_pct > 17, m_mbcd$recovery_pct < 21,
+  # About 30% smaller peak after MbCD (Results).
+  m_mbcd$peak / m_ctl$peak > 0.65, m_mbcd$peak / m_ctl$peak < 0.78,
+  # Onset and tau_fast essentially unchanged (Figure 4A-B, not significant).
+  abs(m_mbcd$tau_fast_ms / m_ctl$tau_fast_ms - 1) < 0.05,
+  abs(m_mbcd$onset_ms / m_ctl$onset_ms - 1) < 0.2,
+  # tau_slow faster after MbCD (Figure 4C).
+  m_mbcd$tau_slow_s < 0.8 * m_ctl$tau_slow_s
+)
+```
+
+The simulated recovery for the control condition is 24%, as in the Figure 5B
+legend. MbCD reduces the peak by about 29% and the recovery to about 19%. It
+leaves the onset and tau_fast nearly unchanged and shortens tau_slow by about a
+third. All of this matches the direction and approximate size of the
+experimental changes.
+
+The absolute time constants agree less closely. The simulated onset (about
+37 ms) is a little faster than measured (about 47 ms). The simulated tau_fast
+(about 140 ms) is slower than measured (about 103 ms). The simulated tau_slow
+(about 3 s for control) is longer than the measured 1.67 s, although the
+MbCD/control ratio (0.64) is close to the measured ratio (0.74). Within a 2-s
+pulse a time constant of about 3 s cannot be separated well from the non-zero
+level the current is decaying towards; a biexponential fit with an offset term
+cannot identify it at all. The paper does not report the time constants of its
+simulated traces, so these differences cannot be compared with the authors'
+own fit.
+
+# Mechanistic checks
+
+## Fit-free decay time constants
+
+While the agonist is applied at a constant concentration the model is a linear
+system, dx/dt = K x. Its decay time constants are therefore exactly
+-1/eigenvalue of the rate matrix K, with no curve fit involved. The rate matrix
+is built from the `ini()` values. Its second-slowest mode (about 0.12 s) is
+the fast desensitization that the biexponential fit reports as tau_fast (about
+0.14 s, the fit absorbing some of the neighbouring modes), and MbCD barely
+moves it. The slowest mode falls from about 2.6 s to about 1.7 s with MbCD,
+the same proportional shortening of tau_slow that the recordings show.
+
+```{r eigen}
+p <- rxode2::rxode(mod)$theta
+
+rate_matrix <- function(p, trt, a) {
+  sel <- function(ctl, mb) if (trt == 1) p[[mb]] else p[[ctl]]
+  kopen_channel <- sel("kopen_channel", "kopen_channel_mbcd")
+  koff_desensitized_monoliganded <- sel("koff_desensitized_monoliganded", "koff_desensitized_monoliganded_mbcd")
+  koff_desensitized_diliganded <- sel("koff_desensitized_diliganded", "koff_desensitized_diliganded_mbcd")
+  koff_desensitized_triliganded <- sel("koff_desensitized_triliganded", "koff_desensitized_triliganded_mbcd")
+  k_desensitized_fast_slow <- sel("k_desensitized_fast_slow", "k_desensitized_fast_slow_mbcd")
+  d5 <- sel("kdesensitization_open", "kdesensitization_open_mbcd")
+  st <- c("R", "AR", "A2R", "A3R", "A3Ro", "D", "AD", "A2D", "A3D", "A3Df")
+  kmat <- matrix(0, 10, 10, dimnames = list(st, st))
+  add <- function(m, from, to, rate) {
+    m[to, from] <- m[to, from] + rate
+    m[from, from] <- m[from, from] - rate
+    m
+  }
+  kmat <- add(kmat, "R", "AR", p[["kon_resting_monoliganded"]] * a)
+  kmat <- add(kmat, "AR", "R", p[["koff_resting_monoliganded"]])
+  kmat <- add(kmat, "AR", "A2R", p[["kon_resting_diliganded"]] * a)
+  kmat <- add(kmat, "A2R", "AR", p[["koff_resting_diliganded"]])
+  kmat <- add(kmat, "A2R", "A3R", p[["kon_resting_triliganded"]] * a)
+  kmat <- add(kmat, "A3R", "A2R", p[["koff_resting_triliganded"]])
+  kmat <- add(kmat, "A3R", "A3Ro", kopen_channel)
+  kmat <- add(kmat, "A3Ro", "A3R", p[["kclose_channel"]])
+  kmat <- add(kmat, "D", "AD", p[["kon_desensitized_monoliganded"]] * a)
+  kmat <- add(kmat, "AD", "D", koff_desensitized_monoliganded)
+  kmat <- add(kmat, "AD", "A2D", p[["kon_desensitized_diliganded"]] * a)
+  kmat <- add(kmat, "A2D", "AD", koff_desensitized_diliganded)
+  kmat <- add(kmat, "A2D", "A3D", p[["kon_desensitized_triliganded"]] * a)
+  kmat <- add(kmat, "A3D", "A2D", koff_desensitized_triliganded)
+  kmat <- add(kmat, "A3D", "A3Df", p[["k_desensitized_slow_fast"]])
+  kmat <- add(kmat, "A3Df", "A3D", k_desensitized_fast_slow)
+  kmat <- add(kmat, "R", "D", p[["kdesensitization_unliganded"]])
+  kmat <- add(kmat, "D", "R", p[["kresensitization_unliganded"]])
+  kmat <- add(kmat, "AR", "AD", p[["kdesensitization_monoliganded"]])
+  kmat <- add(kmat, "AD", "AR", p[["kresensitization_monoliganded"]])
+  kmat <- add(kmat, "A2R", "A2D", p[["kdesensitization_diliganded"]])
+  kmat <- add(kmat, "A2D", "A2R", p[["kresensitization_diliganded"]])
+  kmat <- add(kmat, "A3R", "A3D", p[["kdesensitization_triliganded"]])
+  kmat <- add(kmat, "A3D", "A3R", p[["kresensitization_triliganded"]])
+  kmat <- add(kmat, "A3Ro", "A3Df", d5)
+  kmat <- add(kmat, "A3Df", "A3Ro", p[["kresensitization_open"]])
+  kmat
+}
+
+eig_tau <- function(trt) {
+  ev <- Re(eigen(rate_matrix(p, trt, pulse_conc), only.values = TRUE)$values)
+  sort(-1 / ev[ev < -1e-9])
+}
+tau_ctl <- eig_tau(0)
+tau_mbcd <- eig_tau(1)
+
+data.frame(
+  mode = seq_along(tau_ctl),
+  "tau control (s)" = signif(tau_ctl, 3),
+  "tau + MbCD (s)" = signif(tau_mbcd, 3),
+  check.names = FALSE
+) |>
+  knitr::kable()
+```
+
+```{r eigen-checks}
+# Columns of K sum to zero: receptor number is conserved by construction.
+stopifnot(max(abs(colSums(rate_matrix(p, 0, pulse_conc)))) < 1e-9)
+# Exactly one zero eigenvalue (the steady state) and nine decaying modes.
+stopifnot(length(tau_ctl) == 9, length(tau_mbcd) == 9)
+# The ODE solution and the eigen-structure agree on the desensitization mode
+# the biexponential fit calls tau_fast, to within the fit's resolution.
+mode_fast_ctl <- tau_ctl[which.min(abs(tau_ctl - m_ctl$tau_fast_ms / 1000))]
+stopifnot(abs(mode_fast_ctl / (m_ctl$tau_fast_ms / 1000) - 1) < 0.25)
+# MbCD shortens the slowest mode by about a third and leaves the fast
+# desensitization mode within 10%.
+stopifnot(
+  tau_mbcd[9] / tau_ctl[9] > 0.55, tau_mbcd[9] / tau_ctl[9] < 0.75,
+  abs(tau_mbcd[8] / tau_ctl[8] - 1) < 0.1
+)
+```
+
+## Receptor conservation and rest
+
+The ten states hold fractions of the receptor population, so they must sum to
+1 at every time. With no agonist, the receptors must stay at rest, apart from
+the tiny R-to-D equilibrium (d1/r1 = 1e-6).
+
+```{r conservation}
+total <- rowSums(sim[, state_cols])
+stopifnot(max(abs(total - 1)) < 1e-6)
+
+rest_events <- data.frame(
+  id = 1L, time = seq(0, 60, by = 1), evid = 0L, cmt = "rec_a3ro",
+  CONC_ABMEATP_MM = 0, TRT_MBCD = 0L
+)
+rest <- rxode2::rxSolve(mod, events = rest_events, covsInterpolation = "locf", returnType = "data.frame")
+stopifnot(
+  !anyNA(rest$fopen),
+  max(abs(rest$fopen)) < 1e-9,
+  min(rest$rec_r) > 1 - 1e-5
+)
+```
+
+# Assumptions and deviations
+
+* The reaction scheme and arrow directions come from Figure 5A. The forward
+  constants k (top row) and m (bottom row) bind agonist and the reverse
+  constants l and n release it; d goes from a resting to a desensitized state
+  and r back. The Results text confirms this for d5 (A3Ro to A3Df) and n4 (A3Df
+  to A3D), and the units in Table 1 do too: k1-k3 and m1-m3 are second-order.
+* The Table 1 binding constants already carry the statistical factors of three
+  equivalent binding sites (24000 : 16000 : 8000 = 3 : 2 : 1; 15 : 30 : 45 for
+  unbinding). Each step is therefore a single mass-action term, with no extra
+  factors.
+* The paper's d1-d5 and r1-r5 are named `kdesensitization_unliganded`-`kdesensitization_open` and `kresensitization_unliganded`-`kresensitization_open` in the
+  model, because `d1` and `d2` are the package's names for zero-order input
+  durations. The six constants that differ under MbCD carry a `_mbcd` suffix and
+  are selected with `TRT_MBCD`.
+* All 26 rate constants are fixed. They were set by manual optimisation in the
+  authors' own Delphi program, and no uncertainty is reported.
+* Every receptor starts in the resting unbound state R. The paper does not
+  state an initial condition. Before the first pulse the cells sit in
+  agonist-free solution, and the R-D equilibrium without agonist puts only
+  1e-6 of the receptors in D.
+* The second pulse starts 30 s after the end of the first (at 32 s), which is
+  how Figure 5B-C draws the gap. Timing the 30 s from onset to onset gives
+  recoveries of 24.1% (control) and 18.1% (MbCD), which also agree with the
+  paper.
+* The agonist is a square wave of 10 uM. The rapid solution changer's own
+  exchange time is not modelled, and the paper does not model it either.
+* Only wild-type neurons were simulated by the authors. The knock-in neurons
+  have no rate-constant set of their own.
+* The Figure 4 values in the comparison table were read from the bar charts by
+  the maintainers. The Figure 4C axis is labelled "ms", but the bar heights
+  (1.0-1.7) and the text make clear that tau_slow is in seconds.
+* No erratum or correction to this article was found (Europe PMC
+  comment/correction links and erratum search, checked 2026-12-30).

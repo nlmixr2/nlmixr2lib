@@ -112,9 +112,9 @@ mechanistic synergy"). The model encodes this as a discrete switch at
 | TOB cut                  | `tob_cut`         | 1.15     | mg/L         | Table 1 |
 | Kmax,TOB,SS              | `lkkill_tob_ss`    | 4.69     | 1/h          | Table 1 (also pop 3 per fn e) |
 | Kmax,TOB,RI              | `lkkill_tob_ri`    | 0.992    | 1/h          | Table 1 |
-| KC50,SS,TOB              | `lkc50_ss_tob`    | 0.156    | mg/L         | Table 1 |
-| KC50,RI,TOB              | `lkc50_ri_tob`    | 0.316    | mg/L         | Table 1 |
-| KC50,IR,TOB              | `lkc50_ir_tob`    | 27.7     | mg/L         | Table 1 |
+| KC50,SS,TOB              | `lkc50_ss_tobramycin`    | 0.156    | mg/L         | Table 1 |
+| KC50,RI,TOB              | `lkc50_ri_tobramycin`    | 0.316    | mg/L         | Table 1 |
+| KC50,IR,TOB              | `lkc50_ir_tobramycin`    | 27.7     | mg/L         | Table 1 |
 | SD CFU                   | `addSd`           | 0.304    | log10 CFU/mL | Table 1 |
 
 Compartment and observation conventions:

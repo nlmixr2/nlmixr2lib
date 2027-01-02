@@ -59,7 +59,7 @@ Tong_2026_vancomycin_thomson <- function() {
         "the unit-converted creatinine clearance, not a BSA-normalized eGFR. This model file takes",
         "CRCL directly in mL/min, which is the scale the 66 mL/min centring value and the 150 mL/min",
         "cap are expressed on, so no conversion is applied here. Stored under the canonical CRCL",
-        "column per inst/references/covariate-columns.md, which accepts raw un-normalized mL/min when",
+        "column per data-raw/registers/covariates/, which accepts raw un-normalized mL/min when",
         "the source does not BSA-normalize (same convention as Goti_2018_vancomycin.R and",
         "Delattre_2010_amikacin.R). Tong 2026 Table 1 reports serum creatinine (median 0.90 mg/dL)",
         "rather than creatinine clearance for this cohort.",
@@ -122,7 +122,7 @@ Tong_2026_vancomycin_thomson <- function() {
     # function of creatinine clearance centred at 66 mL/min:
     #   TVCL = THETA(1) * (1 + THETA(3) * (CRCLcapped - 66))
     # so the coefficient is a fractional change in CL per mL/min of CrCL.
-    e_crcl_cl <- fixed(0.0154); label("Fractional change in CL per mL/min of CRCL above 66 mL/min (1/(mL/min))")
+    cov_crcl_cl <- fixed(0.0154); label("Fractional change in CL per mL/min of CRCL above 66 mL/min (1/(mL/min))")
     # $THETA(3) 0.0154 FIX (TH_CRCL); Table S1 slope in "(1 + 0.0154 * (CRCLi-66))"
     crcl_ref  <- fixed(66);     label("Centring value for the linear CRCL effect on CL (mL/min)")
     # Hardcoded 66 in TVCL = THETA(1) * (1 + TH_CRCL * (CRCLcapped - 66))
@@ -174,16 +174,16 @@ Tong_2026_vancomycin_thomson <- function() {
 
     # 2. Individual PK parameters. Note the linear (not power) CRCL effect and
     #    that both volumes are per-kg coefficients multiplied by WT directly.
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (crcl_capped - crcl_ref))
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (crcl_capped - crcl_ref))
     vc <- exp(lvc + etalvc) * WT
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp) * WT
 
     # Total elimination clearance, CLTOT = CL + CL_HEMO.
-    cltot <- cl + cl_hemo
+    cl_total <- cl + cl_hemo
 
     # 3. Micro-constants.
-    kel <- cltot / vc
+    kel <- cl_total / vc
     k12 <- q / vc
     k21 <- q / vp
 

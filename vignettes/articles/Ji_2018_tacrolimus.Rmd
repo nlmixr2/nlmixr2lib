@@ -66,10 +66,10 @@ The table below collects the entries in one place.
 | `lka` (ka, fixed) | 4.48 1/h | Methods + Table 2; literature value from references 14, 15 |
 | `lcl` (CL/F at POD = 1, recipient nonexpresser) | 6.33 L/h | Table 2, CL/F row (RSE 16%, bootstrap 4.48-8.06) |
 | `lvc` (V/F at POD = 1) | 465 L | Table 2, V/F row (RSE 11%, bootstrap 384-560) |
-| `e_pod_cl` (POD power exponent on CL/F) | 0.257 | Table 2, POD on CL/F row (RSE 30%, bootstrap 0.141-0.411) |
-| `e_pod_vc` (POD power exponent on V/F) | 0.322 | Table 2, POD on V/F row (RSE 16%, bootstrap 0.233-0.409) |
-| `e_rede_cl` (REDE multiplicative factor on CL/F) | 2.314 | Table 2, CYP3A5 genotype REDE row (RSE 12%, bootstrap 1.907-2.742) |
-| `e_redn_cl` (REDN multiplicative factor on CL/F) | 1.523 | Table 2, CYP3A5 genotype REDN row (RSE 32%, bootstrap 1.201-1.923) |
+| `cov_pod_cl` (POD power exponent on CL/F) | 0.257 | Table 2, POD on CL/F row (RSE 30%, bootstrap 0.141-0.411) |
+| `cov_pod_vc` (POD power exponent on V/F) | 0.322 | Table 2, POD on V/F row (RSE 16%, bootstrap 0.233-0.409) |
+| `cov_rede_cl` (REDE multiplicative factor on CL/F) | 2.314 | Table 2, CYP3A5 genotype REDE row (RSE 12%, bootstrap 1.907-2.742) |
+| `cov_redn_cl` (REDN multiplicative factor on CL/F) | 1.523 | Table 2, CYP3A5 genotype REDN row (RSE 32%, bootstrap 1.201-1.923) |
 | IIV CL/F (omega^2 = 0.117) | IIV 34.2% | Table 2, omega^2 Cl/F row (RSE 23%, bootstrap 0.071-0.160) |
 | IIV V/F (omega^2 = 0.207) | IIV 45.5% | Table 2, omega^2 V/F row (RSE 23%, bootstrap 0.139-0.289) |
 | Proportional residual (sigma^2 = 0.182 -> SD 0.4266) | 42.7% | Table 2, sigma^2 proportional row (RSE 9%, bootstrap 0.151-0.203) |

@@ -74,11 +74,7 @@ Song_2026_ticagrelor <- function() {
   # between-subject variability on that rate.
   paper_specific_etas <- c("etalvmax", "etalvmax_v1", "etalvmax_v5")
 
-  paper_specific_parameters <- c(
-    "labsmax",
-    "lam50",
-    "ltget"
-  )
+  paper_specific_parameters <- c("labsmax", "ltad50_ka")
 
   compartmentData <- list(
     depot = list(
@@ -130,7 +126,7 @@ Song_2026_ticagrelor <- function() {
     # ---- Dissolution and bioavailability (Eqs 3-4, Table 5) --------------
     lfdepot <- log(0.268); label("Oral bioavailability Fabs (fraction)") # Table 5 Fabs = 0.268
     ltlag <- log(0.0594); label("Lag time before tablet dissolution Tlag (h)") # Table 5 Tlag = 0.0594 h
-    lam50 <- log(0.0351); label("Undissolved-drug amount at half-maximal in vivo dissolution rate, as a fraction of the bioavailable pool AM50 (fraction)") # Table 5 AM50 = 0.0351
+    lkm_dissolution <- log(0.0351); label("Undissolved-drug amount at half-maximal in vivo dissolution rate, as a fraction of the bioavailable pool AM50 (fraction)") # Table 5 AM50 = 0.0351
 
     # In vivo maximum dissolution rate, one fitted value per validation
     # formulation (Table 5). V3 (medium) is the reference.
@@ -141,7 +137,7 @@ Song_2026_ticagrelor <- function() {
     # ---- Time-dependent absorption (Eq 5, Table 5) -----------------------
     lka <- log(0.365); label("Basal absorption rate constant ka' (1/h)") # Table 5 ka' = 0.365 1/h
     labsmax <- log(5.48); label("Relative increment in the absorption rate constant at the absorption site Absmax (unitless)") # Table 5 Absmax = 5.48
-    ltget <- log(2.47); label("Time to the midpoint of absorption enhancement Tget (h)") # Table 5 Tget = 2.47 h
+    ltad50_ka <- log(2.47); label("Time to the midpoint of absorption enhancement Tget (h)") # Table 5 Tget = 2.47 h
     lhill_abs <- log(18.1); label("Hill coefficient of the sigmoidal absorption enhancement (unitless)") # Table 5 gamma = 18.1
 
     # ---- Direct-inhibition PD (Eq 8, Table 5) ----------------------------
@@ -159,10 +155,10 @@ Song_2026_ticagrelor <- function() {
     etalvp ~ 0.535824 # Table 5 Vp BSV 0.732 -> 0.732^2
     etalfdepot ~ 0.053824 # Table 5 Fabs BSV 0.232 -> 0.232^2
     etaltlag ~ 0.172225 # Table 5 Tlag BSV 0.415 -> 0.415^2
-    etalam50 ~ 0.055696 # Table 5 AM50 BSV 0.236 -> 0.236^2
+    etalkm_dissolution ~ 0.055696 # Table 5 AM50 BSV 0.236 -> 0.236^2
     etalka ~ 0.6724 # Table 5 ka' BSV 0.82 -> 0.82^2
     etalabsmax ~ 0.014884 # Table 5 Absmax BSV 0.122 -> 0.122^2
-    etaltget ~ 0.108241 # Table 5 Tget BSV 0.329 -> 0.329^2
+    etaltad50_ka ~ 0.108241 # Table 5 Tget BSV 0.329 -> 0.329^2
     etalhill_abs ~ 0.212521 # Table 5 gamma BSV 0.461 -> 0.461^2
     etalimax ~ 0.00000001 # Table 5 Imax BSV 0.0001 -> 0.0001^2
     etalec50 ~ 0.00005055 # Table 5 IC50 BSV 0.00711 -> 0.00711^2
@@ -185,7 +181,7 @@ Song_2026_ticagrelor <- function() {
     vp <- exp(lvp + etalvp)
     fabs <- exp(lfdepot + etalfdepot)
     tlag <- exp(ltlag + etaltlag)
-    am50 <- exp(lam50 + etalam50)
+    km_dissolution <- exp(lkm_dissolution + etalkm_dissolution)
 
     # Formulation-specific in vivo maximum dissolution rate; V3 (medium) is
     # the reference selected when both indicators are 0.
@@ -199,11 +195,11 @@ Song_2026_ticagrelor <- function() {
     # the time since the tablet was given.
     kabasal <- exp(lka + etalka)
     absmax <- exp(labsmax + etalabsmax)
-    tget <- exp(ltget + etaltget)
+    tad50_ka <- exp(ltad50_ka + etaltad50_ka)
     hill_abs <- exp(lhill_abs + etalhill_abs)
     tdose <- tad(depot)
     if (is.na(tdose)) tdose <- 0
-    ka <- kabasal * (1 + absmax * tdose^hill_abs / (tget^hill_abs + tdose^hill_abs))
+    ka <- kabasal * (1 + absmax * tdose^hill_abs / (tad50_ka^hill_abs + tdose^hill_abs))
 
     # Dose-normalised Michaelis-Menten tablet dissolution (Eqs 3-4). The
     # bioavailable pool is Fabs*Dose (f(depot) = fabs deposits exactly that
@@ -212,7 +208,7 @@ Song_2026_ticagrelor <- function() {
     # reproduces d(Xtablet)/dt = -Dose*Fabs*Vmax*Xtablet/(Dose*Fabs*AM50 + Xtablet).
     d0 <- fabs * DOSE_TICAGRELOR_MG
     rdiss <- 0
-    if (d0 > 0) rdiss <- vmax * depot / (am50 + depot / d0)
+    if (d0 > 0) rdiss <- vmax * depot / (km_dissolution + depot / d0)
 
     kel <- cl / vc
     k12 <- q / vc

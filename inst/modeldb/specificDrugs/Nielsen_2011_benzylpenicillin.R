@@ -99,7 +99,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     # half-life (Table 1 dynamic-benzylpenicillin column); override
     # via params = list(ke = ...) for a different half-life or set
     # to 0 for a static-concentration simulation.
-    lke <- fixed(log(log(2) / 1.0))
+    lkel <- fixed(log(log(2) / 1.0))
     label("Log in vitro kinetic-system elimination rate ke; default ln(2)/1.0 = human half-life; override per experiment (1/h)")  # Table 1: simulated human half-life for benzylpenicillin = 1.0 h
 
     # =============================================================
@@ -120,7 +120,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     # The experimental target is 10^6 CFU/mL at t = 0 per Methods
     # ("Time-kill curve experiments"). Treated as a model parameter
     # so users can override per simulation.
-    lcfu0 <- fixed(log(1e6))
+    linoculum <- fixed(log(1e6))
     label("Log starting bacterial inoculum; per Methods (CFU/mL)")  # Methods: "starting inoculum of 10^6 CFU/ml"
 
     # =============================================================
@@ -147,27 +147,27 @@ Nielsen_2011_benzylpenicillin <- function() {
     # =============================================================
     # Effective (linear-scale) parameters
     # =============================================================
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath  <- exp(lkdeath)
     bmax    <- exp(lbmax)
-    ke      <- exp(lke)
+    kel      <- exp(lkel)
     emax    <- exp(lemax)
     ec50    <- exp(lec50)
     hill    <- exp(lhill)
     ke0     <- exp(lke0)
-    cfu0    <- exp(lcfu0)
+    inoculum    <- exp(linoculum)
 
     # =============================================================
     # Time-varying derived quantities
     # =============================================================
-    btot <- bact_sensitive + bact_resting
+    bact_total <- bact_sensitive + bact_resting
 
     # kSR per Eq 5: kSR = (kgrowth - kdeath) / bmax * (S + R).
     # At the no-drug asymptote (S+R = bmax) the sensitive-stage net
     # growth (kgrowth - kdeath - kSR) goes to zero and the system
     # plateaus -- matching the paper's reparameterisation in terms
     # of the maximum achievable bacterial count.
-    ksr <- (kgrowth - kdeath) / bmax * btot
+    ksr <- (kgrow - kdeath) / bmax * bact_total
 
     # Sigmoidal Emax killing on the sensitive stage (Eq 6).
     # max(effect, 0): past washout, integration noise can take the effect
@@ -181,7 +181,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     # Drug compartment (central holds concentration in mg/L; ke
     # captures the in vitro kinetic-system flow rate, kdeg the
     # in-broth degradation).
-    d/dt(central) <- -ke * central - kdeg * central
+    d/dt(central) <- -kel * central - kdeg * central
 
     # Effect compartment (Eq 2): first-order rate constant ke0
     # connects central to effect without affecting central mass
@@ -190,7 +190,7 @@ Nielsen_2011_benzylpenicillin <- function() {
 
     # Sensitive bacteria (Eq 3): natural growth - natural death -
     # transfer to resting stage - drug-induced killing.
-    d/dt(bact_sensitive) <- kgrowth * bact_sensitive - (kdeath + drug_kill) * bact_sensitive - ksr * bact_sensitive
+    d/dt(bact_sensitive) <- kgrow * bact_sensitive - (kdeath + drug_kill) * bact_sensitive - ksr * bact_sensitive
 
     # Resting bacteria (Eq 4): seeded by transfer from sensitive,
     # decays only by natural death (kRS = 0 per paper).
@@ -206,8 +206,8 @@ Nielsen_2011_benzylpenicillin <- function() {
     # subpopulation has no resting cells (fmix1 = 0.88), so this
     # mean is small (~0.0078).
     f_resting_t0 <- (1 - fmix1) * fpers
-    bact_sensitive(0) <- cfu0 * (1 - f_resting_t0)
-    bact_resting(0)   <- cfu0 * f_resting_t0
+    bact_sensitive(0) <- inoculum * (1 - f_resting_t0)
+    bact_resting(0)   <- inoculum * f_resting_t0
 
     # =============================================================
     # Observation: natural-log total CFU/mL
@@ -218,7 +218,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     # bacterial population is driven below detection (e.g., dynamic
     # benzylpenicillin at 16 x MIC). LOD in the experiment was 10
     # CFU/mL.
-    cfu_obs_floor <- btot + 1
+    cfu_obs_floor <- bact_total + 1
     log_cfu <- log(cfu_obs_floor)
     log_cfu ~ add(addSd)
   })

@@ -17,8 +17,8 @@ Lahu_2010_roflumilast <- function() {
     "Inter-individual variability is reported on parent tlag, ka, CL,",
     "V1, Q, V2 (with a Q-V2 covariance) and on N-oxide D1, CL, Vd",
     "(with a full 3x3 covariance block); no IIV is reported on N-oxide",
-    "tlag or on Frel. Residual error is proportional on the linear-",
-    "concentration scale (additive on the log-transformed observation)",
+    "tlag or on Frel. Residual error is additive on the log-",
+    "transformed concentration (lognormal)",
     "for both observed analytes, fitted on the phase I dataset (the more",
     "data-rich layer)."
   )
@@ -169,28 +169,28 @@ Lahu_2010_roflumilast <- function() {
     # PARENT (roflumilast) COVARIATE EFFECTS
     # ------------------------------------------------------------------
 
-    e_fed_tlag <- -0.308
+    cov_fed_tlag <- -0.308
     label("Linear coefficient for fed-vs-fasted on roflumilast tlag (unitless)")  # Lahu 2010 Table I final-for-COPD: theta_9 = -0.308 (food effect with poor bootstrap robustness; see vignette Errata)
 
-    e_fed_ka <- -0.699
+    cov_fed_ka <- -0.699
     label("Linear coefficient for fed-vs-fasted on roflumilast ka (unitless)")    # Lahu 2010 Table I final-for-COPD: theta_11 = -0.699 (food slows parent absorption)
 
-    e_sex_m_cl <- 0.191
+    cov_sex_m_cl <- 0.191
     label("Linear coefficient for male-vs-female on roflumilast CL (unitless)")   # Lahu 2010 Table I final-for-COPD: theta_13 = 0.191 (male sex; canonical SEXF inverts via (1 - SEXF))
 
-    e_smoke_cl <- 0.307
+    cov_smoke_cl <- 0.307
     label("Linear coefficient for current-smoker-vs-non-smoker on roflumilast CL (unitless)")  # Lahu 2010 Table I final-for-COPD: theta_15 = 0.307
 
-    e_race_black_cl <- -0.140
+    cov_race_black_cl <- -0.140
     label("Linear coefficient for Black-vs-non-Black on roflumilast CL (unitless)")   # Lahu 2010 Table I final-for-COPD: theta_20 = -0.140
 
-    e_race_hisp_cl <- -0.297
+    cov_race_hisp_cl <- -0.297
     label("Linear coefficient for Hispanic-vs-non-Hispanic on roflumilast CL (unitless)")  # Lahu 2010 Table I final-for-COPD: theta_21 = -0.297
 
-    e_copd_cl <- -0.394
+    cov_copd_cl <- -0.394
     label("Linear coefficient for COPD-vs-healthy on roflumilast CL (unitless)")  # Lahu 2010 Table I final-for-COPD: theta_22 = -0.394 (CL reduced by 39.4% in COPD)
 
-    e_copd_vc <- 1.84
+    cov_copd_vc <- 1.84
     label("Linear coefficient for COPD-vs-healthy on roflumilast V1 (unitless)")  # Lahu 2010 Table I final-for-COPD: theta_25 = 1.84 (V1 increased by 184% in COPD)
 
     # ------------------------------------------------------------------
@@ -223,8 +223,8 @@ Lahu_2010_roflumilast <- function() {
     # phase I (richer-data) residual; the COPD-specific value is
     # discussed in the vignette Errata.
 
-    propSd <- 0.251
-    label("Roflumilast proportional residual SD on linear concentration (fraction)")  # Lahu 2010 Table I 'Final with race': theta_7 CV{sigma} = 25.1%; equivalent to log-additive SD on log-Cc
+    expSd <- 0.251
+    label("Residual SD on the log scale, roflumilast (unitless)")  # Lahu 2010 Table I 'Final with race': theta_7 CV{sigma} = 25.1%; Methods: additive error on log-transformed concentration
 
     # ------------------------------------------------------------------
     # METABOLITE (roflumilast N-oxide) STRUCTURAL PARAMETERS
@@ -246,25 +246,25 @@ Lahu_2010_roflumilast <- function() {
     # METABOLITE (roflumilast N-oxide) COVARIATE EFFECTS
     # ------------------------------------------------------------------
 
-    e_fed_d1_noxide <- 2.36
+    cov_fed_d1_noxide <- 2.36
     label("Linear coefficient for fed-vs-fasted on N-oxide D1 (unitless)")  # Lahu 2010 Table I final-for-COPD: theta_6 = 2.36 (food prolongs metabolite zero-order input)
 
-    e_age_cl_noxide <- -0.471
+    cov_age_cl_noxide <- -0.471
     label("Power exponent of (AGE/40) on N-oxide CL (unitless)")            # Lahu 2010 Table I final-for-COPD: theta_7 = -0.471
 
-    e_sex_m_cl_noxide <- 0.467
+    cov_sex_m_cl_noxide <- 0.467
     label("Linear coefficient for male-vs-female on N-oxide CL (unitless)")  # Lahu 2010 Table I final-for-COPD: theta_8 = 0.467 (canonical SEXF inverts via (1 - SEXF))
 
-    e_smoke_cl_noxide <- 0.235
+    cov_smoke_cl_noxide <- 0.235
     label("Linear coefficient for current-smoker-vs-non-smoker on N-oxide CL (unitless)")  # Lahu 2010 Table I final-for-COPD: theta_10 = 0.235
 
-    e_wt_vd_noxide <- 1.00
+    cov_wt_vd_noxide <- 1.00
     label("Power exponent of (WT/70) on N-oxide Vd (unitless)")             # Lahu 2010 Table I final-for-COPD: theta_12 = 1.00
 
-    e_copd_cl_noxide <- -0.0785
+    cov_copd_cl_noxide <- -0.0785
     label("Linear coefficient for COPD-vs-healthy on N-oxide CL (unitless)")  # Lahu 2010 Table I final-for-COPD: theta_25 = -0.0785 (CL reduced by 7.85% in COPD; N-oxide model uses theta_25 distinct from parent's theta_25 on V1)
 
-    e_copd_vd_noxide <- -0.214
+    cov_copd_vd_noxide <- -0.214
     label("Linear coefficient for COPD-vs-healthy on N-oxide Vd (unitless)")  # Lahu 2010 Table I final-for-COPD: theta_26 = -0.214 (Vd reduced by 21.4% in COPD)
 
     # ------------------------------------------------------------------
@@ -275,16 +275,16 @@ Lahu_2010_roflumilast <- function() {
     # Lahu 2010 Methods page 591). Covariate effects scale Frel
     # multiplicatively but the baseline itself is not a free parameter.
 
-    e_age_frel <- -0.269
+    cov_age_frel <- -0.269
     label("Power exponent of (AGE/40) on N-oxide Frel (unitless)")          # Lahu 2010 Table I final-for-COPD: theta_13 = -0.269
 
-    e_sex_m_frel <- 0.231
+    cov_sex_m_frel <- 0.231
     label("Linear coefficient for male-vs-female on N-oxide Frel (unitless)")  # Lahu 2010 Table I final-for-COPD: theta_14 = 0.231
 
-    e_race_black_frel <- 0.431
+    cov_race_black_frel <- 0.431
     label("Linear coefficient for Black-vs-non-Black on N-oxide Frel (unitless)")  # Lahu 2010 Table I final-for-COPD: theta_21 = 0.431 (N-oxide model)
 
-    e_race_hisp_frel <- 0.267
+    cov_race_hisp_frel <- 0.267
     label("Linear coefficient for Hispanic-vs-non-Hispanic on N-oxide Frel (unitless)")  # Lahu 2010 Table I final-for-COPD: theta_22 = 0.267 (N-oxide model)
 
     # ------------------------------------------------------------------
@@ -314,8 +314,8 @@ Lahu_2010_roflumilast <- function() {
     # to the parent which increased to 54.5%). The model file carries
     # the phase I residual.
 
-    propSd_noxide <- 0.241
-    label("Roflumilast N-oxide proportional residual SD on linear concentration (fraction)")  # Lahu 2010 Table I 'Final with race': theta_5 CV{sigma} = 24.1%; equivalent to log-additive SD on log-Cc_noxide
+    expSd_noxide <- 0.241
+    label("Residual SD on the log scale, roflumilast N-oxide (unitless)")  # Lahu 2010 Table I 'Final with race': theta_5 CV{sigma} = 24.1%; Methods: additive error on log-transformed concentration
   })
 
   model({
@@ -331,15 +331,15 @@ Lahu_2010_roflumilast <- function() {
     # indicator effect is applied via (1 - SEXF) so the model-equation
     # intercept (when SEXF = 1) is the female reference.
 
-    tlag_parent <- exp(ltlag + etaltlag) * (1 + e_fed_tlag * FED)
-    ka          <- exp(lka + etalka) * (1 + e_fed_ka * FED)
+    tlag_parent <- exp(ltlag + etaltlag) * (1 + cov_fed_tlag * FED)
+    ka          <- exp(lka + etalka) * (1 + cov_fed_ka * FED)
     cl          <- exp(lcl + etalcl) *
-                   (1 + e_sex_m_cl * (1 - SEXF)) *
-                   (1 + e_smoke_cl * SMOKE) *
-                   (1 + e_race_black_cl * RACE_BLACK) *
-                   (1 + e_race_hisp_cl  * RACE_HISPANIC) *
-                   (1 + e_copd_cl * DIS_COPD)
-    vc          <- exp(lvc + etalvc) * (1 + e_copd_vc * DIS_COPD)
+                   (1 + cov_sex_m_cl * (1 - SEXF)) *
+                   (1 + cov_smoke_cl * SMOKE) *
+                   (1 + cov_race_black_cl * RACE_BLACK) *
+                   (1 + cov_race_hisp_cl  * RACE_HISPANIC) *
+                   (1 + cov_copd_cl * DIS_COPD)
+    vc          <- exp(lvc + etalvc) * (1 + cov_copd_vc * DIS_COPD)
     q           <- exp(lq  + etalq)
     vp          <- exp(lvp + etalvp)
 
@@ -349,19 +349,19 @@ Lahu_2010_roflumilast <- function() {
 
     tlag_noxide <- exp(ltlag_noxide)
     d1_noxide   <- exp(ld1_noxide + etald1_noxide) *
-                   (1 + e_fed_d1_noxide * FED)
+                   (1 + cov_fed_d1_noxide * FED)
     cl_noxide   <- exp(lcl_noxide + etalcl_noxide) *
-                   (AGE / ref_age)^e_age_cl_noxide *
-                   (1 + e_sex_m_cl_noxide * (1 - SEXF)) *
-                   (1 + e_smoke_cl_noxide * SMOKE) *
-                   (1 + e_copd_cl_noxide * DIS_COPD)
+                   (AGE / ref_age)^cov_age_cl_noxide *
+                   (1 + cov_sex_m_cl_noxide * (1 - SEXF)) *
+                   (1 + cov_smoke_cl_noxide * SMOKE) *
+                   (1 + cov_copd_cl_noxide * DIS_COPD)
     vd_noxide   <- exp(lvd_noxide + etalvd_noxide) *
-                   (WT / ref_wt)^e_wt_vd_noxide *
-                   (1 + e_copd_vd_noxide * DIS_COPD)
-    frel        <- (AGE / ref_age)^e_age_frel *
-                   (1 + e_sex_m_frel * (1 - SEXF)) *
-                   (1 + e_race_black_frel * RACE_BLACK) *
-                   (1 + e_race_hisp_frel  * RACE_HISPANIC)
+                   (WT / ref_wt)^cov_wt_vd_noxide *
+                   (1 + cov_copd_vd_noxide * DIS_COPD)
+    frel        <- (AGE / ref_age)^cov_age_frel *
+                   (1 + cov_sex_m_frel * (1 - SEXF)) *
+                   (1 + cov_race_black_frel * RACE_BLACK) *
+                   (1 + cov_race_hisp_frel  * RACE_HISPANIC)
 
     # Micro-constants (parent two-compartment + metabolite one-compartment).
     kel_parent <- cl        / vc
@@ -396,7 +396,7 @@ Lahu_2010_roflumilast <- function() {
     Cc        <- central        / vc
     Cc_noxide <- central_noxide / vd_noxide
 
-    Cc        ~ prop(propSd)
-    Cc_noxide ~ prop(propSd_noxide)
+    Cc        ~ lnorm(expSd)
+    Cc_noxide ~ lnorm(expSd_noxide)
   })
 }

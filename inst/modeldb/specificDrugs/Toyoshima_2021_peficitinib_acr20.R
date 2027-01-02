@@ -28,11 +28,7 @@ Toyoshima_2021_peficitinib_acr20 <- function() {
     dosing = "mg (peficitinib, given to the companion PK model that supplies AUC_PEFICITINIB)",
     concentration = "prob_acr20 (probability of an ACR20 response, 0-1; not a drug concentration)"
   )
-  paper_specific_parameters <- c(
-    "lkeq",
-    "llambda01",
-    "llambda10"
-  )
+  paper_specific_parameters <- c("lk_s_noresp_s_acr20", "lk_s_acr20_s_noresp")
 
   compartmentData <- list(
     s_noresp = list(
@@ -120,18 +116,18 @@ Toyoshima_2021_peficitinib_acr20 <- function() {
   ini({
     # Transition-rate intercepts alpha0 and alpha1 (Equations 1-2) are on the
     # log scale already; the rates are per week (time is weeks, Equation 3).
-    llambda01 <- -3.02; label("Log transition rate non-responder -> responder, placebo, alpha0 (1/week)") # Table 4 'Intercept of lambda01' = -3.02 (RSE 2.7%)
-    llambda10 <- -1.41; label("Log transition rate responder -> non-responder, placebo, alpha1 (1/week)") # Table 4 'Intercept of lambda10' = -1.41 (RSE 6.7%)
+    lk_s_noresp_s_acr20 <- -3.02; label("Log transition rate non-responder -> responder, placebo, alpha0 (1/week)") # Table 4 'Intercept of lambda01' = -3.02 (RSE 2.7%)
+    lk_s_acr20_s_noresp <- -1.41; label("Log transition rate responder -> non-responder, placebo, alpha1 (1/week)") # Table 4 'Intercept of lambda10' = -1.41 (RSE 6.7%)
     lemax <- log(2.56); label("Maximum drug effect DE on the log transition rates (unitless)") # Table 4 'Emax' = 2.56 (RSE 8.6%)
     lauc50 <- log(693); label("Steady-state AUC24h giving half the maximum effect, EX50 (ng*h/mL)") # Table 4 'EX50 (ng.h/mL)' = 693 (RSE 9.0%); Equation 15
     lhill <- log(2.05); label("Hill coefficient of the AUC sigmoid (unitless)") # Table 4 'Hill coefficient' = 2.05 (RSE 22.4%)
-    lkeq <- log(0.120); label("Onset rate constant of the drug effect, Keq (1/week)") # Table 4 'Keq' = 0.120 (RSE 10.6%)
-    e_das28crp_auc50 <- -1.09; label("Power exponent of baseline DAS28-CRP (/5.3) on EX50 (unitless)") # Table 4 'Covariate, DAS28-CRP on Emax' = -1.09; Equation 15 places it on EX50
-    e_tbili_auc50 <- -0.445; label("Power exponent of baseline total bilirubin on EX50 (1/10 umol/L)") # Table 4 'Covariate, total bilirubin on Emax' = -0.445; Equation 15 places it on EX50
+    lkonset <- log(0.120); label("Onset rate constant of the drug effect, Keq (1/week)") # Table 4 'Keq' = 0.120 (RSE 10.6%)
+    cov_das28crp_auc50 <- -1.09; label("Power exponent of baseline DAS28-CRP (/5.3) on EX50 (unitless)") # Table 4 'Covariate, DAS28-CRP on Emax' = -1.09; Equation 15 places it on EX50
+    cov_tbili_auc50 <- -0.445; label("Power exponent of baseline total bilirubin on EX50 (1/10 umol/L)") # Table 4 'Covariate, total bilirubin on Emax' = -0.445; Equation 15 places it on EX50
 
     # IIV on lambda01, additive on the log-rate scale; Table 4 footnote
     # gives IIV as sqrt(exp(omega^2) - 1) = 239.9%.
-    etallambda01 ~ 1.91 # Table 4 'Random effect of IIV on lambda01' omega^2 = 1.91 (RSE 11.0%)
+    etalk_s_noresp_s_acr20 ~ 1.91 # Table 4 'Random effect of IIV on lambda01' omega^2 = 1.91 (RSE 11.0%)
 
     # Placeholder: the likelihood is categorical (observed state at each
     # visit given the previous one) and has no residual error.
@@ -139,25 +135,25 @@ Toyoshima_2021_peficitinib_acr20 <- function() {
   })
   model({
     # Half-maximal AUC with baseline covariates (Equation 15).
-    auc50 <- exp(lauc50) * (SCORE_DAS28CRP / 5.3)^e_das28crp_auc50 *
-      (TBILI / 10)^e_tbili_auc50
+    auc50 <- exp(lauc50) * (SCORE_DAS28CRP / 5.3)^cov_das28crp_auc50 *
+      (TBILI / 10)^cov_tbili_auc50
     emax <- exp(lemax)
     hill <- exp(lhill)
-    keq <- exp(lkeq)
+    konset <- exp(lkonset)
 
     # Drug effect: sigmoid Emax of AUC24h with first-order onset in weeks
     # after the first dose (Equation 3).
     de <- emax * AUC_PEFICITINIB^hill / (auc50^hill + AUC_PEFICITINIB^hill) *
-      (1 - exp(-keq * t))
+      (1 - exp(-konset * t))
 
     # Transition rates (Equations 1-2), IIV on lambda01 only.
-    lambda01 <- exp(llambda01 + etallambda01 + de)
-    lambda10 <- exp(llambda10 - de)
+    k_s_noresp_s_acr20 <- exp(lk_s_noresp_s_acr20 + etalk_s_noresp_s_acr20 + de)
+    k_s_acr20_s_noresp <- exp(lk_s_acr20_s_noresp - de)
 
     # State occupancy: every patient is a non-responder at baseline.
     s_noresp(0) <- 1
-    d/dt(s_noresp) <- -lambda01 * s_noresp + lambda10 * s_acr20
-    d/dt(s_acr20) <- lambda01 * s_noresp - lambda10 * s_acr20
+    d/dt(s_noresp) <- -k_s_noresp_s_acr20 * s_noresp + k_s_acr20_s_noresp * s_acr20
+    d/dt(s_acr20) <- k_s_noresp_s_acr20 * s_noresp - k_s_acr20_s_noresp * s_acr20
 
     prob_acr20 <- s_acr20
     prob_acr20 ~ add(addSd_prob_acr20)

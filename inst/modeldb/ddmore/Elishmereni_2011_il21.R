@@ -59,6 +59,8 @@ Elishmereni_2011_il21 <- function() {
     notes = "The DDMORE deposit (DDMODEL00000230) is a simplified Monolix 3.2 re-fit of the original Elishmereni 2011 PK model: one compartment was removed and all parameters re-estimated by mixed-effects (the original paper used step-wise least-squares fitting). Per the deposit's RDF metadata: model-implementation-conforms-to-literature-controlled = 'No'; model-origin-of-code-in-literature-controlled = 'No'. The original Elishmereni 2011 publication was not available when this model was built; parameter values and equations were taken verbatim from the DDMORE bundle's IL_21_PK_model.mdl. See the validation vignette Errata for the full list of bundle-versus-publication caveats."
   )
 
+  paper_specific_parameters <- c("lk_ip2c", "lk_sc2c", "lk_c2p1", "lk_c2p2", "lk_ipelim")
+
   ini({
     # Final estimates from the DDMORE bundle's IL_21_PK_model.mdl PARAMETER
     # OBJECT (parObj), STRUCTURAL block. The DDMORE deposit ships the .mdl

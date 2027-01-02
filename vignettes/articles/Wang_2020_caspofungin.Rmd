@@ -54,10 +54,10 @@ was given immediately after surgery.
 | `lvc` (Vc, female, T_SURG = 5 h) | 2.21 L | Table 4 |
 | `lvp` (Vp) | 2.87 L | Table 4 |
 | `lq` (Q at SOFA = 7) | 0.84 L/h | Table 4 |
-| `e_t_surg_cl` | 1.30 | Table 4, 'Theta OPT on CL' |
-| `e_t_surg_vc` | 0.93 | Table 4, 'Theta OPT on VC' |
-| `e_sex_vc` (additive, men) | 0.62 L | Table 4, 'Theta SEX on VC' |
-| `e_sofa_q` | 1.98 | Table 4, 'Theta SOFA on Q' |
+| `cov_t_surg_cl` | 1.30 | Table 4, 'Theta OPT on CL' |
+| `cov_t_surg_vc` | 0.93 | Table 4, 'Theta OPT on VC' |
+| `cov_sex_vc` (additive, men) | 0.62 L | Table 4, 'Theta SEX on VC' |
+| `cov_sofa_q` | 1.98 | Table 4, 'Theta SOFA on Q' |
 | `etalcl`, `etalvc`, `etalvp` | 0.04, 0.01, 0.23 | Table 4, interindividual variability |
 | `addSd` | 0.73 mg/L | Table 4, residual error |
 | CL = CL_TV (OPT/5)^theta exp(eta) | -- | Results, first final-model equation |
@@ -315,7 +315,7 @@ typ_auc <- function(m) {
 
 boot_mod <- mod |>
   rxode2::ini(lcl = log(0.26), lvc = log(2.61), lvp = log(2.98), lq = log(1.00),
-              e_t_surg_cl = 1.31, e_sex_vc = 0.64, e_t_surg_vc = 0.87, e_sofa_q = 2.04)
+              cov_t_surg_cl = 1.31, cov_sex_vc = 0.64, cov_t_surg_vc = 0.87, cov_sofa_q = 2.04)
 
 tv <- typ_auc(mod) |>
   dplyr::rename(auc_final = auc, cmin_final = cmin) |>

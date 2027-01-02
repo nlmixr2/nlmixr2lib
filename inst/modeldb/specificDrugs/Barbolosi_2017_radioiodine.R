@@ -92,6 +92,8 @@ Barbolosi_2017_radioiodine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ltdouble_pop1", "ltdouble_pop2")
+
   ini({
     # Barbolosi 2017 Results: 'parameters {rho, a, lambda} had weak
     # variability ... These parameters were subsequently fixed'; Table 1

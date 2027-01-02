@@ -58,15 +58,15 @@ place.
 | `lvc` (Paclitaxel central volume Vc / paper Vp, L)            | log(9.8)     | Ande 2018 Table 3 (V_p) |
 | `lq` (Paclitaxel inter-compartmental clearance Q, L/h)        | log(0.998)   | Ande 2018 Table 3 (Q) |
 | `lvp` (Paclitaxel peripheral volume Vp / paper Vt, L)         | log(25)      | Ande 2018 Table 3 (V_t) |
-| `lkde` (DE bioreactor washout rate kde, 1/h, FIXED)            | log(0.0636)  | Ande 2018 Methods (BelloCell perfusion 0.53 mL/min / 500 mL) |
+| `lkel_dasatinib_everolimus` (DE bioreactor washout rate kde, 1/h, FIXED)            | log(0.0636)  | Ande 2018 Methods (BelloCell perfusion 0.53 mL/min / 500 mL) |
 | `lktr` (Caspase-3 transit rate, 1/h)                          | log(0.146)   | Ande 2018 Table 3 (K_tr) |
-| `lspac` (PAC slope on caspase-3 production, L/nmol)            | log(0.312)   | Ande 2018 Table 3 (S_PAC) |
-| `lsde` (DAS+EVE slope on caspase-3 production, L/nmol)         | log(0.306)   | Ande 2018 Table 3 (S_DE) |
-| `llambda0` (Simeoni exponential growth, 1/h)                  | log(0.0077)  | Ande 2018 Table 3 (lambda0) |
-| `llambda1` (Simeoni linear growth, cells/h)                   | log(7.3)     | Ande 2018 Table 3 (lambda1) |
-| `lpsi` (Simeoni transition exponent, FIXED)                    | log(20)      | Ande 2018 Table 3 (psi, FIXED) |
+| `lslope_caspase3_paclitaxel` (PAC slope on caspase-3 production, L/nmol)            | log(0.312)   | Ande 2018 Table 3 (S_PAC) |
+| `lslope_caspase3_dasatinib_everolimus` (DAS+EVE slope on caspase-3 production, L/nmol)         | log(0.306)   | Ande 2018 Table 3 (S_DE) |
+| `lkgrow` (Simeoni exponential growth, 1/h)                  | log(0.0077)  | Ande 2018 Table 3 (lambda0) |
+| `ltumor_lin_growth` (Simeoni linear growth, cells/h)                   | log(7.3)     | Ande 2018 Table 3 (lambda1) |
+| `lpow_growth_switch` (Simeoni transition exponent, FIXED)                    | log(20)      | Ande 2018 Table 3 (psi, FIXED) |
 | `lkd` (Cell death rate per unit caspase change, 1/h)          | log(0.0096)  | Ande 2018 Table 3 (kd) |
-| `lr0` (Initial JIMT-1 cell count, cells)                       | log(1.51e8)  | Ande 2018 Figure 6B (initial treatment-arm point); maintainer-derived |
+| `ltumor0` (Initial JIMT-1 cell count, cells)                       | log(1.51e8)  | Ande 2018 Figure 6B (initial treatment-arm point); maintainer-derived |
 | `lpac_mw` (Paclitaxel MW conversion, ug/nmol, FIXED)           | log(0.85391) | PubChem CID 36314 (PAC MW 853.91 g/mol) |
 | PAC PK ODEs (`d/dt(central)`, `d/dt(peripheral1)`)             | --           | Ande 2018 Eqs 12 and 13 |
 | DE bath profile (step at t = 24 h, exponential decline at t >= 96 h) | -- | Ande 2018 Methods (Drugs Dosing Schedule + PK/PD Modeling Section); Figure 5B |
@@ -291,7 +291,7 @@ with the source-trace evidence.
   uses `kde = 0.0636 /h`, derived from the BelloCell Methods section's
   perfusion rate (0.53 mL/min divided by 500 mL working volume).
   Marked `fixed()` so the value is not estimated; flagged inline in the
-  model file's `lkde` block.
+  model file's `lkel_dasatinib_everolimus` block.
 
 * **Initial cell count R0 = 1.51e8 is figure-derived.** Ande 2018 Table 3
   does not include the JIMT-1 starting cell count; the value used in the
@@ -299,7 +299,7 @@ with the source-trace evidence.
   treatment-arm point (about 151 million cells). The Methods section
   seeds 8e7 cells per bottle plus a 72-h pre-attachment period; the
   post-attachment count visible at the experiment t = 0 in Figure 6B is
-  consistent with this. Marked inline in the model file's `lr0` block as
+  consistent with this. Marked inline in the model file's `ltumor0` block as
   derived from the Figure 6B initial cell count.
 
 * **No residual error in the source paper.** Ande 2018 reports % RSE on
@@ -322,8 +322,8 @@ with the source-trace evidence.
   published curve. The model parameters are kept at the paper's
   tabulated values (printed values have authority); no tuning is performed to
   match the figure. Possible upstream causes include (a) a difference
-  in how the published Monolix fit handled the Simeoni `lambda1`
-  parameter (Table 3 reports 62 % RSE on `lambda1` -- among the highest
+  in how the published Monolix fit handled the Simeoni `tumor_lin_growth`
+  parameter (Table 3 reports 62 % RSE on `tumor_lin_growth` -- among the highest
   in the parameter set, suggesting it is poorly identified), (b) an
   unreported normalisation of the cell-count state during fitting
   (e.g., R in millions instead of raw cells, which would re-scale the
@@ -333,7 +333,7 @@ with the source-trace evidence.
   equation (4) `dR/dt = lambda0*R / (1 + (lambda0*R/lambda1)^psi)^(1/psi)
   - kd*deltaC3*R` which matches the PDF text as best it could be
   reconstructed. A downstream user wanting to match Figure 6B exactly
-  should consider rescaling either `lambda1` (the 62 % RSE
+  should consider rescaling either `tumor_lin_growth` (the 62 % RSE
   parameter) or the death rate, with the change documented as a
   deviation from the published values.
 
@@ -361,6 +361,6 @@ with the source-trace evidence.
 
 * The paper's parameter Table 3 uses Vp / Vt for the PK central and
   peripheral volumes; the packaged model uses the nlmixr2lib canonical
-  Vc / Vp (per `parameter-names.md`: V1 / V2 in NONMEM `linCmt()`
+  Vc / Vp (per `data-raw/registers/parameters/`: V1 / V2 in NONMEM `linCmt()`
   conventions map to canonical Vc / Vp regardless of the paper's local
   naming). The mapping is documented as inline `label()` text.

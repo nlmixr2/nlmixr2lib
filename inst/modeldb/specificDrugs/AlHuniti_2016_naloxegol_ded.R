@@ -74,6 +74,8 @@ AlHuniti_2016_naloxegol_ded <- function() {
     notes = "Day 0 to day 84 of the double-blind treatment period. 543 patients (40.8%) made their last diary entry before day 84."
   )
 
+  paper_specific_parameters <- c("lhaz_placebo", "lhaz_nal12p5", "lhaz_nal25")
+
   ini({
     # Supplementary Table S6 (final DED model, control stream run 3).
     lhaz_placebo <- -6.28

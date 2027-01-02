@@ -78,6 +78,8 @@ May_2025_potravitug <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ltdist_ab", "vp1_per_virion", "titer_blood", "titer_kidney")
+
   ini({
     # Potravitug disposition. 'Fit to PK data' / 'Fit to clinical data' in Table S1.
     lvc <- log(3.19); label("Central (blood) volume Vc (L)") # Table S1 row Vc = 3.19 L, fit to PK data

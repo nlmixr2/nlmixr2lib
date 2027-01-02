@@ -54,11 +54,11 @@ below collects them in one place for review.
 | `ld1` = log(2.54 h)                 | 2.54 h (RSE 3.45%)           | Table 2 row 'D1 (h)' final model with outliers                                |
 | `lfdepot` = fixed(log(1))           | F1 = 1 (anchor)              | Results 'Posaconazole exposure ... and impact of covariates': tablet D reference |
 | `cor_kad1`                          | -0.586 (RSE 15.2%)           | Table 2 row 'COR' final model with outliers                                   |
-| `e_wt_fdepot`                       | -1.03 (RSE 8.91%)            | Table 2 row 'Body wt on F1' final model with outliers                         |
-| `e_md_cl`                           | 0.750 (RSE 5.87%)            | Table 2 row 'Dosing regimen on CL' final model with outliers                  |
-| `e_formposaab_fdepot`               | 0.247 (RSE 21.5%)            | Table 2 row 'Tablet formulation A/B on F1' final model with outliers          |
-| `e_fed_ka`                          | 0.530 (RSE 17.3%)            | Table 2 row 'Food intake on ka' final model with outliers                     |
-| `e_dis_mds_aml_fdepot`              | -0.165 (RSE 25.8%)           | Table 2 row 'AML/MDS on F1' final model with outliers                         |
+| `cov_wt_fdepot`                       | -1.03 (RSE 8.91%)            | Table 2 row 'Body wt on F1' final model with outliers                         |
+| `cov_md_cl`                           | 0.750 (RSE 5.87%)            | Table 2 row 'Dosing regimen on CL' final model with outliers                  |
+| `cov_formposaab_fdepot`               | 0.247 (RSE 21.5%)            | Table 2 row 'Tablet formulation A/B on F1' final model with outliers          |
+| `cov_fed_ka`                          | 0.530 (RSE 17.3%)            | Table 2 row 'Food intake on ka' final model with outliers                     |
+| `cov_dis_mds_aml_fdepot`              | -0.165 (RSE 25.8%)           | Table 2 row 'AML/MDS on F1' final model with outliers                         |
 | IIV CL (37.9% CV)                   | omega^2 = 0.1343             | Table 2 row 'IIV for CL' final model with outliers (RSE 13.1%)                |
 | IIV ka (57.5% CV)                   | omega^2 = 0.2858             | Table 2 row 'IIV for ka' final model with outliers (RSE 29.3%)                |
 | IIV F1 (24.2% CV)                   | omega^2 = 0.0569             | Table 2 row 'IIV for F1' final model with outliers (RSE 26.7%)                |

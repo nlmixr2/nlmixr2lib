@@ -136,21 +136,21 @@ collected here.
 | `ld1` (DUR) | log(2.57 h) | Table 2 |
 | `lka` (Ka) | log(0.352 1/h) | Table 2 |
 | `lcl` (CL/F) | log(21.5 L/h) | Table 2; Suppl Eq 10 |
-| `e_wt_cl`, `e_black_cl`, `e_asian_cl`, `e_japanese_cl` | 0.0946, -0.0907, -0.178, -0.111 | Table 2; Suppl Eq 10 |
+| `cov_wt_cl`, `cov_black_cl`, `cov_asian_cl`, `cov_japanese_cl` | 0.0946, -0.0907, -0.178, -0.111 | Table 2; Suppl Eq 10 |
 | `lvc` (Vc/F) | log(266 L) | Table 2; Suppl Eq 11 |
-| `e_wt_vc`, `e_fd_vc` | 1.66, 2.84 (fixed) | Table 2; Suppl Eq 11 |
-| `lq` (Q3/F), `e_fd_q` | log(0.431 L/h) fixed, 39.4 fixed | Table 2; Suppl Eq 12 |
-| `lvp` (VP1/F), `e_fd_vp` | log(149 L) fixed, 2.61 fixed | Table 2; Suppl Eq 13 |
+| `cov_wt_vc`, `cov_fd_vc` | 1.66, 2.84 (fixed) | Table 2; Suppl Eq 11 |
+| `lq` (Q3/F), `cov_fd_q` | log(0.431 L/h) fixed, 39.4 fixed | Table 2; Suppl Eq 12 |
+| `lvp` (VP1/F), `cov_fd_vp` | log(149 L) fixed, 2.61 fixed | Table 2; Suppl Eq 13 |
 | `lq2` (Q4/F), `lvp2` (VP2/F) | log(100 L/h), log(501 L), both fixed | Table 2 |
 | `lcl_dcar` (DCL/F) | log(77.3 L/h) | Table 2; Suppl Eq 14 |
-| `e_wt_cl_dcar`, `e_black_cl_dcar`, `e_asian_cl_dcar`, `e_japanese_cl_dcar`, `e_sexf_cl_dcar` | 0.578, 0.249, -0.0861, -0.145, -0.160 | Table 2; Suppl Eq 14 |
-| `lvc_dcar` (DVc/F), `e_wt_vc_dcar`, `e_fd_vc_dcar` | log(128 L), 1.18, 1.27 fixed | Table 2; Suppl Eq 15 |
+| `cov_wt_cl_dcar`, `cov_black_cl_dcar`, `cov_asian_cl_dcar`, `cov_japanese_cl_dcar`, `cov_sexf_cl_dcar` | 0.578, 0.249, -0.0861, -0.145, -0.160 | Table 2; Suppl Eq 14 |
+| `lvc_dcar` (DVc/F), `cov_wt_vc_dcar`, `cov_fd_vc_dcar` | log(128 L), 1.18, 1.27 fixed | Table 2; Suppl Eq 15 |
 | `lq_dcar` (DQ/F) | log(78.5 L/h) | Table 2 |
-| `lvp_dcar` (DVp/F), `e_fd_vp_dcar` | log(347 L), 0.535 fixed | Table 2; Suppl Eq 16 |
+| `lvp_dcar` (DVp/F), `cov_fd_vp_dcar` | log(347 L), 0.535 fixed | Table 2; Suppl Eq 16 |
 | `lcl_ddcar` (DDCL/F) | log(9.24 L/h) | Table 2; Suppl Eq 17 |
-| `e_wt_cl_ddcar`, `e_black_cl_ddcar`, `e_asian_cl_ddcar`, `e_japanese_cl_ddcar` | 0.427, 0.547, -0.194, -0.156 | Table 2; Suppl Eq 17 |
+| `cov_wt_cl_ddcar`, `cov_black_cl_ddcar`, `cov_asian_cl_ddcar`, `cov_japanese_cl_ddcar` | 0.427, 0.547, -0.194, -0.156 | Table 2; Suppl Eq 17 |
 | `lvc_ddcar` (DDVc/F) | log(1310 L) | Table 2; Suppl Eq 18 |
-| `e_wt_vc_ddcar`, `e_black_vc_ddcar`, `e_asian_vc_ddcar`, `e_japanese_vc_ddcar` | 0.881, 0.676, -0.240, 0.0888 | Table 2; Suppl Eq 18 |
+| `cov_wt_vc_ddcar`, `cov_black_vc_ddcar`, `cov_asian_vc_ddcar`, `cov_japanese_vc_ddcar` | 0.881, 0.676, -0.240, 0.0888 | Table 2; Suppl Eq 18 |
 | `lq_ddcar` (DDQ/F), `lvp_ddcar` (DDVp/F) | log(0.386 L/h), log(258 L), both fixed | Table 2 |
 | `lktr` (DDKtr) | log(0.0269 1/h) fixed | Table 2 |
 | `etalka`, `etalcl`, `etalvc` | 0.8723, 0.0998, 0.7830 | Table 2 IIV 118%, 32.4%, 109% CV; `log(1 + CV^2)` |

@@ -61,6 +61,8 @@ GonzalezSales_2015_testosterone <- function() {
     notes = "Pooled baseline / pre-dose profiles from 7 internal hypogonadism trials at inVentiv Health (4556 testosterone observations). Sampling spanned the 24-hour clock at 2-hour intervals (Table II). 22.8% Hispanic or Latino. Race was tested as a covariate but excluded from selection because of imbalance (90.6% White). Estimation in NONMEM 7.3 via SAEM (with IMP for standard errors); 1000 non-parametric bootstrap replicates all converged."
   )
 
+  paper_specific_parameters <- c("ltnadir")
+
   ini({
     # Structural typical values -- Gonzalez-Sales 2015 Table III (original-dataset
     # column, fitted parameter values; RSE in parentheses).
@@ -71,8 +73,8 @@ GonzalezSales_2015_testosterone <- function() {
 
     # Covariate effects on Base. Encoded so that AGE = 49.9 y (median) and
     # SEMESTER = 0 (summer or fall) reproduce the typical value exp(lrbase).
-    e_age_rbase      <- -0.0240    ; label("Linear-deviation effect of AGE on Base per (AGE - 49.9 y) / 10 y; -2.40% per decade (1/(10 year))")  # Table III: Age on Base = -2.40 %/10 years; RSE 24.0%
-    e_semester_rbase <-  0.0809    ; label("Multiplicative effect of SEMESTER (winter or spring) on Base; +8.09% (unitless)")              # Table III: Season on Base = 8.09%; RSE 18.8%
+    cov_age_rbase      <- -0.0240    ; label("Linear-deviation effect of AGE on Base per (AGE - 49.9 y) / 10 y; -2.40% per decade (1/(10 year))")  # Table III: Age on Base = -2.40 %/10 years; RSE 24.0%
+    cov_semester_rbase <-  0.0809    ; label("Multiplicative effect of SEMESTER (winter or spring) on Base; +8.09% (unitless)")              # Table III: Season on Base = 8.09%; RSE 18.8%
 
     # Box-Cox shape parameter (lambda) for the IIV on Base. Petersson 2009
     # form: eta_BC = (exp(lambda * eta) - 1) / lambda. lambda = -1.93 yields
@@ -117,8 +119,8 @@ GonzalezSales_2015_testosterone <- function() {
     # centred on the pooled median 49.9 y, scaled per decade. SEMESTER enters
     # multiplicatively (no centring; reference is SEMESTER = 0).
     rbase_cov <- exp(lrbase) *
-      (1 + e_age_rbase * (AGE - 49.9) / 10) *
-      (1 + e_semester_rbase * SEMESTER)
+      (1 + cov_age_rbase * (AGE - 49.9) / 10) *
+      (1 + cov_semester_rbase * SEMESTER)
 
     # Individual structural parameters. tmax / tmin / Amplitude carry
     # standard log-normal IIV; Base carries the Box-Cox-transformed eta.

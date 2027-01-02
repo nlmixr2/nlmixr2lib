@@ -78,7 +78,7 @@ an instantaneous addition to `x3`.
 
 | Equation / parameter | Value (G2-22) | Source location |
 |---|---|---|
-| `lp` (a, tumour growth rate) | 0.2687 1/day | Suppl. Table II |
+| `lkgrow` (a, tumour growth rate) | 0.2687 1/day | Suppl. Table II |
 | `lemax` (b, maximal killing rate) | 2.7602 1/day | Suppl. Table II; units Suppl. Table I |
 | `lkdeath` (n, necrotic rate) | 0.0001 1/day | Suppl. Table II |
 | `lkout_damaged_cells1` (w, dead-cell washout) | 0.0559 1/day | Suppl. Table II |
@@ -122,7 +122,7 @@ knitr::kable(table2, caption = "Supplementary Table II of Gombos 2026.")
 mouse_params <- table2 |>
   dplyr::transmute(
     mouse,
-    lp = log(a), lemax = log(b), lkdeath = log(n),
+    lkgrow = log(a), lemax = log(b), lkdeath = log(n),
     lkout_damaged_cells1 = log(w), led50 = log(ED50), lkel = log(c),
     lk12 = log(k1), lk21 = log(k2), lrbase = log(x1_0)
   )

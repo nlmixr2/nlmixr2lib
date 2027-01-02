@@ -53,9 +53,8 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     "adj_partition_kidney",
     "adj_partition_liver",
     "adj_partition_lung",
-    "fh",
-    "fipa",
-    "fsc"
+    "f_hepatic_clearance",
+    "f_intrapulmonary_aerosol"
   )
 
   # Every state holds a CONCENTRATION (ug/mL), as written in the authors'
@@ -118,7 +117,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     # Venous and arterial values are plasma volumes (25%/75% split of the
     # intravascular space converted to plasma; Table S1 footnote).
     # ===================================================================
-    v_pl <- fixed(0.000876563); label("Venous plasma volume (L)") # Table S1 'Venous Plasma' mouse
+    v_venous_plasma <- fixed(0.000876563); label("Venous plasma volume (L)") # Table S1 'Venous Plasma' mouse
     v_pla <- fixed(0.000292188); label("Arterial plasma volume (L)") # Table S1 'Arterial Plasma' mouse
     v_lung <- fixed(0.0001825); label("Lung tissue volume (L)") # Table S1 'Lung' volume mouse
     v_elf <- fixed(0.0000164); label("ELF volume (L)") # Table S1 'ELF' mouse
@@ -133,7 +132,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     v_brain <- fixed(0.0004125); label("Brain volume (L)") # Table S1 'Brain' volume mouse
     v_heart <- fixed(0.000125); label("Heart volume (L)") # Table S1 'Heart' volume mouse
     v_rest <- fixed(0.00602875); label("Rest-of-body volume (L)") # Table S1 'Others' volume mouse
-    v_sc <- fixed(0.00005); label("Subcutaneous depot volume (L)") # Mlxtran v_sc = 0.00005 L (administered volume)
+    v_depot_subcutaneous <- fixed(0.00005); label("Subcutaneous depot volume (L)") # Mlxtran v_sc = 0.00005 L (administered volume)
 
     # ===================================================================
     # Organ blood (plasma) flows (L/hr) -- Table S1, mouse 'Blood flow'.
@@ -143,7 +142,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     qc <- fixed(0.570560419); label("Cardiac plasma output (L/h)") # Table S1 'Cardiac Output' mouse
     q_lung <- fixed(0.570560419); label("Lung blood flow (L/h)") # Table S1 'Lung' flow mouse
     q_kidney <- fixed(0.051920998); label("Kidney blood flow (L/h)") # Table S1 'Kidney' flow mouse
-    q_hp <- fixed(0.011411208); label("Hepatic artery blood flow (L/h)") # Table S1 'Hepatic artery' flow mouse
+    q_hepatic_artery <- fixed(0.011411208); label("Hepatic artery blood flow (L/h)") # Table S1 'Hepatic artery' flow mouse
     q_spleen <- fixed(0.006418805); label("Spleen blood flow (L/h)") # Table S1 'Spleen' flow mouse
     q_gut <- fixed(0.064501855); label("GI tract blood flow (L/h)") # Table S1 'GI tract' flow mouse
     q_pancreas <- fixed(0.009528359); label("Pancreas blood flow (L/h)") # Table S1 'Pancreas' flow mouse
@@ -177,8 +176,8 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     # fu_pl = a * Cpl^b (atypical binding; a, b from the Mlxtran code);
     # fu_pl_lu = 1 - Imax * Cpl / (IC50 + Cpl) (Imax, IC50 from Supplement).
     # ===================================================================
-    fu_a <- fixed(0.0739); label("Unbound plasma fraction coefficient a (unitless)") # Mlxtran fu_pl = 0.0739*c_pl^(-0.373)
-    fu_b <- fixed(-0.373); label("Unbound plasma fraction exponent b (unitless)") # Mlxtran fu_pl exponent = -0.373
+    fu_plasma_coefficient <- fixed(0.0739); label("Unbound plasma fraction coefficient a (unitless)") # Mlxtran fu_pl = 0.0739*c_pl^(-0.373)
+    fu_plasma_exponent <- fixed(-0.373); label("Unbound plasma fraction exponent b (unitless)") # Mlxtran fu_pl exponent = -0.373
     imax_lu <- fixed(0.94); label("Lung unbound-fraction Imax (unitless)") # Supplement: Imax model Imax = 0.94
     ic50_lu <- fixed(0.3); label("Lung unbound-fraction IC50 (ug/mL)") # Supplement: Imax model IC50 = 0.3 ug/mL
 
@@ -186,12 +185,12 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     # Clearance (Supplementary Mlxtran, 'Metabolism'). Total plasma
     # clearance split into hepatic and renal fractions (FDA mass balance).
     # ===================================================================
-    cl_t <- fixed(0.054); label("Total plasma clearance (L/h)") # Mlxtran CL_T = 0.054 L/hr (2.16 L/hr/kg x 0.025 kg)
-    fh <- fixed(0.65); label("Hepatic fraction of clearance (fraction)") # Mlxtran Fh = 0.65 (FDA Clin Pharm Rev & mass balance)
-    fr <- fixed(0.35); label("Renal fraction of clearance (fraction)") # Mlxtran Fr = 0.35 (FDA Clin Pharm Rev & mass balance)
+    cl <- fixed(0.054); label("Total plasma clearance (L/h)") # Mlxtran CL_T = 0.054 L/hr (2.16 L/hr/kg x 0.025 kg)
+    f_hepatic_clearance <- fixed(0.65); label("Hepatic fraction of clearance (fraction)") # Mlxtran Fh = 0.65 (FDA Clin Pharm Rev & mass balance)
+    fe <- fixed(0.35); label("Renal fraction of clearance (fraction)") # Mlxtran Fr = 0.35 (FDA Clin Pharm Rev & mass balance)
     bpr <- fixed(1); label("Blood-to-plasma ratio (unitless)") # Mlxtran mo_bp = 1 (mouse)
     fu_elf <- fixed(1); label("Unbound fraction in ELF (fraction)") # Supplement: fu_elf = 1 (negligible ELF albumin)
-    fsc <- fixed(1); label("Subcutaneous bioavailability (fraction)") # Mlxtran F = 1 (SC bioavailability ~100%)
+    fdepot <- fixed(1); label("Subcutaneous bioavailability (fraction)") # Mlxtran F = 1 (SC bioavailability ~100%)
 
     # ===================================================================
     # Estimated structural parameters (Table 2, 'Parameter estimates').
@@ -203,8 +202,8 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     adj_partition_kidney <- 0.44; label("Kidney partition adjustment factor (unitless)") # Table 2 Kp.kidney.adj = 0.44
     adj_partition_lung <- 0.38; label("Lung partition adjustment factor (unitless)") # Table 2 Kp.lung.adj = 0.38
     kp_rest <- 3.34; label("Rest-of-body partition coefficient (unitless)") # Table 2 Kp.others = 3.34
-    fu_lu <- 0.33; label("Unbound fraction in lung tissue (fraction)") # Table 2 fu.lung = 0.33
-    fipa <- 0.43; label("Bioavailability after IPA administration (fraction)") # Table 2 FIPA = 0.43
+    fu_lung <- 0.33; label("Unbound fraction in lung tissue (fraction)") # Table 2 fu.lung = 0.33
+    f_intrapulmonary_aerosol <- 0.43; label("Bioavailability after IPA administration (fraction)") # Table 2 FIPA = 0.43
 
     # ===================================================================
     # Proportional residual error per measured matrix (Table 2, lower block).
@@ -224,48 +223,48 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
 
     # Venous whole-blood volume used for the IV-dose concentration scaling
     # (the plasma compartment volume divided by the plasma fraction of blood).
-    v_bl <- v_pl / (1 - hct)
+    v_bl <- v_venous_plasma / (1 - hct)
 
     # Concentration-dependent unbound plasma fraction (tigecycline's atypical
     # binding: the unbound fraction falls as plasma concentration rises). The
     # power law exceeds 1 (unphysical) below ~1e-3 ug/mL, so it is capped at 1;
     # this guard, absent from the published Mlxtran, is what lets the IPA and SC
     # routes (which start from zero plasma) integrate instead of stalling.
-    fu_pl <- min(1, fu_a * max(venous, 1e-6)^fu_b)
+    fu_plasma <- min(1, fu_plasma_coefficient * max(venous, 1e-6)^fu_plasma_exponent)
     # Lung unbound fraction, Imax model.
-    fu_pl_lu <- 1 - imax_lu * venous / (ic50_lu + venous)
+    fu_plasma_lung <- 1 - imax_lu * venous / (ic50_lu + venous)
 
     # Tissue:plasma partition coefficients. Non-eliminating/unadjusted organs
     # use fu_pl * Kpu; liver, spleen and kidney carry an estimated adjustment
     # factor; the lung uses the Imax unbound fraction; the lumped rest-of-body
     # uses a directly estimated partition coefficient.
-    kp_ht <- fu_pl * kpu_heart
-    kp_br <- fu_pl * kpu_brain
-    kp_ms <- fu_pl * kpu_ms
-    kp_gi <- fu_pl * kpu_gi
-    kp_ad <- fu_pl * kpu_ad
-    kp_bn <- fu_pl * kpu_bone
-    kp_pc <- fu_pl * kpu_pc
-    kp_li <- fu_pl * kpu_liver * adj_partition_liver
-    kp_sp <- fu_pl * kpu_sp * kp_sp_adj
-    kp_ki <- fu_pl * kpu_kidney * adj_partition_kidney
-    kp_lu <- fu_pl_lu * kpu_lung * adj_partition_lung
+    kp_ht <- fu_plasma * kpu_heart
+    kp_br <- fu_plasma * kpu_brain
+    kp_ms <- fu_plasma * kpu_ms
+    kp_gi <- fu_plasma * kpu_gi
+    kp_ad <- fu_plasma * kpu_ad
+    kp_bn <- fu_plasma * kpu_bone
+    kp_pc <- fu_plasma * kpu_pc
+    kp_li <- fu_plasma * kpu_liver * adj_partition_liver
+    kp_sp <- fu_plasma * kpu_sp * kp_sp_adj
+    kp_ki <- fu_plasma * kpu_kidney * adj_partition_kidney
+    kp_lu <- fu_plasma_lung * kpu_lung * adj_partition_lung
 
     # Hepatic and renal clearances (fractions of total plasma clearance).
-    cl_h <- cl_t * fh
-    cl_r <- cl_t * fr
+    cl_h <- cl * f_hepatic_clearance
+    cl_r <- cl * fe
 
     # ODE system (states are concentrations; each equation is the Mlxtran
     # amount-rate numerator divided by the compartment volume).
     d/dt(scdepot) <- -ka * scdepot
-    d/dt(venous) <- (ka * scdepot * v_sc +
+    d/dt(venous) <- (ka * scdepot * v_depot_subcutaneous +
       q_heart * (heart / kp_ht) + q_brain * (brain / kp_br) + q_muscle * (muscle / kp_ms) +
       q_adipose * (adipose / kp_ad) + q_bone * (bone / kp_bn) + q_liver * (liver / kp_li) +
-      q_kidney * (kidney / kp_ki) + q_rest * (rest / kp_rest) - q_lung * venous) / v_pl
+      q_kidney * (kidney / kp_ki) + q_rest * (rest / kp_rest) - q_lung * venous) / v_venous_plasma
     d/dt(arterial) <- (q_lung * lung / kp_lu - qc * arterial) / v_pla
     d/dt(lung) <- (q_lung * (venous - lung / kp_lu) -
-      ps_le * (fu_lu * lung - fu_elf * elf)) / v_lung
-    d/dt(elf) <- (ps_le * (fu_lu * lung - fu_elf * elf)) / v_elf
+      ps_le * (fu_lung * lung - fu_elf * elf)) / v_lung
+    d/dt(elf) <- (ps_le * (fu_lung * lung - fu_elf * elf)) / v_elf
     d/dt(heart) <- (q_heart * (arterial - heart / kp_ht)) / v_heart
     d/dt(brain) <- (q_brain * (arterial - brain / kp_br)) / v_brain
     d/dt(muscle) <- (q_muscle * (arterial - muscle / kp_ms)) / v_muscle
@@ -274,7 +273,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     d/dt(gi) <- (q_gut * (arterial - gi / kp_gi)) / v_gut
     d/dt(spleen) <- (q_spleen * (arterial - spleen / kp_sp)) / v_spleen
     d/dt(pancreas) <- (q_pancreas * (arterial - pancreas / kp_pc)) / v_pancreas
-    d/dt(liver) <- (q_hp * arterial + q_spleen * spleen / kp_sp + q_gut * gi / kp_gi +
+    d/dt(liver) <- (q_hepatic_artery * arterial + q_spleen * spleen / kp_sp + q_gut * gi / kp_gi +
       q_pancreas * pancreas / kp_pc - q_liver * liver / kp_li - cl_h * liver / kp_li) / v_liver
     d/dt(kidney) <- (q_kidney * (arterial - kidney / kp_ki) - cl_r * kidney / kp_ki) / v_kidney
     d/dt(rest) <- (q_rest * (arterial - rest / kp_rest)) / v_rest
@@ -283,8 +282,8 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     # amounts are in mg/kg; multiplying by BW and dividing by the entry volume
     # (and, for IV, the blood:plasma ratio) yields a concentration increment.
     f(venous) <- bw / v_bl / bpr
-    f(scdepot) <- fsc * bw / v_sc
-    f(elf) <- fipa * bw / v_elf
+    f(scdepot) <- fdepot * bw / v_depot_subcutaneous
+    f(elf) <- f_intrapulmonary_aerosol * bw / v_elf
 
     # Observations: plasma concentration and the five measured tissue matrices.
     Cc <- venous

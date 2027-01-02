@@ -105,11 +105,11 @@ entry.
 | `lvc` | 64.3 mL/kg | Sect. 7.2 |
 | `lvmax` (Aston `Vm`) | 26.9 ug/kg/day | Sect. 7.2, units corrected -- see Errata |
 | `km` (Aston `Kmc`) | 0.033 ug/mL | Sect. 7.2 |
-| `kmax_total_target` (Aston `Vm2`) | 2.16 /day | Sect. 7.2 |
+| `kmax_target_total` (Aston `Vm2`) | 2.16 /day | Sect. 7.2 |
 | `kinmax` (Aston `k03max`) | 334 %CD11a/day | Sect. 7.2 |
 | `lfdepot` (Aston `Fa`) | 0.564 | Sect. 7.2 |
 | `ktol` (Aston `koff`) | 0.0154 /day | Sect. 7.2, Aston's ten-fold correction -- see Errata |
-| `bl_total_target` | 100 %CD11a | Fig. 11 axis "%CD11a/baseline"; `km_moderator1` (Aston `Kmc03`) is derived from it via Eq. (72) -- see Errata |
+| `bl_target_total` | 100 %CD11a | Fig. 11 axis "%CD11a/baseline"; `km_moderator1` (Aston `Kmc03`) is derived from it via Eq. (72) -- see Errata |
 | Dose | 3 mg/kg = 3000 ug/kg IV | Fig. 11 caption |
 
 # Example 1 -- omalizumab TMDD with a feedback moderator
@@ -324,9 +324,9 @@ efa <- c(
   k12 = exp(p_efa[["lk12"]]), k21 = exp(p_efa[["lk21"]]),
   fdepot = exp(p_efa[["lfdepot"]]), vc = exp(p_efa[["lvc"]]),
   vmax = exp(p_efa[["lvmax"]]), km = p_efa[["km"]],
-  kdeg = p_efa[["kdeg"]], kmax = p_efa[["kmax_total_target"]],
+  kdeg = p_efa[["kdeg"]], kmax = p_efa[["kmax_target_total"]],
   kinmax = p_efa[["kinmax"]], ktol = p_efa[["ktol"]],
-  bl = p_efa[["bl_total_target"]]
+  bl = p_efa[["bl_target_total"]]
 )
 
 f0 <- efa[["kdeg"]] * efa[["bl"]] / efa[["kinmax"]]
@@ -428,12 +428,12 @@ stopifnot(
 hold_efa <- rxode2::rxSolve(mod_efa, rxode2::et(seq(0, 400, by = 10)),
                             returnType = "data.frame")
 stopifnot(
-  max(abs(hold_efa$totalCD11a - 100)) < 1e-8,
-  max(abs(hold_efa$freeCD11a - 100)) < 1e-8,
+  max(abs(hold_efa$CD11a_total - 100)) < 1e-8,
+  max(abs(hold_efa$CD11a_unbound - 100)) < 1e-8,
   max(abs(hold_efa$Cc)) < 1e-10
 )
 cat(sprintf("Undosed drift over 400 days: max |CD11a - 100| = %.2e\n",
-            max(abs(hold_efa$totalCD11a - 100))))
+            max(abs(hold_efa$CD11a_total - 100))))
 ```
 
 ## Figure 11 -- CD11a after a single 3 mg/kg intravenous dose
@@ -462,12 +462,12 @@ sim_efa <- dplyr::bind_rows(
 ```{r e2-figure-11, fig.height = 3.8}
 # Replicates Figure 11 of Aston et al. (2017).
 sim_efa |>
-  dplyr::select(time, scenario, totalCD11a, freeCD11a) |>
-  tidyr::pivot_longer(c(totalCD11a, freeCD11a),
+  dplyr::select(time, scenario, CD11a_total, CD11a_unbound) |>
+  tidyr::pivot_longer(c(CD11a_total, CD11a_unbound),
                       names_to = "species", values_to = "pct") |>
   dplyr::mutate(species = dplyr::recode(species,
-                                        totalCD11a = "Total %CD11a",
-                                        freeCD11a = "Free %CD11a")) |>
+                                        CD11a_total = "Total %CD11a",
+                                        CD11a_unbound = "Free %CD11a")) |>
   ggplot(aes(time, pct, colour = species, linetype = species)) +
   geom_line() +
   geom_hline(yintercept = 100, linetype = "dotted") +
@@ -486,15 +486,15 @@ sim_efa |>
 fb <- sim_efa[sim_efa$scenario == "Efalizumab, with feedback" & sim_efa$time > 0, ]
 nofb <- sim_efa[sim_efa$scenario == "Efalizumab, no feedback" & sim_efa$time > 0, ]
 
-i_pk <- which.max(fb$totalCD11a)
+i_pk <- which.max(fb$CD11a_total)
 summary_11 <- tibble::tibble(
   quantity = c("peak total %CD11a, with feedback",
                "day of the peak, with feedback",
                "trough total %CD11a, with feedback",
                "peak free %CD11a, with feedback",
                "peak total %CD11a, no feedback"),
-  value = c(fb$totalCD11a[i_pk], fb$time[i_pk], min(fb$totalCD11a),
-            max(fb$freeCD11a), max(nofb$totalCD11a))
+  value = c(fb$CD11a_total[i_pk], fb$time[i_pk], min(fb$CD11a_total),
+            max(fb$CD11a_unbound), max(nofb$CD11a_total))
 )
 knitr::kable(summary_11, digits = 1,
              caption = "Figure 11 summary statistics from the packaged model.")
@@ -502,19 +502,19 @@ knitr::kable(summary_11, digits = 1,
 stopifnot(
   # Abstract: "a significant rebound (about 140% of baseline) will occur if
   # feedback is included"; Sect. 8: "an increase of over 40% of baseline".
-  fb$totalCD11a[i_pk] > 140, fb$totalCD11a[i_pk] < 148,
+  fb$CD11a_total[i_pk] > 140, fb$CD11a_total[i_pk] < 148,
   # Fig. 11 left: the peak sits at roughly day 50.
   fb$time[i_pk] > 45, fb$time[i_pk] < 58,
   # Fig. 11 left: total CD11a is driven well below baseline first.
-  min(fb$totalCD11a) < 25,
+  min(fb$CD11a_total) < 25,
   # Sect. 7.2 final paragraph: once X1 is depleted the free receptor is "very
   # similar to X3 and so will also rebound".
-  abs(max(fb$freeCD11a) - fb$totalCD11a[i_pk]) < 2,
-  max(fb$freeCD11a) > 140,
+  abs(max(fb$CD11a_unbound) - fb$CD11a_total[i_pk]) < 2,
+  max(fb$CD11a_unbound) > 140,
   # Sect. 7.2: "without feedback there is no rebound".
-  max(nofb$totalCD11a) <= 100 + 1e-6,
+  max(nofb$CD11a_total) <= 100 + 1e-6,
   # ... and the no-feedback arm does return to baseline within the window.
-  nofb$totalCD11a[nrow(nofb)] > 99
+  nofb$CD11a_total[nrow(nofb)] > 99
 )
 ```
 

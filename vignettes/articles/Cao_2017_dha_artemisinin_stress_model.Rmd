@@ -78,21 +78,21 @@ The combined table below collects them in one place for review.
 | In vitro PK (eq 13) | `C(t) = C0 * 0.5^(t/8)` while pulse on, else 0 | nM | Paper eq 13, page 5 (t1/2 = 8 h, ref 21) |
 | In vivo PK (eq 18) | biphasic: linear rise to Cmax at tm, exponential decay | nM | Paper eq 18 (used in vignette below; not in model file) |
 | `lambda` (early ring) | 6.2504 | 1/h | Table 1 (SE 0.5745) |
-| `alpha` (early ring) | 1.6915 | 1/h | Table 1 (SE 0.1378) |
-| `beta1` (early ring) | 990.84 | nM | Table 1 (SE 373.49) |
-| `beta2` (early ring) | 12.519 | nM | Table 1 (SE 1.0631) |
+| `kkill_max_stress` (early ring) | 1.6915 | 1/h | Table 1 (SE 0.1378) |
+| `slope_kc_stress` (early ring) | 990.84 | nM | Table 1 (SE 373.49) |
+| `kc50_stationary` (early ring) | 12.519 | nM | Table 1 (SE 1.0631) |
 | `lambda` (mid-ring) | 0.3729 | 1/h | Table 1 (SE 0.1406) |
-| `alpha` (mid-ring) | 1.1224 | 1/h | Table 1 (SE 0.2455) |
-| `beta1` (mid-ring) | 224.39 | nM | Table 1 (SE 112.12) |
-| `beta2` (mid-ring) | 9.97e-4 | nM | Table 1 (SE 1.26e-4) |
+| `kkill_max_stress` (mid-ring) | 1.1224 | 1/h | Table 1 (SE 0.2455) |
+| `slope_kc_stress` (mid-ring) | 224.39 | nM | Table 1 (SE 112.12) |
+| `kc50_stationary` (mid-ring) | 9.97e-4 | nM | Table 1 (SE 1.26e-4) |
 | `lambda` (early troph) | 1.2290 | 1/h | Table 1 (SE 0.2249) |
-| `alpha` (early troph) | 5.7434 | 1/h | Table 1 (SE 0.7460) |
-| `beta1` (early troph) | 317.64 | nM | Table 1 (SE 86.143) |
-| `beta2` (early troph) | 39.570 | nM | Table 1 (SE 4.6038) |
+| `kkill_max_stress` (early troph) | 5.7434 | 1/h | Table 1 (SE 0.7460) |
+| `slope_kc_stress` (early troph) | 317.64 | nM | Table 1 (SE 86.143) |
+| `kc50_stationary` (early troph) | 39.570 | nM | Table 1 (SE 4.6038) |
 | `lambda` (late troph) | 2.0906 | 1/h | Table 1 (SE 0.2909) |
-| `alpha` (late troph) | 2.8626 | 1/h | Table 1 (SE 0.1591) |
-| `beta1` (late troph) | 740.02 | nM | Table 1 (SE 178.77) |
-| `beta2` (late troph) | 41.405 | nM | Table 1 (SE 3.6606) |
+| `kkill_max_stress` (late troph) | 2.8626 | 1/h | Table 1 (SE 0.1591) |
+| `slope_kc_stress` (late troph) | 740.02 | nM | Table 1 (SE 178.77) |
+| `kc50_stationary` (late troph) | 41.405 | nM | Table 1 (SE 3.6606) |
 | `hill` (= gamma) | 1.7892 | unitless | Table 1 footnote a (Table S1 pooled mean) |
 | `Cstar` (= C*) | 0.1 | nM | Fig 6 legend |
 | `kdrug_pulse` (in vitro) | `log(2)/8` ~ 0.0866 | 1/h | Page 5 (DHA in vitro t1/2 = 8 h, ref 21) |

@@ -1,6 +1,7 @@
 names:
 - p_cohort1
 - p_cohort2
+- p_cohort3
 type: paper-named-param
 role: Probability (fraction) that a subject belongs to cohort 1, 2, ... of a finite
   mixture population, passed to rxode2's `mix()` as `cl <- mix(cl_cohort1, p_cohort1,

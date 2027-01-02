@@ -1,0 +1,10 @@
+names:
+- death
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: death.'
+example_models:
+- Abdelgawad_2022_pyrazinamide.R
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Anbari_2024_tebentafusp_qsp.R
+gloss: process word
+section: Processes

@@ -102,7 +102,7 @@ Qu/F and Vp,u/F, and the total concentration is recovered by dividing the
 unbound concentration by the fraction unbound. The model files keep the
 canonical nlmixr2lib names `cl`, `vc`, `q`, `vp` for these quantities (the same
 convention `FernandezRubio_2025_ceftriaxone` uses for a model fitted to free
-concentrations) and expose both observables, `Cu` and `Cc`.
+concentrations) and expose both observables, `Cc_unbound` and `Cc`.
 
 Table 2 also prints the corresponding total-drug parameters as the products
 with fu (footnotes a-d). Those products are a free arithmetic check on the
@@ -175,11 +175,11 @@ entries all come from the corresponding blocks of the same table.
 | `lka` (1/h) | 0.463 | 0.705 | 1.59 | Table 2, row `ka` |
 | `ltlag` (h) | n/a | 0.529 | 0.604 | Table 2, row `Lag time` |
 | `lfu` (fraction) | 0.00654 | 0.0567 | 0.00628 | Table 2, row `fu (%)` |
-| `e_wt_cl`, `e_wt_vc` | n/a | n/a | 0.75, 1 (fixed) | Methods, "Population pharmacokinetic modeling"; control stream `MU_1 = THETA(1) + 0.75*LWT` |
-| `e_bmi_fu` | n/a | n/a | log(1.52) | Table 2, row `Influence of BMI < 30 on fu`; footnote e |
+| `cov_wt_cl`, `cov_wt_vc` | n/a | n/a | 0.75, 1 (fixed) | Methods, "Population pharmacokinetic modeling"; control stream `MU_1 = THETA(1) + 0.75*LWT` |
+| `cov_bmi_fu` | n/a | n/a | log(1.52) | Table 2, row `Influence of BMI < 30 on fu`; footnote e |
 | IIV `etal*` (CV%) | Table 2 | Table 2 | Table 2 | Table 2, first `IIV (CV%)` block |
 | IOV `etaiov_cl_*` (CV%) | 42.4 | 73.9 | 60.5 | Table 2, second block (headed `IIV (CV%)`; see Assumptions) |
-| `propSd` / `propSd_Cu` | 0.242 / 0.313 | 0.276 / 0.301 | 0.414 / 0.344 | Table 2, `Residual error (CV%)` |
+| `propSd` / `propSd_Cc_unbound` | 0.242 / 0.313 | 0.276 / 0.301 | 0.414 / 0.344 | Table 2, `Residual error (CV%)` |
 | ODE system, `Cu = central/vc`, `Cc = Cu/fu` | n/a | n/a | n/a | Figure 1 schematic; supplementary control streams `$DES` and `$ERROR` |
 
 # Typical-value steady-state profiles
@@ -234,7 +234,7 @@ solve_typical <- function(drug, t_offsets = obs_grid, WT = 70, BMI = 35) {
   dplyr::mutate(s, drug = drug, toff = time - last_dose)
 }
 typ <- dplyr::bind_rows(lapply(names(doses), solve_typical))
-stopifnot(!anyNA(typ$Cc), !anyNA(typ$Cu), all(typ$Cc > 0), all(typ$Cu > 0))
+stopifnot(!anyNA(typ$Cc), !anyNA(typ$Cc_unbound), all(typ$Cc > 0), all(typ$Cc_unbound > 0))
 ```
 
 Steady state must actually have been reached before `Dose / AUC0-tau` means
@@ -258,7 +258,7 @@ round(ss_ratio, 5)
 
 ```{r figure-2-typical, fig.cap = "Typical-value steady-state profiles over the final dosing interval, on the axes of Figure 2 of Dumond 2017 (concentration in ng/mL, log scale, time after the last dose)."}
 typ |>
-  dplyr::select(drug, toff, Total = Cc, Unbound = Cu) |>
+  dplyr::select(drug, toff, Total = Cc, Unbound = Cc_unbound) |>
   tidyr::pivot_longer(c(Total, Unbound), names_to = "analyte", values_to = "conc") |>
   dplyr::mutate(
     conc_ngml = conc * 1000,
@@ -287,7 +287,7 @@ stream_label <- function(drug, analyte) {
   )
 }
 sim_nca <- typ |>
-  dplyr::select(id, drug, time = toff, Total = Cc, Unbound = Cu) |>
+  dplyr::select(id, drug, time = toff, Total = Cc, Unbound = Cc_unbound) |>
   tidyr::pivot_longer(c(Total, Unbound), names_to = "analyte", values_to = "Cc") |>
   dplyr::mutate(stream = stream_label(drug, analyte)) |>
   # Only `!is.na(Cc)`: a `time > 0` or `Cc > 0` filter would drop the
@@ -403,14 +403,14 @@ knitr::kable(
 
 Every row agrees with Table 2 to better than 0.1%, for both the total and the
 unbound stream of all three drugs. Because `fu` enters only as the divisor that
-turns `Cu` into `Cc`, the total and unbound rows are not independent tests of
+turns `Cc_unbound` into `Cc`, the total and unbound rows are not independent tests of
 the same thing: the unbound rows test the ODE system and the dose, and the
 ratio between the paired rows tests `fu`.
 
 ```{r fu-identity}
 fu_recovered <- typ |>
   dplyr::group_by(drug) |>
-  dplyr::summarise(fu_sim = max(Cu / Cc), fu_par = max(fu), .groups = "drop")
+  dplyr::summarise(fu_sim = max(Cc_unbound / Cc), fu_par = max(fu), .groups = "drop")
 # Cu / Cc is fu by construction; this is an exactness check on the encoding,
 # not a statistical one, so it is asserted at machine precision.
 stopifnot(with(fu_recovered, max(abs(fu_sim / fu_par - 1)) < 1e-10))
@@ -434,7 +434,7 @@ rtv_typ <- function(WT, BMI) {
     cl = max(s$cl),
     vc = max(s$vc),
     auc_total = PKNCA::pk.calc.auc.last(conc = s$Cc, time = s$toff),
-    auc_unbound = PKNCA::pk.calc.auc.last(conc = s$Cu, time = s$toff)
+    auc_unbound = PKNCA::pk.calc.auc.last(conc = s$Cc_unbound, time = s$toff)
   )
 }
 rtv <- dplyr::bind_rows(rtv_typ(70, 35), rtv_typ(70, 25), rtv_typ(100, 35))
@@ -526,13 +526,13 @@ cohort <- dplyr::bind_rows(
 )
 stopifnot(
   nrow(cohort) == 3L * n_per_arm * length(cohort_grid),
-  !anyNA(cohort$Cc), !anyNA(cohort$Cu), all(cohort$Cc > 0)
+  !anyNA(cohort$Cc), !anyNA(cohort$Cc_unbound), all(cohort$Cc > 0)
 )
 ```
 
 ```{r figure-2, fig.height = 7, fig.cap = "Replicates the prediction bands of Figure 2a-c of Dumond 2017: median (line) and 5th-95th percentile (ribbon) of the simulated steady-state concentration over the final dosing interval, for the total (left) and unbound (right) stream of each drug."}
 cohort |>
-  dplyr::select(drug, toff, Total = Cc, Unbound = Cu) |>
+  dplyr::select(drug, toff, Total = Cc, Unbound = Cc_unbound) |>
   tidyr::pivot_longer(c(Total, Unbound), names_to = "analyte", values_to = "conc") |>
   dplyr::group_by(drug, analyte, toff) |>
   dplyr::summarise(
@@ -600,7 +600,7 @@ cv_tab |>
 
 ```{r cohort-nca, echo = FALSE, message = FALSE}
 cohort_nca_input <- cohort |>
-  dplyr::select(id, drug, time = toff, Total = Cc, Unbound = Cu) |>
+  dplyr::select(id, drug, time = toff, Total = Cc, Unbound = Cc_unbound) |>
   tidyr::pivot_longer(c(Total, Unbound), names_to = "analyte", values_to = "Cc") |>
   dplyr::mutate(stream = stream_label(drug, analyte)) |>
   dplyr::filter(!is.na(Cc)) |>
@@ -670,7 +670,7 @@ as.data.frame(cohort_res$result) |>
   streams use `$SIGMA BLOCK(2)` to estimate the correlation between the total
   and unbound residual errors (the paper's `L2` data item). Only the two
   diagonal CV% values are published, and nlmixr2 has no cross-endpoint residual
-  correlation, so `propSd` and `propSd_Cu` are independent here.
+  correlation, so `propSd` and `propSd_Cc_unbound` are independent here.
 
 - **The second Table 2 variability block is between-occasion variability, not
   IIV.** Table 2 prints two blocks headed `IIV (CV%)`; the second contains only

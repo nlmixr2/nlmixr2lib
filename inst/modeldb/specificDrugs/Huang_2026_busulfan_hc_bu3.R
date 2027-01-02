@@ -56,20 +56,22 @@ Huang_2026_busulfan_hc_bu3 <- function() {
     notes = "22 grade 3-4 HC events (Table S4b). cAUC3 days >= 54 mg*h/L: 166 patients (16 events); < 54: 160 (6 events). Grade 3-4 HC occurred only in patients with malignant disease who received ATG (Results 'HC')."
   )
 
+  paper_specific_parameters <- c("cauc_cut")
+
   ini({
     # Cut point shared with the 3-day EFS analysis (Figure 3B), chosen rather
     # than estimated with uncertainty.
     cauc_cut <- fixed(54); label("Cumulative 3-day busulfan AUC cut point separating the low-exposure group from the reference (mg*h/L)") # Results 'HC'; Table S4b
 
     # Log-CI midpoint (log(0.15) + log(0.98)) / 2 = -0.9587 matches log(0.38) = -0.9676.
-    e_auc_busulfan_course_low_haz <- log(0.38); label("Log hazard ratio for grade 3-4 HC, cAUC3 days < 54 vs >= 54 mg*h/L; log scale; HR 0.38 (unitless)") # Table S4b multivariate HR 0.38 (95% CI 0.15-0.98), P = 0.05
+    cov_auc_busulfan_course_low_haz <- log(0.38); label("Log hazard ratio for grade 3-4 HC, cAUC3 days < 54 vs >= 54 mg*h/L; log scale; HR 0.38 (unitless)") # Table S4b multivariate HR 0.38 (95% CI 0.15-0.98), P = 0.05
   })
 
   model({
     # Reference group: cAUC3 days >= 54 mg*h/L (Table S4b).
     caucLow <- (AUC_BUSULFAN_COURSE < cauc_cut)
 
-    lhr <- e_auc_busulfan_course_low_haz * caucLow
+    lhr <- cov_auc_busulfan_course_low_haz * caucLow
     hr <- exp(lhr)
   })
 }

@@ -137,6 +137,8 @@ Kim_2021_YH12852 <- function() {
     notes = "Randomized, double-blind, placebo-controlled phase I/IIa trial NCT02538367. The multiple-dose (MD) cohort received 0.3-3 mg and the multiple-low-dose (MLD) cohort 0.05 or 0.1 mg. The GEBT was done in the MLD cohort at baseline and on Day 7, with breath samples 45-240 min after the meal. Baseline demographics are in Kim 2021 Table 2. The plasma LLOQ was 30 pg/mL."
   )
 
+  paper_specific_parameters <- c("lf_absorbed_c13", "lk_gastric_emptying")
+
   ini({
     # ---- PK (Kim 2021 Table 1, final PK-PD model) ---------------------------
     lcl <- log(88.8)
@@ -149,19 +151,19 @@ Kim_2021_YH12852 <- function() {
     label("Apparent intercompartmental clearance Q/F (L/h)") # Table 1: Q 137.4 L/hr
     lka <- log(0.48)
     label("First-order absorption rate constant Ka (1/h)") # Table 1: Ka 0.48 1/hr
-    e_wt_vp <- 0.93
+    cov_wt_vp <- 0.93
     label("Power exponent of body weight on V3/F (unitless)") # Table 1: 'BWT effect on V2/F' 0.93; applied to V3 per Results text and control stream
 
     # ---- GEBT 13C PD (Kim 2021 Table 1; Equations 1-4) ----------------------
-    lf13c <- log(0.22)
+    lf_absorbed_c13 <- log(0.22)
     label("Fraction of the test-meal 13C that is absorbed, FC13 (fraction)") # Table 1: FC13 0.22
-    lkge <- log(0.39)
+    lk_gastric_emptying <- log(0.39)
     label("Drug-free rate constant of 13C leaving the stomach, K45 (1/h)") # Table 1: K45 0.39 1/hr
-    lk13c <- log(0.78)
+    lktr_c13 <- log(0.78)
     label("Rate constant of 13C transfer blood->lung and lung->air, K56 = Kout (1/h)") # Table 1: K56, Kout 0.78 1/hr
-    lslp_kge <- log(0.0009)
+    lslope_gastric_emptying <- log(0.0009)
     label("Linear slope of plasma YH12852 on the stomach emptying rate, SLP (1/h/(pg/mL))") # Table 1: SLP 0.0009
-    e_t10_slp <- 3.57
+    cov_t10_slp <- 3.57
     label("Power exponent of baseline gastric emptying t10 on SLP (unitless)") # Table 1: t10 effect on SLP 3.57
 
     # ---- Between-subject variability ----------------------------------------
@@ -177,9 +179,9 @@ Kim_2021_YH12852 <- function() {
     etalvp ~ 0.104976 # Table 1 IIV V3/F 32.4%
     etalq ~ 0.086436 # Table 1 IIV Q 29.4%
     etalka ~ 0.0025 # Table 1 IIV Ka 5.0% (shrinkage 90.1%)
-    etalf13c ~ 0.010609 # Table 1 IIV FC13 10.3%
-    etalk13c ~ 0.051984 # Table 1 IIV K56, Kout 22.8%
-    etalslp_kge ~ 1.221025 # Table 1 IIV SLP 110.5%
+    etalf_absorbed_c13 ~ 0.010609 # Table 1 IIV FC13 10.3%
+    etalktr_c13 ~ 0.051984 # Table 1 IIV K56, Kout 22.8%
+    etalslope_gastric_emptying ~ 1.221025 # Table 1 IIV SLP 110.5%
 
     # ---- Between-occasion variability (2 occasions, shared magnitude) -------
     # Each occasion gets its own eta, so the draws are per subject and occasion
@@ -220,13 +222,13 @@ Kim_2021_YH12852 <- function() {
     cl <- exp(lcl + etalcl + iov_cl)
     vc <- exp(lvc + etalvc + iov_vc)
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * (WT / 59.25)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 59.25)^cov_wt_vp
     ka <- exp(lka + etalka + iov_ka)
 
-    f13c <- exp(lf13c + etalf13c)
-    kge <- exp(lkge)
-    k13c <- exp(lk13c + etalk13c)
-    slp_kge <- exp(lslp_kge + etalslp_kge) * (GE_T10_BL / 30)^e_t10_slp
+    f_absorbed_c13 <- exp(lf_absorbed_c13 + etalf_absorbed_c13)
+    k_gastric_emptying <- exp(lk_gastric_emptying)
+    ktr_c13 <- exp(lktr_c13 + etalktr_c13)
+    slope_gastric_emptying <- exp(lslope_gastric_emptying + etalslope_gastric_emptying) * (GE_T10_BL / 30)^cov_t10_slp
 
     # ---- 3. Micro-constants ------------------------------------------------
     kel <- cl / vc
@@ -247,13 +249,13 @@ Kim_2021_YH12852 <- function() {
     # but only the fraction FC13 reaches the systemic circulation. The control
     # stream's $DES defines EFF1 = SLP * A(2)/V2 and then writes DADT(4) and
     # DADT(5) with EFF; Equations 1-2 confirm that the term is SLP * CONC.
-    d/dt(stomach) <- -(kge + slp_kge * Cc) * stomach
-    d/dt(c13_blood) <- (kge + slp_kge * Cc) * f13c * stomach - k13c * c13_blood
-    d/dt(c13_lung) <- k13c * c13_blood - k13c * c13_lung
+    d/dt(stomach) <- -(k_gastric_emptying + slope_gastric_emptying * Cc) * stomach
+    d/dt(c13_blood) <- (k_gastric_emptying + slope_gastric_emptying * Cc) * f_absorbed_c13 * stomach - ktr_c13 * c13_blood
+    d/dt(c13_lung) <- ktr_c13 * c13_blood - ktr_c13 * c13_lung
 
     # ---- 6. Observations ---------------------------------------------------
     # Equation 4: rate constants are per hour and kPCD is per minute, hence /60.
-    kpcd <- k13c * c13_lung / 60
+    kpcd <- ktr_c13 * c13_lung / 60
 
     Cc ~ add(addSd) + prop(propSd)
     kpcd ~ add(addSd_kpcd) + prop(propSd_kpcd)

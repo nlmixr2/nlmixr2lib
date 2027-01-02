@@ -40,6 +40,8 @@ Rambiritch_2016_glibenclamide_cpss_meanglucose <- function() {
     notes = "Rambiritch 2016 Patients and methods: 24 subjects; subject 16 did not escalate beyond 5 mg/day (hypoglycaemia) and subjects 20, 21 and 24 had incomplete data sets, but all 24 were included in the PKPD data set. The paper does not reprint baseline demographics; the age and weight ranges are those of the same study cohort as printed in the companion population PK paper (Rambiritch 2016, Clin Pharmacol 2016;8:83-92, Table 1, which characterises 22 subjects at entry: 20 female, 2 male). Glucose was measured with a glucometer over an 8-hour sampling day (breakfast at time 0, lunch about 4 hours later) at each dose level; the mean glucose concentration is the area under the glucose-time curve over the sampling day divided by its duration (Rambiritch 2016, Model 4 description)."
   )
 
+  paper_specific_compartments <- c("glucose_mean")
+
   ini({
     # CL/F is not re-estimated here: Equation 3 uses the CL/F of the companion
     # population PK model (Rambiritch 2016 reference 9), which the Table 2
@@ -60,7 +62,7 @@ Rambiritch_2016_glibenclamide_cpss_meanglucose <- function() {
     etalemax ~ 0.2589792 # Rambiritch 2016 Table 2: BSV Emax 50.89% CV -> 0.5089^2
     etalec50 ~ 1.1700749 # Rambiritch 2016 Table 2: BSV EC50 108.17% CV -> 1.0817^2
 
-    propSd <- 0.0892; label("Proportional residual error on mean blood glucose (fraction)") # Rambiritch 2016 Table 2: residual variance 0.008 (8.92% CV); sqrt(0.008) = 0.0894 agrees with the printed CV to rounding of the variance
+    expSd <- 0.0892; label("Residual SD on the log scale, mean blood glucose (unitless)") # Rambiritch 2016 Table 2: residual variance 0.008 (8.92% CV); sqrt(0.008) = 0.0894 agrees with the printed CV to rounding of the variance
   })
 
   model({
@@ -77,7 +79,7 @@ Rambiritch_2016_glibenclamide_cpss_meanglucose <- function() {
     glucose_mean <- e0 * (1 - cpss * emax / (cpss + ec50))
 
     # Glucose was log-transformed and fitted with an additive log-scale error;
-    # Equation 7 prints the equivalent proportional form Cij = C*ij (1 + eps_ij).
-    glucose_mean ~ prop(propSd)
+    # Equation 7 also writes it as Cij = C*ij (1 + eps_ij).
+    glucose_mean ~ lnorm(expSd)
   })
 }

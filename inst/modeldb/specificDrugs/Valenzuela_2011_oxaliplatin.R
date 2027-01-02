@@ -143,6 +143,8 @@ Valenzuela_2011_oxaliplatin <- function() {
     notes = "Single-arm Phase 1-2 safety / tolerability / PK / PD study; baseline characteristics in Table I. Peritoneal cancer index (Sugarbaker): mean 8.6, range 0.0-39.0. Complete cytoreduction (CC0) achieved in 66.7%. Cockcroft-Gault creatinine clearance: mean 85.3 mL/min (SD 32.9, range 23.2-150.0; values >150 truncated to 150). Liver metastases present in 16.7%."
   )
 
+  paper_specific_parameters <- c("kcirc")
+
   ini({
     # ------------------------------------------------------------------
     # Pharmacokinetic parameters - Valenzuela 2011 Table II (page 76),
@@ -191,8 +193,8 @@ Valenzuela_2011_oxaliplatin <- function() {
     # ------------------------------------------------------------------
     lcirc0 <- log(7.05);        label("Baseline absolute neutrophil count Circ0 (10^9 cells/L)")          # Table II Circ0
     lmtt   <- fixed(log(118));  label("Mean transit time MTT through the proliferation -> circulation chain (h)")  # Table II 'MTT 118 Fixed'; ref 30 (Friberg 2002)
-    gamma  <- 0.135;            label("Feedback exponent gamma on (Circ0/Circ) (unitless)")              # Table II gamma
-    lalpha <- log(0.182);       label("Linear drug-effect slope alpha on the proliferation rate; Edrug = alpha * Cc (L/mg)")  # Table II alpha; Eq 9
+    pow_feedback  <- 0.135;            label("Feedback exponent gamma on (Circ0/Circ) (unitless)")              # Table II gamma
+    lslope <- log(0.182);       label("Linear drug-effect slope alpha on the proliferation rate; Edrug = alpha * Cc (L/mg)")  # Table II alpha; Eq 9
     kcirc  <- fixed(0.07);      label("Circulating-cell elimination rate constant kCirc; from Friberg 2002 (1/h)")  # text + ref 30 (Friberg 2002); see comments above re: Fig 1 vs text
 
     # ------------------------------------------------------------------
@@ -221,7 +223,7 @@ Valenzuela_2011_oxaliplatin <- function() {
 
     etalcirc0 ~ log(1 + 0.423^2)  # omega_Circ0 = 42.3 %
     etalmtt   ~ log(1 + 0.328^2)  # omega_MTT   = 32.8 % (typical fixed; IIV estimated)
-    etalalpha ~ log(1 + 1.41^2)  # omega_alpha = 141  %
+    etalslope ~ log(1 + 1.41^2)  # omega_alpha = 141  %
 
     # ------------------------------------------------------------------
     # Residual error - Valenzuela 2011 Table II 'Residual variability
@@ -229,14 +231,11 @@ Valenzuela_2011_oxaliplatin <- function() {
     # was modelled as an additive error on the natural-log-transformed
     # observations and predictions; the resulting magnitudes are
     # reported as approximate coefficients of variation (Statistical
-    # Model paragraph). This LTBS additive-on-log encoding is
-    # numerically equivalent to a proportional residual on the linear
-    # scale for small sigma, and is encoded here with `prop()` to match
-    # the Friberg_2002_paclitaxel.R precedent.
+    # Model paragraph).
     # ------------------------------------------------------------------
-    propSd       <- 0.147; label("Proportional residual error on plasma oxaliplatin Cc (fraction)")             # Table II sigma_1 (plasma)
-    propSd_Cperi <- 0.165; label("Proportional residual error on peritoneal oxaliplatin Cperi (fraction)")      # Table II sigma_2 (peritoneum)
-    propSd_ANC   <- 0.497; label("Proportional residual error on absolute neutrophil count ANC (fraction)")     # Table II sigma   (ANC)
+    expSd       <- 0.147; label("Residual SD on the log scale, plasma oxaliplatin (unitless)")             # Table II sigma_1 (plasma)
+    expSd_Cperi <- 0.165; label("Residual SD on the log scale, peritoneal oxaliplatin (unitless)")      # Table II sigma_2 (peritoneum)
+    expSd_ANC   <- 0.497; label("Residual SD on the log scale, absolute neutrophil count (unitless)")     # Table II sigma   (ANC)
   })
 
   model({
@@ -251,7 +250,7 @@ Valenzuela_2011_oxaliplatin <- function() {
     # 2. Individual PD parameters
     circ0 <- exp(lcirc0 + etalcirc0)
     mtt   <- exp(lmtt   + etalmtt)
-    alpha <- exp(lalpha + etalalpha)
+    slope <- exp(lslope + etalslope)
 
     # 3. Derived rate constants and baseline steady-state amounts
     #    ktr  = (n_transit + 1) / MTT for a chain of 3 transit
@@ -275,8 +274,8 @@ Valenzuela_2011_oxaliplatin <- function() {
     #    indicate the proliferation rate is being driven negative
     #    (net killing of precursor cells) -- the paper reports 50th /
     #    95th peak-Edrug percentiles of 0.44 and 5.64.
-    edrug <- alpha * Cc
-    feed  <- (circ0 / circ)^gamma
+    edrug <- slope * Cc
+    feed  <- (circ0 / circ)^pow_feedback
 
     # 6. ODE system (Eq 1-3 PK, Eq 4-8 PD)
     d/dt(depot)       <- -ka * depot                                                          # Eq 1: dA/dt = -ka * A
@@ -302,8 +301,8 @@ Valenzuela_2011_oxaliplatin <- function() {
     #      Cperi = peritoneal oxaliplatin concentration (mg/L)
     #      ANC   = absolute neutrophil count (10^9 cells/L)
     ANC <- circ
-    Cc    ~ prop(propSd)
-    Cperi ~ prop(propSd_Cperi)
-    ANC   ~ prop(propSd_ANC)
+    Cc    ~ lnorm(expSd)
+    Cperi ~ lnorm(expSd_Cperi)
+    ANC   ~ lnorm(expSd_ANC)
   })
 }

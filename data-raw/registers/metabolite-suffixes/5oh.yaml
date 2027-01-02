@@ -7,5 +7,7 @@ example_models:
 - Zhao_2018_omeprazole.R
 - Chou_2022_flunixin_cattle_pbpk.R
 - Chou_2022_flunixin_swine_pbpk.R
+- FDA_2011_esomeprazole_iv.R
+- FDA_2011_esomeprazole_iv_oral.R
 gloss: canonical 5-hydroxy metabolite suffix
 section: Per-paper additions (2026-05-28 naming audit)

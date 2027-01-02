@@ -1,0 +1,23 @@
+names:
+- overdispersion
+type: paper-named-param
+role: Log-transformed negative-binomial overdispersion parameter.
+example_models:
+- Challenger_2023_tb31f_oocyst.R
+- Lee_2013_fingolimod_arr.R
+- Nielsen_2015_vigabatrin.R
+former_names:
+- name: lovdp
+  now: loverdispersion
+  models: 10
+  step: short-stems
+- name: lovdp_gd0
+  now: loverdispersion_gd0
+  models: 1
+  step: short-stems
+- name: lovdp_gdpos
+  now: loverdispersion_gdpos
+  models: 1
+  step: short-stems
+gloss: canonical log-transformed negative-binomial overdispersion parameter
+section: Paper-named mechanistic parameters

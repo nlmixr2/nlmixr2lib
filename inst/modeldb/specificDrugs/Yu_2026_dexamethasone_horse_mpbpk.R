@@ -146,6 +146,21 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lfconv_pho",
+    "lfconv_iso",
+    "lfgi_solid",
+    "lfgi_liquid",
+    "lfia_inflamed",
+    "ffrac_sf1",
+    "ffrac_sf2",
+    "ffrac_sf3",
+    "ldur_stress",
+    "lk_blood_pho_a_blood",
+    "lk_blood_iso_a_blood",
+    "lk_joint_pho_joint"
+  )
+
   ini({
     # Structure: Yu 2026 Eqs. 1-17 and the ADAPT 5 code in Supplementary
     # Materials sections 1-3. Values: Table II (PK) and Table III (PD), except
@@ -169,8 +184,8 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     lcl_renal <- log(5.69); label("Renal clearance CLr per kg body weight (mL/h/kg)") # Table II: 5.69 (CV 10%)
 
     # ---- Prodrug conversion in blood after IV (and IM) prodrug doses (Table II) ----
-    lkf_pho <- log(16.67); label("Formation rate constant of DEX from DEX sodium phosphate in blood kf,VM_PHO (1/h)") # Table II: 16.67 (CV 34%)
-    lkf_iso <- log(20.59); label("Formation rate constant of DEX from DEX isonicotinate in blood kf,VM_ISO (1/h)") # Table II: 20.59 (CV 27%)
+    lk_blood_pho_a_blood <- log(16.67); label("Formation rate constant of DEX from DEX sodium phosphate in blood kf,VM_PHO (1/h)") # Table II: 16.67 (CV 34%)
+    lk_blood_iso_a_blood <- log(20.59); label("Formation rate constant of DEX from DEX isonicotinate in blood kf,VM_ISO (1/h)") # Table II: 20.59 (CV 27%)
     lfconv_pho <- fixed(log(1)); label("Prodrug conversion bioavailability of DEX sodium phosphate Fc_PHO (fraction)") # Table II: 100% (fixed)
     lfconv_iso <- log(0.695); label("Prodrug conversion bioavailability of DEX isonicotinate Fc_ISO (fraction)") # Table II: 69.5% (CV 8%)
 
@@ -187,9 +202,9 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     lfgi_liquid <- log(0.682); label("Gastrointestinal bioavailability, suspension or solution FGI (fraction)") # Table II: 68.2% (CV 9%)
 
     # ---- Intra-articular dosing (Table II; Results text for the inflamed joint) ----
-    lkf_ia_pho <- fixed(log(30)); label("Formation rate constant of DEX from DEX sodium phosphate in the joint kf,IA_PHO (1/h)") # Table II: 30 (fixed)
+    lk_joint_pho_joint <- fixed(log(30)); label("Formation rate constant of DEX from DEX sodium phosphate in the joint kf,IA_PHO (1/h)") # Table II: 30 (fixed)
     lka_ia <- log(2.61); label("Absorption rate constant of DEX from healthy joints ka,IA (1/h)") # Table II: 2.61 (CV 24%)
-    lfia <- log(0.830); label("Bioavailability after IA injection into healthy joints FIA (fraction)") # Table II: 83.0% (CV 11%)
+    lfdepot_intraarticular <- log(0.830); label("Bioavailability after IA injection into healthy joints FIA (fraction)") # Table II: 83.0% (CV 11%)
     lka_ia_inflamed <- log(5.13); label("Absorption rate constant of DEX from inflamed joints ka,IA (1/h)") # Table II: 5.13 (CV 7%)
     lfia_inflamed <- fixed(log(1)); label("Bioavailability after IA injection into inflamed joints FIA (fraction)") # Table II: 100% (fixed)
     ffrac_sf1 <- 0.9783; label("Fractional intercept f1 of the inflamed-joint synovial-fluid DEX disposition (fraction)") # Results (IA paragraph), Eq. 7
@@ -197,8 +212,8 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     ffrac_sf3 <- 0.0007512; label("Fractional intercept f3 of the inflamed-joint synovial-fluid DEX disposition (fraction)") # Results (IA paragraph), Eq. 7
     lalpha_sf <- log(6.354); label("First disposition slope alpha of inflamed-joint synovial-fluid DEX (1/h)") # Results (IA paragraph), Eq. 7
     lbeta_sf <- log(0.5977); label("Second disposition slope beta of inflamed-joint synovial-fluid DEX (1/h)") # Results (IA paragraph), Eq. 7
-    lgamma_sf <- log(0.07056); label("Third disposition slope gamma of inflamed-joint synovial-fluid DEX (1/h)") # Results (IA paragraph), Eq. 7
-    lvsf <- fixed(log(0.0169)); label("Synovial fluid volume of the radiocarpal joint plus injected volume VSF (L)") # Methods: 16.9 mL
+    lgamma_disp_sf <- log(0.07056); label("Third disposition slope gamma of inflamed-joint synovial-fluid DEX (1/h)") # Results (IA paragraph), Eq. 7
+    lv_synovial <- fixed(log(0.0169)); label("Synovial fluid volume of the radiocarpal joint plus injected volume VSF (L)") # Methods: 16.9 mL
 
     # ---- Cortisol: circadian baseline and adrenal suppression (Table III) ----
     lrbase_cortisol <- log(62.25); label("Mesor (mean baseline) of plasma cortisol Rm (ng/mL)") # Table III: 62.25 (CV 4.8%), Ekstrand 2019; used for the Fig. 8 prediction
@@ -208,7 +223,7 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     lic50_cortisol <- log(0.0383); label("Plasma DEX concentration for 50% inhibition of cortisol production IC50 (ng/mL)") # Table III: 0.0383 (CV 8.9%)
     imax_cortisol <- fixed(1); label("Maximal inhibition of cortisol production Imax (fraction)") # Table III: 1.0 (fixed)
     lrmax_stress <- log(50.53); label("Stress-induced maximal cortisol surge after dosing Rmax,stress (ng/mL)") # Results (Fig. 8 paragraph): mean 50.53 of the three study estimates in Table III
-    ltau_stress <- fixed(log(0.34)); label("Duration of the stress-induced cortisol surge tau (h)") # Table III: 0.34 (fixed)
+    ldur_stress <- fixed(log(0.34)); label("Duration of the stress-induced cortisol surge tau (h)") # Table III: 0.34 (fixed)
 
     # ---- Glucose: DEX-stimulated production (Table III) ----
     # The ADAPT glucose code labels P(2) 'EC50' and P(3) 'Emax' (Psym) but
@@ -259,8 +274,8 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     clint <- exp(lclint) * bw_typ / 1000
     cl_renal <- exp(lcl_renal) * bw_typ / 1000
 
-    kf_pho <- exp(lkf_pho)
-    kf_iso <- exp(lkf_iso)
+    k_blood_pho_a_blood <- exp(lk_blood_pho_a_blood)
+    k_blood_iso_a_blood <- exp(lk_blood_iso_a_blood)
     fconv_pho <- exp(lfconv_pho)
     fconv_iso <- exp(lfconv_iso)
     ka_im <- exp(lka_im)
@@ -271,15 +286,15 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     ka_oral_liquid <- exp(lka_oral_liquid)
     fgi_solid <- exp(lfgi_solid)
     fgi_liquid <- exp(lfgi_liquid)
-    kf_ia_pho <- exp(lkf_ia_pho)
+    k_joint_pho_joint <- exp(lk_joint_pho_joint)
     ka_ia <- exp(lka_ia)
-    fia <- exp(lfia)
+    fdepot_intraarticular <- exp(lfdepot_intraarticular)
     ka_ia_inflamed <- exp(lka_ia_inflamed)
     fia_inflamed <- exp(lfia_inflamed)
     alpha_sf <- exp(lalpha_sf)
     beta_sf <- exp(lbeta_sf)
-    gamma_sf <- exp(lgamma_sf)
-    vsf <- exp(lvsf)
+    gamma_disp_sf <- exp(lgamma_disp_sf)
+    v_synovial <- exp(lv_synovial)
 
     # Plasma DEX concentration (ng/mL = ug/L). The ADAPT code integrates the
     # plasma concentration with the blood equation divided by Vb * Rb, so the
@@ -296,23 +311,23 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     a_bind <- cliver - kd_liver - bmax_liver
     sq_bind <- sqrt(a_bind * a_bind + 4 * kd_liver * cliver)
     if (a_bind >= 0) {
-      fut <- 0.5 * (a_bind + sq_bind) / cliver
+      fu_liver <- 0.5 * (a_bind + sq_bind) / cliver
     } else {
-      fut <- 2 * kd_liver / (sq_bind - a_bind)
+      fu_liver <- 2 * kd_liver / (sq_bind - a_bind)
     }
 
     # Inputs to blood (Eq. 8) and liver (Eq. 9)
-    input_iv_im <- kf_pho * fconv_pho * blood_pho * mw_dex / mw_pho +
-      kf_iso * fconv_iso * blood_iso * mw_dex / mw_iso +
+    input_iv_im <- k_blood_pho_a_blood * fconv_pho * blood_pho * mw_dex / mw_pho +
+      k_blood_iso_a_blood * fconv_iso * blood_iso * mw_dex / mw_iso +
       ka_im * fdepot_im * depot_im
-    input_ia <- fia * ka_ia * joint +
+    input_ia <- fdepot_intraarticular * ka_ia * joint +
       fia_inflamed * ka_ia_inflamed * (joint_inflamed1 + joint_inflamed2 + joint_inflamed3)
     input_po <- fgi_solid * ka_oral_solid * depot_oral_solid +
       fgi_liquid * ka_oral_liquid * depot_oral_liquid
 
     # Prodrugs in blood after IV or IM dosing (Eqs. 1 and 3)
-    d/dt(blood_pho) <- ka_im_pho * depot_im_pho - kf_pho * blood_pho
-    d/dt(blood_iso) <- ka_im_iso * depot_im_iso - kf_iso * blood_iso
+    d/dt(blood_pho) <- ka_im_pho * depot_im_pho - k_blood_pho_a_blood * blood_pho
+    d/dt(blood_iso) <- ka_im_iso * depot_im_iso - k_blood_iso_a_blood * blood_iso
     # IM depots (Eq. 2; DEX alcohol from the ADAPT code, Dose 14)
     d/dt(depot_im) <- -ka_im * depot_im
     d/dt(depot_im_pho) <- -ka_im_pho * depot_im_pho
@@ -321,29 +336,29 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     d/dt(depot_oral_solid) <- -ka_oral_solid * depot_oral_solid
     d/dt(depot_oral_liquid) <- -ka_oral_liquid * depot_oral_liquid
     # Healthy joint: prodrug conversion then DEX absorption (Eqs. 5-6)
-    d/dt(joint_pho) <- -kf_ia_pho * joint_pho
-    d/dt(joint) <- kf_ia_pho * joint_pho * mw_dex / mw_pho - ka_ia * joint
+    d/dt(joint_pho) <- -k_joint_pho_joint * joint_pho
+    d/dt(joint) <- k_joint_pho_joint * joint_pho * mw_dex / mw_pho - ka_ia * joint
     # Inflamed joint: DEX amount in synovial fluid follows the tri-exponential
     # Eq. 7, carried as three parallel first-order pools whose bioavailability
     # fractions are the intercepts f1-f3 (prodrug dose -> DEX-equivalent dose).
     d/dt(joint_inflamed1) <- -alpha_sf * joint_inflamed1
     d/dt(joint_inflamed2) <- -beta_sf * joint_inflamed2
-    d/dt(joint_inflamed3) <- -gamma_sf * joint_inflamed3
+    d/dt(joint_inflamed3) <- -gamma_disp_sf * joint_inflamed3
     f(joint_inflamed1) <- ffrac_sf1 * mw_dex / mw_pho
     f(joint_inflamed2) <- ffrac_sf2 * mw_dex / mw_pho
     f(joint_inflamed3) <- ffrac_sf3 * mw_dex / mw_pho
 
     # Blood, liver and remainder tissue (Eqs. 8-10 as coded in ADAPT)
     d/dt(a_blood) <- input_iv_im + input_ia +
-      q_liver * cliver * fut + q_remainder * cremainder / kp_remainder -
+      q_liver * cliver * fu_liver + q_remainder * cremainder / kp_remainder -
       qco * Cc - cl_renal * Cc
-    d/dt(a_liver) <- input_po + q_liver * (Cc - cliver * fut) - clint * cliver * fut
+    d/dt(a_liver) <- input_po + q_liver * (Cc - cliver * fu_liver) - clint * cliver * fu_liver
     d/dt(a_remainder) <- q_remainder * (Cc - cremainder / kp_remainder)
 
     # Urine concentration at collection midpoints (Eq. 12)
     Curine <- cl_renal * Cc / q_urine
     # Synovial-fluid DEX concentration (ng/mL = ug/L)
-    Csynovial <- (joint + joint_inflamed1 + joint_inflamed2 + joint_inflamed3) / vsf
+    Csynovial <- (joint + joint_inflamed1 + joint_inflamed2 + joint_inflamed3) / v_synovial
 
     # ---- Cortisol (Eqs. 13-16) ----
     rbase_cortisol <- exp(lrbase_cortisol)
@@ -351,7 +366,7 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     kout_cortisol <- exp(lkout_cortisol)
     ic50_cortisol <- exp(lic50_cortisol)
     rmax_stress <- exp(lrmax_stress)
-    tau_stress <- exp(ltau_stress)
+    dur_stress <- exp(ldur_stress)
     omega_circ <- 2 * pi / 24
     # Circadian baseline (Eq. 13) and the production rate that sustains it (Eq. 15)
     cortisol_bl <- rbase_cortisol + amp_cortisol * cos(omega_circ * (t - tacro_cortisol))
@@ -362,8 +377,8 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     # tad() is NA before the first dose, so the surge is off until then.
     tad_dose <- tad()
     stress <- 0
-    if (tad_dose >= 0 && tad_dose < tau_stress) {
-      stress <- rmax_stress / tau_stress
+    if (tad_dose >= 0 && tad_dose < dur_stress) {
+      stress <- rmax_stress / dur_stress
     }
     inh_cortisol <- imax_cortisol * Cc / (Cc + ic50_cortisol)
     # Eq. 16 with R = cortisol_bl + cortisol_dev: substituting Eq. 15 gives

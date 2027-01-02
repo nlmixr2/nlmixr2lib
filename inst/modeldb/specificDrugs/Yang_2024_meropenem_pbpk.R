@@ -164,7 +164,7 @@ Yang_2024_meropenem_pbpk <- function() {
     # than integrated as a model state, matching how the authors computed it
     # (Oracle Crystal Ball Monte Carlo over sampled PK parameters) and
     # following Minichmayr_2024_ceftaroline.
-    Cfree <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     Cc ~ prop(propSd)
   })

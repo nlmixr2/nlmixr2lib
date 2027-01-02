@@ -74,15 +74,25 @@ Bosch_2024_cotadutide_qsp <- function() {
     "lkaglc",
     "lke0ins",
     "lkelglc",
-    "lqgip",
-    "lqglc",
     "lvcgip",
     "lvcglc",
     "lvcglg",
     "lvcglp",
     "lvcins",
     "lvpgip",
-    "lvpglc"
+    "lvpglc",
+    "lclglc",
+    "lfdglp",
+    "lfdglp_2",
+    "lfdgip",
+    "lfdglg",
+    "lglcins_s",
+    "lglcglg_powh",
+    "lpow_4",
+    "lecmglp",
+    "lecmglg",
+    "lecglp",
+    "lecglg"
   )
 
   units <- list(
@@ -198,7 +208,7 @@ Bosch_2024_cotadutide_qsp <- function() {
     lcl <- fixed(log(1.04))        ; label("Cotadutide clearance CL; from Guan 2022 typical value (L/h)")        # Bosch 2024 supplement $PK block default `if(ICL <= 0) CL = 1.04`
     lvc <- fixed(log(18.7))        ; label("Cotadutide central volume Vc; from Guan 2022 typical value (L)")     # Bosch 2024 supplement $PK block default `if(IV <= 0) V = 18.7`
 
-    fumedi <- fixed(0.0023)        ; label("Cotadutide plasma free fraction; 0.23 percent (unitless)")        # Bosch 2024 Section 2.2 and supplement `fumedi = 0.0023`
+    fu_medi <- fixed(0.0023)        ; label("Cotadutide plasma free fraction; 0.23 percent (unitless)")        # Bosch 2024 Section 2.2 and supplement `fumedi = 0.0023`
 
     # =====================================================================
     # 4GI glucose disposition (T2DM) -- all FIXED from Bosch 2022 (Table S1).
@@ -208,8 +218,8 @@ Bosch_2024_cotadutide_qsp <- function() {
     # concentrations in mmol/L.
     # =====================================================================
     lclglc   <- fixed(log(1.72))   ; label("Insulin-independent glucose clearance CLglc T2DM; from Bosch 2022 Table S1 (L/h)")           # Bosch 2024 supplement Table S1; THETA(1)
-    lclgi    <- fixed(log(0.0256)) ; label("Insulin-dependent glucose clearance CLglci T2DM; from Bosch 2022 Table S1 ((L/h)/(pmol/L))") # Bosch 2024 supplement Table S1; THETA(2)
-    lqglc    <- fixed(log(26.5))   ; label("Glucose inter-compartmental clearance Qglc; from Bosch 2022 Table S1 (L/h)")                  # Bosch 2024 supplement Table S1; THETA(3)
+    lcl_glucose_insulin_dependent    <- fixed(log(0.0256)) ; label("Insulin-dependent glucose clearance CLglci T2DM; from Bosch 2022 Table S1 ((L/h)/(pmol/L))") # Bosch 2024 supplement Table S1; THETA(2)
+    lq_glucose    <- fixed(log(26.5))   ; label("Glucose inter-compartmental clearance Qglc; from Bosch 2022 Table S1 (L/h)")                  # Bosch 2024 supplement Table S1; THETA(3)
     lvcglc   <- fixed(log(9.33))   ; label("Glucose central volume VCglc; from Bosch 2022 Table S1 (L)")                                  # Bosch 2024 supplement Table S1; THETA(4)
     lvpglc   <- fixed(log(8.56))   ; label("Glucose peripheral volume VPglc; from Bosch 2022 Table S1 (L)")                               # Bosch 2024 supplement Table S1; THETA(5)
     lkeglc   <- fixed(log(0.281))  ; label("Glucose buffer-to-transit rate constant Keglc; from Bosch 2022 Table S1 (1/h)")               # Bosch 2024 supplement Table S1; THETA(8)
@@ -217,7 +227,7 @@ Bosch_2024_cotadutide_qsp <- function() {
 
     # MMTT-meal glucose absorption -- estimated in Bosch 2024 Table 3.
     lkaglc    <- log(3.58)                  ; label("Glucose absorption rate constant for MMTT meal Kaglc (1/h)")        # Bosch 2024 Table 3 estimate (RSE 7.58%)
-    logitfglc <- log(0.334 / (1 - 0.334))   ; label("Logit of glucose bioavailability Fglc for MMTT meal (unitless)")    # Bosch 2024 Table 3 estimate 0.334 (RSE 8.89%)
+    logitfdepot_glucose <- log(0.334 / (1 - 0.334))   ; label("Logit of glucose bioavailability Fglc for MMTT meal (unitless)")    # Bosch 2024 Table 3 estimate 0.334 (RSE 8.89%)
 
     # =====================================================================
     # 4GI insulin disposition -- all FIXED from Bosch 2022 (Table S1).
@@ -250,7 +260,7 @@ Bosch_2024_cotadutide_qsp <- function() {
     # =====================================================================
     lclgip <- fixed(log(86.8))        ; label("GIP clearance CLgip; from Bosch 2022 Table S1 (L/h)")                                       # Bosch 2024 supplement Table S1; THETA(18)
     lvcgip <- fixed(log(9.21))        ; label("GIP central volume VCgip; from Bosch 2022 Table S1 (L)")                                    # Bosch 2024 supplement Table S1; THETA(19)
-    lqgip  <- fixed(log(49.4))        ; label("GIP inter-compartmental clearance Qgip; from Bosch 2022 Table S1 (L/h)")                    # Bosch 2024 supplement Table S1; THETA(20)
+    lq_gip  <- fixed(log(49.4))        ; label("GIP inter-compartmental clearance Qgip; from Bosch 2022 Table S1 (L/h)")                    # Bosch 2024 supplement Table S1; THETA(20)
     lvpgip <- fixed(log(22.8))        ; label("GIP peripheral volume VPgip; from Bosch 2022 Table S1 (L)")                                 # Bosch 2024 supplement Table S1; THETA(21)
 
     # =====================================================================
@@ -339,9 +349,9 @@ Bosch_2024_cotadutide_qsp <- function() {
     # header `(h-1)` is a typo confirmed by the Section 3.1 narrative
     # 'Kred was 0.0164 d^-1, consistent with a half-life ... of 45 days').
     # =====================================================================
-    llsci <- log(0.566)               ; label("Lifestyle-change amplitude LSCI (fraction)")                                                       # Bosch 2024 Table 3 estimate 0.566 (RSE 13.1%)
-    lklsc <- fixed(log(10))           ; label("Lifestyle-change onset rate Klsc (1/day)")                                                    # Bosch 2024 Table 3 fixed at 10 per Section 3.1
-    lkred <- log(0.0164)              ; label("Lifestyle-change reduction rate Kred (1/day)")                                                       # Bosch 2024 Table 3 estimate 0.0164 (RSE 55.0%)
+    lemax_lifestyle <- log(0.566)               ; label("Lifestyle-change amplitude LSCI (fraction)")                                                       # Bosch 2024 Table 3 estimate 0.566 (RSE 13.1%)
+    lkonset_lifestyle <- fixed(log(10))           ; label("Lifestyle-change onset rate Klsc (1/day)")                                                    # Bosch 2024 Table 3 fixed at 10 per Section 3.1
+    lkdecay_lifestyle <- log(0.0164)              ; label("Lifestyle-change reduction rate Kred (1/day)")                                                       # Bosch 2024 Table 3 estimate 0.0164 (RSE 55.0%)
 
     # =====================================================================
     # Baseline typical values for the endogenous species other than glucose
@@ -375,14 +385,14 @@ Bosch_2024_cotadutide_qsp <- function() {
     kel <- cl / vc
 
     clglc  <- exp(lclglc)
-    clgi   <- exp(lclgi)
-    qglc   <- exp(lqglc)
+    cl_glucose_insulin_dependent   <- exp(lcl_glucose_insulin_dependent)
+    q_glucose   <- exp(lq_glucose)
     vcglc  <- exp(lvcglc)
     vpglc  <- exp(lvpglc)
     keglc  <- exp(lkeglc)
     kelglc <- exp(lkelglc)
     kaglc  <- exp(lkaglc)
-    fglc   <- expit(logitfglc)
+    fdepot_glucose   <- expit(logitfdepot_glucose)
 
     clins  <- exp(lclins)
     vcins  <- exp(lvcins)
@@ -397,7 +407,7 @@ Bosch_2024_cotadutide_qsp <- function() {
 
     clgip <- exp(lclgip)
     vcgip <- exp(lvcgip)
-    qgip  <- exp(lqgip)
+    q_gip  <- exp(lq_gip)
     vpgip <- exp(lvpgip)
 
     fdglp   <- exp(lfdglp)
@@ -423,11 +433,11 @@ Bosch_2024_cotadutide_qsp <- function() {
     ecmglg <- exp(lecmglg)
     ecglp  <- exp(lecglp)
     ecglg  <- exp(lecglg)
-    fu     <- fumedi
+    fu     <- fu_medi
 
-    lsci <- exp(llsci)
-    klsc <- exp(lklsc)
-    kred <- exp(lkred)
+    emax_lifestyle <- exp(lemax_lifestyle)
+    konset_lifestyle <- exp(lkonset_lifestyle)
+    kdecay_lifestyle <- exp(lkdecay_lifestyle)
 
     bslglc <- FPG
     bslins <- exp(lbslins)
@@ -533,7 +543,7 @@ Bosch_2024_cotadutide_qsp <- function() {
     #     steady-state ODE balance reproduces baseline at t = 0 with no
     #     cotadutide on board.
     # ---------------------------------------------------------------------
-    kinglc <- bslglc * (clglc + clgi * bslins)
+    kinglc <- bslglc * (clglc + cl_glucose_insulin_dependent * bslins)
     kinins <- bslins * clins / (1 + stglc0 * bslglc^glcins_s)
     kinglp <- vmax_glp1 * (bslglp * vcglp) / (km_glp1 + bslglp)
     kinglg <- bslglg * clglg
@@ -543,17 +553,17 @@ Bosch_2024_cotadutide_qsp <- function() {
     # 11. Derived rate constants for compartmental transfers.
     # ---------------------------------------------------------------------
     kaglc2 <- kaglc * (1 - glpglu_ai)
-    k27    <- qglc / vcglc
-    k72    <- qglc / vpglc
-    k612   <- qgip / vcgip
-    k126   <- qgip / vpgip
+    k27    <- q_glucose / vcglc
+    k72    <- q_glucose / vpglc
+    k612   <- q_gip / vcgip
+    k126   <- q_gip / vpgip
 
     # ---------------------------------------------------------------------
     # 12. Lifestyle-change attenuation of endogenous glucose production
     #     (Bosch 2024 Eq 2; TIMEd in days; LSCeff = 1 at t = 0).
     # ---------------------------------------------------------------------
     TIMEd <- t / 24
-    LSCeff <- 1 - lsci * klsc * (exp(-klsc * TIMEd) - exp(-kred * TIMEd)) / (kred - klsc)
+    LSCeff <- 1 - emax_lifestyle * konset_lifestyle * (exp(-konset_lifestyle * TIMEd) - exp(-kdecay_lifestyle * TIMEd)) / (kdecay_lifestyle - konset_lifestyle)
 
     # ---------------------------------------------------------------------
     # 13. ODE system (Bosch 2024 supplement S12 DADT block, omitting the
@@ -570,7 +580,7 @@ Bosch_2024_cotadutide_qsp <- function() {
     d/dt(glucose_tr3)    <-  kelglc * (glucose_tr2 - glucose_tr3)
 
     d/dt(glucose)     <-  kaglc * glucose_buffer + kinglc * glgEFFglc * LSCeff -
-                          k27 * glucose - clglc * Cglc - clgi * insulin_eff * Cglc +
+                          k27 * glucose - clglc * Cglc - cl_glucose_insulin_dependent * insulin_eff * Cglc +
                           k72 * glucose_per
     d/dt(glucose_per) <-  k27 * glucose - k72 * glucose_per
 
@@ -602,7 +612,7 @@ Bosch_2024_cotadutide_qsp <- function() {
     #     F = 1 implicitly). MMTT-meal Fglc = 0.334 was estimated in
     #     Bosch 2024 (Table 3).
     # ---------------------------------------------------------------------
-    f(glucose_gut) <- fglc
+    f(glucose_gut) <- fdepot_glucose
 
     # ---------------------------------------------------------------------
     # 16. Observed concentrations and residual error.

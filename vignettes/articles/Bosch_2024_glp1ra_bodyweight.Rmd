@@ -175,7 +175,7 @@ mod <- rxode2::rxode2(readModelDb("Bosch_2024_glp1ra_bodyweight"))
 # Override the default Kred (the non-STEP value 0.00195 / d) with the
 # STEP 5 / STEP 8 fitted value (0.00541 / d) so the simulated trajectory
 # matches the Bosch 2024 Figure 4 STEP 5 / 8 arms.
-mod_typical <- rxode2::zeroRe(mod) |> rxode2::ini(lkred = log(0.00541))
+mod_typical <- rxode2::zeroRe(mod) |> rxode2::ini(lkdecay_lifestyle = log(0.00541))
 sim <- rxode2::rxSolve(mod_typical, events = events, keep = c("arm"))
 sim$arm <- factor(sim$arm, levels = c("placebo", "semaglutide 2.4 mg/wk"))
 ```

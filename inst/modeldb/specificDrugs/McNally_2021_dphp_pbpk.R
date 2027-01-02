@@ -168,29 +168,30 @@ McNally_2021_dphp_pbpk <- function() {
   paper_specific_parameters <- c(
     "bellyperm",
     "bellypermlymph",
-    "cae",
+    "pow_cardiac_output",
     "dphp_gut_half_life",
     "dphp_half_life",
     "drinktime",
     "f_vascularized",
-    "fb_dphp",
-    "fb_mphp",
     "giperm1",
     "giperm2",
     "gipermlymph",
     "gutswitch",
     "incub_vol",
-    "k1lymph",
+    "k_lymph_venous",
     "kemax",
     "kemin",
     "lymphswitch",
     "microsome_prot",
     "mphp_half_life",
-    "mpy",
     "mpygu",
     "mwmphp",
     "mwmphpcx",
-    "mwmphpoh"
+    "mwmphpoh",
+    "f_plasma_dphp_bound",
+    "f_plasma_mphp_bound",
+    "k_gut_bowel_dphp",
+    "k_gut_bowel_mphp"
   )
 
   # The oral dose is split across three absorption routes via bioavailability.
@@ -231,7 +232,7 @@ McNally_2021_dphp_pbpk <- function() {
     # Cardiac output and fractional tissue volumes / blood flows
     # (MCSim code; see Table 3 for the documented distributions)
     # =====================================================================
-    cae <- fixed(0.75)
+    pow_cardiac_output <- fixed(0.75)
     label("Cardiac allometric exponent (unitless)") # MCSim CAE
     qcc <- fixed(11.22)
     label("Cardiac allometric constant; L/h/kg^CAE (not stated)") # MCSim QCC
@@ -306,15 +307,15 @@ McNally_2021_dphp_pbpk <- function() {
     # =====================================================================
     # Plasma-protein-bound fractions (Table 4 calibrated)
     # =====================================================================
-    fb_dphp <- fixed(0.991)
+    f_plasma_dphp_bound <- fixed(0.991)
     label("Fraction of DPHP bound to plasma proteins (unitless)") # Table 4 calibrated posterior median (Table 3 in-silico 0.9975)
-    fb_mphp <- fixed(0.975)
+    f_plasma_mphp_bound <- fixed(0.975)
     label("Fraction of MPHP bound to plasma proteins (unitless)") # Table 4 calibrated posterior median (Table 3 in-silico 0.9854)
 
     # =====================================================================
     # Microsomal metabolism inputs (MCSim code; half-lives Table 4 calibrated)
     # =====================================================================
-    mpy <- fixed(34)
+    mppgl <- fixed(34)
     label("Hepatic microsomal protein yield; per g liver (mg/g)") # Table 3 / MCSim MPY
     mpygu <- fixed(3.9)
     label("Gut microsomal protein yield, per gram of gut (mg/g)") # Table 3 / MCSim MPYgu
@@ -353,7 +354,7 @@ McNally_2021_dphp_pbpk <- function() {
     label("DPHP absorption rate from stomach, lymphatic route (1/h)") # Table 3 / MCSim BELLYPERMlymph
     gipermlymph <- fixed(5.1)
     label("DPHP absorption rate from GI tract, lymphatic route (1/h)") # Table 3 / MCSim GIPERMlymph
-    k1lymph <- fixed(0.2)
+    k_lymph_venous <- fixed(0.2)
     label("DPHP transfer rate from lymph into venous blood (1/h)") # Table 3 / MCSim K1Lymph
     kemax <- fixed(10.2)
     label("Maximum gastric emptying rate (1/h)") # Table 3 / MCSim KEMAX
@@ -363,17 +364,17 @@ McNally_2021_dphp_pbpk <- function() {
     # =====================================================================
     # First-order bile / gut / urinary elimination rates (Table 4 calibrated)
     # =====================================================================
-    k1_dphp_liver <- fixed(3.09)
+    kbile_dphp <- fixed(3.09)
     label("DPHP elimination rate from liver into bile (1/h)") # Table 4 calibrated posterior median (Table 3 default 10)
-    k1_mphp_liver <- fixed(0.9)
+    kbile_mphp <- fixed(0.9)
     label("MPHP elimination rate from liver into bile (1/h)") # Table 4 calibrated posterior median (Table 3 default 1)
-    k1_dphp_gut <- fixed(0.3)
+    k_gut_bowel_dphp <- fixed(0.3)
     label("DPHP elimination rate from gut into bowel (1/h)") # Table 4 calibrated posterior median (Table 3 default 0.1)
-    k1_mphp_gut <- fixed(0.4)
+    k_gut_bowel_mphp <- fixed(0.4)
     label("MPHP elimination rate from gut into bowel (1/h)") # Table 4 calibrated posterior median, second 'K1_DPHP_Gut' row (Table 3 default 0.1)
-    k1_moh <- fixed(0.973)
+    kurine_moh <- fixed(0.973)
     label("OH-MPHP first-order elimination rate from blood to urine (1/h)") # Table 4 calibrated posterior median (Table 3 default 0.1)
-    k1_cx <- fixed(0.778)
+    kurine_cx <- fixed(0.778)
     label("cx-MPHP first-order elimination rate from blood to urine (1/h)") # Table 4 calibrated posterior median (Table 3 default 0.1)
 
     # =====================================================================
@@ -383,7 +384,7 @@ McNally_2021_dphp_pbpk <- function() {
     label("Gut cmt1 -> cmt2 transfer switch; 1 = on (unitless)") # MCSim Gutswitch (final model = 1)
     lymphswitch <- fixed(1)
     label("Lymph-to-blood and gut-to-bowel switch; 1 = on (unitless)") # MCSim Lymphswitch (final model = 1)
-    tau <- fixed(8)
+    tlag_bile <- fixed(8)
     label("Enterohepatic bile-transit delay, liver to gut (h)") # MCSim Dynamics tau = 8
 
     # =====================================================================
@@ -405,7 +406,7 @@ McNally_2021_dphp_pbpk <- function() {
     # (MCSim Initialize block). Blood is 55% plasma / 45% red blood cells.
     # =====================================================================
     BW <- WT
-    BWc <- BW^cae
+    BWc <- BW^pow_cardiac_output
     VplasC <- 0.55 * fvol_blood
     HEME <- 1 - VplasC / fvol_blood
     VRBC <- HEME * fvol_blood
@@ -457,15 +458,15 @@ McNally_2021_dphp_pbpk <- function() {
     # =====================================================================
     # In vivo intrinsic clearances (L/h), scaled from in vitro half-lives
     # =====================================================================
-    ClintDPHP <- (0.693 / dphp_half_life) * (incub_vol / microsome_prot) * mpy * Vli * 60
+    ClintDPHP <- (0.693 / dphp_half_life) * (incub_vol / microsome_prot) * mppgl * Vli * 60
     ClintDPHPgu <- (0.693 / dphp_gut_half_life) * (incub_vol / microsome_prot) * mpygu * Vgu * 60
-    ClintMPHP <- (0.693 / mphp_half_life) * (incub_vol / microsome_prot) * mpy * Vli * 60
+    ClintMPHP <- (0.693 / mphp_half_life) * (incub_vol / microsome_prot) * mppgl * Vli * 60
 
     # =====================================================================
     # Enterohepatic bile-transit delays (DDE; solve with method='dop853')
     # =====================================================================
-    Ali_lag <- delay(Ali, tau)
-    AliM_lag <- delay(AliM, tau)
+    Ali_lag <- delay(Ali, tlag_bile)
+    AliM_lag <- delay(AliM, tlag_bile)
 
     # =====================================================================
     # DPHP tissue and venous-equilibrium concentrations (mg/L)
@@ -486,7 +487,7 @@ McNally_2021_dphp_pbpk <- function() {
     CVrpd <- Crpd / pc_rapidly_perfused_dphp
     GPER <- kemax / (1 + kemin * Cst)
     CV <- ((CVfa * Qfa) + (CVrpd * Qrpd) + (CVspd * Qspd) + (CVli * Qli)) / QCMC
-    CA_DPHP <- (Aplasm_DPHP * (1 - fb_dphp)) / Vplas
+    CA_DPHP <- (Aplasm_DPHP * (1 - f_plasma_dphp_bound)) / Vplas
     # Cellular RBC concentration (mg/L). The deposited code reuses the name
     # CRBC_DPHP for a CalcOutputs nmol/L quantity; in the dynamics it is the
     # RBC amount per RBC volume. See the vignette Assumptions section.
@@ -513,7 +514,7 @@ McNally_2021_dphp_pbpk <- function() {
     CVspdM <- CspdM / pc_slowly_perfused_mphp
     CVrpdM <- CrpdM / pc_rapidly_perfused_mphp
     CVM <- ((CVliM * Qli) + (CVfaM * Qfa) + (CVspdM * Qspd) + (CVrpdM * Qrpd)) / QCMC
-    CA_MPHP <- (Aplasm_MPHP * (1 - fb_mphp)) / Vplas
+    CA_MPHP <- (Aplasm_MPHP * (1 - f_plasma_mphp_bound)) / Vplas
     CRBCc_MPHP <- ARBC_MPHP / VRB
     rRBC_MPHP <- CA_MPHP - CRBCc_MPHP / kp_rbc_mphp
 
@@ -529,35 +530,35 @@ McNally_2021_dphp_pbpk <- function() {
     d/dt(Ast) <- Qst * (CA_DPHP - CVst) + bellyperm * ABellyH
     d/dt(Agu1) <- (giperm1 * AGiTractH) - rMetGutDPHP - (gutswitch * giperm2 * Agu1)
     d/dt(Agu2) <- Qgu * (CA_DPHP - CVgu2) + (gutswitch * giperm2 * Agu1) -
-      (lymphswitch * k1_dphp_gut * Agu2) + (k1_dphp_liver * Ali_lag)
+      (lymphswitch * k_gut_bowel_dphp * Agu2) + (kbile_dphp * Ali_lag)
     d/dt(AMgu) <- rMetGutDPHP
     d/dt(Ali) <- (Qhepart * CA_DPHP) + (Qst * CVst) + (Qgu * CVgu2) -
-      (Qli * CVli) - rMetHepDPHP - (k1_dphp_liver * Ali)
+      (Qli * CVli) - rMetHepDPHP - (kbile_dphp * Ali)
     d/dt(AMli) <- rMetHepDPHP
-    d/dt(ABile) <- k1_dphp_liver * (Ali - Ali_lag)
+    d/dt(ABile) <- kbile_dphp * (Ali - Ali_lag)
     d/dt(Afa) <- Qfa * (CA_DPHP - CVfa)
     d/dt(Arpd) <- Qrpd * (CA_DPHP - CVrpd)
     d/dt(Aspd) <- Qspd * (CA_DPHP - CVspd)
     d/dt(ARBC_DPHP) <- rRBC_DPHP
     d/dt(Aplasm_DPHP) <- QCMC * (CV - CA_DPHP) - rRBC_DPHP +
-      lymphswitch * Alymph * k1lymph
+      lymphswitch * Alymph * k_lymph_venous
     d/dt(ABellylymph) <- -(GPER * ABellylymph) - (bellypermlymph * ABellylymph)
     d/dt(AGiTractlymph) <- (GPER * ABellylymph) - (gipermlymph * AGiTractlymph)
     d/dt(Alymph) <- (bellypermlymph * ABellylymph) + (gipermlymph * AGiTractlymph) -
-      lymphswitch * Alymph * k1lymph
-    d/dt(ABowel) <- lymphswitch * k1_dphp_gut * Agu2
+      lymphswitch * Alymph * k_lymph_venous
+    d/dt(ABowel) <- lymphswitch * k_gut_bowel_dphp * Agu2
 
     # =====================================================================
     # MPHP differential equations
     # =====================================================================
     d/dt(AMliM) <- rMetHepMPHP
     d/dt(AliM) <- (Qhepart * CA_MPHP) + (Qst * CVstM) + (Qgu * CVguM) -
-      (Qli * CVliM) + rMetHepDPHP - rMetHepMPHP - (k1_mphp_liver * AliM)
-    d/dt(ABileM) <- k1_mphp_liver * (AliM - AliM_lag)
+      (Qli * CVliM) + rMetHepDPHP - rMetHepMPHP - (kbile_mphp * AliM)
+    d/dt(ABileM) <- kbile_mphp * (AliM - AliM_lag)
     d/dt(AstM) <- Qst * (CA_MPHP - CVstM)
     d/dt(AguM) <- Qgu * (CA_MPHP - CVguM) + rMetGutDPHP -
-      (lymphswitch * k1_mphp_gut * AguM) + (k1_mphp_liver * AliM_lag)
-    d/dt(ABowelM) <- k1_mphp_gut * AguM
+      (lymphswitch * k_gut_bowel_mphp * AguM) + (kbile_mphp * AliM_lag)
+    d/dt(ABowelM) <- k_gut_bowel_mphp * AguM
     d/dt(AfaM) <- Qfa * (CA_MPHP - CVfaM)
     d/dt(AspdM) <- Qspd * (CA_MPHP - CVspdM)
     d/dt(ArpdM) <- Qrpd * (CA_MPHP - CVrpdM)
@@ -568,11 +569,11 @@ McNally_2021_dphp_pbpk <- function() {
     # Second-order urinary metabolites (OH-MPHP and cx-MPHP)
     # =====================================================================
     d/dt(AMMPHPB_MOH) <- rMetHepMPHP * frac_metab_moh * (mwmphpoh / mwmphp) -
-      (k1_moh * AMMPHPB_MOH)
+      (kurine_moh * AMMPHPB_MOH)
     d/dt(AMMPHPB_cx) <- rMetHepMPHP * frac_metab_cx * (mwmphpcx / mwmphp) -
-      (k1_cx * AMMPHPB_cx)
-    d/dt(AMMPHPU_MOH) <- k1_moh * AMMPHPB_MOH
-    d/dt(AMMPHPU_cx) <- k1_cx * AMMPHPB_cx
+      (kurine_cx * AMMPHPB_cx)
+    d/dt(AMMPHPU_MOH) <- kurine_moh * AMMPHPB_MOH
+    d/dt(AMMPHPU_cx) <- kurine_cx * AMMPHPB_cx
 
     # =====================================================================
     # Bioavailability: oral dose split across the three absorption routes
@@ -590,8 +591,8 @@ McNally_2021_dphp_pbpk <- function() {
     # =====================================================================
     Cc <- (Aplasm_DPHP + ARBC_DPHP) / Vbld
     Cc_mphp <- (Aplasm_MPHP + ARBC_MPHP) / Vbld
-    Rurine_ohmphp <- AMMPHPB_MOH * k1_moh
-    Rurine_cxmphp <- AMMPHPB_cx * k1_cx
+    Rurine_ohmphp <- AMMPHPB_MOH * kurine_moh
+    Rurine_cxmphp <- AMMPHPB_cx * kurine_cx
 
     Cc ~ add(addSd)
     Cc_mphp ~ add(addSd_Cc_mphp)

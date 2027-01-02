@@ -105,7 +105,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    AUIXN = list(analyte = "iXN in uterus", units = "umol", specimen = "tissue", verified = TRUE),
+    A_uterus_IXN = list(analyte = "iXN in uterus", units = "umol", specimen = "tissue", verified = TRUE),
     ABrIXN = list(analyte = "iXN in breast tissue", units = "umol", specimen = "tissue", verified = TRUE),
     ALIXNGluc = list(analyte = "iXN-glucuronide in liver", units = "umol", specimen = "tissue", verified = TRUE),
     AGIXNGluc = list(analyte = "iXN-glucuronide in gut tissue", units = "umol", specimen = "tissue", verified = TRUE),
@@ -136,7 +136,12 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    AUIXNGluc = list(analyte = "iXN-glucuronide in uterus", units = "umol", specimen = "tissue", verified = TRUE),
+    A_uterus_IXNGluc = list(
+      analyte = "iXN-glucuronide in uterus",
+      units = "umol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     ABrIXNGluc = list(
       analyte = "iXN-glucuronide in breast tissue",
       units = "umol",
@@ -169,7 +174,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    AU8PN = list(analyte = "8-PN in uterus", units = "umol", specimen = "tissue", verified = TRUE),
+    A_uterus_8PN = list(analyte = "8-PN in uterus", units = "umol", specimen = "tissue", verified = TRUE),
     ABr8PN = list(analyte = "8-PN in breast tissue", units = "umol", specimen = "tissue", verified = TRUE),
     AP8PNGluc = list(
       analyte = "8-PN-glucuronide in portal-vein-perfused tissue",
@@ -186,7 +191,12 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    AU8PNGluc = list(analyte = "8-PN-glucuronide in uterus", units = "umol", specimen = "tissue", verified = TRUE),
+    A_uterus_8PNGluc = list(
+      analyte = "8-PN-glucuronide in uterus",
+      units = "umol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     AS8PNGluc = list(
       analyte = "8-PN-glucuronide in slowly perfused tissue",
       units = "umol",
@@ -224,7 +234,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     "AKIXN",
     "IXNExUr",
     "IXex",
-    "AUIXN",
+    "A_uterus_IXN",
     "ABrIXN",
     "ALIXNGluc",
     "AGIXNGluc",
@@ -235,7 +245,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     "ASIXNGluc",
     "AKIXNGluc",
     "IXNGlucExUr",
-    "AUIXNGluc",
+    "A_uterus_IXNGluc",
     "ABrIXNGluc",
     "AL8PN",
     "AG8PN",
@@ -248,14 +258,14 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     "IXN8PNExUr",
     "ALI8PN",
     "ASI8PN",
-    "AU8PN",
+    "A_uterus_8PN",
     "ABr8PN",
     "AP8PNGluc",
     "AL8PNGluc",
     "AG8PNGluc",
     "AF8PNGluc",
     "AR8PNGluc",
-    "AU8PNGluc",
+    "A_uterus_8PNGluc",
     "AS8PNGluc",
     "AK8PNGluc",
     "AB8PNGluc",
@@ -266,10 +276,6 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     "area_li",
     "area_si",
     "ccyp1a2",
-    "fu8pn",
-    "fu8pngluc",
-    "fuixn",
-    "fuixngluc",
     "kmg8pn",
     "kmgixngluc",
     "kml8pn",
@@ -281,8 +287,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     "sfmprot",
     "tpass_li",
     "tpass_si",
-    "vgs9",
-    "vls9"
+    "s9_protein_per_gram_intestine"
   )
 
   population <- list(
@@ -396,7 +401,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     label("iXN uterus/blood partition coefficient (unitless)") # SI2, PUIXN (same as muscle)
     pc_breast_ixn <- fixed(5.154)
     label("iXN breast/blood partition coefficient (unitless)") # SI2, PBrIXN
-    fuixn <- fixed(0.026)
+    fu_ixn <- fixed(0.026)
     label("iXN fraction unbound in plasma (unitless)") # SI2, FUIXN (Lobell-Sivarajah)
     # ---- iXN-glucuronide ------------------------------------------------
     pc_gut_ixngluc <- fixed(0.93)
@@ -417,7 +422,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     label("iXN-glucuronide uterus/blood partition coefficient (unitless)") # SI2, PUIXNGluc
     pc_breast_ixngluc <- fixed(0.3108)
     label("iXN-glucuronide breast/blood partition coefficient (unitless)") # SI2, PBrIXNGluc
-    fuixngluc <- fixed(0.363)
+    fu_ixngluc <- fixed(0.363)
     label("iXN-glucuronide fraction unbound in plasma (unitless)") # SI2, FUIXNGluc
     # ---- 8-PN (LogP 4.3, pKa 7.7) ---------------------------------------
     pc_gut_8pn <- fixed(12.62)
@@ -438,7 +443,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     label("8-PN uterus/blood partition coefficient (unitless)") # SI2, PU8PN (same as muscle)
     pc_breast_8pn <- fixed(8.9725)
     label("8-PN breast/blood partition coefficient (unitless)") # SI2, PBr8PN
-    fu8pn <- fixed(0.023)
+    fu_8pn <- fixed(0.023)
     label("8-PN fraction unbound in plasma (unitless)") # SI2, FU8PN (Lobell-Sivarajah)
     # ---- 8-PN-glucuronide -----------------------------------------------
     pc_gut_8pngluc <- fixed(0.54)
@@ -459,7 +464,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     label("8-PN-glucuronide uterus/blood partition coefficient (unitless)") # SI2, PU8PNGluc
     pc_breast_8pngluc <- fixed(0.1073)
     label("8-PN-glucuronide breast/blood partition coefficient (unitless)") # SI2, PBr8PNGluc
-    fu8pngluc <- fixed(0.323)
+    fu_8pngluc <- fixed(0.323)
     label("8-PN-glucuronide fraction unbound in plasma (unitless)") # SI2, FU8PNGluc
 
     # =====================================================================
@@ -483,7 +488,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     # Hepatic / intestinal metabolism scaling factors (SI2 'Kinetic
     # parameters')
     # =====================================================================
-    vls9 <- fixed(107.3)
+    s9pgl <- fixed(107.3)
     label("Liver S9 protein yield (mg/g)") # SI2, VLS9 (reference 8)
     sfmprot <- fixed(40)
     label("Liver microsomal protein yield (mg/g)") # SI2, SFmprot (reference 8)
@@ -491,7 +496,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     label("CYP1A2 abundance (pmol/mg)") # SI2, cCYP1A2 (reference 9)
     isef <- fixed(0.17)
     label("Intersystem extrapolation factor for CYP1A2 (unitless)") # SI2, ISEF (reference 9)
-    vgs9 <- fixed(35.2)
+    s9_protein_per_gram_intestine <- fixed(35.2)
     label("Small-intestine S9 protein yield (mg/g)") # SI2, VGS9 (reference 11)
 
     # ---- iXN hepatic glucuronidation (unscaled; SI2, experimental) ------
@@ -542,7 +547,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     VF <- fvol_fat * bw
     VK <- fvol_kidney * bw
     VB <- fvol_blood * bw
-    VU <- fvol_uterus * bw
+    V_uterus <- fvol_uterus * bw
     VBr <- fvol_breast * bw
     # ---- blood flows (L/h) ----------------------------------------------
     QG <- fq_gut * qc
@@ -553,7 +558,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     QS <- fq_slowly_perfused * qc
     QF <- fq_fat * qc
     QK <- fq_kidney * qc
-    QU <- fq_uterus * qc
+    Q_uterus <- fq_uterus * qc
     QBr <- fq_breast * qc
     # ---- GI transit rate constants (1/h) --------------------------------
     Ksi <- 1 / tpass_si
@@ -572,10 +577,10 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
 
     # ---- scaled Vmax values (umol/h) ------------------------------------
     # Liver / SI S9: nmol/min/mg -> umol/h over the whole tissue S9 pool.
-    VmaxLIXNGlucs <- vmax_lixngluc / 1000 * 60 * vls9 * L * bw
-    VmaxGIXNGlucs <- vmax_gixngluc / 1000 * 60 * vgs9 * G * bw
-    VmaxL8PNs <- vmax_l8pn / 1000 * 60 * vls9 * L * bw
-    VmaxG8PNs <- vmax_g8pn / 1000 * 60 * vgs9 * G * bw
+    VmaxLIXNGlucs <- vmax_lixngluc / 1000 * 60 * s9pgl * L * bw
+    VmaxGIXNGlucs <- vmax_gixngluc / 1000 * 60 * s9_protein_per_gram_intestine * G * bw
+    VmaxL8PNs <- vmax_l8pn / 1000 * 60 * s9pgl * L * bw
+    VmaxG8PNs <- vmax_g8pn / 1000 * 60 * s9_protein_per_gram_intestine * G * bw
     # Hepatic CYP1A2: pmol/min/pmol CYP1A2 -> umol/h via ISEF and abundance.
     VmaxLiXN8PNs <- (vmax_lixn8pnc * ccyp1a2 * sfmprot * isef) / 1000000 * 60 * L * bw
     # Microbial: umol/h/g feces -> umol/h over total fecal mass.
@@ -595,7 +600,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     CPIXN <- APIXN / VP
     CVPIXN <- CPIXN / pc_portal_vein_perfused_ixn
     CBIXN <- ABIXN / VB
-    CVBIXN <- CBIXN * fuixn
+    CVBIXN <- CBIXN * fu_ixn
     CFIXN <- AFIXN / VF
     CVFIXN <- CFIXN / pc_fat_ixn
     CRIXN <- ARIXN / VR
@@ -604,8 +609,8 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     CVSIXN <- CSIXN / pc_slowly_perfused_ixn
     CKIXN <- AKIXN / VK
     CVKIXN <- CKIXN / pc_kidney_ixn
-    CUIXN <- AUIXN / VU
-    CVUIXN <- CUIXN / pc_uterus_ixn
+    C_uterus_IXN <- A_uterus_IXN / V_uterus
+    CV_uterus_IXN <- C_uterus_IXN / pc_uterus_ixn
     CBrIXN <- ABrIXN / VBr
     CVBrIXN <- CBrIXN / pc_breast_ixn
     # ---- iXN-glucuronide ------------------------------------------------
@@ -616,7 +621,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     CPIXNGluc <- APIXNGluc / VP
     CVPIXNGluc <- CPIXNGluc / pc_portal_vein_perfused_ixngluc
     CBIXNGluc <- ABIXNGluc / VB
-    CVBIXNGluc <- CBIXNGluc * fuixngluc
+    CVBIXNGluc <- CBIXNGluc * fu_ixngluc
     CFIXNGluc <- AFIXNGluc / VF
     CVFIXNGluc <- CFIXNGluc / pc_fat_ixngluc
     CRIXNGluc <- ARIXNGluc / VR
@@ -625,8 +630,8 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     CVSIXNGluc <- CSIXNGluc / pc_slowly_perfused_ixngluc
     CKIXNGluc <- AKIXNGluc / VK
     CVKIXNGluc <- CKIXNGluc / pc_kidney_ixngluc
-    CUIXNGluc <- AUIXNGluc / VU
-    CVUIXNGluc <- CUIXNGluc / pc_uterus_ixngluc
+    C_uterus_IXNGluc <- A_uterus_IXNGluc / V_uterus
+    CV_uterus_IXNGluc <- C_uterus_IXNGluc / pc_uterus_ixngluc
     CBrIXNGluc <- ABrIXNGluc / VBr
     CVBrIXNGluc <- CBrIXNGluc / pc_breast_ixngluc
     # ---- 8-PN -----------------------------------------------------------
@@ -635,7 +640,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     CG8PN <- AG8PN / VG
     CVG8PN <- CG8PN / pc_gut_8pn
     CB8PN <- AB8PN / VB
-    CVB8PN <- CB8PN * fu8pn
+    CVB8PN <- CB8PN * fu_8pn
     CP8PN <- AP8PN / VP
     CVP8PN <- CP8PN / pc_portal_vein_perfused_8pn
     CF8PN <- AF8PN / VF
@@ -648,8 +653,8 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     CVK8PN <- CK8PN / pc_kidney_8pn
     CLI8PN <- ALI8PN / v_large_intestine_lumen
     CSI8PN <- ASI8PN / v_small_intestine_lumen
-    CU8PN <- AU8PN / VU
-    CVU8PN <- CU8PN / pc_uterus_8pn
+    C_uterus_8PN <- A_uterus_8PN / V_uterus
+    CV_uterus_8PN <- C_uterus_8PN / pc_uterus_8pn
     CBr8PN <- ABr8PN / VBr
     CVBr8PN <- CBr8PN / pc_breast_8pn
     # ---- 8-PN-glucuronide -----------------------------------------------
@@ -658,7 +663,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     CG8PNGluc <- AG8PNGluc / VG
     CVG8PNGluc <- CG8PNGluc / pc_gut_8pngluc
     CB8PNGluc <- AB8PNGluc / VB
-    CVB8PNGluc <- CB8PNGluc * fu8pngluc
+    CVB8PNGluc <- CB8PNGluc * fu_8pngluc
     CP8PNGluc <- AP8PNGluc / VP
     CVP8PNGluc <- CP8PNGluc / pc_portal_vein_perfused_8pngluc
     CF8PNGluc <- AF8PNGluc / VF
@@ -669,8 +674,8 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     CVS8PNGluc <- CS8PNGluc / pc_slowly_perfused_8pngluc
     CK8PNGluc <- AK8PNGluc / VK
     CVK8PNGluc <- CK8PNGluc / pc_kidney_8pngluc
-    CU8PNGluc <- AU8PNGluc / VU
-    CVU8PNGluc <- CU8PNGluc / pc_uterus_8pngluc
+    C_uterus_8PNGluc <- A_uterus_8PNGluc / V_uterus
+    CV_uterus_8PNGluc <- C_uterus_8PNGluc / pc_uterus_8pngluc
     CBr8PNGluc <- ABr8PNGluc / VBr
     CVBr8PNGluc <- CBr8PNGluc / pc_breast_8pngluc
 
@@ -701,15 +706,15 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
       QL * CVLIXN - FLIXNGluc - FLiXN8PNc
     d/dt(APIXN) <- QP * (CBIXN - CVPIXN)
     d/dt(ABIXN) <- QL * CVLIXN + QF * CVFIXN + QR * CVRIXN + QS * CVSIXN +
-      QK * CVKIXN + QU * CVUIXN + QBr * CVBrIXN -
-      (QP + QG + QF + QR + QS + QK + QLA + QU + QBr) * CBIXN
+      QK * CVKIXN + Q_uterus * CV_uterus_IXN + QBr * CVBrIXN -
+      (QP + QG + QF + QR + QS + QK + QLA + Q_uterus + QBr) * CBIXN
     d/dt(AFIXN) <- QF * (CBIXN - CVFIXN)
     d/dt(ARIXN) <- QR * (CBIXN - CVRIXN)
     d/dt(ASIXN) <- QS * (CBIXN - CVSIXN)
     d/dt(AKIXN) <- QK * (CBIXN - CVKIXN) - urineiXN
     d/dt(IXNExUr) <- urineiXN
     d/dt(IXex) <- ALIIXN * Kli
-    d/dt(AUIXN) <- QU * (CBIXN - CVUIXN)
+    d/dt(A_uterus_IXN) <- Q_uterus * (CBIXN - CV_uterus_IXN)
     d/dt(ABrIXN) <- QBr * (CBIXN - CVBrIXN)
 
     # =====================================================================
@@ -720,14 +725,14 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     d/dt(AGIXNGluc) <- FGIXNGluc + QG * (CBIXNGluc - CVGIXNGluc)
     d/dt(APIXNGluc) <- QP * (CBIXNGluc - CVPIXNGluc)
     d/dt(ABIXNGluc) <- QF * CVFIXNGluc + QR * CVRIXNGluc + QS * CVSIXNGluc +
-      QK * CVKIXNGluc + QL * CVLIXNGluc + QU * CVUIXNGluc + QBr * CVBrIXNGluc -
-      (QP + QG + QF + QR + QS + QK + QLA + QU + QBr) * CBIXNGluc
+      QK * CVKIXNGluc + QL * CVLIXNGluc + Q_uterus * CV_uterus_IXNGluc + QBr * CVBrIXNGluc -
+      (QP + QG + QF + QR + QS + QK + QLA + Q_uterus + QBr) * CBIXNGluc
     d/dt(AFIXNGluc) <- QF * (CBIXNGluc - CVFIXNGluc)
     d/dt(ARIXNGluc) <- QR * (CBIXNGluc - CVRIXNGluc)
     d/dt(ASIXNGluc) <- QS * (CBIXNGluc - CVSIXNGluc)
     d/dt(AKIXNGluc) <- QK * (CBIXNGluc - CVKIXNGluc) - urineiXNGluc
     d/dt(IXNGlucExUr) <- urineiXNGluc
-    d/dt(AUIXNGluc) <- QU * (CBIXNGluc - CVUIXNGluc)
+    d/dt(A_uterus_IXNGluc) <- Q_uterus * (CBIXNGluc - CV_uterus_IXNGluc)
     d/dt(ABrIXNGluc) <- QBr * (CBIXNGluc - CVBrIXNGluc)
 
     # =====================================================================
@@ -739,8 +744,8 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
       QP * CVP8PN - FL8PN + Kb8PN * CLI8PN
     d/dt(AG8PN) <- QG * (CB8PN - CVG8PN) - FG8PN
     d/dt(AB8PN) <- QL * CVL8PN + QR * CVR8PN + QS * CVS8PN + QK * CVK8PN +
-      QF * CVF8PN + QU * CVU8PN + QBr * CVBr8PN -
-      (QLA + QG + QP + QR + QS + QK + QF + QU + QBr) * CB8PN
+      QF * CVF8PN + Q_uterus * CV_uterus_8PN + QBr * CVBr8PN -
+      (QLA + QG + QP + QR + QS + QK + QF + Q_uterus + QBr) * CB8PN
     d/dt(AP8PN) <- QP * (CB8PN - CVP8PN)
     d/dt(AR8PN) <- QR * (CB8PN - CVR8PN)
     d/dt(AS8PN) <- QS * (CB8PN - CVS8PN)
@@ -749,7 +754,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     d/dt(IXN8PNExUr) <- urine8PN
     d/dt(ALI8PN) <- -Kb8PN * CLI8PN + Ka8PN * CSI8PN + FMLI8PN
     d/dt(ASI8PN) <- -Ka8PN * CSI8PN + FMSI8PN
-    d/dt(AU8PN) <- QU * (CB8PN - CVU8PN)
+    d/dt(A_uterus_8PN) <- Q_uterus * (CB8PN - CV_uterus_8PN)
     d/dt(ABr8PN) <- QBr * (CB8PN - CVBr8PN)
 
     # =====================================================================
@@ -763,12 +768,12 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     d/dt(AG8PNGluc) <- QG * (CB8PNGluc - CVG8PNGluc) + FG8PN
     d/dt(AF8PNGluc) <- QF * (CB8PNGluc - CVF8PNGluc)
     d/dt(AR8PNGluc) <- QR * (CB8PNGluc - CVR8PNGluc)
-    d/dt(AU8PNGluc) <- QU * (CB8PNGluc - CVU8PNGluc)
+    d/dt(A_uterus_8PNGluc) <- Q_uterus * (CB8PNGluc - CV_uterus_8PNGluc)
     d/dt(AS8PNGluc) <- QS * (CB8PNGluc - CVS8PNGluc)
     d/dt(AK8PNGluc) <- QK * (CB8PNGluc - CVK8PNGluc) - urine8PNGluc
     d/dt(AB8PNGluc) <- QL * CVL8PNGluc + QF * CVF8PNGluc + QR * CVR8PNGluc +
-      QS * CVS8PNGluc + QU * CVU8PNGluc + QK * CVK8PNGluc + QBr * CVBr8PNGluc -
-      (QP + QG + QF + QR + QS + QU + QK + QBr) * CB8PNGluc
+      QS * CVS8PNGluc + Q_uterus * CV_uterus_8PNGluc + QK * CVK8PNGluc + QBr * CVBr8PNGluc -
+      (QP + QG + QF + QR + QS + Q_uterus + QK + QBr) * CB8PNGluc
     d/dt(PNGlucEx) <- urine8PNGluc
     d/dt(ABr8PNGluc) <- QBr * (CB8PNGluc - CVBr8PNGluc)
 
@@ -780,7 +785,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     # =====================================================================
     Cc <- CBIXN
     Cc_8pn <- CB8PN
-    Cuterus_ixn <- CUIXN
-    Cuterus_8pn <- CU8PN
+    Cuterus_ixn <- C_uterus_IXN
+    Cuterus_8pn <- C_uterus_8PN
   })
 }

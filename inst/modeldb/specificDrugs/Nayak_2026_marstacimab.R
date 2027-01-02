@@ -64,7 +64,7 @@ Nayak_2026_marstacimab <- function() {
       verified = TRUE
     ),
     peripheral1 = list(analyte = "free marstacimab", units = "nmol", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "total (free + marstacimab-bound) soluble TFPI",
       units = "nM",
       specimen = "plasma",
@@ -114,15 +114,15 @@ Nayak_2026_marstacimab <- function() {
     lkss <- log(72.2); label("Quasi-steady-state constant KSS (nM)") # Table 5: KSS = 72.2 (RSE 5.04%); nM, the concentration unit of the TMDD system
 
     # Body-weight exponents (Table 5); Q shares the CL exponent and Vp the Vc exponent (see vignette)
-    e_wt_cl_q <- 1.14; label("Weight exponent on CL and Q (unitless)") # Table 5: Weight exponent on CL = 1.14 (RSE 32%)
-    e_wt_vc_vp <- 1.86; label("Weight exponent on Vc and Vp (unitless)") # Table 5: Weight exponent on Vc = 1.86 (RSE 18.5%)
+    cov_wt_cl_q <- 1.14; label("Weight exponent on CL and Q (unitless)") # Table 5: Weight exponent on CL = 1.14 (RSE 32%)
+    cov_wt_vc_vp <- 1.86; label("Weight exponent on Vc and Vp (unitless)") # Table 5: Weight exponent on Vc = 1.86 (RSE 18.5%)
 
     # Categorical effects on CL, linear form CL * (1 + theta * indicator) (Supplementary eq 7.1)
-    e_dis_healthy_cl <- 0.199; label("Fractional change in CL for healthy volunteers vs hemophilia (unitless)") # Table 5: 'Additional effect on CL for healthy population' = 0.199
-    e_race_asian_cl <- 0.346; label("Fractional change in CL for Asian vs non-Asian participants (unitless)") # Table 5: 'Additional effect on CL for Asian participants' = 0.346
-    e_ada_pos_cl <- 0.229; label("Fractional change in CL for ADA-positive participants (unitless)") # Table 5: 'Additional effect on CL for ADA +ve participants' = 0.229
-    e_renalimp_mild_cl <- -0.168; label("Fractional change in CL for mild renal impairment (unitless)") # Table 5: 'Additional effect on CL for mild renal impairment' = -0.168
-    e_dis_hemophilia_b_cl <- 0.118; label("Fractional change in CL for hemophilia B vs hemophilia A (unitless)") # Table 5: 'Additional effect on CL for HB participants' = 0.118
+    cov_dis_healthy_cl <- 0.199; label("Fractional change in CL for healthy volunteers vs hemophilia (unitless)") # Table 5: 'Additional effect on CL for healthy population' = 0.199
+    cov_race_asian_cl <- 0.346; label("Fractional change in CL for Asian vs non-Asian participants (unitless)") # Table 5: 'Additional effect on CL for Asian participants' = 0.346
+    cov_ada_pos_cl <- 0.229; label("Fractional change in CL for ADA-positive participants (unitless)") # Table 5: 'Additional effect on CL for ADA +ve participants' = 0.229
+    cov_renalimp_mild_cl <- -0.168; label("Fractional change in CL for mild renal impairment (unitless)") # Table 5: 'Additional effect on CL for mild renal impairment' = -0.168
+    cov_dis_hemophilia_b_cl <- 0.118; label("Fractional change in CL for hemophilia B vs hemophilia A (unitless)") # Table 5: 'Additional effect on CL for HB participants' = 0.118
 
     # Peak thrombin sigmoid Emax model driven by free TFPI (Table 8; Supplementary eq 5)
     le0 <- log(37.8); label("Peak thrombin at high free TFPI, PBASE (nM)") # Table 8: PBASE = 37.8 nM (RSE 11.8%)
@@ -149,7 +149,7 @@ Nayak_2026_marstacimab <- function() {
 
     # Residual error (Table 5: additive on the log scale; Table 8: additive on the natural scale)
     expSd <- 0.392; label("Log-scale residual SD of total marstacimab (unitless)") # Table 5: additive residual error on marstacimab (log scale) = 0.392
-    expSd_total_target <- 0.158; label("Log-scale residual SD of total TFPI (unitless)") # Table 5: additive residual error on total TFPI (log scale) = 0.158
+    expSd_target_total <- 0.158; label("Log-scale residual SD of total TFPI (unitless)") # Table 5: additive residual error on total TFPI (log scale) = 0.158
     addSd_peak_thrombin <- 26.3; label("Additive residual SD of peak thrombin (nM)") # Table 8: additive error peak TGA = 26.3 nM
   })
 
@@ -161,16 +161,16 @@ Nayak_2026_marstacimab <- function() {
 
     wt_ratio <- WT / 71.1
 
-    cov_cl <- (1 + e_dis_healthy_cl * DIS_HEALTHY) *
-      (1 + e_race_asian_cl * RACE_ASIAN) *
-      (1 + e_ada_pos_cl * ADA_POS) *
-      (1 + e_renalimp_mild_cl * RENALIMP_MILD) *
-      (1 + e_dis_hemophilia_b_cl * DIS_HEMOPHILIA_B)
+    cov_cl <- (1 + cov_dis_healthy_cl * DIS_HEALTHY) *
+      (1 + cov_race_asian_cl * RACE_ASIAN) *
+      (1 + cov_ada_pos_cl * ADA_POS) *
+      (1 + cov_renalimp_mild_cl * RENALIMP_MILD) *
+      (1 + cov_dis_hemophilia_b_cl * DIS_HEMOPHILIA_B)
 
-    cl <- exp(lcl + etalcl) * wt_ratio^e_wt_cl_q * cov_cl
-    vc <- exp(lvc + etalvc) * wt_ratio^e_wt_vc_vp
-    q <- exp(lq + etalq) * wt_ratio^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * wt_ratio^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * wt_ratio^cov_wt_cl_q * cov_cl
+    vc <- exp(lvc + etalvc) * wt_ratio^cov_wt_vc_vp
+    q <- exp(lq + etalq) * wt_ratio^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * wt_ratio^cov_wt_vc_vp
     vmax <- exp(lvmax + etalvmax)
     km <- exp(lkm + etalkm)
     fdepot <- exp(lfdepot + etalfdepot)
@@ -188,34 +188,34 @@ Nayak_2026_marstacimab <- function() {
     ec50 <- exp(lec50 + etalec50)
 
     # Quasi-steady-state free drug (nM) from total drug and total target
-    ctot <- central / vc
-    qss_term <- ctot - total_target - kss
-    cfree <- 0.5 * (qss_term + sqrt(qss_term^2 + 4 * kss * ctot))
-    complex <- ctot - cfree
-    free_target <- total_target - complex
+    Cc_total <- central / vc
+    qss_term <- Cc_total - target_total - kss
+    Cc_unbound <- 0.5 * (qss_term + sqrt(qss_term^2 + 4 * kss * Cc_total))
+    complex <- Cc_total - Cc_unbound
+    target_unbound <- target_total - complex
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot -
-      cl * cfree -
-      q * cfree + q * peripheral1 / vp -
+      cl * Cc_unbound -
+      q * Cc_unbound + q * peripheral1 / vp -
       kint * complex * vc -
-      vmax * cfree / (km + cfree) * vc
-    d/dt(peripheral1) <- q * cfree - q * peripheral1 / vp
-    d/dt(total_target) <- ksyn - kdeg * free_target - kint * complex
+      vmax * Cc_unbound / (km + Cc_unbound) * vc
+    d/dt(peripheral1) <- q * Cc_unbound - q * peripheral1 / vp
+    d/dt(target_total) <- ksyn - kdeg * target_unbound - kint * complex
 
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
 
     f(depot) <- fdepot * nmol_per_mg
     alag(depot) <- tlag
     f(central) <- nmol_per_mg
 
     # Total marstacimab in ug/mL (nM * g/mol / 1e6)
-    Cc <- ctot * mw_marstacimab / 1e6
+    Cc <- Cc_total * mw_marstacimab / 1e6
 
-    peak_thrombin <- e0 + (rmax_peak_thrombin - e0) / (1 + (free_target / ec50)^hill)
+    peak_thrombin <- e0 + (rmax_peak_thrombin - e0) / (1 + (target_unbound / ec50)^hill)
 
     Cc ~ lnorm(expSd)
-    total_target ~ lnorm(expSd_total_target)
+    target_total ~ lnorm(expSd_target_total)
     peak_thrombin ~ add(addSd_peak_thrombin)
   })
 }

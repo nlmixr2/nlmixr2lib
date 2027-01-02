@@ -8,5 +8,18 @@ example_models:
 - Bloomingdale_2021_mab_brain_mpbpk_human.R
 - Campanile_2026_pembrolizumab_mouse_pbpk.R
 - Chang_2019_mAb_brain_human_pbpk.R
+former_names:
+- name: lfcrntot
+  now: lfcrn_total
+  models: 1
+  step: binding-state
+- name: lrtot
+  now: lfcrn_total
+  models: 1
+  step: binding-state
+- name: lrtot_fcrn
+  now: lfcrn_total
+  models: 1
+  step: binding-state
 gloss: canonical endosomal FcRn concentration, log-transformed and bare
 section: Paper-named mechanistic parameters

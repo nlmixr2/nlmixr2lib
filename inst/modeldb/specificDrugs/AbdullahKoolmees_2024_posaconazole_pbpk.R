@@ -136,6 +136,8 @@ AbdullahKoolmees_2024_posaconazole_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lclpop")
+
   ini({
     # ---- Physiology: 73-kg reference adult -------------------------------
     # Identical to the companion voriconazole model; supplement Appendix I
@@ -156,7 +158,7 @@ AbdullahKoolmees_2024_posaconazole_pbpk <- function() {
     f_venous   <- fixed(0.705); label("Fraction of blood volume that is venous (unitless)")           # supplement `Vve = 0.705*Vbl`
     f_arterial <- fixed(0.295); label("Fraction of blood volume that is arterial (unitless)")         # supplement `Var = 0.295*Vbl`
 
-    q_co        <- fixed(390);   label("Cardiac output (L/h)")                             # supplement `CA = 6.5 * 60`
+    q_cardiac_output        <- fixed(390);   label("Cardiac output (L/h)")                             # supplement `CA = 6.5 * 60`
     fq_adipose  <- fixed(0.05);  label("Fraction of cardiac output to adipose (unitless)") # supplement `Qad = 0.05 * CA` -> 19.5 L/h (Table 3)
     fq_bone     <- fixed(0.05);  label("Fraction of cardiac output to bone (unitless)")    # supplement `Qbo = 0.05 * CA` -> 19.5 L/h (Table 3)
     fq_brain    <- fixed(0.12);  label("Fraction of cardiac output to brain (unitless)")   # supplement `Qbr = 0.12 * CA` -> 46.8 L/h (Table 3)
@@ -220,16 +222,16 @@ AbdullahKoolmees_2024_posaconazole_pbpk <- function() {
                             v_bone + v_brain + v_muscle + v_adipose +
                             v_gut + v_blood)
 
-    q_adipose <- fq_adipose * q_co
-    q_bone    <- fq_bone    * q_co
-    q_brain   <- fq_brain   * q_co
-    q_gut     <- fq_gut     * q_co
-    q_heart   <- fq_heart   * q_co
-    q_kidney  <- fq_kidney  * q_co
-    q_muscle  <- fq_muscle  * q_co
-    q_spleen  <- fq_spleen  * q_co
-    q_ha      <- fq_ha      * q_co
-    q_lung    <- q_co
+    q_adipose <- fq_adipose * q_cardiac_output
+    q_bone    <- fq_bone    * q_cardiac_output
+    q_brain   <- fq_brain   * q_cardiac_output
+    q_gut     <- fq_gut     * q_cardiac_output
+    q_heart   <- fq_heart   * q_cardiac_output
+    q_kidney  <- fq_kidney  * q_cardiac_output
+    q_muscle  <- fq_muscle  * q_cardiac_output
+    q_spleen  <- fq_spleen  * q_cardiac_output
+    q_ha      <- fq_ha      * q_cardiac_output
+    q_lung    <- q_cardiac_output
     q_liver   <- q_gut + q_spleen + q_ha
     q_other   <- q_lung - (q_liver + q_kidney + q_bone + q_heart +
                            q_muscle + q_adipose + q_brain)

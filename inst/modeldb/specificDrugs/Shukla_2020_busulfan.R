@@ -77,8 +77,8 @@ Shukla_2020_busulfan <- function() {
     lvc <- log(10.8); label("Typical volume of distribution at FFM 12 kg (L)") # Supplementary parameter table V = 10.8 L (RSE 1.2%)
 
     # Allometric exponents printed as constants in the final structural model.
-    e_ffm_cl <- fixed(0.75); label("Allometric exponent of FFM on CL (unitless)") # Supplementary final structural model (FFM/12)^0.75
-    e_ffm_vc <- fixed(1); label("Allometric exponent of FFM on V (unitless)") # Supplementary final structural model (FFM/12)
+    cov_ffm_cl <- fixed(0.75); label("Allometric exponent of FFM on CL (unitless)") # Supplementary final structural model (FFM/12)^0.75
+    cov_ffm_vc <- fixed(1); label("Allometric exponent of FFM on V (unitless)") # Supplementary final structural model (FFM/12)
 
     # Exponential age maturation of CL, written as the fractional deficit at
     # birth: MAT + (1 - MAT) * (1 - exp(-AGE * HL)) = 1 + (MAT - 1) * exp(-HL * AGE).
@@ -86,8 +86,8 @@ Shukla_2020_busulfan <- function() {
     lcl_pna_kdes <- log(1.37); label("Maturation rate constant of CL with age, HL (1/year)") # Supplementary parameter table HL = 1.37 (RSE 18.2%)
 
     # Fractional covariate effects on CL, (1 + theta * indicator).
-    e_conmed_clofarabine_cl <- -0.2; label("Fractional change in CL with the Bu/Flu/Clo regimen (unitless)") # Supplementary parameter table 'Eff. conditioning regimen ~ CL' = -0.2 (RSE 25.8%)
-    e_day1_cl <- -0.135; label("Fractional change in CL on the first treatment day (unitless)") # Supplementary parameter table 'Eff. treatment day ~ CL' = -0.135 (RSE 10%)
+    cov_conmed_clofarabine_cl <- -0.2; label("Fractional change in CL with the Bu/Flu/Clo regimen (unitless)") # Supplementary parameter table 'Eff. conditioning regimen ~ CL' = -0.2 (RSE 25.8%)
+    cov_day1_cl <- -0.135; label("Fractional change in CL on the first treatment day (unitless)") # Supplementary parameter table 'Eff. treatment day ~ CL' = -0.135 (RSE 10%)
 
     # Correlated IIV on CL and V (variance, covariance, variance).
     etalcl + etalvc ~ c(0.0595, 0.0323, 0.0293) # Supplementary variability table Var. est: CL 0.0595, CL~V 0.0323, V 0.0293
@@ -113,8 +113,8 @@ Shukla_2020_busulfan <- function() {
     fmat_cl <- 1 + cl_pna_famp * exp(-exp(lcl_pna_kdes) * AGE)
 
     # First-treatment-day and conditioning-regimen effects.
-    fday1_cl <- 1 + e_day1_cl * (1 - DAY2)
-    fregimen_cl <- 1 + e_conmed_clofarabine_cl * CONMED_CLOFARABINE
+    fday1_cl <- 1 + cov_day1_cl * (1 - DAY2)
+    fregimen_cl <- 1 + cov_conmed_clofarabine_cl * CONMED_CLOFARABINE
 
     # Between-day variability.
     oc1 <- (OCC == 1)
@@ -124,8 +124,8 @@ Shukla_2020_busulfan <- function() {
     iov_cl <- oc1 * etaiov_lcl_1 + oc2 * etaiov_lcl_2 + oc3 * etaiov_lcl_3 + oc4 * etaiov_lcl_4
     iov_vc <- oc1 * etaiov_lvc_1 + oc2 * etaiov_lvc_2 + oc3 * etaiov_lvc_3 + oc4 * etaiov_lvc_4
 
-    cl <- exp(lcl + etalcl + iov_cl) * fmat_cl * fregimen_cl * fday1_cl * (FFM / 12)^e_ffm_cl
-    vc <- exp(lvc + etalvc + iov_vc) * (FFM / 12)^e_ffm_vc
+    cl <- exp(lcl + etalcl + iov_cl) * fmat_cl * fregimen_cl * fday1_cl * (FFM / 12)^cov_ffm_cl
+    vc <- exp(lvc + etalvc + iov_vc) * (FFM / 12)^cov_ffm_vc
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

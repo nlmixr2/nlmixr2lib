@@ -62,6 +62,20 @@ Feng_2019_ipilimumab <- function() {
     notes = "Analysis population is the 688 of the CA184-169 randomised patients for whom tumor burden data were available. Baseline LDH ratio to ULN median 1.0 (range 0.4-40.5). The paper's final tumor-dynamics model is TGD-Model 11 (mixture with three subpopulations, Cavg1 effect on TG, LDH effect on TG and TB0; BIC 6032.321, the reference model in Table S1), and it is the model encoded here. The companion overall-survival analysis is a semiparametric Cox proportional-hazards model (OS-Model 1 / S3) that is NOT encoded in this file because its nonparametric baseline hazard is not reported."
   )
 
+  paper_specific_parameters <- c(
+    "ltb0_fast",
+    "ltg_fast",
+    "lts_fast",
+    "ltb0_nogrow",
+    "lts_nogrow",
+    "ltbss_nogrow",
+    "ltb0_inter",
+    "ltg_inter",
+    "lts_inter",
+    "ratio_fast_growth_no_growth",
+    "ratio_intermediate_growth_no_growth"
+  )
+
   ini({
     # ---------------------------------------------------------------------
     # Structural typical values, Feng 2019 Table 2 "Estimate" column.
@@ -104,8 +118,8 @@ Feng_2019_ipilimumab <- function() {
     # parameters of the published model and are carried here so a user can
     # draw the latent class. model() exposes them as p_fast / p_nogrow /
     # p_inter.
-    tp1 <- 1.20  ; label("Mixture proportion parameter TP1; fast-growth class weight (unitless)")   # Feng 2019 Table 2: TP1 = 1.20 (95% CI 0.719-1.67)
-    tp2 <- 0.878 ; label("Mixture proportion parameter TP2; intermediate class weight (unitless)")  # Feng 2019 Table 2: TP2 = 0.878 (95% CI 0.456-1.30)
+    ratio_fast_growth_no_growth <- 1.20  ; label("Mixture proportion parameter TP1; fast-growth class weight (unitless)")   # Feng 2019 Table 2: TP1 = 1.20 (95% CI 0.719-1.67)
+    ratio_intermediate_growth_no_growth <- 0.878 ; label("Mixture proportion parameter TP2; intermediate class weight (unitless)")  # Feng 2019 Table 2: TP2 = 0.878 (95% CI 0.456-1.30)
 
     # ---------------------------------------------------------------------
     # Covariate effects, Feng 2019 Table 2 footnote f:
@@ -124,9 +138,9 @@ Feng_2019_ipilimumab <- function() {
     # higher baseline tumor size"). The TB0 equation therefore uses the TB0
     # coefficient. See the vignette Errata.
     # ---------------------------------------------------------------------
-    e_ldhr_tb0 <- 0.868    ; label("Effect of log(LDHR) on baseline tumor burden TB0; linear multiplier coefficient (unitless)")            # Feng 2019 Table 2: LDH effect on TB0 = 0.868 (95% CI 0.752-0.984)
-    e_ldhr_tg  <- 0.771    ; label("Effect of log(LDHR) on linear tumor-growth rate TG; linear multiplier coefficient (unitless)")          # Feng 2019 Table 2: LDH effect on TG = 0.771 (95% CI 0.473-1.07)
-    e_cav_tg   <- -0.00342 ; label("Effect of Cavg1 on linear tumor-growth rate TG; linear multiplier coefficient (1/(ug/mL))")   # Feng 2019 Table 2: Exposure (Cavg1) effect on TG = -0.00342 (95% CI -0.00690 to 6.69E-05)
+    cov_ldhr_tb0 <- 0.868    ; label("Effect of log(LDHR) on baseline tumor burden TB0; linear multiplier coefficient (unitless)")            # Feng 2019 Table 2: LDH effect on TB0 = 0.868 (95% CI 0.752-0.984)
+    cov_ldhr_tg  <- 0.771    ; label("Effect of log(LDHR) on linear tumor-growth rate TG; linear multiplier coefficient (unitless)")          # Feng 2019 Table 2: LDH effect on TG = 0.771 (95% CI 0.473-1.07)
+    cov_cav_tg   <- -0.00342 ; label("Effect of Cavg1 on linear tumor-growth rate TG; linear multiplier coefficient (1/(ug/mL))")   # Feng 2019 Table 2: Exposure (Cavg1) effect on TG = -0.00342 (95% CI -0.00690 to 6.69E-05)
 
     # ---------------------------------------------------------------------
     # Interindividual variability. Feng 2019 Methods: P_i = P_TV * exp(eta),
@@ -187,9 +201,9 @@ Feng_2019_ipilimumab <- function() {
     # Carried as derived quantities so the TP1 / TP2 estimates stay attached
     # to the model; they do not feed the tumor-burden prediction, which uses
     # the user-supplied class indicators instead.
-    p_fast   <- tp1 / (1 + tp1 + tp2)
-    p_nogrow <- 1   / (1 + tp1 + tp2)
-    p_inter  <- tp2 / (1 + tp1 + tp2)
+    p_fast   <- ratio_fast_growth_no_growth / (1 + ratio_fast_growth_no_growth + ratio_intermediate_growth_no_growth)
+    p_nogrow <- 1   / (1 + ratio_fast_growth_no_growth + ratio_intermediate_growth_no_growth)
+    p_inter  <- ratio_intermediate_growth_no_growth / (1 + ratio_fast_growth_no_growth + ratio_intermediate_growth_no_growth)
 
     # Subpopulation-specific typical values. Exactly one of the three gates
     # is 1 for any given subject, so each of these selects a single anchor.
@@ -212,9 +226,9 @@ Feng_2019_ipilimumab <- function() {
     # Covariate multipliers (Feng 2019 Table 2 footnote f). Both are linear
     # in the coefficient. LDHR = 1 (patient at the laboratory ULN) and
     # CAV = 0 (no exposure) each give a multiplier of exactly 1.
-    ldh_eff_tb0 <- 1 + log(LDHR) * e_ldhr_tb0
-    ldh_eff_tg  <- 1 + log(LDHR) * e_ldhr_tg
-    cav_eff_tg  <- 1 + CAV * e_cav_tg
+    ldh_eff_tb0 <- 1 + log(LDHR) * cov_ldhr_tb0
+    ldh_eff_tg  <- 1 + log(LDHR) * cov_ldhr_tg
+    cav_eff_tg  <- 1 + CAV * cov_cav_tg
 
     # Individual parameters: typical value * covariate multipliers * exp(eta).
     tb0  <- tb0_tv  * ldh_eff_tb0 * exp(etaltb0)

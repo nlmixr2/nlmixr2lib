@@ -186,6 +186,8 @@ Fang_2013_pramlintide <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ldur_intestine", "lfglucose")
+
   ini({
     # -----------------------------------------------------------------
     # Pramlintide pharmacokinetics. Fang 2013 Table II, Estimate column.
@@ -201,7 +203,7 @@ Fang_2013_pramlintide <- function() {
     # Glucose turnover and pramlintide effects.
     # Fang 2013 Table III, Estimate (bootstrap 95 percent CI) column.
     # -----------------------------------------------------------------
-    ltin <- log(85.9); label("Duration of zero-order glucose input into the intestine Tin (min)")   # Table III: T_in = 85.9
+    ldur_intestine <- log(85.9); label("Duration of zero-order glucose input into the intestine Tin (min)")   # Table III: T_in = 85.9
     lkout <- log(0.0146); label("Glucose utilisation rate constant kout (1/min)")                   # Table III: k_out = 0.0146 (0.00987, 0.0271)
     lka <- log(0.0282); label("Glucose absorption rate constant from intestine ka (1/min)")         # Table III: k_a = 0.0282 (0.0167, 0.0371)
     lfglucose <- log(0.843); label("Oral bioavailability of the 50 g meal glucose dose F (fraction)")  # Table III: F = 0.843 (0.518, 1.24)
@@ -237,7 +239,7 @@ Fang_2013_pramlintide <- function() {
     etaiov_lcl_1 ~ 0.011664                                                                        # Table II: IOV CL 10.8 percent; bolus-regimen occasion
     etaiov_lcl_2 ~ fixed(0.011664)                                                                 # SAME as etaiov_lcl_1; infusion-regimen occasion
 
-    etaltin ~ 0.157609                                                                             # Table III: IIV T_in 39.7 percent
+    etaldur_intestine ~ 0.157609                                                                             # Table III: IIV T_in 39.7 percent
     etalkout ~ 0.690561                                                                            # Table III: IIV k_out 83.1 percent (50.2, 122)
     etalfglucose ~ 0.235225                                                                        # Table III: IIV F 48.5 percent (0.478, 132)
     etalrbase ~ 0.147456                                                                           # Table III: IIV G_0 38.4 percent (21.5, 52.7)
@@ -284,7 +286,7 @@ Fang_2013_pramlintide <- function() {
     d1 <- exp(ld1 + etald1)
     tlag <- exp(ltlag)
 
-    tin <- exp(ltin + etaltin)
+    dur_intestine <- exp(ldur_intestine + etaldur_intestine)
     kout <- exp(lkout + etalkout)
     ka <- exp(lka)
     fglucose <- exp(lfglucose + etalfglucose)
@@ -365,7 +367,7 @@ Fang_2013_pramlintide <- function() {
     # IF (REGI.EQ.0), that is only for the bolus regimen.
     alag(central) <- tlag * occ_bolus
 
-    dur(intestine) <- tin * s
+    dur(intestine) <- dur_intestine * s
     f(intestine) <- fglucose
 
     # ---------------------------------------------------------------

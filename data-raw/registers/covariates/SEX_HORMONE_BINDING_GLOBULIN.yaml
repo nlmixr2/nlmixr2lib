@@ -20,7 +20,7 @@ notes: 'Reference: used with power scaling `(SEX_HORMONE_BINDING_GLOBULIN / ref)
   20.8 nmol/L). Spelled out rather than abbreviated, per the maintainers'' policy
   for new canonicals. A plain analyte name like `ALB`, used for both baseline and
   time-varying values; each model''s `covariateData` notes say which one it uses.
-  Distinct from the `shbg` turnover-STATE compartment in `compartment-names.md` (Jensen
+  Distinct from the `shbg` turnover-STATE compartment in `data-raw/registers/compartments/` (Jensen
   2023, Reinecke 2018), which is a simulated amount, not a data column.'
 gloss: canonical for serum sex hormone-binding globulin
 section: Pregnancy / hormonal status

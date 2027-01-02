@@ -476,7 +476,7 @@ here as an asymmetric percent difference.
 * **FM is a new canonical covariate.** Fat mass is the natural complement
   of fat-free mass (already canonical) and is derived by the same
   Janmahasatian (2005) formula chain (FM = TBW - FFM). `FM` is registered
-  in `inst/references/covariate-columns.md` as paired with `FFM`.
+  in `data-raw/registers/covariates/` as paired with `FFM`.
 
 * **No published NCA table.** Robarge 2017 reports VPC figures (Fig 2)
   and goodness-of-fit plots (Fig 3) but no tabular Cmax / Tmax / AUC

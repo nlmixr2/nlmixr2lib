@@ -57,12 +57,12 @@ The same information is available programmatically:
 | `lcl` | log(3.02) | Table 1 final model CL/F = 3.02 L/h (RSE 4.44%); reference genotype 983TT with 516GG or GT (Table 1 footnote) |
 | `lvc` | log(114) | Table 1 final model V/F = 114 L (RSE 22.8%) |
 | `lka` | log(0.578) | Table 1 final model ka = 0.578 1/h (RSE 26.1%) |
-| `e_983tt_516tt_cl` | -0.696 | Table 1 final model theta1, CYP2B6 983TT/516TT (RSE 36.6%); Results 'Multiple SNP analysis': -23.0% |
-| `e_983tc_cl` | -1.08 | Table 1 final model theta2, CYP2B6 983TC/516GG or GT (RSE 22.3%); Results 'Multiple SNP analysis': -35.8% |
+| `cov_983tt_516tt_cl` | -0.696 | Table 1 final model theta1, CYP2B6 983TT/516TT (RSE 36.6%); Results 'Multiple SNP analysis': -23.0% |
+| `cov_983tc_cl` | -1.08 | Table 1 final model theta2, CYP2B6 983TC/516GG or GT (RSE 22.3%); Results 'Multiple SNP analysis': -35.8% |
 | `etalcl` | log(1 + 0.332^2) = 0.1047 | Table 1 final model IIV CL/F 33.2% (RSE 27.4%) |
 | `etaiov_lcl_1..3` | log(1 + 0.318^2) = 0.0963 | Table 1 final model IOV CL/F 31.8% (RSE 24.2%) |
 | `propSd` | 0.131 | Table 1 final model proportional residual error 13.1% (RSE 17.0%) |
-| `tvcl <- exp(lcl) + e_983tt_516tt_cl * hom_516 + e_983tc_cl * het_983` | n/a | Results 'Pharmacogenetic analysis': CL = CL0 + theta1 GEN1 + theta2 GEN2 (+ theta3 MISS) |
+| `tvcl <- exp(lcl) + cov_983tt_516tt_cl * hom_516 + cov_983tc_cl * het_983` | n/a | Results 'Pharmacogenetic analysis': CL = CL0 + theta1 GEN1 + theta2 GEN2 (+ theta3 MISS) |
 | `cl <- tvcl * exp(etalcl + iov_cl)` | n/a | Results 'Pharmacokinetic and covariate model': CL/F_ij = theta1 x exp(eta_i + kappa_ij) |
 | `d/dt(depot)`, `d/dt(central)` | n/a | Results: one-compartment model with first-order absorption |
 | `Cc ~ prop(propSd)` | n/a | Results: Y = F x (1 + epsilon1) |
@@ -81,7 +81,7 @@ ini_est <- setNames(mod$iniDf$est, mod$iniDf$name)
 typ_cl <- tibble::tibble(
   group = c("983TT/516GG or GT (reference)", "983TT/516TT", "983TC/516GG or GT"),
   cl = exp(ini_est[["lcl"]]) +
-    c(0, ini_est[["e_983tt_516tt_cl"]], ini_est[["e_983tc_cl"]])
+    c(0, ini_est[["cov_983tt_516tt_cl"]], ini_est[["cov_983tc_cl"]])
 ) |>
   dplyr::mutate(
     pct_change = 100 * (cl / cl[1] - 1),

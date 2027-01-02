@@ -37,15 +37,23 @@ Pardridge_2023_propranolol_pbpk <- function() {
   # free drug species and the binding proteins themselves, which have
   # no canonical equivalent.  `depot` and `central` are canonical.
   paper_specific_compartments <- c(
-    "brain_vascular_drug_free", # LF  - free (bioavailable) drug in brain capillary
+    "brain_vascular_drug_unbound", # LF  - free (bioavailable) drug in brain capillary
     "brain_vascular_drug_alb", # AL  - albumin-bound drug in brain capillary
     "brain_vascular_drug_agp", # GL  - AGP(globulin)-bound drug in brain capillary
-    "brain_vascular_agp_free", # GF  - free (unbound) AGP in brain capillary
-    "brain_extravascular_drug_free", # LM  - free drug in brain
+    "brain_vascular_agp_unbound", # GF  - free (unbound) AGP in brain capillary
+    "brain_extravascular_drug_unbound", # LM  - free drug in brain
     "brain_extravascular_drug_prot", # PL  - drug bound to brain cytoplasmic protein
-    "brain_extravascular_prot_free" # PF  - free brain cytoplasmic binding protein
+    "brain_extravascular_prot_unbound" # PF  - free brain cytoplasmic binding protein
   )
-  paper_specific_parameters <- c("lkefflux_bbb")
+  paper_specific_parameters <- c(
+    "lkefflux_bbb",
+    "lkinflux_bbb",
+    "lkflow_brain",
+    "lc_alb",
+    "lc_agp",
+    "lc_brainprot",
+    "c_plasma_ss"
+  )
 
   # No covariates: every parameter is a fixed literature constant and the
   # paper simulates a single typical subject rather than a population.
@@ -68,19 +76,19 @@ Pardridge_2023_propranolol_pbpk <- function() {
       specimen = "tissue",
       verified = FALSE
     ),
-    brain_vascular_drug_free = list(
+    brain_vascular_drug_unbound = list(
       analyte = "propranolol",
       units = NA_character_,
       specimen = "tissue",
       verified = FALSE
     ),
-    brain_extravascular_drug_free = list(
+    brain_extravascular_drug_unbound = list(
       analyte = "propranolol",
       units = NA_character_,
       specimen = "tissue",
       verified = FALSE
     ),
-    brain_extravascular_prot_free = list(
+    brain_extravascular_prot_unbound = list(
       analyte = "alpha-1-acid-glycoprotein",
       units = NA_character_,
       specimen = "tissue",
@@ -92,7 +100,7 @@ Pardridge_2023_propranolol_pbpk <- function() {
       specimen = "tissue",
       verified = FALSE
     ),
-    brain_vascular_agp_free = list(
+    brain_vascular_agp_unbound = list(
       analyte = "alpha-1-acid-glycoprotein",
       units = NA_character_,
       specimen = "tissue",
@@ -274,59 +282,59 @@ Pardridge_2023_propranolol_pbpk <- function() {
     # Eq 18: AGP-bound drug in the brain capillary.
     d/dt(brain_vascular_drug_agp) <-
       kflow_brain * GL0 +
-      kon_agp * brain_vascular_drug_free * brain_vascular_agp_free -
+      kon_agp * brain_vascular_drug_unbound * brain_vascular_agp_unbound -
       koff_agp * brain_vascular_drug_agp -
       kflow_brain * brain_vascular_drug_agp
 
     # Eq 19: albumin-bound drug in the brain capillary.
     d/dt(brain_vascular_drug_alb) <-
       kflow_brain * AL0 +
-      kon_alb * c_alb * brain_vascular_drug_free -
+      kon_alb * c_alb * brain_vascular_drug_unbound -
       koff_alb * brain_vascular_drug_alb -
       kflow_brain * brain_vascular_drug_alb
 
     # Eq 20: free (bioavailable) drug in the brain capillary.
-    d/dt(brain_vascular_drug_free) <-
+    d/dt(brain_vascular_drug_unbound) <-
       kflow_brain * LF0 +
       koff_agp * brain_vascular_drug_agp +
       koff_alb * brain_vascular_drug_alb +
-      kefflux_bbb * brain_extravascular_drug_free * vratio -
-      kon_agp * brain_vascular_drug_free * brain_vascular_agp_free -
-      kon_alb * c_alb * brain_vascular_drug_free -
-      kinflux_bbb * brain_vascular_drug_free -
-      kflow_brain * brain_vascular_drug_free
+      kefflux_bbb * brain_extravascular_drug_unbound * vratio -
+      kon_agp * brain_vascular_drug_unbound * brain_vascular_agp_unbound -
+      kon_alb * c_alb * brain_vascular_drug_unbound -
+      kinflux_bbb * brain_vascular_drug_unbound -
+      kflow_brain * brain_vascular_drug_unbound
 
     # Eq 21: free drug in brain.
-    d/dt(brain_extravascular_drug_free) <-
-      kinflux_bbb * brain_vascular_drug_free / vratio -
-      (kefflux_bbb + kmet_brain) * brain_extravascular_drug_free -
-      kon_brainprot * brain_extravascular_drug_free *
-        brain_extravascular_prot_free +
+    d/dt(brain_extravascular_drug_unbound) <-
+      kinflux_bbb * brain_vascular_drug_unbound / vratio -
+      (kefflux_bbb + kmet_brain) * brain_extravascular_drug_unbound -
+      kon_brainprot * brain_extravascular_drug_unbound *
+        brain_extravascular_prot_unbound +
       koff_brainprot * brain_extravascular_drug_prot
 
     # Eq 22: free brain cytoplasmic binding protein.
-    d/dt(brain_extravascular_prot_free) <-
+    d/dt(brain_extravascular_prot_unbound) <-
       koff_brainprot * brain_extravascular_drug_prot -
-      kon_brainprot * brain_extravascular_drug_free *
-        brain_extravascular_prot_free
+      kon_brainprot * brain_extravascular_drug_unbound *
+        brain_extravascular_prot_unbound
 
     # Eq 23: drug bound to brain cytoplasmic protein.
     d/dt(brain_extravascular_drug_prot) <-
-      kon_brainprot * brain_extravascular_drug_free *
-        brain_extravascular_prot_free -
+      kon_brainprot * brain_extravascular_drug_unbound *
+        brain_extravascular_prot_unbound -
       koff_brainprot * brain_extravascular_drug_prot
 
     # Eq 24: free AGP in the brain capillary.
-    d/dt(brain_vascular_agp_free) <-
+    d/dt(brain_vascular_agp_unbound) <-
       kflow_brain * GF0 +
       koff_agp * brain_vascular_drug_agp -
-      kon_agp * brain_vascular_drug_free * brain_vascular_agp_free -
-      kflow_brain * brain_vascular_agp_free
+      kon_agp * brain_vascular_drug_unbound * brain_vascular_agp_unbound -
+      kflow_brain * brain_vascular_agp_unbound
 
     # ---- Initial conditions (Methods, non-steady-state model) --------
     # Binding proteins start fully unoccupied; all drug states start at 0.
-    brain_vascular_agp_free(0)       <- c_agp
-    brain_extravascular_prot_free(0) <- c_brainprot
+    brain_vascular_agp_unbound(0)       <- c_agp
+    brain_extravascular_prot_unbound(0) <- c_brainprot
 
     # ---- Observations -------------------------------------------------
     # Cc is the total drug concentration in the systemic (arterial)
@@ -339,10 +347,10 @@ Pardridge_2023_propranolol_pbpk <- function() {
     # they would emit 0/0. Compute them from these outputs in
     # post-processing (see the vignette).
     Cc                <- LT0
-    Cu_plasma_invitro <- LF0                              # C_u,plasma,in vitro
-    Cu_plasma_invivo  <- brain_vascular_drug_free         # C_u,plasma,in vivo
-    Cu_brain          <- brain_extravascular_drug_free    # C_u,brain,in vivo
-    Cbrain_total      <- brain_extravascular_drug_free +
+    Cc_invitro_unbound <- LF0                              # C_u,plasma,in vitro
+    Cc_invivo_unbound  <- brain_vascular_drug_unbound         # C_u,plasma,in vivo
+    Cbrain_unbound          <- brain_extravascular_drug_unbound    # C_u,brain,in vivo
+    Cbrain_total      <- brain_extravascular_drug_unbound +
                          brain_extravascular_drug_prot    # LM + PL
   })
 }

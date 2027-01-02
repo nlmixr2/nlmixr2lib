@@ -196,6 +196,8 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_decay_surgery", "lspmax", "lsf_splen_kdeath_platelet")
+
   ini({
     # ------------------------------------------------------------------
     # SYSTEM (PD) PARAMETERS - Perez-Ruixo 2015 Table I 'System-related
@@ -203,16 +205,16 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # (unitless feedback exponent, kept on the natural scale).
     # ------------------------------------------------------------------
 
-    lplt0 <- log(237)
+    lcirc0 <- log(237)
     label("Baseline circulating platelet count PLT0 (10^9 cells/L)")           # Perez-Ruixo 2015 Table I: PLT0 = 237 x 10^9/L (RSE 3.72%)
 
     lktr <- log(7.09e-3)
     label("Platelet-progenitor maturation / first-order transit rate constant ktr; At steady state kprol equals ktr per the paper's balance for dProl/dt = 0 (1/h)")   # Perez-Ruixo 2015 Table I: ktr = 7.09e-3 /h (RSE 35.5%)
 
-    lks <- log(8.86e-3)
+    lkdeath_platelet <- log(8.86e-3)
     label("First-order random destruction rate constant ks for circulating platelets in patients with an intact spleen (1/h)")                                   # Perez-Ruixo 2015 Table I: ks = 8.86e-3 /h (RSE 16.8%)
 
-    lgamma <- log(0.621)
+    lpow_feedback <- log(0.621)
     label("Feedback exponent gamma on (PLT0 / PLT_total) driving compensatory megakaryocyte-progenitor proliferation (unitless)")                                # Perez-Ruixo 2015 Table I: gamma = 0.621 (RSE 45.9%)
 
     # ------------------------------------------------------------------
@@ -225,7 +227,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     lspmax <- log(2.09)
     label("Maximum surgical-stress stimulation of megakaryocyte-progenitor proliferation SPmax; additive multiplier; kprol_i = ktr * (1 + SPmax * exp(-kp * t)) (unitless)")   # Perez-Ruixo 2015 Table I: SPmax = 2.09 (RSE 49.6%)
 
-    lkp <- log(3.43e-3)
+    lk_decay_surgery <- log(3.43e-3)
     label("First-order attenuation rate constant kp for the surgical-stress effect on kprol; corresponds to a half-life of 8.42 days per the paper's Results (1/h)")           # Perez-Ruixo 2015 Table I: kp = 3.43e-3 /h (RSE 44.9%)
 
     # ------------------------------------------------------------------
@@ -234,10 +236,10 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # exogenous time-varying covariate column (see covariateData).
     # ------------------------------------------------------------------
 
-    lalpha <- log(0.881)
+    lslope_drug_effect <- log(0.881)
     label("Coefficient alpha of the drug-effect power function E_drug = alpha * CP_OXA_MGL^beta on kprol (L/mg)")                                        # Perez-Ruixo 2015 Table I: alpha = 0.881 L/mg (RSE 17.2%)
 
-    lbeta <- log(2.63)
+    lpow_drug_effect <- log(2.63)
     label("Exponent beta of the drug-effect power function E_drug = alpha * CP_OXA_MGL^beta (unitless)")                                                  # Perez-Ruixo 2015 Table I: beta = 2.63 (RSE 17.4%)
 
     # ------------------------------------------------------------------
@@ -246,7 +248,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # PRIOR_SPLEN = 0 -> ks_i = ks; PRIOR_SPLEN = 1 -> ks_i = 0.475 * ks.
     # ------------------------------------------------------------------
 
-    lphi_splen <- log(0.475)
+    lsf_splen_kdeath_platelet <- log(0.475)
     label("Log-multiplicative splenectomy factor Phi on ks; ks_i = ks * exp(lphi_splen * PRIOR_SPLEN) so splenectomized patients (PRIOR_SPLEN = 1) have ks_i = 0.475 * ks (unitless)")                                                          # Perez-Ruixo 2015 Table I: Phi = 0.475 (RSE 26.2%)
 
     # ------------------------------------------------------------------
@@ -270,24 +272,22 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # No between-eta correlations reported (diagonal Omega).
     # ------------------------------------------------------------------
 
-    etalplt0  ~ log(1 + 0.329^2)  # PLT0 CV 32.9%
+    etalcirc0  ~ log(1 + 0.329^2)  # PLT0 CV 32.9%
     etalktr   ~ log(1 + 0.471^2)  # ktr CV 47.1%
-    etalks    ~ 0.4947     # ks CV 80.0%: omega2 = log(0.80^2 + 1)
-    etalkp    ~ 0.5497     # kp CV 85.6%: omega2 = log(0.856^2 + 1)
-    etalalpha ~ log(1 + 0.569^2)  # alpha CV 56.9%
+    etalkdeath_platelet    ~ 0.4947     # ks CV 80.0%: omega2 = log(0.80^2 + 1)
+    etalk_decay_surgery    ~ 0.5497     # kp CV 85.6%: omega2 = log(0.856^2 + 1)
+    etalslope_drug_effect ~ log(1 + 0.569^2)  # alpha CV 56.9%
 
     # ------------------------------------------------------------------
     # RESIDUAL ERROR - Perez-Ruixo 2015 Methods 'Statistical Model'.
     # 'Residual variability in platelet counts was evaluated using an
     # additive error model after natural logarithmic transformation of the
-    # observations and model predictions'. Because a NONMEM additive
-    # error on the log scale is proportional in nlmixr2's linear space,
-    # this is encoded as prop(propSd).
+    # observations and model predictions' (lognormal residual).
     # Reported epsilon CV = 25.5% (Table I row 'Residual variability').
     # ------------------------------------------------------------------
 
-    propSd <- 0.255
-    label("Proportional residual error on observed platelet count; equivalent to the paper's 'additive on log-scale' 25.5% CV epsilon (fraction)")                                                                       # Perez-Ruixo 2015 Table I: residual epsilon = 25.5% (RSE 9.98%)
+    expSd <- 0.255
+    label("Residual SD on the log scale, observed platelet count (unitless)")                                                                       # Perez-Ruixo 2015 Table I: residual epsilon = 25.5% (RSE 9.98%)
   })
 
   model({
@@ -302,15 +302,15 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     eta_plt <- 4000
 
     # ---- 2. Individual parameters ----
-    plt0  <- exp(lplt0  + etalplt0)
+    circ0  <- exp(lcirc0  + etalcirc0)
     ktr   <- exp(lktr   + etalktr)
-    ks_ref <- exp(lks   + etalks)                       # reference (spleen-intact) ks
-    ks    <- ks_ref * exp(lphi_splen * PRIOR_SPLEN)     # splenectomy-adjusted ks
-    gamma <- exp(lgamma)
+    ks_ref <- exp(lkdeath_platelet   + etalkdeath_platelet)                       # reference (spleen-intact) ks
+    kdeath_platelet    <- ks_ref * exp(lsf_splen_kdeath_platelet * PRIOR_SPLEN)     # splenectomy-adjusted ks
+    pow_feedback <- exp(lpow_feedback)
     spmax <- exp(lspmax)
-    kp    <- exp(lkp    + etalkp)
-    alpha <- exp(lalpha + etalalpha)
-    beta  <- exp(lbeta)
+    k_decay_surgery    <- exp(lk_decay_surgery    + etalk_decay_surgery)
+    slope_drug_effect <- exp(lslope_drug_effect + etalslope_drug_effect)
+    pow_drug_effect  <- exp(lpow_drug_effect)
 
     # ---- 3. Effective proliferation rate kprol_eff(t) ----
     # kprol_eff = ktr * (surgery stimulation) * (1 - drug inhibition)
@@ -318,8 +318,8 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # paragraph following Eq. 3). Surgery time t_surg is encoded here as
     # t = 0 so the surgery term reduces to (1 + SPmax * exp(-kp * t))
     # for t >= 0; the drug term is (1 - alpha * CP_OXA_MGL^beta).
-    surgery_effect <- 1 + spmax * exp(-kp * t)
-    e_drug         <- alpha * CP_OXA_MGL^beta
+    surgery_effect <- 1 + spmax * exp(-k_decay_surgery * t)
+    e_drug         <- slope_drug_effect * CP_OXA_MGL^pow_drug_effect
     kprol_eff      <- ktr * surgery_effect * (1 - e_drug)
 
     # ---- 4. Feedback on the megakaryocyte progenitor pool ----
@@ -328,7 +328,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # retained in this packaged model file; see description and vignette
     # Assumptions for the deviation).
     plt_total <- transit1 + transit2 + transit3 + transit4 + transit5
-    feedback  <- (plt0 / plt_total)^gamma
+    feedback  <- (circ0 / plt_total)^pow_feedback
 
     # ---- 5. Steady-state initial conditions ----
     # Friberg-Bulitta transit chain with per-compartment random-destruction
@@ -341,14 +341,14 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # plt0 / N_PLT initialization; the exact geometric-decay form is used
     # here so PLT_total(0) = plt0 holds without transient drift. See
     # vignette Assumptions and deviations.
-    r_ss <- ktr / (ktr + ks)
-    t1_ss <- plt0 * (1 - r_ss) / (1 - r_ss^5)
+    r_ss <- ktr / (ktr + kdeath_platelet)
+    t1_ss <- circ0 * (1 - r_ss) / (1 - r_ss^5)
     transit1(0) <- t1_ss
     transit2(0) <- t1_ss * r_ss
     transit3(0) <- t1_ss * r_ss^2
     transit4(0) <- t1_ss * r_ss^3
     transit5(0) <- t1_ss * r_ss^4
-    prol(0)     <- t1_ss * (ktr + ks) / (eta_plt * ktr)
+    prol(0)     <- t1_ss * (ktr + kdeath_platelet) / (eta_plt * ktr)
 
     # ---- 6. ODE system ----
     # Progenitor pool (Perez-Ruixo 2015 Eq. 1):
@@ -356,20 +356,18 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
 
     # Five-compartment Friberg-Bulitta transit chain with per-compartment
     # random destruction ks (Perez-Ruixo 2015 Eqs. 2-3):
-    d/dt(transit1) <- eta_plt * ktr * prol     - ktr * transit1 - ks * transit1
-    d/dt(transit2) <- ktr * transit1           - ktr * transit2 - ks * transit2
-    d/dt(transit3) <- ktr * transit2           - ktr * transit3 - ks * transit3
-    d/dt(transit4) <- ktr * transit3           - ktr * transit4 - ks * transit4
-    d/dt(transit5) <- ktr * transit4           - ktr * transit5 - ks * transit5
+    d/dt(transit1) <- eta_plt * ktr * prol     - ktr * transit1 - kdeath_platelet * transit1
+    d/dt(transit2) <- ktr * transit1           - ktr * transit2 - kdeath_platelet * transit2
+    d/dt(transit3) <- ktr * transit2           - ktr * transit3 - kdeath_platelet * transit3
+    d/dt(transit4) <- ktr * transit3           - ktr * transit4 - kdeath_platelet * transit4
+    d/dt(transit5) <- ktr * transit4           - ktr * transit5 - kdeath_platelet * transit5
 
     # ---- 7. Observation ----
     # Observed PLT is the sum of the five transit compartments (Perez-Ruixo
     # 2015 Eq. 6, transfusion contribution omitted in this port; see
-    # description). Proportional
-    # residual encodes the paper's 'additive on log-scale' error model
-    # (Methods 'Statistical Model'; a NONMEM additive error on the
-    # log scale is proportional in nlmixr2's linear space).
+    # description). The lognormal residual encodes the paper's 'additive on
+    # log-scale' error model (Methods 'Statistical Model').
     PLT <- plt_total
-    PLT ~ prop(propSd)
+    PLT ~ lnorm(expSd)
   })
 }

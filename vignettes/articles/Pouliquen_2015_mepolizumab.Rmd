@@ -78,10 +78,10 @@ collects them.
 | SC: `lk12`, `lk21` | 0.280, 0.283 /day (fixed) | Table 2 SC block; Supplement, population PK model |
 | SC: `etalka`, `etalcl`, `etalvc` | 87.2%, 57.7%, 59.3% CV | Table 2 BSV |
 | SC: `propSd` | 0.333 | Table 2 RESIDUAL |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed), reference 70 kg | Methods, Pharmacokinetics |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed), reference 70 kg | Methods, Pharmacokinetics |
 | PD equation | `dR/dt = kin (1 - Imax Cp^r / (IC50^r + Cp^r)) - kout R`, `R(0) = kin / kout` | Supplement, population PK/PD model (equation image) |
 | `lrbase` (KRO) | 0.710 GI/L | Table 3 |
-| `e_eos_rbase` | 0.701 | Table 3 'BL covariate on KRO' (reference value: see Assumptions) |
+| `cov_eos_rbase` | 0.701 | Table 3 'BL covariate on KRO' (reference value: see Assumptions) |
 | `lkout` (KOUT) | 0.414 /day | Table 3 |
 | `lic50` (IC50) | 1261 ng/mL = 1.261 ug/mL | Table 3 |
 | `logitimax` (IMAX) | 0.928 | Table 3 (CI symmetric on the logit scale) |
@@ -89,7 +89,7 @@ collects them.
 | `etalrbase` | 38.5% CV | Table 3 BSV |
 | `expSd_blood_eosinophils` | 0.471 | Table 3 RESIDUAL; footnote `Y = F x exp(eps)` |
 | Dose-response equation | `R = beta Bl + Imax D / (D + ID50)` | Figure 5 caption |
-| `e_eos_e0` (beta) | -0.84 | Figure 5 caption |
+| `cov_eos_e0` (beta) | -0.84 | Figure 5 caption |
 | `imax` (Imax) | -1.27 | Figure 5 caption |
 | `led50` (ID50) | 11.02 mg | Figure 5 caption |
 | `e0` | 0 (fixed) | Methods, 'Response at zero dose was assumed to be zero' |

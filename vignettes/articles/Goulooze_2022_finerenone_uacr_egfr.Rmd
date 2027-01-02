@@ -97,21 +97,21 @@ entry. All values are the **final** estimates in ESM Tables S1 and S2; the
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lrbase` (typical baseline UACR) | 866 mg/g | ESM Table S1, theta_pop,BSLUACR |
-| `prog` (progression rate) | 0.137 /year | ESM Table S1, theta_pop,PROG |
+| `kprog_uacr` (progression rate) | 0.137 /year | ESM Table S1, theta_pop,PROG |
 | `cslope1` | 7.20e-5 g/mg/year | ESM Table S1, theta_pop,CSLOPE1 |
 | `cslope2` | 0.182 /year | ESM Table S1, theta_pop,CSLOPE2 |
 | `eslope` (drug effect slope) | -1.42 | ESM Table S1, theta_pop,ESLOPE |
-| `epow` | 0.613 | ESM Table S1, theta_pop,EPOW |
+| `pow_drug_effect_uacr` | 0.613 | ESM Table S1, theta_pop,EPOW |
 | `eslope2` | -1.66e-4 g/mg | ESM Table S1, theta_pop,ESLOPE2 |
 | `lke0` | 1.36e-4 /h | ESM Table S1, theta_pop,KE0,UACR |
-| `e_uacr_rbase` | 0.877 | ESM Table S1, theta_UACR0,BSLUACR |
-| `e_crcl_rbase` | -0.124 | ESM Table S1, theta_EGFREPI0,BSLUACR |
-| `e_hepimp_mod_rbase` | 0.0943 | ESM Table S1, theta_CHILDPUGH,BSLUACR |
-| `e_crcl_prog` | -0.00257 | ESM Table S1, theta_EGFREPI0,PROG |
-| `e_race_asian_prog` | 0.0634 /year | ESM Table S1, theta_ASIAN,PROG |
-| `e_age_eslope` | 0.864 | ESM Table S1, theta_AGE,ESLOPE |
-| `e_race_japanese_eslope` | -0.261 | ESM Table S1, theta_JAPAN,ESLOPE |
-| `e_conmed_sglt2i_uacr` | -0.212 | ESM Table S1, theta_SGLT2i,UACR |
+| `cov_uacr_rbase` | 0.877 | ESM Table S1, theta_UACR0,BSLUACR |
+| `cov_crcl_rbase` | -0.124 | ESM Table S1, theta_EGFREPI0,BSLUACR |
+| `cov_hepimp_mod_rbase` | 0.0943 | ESM Table S1, theta_CHILDPUGH,BSLUACR |
+| `cov_crcl_kprog_uacr` | -0.00257 | ESM Table S1, theta_EGFREPI0,PROG |
+| `cov_race_asian_kprog_uacr` | 0.0634 /year | ESM Table S1, theta_ASIAN,PROG |
+| `cov_age_eslope` | 0.864 | ESM Table S1, theta_AGE,ESLOPE |
+| `cov_race_japanese_eslope` | -0.261 | ESM Table S1, theta_JAPAN,ESLOPE |
+| `cov_conmed_sglt2i_uacr` | -0.212 | ESM Table S1, theta_SGLT2i,UACR |
 | `boxcox_prog`, `boxcox_eslope` | -0.545, -0.955 | ESM Table S1, BOXCOX PROG / ESLOPE |
 | omega block (BSLUACR, PROG, ESLOPE) | see `ini()` | ESM Table S1, omega^2 and covariance rows |
 | `expSd` | sqrt(0.141) | ESM Table S1, sigma^2 (additive on log-scale) |
@@ -124,23 +124,23 @@ entry. All values are the **final** estimates in ESM Tables S1 and S2; the
 |---|---|---|
 | `lrbase_egfr` | ln = 3.77 | ESM Table S2, theta_pop,BSLEGFR |
 | `pdecline` (PMAX) | 3.01 mL/min/1.73 m^2/year | ESM Table S2, theta_pop,PMAX |
-| `lpint` (fixed) | ln = 2.78 | ESM Table S2, theta_pop,PINT (fixed to the placebo model) |
+| `legfr_decline_stop` (fixed) | ln = 2.78 | ESM Table S2, theta_pop,PINT (fixed to the placebo model) |
 | `pslope` (fixed) | -0.300 | ESM Table S2, theta_pop,PSLOPE (fixed to the placebo model) |
 | `lke0` | 0.00230 /h | ESM Table S2, theta_pop,KE0,eGFR |
 | `ldslope` (DSLOPE) | 0.0475 | ESM Table S2, theta_pop,DSLOPE |
-| `dpow` (DPOW) | 0.555 | ESM Table S2, theta_pop,DPOW |
-| `e_uacr_pdecline` | 8.59e-4 | ESM Table S2, theta_UACR,PMAX |
-| `e_crcl_uacr_pdecline` | -0.560 | ESM Table S2, theta_EGFREPI0,INTER |
-| `e_crcl_rbase_egfr` | 0.882 | ESM Table S2, theta_EGFREPI0,BSLEGFR |
-| `e_crcl_pdecline` | 0.387 | ESM Table S2, theta_EGFREPI0,PMAX |
-| `e_race_black_pdecline` | 1.24 | ESM Table S2, theta_BAA,PMAX |
-| `e_hepimp_mod_pdecline` | 1.18 | ESM Table S2, theta_CHILDPUGH,PMAX |
-| `e_pot_dslope` | -1.38 | ESM Table S2, theta_K0,DSLOPE |
-| `e_conmed_sglt2i_acute` | -0.0558 | ESM Table S2, theta_SGLT2i,acute,eGFR |
-| `e_conmed_sglt2i_pdecline` | -0.457 | ESM Table S2, theta_SGLT2i,PMAX |
-| `e_uacr_iiv_pdecline` | 0.306 | ESM Table S2, theta_UACR0,IIV,PMAX |
+| `pow_drug_effect_egfr` (DPOW) | 0.555 | ESM Table S2, theta_pop,DPOW |
+| `cov_uacr_pdecline` | 8.59e-4 | ESM Table S2, theta_UACR,PMAX |
+| `cov_crcl_uacr_pdecline` | -0.560 | ESM Table S2, theta_EGFREPI0,INTER |
+| `cov_crcl_rbase_egfr` | 0.882 | ESM Table S2, theta_EGFREPI0,BSLEGFR |
+| `cov_crcl_pdecline` | 0.387 | ESM Table S2, theta_EGFREPI0,PMAX |
+| `cov_race_black_pdecline` | 1.24 | ESM Table S2, theta_BAA,PMAX |
+| `cov_hepimp_mod_pdecline` | 1.18 | ESM Table S2, theta_CHILDPUGH,PMAX |
+| `cov_pot_dslope` | -1.38 | ESM Table S2, theta_K0,DSLOPE |
+| `cov_conmed_sglt2i_acute` | -0.0558 | ESM Table S2, theta_SGLT2i,acute,eGFR |
+| `cov_conmed_sglt2i_pdecline` | -0.457 | ESM Table S2, theta_SGLT2i,PMAX |
+| `cov_uacr_iiv_pdecline` | 0.306 | ESM Table S2, theta_UACR0,IIV,PMAX |
 | `boxcox_rbase_egfr`, `boxcox_pdecline` | 7.63, 0.145 | ESM Table S2, BOXCOX BSL / PROG |
-| omega block, `etapdecline`, `etalpint` | see `ini()` | ESM Table S2, omega^2 and covariance rows |
+| omega block, `etapdecline`, `etalegfr_decline_stop` | see `ini()` | ESM Table S2, omega^2 and covariance rows |
 | `propSd`, `addSd` | sqrt(0.0101), sqrt(2.01) | ESM Table S2, sigma^2 PROP / ADD |
 | embedded UACR sub-model (`*_uacr` names) | see UACR table above | ESM Table S1 (held fixed in the eGFR run) |
 | `d/dt(egfr)`, `d/dt(effect1)`, `d/dt(uacr)`, `d/dt(effect2)`, observation | n/a | ESM, eGFR control stream `$DES` / `$ERROR` |
@@ -163,7 +163,7 @@ UACR model, 365.25 in the eGFR model.
 | `aucSs = podo(depot)/cl` | mg*h/L | mg / (L/h) |
 | `egfr` state | mL/min/1.73 m^2 | initial condition `rbase_egfr` |
 | `pdeclineHr` | mL/min/1.73 m^2 per h | (per year -> per h) |
-| `(uacrDriver - 850) * e_uacr_pdecline` | unitless | mg/g x (per mg/g) |
+| `(uacrDriver - 850) * cov_uacr_pdecline` | unitless | mg/g x (per mg/g) |
 | `pa20 * exp((egfr*(1-acuteEff) - 20) * pslope)` | mL/min/1.73 m^2 per h | `pslope` in 1.73 m^2 min/mL makes the exponent unitless |
 | `acuteEff = effect1^dpow * dslope` | unitless | fractional reduction of eGFR at the observation |
 
@@ -595,14 +595,14 @@ model cannot predict negative eGFR. The paper reports that point as
 stabilisation point with no drug, the state should hold.
 
 ```{r stabilisation}
-pint <- exp(2.78)
+egfr_decline_stop <- exp(2.78)
 
 # Placebo, typical covariates, started exactly at the stabilisation point.
 held <- as.data.frame(rxode2::rxSolve(
   egfrTyp,
   params = unlist(c(refSubject, list(CONMED_SGLT2I = 0))),
   events = rxode2::et(seq(0, 4 * 365 * 24, by = 30 * 24)),
-  inits  = c(egfr = pint),
+  inits  = c(egfr = egfr_decline_stop),
   returnType = "data.frame"
 ))
 # Simulated columns used below are finite.
@@ -616,7 +616,7 @@ tibble::tibble(
                "eGFR at t = 0 when released at the stabilisation point",
                "eGFR after 4 years",
                "Total drift over 4 years"),
-  Value = c(sprintf("%.2f mL/min/1.73 m^2", pint),
+  Value = c(sprintf("%.2f mL/min/1.73 m^2", egfr_decline_stop),
             "16.2 mL/min/1.73 m^2",
             sprintf("%.4f", held$egfr[1]),
             sprintf("%.4f", utils::tail(held$egfr, 1)),

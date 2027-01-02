@@ -89,8 +89,8 @@ and on the standing and walking/running/jumping dimensions only in COMET.
 |---|---|---|
 | Model structure (IOPD) | `shift + max * (1 - exp(-rate * (-%dUHex4 * 0.01)))` | Main text equations, GMFM-88 and QMFT results sections |
 | Model structure (LOPD) | same form, LOPD covariates | Supplementary Results equations (see Errata for QMFT) |
-| `lrate` (mean_r, shared) | -0.97 / -1.19 | Tables 2 and 3 (and S3, S4), footnote a "Same for IOPD and LOPD" |
-| `etalrate` = exp(log sigma_r)^2 | exp(0.34)^2 = 1.974 / exp(0.52)^2 = 2.829 | Tables 2 and 3 row "Log error of the log rate" |
+| `lrate_uhex4` (mean_r, shared) | -0.97 / -1.19 | Tables 2 and 3 (and S3, S4), footnote a "Same for IOPD and LOPD" |
+| `etalrate_uhex4` = exp(log sigma_r)^2 | exp(0.34)^2 = 1.974 / exp(0.52)^2 = 2.829 | Tables 2 and 3 row "Log error of the log rate" |
 | `addSd` = exp(log sigma_e) | exp(1.20) = 3.320 / exp(1.02) = 2.773 | Tables 2 and 3 row "Log residual error" |
 | `int_iopd` | 2.24 / 1.51 | Tables 2 and 3 row "Intercept" |
 | baseline score effect, IOPD | -0.02 / -0.03 per point | Tables 2 and 3 |

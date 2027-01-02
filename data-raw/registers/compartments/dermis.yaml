@@ -1,0 +1,8 @@
+names:
+- dermis
+role: The dermis, the skin layer beneath the epidermis.
+example_models:
+- Ibrahim_2026_vaccineTumor_mc38_qsp.R
+- Verner_2008_persistentOrganicPollutants_pbpk.R
+gloss: 'place word: dermis'
+section: Whole-organ and tissue places

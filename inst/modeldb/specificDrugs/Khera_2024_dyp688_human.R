@@ -63,6 +63,8 @@ Khera_2024_dyp688_human <- function() {
     notes = "No human data were used to build this model: every parameter is scaled from the cynomolgus monkey fit (Khera 2024 Table 5). The authors overlaid the projection on interim clinical PK from 12 patients at 8 mg/kg (data cut-off 8 Sept 2023; Figure 6)."
   )
 
+  paper_specific_parameters <- c("f_inactive_adc", "f_dar0_inactive_adc")
+
   ini({
     # Khera 2024 Table 5 'Predicted Human PK Median', from the cynomolgus
     # medians by V_human = V_cyno * (BW_human / BW_cyno)^w and
@@ -77,11 +79,11 @@ Khera_2024_dyp688_human <- function() {
     label("Central-to-peripheral distribution rate constant k12 (1/h)") # Table 5, k12 = 0.064 'Assumed same in cyno and human'
     lk21 <- fixed(log(0.039))
     label("Peripheral-to-central distribution rate constant k21 (1/h)") # Table 5, k21 = 0.039 'Assumed same in cyno and human'
-    lkdec <- fixed(log(log(2) / 61))
+    lkdeg_payload <- fixed(log(log(2) / 61))
     label("On-antibody inactivation rate constant of each active payload ki.a. (1/h)") # Table 5, t1/2,inactivation = 61 h 'Assumed same in cyno and human'; ki.a. = ln 2 / 61
-    fr <- fixed(0.01)
+    f_inactive_adc <- fixed(0.01)
     label("Fraction of inactive ADC in the dose fr (fraction)") # Table 5, initial fraction of inactive ADC = 1%
-    xfr <- fixed(0.99)
+    f_dar0_inactive_adc <- fixed(0.99)
     label("Fraction of the inactive dose fraction carried as ADC with no active payload xfr (fraction)") # cyno model (Supplement Monolix output xfr_pop = 0.99), carried over unchanged
 
     # Variability is carried over from the cynomolgus model: Table 5 gives
@@ -90,7 +92,7 @@ Khera_2024_dyp688_human <- function() {
     # V variability because kel has none).
     etalvc ~ fixed(0.042436) # cyno model omega_V = 0.206 (Supplement Monolix output); Table 5 IQR 1.75-2.21 L
     etalk21 ~ fixed(0.2304) # cyno model omega_k21 = 0.48 (Supplement Monolix output); Table 5 IQR 0.03-0.046 1/h
-    etalkdec ~ fixed(0.00389376) # cyno model omega_kia1 = 0.0624 (Supplement Monolix output); Table 5 IQR 59-63 h
+    etalkdeg_payload ~ fixed(0.00389376) # cyno model omega_kia1 = 0.0624 (Supplement Monolix output); Table 5 IQR 59-63 h
 
     # Residual error carried over from the cynomolgus model (same assay
     # types: LBA total antibody, papain-release LC-MS conjugated payload).
@@ -107,20 +109,20 @@ Khera_2024_dyp688_human <- function() {
     kel <- exp(lkel)
     k12 <- exp(lk12)
     k21 <- exp(lk21 + etalk21)
-    kdec <- exp(lkdec + etalkdec)
+    kdeg_payload <- exp(lkdeg_payload + etalkdeg_payload)
 
     # Same structure as the cynomolgus model (Supplement 'NHP PK model
     # structure file').
-    d/dt(dar2_central) <- -k12 * dar2_central + k21 * dar2_peripheral1 - 2 * kdec * dar2_central - kel * dar2_central
-    d/dt(dar1_central) <- -k12 * dar1_central + k21 * dar1_peripheral1 + 2 * kdec * dar2_central - kdec * dar1_central - kel * dar1_central
-    d/dt(dar0_central) <- -k12 * dar0_central + k21 * dar0_peripheral1 + kdec * dar1_central - kel * dar0_central
-    d/dt(dar2_peripheral1) <- k12 * dar2_central - k21 * dar2_peripheral1 - 2 * kdec * dar2_peripheral1
-    d/dt(dar1_peripheral1) <- k12 * dar1_central - k21 * dar1_peripheral1 + 2 * kdec * dar2_peripheral1 - kdec * dar1_peripheral1
-    d/dt(dar0_peripheral1) <- k12 * dar0_central - k21 * dar0_peripheral1 + kdec * dar1_peripheral1
+    d/dt(dar2_central) <- -k12 * dar2_central + k21 * dar2_peripheral1 - 2 * kdeg_payload * dar2_central - kel * dar2_central
+    d/dt(dar1_central) <- -k12 * dar1_central + k21 * dar1_peripheral1 + 2 * kdeg_payload * dar2_central - kdeg_payload * dar1_central - kel * dar1_central
+    d/dt(dar0_central) <- -k12 * dar0_central + k21 * dar0_peripheral1 + kdeg_payload * dar1_central - kel * dar0_central
+    d/dt(dar2_peripheral1) <- k12 * dar2_central - k21 * dar2_peripheral1 - 2 * kdeg_payload * dar2_peripheral1
+    d/dt(dar1_peripheral1) <- k12 * dar1_central - k21 * dar1_peripheral1 + 2 * kdeg_payload * dar2_peripheral1 - kdeg_payload * dar1_peripheral1
+    d/dt(dar0_peripheral1) <- k12 * dar0_central - k21 * dar0_peripheral1 + kdeg_payload * dar1_peripheral1
 
-    f(dar2_central) <- 1 - fr
-    f(dar1_central) <- (1 - xfr) * fr
-    f(dar0_central) <- xfr * fr
+    f(dar2_central) <- 1 - f_inactive_adc
+    f(dar1_central) <- (1 - f_dar0_inactive_adc) * f_inactive_adc
+    f(dar0_central) <- f_dar0_inactive_adc * f_inactive_adc
 
     c_dar2 <- dar2_central / vc
     c_dar1 <- dar1_central / vc

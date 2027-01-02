@@ -62,24 +62,24 @@ tibble::tribble(
   ~Model, ~Parameter, ~Value, ~Source,
   "theory", "lka (ka)", "4.48 1/h, fixed", "Section 2.5.1 and Table 4 (from Zhu 2015)",
   "theory", "lcl (CLpl/F)", "234 L/h", "Table 4; Section 3.2.1 final equation",
-  "theory", "e_ast_cl", "-0.216", "Table 4 theta AST; (AST/45)^theta",
-  "theory", "e_dose_tac_cl_emax", "3.51", "Table 4 theta DDmax; 3.51 * DD / (2.44 + DD)",
-  "theory", "e_dose_tac_cl_ed50", "2.44 mg/day", "Table 4 theta DD50",
-  "theory", "e_cyp3a5_expr_cl", "0.168", "Table 4 theta CYP3A5*1 (x 1.168)",
-  "theory", "e_conmed_azole_cl", "-0.575", "Table 4 theta VRCZ (x 0.425)",
+  "theory", "cov_ast_cl", "-0.216", "Table 4 theta AST; (AST/45)^theta",
+  "theory", "cov_dose_tac_cl_emax", "3.51", "Table 4 theta DDmax; 3.51 * DD / (2.44 + DD)",
+  "theory", "cov_dose_tac_cl_ed50", "2.44 mg/day", "Table 4 theta DD50",
+  "theory", "cov_cyp3a5_expr_cl", "0.168", "Table 4 theta CYP3A5*1 (x 1.168)",
+  "theory", "cov_conmed_azole_cl", "-0.575", "Table 4 theta VRCZ (x 0.425)",
   "theory", "lvc (Vpl/F)", "11000 L", "Table 4",
-  "theory", "e_pod_vc", "0.887", "Table 4 theta POD; exp(0.887 * POD / 15)",
+  "theory", "cov_pod_vc", "0.887", "Table 4 theta POD; exp(0.887 * POD / 15)",
   "theory", "etalcl", "29.7% CV", "Table 4 omega CLpl/F",
   "theory", "etalvc", "59.2% CV", "Table 4 omega Vpl/F",
   "theory", "propSd", "0.308", "Table 4 delta1",
   "theory", "Bmax, KD (in model())", "418 ug/L, 3.8 ug/L", "Section 2.5.2.1, Eq. 6",
   "MM", "lvmax (Vm)", "6.62 mg/day", "Table 4",
   "MM", "lkm (Km)", "6.46 ng/mL", "Table 4",
-  "MM", "e_pod_km", "0.277", "Table 4 theta POD; (POD/15)^theta",
-  "MM", "e_hct_km", "1.16", "Table 4 theta HCT; (HCT/31)^theta",
-  "MM", "e_tbili_km", "0.286", "Table 4 theta TBIL; (TBIL/58.25)^theta",
-  "MM", "e_cyp3a5_expr_km", "-0.365", "Table 4 theta CYP3A5*1 (x 0.635)",
-  "MM", "e_conmed_azole_km", "2.15", "Table 4 theta VRCZ (x 3.15)",
+  "MM", "cov_pod_km", "0.277", "Table 4 theta POD; (POD/15)^theta",
+  "MM", "cov_hct_km", "1.16", "Table 4 theta HCT; (HCT/31)^theta",
+  "MM", "cov_tbili_km", "0.286", "Table 4 theta TBIL; (TBIL/58.25)^theta",
+  "MM", "cov_cyp3a5_expr_km", "-0.365", "Table 4 theta CYP3A5*1 (x 0.635)",
+  "MM", "cov_conmed_azole_km", "2.15", "Table 4 theta VRCZ (x 3.15)",
   "MM", "etalkm", "65.3% CV", "Table 4 omega Km",
   "MM", "propSd, addSd", "0.204, 0.568 mg/day", "Table 4 delta1, delta2",
   "MM", "time factor 10/theta", "theta = min(POD, 10)", "Section 2.5.2.2, Eq. 7"
@@ -102,8 +102,8 @@ antifungal and 1 mg/day has CLpl/F of about 234 L/h. The printed equation gives
 
 ```{r theory-cl-ref}
 th <- ui_t$theta
-cl_ref <- exp(th[["lcl"]]) * th[["e_dose_tac_cl_emax"]] * 1 /
-  (th[["e_dose_tac_cl_ed50"]] + 1)
+cl_ref <- exp(th[["lcl"]]) * th[["cov_dose_tac_cl_emax"]] * 1 /
+  (th[["cov_dose_tac_cl_ed50"]] + 1)
 cl_ref
 # The Emax factor is 1.02 at 1 mg/day, so the quoted 234 L/h is the rounded
 # equation intercept rather than a separate estimate.
@@ -130,8 +130,8 @@ ev_cf <- rxode2::et(amt = dd / 2, cmt = "depot", ii = tau, addl = 119) |>
   )
 sim_cf <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_t), events = ev_cf))
 
-cl <- exp(th[["lcl"]]) * th[["e_dose_tac_cl_emax"]] * dd / (th[["e_dose_tac_cl_ed50"]] + dd)
-vc <- exp(th[["lvc"]]) * exp(th[["e_pod_vc"]] * pod / 15)
+cl <- exp(th[["lcl"]]) * th[["cov_dose_tac_cl_emax"]] * dd / (th[["cov_dose_tac_cl_ed50"]] + dd)
+vc <- exp(th[["lvc"]]) * exp(th[["cov_pod_vc"]] * pod / 15)
 ka <- exp(th[["lka"]])
 k <- cl / vc
 ctrough_cf <- 1000 * (dd / 2) * ka / (vc * (ka - k)) *

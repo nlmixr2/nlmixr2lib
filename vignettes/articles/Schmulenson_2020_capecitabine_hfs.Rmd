@@ -64,9 +64,9 @@ ev_reset <- data.frame(
   DOSE_CAPECITABINE_MGD = 3000
 )
 reset_nonmem <- rxSolve(mod_rx, ev_reset, omega = NA, returnType = "data.frame",
-                        params = c(etaalpha1 = 0, etalmet = 0), nonmem = TRUE)
+                        params = c(etalogit_grade_ge1 = 0, etaltime_constant_equilibration = 0), nonmem = TRUE)
 reset_default <- rxSolve(mod_rx, ev_reset, omega = NA, returnType = "data.frame",
-                         params = c(etaalpha1 = 0, etalmet = 0))
+                         params = c(etalogit_grade_ge1 = 0, etaltime_constant_equilibration = 0))
 bind_rows(
   reset_nonmem |> mutate(ordering = "nonmem = TRUE (data order)"),
   reset_default |> mutate(ordering = "default (events first)")
@@ -108,13 +108,13 @@ collected, so dose could not be normalised by body-surface area.
 | Transition rates `L01 = 1 / (MET * (1 + P0 / P1))`, `L10 = L01 * P0 / P1`, ... | -- | Supplement `$DES` L01-L32 |
 | Markov reset to the observed grade | -- | Methods; Supplement `$PK` F1-F4 / COM(1) |
 | Start in grade 0 | -- | Methods ('patients were considered asymptomatic') |
-| `alpha1` | 1.81 | Table 3; Supplement THETA(1) |
-| `b2` | -1.80 | Table 3; Supplement THETA(2) |
-| `b3` | -2.08 | Table 3; Supplement THETA(3) |
-| `lmet` | log(1.09 cycle) | Table 3; Supplement THETA(4) |
-| `e_dose_alpha1` | 8.33e-4 per mg/day | Table 3 (Theta Dose); Supplement THETA(5) |
-| `etaalpha1` | 1.12^2 = 1.2544, additive | Table 3 (SD); Supplement OMEGA 1.25 |
-| `etalmet` | 0.542^2 = 0.2938, exponential | Table 3 (SD); Supplement OMEGA 0.294 |
+| `logit_grade_ge1` | 1.81 | Table 3; Supplement THETA(1) |
+| `dlogit_grade_ge2` | -1.80 | Table 3; Supplement THETA(2) |
+| `dlogit_grade_ge3` | -2.08 | Table 3; Supplement THETA(3) |
+| `ltime_constant_equilibration` | log(1.09 cycle) | Table 3; Supplement THETA(4) |
+| `cov_dose_logit_grade_ge1` | 8.33e-4 per mg/day | Table 3 (Theta Dose); Supplement THETA(5) |
+| `etalogit_grade_ge1` | 1.12^2 = 1.2544, additive | Table 3 (SD); Supplement OMEGA 1.25 |
+| `etaltime_constant_equilibration` | 0.542^2 = 0.2938, exponential | Table 3 (SD); Supplement OMEGA 0.294 |
 
 # Model checks
 
@@ -138,7 +138,7 @@ ev_eq <- data.frame(
   DOSE_CAPECITABINE_MGD = doses
 )
 eq <- rxSolve(mod_rx, ev_eq, omega = NA, returnType = "data.frame",
-              params = c(etaalpha1 = 0, etalmet = 0))
+              params = c(etalogit_grade_ge1 = 0, etaltime_constant_equilibration = 0))
 eq_tab <- data.frame(
   dose = doses,
   as.data.frame(as.matrix(eq[, c("p_hfs0", "p_hfs1", "p_hfs2", "p_hfs3")])),
@@ -356,7 +356,7 @@ ev_typ <- tidyr::expand_grid(dose = c(1000, 2000, 3000, 4000, 5000), time = seq(
   mutate(id = as.integer(factor(dose)), evid = 0L, cmt = "s_hfs0", amt = 0,
          DOSE_CAPECITABINE_MGD = dose)
 typ <- rxSolve(mod_rx, ev_typ, omega = NA, returnType = "data.frame",
-               params = c(etaalpha1 = 0, etalmet = 0), keep = "dose") |>
+               params = c(etalogit_grade_ge1 = 0, etaltime_constant_equilibration = 0), keep = "dose") |>
   pivot_longer(starts_with("p_hfs"), names_to = "grade", values_to = "p") |>
   mutate(grade = paste("Grade", sub("p_hfs", "", grade)))
 ggplot(typ, aes(time, 100 * p, colour = factor(dose))) +

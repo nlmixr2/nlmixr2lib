@@ -37,10 +37,7 @@ Pandey_2023_hydroxyurea <- function() {
   # Mean cell volume, the hydroxyurea-derived HbF-inducing intermediate and
   # mean cell fetal hemoglobin are states specific to this model.
   paper_specific_compartments <- c("mcv", "hbf_intermediate", "hbf_mc")
-  paper_specific_parameters <- c(
-    "lkdf",
-    "lkdi"
-  )
+  paper_specific_parameters <- c("lkdsemax", "lkdse50", "lkdemax", "lkde50", "lkmmet", "lkaf50")
 
   compartmentData <- list(
     depot = list(analyte = "hydroxyurea", units = "mg", specimen = "administration site", verified = TRUE),
@@ -177,24 +174,24 @@ Pandey_2023_hydroxyurea <- function() {
 
     # Erythropoiesis and MCV (Pandey 2022 Table 3, 'Median' column;
     # per-participant values in Pandey 2023 Tables S1-S2).
-    lpsi_rbc <- log(0.22); label("Red-cell feedback parameter Psi_e (10^12 cells/L)") # Pandey 2022 Table 3: Psi_e = 2.20 x 10^11 cells/L
-    lgamma_rbc <- log(1.6); label("Steepness of the red-cell feedback gamma_e (unitless)") # Pandey 2022 Table 3: gamma_e = 1.6
+    lec50_feedback_rbc <- log(0.22); label("Red-cell feedback parameter Psi_e (10^12 cells/L)") # Pandey 2022 Table 3: Psi_e = 2.20 x 10^11 cells/L
+    lhill_rbc <- log(1.6); label("Steepness of the red-cell feedback gamma_e (unitless)") # Pandey 2022 Table 3: gamma_e = 1.6
     lkdsemax <- log(0.17); label("Maximum hydroxyurea-induced stem-cell death rate kdse,max (1/day)") # Pandey 2022 Table 3: kdse,max = 0.17 1/day
     lkdse50 <- log(0.43); label("Daily average concentration at half-maximal stem-cell death Kdse,50 (umol/L)") # Pandey 2022 Table 3: Kdse,50 = 0.43 uM
-    lkte <- log(0.2); label("Erythroid maturation transit rate constant kte (1/day)") # Pandey 2022 Table 3: kte = 0.2 1/day
+    lktr_erythroid <- log(0.2); label("Erythroid maturation transit rate constant kte (1/day)") # Pandey 2022 Table 3: kte = 0.2 1/day
     lkdemax <- log(0.03); label("Red-cell death rate constant without drug kde,max (1/day)") # Pandey 2022 Table 3: kde,max = 0.03 1/day
     lkde50 <- log(310); label("Daily average concentration halving the red-cell death rate Kde,50 (umol/L)") # Pandey 2022 Table 3: Kde,50 = 310 uM
-    lalpha_mcv <- log(0.37); label("Slope of new-cell MCV on daily average concentration alpha (fL/(umol/L))") # Pandey 2022 Table 3: alpha = 0.37 fL/uM
+    lslope_mcv <- log(0.37); label("Slope of new-cell MCV on daily average concentration alpha (fL/(umol/L))") # Pandey 2022 Table 3: alpha = 0.37 fL/uM
 
     # Fetal hemoglobin (Pandey 2022 Table 5, 'Median' column;
     # per-participant values in Pandey 2023 Tables S3-S4).
     lkmet <- log(1.2); label("Maximum formation rate of the HbF-inducing intermediate kmet (umol/L/day)") # Pandey 2022 Table 5: kmet = 1.2 uM/day
     lkmmet <- log(27); label("Michaelis constant for intermediate formation Kmet (umol/L)") # Pandey 2022 Table 5: Kmet = 27 uM
-    lkdi <- log(0.03); label("Degradation rate constant of the intermediate kdi (1/day)") # Pandey 2022 Table 5: kdi = 0.03 1/day
-    lkaf <- log(1.5); label("Maximum hydroxyurea-activated HbF production rate kaf (pg/day)") # Pandey 2022 Table 5: kaf = 1.5 pg/day
+    lkdeg_hbf_intermediate <- log(0.03); label("Degradation rate constant of the intermediate kdi (1/day)") # Pandey 2022 Table 5: kdi = 0.03 1/day
+    lkprod_max_hbf_activated <- log(1.5); label("Maximum hydroxyurea-activated HbF production rate kaf (pg/day)") # Pandey 2022 Table 5: kaf = 1.5 pg/day
     lkaf50 <- log(13); label("Intermediate concentration at half-maximal HbF activation Kaf (umol/L)") # Pandey 2022 Table 5: Kaf = 13 uM
     lhill_hbf <- log(3.2); label("Hill coefficient of HbF activation n (unitless)") # Pandey 2022 Table 5: n = 3.2
-    lkdf <- log(0.07); label("HbF degradation rate constant kdf (1/day)") # Pandey 2022 Table 5: kdf = 0.07 1/day
+    lkdeg_hbf <- log(0.07); label("HbF degradation rate constant kdf (1/day)") # Pandey 2022 Table 5: kdf = 0.07 1/day
 
     # Baselines. The source sets the initial conditions from each
     # participant's own pre-treatment data; the typical values are the
@@ -211,22 +208,22 @@ Pandey_2023_hydroxyurea <- function() {
     ntr <- exp(lntr)
     kel <- exp(lkel)
 
-    psi_rbc <- exp(lpsi_rbc)
-    gamma_rbc <- exp(lgamma_rbc)
+    ec50_feedback_rbc <- exp(lec50_feedback_rbc)
+    hill_rbc <- exp(lhill_rbc)
     kdsemax <- exp(lkdsemax)
     kdse50 <- exp(lkdse50)
-    kte <- exp(lkte)
+    ktr_erythroid <- exp(lktr_erythroid)
     kdemax <- exp(lkdemax)
     kde50 <- exp(lkde50)
-    alpha_mcv <- exp(lalpha_mcv)
+    slope_mcv <- exp(lslope_mcv)
 
     kmet <- exp(lkmet)
     kmmet <- exp(lkmmet)
-    kdi <- exp(lkdi)
-    kaf <- exp(lkaf)
+    kdeg_hbf_intermediate <- exp(lkdeg_hbf_intermediate)
+    kprod_max_hbf_activated <- exp(lkprod_max_hbf_activated)
     kaf50 <- exp(lkaf50)
     hill_hbf <- exp(lhill_hbf)
-    kdf <- exp(lkdf)
+    kdeg_hbf <- exp(lkdeg_hbf)
 
     bl_rbc <- exp(lrbase_rbc)
     bl_mcv <- exp(lrbase_mcv)
@@ -278,17 +275,17 @@ Pandey_2023_hydroxyurea <- function() {
     # Erythropoiesis (Text S2 Eqs. S.7-S.10). Pre-treatment steady state:
     # Nse(0) = Ne1(0) = Ne2(0) = Ne3(0) = kde,max * Ne(0) / kte, and kpe,max
     # follows from the Tables S1-S2 footnote formula.
-    prol0 <- kdemax * bl_rbc / kte
-    kpemax <- kte * prol0 * (psi_rbc^gamma_rbc + bl_rbc^gamma_rbc) / psi_rbc^gamma_rbc
-    kpe <- kpemax * psi_rbc^gamma_rbc / (psi_rbc^gamma_rbc + erythrocytes^gamma_rbc)
+    prol0 <- kdemax * bl_rbc / ktr_erythroid
+    kpemax <- ktr_erythroid * prol0 * (ec50_feedback_rbc^hill_rbc + bl_rbc^hill_rbc) / ec50_feedback_rbc^hill_rbc
+    kpe <- kpemax * ec50_feedback_rbc^hill_rbc / (ec50_feedback_rbc^hill_rbc + erythrocytes^hill_rbc)
     kdse <- kdsemax * Cavg_uM / (kdse50 + Cavg_uM)
     kde <- kdemax * (1 - Cavg_uM / (kde50 + Cavg_uM))
 
-    d/dt(prol) <- kpe - kte * prol - kdse * prol
-    d/dt(precursor1) <- kte * prol - kte * precursor1
-    d/dt(precursor2) <- kte * precursor1 - kte * precursor2
-    d/dt(precursor3) <- kte * precursor2 - kte * precursor3
-    d/dt(erythrocytes) <- kte * precursor3 - kde * erythrocytes
+    d/dt(prol) <- kpe - ktr_erythroid * prol - kdse * prol
+    d/dt(precursor1) <- ktr_erythroid * prol - ktr_erythroid * precursor1
+    d/dt(precursor2) <- ktr_erythroid * precursor1 - ktr_erythroid * precursor2
+    d/dt(precursor3) <- ktr_erythroid * precursor2 - ktr_erythroid * precursor3
+    d/dt(erythrocytes) <- ktr_erythroid * precursor3 - kde * erythrocytes
     prol(0) <- prol0
     precursor1(0) <- prol0
     precursor2(0) <- prol0
@@ -296,15 +293,15 @@ Pandey_2023_hydroxyurea <- function() {
     erythrocytes(0) <- bl_rbc
 
     # Mean cell volume (Text S2 Eq. S.12)
-    d/dt(mcv) <- (alpha_mcv * Cavg_uM + bl_mcv - mcv) * kte * precursor3 / erythrocytes
+    d/dt(mcv) <- (slope_mcv * Cavg_uM + bl_mcv - mcv) * ktr_erythroid * precursor3 / erythrocytes
     mcv(0) <- bl_mcv
 
     # Fetal hemoglobin (Text S2 Eqs. S.13-S.14); kbf = kdf * Fm(0) per the
     # Tables S3-S4 footnote.
-    kbf <- kdf * bl_fm
-    d/dt(hbf_intermediate) <- kmet * Cavg_uM / (kmmet + Cavg_uM) - kdi * hbf_intermediate
-    d/dt(hbf_mc) <- kbf + kaf * hbf_intermediate^hill_hbf / (kaf50^hill_hbf + hbf_intermediate^hill_hbf) -
-      kdf * hbf_mc
+    kbf <- kdeg_hbf * bl_fm
+    d/dt(hbf_intermediate) <- kmet * Cavg_uM / (kmmet + Cavg_uM) - kdeg_hbf_intermediate * hbf_intermediate
+    d/dt(hbf_mc) <- kbf + kprod_max_hbf_activated * hbf_intermediate^hill_hbf / (kaf50^hill_hbf + hbf_intermediate^hill_hbf) -
+      kdeg_hbf * hbf_mc
     hbf_mc(0) <- bl_fm
 
     RBC <- erythrocytes

@@ -7,10 +7,7 @@ PK_2cmt_transit_mm_des <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "lktr1",
-    "lktr2"
-  )
+  paper_specific_parameters <- c("lktr10")
 
   compartmentData <- list(
     depot = list(analyte = "drug", units = NA_character_, specimen = "administration site", verified = FALSE),
@@ -30,15 +27,15 @@ PK_2cmt_transit_mm_des <- function() {
 
   ini({
     lka <- 0.45 ; label("Absorption rate; Ka (1/time_unit)")
-    lktr1 <- c(0, 0.05);  label("Transit rate constant 1 (1/time_unit)")
-    lktr2 <- c(0, 0.05);  label("Transit rate constant 2 (1/time_unit)")
-    lktr3 <- c(0, 0.05);  label("Transit rate constant 3 (1/time_unit)")
-    lktr4 <- c(0, 0.05);  label("Transit rate constant 4 (1/time_unit)")
-    lktr5 <- c(0, 0.05);  label("Transit rate constant 5 (1/time_unit)")
-    lktr6 <- c(0, 0.05);  label("Transit rate constant 6 (1/time_unit)")
-    lktr7 <- c(0, 0.05);  label("Transit rate constant 7 (1/time_unit)")
-    lktr8 <- c(0, 0.05);  label("Transit rate constant 8 (1/time_unit)")
-    lktr9 <- c(0, 0.05);  label("Transit rate constant 9 (1/time_unit)")
+    lktr_transit1 <- c(0, 0.05);  label("Transit rate constant 1 (1/time_unit)")
+    lktr_transit2 <- c(0, 0.05);  label("Transit rate constant 2 (1/time_unit)")
+    lktr_transit3 <- c(0, 0.05);  label("Transit rate constant 3 (1/time_unit)")
+    lktr_transit4 <- c(0, 0.05);  label("Transit rate constant 4 (1/time_unit)")
+    lktr_transit5 <- c(0, 0.05);  label("Transit rate constant 5 (1/time_unit)")
+    lktr_transit6 <- c(0, 0.05);  label("Transit rate constant 6 (1/time_unit)")
+    lktr_transit7 <- c(0, 0.05);  label("Transit rate constant 7 (1/time_unit)")
+    lktr_transit8 <- c(0, 0.05);  label("Transit rate constant 8 (1/time_unit)")
+    lktr_transit9 <- c(0, 0.05);  label("Transit rate constant 9 (1/time_unit)")
     lktr10 <- c(0, 0.05); label("Transit rate constant 10 (1/time_unit)")
     lvmax <- 0.04
     label("Maximum target-mediated rate of elimination Vmax (mg/L/day)")
@@ -56,15 +53,15 @@ PK_2cmt_transit_mm_des <- function() {
   })
   model({
     ka <- exp(lka)
-    ktr1 <- exp(lktr1)
-    ktr2 <- exp(lktr2)
-    ktr3 <- exp(lktr3)
-    ktr4 <- exp(lktr4)
-    ktr5 <- exp(lktr5)
-    ktr6 <- exp(lktr6)
-    ktr7 <- exp(lktr7)
-    ktr8 <- exp(lktr8)
-    ktr9 <- exp(lktr9)
+    ktr_transit1 <- exp(lktr_transit1)
+    ktr_transit2 <- exp(lktr_transit2)
+    ktr_transit3 <- exp(lktr_transit3)
+    ktr_transit4 <- exp(lktr_transit4)
+    ktr_transit5 <- exp(lktr_transit5)
+    ktr_transit6 <- exp(lktr_transit6)
+    ktr_transit7 <- exp(lktr_transit7)
+    ktr_transit8 <- exp(lktr_transit8)
+    ktr_transit9 <- exp(lktr_transit9)
     ktr10 <- exp(lktr10)
     km   <- exp(lkm)
     vmax <- exp(lvmax)
@@ -74,16 +71,16 @@ PK_2cmt_transit_mm_des <- function() {
     k12 <- q/vc
     k21 <- q/vp
     d/dt(depot) <- -ka*depot
-    d/dt(transit1) <- ka * depot - ktr1 * transit1
-    d/dt(transit2) <- ktr1 * transit1 - ktr2 * transit2
-    d/dt(transit3) <- ktr2 * transit2 - ktr3 * transit3
-    d/dt(transit4) <- ktr3 * transit3 - ktr4 * transit4
-    d/dt(transit5) <- ktr4 * transit4 - ktr5 * transit5
-    d/dt(transit6) <- ktr5 * transit5 - ktr6 * transit6
-    d/dt(transit7) <- ktr6 * transit6 - ktr7 * transit7
-    d/dt(transit8) <- ktr7 * transit7 - ktr8 * transit8
-    d/dt(transit9) <- ktr8 * transit8 - ktr9 * transit9
-    d/dt(transit10) <- ktr9 * transit9 - ktr10 * transit10
+    d/dt(transit1) <- ka * depot - ktr_transit1 * transit1
+    d/dt(transit2) <- ktr_transit1 * transit1 - ktr_transit2 * transit2
+    d/dt(transit3) <- ktr_transit2 * transit2 - ktr_transit3 * transit3
+    d/dt(transit4) <- ktr_transit3 * transit3 - ktr_transit4 * transit4
+    d/dt(transit5) <- ktr_transit4 * transit4 - ktr_transit5 * transit5
+    d/dt(transit6) <- ktr_transit5 * transit5 - ktr_transit6 * transit6
+    d/dt(transit7) <- ktr_transit6 * transit6 - ktr_transit7 * transit7
+    d/dt(transit8) <- ktr_transit7 * transit7 - ktr_transit8 * transit8
+    d/dt(transit9) <- ktr_transit8 * transit8 - ktr_transit9 * transit9
+    d/dt(transit10) <- ktr_transit9 * transit9 - ktr10 * transit10
     d/dt(central) <- ktr10 * transit10 - (vmax/(km + central/vc)) *
       central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1

@@ -108,7 +108,7 @@ Busse_2021_piperacillin <- function() {
     # Clearance (Supplementary Table S2). Typical value at CLCRCG_ABW = 110
     # mL/min, with an additive linear renal-function term.
     lcl <- log(16.4); label("Unbound clearance CL at CRCL 110 mL/min (L/h)") # Table S2 'CL for median CLCRCG_ABW of 110 mL/min' = 16.4 L/h (RSE 6.00%)
-    e_crcl_cl <- 0.583; label("Additive change in CL per 10 mL/min of CRCL from 110 mL/min (L/h/(10 mL/min))") # Table S2 'Impact CLCRCG_ABW on CL' = 0.583 L/h per 10 mL/min (RSE 41.0%)
+    cov_crcl_cl <- 0.583; label("Additive change in CL per 10 mL/min of CRCL from 110 mL/min (L/h/(10 mL/min))") # Table S2 'Impact CLCRCG_ABW on CL' = 0.583 L/h per 10 mL/min (RSE 41.0%)
 
     # Distribution (Supplementary Table S2; mammillary model of Figure 1).
     # Values at LBW 55.6 kg (and FM 39.3 kg for V2).
@@ -120,8 +120,8 @@ Busse_2021_piperacillin <- function() {
 
     # Body-size scaling (Supplementary Table S2 footnotes 4 and 5;
     # Supplementary 'Model Development' equation for V2)
-    e_ffm_vc_vp2 <- fixed(1); label("Allometric exponent of (LBW/55.6) on V1 and V3 (unitless)") # Table S2 footnote 4: exponent 1 for volumes
-    e_ffm_q_q2 <- fixed(0.75); label("Allometric exponent of (LBW/55.6) on Q1 and Q2 (unitless)") # Table S2 footnote 4: exponent 0.75 for flows
+    cov_ffm_vc_vp2 <- fixed(1); label("Allometric exponent of (LBW/55.6) on V1 and V3 (unitless)") # Table S2 footnote 4: exponent 1 for volumes
+    cov_ffm_q_q2 <- fixed(0.75); label("Allometric exponent of (LBW/55.6) on Q1 and Q2 (unitless)") # Table S2 footnote 4: exponent 0.75 for flows
     f_ffm_vp <- 0.684; label("Fraction of V2 scaling with lean body weight; 1 - f_ffm_vp scales with fat mass (fraction)") # Table S2 'R' = 68.4% (RSE 41.0%)
 
     # Linear plasma protein binding (Supplementary Table S2)
@@ -153,19 +153,19 @@ Busse_2021_piperacillin <- function() {
     # output, so the Cu terms carry the same values.
     propSd <- 0.102; label("Proportional residual error, total plasma Cc (fraction)") # Table S2 'proportional, plasma' = 10.2% CV (RSE 11.0%)
     addSd <- 0.115; label("Additive residual error, total plasma Cc (mg/L)") # Table S2 'additive, plasma' = 0.115 mg/L (RSE 26.0%)
-    propSd_Cu <- 0.102; label("Proportional residual error, unbound plasma Cu (fraction)") # Table S2 'proportional, plasma' = 10.2% CV (shared with total plasma)
-    addSd_Cu <- 0.115; label("Additive residual error, unbound plasma Cu (mg/L)") # Table S2 'additive, plasma' = 0.115 mg/L (shared with total plasma)
+    propSd_Cc_unbound <- 0.102; label("Proportional residual error, unbound plasma Cu (fraction)") # Table S2 'proportional, plasma' = 10.2% CV (shared with total plasma)
+    addSd_Cc_unbound <- 0.115; label("Additive residual error, unbound plasma Cu (mg/L)") # Table S2 'additive, plasma' = 0.115 mg/L (shared with total plasma)
     propSd_Cmd <- 0.226; label("Proportional residual error, microdialysate Cmd (fraction)") # Table S2 'proportional, micrdialysis' = 22.6% CV (RSE 5.00%)
     propSd_Crd_ratio <- fixed(0.0290); label("Proportional residual error, retrodialysis ratio Crd_ratio (fraction)") # Table S2 'proportional, retrodialysis' = 2.90% CV, footnote 6 'Fixed to interassay variability'
   })
 
   model({
     # Allometric size factors on lean body weight (Table S2 footnote 4)
-    ffm_v <- (FFM / 55.6)^e_ffm_vc_vp2
-    ffm_q <- (FFM / 55.6)^e_ffm_q_q2
+    ffm_v <- (FFM / 55.6)^cov_ffm_vc_vp2
+    ffm_q <- (FFM / 55.6)^cov_ffm_q_q2
 
     # Clearance: additive linear renal-function term (Table S2; Results 3.2)
-    cl <- (exp(lcl) + e_crcl_cl * (CRCL - 110) / 10) * exp(etalcl)
+    cl <- (exp(lcl) + cov_crcl_cl * (CRCL - 110) / 10) * exp(etalcl)
 
     vc <- exp(lvc + etalvc) * ffm_v
     q <- exp(lq) * ffm_q
@@ -187,8 +187,8 @@ Busse_2021_piperacillin <- function() {
     d/dt(peripheral2) <- k13 * central - k31 * peripheral2
 
     # Plasma: unbound concentration, and total via linear binding
-    Cu <- central / vc
-    Cc <- Cu / fu
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound / fu
 
     # Subcutaneous adipose interstitial fluid: Cisf = TF * C2 (Figure 1)
     Cisf <- ratio_isf_peripheral1 * peripheral1 / vp
@@ -209,7 +209,7 @@ Busse_2021_piperacillin <- function() {
     Crd_ratio <- 1 - rr_md
 
     Cc ~ add(addSd) + prop(propSd)
-    Cu ~ add(addSd_Cu) + prop(propSd_Cu)
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)
     Cmd ~ prop(propSd_Cmd)
     Crd_ratio ~ prop(propSd_Crd_ratio)
   })

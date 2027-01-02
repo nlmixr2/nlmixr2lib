@@ -42,8 +42,12 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     "log_cfu_thigh"
   )
   paper_specific_parameters <- c(
-    "lnamp",
-    "lnsw"
+    "lamplitude_neutrophil_surge",
+    "lwidth_neutrophil_surge",
+    "strain_atcc33591",
+    "f_inoculum_atcc33591",
+    "lratio_emax_thigh",
+    "ltime_peak_neutrophil_surge"
   )
 
   compartmentData <- list(
@@ -185,8 +189,8 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     mic <- fixed(0.008); label("Afabicin desphosphono MIC of the strain in the in vitro system (mg/L)")   # Saporta 2024 Supplementary Table S1: ATCC 29213 MIC 0.004 - 0.008 mg/L
     mic_thigh <- fixed(0.008); label("Afabicin desphosphono MIC of the strain in the thigh system (mg/L)") # Supplementary Table S1: ATCC 29213 MIC 0.008 mg/L
     # Starting inocula are set by the experiment, not estimated.
-    linoc <- fixed(log(1e6)); label("Log starting in vitro bacterial inoculum; design input (CFU/mL)")    # Saporta 2024 Methods: in vitro inocula about 6 log10 CFU/mL
-    linoc_thigh <- fixed(log(10^7.2)); label("Log thigh bacterial count at infection; design input (CFU/g)") # Table 2: treatment-group inoculum sizes 7.14 to 7.36 log10 CFU/g
+    linoculum <- fixed(log(1e6)); label("Log starting in vitro bacterial inoculum; design input (CFU/mL)")    # Saporta 2024 Methods: in vitro inocula about 6 log10 CFU/mL
+    linoculum_thigh <- fixed(log(10^7.2)); label("Log thigh bacterial count at infection; design input (CFU/g)") # Table 2: treatment-group inoculum sizes 7.14 to 7.36 log10 CFU/g
     strain_atcc33591 <- fixed(0); label("Indicator that the thigh strain is S. aureus ATCC 33591 or another strain (0); design input (unitless)") # Results: F33591 applies to ATCC 33591 only ('did not improve the model fit when evaluated for other strains')
     fu <- fixed(0.02); label("Unbound fraction of afabicin desphosphono in mouse plasma (fraction)")      # Saporta 2024 (reference 28) Methods: 'The unbound (fu = 0.02) afabicin desphosphono concentration'
 
@@ -197,18 +201,18 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     lbmax_thigh <- fixed(log(10^9.08)); label("Log maximum system capacity in the thigh, Bmax vivo (CFU/g)")   # Table 1: Bmax vivo = 9.08 log10 CFU/g (Fixed)
 
     # ---- Immune response (Table 1) -----------------------------------------
-    finoc_atcc33591 <- 0.437; label("Inoculum bioavailability for S. aureus ATCC 33591 in immunocompetent mice (fraction)") # Table 1: F33591 = 0.437 (RSE 6.2%)
+    f_inoculum_atcc33591 <- 0.437; label("Inoculum bioavailability for S. aureus ATCC 33591 in immunocompetent mice (fraction)") # Table 1: F33591 = 0.437 (RSE 6.2%)
     lcirc0 <- fixed(log(10^6.23)); label("Log baseline circulating neutrophil count Ncirc,T0 (cells/mL)")       # Table 1: Ncirc,T0 = 6.23 log10 N/mL (Fixed)
     lmtt <- fixed(log(37.7)); label("Log neutrophil maturation mean transit time MTT (h)")                      # Table 1: MTT = 37.7 h (Fixed)
-    lgamma <- fixed(log(0.149)); label("Log feedback exponent on (Ncirc,T0 / Ncirc) (unitless)")               # Supplementary text 1: dNprol/dt feedback exponent 0.149
-    lnamp <- fixed(log(44.2)); label("Log amplitude of the post-infection neutrophil recruitment surge Namp (unitless)") # Table 1: Namp = 44.2 (Fixed)
-    lnt0 <- fixed(log(50.5)); label("Log time after infection of the recruitment surge peak NT0 (h)")          # Table 1: NT0 = 50.5 h (Fixed)
-    lnsw <- fixed(log(28.2)); label("Log width of the recruitment surge NSW (h)")                              # Table 1: NSW = 28.2 h (Fixed)
+    lpow_feedback <- fixed(log(0.149)); label("Log feedback exponent on (Ncirc,T0 / Ncirc) (unitless)")               # Supplementary text 1: dNprol/dt feedback exponent 0.149
+    lamplitude_neutrophil_surge <- fixed(log(44.2)); label("Log amplitude of the post-infection neutrophil recruitment surge Namp (unitless)") # Table 1: Namp = 44.2 (Fixed)
+    ltime_peak_neutrophil_surge <- fixed(log(50.5)); label("Log time after infection of the recruitment surge peak NT0 (h)")          # Table 1: NT0 = 50.5 h (Fixed)
+    lwidth_neutrophil_surge <- fixed(log(28.2)); label("Log width of the recruitment surge NSW (h)")                              # Table 1: NSW = 28.2 h (Fixed)
     # kphag,max and kdig share one estimate (Table 1 footnote b; Results
     # 'kdig could share the same estimate as kphag,max'), carried as the
     # Thorsted_2023_neutrophil_mouse.R canonical lkn_max.
     lkn_max <- log(0.963); label("Log maximum phagocytosis rate constant kphag,max, equal to the digestion rate constant kdig (1/h)") # Table 1: kphag,max = kdig = 0.963 1/h (RSE 2.0%)
-    lpn50 <- log(114); label("Log phagocytosed-bacteria-to-neutrophil ratio halving the phagocytosis rate P/N50 (CFU/cell)") # Table 1: P/N50 = 114 CFU/N (RSE 16%)
+    lic50_phagocytosed_per_neutrophil <- log(114); label("Log phagocytosed-bacteria-to-neutrophil ratio halving the phagocytosis rate P/N50 (CFU/cell)") # Table 1: P/N50 = 114 CFU/N (RSE 16%)
     lhill_pn <- log(0.475); label("Log sigmoidicity factor H of the phagocytosis saturation (unitless)")     # Table 1: H = 0.475 (RSE 12%)
 
     # ---- Afabicin desphosphono effect (Table 1) -----------------------------
@@ -218,13 +222,13 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     # carried as the canonical lec50.
     lec50 <- fixed(log(1)); label("Log EC50 scaling slope beta in vitro, the EC50 at an MIC of 1 mg/L (mg/L)")   # Table 1: beta vitro = 1 (Fixed)
     lec50_thigh <- log(0.182); label("Log EC50 scaling slope beta in vivo, the EC50 at an MIC of 1 mg/L (mg/L)")  # Table 1: beta vivo = 0.182 (RSE 16%)
-    e_mic_ec50 <- 0.185; label("Power of the MIC effect on EC50, gamma, shared (unitless)")                     # Table 1: gamma = 0.185 (RSE 24%)
+    cov_mic_ec50 <- 0.185; label("Power of the MIC effect on EC50, gamma, shared (unitless)")                     # Table 1: gamma = 0.185 (RSE 24%)
     lhill <- log(0.515); label("Log sigmoidicity (Hill) factor of the Emax model, shared (unitless)")           # Table 1: Hill = 0.515 (RSE 7.4%)
 
     # ---- Adaptation (Table 1) ----------------------------------------------
     lkon <- log(0.556); label("Log adaptation onset rate constant kon, shared (L/(mg*h))")                       # Table 1: kon = 0.556 mL/(ug*h) (RSE 25%); mL/(ug*h) = L/(mg*h)
     lkoff <- fixed(log(0.0139)); label("Log adaptation offset rate constant koff, shared (1/h)")                 # Table 1: koff = 0.0139 1/h (Fixed)
-    lar50 <- log(0.784); label("Log fraction in ASon giving a 50% reduction in Emax, AS50, shared (unitless)")   # Table 1: AS50 = 0.784 (RSE 10%)
+    lec50_adaptive_resistance <- log(0.784); label("Log fraction in ASon giving a 50% reduction in Emax, AS50, shared (unitless)")   # Table 1: AS50 = 0.784 (RSE 10%)
 
     # ---- Residual error ----------------------------------------------------
     addSd_log_cfu_invitro <- 0.877; label("Additive residual SD on the in vitro log10 count (log10 CFU/mL)")     # Table 1: RES vitro = 0.877 log10 CFU/mL (RSE 4.9%); footnote a: SD scale
@@ -233,31 +237,31 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
 
   model({
     # ---- 1. Individual parameters ---------------------------------------
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     bmax_thigh <- exp(lbmax_thigh)
     hill <- exp(lhill)
     kon <- exp(lkon)
     koff <- exp(lkoff)
-    ar50 <- exp(lar50)
+    ec50_adaptive_resistance <- exp(lec50_adaptive_resistance)
 
     circ0 <- exp(lcirc0)
     ktr <- 4 / exp(lmtt)
-    gamma <- exp(lgamma)
-    namp <- exp(lnamp)
-    nt0 <- exp(lnt0)
-    nsw <- exp(lnsw)
+    pow_feedback <- exp(lpow_feedback)
+    amplitude_neutrophil_surge <- exp(lamplitude_neutrophil_surge)
+    time_peak_neutrophil_surge <- exp(ltime_peak_neutrophil_surge)
+    width_neutrophil_surge <- exp(lwidth_neutrophil_surge)
     kn_max <- exp(lkn_max)
-    pn50 <- exp(lpn50)
+    ic50_phagocytosed_per_neutrophil <- exp(lic50_phagocytosed_per_neutrophil)
     hill_pn <- exp(lhill_pn)
 
     # Emax vivo = Emax vitro * RatioEmax (Table 1).
     emax <- exp(lemax)
     emax_thigh <- emax * exp(lratio_emax_thigh)
     # Eq 6 with a setting-specific beta.
-    ec50 <- exp(lec50) * mic^e_mic_ec50
-    ec50_thigh <- exp(lec50_thigh) * mic_thigh^e_mic_ec50
+    ec50 <- exp(lec50) * mic^cov_mic_ec50
+    ec50_thigh <- exp(lec50_thigh) * mic_thigh^cov_mic_ec50
 
     # ---- 2. Drug-effect drivers -----------------------------------------
     # In vitro: static bath concentration in protein-free broth (mg/L).
@@ -266,44 +270,44 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     conc_thigh <- fu * CP_AFABICIN_DESPHOSPHONO_MGL
 
     # ---- 3. Drug effect: sigmoid Emax reduced by adaptation ---------------
-    emax_t <- emax * (1 - aron / (aron + ar50))
+    emax_t <- emax * (1 - aron / (aron + ec50_adaptive_resistance))
     kdrug <- emax_t * conc^hill / (ec50^hill + conc^hill)
-    emax_t_thigh <- emax_thigh * (1 - aron_thigh / (aron_thigh + ar50))
+    emax_t_thigh <- emax_thigh * (1 - aron_thigh / (aron_thigh + ec50_adaptive_resistance))
     kdrug_thigh <- emax_t_thigh * conc_thigh^hill / (ec50_thigh^hill + conc_thigh^hill)
 
     # ---- 4. Density-dependent transfer into the dormant state -------------
     # Bmax limits the extracellular S + D bacteria; phagocytosed bacteria do
     # not count (Figure 1 draws kSD driven by 'S+D').
-    btot <- bact_s + bact_d
-    ksd <- btot * (kgrowth - kdeath) / bmax
+    bact_total <- bact_s + bact_d
+    ksd <- bact_total * (kgrow - kdeath) / bmax
     bext_thigh <- bact_s_thigh + bact_d_thigh
-    ksd_thigh <- bext_thigh * (kgrowth - kdeath) / bmax_thigh
+    ksd_thigh <- bext_thigh * (kgrow - kdeath) / bmax_thigh
 
     # ---- 5. Neutrophil dynamics (Supplementary text 1, Eq 1) ---------------
     # Model time is the time since infection, so the surge starts at t = 0
     # (Figure S1: 'The surge begins at time of infection').
-    d/dt(prol) <- -ktr * prol + ktr * prol * (circ0 / circ)^gamma
+    d/dt(prol) <- -ktr * prol + ktr * prol * (circ0 / circ)^pow_feedback
     d/dt(transit1) <- -ktr * transit1 + ktr * prol
     d/dt(transit2) <- -ktr * transit2 + ktr * transit1
     d/dt(transit3) <- -ktr * transit3 + ktr * transit2
     d/dt(circ) <- -ktr * circ + ktr * transit3
-    surge <- namp / (((t - nt0) / nsw)^6 + 1)
+    surge <- amplitude_neutrophil_surge / (((t - time_peak_neutrophil_surge) / width_neutrophil_surge)^6 + 1)
     d/dt(neut_thigh) <- -ktr * neut_thigh + ktr * (1 + surge) * circ
 
     # ---- 6. Saturable phagocytosis (Eq 5); digestion is not saturable ------
     pn_ratio <- bact_phagocytosed_thigh / neut_thigh
-    kphag <- kn_max * (1 - pn_ratio^hill_pn / (pn_ratio^hill_pn + pn50^hill_pn))
+    kphag <- kn_max * (1 - pn_ratio^hill_pn / (pn_ratio^hill_pn + ic50_phagocytosed_per_neutrophil^hill_pn))
     kdig <- kn_max
 
     # ---- 7. In vitro system -----------------------------------------------
     d/dt(afabicin_desphosphono) <- 0
-    d/dt(bact_s) <- kgrowth * bact_s - (kdeath + kdrug) * bact_s - ksd * bact_s
+    d/dt(bact_s) <- kgrow * bact_s - (kdeath + kdrug) * bact_s - ksd * bact_s
     d/dt(bact_d) <- ksd * bact_s - kdeath * bact_d
     d/dt(aroff) <- koff * aron - kon * conc * aroff
     d/dt(aron) <- kon * conc * aroff - koff * aron
 
     # ---- 8. Thigh system (Eqs 2-4 with the drug effect on S) ---------------
-    d/dt(bact_s_thigh) <- kgrowth * bact_s_thigh -
+    d/dt(bact_s_thigh) <- kgrow * bact_s_thigh -
       (kdeath + kdrug_thigh) * bact_s_thigh - ksd_thigh * bact_s_thigh -
       kphag * bact_s_thigh
     d/dt(bact_d_thigh) <- ksd_thigh * bact_s_thigh - kdeath * bact_d_thigh -
@@ -317,10 +321,10 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     # All bacteria start in S; ASoff = 1 and ASon = 0. Every neutrophil state
     # starts at Ncirc,T0 (Supplementary text 1). The ATCC 33591 inoculum
     # enters with bioavailability F33591.
-    bact_s(0) <- exp(linoc)
+    bact_s(0) <- exp(linoculum)
     aroff(0) <- 1
-    finoc <- 1 + strain_atcc33591 * (finoc_atcc33591 - 1)
-    bact_s_thigh(0) <- finoc * exp(linoc_thigh)
+    finoc <- 1 + strain_atcc33591 * (f_inoculum_atcc33591 - 1)
+    bact_s_thigh(0) <- finoc * exp(linoculum_thigh)
     aroff_thigh(0) <- 1
     prol(0) <- circ0
     transit1(0) <- circ0
@@ -332,7 +336,7 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     # ---- 10. Observations --------------------------------------------------
     # Phagocytic cells were lysed before plating, so non-digested P bacteria
     # are counted. Log10-transform-both-sides with setting-specific errors.
-    log_cfu_invitro <- log10(btot)
+    log_cfu_invitro <- log10(bact_total)
     log_cfu_thigh <- log10(bext_thigh + bact_phagocytosed_thigh)
     log_cfu_invitro ~ add(addSd_log_cfu_invitro)
     log_cfu_thigh ~ add(addSd_log_cfu_thigh)

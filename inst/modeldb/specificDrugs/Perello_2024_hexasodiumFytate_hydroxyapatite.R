@@ -73,6 +73,8 @@ Perello_2024_hexasodiumFytate_hydroxyapatite <- function() {
     )
   )
 
+  paper_specific_compartments <- c("hydroxyapatite_inhibition")
+
   ini({
     # Perello 2024 Table 3 ('Final PK/PD model using average Cmax and
     # average inhibition of hydroxyapatite crystallization'), BLQ = LQ/2.

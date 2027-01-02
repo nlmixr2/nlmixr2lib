@@ -1,0 +1,11 @@
+names:
+- lcov_creat_cl
+type: paper-named-param
+role: Log-transformed exponential serum-creatinine effect coefficient on clearance.
+example_models:
+- Colin_2019_vancomycin.R
+- Kong_2025_piperacillin_tazobactam.R
+- McCarthy_2026_vancomycin_colin.R
+gloss: canonical log-transformed exponential serum-creatinine effect coefficient on
+  clearance
+section: Paper-named mechanistic parameters

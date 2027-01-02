@@ -1,0 +1,612 @@
+---
+title: "Zileuton PK and LTB4 inhibition (FDA 1996)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Zileuton PK and LTB4 inhibition (FDA 1996)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+The FDA Biopharmaceutics / Pharmacokinetics Review of NDA 020471 (NDA 20-471,
+ORIG-1, Zyflo / zileuton tablets, Abbott Laboratories; reviewers Venkata Ramana
+K. Sista, Bradley Gillespie and Ene Ette; review dated 23 August 1995; NDA
+approved 9 December 1996) summarises the population analyses of zileuton in a
+section headed "Zileuton Population Analyses Reports" (review pp. 150-155, PDF
+pp. 428-433 of
+[the review package](https://www.accessdata.fda.gov/drugsatfda_docs/nda/97/020471Orig1s000rev.pdf)).
+It prints five independent NONMEM models, each packaged here as its own file:
+
+| Model | Population | What it describes | Fitted by | Review table |
+|---|---|---|---|---|
+| `FDA_1996_zileuton_hv` | 68 healthy men (5 Phase I studies) | One-compartment oral PK | **FDA reviewer** (NONMEM FOCE) | Table 96, p. 152 |
+| `FDA_1996_zileuton_m90460` | 29 adults with moderate asthma (Phase II M90-460) | One-compartment oral PK | Sponsor | Table 97, p. 153 |
+| `FDA_1996_zileuton_ltb4_hv` | 33 healthy men (5 Phase I studies) | Sigmoid Imax, ex vivo LTB4 inhibition | Sponsor | Table 95, p. 151 |
+| `FDA_1996_zileuton_ltb4_m90460` | Adults with moderate asthma (Phase II M90-460) | Sigmoid Imax, ex vivo LTB4 inhibition | Sponsor | Table 98, p. 153 |
+| `FDA_1996_zileuton_ltb4_m91685` | 42 adults with moderate asthma (Phase III M91-685) | Sigmoid Imax, ex vivo LTB4 inhibition | Sponsor | Table 99, p. 154 |
+
+The healthy-volunteer PK model was fitted by the FDA pharmacokineticist on
+plasma data from 68 subjects randomly selected from the studies of the
+sponsor's meta-analysis ("A subsequent population pharmacokinetics analysis
+carried out by FDA pharmacokineticist", review p. 151). The other four models
+come from the population analysis reports the sponsor submitted (review
+p. 150), as summarised by the reviewers. No other zileuton model was in
+`nlmixr2lib` when these were added, and no publication reporting the same
+estimates was found.
+
+The three LTB4 models are PD-only: the sponsor regressed the percent
+inhibition of ex vivo LTB4 biosynthesis on the measured zileuton plasma
+concentration at the time of sampling. In the packaged models that
+concentration is the time-varying covariate `CP_ZILEUTON_UGML` (ug/mL), and the
+output is `ltb4_inhibition` (%). Below they are driven by concentrations
+simulated from the PK models.
+
+```{r load-models}
+mod_pk_hv <- rxode2::rxode(readModelDb("FDA_1996_zileuton_hv"))
+mod_pk_m90460 <- rxode2::rxode(readModelDb("FDA_1996_zileuton_m90460"))
+mod_pd_hv <- rxode2::rxode(readModelDb("FDA_1996_zileuton_ltb4_hv"))
+mod_pd_m90460 <- rxode2::rxode(readModelDb("FDA_1996_zileuton_ltb4_m90460"))
+mod_pd_m91685 <- rxode2::rxode(readModelDb("FDA_1996_zileuton_ltb4_m91685"))
+```
+
+# Population
+
+* **Healthy-volunteer PK (FDA reviewer).** 68 men drawn from the five Phase I
+  studies (M87-046, M88-172, M88-173, M89-346, M89-366; single doses of
+  100-800 mg and multiple doses up to 800 mg bid or 600 mg qid for up to 14
+  days); weight 73.65 +/- 9.55 kg, age 25.6 +/- 5.2 years, height 176.84 +/-
+  7.89 cm; 7 black, 61 white (review p. 151).
+* **Healthy-volunteer LTB4 meta-analysis (sponsor).** 33 men, 384
+  observations from the same five studies after the sponsor excluded the
+  800 mg single-dose LTB4 data of M87-046 and M88-172; weight 75.02 +/- 10.28
+  kg, height 178.86 +/- 6.74 cm, age 24.15 +/- 5.44 years (review p. 150).
+* **Phase II Study M90-460 (sponsor).** 29 of 145 moderately asthmatic
+  patients (335 PK observations) on 600 mg qid (14) or 800 mg bid (15); 6
+  women and 23 men, 60.8-115 kg (mean 79.2 +/- 13.2 kg), 20-64 years,
+  162.6-190.5 cm (review p. 152). LTB4 inhibition was assayed on the same
+  blood samples.
+* **Phase III Study M91-685 (sponsor).** 42 evaluable moderately asthmatic
+  patients on 400 or 600 mg qid (16 women, 26 men; 1 black, 41 white), 18-53
+  years, 54.4-107.0 kg, 154.9-185.4 cm; nonsmokers or ex-smokers (review
+  pp. 153-154).
+
+# Source trace
+
+Every value below was checked against the page images of the review.
+
+| Model | Quantity | Value | Source |
+|---|---|---|---|
+| `_hv` | Structure | 1-cmt, first-order input and elimination; CL = P * WT | p. 151 text |
+| `_hv` | ka | 0.21 1/h (8.2% RSE) | Table 96, p. 152 |
+| `_hv` | Vd/F | 30.20 L (15.2% RSE) | Table 96 |
+| `_hv` | CL/F | 0.52 L/h/kg (4.0% RSE) | Table 96 |
+| `_hv` | IIV ka / Vd/F / CL/F | 73.9% / 81.2% / 24.2% | Table 96 |
+| `_hv` | Residual error | 53.0%, proportional | Table 96; p. 151 text |
+| `_m90460` | ka | 0.33 1/h (19.8% RSE) | Table 97, p. 153 |
+| `_m90460` | Vd/F | 29.10 L (40.5% RSE) | Table 97 |
+| `_m90460` | CL/F | 0.43 L/h/kg (6.5% RSE) | Table 97 |
+| `_m90460` | IIV ka / Vd/F / CL/F | 35.2% / 35.1% / 22.0% | Table 97 |
+| `_m90460` | Residual error | 146.8% at 0.5 ug/mL, 75.5% at 5.0 ug/mL | Table 97 |
+| `_ltb4_*` | Structure | I = Imax * C^gamma / (IC50^gamma + C^gamma) | p. 150 text |
+| `_ltb4_*` | Residual structure | I = f + H(f) * eps, H(f) = (100 - f) * f | pp. 150-151 text |
+| `_ltb4_hv` | Imax / IC50 / gamma | 100 (fixed) / 0.46 ug/mL / 0.87 | Table 95, p. 151 |
+| `_ltb4_hv` | IIV IC50 / gamma; residual CV | 68.1% / 27.7%; 17.0% | Table 95 |
+| `_ltb4_m90460` | Imax / IC50 / gamma | 100 (fixed) / 0.43 ug/mL / 0.82 | Table 98, p. 153 |
+| `_ltb4_m90460` | IIV Imax / IC50 / gamma; residual CV | 12.9 / 57.6% / 43.6%; 25.0% | Table 98 |
+| `_ltb4_m91685` | Imax / IC50 / gamma | 100 (fixed) / 0.47 ug/mL / 0.99 | Table 99, p. 154 |
+| `_ltb4_m91685` | IIV IC50 / gamma; residual CV | 60.0% / 40.0%; 12.8% | Table 99 |
+| validation | M89-366 600 mg q6h NCA | Day 1 and Day 14 means | Table 14, PK section p. 33 (PDF p. 314) |
+
+# Encoding checks
+
+## IIV scale
+
+The review prints IIV as a %CV with a 95% confidence interval. The intervals
+are symmetric on the variance scale once the %CV is read as
+`sqrt(omega^2) * 100`, which identifies that convention; the models therefore
+carry `omega^2 = (CV / 100)^2`.
+
+```{r iiv-scale}
+iiv_ci <- tibble::tribble(
+  ~table, ~parameter, ~cv, ~lo, ~hi,
+  "96", "ka", 73.9, 42.0, 95.7,
+  "96", "Vd/F", 81.2, 47.2, 104.6,
+  "96", "CL/F", 24.2, 19.6, 28.1,
+  "96", "residual", 53.0, 46.5, 58.8,
+  "95", "IC50", 68.1, 33.5, 90.0,
+  "99", "IC50", 60.0, 27.7, 80.3,
+  "99", "gamma", 40.0, 26.0, 50.2
+) |>
+  mutate(
+    below = (cv / 100)^2 - (lo / 100)^2,
+    above = (hi / 100)^2 - (cv / 100)^2,
+    asymmetry = abs(above - below) / (above + below)
+  )
+knitr::kable(iiv_ci, digits = 4, caption = "Half-widths of the printed 95% CIs on the variance scale.")
+# Symmetric to within the rounding of the printed one-decimal percentages.
+stopifnot(all(iiv_ci$asymmetry < 0.03))
+```
+
+## Phase II PK residual error
+
+Table 97 prints the residual error only as a CV at two concentrations. A
+combined additive + proportional error, `CV(C)^2 = propSd^2 + (addSd / C)^2`,
+passes through both points:
+
+```{r m90460-residual}
+ini_m90460 <- mod_pk_m90460$iniDf
+prop_sd <- ini_m90460$est[ini_m90460$name == "propSd"]
+add_sd <- ini_m90460$est[ini_m90460$name == "addSd"]
+cv_at <- function(conc) 100 * sqrt(prop_sd^2 + (add_sd / conc)^2)
+cv_check <- data.frame(
+  conc_ugml = c(0.5, 5.0),
+  printed_cv_pct = c(146.8, 75.5),
+  model_cv_pct = cv_at(c(0.5, 5.0))
+)
+knitr::kable(cv_check, digits = 2)
+stopifnot(all(abs(cv_check$model_cv_pct - cv_check$printed_cv_pct) < 0.05))
+```
+
+## LTB4 residual error
+
+The review writes the residual as `I = f + H(f) * eps` with
+`H(f) = (100 - f) * f`, so the variability peaks at a predicted inhibition of
+50%, and then prints one "Residual CV" per analysis. The models read that CV
+as the CV at `f = 50%`, so that `SD(f) = 2 * propSd * f * (1 - f / 100)`, which
+is `propSd * 50` percentage points at the peak (8.5, 12.5 and 6.4 points for
+the three analyses).
+
+```{r ltb4-residual}
+pd_models <- list(
+  "Healthy volunteers (Table 95)" = mod_pd_hv,
+  "Phase II M90-460 (Table 98)" = mod_pd_m90460,
+  "Phase III M91-685 (Table 99)" = mod_pd_m91685
+)
+pd_typ <- lapply(pd_models, function(m) {
+  d <- m$iniDf
+  c(
+    imax = exp(d$est[d$name == "limax"]),
+    ic50 = exp(d$est[d$name == "lic50"]),
+    hill = d$est[d$name == "hill"],
+    propSd = d$est[d$name == "propSd"]
+  )
+})
+pd_typ_df <- dplyr::bind_rows(lapply(pd_typ, as.list), .id = "analysis")
+pd_typ_df$sd_at_50_points <- 2 * pd_typ_df$propSd * 50 * (1 - 50 / 100)
+knitr::kable(pd_typ_df, digits = 3)
+stopifnot(isTRUE(all.equal(pd_typ_df$sd_at_50_points, c(8.5, 12.5, 6.4))))
+```
+
+# Deterministic structural checks
+
+## PK: typical-value solve against the closed form
+
+```{r pk-closed-form}
+wt_ref <- 70
+ev_sd <- data.frame(
+  id = 1L, time = c(0, seq(0.25, 24, by = 0.25)),
+  evid = c(1L, rep(0L, 96)), amt = c(600, rep(0, 96)),
+  cmt = c("depot", rep("central", 96)), WT = wt_ref
+)
+closed_form <- function(mod, t, dose, wt) {
+  d <- mod$iniDf
+  ka <- exp(d$est[d$name == "lka"])
+  vc <- exp(d$est[d$name == "lvc"])
+  cl <- exp(d$est[d$name == "lcl"]) * wt
+  k <- cl / vc
+  dose * ka / (vc * (ka - k)) * (exp(-k * t) - exp(-ka * t))
+}
+for (m in list(mod_pk_hv, mod_pk_m90460)) {
+  s <- rxode2::rxSolve(m, ev_sd, omega = NA, sigma = NA, rtol = 1e-10, atol = 1e-12,
+                       returnType = "data.frame")
+  s <- s[s$time > 0, ]
+  ref <- closed_form(m, s$time, 600, wt_ref)
+  stopifnot(!anyNA(s$Cc), max(abs(s$Cc / ref - 1)) < 1e-6)
+}
+```
+
+Because CL/F is proportional to weight with no reference weight, a 70 kg
+subject has CL/F = 36.4 L/h (healthy volunteers) and 30.1 L/h (asthmatic
+patients). With Vd/F near 30 L the elimination rate constant (about 1.0-1.2
+1/h) exceeds ka (0.21 and 0.33 1/h), so the terminal phase of both models is
+absorption-limited ("flip-flop"): the terminal half-life is `ln(2) / ka`, 3.3 h
+and 2.1 h, close to the 2.5 h the review quotes for zileuton.
+
+## LTB4: inhibition at IC50 and at 1 ug/mL
+
+At `C = IC50` every model predicts 50% inhibition. The review notes that
+600 mg qid was chosen because its troughs stay above 1 ug/mL, which
+"corresponded to at least 50% inhibition of LTB4 biosynthesis" (PK section
+p. 34); all three typical curves agree.
+
+```{r pd-anchor}
+pd_at <- function(conc, p) p[["imax"]] * conc^p[["hill"]] / (p[["ic50"]]^p[["hill"]] + conc^p[["hill"]])
+anchor <- data.frame(
+  analysis = names(pd_typ),
+  at_ic50 = vapply(pd_typ, function(p) pd_at(p[["ic50"]], p), numeric(1)),
+  at_1_ugml = vapply(pd_typ, function(p) pd_at(1, p), numeric(1))
+)
+knitr::kable(anchor, digits = 1, row.names = FALSE)
+
+# The packaged model gives the same curve as the closed form.
+conc_grid <- c(0, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10)
+for (nm in names(pd_models)) {
+  ev_pd <- data.frame(id = 1L, time = seq_along(conc_grid), evid = 0L,
+                      CP_ZILEUTON_UGML = conc_grid)
+  s <- rxode2::rxSolve(pd_models[[nm]], ev_pd, omega = NA, sigma = NA,
+                       returnType = "data.frame")
+  stopifnot(max(abs(s$ltb4_inhibition - pd_at(conc_grid, pd_typ[[nm]]))) < 1e-8)
+}
+stopifnot(
+  max(abs(anchor$at_ic50 - 50)) < 1e-8,
+  all(anchor$at_1_ugml > 50)
+)
+```
+
+```{r pd-curves, fig.cap = "Typical concentration-inhibition curves of the three LTB4 analyses (Tables 95, 98 and 99). Compare with the observed and predicted %I against concentration in Figure 53 of the review."}
+curve_df <- expand.grid(conc = seq(0, 12, by = 0.02), analysis = names(pd_typ),
+                        stringsAsFactors = FALSE)
+curve_df$inhibition <- mapply(function(cc, a) pd_at(cc, pd_typ[[a]]),
+                              curve_df$conc, curve_df$analysis)
+ggplot(curve_df, aes(conc, inhibition, colour = analysis)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Zileuton plasma concentration (ug/mL)",
+       y = "Inhibition of LTB4 biosynthesis (%)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Virtual cohorts
+
+Body weight is the only covariate of the PK models. Weights are drawn from a
+normal distribution with the reported mean and SD and redrawn when they fall
+outside the reported range.
+
+```{r cohort}
+set.seed(20471)
+draw_wt <- function(n, mean, sd, lo, hi) {
+  w <- rnorm(n, mean, sd)
+  repeat {
+    bad <- w < lo | w > hi
+    if (!any(bad)) return(w)
+    w[bad] <- rnorm(sum(bad), mean, sd)
+  }
+}
+n_hv <- 150
+# Study M89-366 (healthy men, 600 mg q6h): weight 69 +/- 10 kg, range 59-88 kg
+wt_hv <- draw_wt(n_hv, 69, 10, 59, 88)
+n_pt <- 150
+# Study M90-460 (asthmatic patients): 79.2 +/- 13.2 kg, range 60.8-115 kg
+wt_600qid <- draw_wt(n_pt, 79.2, 13.2, 60.8, 115)
+wt_800bid <- draw_wt(n_pt, 79.2, 13.2, 60.8, 115)
+```
+
+# Simulation
+
+## Healthy volunteers: Study M89-366 design
+
+In Study M89-366 healthy men took 600 mg (three 200 mg capsules) once on Day 1,
+every 6 h on Days 2-13 and once on the morning of Day 14 (PK section p. 31).
+
+```{r sim-hv}
+dose_times_hv <- c(0, seq(24, 13 * 24 - 6, by = 6), 13 * 24)
+obs_times_hv <- sort(unique(c(seq(0, 24, by = 0.25), seq(312, 336, by = 0.25))))
+ev_hv <- do.call(rbind, lapply(seq_len(n_hv), function(i) {
+  rbind(
+    data.frame(id = i, time = dose_times_hv, evid = 1L, amt = 600, cmt = "depot"),
+    data.frame(id = i, time = obs_times_hv, evid = 0L, amt = 0, cmt = "central")
+  )
+}))
+ev_hv$WT <- wt_hv[ev_hv$id]
+ev_hv <- ev_hv[order(ev_hv$id, ev_hv$time, -ev_hv$evid), ]
+
+rxode2::rxSetSeed(20471)
+sim_hv <- rxode2::rxSolve(mod_pk_hv, ev_hv, returnType = "data.frame")
+stopifnot(!anyNA(sim_hv$Cc), all(sim_hv$Cc >= -1e-6 * max(sim_hv$Cc)))
+```
+
+```{r plot-hv, fig.cap = "Simulated zileuton concentrations (median and 5th-95th percentiles, no residual error) in healthy men on Day 1 (single 600 mg dose) and Day 14 (600 mg q6h), Study M89-366 design."}
+sim_hv |>
+  mutate(day = ifelse(time <= 24, "Day 1", "Day 14"),
+         tad = ifelse(time <= 24, time, time - 312)) |>
+  group_by(day, tad) |>
+  summarise(med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+            .groups = "drop") |>
+  ggplot(aes(tad, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~day) +
+  labs(x = "Time after the morning dose (h)", y = "Zileuton (ug/mL)") +
+  theme_bw()
+```
+
+## Asthmatic patients: Study M90-460 regimens
+
+```{r sim-m90460}
+make_pt_events <- function(wt, tau, amt, id_offset, regimen) {
+  n <- length(wt)
+  dose_times <- seq(0, 7 * 24 - tau, by = tau)
+  obs_times <- seq(6 * 24, 7 * 24, by = 0.25)
+  ev <- do.call(rbind, lapply(seq_len(n), function(i) {
+    rbind(
+      data.frame(id = i + id_offset, time = dose_times, evid = 1L, amt = amt, cmt = "depot"),
+      data.frame(id = i + id_offset, time = obs_times, evid = 0L, amt = 0, cmt = "central")
+    )
+  }))
+  ev$WT <- wt[ev$id - id_offset]
+  ev$regimen <- regimen
+  ev
+}
+ev_pt <- rbind(
+  make_pt_events(wt_600qid, 6, 600, 0L, "600 mg qid"),
+  make_pt_events(wt_800bid, 12, 800, n_pt, "800 mg bid")
+)
+ev_pt <- ev_pt[order(ev_pt$id, ev_pt$time, -ev_pt$evid), ]
+
+rxode2::rxSetSeed(460)
+sim_pt <- rxode2::rxSolve(mod_pk_m90460, ev_pt, keep = "regimen",
+                          returnType = "data.frame")
+stopifnot(!anyNA(sim_pt$Cc), all(sim_pt$Cc >= -1e-6 * max(sim_pt$Cc)))
+```
+
+```{r plot-m90460, fig.cap = "Simulated steady-state zileuton concentrations (Day 7, median and 5th-95th percentiles) in moderately asthmatic patients on the two Study M90-460 regimens."}
+sim_pt |>
+  mutate(tod = time - 6 * 24) |>
+  group_by(regimen, tod) |>
+  summarise(med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+            .groups = "drop") |>
+  ggplot(aes(tod, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~regimen) +
+  labs(x = "Time on Day 7 (h)", y = "Zileuton (ug/mL)") +
+  theme_bw()
+```
+
+# Replicate published figures
+
+## LTB4 inhibition against concentration in Study M90-460 (Figure 53)
+
+Figure 53 of the review plots observed and predicted %I against the zileuton
+plasma concentration after 600 mg qid and 800 mg bid: inhibition rises steeply
+below about 2 ug/mL and is close to maximal above it, with observations
+scattered up to about 120%. Here the Phase II PD model is driven by the
+concentrations the Phase II PK model simulates for the same subjects, sampled
+every 1.5 h on Day 7, with inter-individual and residual variability.
+
+```{r fig53, fig.cap = "Replicates Figure 53 of the FDA review (Study M90-460): simulated %I (points, with residual error) against simulated zileuton concentration; line, typical curve (Table 98)."}
+pd_input <- sim_pt |>
+  filter((time - 6 * 24) %% 1.5 == 0) |>
+  transmute(id, time, evid = 0L, CP_ZILEUTON_UGML = pmax(Cc, 0), regimen)
+rxode2::rxSetSeed(98)
+sim_pd_pt <- rxode2::rxSolve(mod_pd_m90460, pd_input, keep = "regimen",
+                             returnType = "data.frame")
+stopifnot(!anyNA(sim_pd_pt$sim), !anyNA(sim_pd_pt$ltb4_inhibition))
+
+ggplot(sim_pd_pt, aes(CP_ZILEUTON_UGML, sim)) +
+  geom_point(alpha = 0.15, size = 0.8) +
+  geom_line(data = subset(curve_df, analysis == "Phase II M90-460 (Table 98)"),
+            aes(conc, inhibition), colour = "firebrick", linewidth = 0.9) +
+  facet_wrap(~regimen) +
+  coord_cartesian(xlim = c(0, 12), ylim = c(-10, 130)) +
+  labs(x = "Zileuton plasma concentration (ug/mL)",
+       y = "Inhibition of LTB4 biosynthesis (%)") +
+  theme_bw()
+```
+
+```{r fig53-check}
+# Above 2 ug/mL the typical prediction is in the maximal part of the curve
+# (review p. 152): >= 70% for every analysis.
+stopifnot(all(vapply(pd_typ, function(p) pd_at(2, p), numeric(1)) > 70))
+# Centre of the simulated %I above 2 ug/mL is high and below 1 ug/mL lower.
+hi_conc <- sim_pd_pt$sim[sim_pd_pt$CP_ZILEUTON_UGML > 2]
+lo_conc <- sim_pd_pt$sim[sim_pd_pt$CP_ZILEUTON_UGML < 1]
+stopifnot(median(hi_conc) > 70, median(lo_conc) < median(hi_conc))
+```
+
+## LTB4 inhibition over a dosing interval
+
+The healthy-volunteer and Phase III LTB4 models driven by the healthy-volunteer
+PK simulation give the time course of inhibition on Day 14 of 600 mg q6h.
+
+```{r pd-time, fig.cap = "Median %I over the simulated cohort (inter-individual PK and PD variability included, no residual error) on Day 14 of 600 mg q6h, driven by the simulated M89-366 concentrations."}
+pd_input_hv <- sim_hv |>
+  filter(time >= 312) |>
+  transmute(id, time, evid = 0L, CP_ZILEUTON_UGML = pmax(Cc, 0))
+rxode2::rxSetSeed(95)
+pd_time <- bind_rows(
+  "Healthy volunteers (Table 95)" =
+    rxode2::rxSolve(mod_pd_hv, pd_input_hv, sigma = NA, returnType = "data.frame"),
+  "Phase III M91-685 (Table 99)" =
+    rxode2::rxSolve(mod_pd_m91685, pd_input_hv, sigma = NA, returnType = "data.frame"),
+  .id = "analysis"
+)
+stopifnot(!anyNA(pd_time$ltb4_inhibition))
+pd_time |>
+  group_by(analysis, time) |>
+  summarise(med = median(ltb4_inhibition), .groups = "drop") |>
+  ggplot(aes(time - 312, med, colour = analysis)) +
+  geom_line() +
+  labs(x = "Time after the Day 14 dose (h)", y = "Median inhibition of LTB4 biosynthesis (%)",
+       colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+## Healthy volunteers against Study M89-366 (Table 14)
+
+```{r nca-hv}
+conc_hv <- sim_hv |>
+  select(id, time, Cc) |>
+  mutate(treatment = "600 mg q6h", Cc = pmax(Cc, 0)) |>
+  group_by(id) |>
+  filter(time <= 24 | time >= 312) |>
+  ungroup()
+dose_hv <- ev_hv |>
+  filter(evid == 1, time %in% c(0, 312)) |>
+  transmute(id, time, amt, treatment = "600 mg q6h")
+
+conc_obj <- PKNCA::PKNCAconc(conc_hv, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_hv, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 312), end = c(24, 318),
+  cmax = TRUE, tmax = TRUE, auclast = TRUE,
+  half.life = c(TRUE, FALSE)
+)
+nca_hv <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_hv_df <- as.data.frame(nca_hv$result)
+```
+
+Table 14 of the review gives means of 7 healthy men in Study M89-366. Day 1 is
+the single 600 mg dose (AUC over 0-24 h); Day 14 is steady state on 600 mg q6h
+(AUC over the 6 h dosing interval). The simulated values below are cohort
+medians; the reference values are arithmetic means.
+
+```{r nca-compare}
+sim_tab <- nca_hv_df |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  mutate(treatment = ifelse(start == 0, "Day 1 (single dose)", "Day 14 (steady state)")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(value = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = value)
+ref_tab <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast, ~half.life,
+  "Day 1 (single dose)", 2.29, 3.0, 13.92, 3.56,
+  "Day 14 (steady state)", 4.37, 1.5, 18.33, NA
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_tab,
+  reference = ref_tab,
+  by = "treatment",
+  units = c(cmax = "ug/mL", tmax = "h", auclast = "ug*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (median, n = 150) versus Study M89-366 means (Table 14, PDF p. 314).")
+```
+
+```{r nca-assert}
+sim_d1 <- nca_hv_df |> filter(start == 0)
+sim_d14 <- nca_hv_df |> filter(start == 312)
+med_par <- function(d, p) median(d$PPORRES[d$PPTESTCD == p])
+pct <- function(sim, ref) 100 * (sim - ref) / ref
+# Structural gates on the cohort centre. A mis-transcribed CL, V or unit moves
+# these by far more than the bounds; the bounds leave room for the gap between
+# a model fitted to 68 men from five studies and the 7-subject means of one of
+# them.
+stopifnot(
+  abs(pct(med_par(sim_d1, "cmax"), 2.29)) < 35,
+  abs(pct(med_par(sim_d1, "auclast"), 13.92)) < 35,
+  abs(pct(med_par(sim_d14, "auclast"), 18.33)) < 35,
+  abs(pct(med_par(sim_d1, "half.life"), 3.56)) < 35
+)
+```
+
+The single-dose Cmax, AUC0-24 and half-life agree with the study means to
+within about 11%. At steady state the simulated Cmax and AUC over the dosing
+interval are about 15% below the means, and the simulated Day-1 time to peak
+is earlier than the 3.0 h observed. For scale: the model's typical CL/F at the
+69 kg mean weight of M89-366 is 35.9 L/h, between the noncompartmental CL/F
+of 46 L/h on Day 1 and 35 L/h on Day 14 (770 and 579 mL/min, Table 14). The
+reference values are means of 7 subjects from one of the five pooled studies,
+and the review notes diurnal variation in the zileuton troughs of this study
+(PK section p. 34), which a time-invariant model does not carry.
+
+## Asthmatic patients (Study M90-460 regimens)
+
+The review prints no NCA for Study M90-460; the simulated steady-state
+exposure is shown for reference, by regimen.
+
+```{r nca-m90460}
+conc_pt <- sim_pt |>
+  transmute(id, time, Cc = pmax(Cc, 0), treatment = regimen)
+dose_pt <- ev_pt |>
+  filter(evid == 1, time == 6 * 24) |>
+  transmute(id, time, amt, treatment = regimen)
+int_pt <- rbind(
+  data.frame(treatment = "600 mg qid", start = 144, end = 150),
+  data.frame(treatment = "800 mg bid", start = 144, end = 156)
+)
+int_pt$cmax <- TRUE
+int_pt$cmin <- TRUE
+int_pt$auclast <- TRUE
+nca_pt <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_pt, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_pt, amt ~ time | treatment + id),
+  intervals = int_pt
+))
+nca_pt_tab <- as.data.frame(nca_pt$result) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  mutate(daily_auc = auclast * ifelse(treatment == "600 mg qid", 4, 2))
+nca_pt_tab |>
+  rename("Regimen" = treatment, "Cmax (ug/mL)" = cmax, "Cmin (ug/mL)" = cmin,
+         "AUCtau (ug*h/mL)" = auclast, "AUC per day (ug*h/mL)" = daily_auc) |>
+  knitr::kable(digits = 2)
+# Linear PK: daily AUC is dose / CL, so 2400 mg/day (600 qid) and 1600 mg/day
+# (800 bid) differ by the dose ratio for cohorts drawn from the same weights.
+stopifnot(abs(nca_pt_tab$daily_auc[1] / nca_pt_tab$daily_auc[2] / 1.5 - 1) < 0.2)
+```
+
+# Assumptions and deviations
+
+* **IIV scale.** The review prints IIV as %CV. The 95% confidence intervals
+  are symmetric on the variance scale only when the %CV is read as
+  `sqrt(omega^2) * 100`, so the models carry `omega^2 = (CV/100)^2`.
+* **Phase II PK residual error.** Table 97 gives only CVs at 0.5 and
+  5.0 ug/mL (146.8% and 75.5%) without the error equation. The model uses a
+  combined additive + proportional error (`combined2`, propSd = 0.7443,
+  addSd = 0.6327 ug/mL) that reproduces both values exactly. A power error,
+  `SD = 1.2016 * C^0.7112`, reproduces the same two values equally well. With
+  no error equation printed, the maintainers keep the combined additive +
+  proportional form, their default for an unstated residual model; the power
+  form is the alternative.
+* **LTB4 residual error.** The printed residual is `I = f + H(f) * eps`,
+  `H(f) = (100 - f) * f`, with one "Residual CV" per analysis. Read
+  literally, a CV of 17% would give an SD of 425 percentage points at
+  `f = 50%`, which is impossible; the maintainers read the CV as the CV at
+  `f = 50%`, where the review says variability is largest, giving
+  `SD(f) = 2 * propSd * f * (1 - f/100)` (8.5, 12.5 and 6.4 points at the
+  peak). The SD is taken as the absolute value, so a prediction above 100%
+  (possible in the Phase II model, which has IIV on Imax) keeps a positive
+  SD, as `H(f) * eps` does in NONMEM. At `f = 0` the residual SD is zero.
+* **Imax variability in Study M90-460.** The meta-analysis text says IIV was
+  modelled for all parameters except Imax, but Table 98 prints an Imax IIV of
+  "12.9" (no percent sign) with a 95% CI of 0-18.5%. It is encoded as a 12.9%
+  exponential IIV on Imax around the fixed typical value of 100%, so individual
+  maxima can exceed 100%, as observed %I did in Figure 53.
+* **Clearance per kilogram.** CL/F is `P * WT` with no reference weight, as
+  printed. Vd/F and ka have no covariates.
+* **Concentration input to the PD models.** The sponsor regressed %I on the
+  measured plasma concentration. The packaged PD models take it as the
+  covariate `CP_ZILEUTON_UGML`; in this article it is the PK models' simulated
+  concentration, which adds PK variability the sponsor's fits did not have.
+* **Study M90-460 race.** The review lists 12 black and 26 white patients in
+  the PK/PD arm, which does not match the 29-patient PK subset; the race split
+  is not recorded in the model metadata.
+* **Study M91-685 enrolment.** The review states 401 patients but lists arms of
+  132, 134 and 48 (314); the numbers are recorded as printed.
+* **Virtual cohorts.** Weights are normal with the reported mean and SD,
+  redrawn outside the reported range. M89-366 dosing is taken from the
+  review's study description (600 mg once on Day 1, q6h on Days 2-13, once on
+  Day 14); the PD sampling grid for Figure 53 is every 1.5 h on Day 7.
+* **No redacted values** were needed; none of the five tables contains a
+  "(b)(4)" redaction.

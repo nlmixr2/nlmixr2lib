@@ -26,7 +26,7 @@ Dogterom_2018_asenapine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (sparse Phase III efficacy sampling)",
-      notes = "Record-level indicator that switches the proportional residual-error magnitude per observation: intensive Phase I sampling 27.8% CV, sparse Phase III sampling 56.0% CV (Dogterom 2018 Table 3 final model). The pooled analysis carried 2,451 observations from 561 pediatric patients across two Phase I PK studies (A7501022 and P06522, intensive sampling between 15 min and 72 h postdose) and two Phase III efficacy studies (P05896 schizophrenia, P06107 bipolar I disorder, sparse population samples). Set SAMPLE_INTENSIVE = 1 on observations from a Phase I PK profile, 0 on observations from a Phase III efficacy study.",
+      notes = "Record-level indicator that switches the log-scale residual SD per observation: intensive Phase I sampling 27.8% CV, sparse Phase III sampling 56.0% CV (Dogterom 2018 Table 3 final model). The pooled analysis carried 2,451 observations from 561 pediatric patients across two Phase I PK studies (A7501022 and P06522, intensive sampling between 15 min and 72 h postdose) and two Phase III efficacy studies (P05896 schizophrenia, P06107 bipolar I disorder, sparse population samples). Set SAMPLE_INTENSIVE = 1 on observations from a Phase I PK profile, 0 on observations from a Phase III efficacy study.",
       source_name = "SAMPLE_INTENSIVE"
     )
   )
@@ -45,6 +45,8 @@ Dogterom_2018_asenapine <- function() {
     regions = "United States",
     notes = "Pooled population PK analysis of two Phase I multiple ascending-dose studies (A7501022 / Study 1 in 40 patients; P06522 / Study 2 / NCT01206517 in 30 patients) and two Phase III fixed-dose efficacy studies (P06107 / NCT01244815 bipolar I disorder for 3 weeks; P05896 / NCT01190254 schizophrenia for 8 weeks). Inclusion limited to White and Black/African-American patients across all four studies (Discussion: 'demographics among patients who met inclusion criteria only included white and black/African-American racial groups'). Sex balance approximated from Study 1 (23M/17F) and Study 2 (17M/13F); the pooled Phase III demographic breakdown is not reported in the main text. Prespecified covariates age, BMI, body weight, sex, race, and dose were tested by stepwise covariate selection (forward p<0.01, backward p<0.001); none were retained in the final model. Asenapine is administered as rapidly-dissolving sublingual tablets; the model treats absorption as first-order from a depot compartment."
   )
+
+  paper_specific_parameters <- c("lsd_scale_residual")
 
   ini({
     # Structural parameters -- Dogterom 2018 Table 3 final-model population estimates.
@@ -70,7 +72,7 @@ Dogterom_2018_asenapine <- function() {
     # per-observation residual SD by exp(lrv + etalrv); the lrv anchor exists
     # so the eta pairs with a typical-value fixed effect per the nlmixr2lib
     # naming convention.
-    lrv     <- fixed(log(1));      label("Residual-variability scaling anchor rV; anchor (unitless)")  # structural anchor
+    lsd_scale_residual     <- fixed(log(1));      label("Residual-variability scaling anchor rV; anchor (unitless)")  # structural anchor
 
     # Inter-individual variability (exponential model). Paper reports %CV;
     # the log-scale variance is omega^2 = log(1 + CV^2):
@@ -85,14 +87,13 @@ Dogterom_2018_asenapine <- function() {
     etalcl + etalvc ~ c(log(1 + 0.662^2), 0.921 * sqrt(log(1 + 0.662^2) * log(1 + 1.13^2)), log(1 + 1.13^2))                                                    # Table 3: IIV CL/F = 66.2% (RSE 19.5%); IIV V2/F = 113% (RSE 21.3%); corr 0.921 (RSE 20.5%)
     etalka          ~ fixed(log(1 + 0.689^2))  # Table 3: IIV Ka = 68.9% (no RSE; shrinkage 73.5%; treated as alongside the structural Ka fix)
     etalfdepot      ~ log(1 + 0.540^2)  # Table 3: IIV F = 54.0% (RSE 22.7%)
-    etalrv          ~ 0.03620                                                                         # Table 3: IIV rV = 19.2% (RSE 29.8%) -- between-subject scaling of residual SD
+    etalsd_scale_residual          ~ 0.03620                                                                         # Table 3: IIV rV = 19.2% (RSE 29.8%) -- between-subject scaling of residual SD
 
-    # Residual error. The paper used a 'log-additive error model'; following
-    # the Macpherson 2015 convention this is encoded as nlmixr2's prop() in
-    # linear space. Two magnitudes are estimated, switched per observation by
+    # Residual error. The paper used a 'log-additive error model' (lognormal
+    # residual). Two magnitudes are estimated, switched per observation by
     # SAMPLE_INTENSIVE in model().
-    propSd_Cc_phase1   <- 0.278; label("Proportional residual error, intensive Phase I PK sampling (fraction)")        # Table 3: PK studies = 27.8% (RSE 5.29%)
-    propSd_Cc_phase3 <- 0.560; label("Proportional residual error, sparse Phase III efficacy sampling (fraction)")   # Table 3: Efficacy studies = 56.0% (RSE 5.05%)
+    expSd_Cc_phase1   <- 0.278; label("Residual SD on the log scale, intensive Phase I PK sampling (unitless)")        # Table 3: PK studies = 27.8% (RSE 5.29%)
+    expSd_Cc_phase3 <- 0.560; label("Residual SD on the log scale, sparse Phase III efficacy sampling (unitless)")   # Table 3: Efficacy studies = 56.0% (RSE 5.05%)
   })
 
   model({
@@ -128,7 +129,7 @@ Dogterom_2018_asenapine <- function() {
     # variability (Dogterom 2018 'IIV (rV)' row of Table 3):
     #   SAMPLE_INTENSIVE = 1 -> Phase I intensive sampling, 27.8% CV
     #   SAMPLE_INTENSIVE = 0 -> Phase III sparse sampling,   56.0% CV
-    propSd <- (propSd_Cc_phase1 * SAMPLE_INTENSIVE + propSd_Cc_phase3 * (1 - SAMPLE_INTENSIVE)) * exp(lrv + etalrv)
-    Cc ~ prop(propSd)
+    expSd <- (expSd_Cc_phase1 * SAMPLE_INTENSIVE + expSd_Cc_phase3 * (1 - SAMPLE_INTENSIVE)) * exp(lsd_scale_residual + etalsd_scale_residual)
+    Cc ~ lnorm(expSd)
   })
 }

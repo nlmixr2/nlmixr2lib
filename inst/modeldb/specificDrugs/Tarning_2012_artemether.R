@@ -34,8 +34,6 @@ Tarning_2012_artemether <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("ldur")
-
   compartmentData <- list(
     depot = list(analyte = "Artemether", units = "mg", specimen = "administration site", verified = FALSE),
     transit1 = list(analyte = "Artemether", units = "mg", specimen = "administration site", verified = FALSE),
@@ -112,7 +110,7 @@ Tarning_2012_artemether <- function() {
     # Kloprogge 2013 lumefantrine and Birgersson 2019 artesunate).
     lmtt    <- log(0.274)
     label("Mean transit time of the 6-compartment transit chain, MTT (h)")  # Tarning 2012 Table 2: MTT = 0.274 (RSE 19.4%; 95% CI 0.174-0.378)
-    ldur    <- log(0.687)
+    ld1    <- log(0.687)
     label("Duration of zero-order dissolution into the depot, DUR (h)")  # Tarning 2012 Table 2: DUR = 0.687 (RSE 25.5%; 95% CI 0.380-1.14)
 
     # Relative bioavailability anchored at 1 (structural, fixed) with
@@ -138,28 +136,25 @@ Tarning_2012_artemether <- function() {
     etalcl     ~ log(1 + 0.280^2)  # Tarning 2012 Table 2: BSV on CL_ARM/F = 28.0% CV (RSE 47.6%)
     etalcl_dihydroart ~ log(1 + 0.904^2)  # Tarning 2012 Table 2: BSV on CL_DHA/F = 90.4% CV (RSE 39.0%)
     etalmtt    ~ log(1 + 0.752^2)  # Tarning 2012 Table 2: BSV on MTT       = 75.2% CV (RSE 39.6%)
-    etaldur    ~ log(1 + 1.510^2)  # Tarning 2012 Table 2: BSV on DUR       = 151%  CV (RSE 24.1%)
+    etald1    ~ log(1 + 1.510^2)  # Tarning 2012 Table 2: BSV on DUR       = 151%  CV (RSE 24.1%)
     etalfdepot ~ log(1 + 0.855^2)  # Tarning 2012 Table 2: BSV on F         = 85.5% CV (RSE 24.8%)
 
     # Residual error. The paper modelled the natural logarithm of the
     # molar plasma concentration with an additive error on the log scale
     # ("A combined additive error model for both the drug and the
     # metabolite was sufficient to describe the random residual
-    # variability in the data", Results, p.8; Table 2 footnote c). NONMEM
-    # "additive on log scale" maps to proportional residual error in
-    # nlmixr2's linear-concentration space (the standing convention).
-    # Table 2 reports
-    # the variance on the log scale as sigma = 0.166; the corresponding
+    # variability in the data", Results, p.8; Table 2 footnote c). Table 2
+    # reports the variance on the log scale as sigma = 0.166; the corresponding
     # SD is sqrt(0.166) = 0.4074. The source paper uses a single combined
     # sigma for both observations, but nlmixr2 requires a distinct
-    # endpoint parameter per output, so propSd and propSd_dihydroart are
+    # endpoint parameter per output, so expSd and expSd_dihydroart are
     # declared here with the same starting value (the published sigma).
     # The 23.1% CV IIV on sigma reported in Table 2 is not encoded here
     # (see vignette Assumptions and deviations).
-    propSd     <- sqrt(0.166)
-    label("Proportional residual SD for artemether plasma concentration; SD on log scale; combined sigma shared with DHA per Table 2 (unitless)")  # Tarning 2012 Table 2: sigma = 0.166 (variance, RSE 6.87%; 95% CI 0.130-0.221); combined additive-on-log residual for both species
-    propSd_dihydroart <- sqrt(0.166)
-    label("Proportional residual SD for DHA plasma concentration; SD on log scale; combined sigma shared with artemether per Table 2 (unitless)")  # Tarning 2012 Table 2: sigma = 0.166 (variance, RSE 6.87%; 95% CI 0.130-0.221); combined additive-on-log residual for both species
+    expSd     <- sqrt(0.166)
+    label("Residual SD on the log scale, artemether; combined sigma shared with DHA (unitless)")  # Tarning 2012 Table 2: sigma = 0.166 (variance, RSE 6.87%; 95% CI 0.130-0.221); combined additive-on-log residual for both species
+    expSd_dihydroart <- sqrt(0.166)
+    label("Residual SD on the log scale, DHA; combined sigma shared with artemether (unitless)")  # Tarning 2012 Table 2: sigma = 0.166 (variance, RSE 6.87%; 95% CI 0.130-0.221); combined additive-on-log residual for both species
   })
 
   model({
@@ -191,7 +186,7 @@ Tarning_2012_artemether <- function() {
     # depot has duration DUR (delivered via dur(depot) on the dose record).
     mtt <- exp(lmtt + etalmtt)
     ktr <- 7 / mtt
-    dur_in <- exp(ldur + etaldur)
+    dur_in <- exp(ld1 + etald1)
 
     # Elimination micro-constants. Under the paper's assumption of complete
     # in-vivo 1:1 molar conversion of artemether to DHA, all artemether
@@ -236,14 +231,13 @@ Tarning_2012_artemether <- function() {
     Cc     <- 1000 * central     / vc
     Cc_dihydroart <- 1000 * central_dihydroart / vc_dihydroart
 
-    # Combined additive-on-log-scale residual maps to proportional residual
-    # in nlmixr2's linear-concentration space. The source paper used a
+    # Combined additive-on-log-scale residual. The source paper used a
     # single shared sigma for both observations ("combined additive error
     # model"); nlmixr2 requires distinct endpoint parameters per output,
-    # so propSd and propSd_dihydroart are declared with the same initial value
+    # so expSd and expSd_dihydroart are declared with the same initial value
     # (sqrt(0.166)) in ini() to reproduce the published combined-error
     # behaviour for forward simulation.
-    Cc     ~ prop(propSd)
-    Cc_dihydroart ~ prop(propSd_dihydroart)
+    Cc     ~ lnorm(expSd)
+    Cc_dihydroart ~ lnorm(expSd_dihydroart)
   })
 }

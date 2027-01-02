@@ -1,0 +1,15 @@
+names:
+- bcma_per_cell
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  bcma_per_cell: BCMA receptor molecules per plasma or myeloma cell.
+example_models:
+- ChandralayamAyyappaMenon_2026_isb2001_qsp.R
+- ChandralayamAyyappaMenon_2026_teclistamab_qsp.R
+- Yoneyama_2022_AMG420_invitro.R
+- Yoneyama_2022_AMG420_qsp.R
+- Yoneyama_2022_PF06863135_invitro.R
+- Yoneyama_2022_PF06863135_qsp.R
+gloss: BCMA receptors per cell
+section: Parameters shared within one model lineage

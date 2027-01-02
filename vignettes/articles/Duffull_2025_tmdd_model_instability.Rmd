@@ -110,7 +110,7 @@ entry in `inst/modeldb/pharmacokinetics/Duffull_2025_mab_tmdd_qss.R` and
 | `LC(0) = 0, LT(0) = 0, Rtot(0) = ksyn VC / kdeg` | state initial conditions | Duffull 2025, stated below Equation 5, p. 1551 |
 | `ke = CL/Vc`, `k12 = Q/Vc`, `k21 = Q/Vp` | micro-constants in `model()` | Derived: the equations are written in rate constants but Table 2 tabulates CL, Vc, Vp, Q |
 | Two compartments, single IV bolus into central, binding in central only | model structure | Duffull 2025 Section 2.1.5, p. 1551 |
-| Outputs: free drug concentration, total target concentration | `Cc`, `Ctotal_target` | Duffull 2025 Section 2.1.1, p. 1550 |
+| Outputs: free drug concentration, total target concentration | `Cc`, `Ctarget_total` | Duffull 2025 Section 2.1.1, p. 1550 |
 
 ## Parameters
 
@@ -132,7 +132,7 @@ Fisher information matrix was evaluated); `Simplified` is the Table 2
 | `etalvc` (IIV Vc, CV%) | 25 | 31.1 (17%) | Duffull 2025 Table 2 row IIV-Vc |
 | `etalksyn` (IIV ksyn, CV%) | 25 | 32.6 (14%) | Duffull 2025 Table 2 row IIV-ksyn |
 | `etalkint` (IIV kint, CV%) | 25 | 28.7 (13%) | Duffull 2025 Table 2 row IIV-kint |
-| `propSd`, `propSd_Ctotal_target` | `fixed(0)` | `fixed(0)` | Not reported by the source (see Assumptions) |
+| `propSd`, `propSd_Ctarget_total` | `fixed(0)` | `fixed(0)` | Not reported by the source (see Assumptions) |
 | Dose = 10000 nmol IV bolus | vignette event table | **Read off Duffull 2025 Figure 3** (free-drug amount at t = 0); not stated in the text |
 
 Two naming translations were applied, both to existing canonicals:
@@ -144,8 +144,8 @@ Two naming translations were applied, both to existing canonicals:
   `PK_2cmt_tmdd_qss` archetype calls `lkss`. It is not a metabolic
   Michaelis-Menten constant (canonical `lkm`), which would describe saturable
   elimination with no target state.
-* The source's `Rtot` state is the canonical compartment `total_target`, and its
-  concentration output is `Ctotal_target`.
+* The source's `Rtot` state is the canonical compartment `target_total`, and its
+  concentration output is `Ctarget_total`.
 
 ```{r models}
 mod_full <- readModelDb("Duffull_2025_mab_tmdd_qss")
@@ -237,7 +237,7 @@ tt_checks <- tibble(
                "Saturated plateau (Equation 5 steady state)"),
   `Closed form` = c("ksyn / kdeg", "ksyn / kint"),
   Expected = c(1.09 / 0.349, 1.09 / 11.1),
-  Simulated = c(nominal$Ctotal_target[1], nominal$Ctotal_target[nrow(nominal)])
+  Simulated = c(nominal$Ctarget_total[1], nominal$Ctarget_total[nrow(nominal)])
 ) |>
   mutate(`% diff` = 100 * (Simulated - Expected) / Expected)
 knitr::kable(tt_checks, digits = 4,
@@ -475,7 +475,7 @@ nca_cohort <- function(df, conc_col) {
 }
 
 nca_drug   <- nca_cohort(sim, "Cc")
-nca_target <- nca_cohort(sim, "Ctotal_target")
+nca_target <- nca_cohort(sim, "Ctarget_total")
 
 summarise_nca <- function(res, label) {
   as.data.frame(res$result) |>
@@ -556,10 +556,10 @@ structural change. That is the tutorial's claim, reproduced.
 
 ```{r profiles, fig.cap = "Free antibody (left) and total target (right) over 24 h: full versus simplified model. Lines are medians of 100 subjects, ribbons 95% intervals."}
 sim |>
-  select(id, time, model, Cc, Ctotal_target) |>
-  pivot_longer(c(Cc, Ctotal_target), names_to = "output", values_to = "conc") |>
+  select(id, time, model, Cc, Ctarget_total) |>
+  pivot_longer(c(Cc, Ctarget_total), names_to = "output", values_to = "conc") |>
   mutate(output = recode(output, Cc = "Free antibody",
-                         Ctotal_target = "Total target")) |>
+                         Ctarget_total = "Total target")) |>
   group_by(model, output, time) |>
   summarise(med = median(conc), lo = quantile(conc, 0.025),
             hi = quantile(conc, 0.975), .groups = "drop") |>
@@ -642,7 +642,7 @@ accordingly.
   `0.0225` (15% CV) in Section 1.2.2 -- are illustrative advice for setting up a
   `$DESIGN` run, not estimates for this model, and are deliberately not used.
   Both models are therefore typical-value / IIV-only simulation models
-  (`propSd` and `propSd_Ctotal_target` are `fixed(0)`). No variance was
+  (`propSd` and `propSd_Ctarget_total` are `fixed(0)`). No variance was
   invented.
 * **The `%CV` to `omega^2` convention.** Table 2 reports IIV as `IIV-<param>
   (CV%)`. It is encoded as `omega^2 = (CV%/100)^2`, i.e. the reported `%CV`

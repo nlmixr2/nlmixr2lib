@@ -1,0 +1,39 @@
+kind: pattern
+pattern:
+- lamt_burst_<load>
+- lamt_fast_<load>
+- lkrel_fast_<load>
+- lkrel_slow_<load>
+type: log-transformed-pk
+role: 'One fixed in vitro release set per drug load of a release device (vaginal ring,
+  implant), in a model that carries several loads'' release functions at once and picks
+  one from the load covariate. The in vitro cumulative release is an immediate burst
+  plus two first-order phases, `P(t) = amt_burst + amt_fast * (1 - exp(-krel_fast
+  * t)) + amt_slow * (1 - exp(-krel_slow * t))`, with the slow-phase amount derived
+  as the rest of the load, `amt_slow = load - amt_burst - amt_fast`. `lamt_burst_<load>`
+  is the burst amount (mass), `lamt_fast_<load>` the amount in the fast phase (mass),
+  and `lkrel_fast_<load>` / `lkrel_slow_<load>` the fast and slow first-order release
+  rate constants (1/time). The `<load>` token is the drug load in the dose unit, written
+  as digits (`_125`, `_1500` for 125 and 1500 mg). Inside `model()` the selected set
+  is assembled into the bare `amt_burst`, `amt_fast`, `krel_fast`, `krel_slow`.'
+source_aliases:
+- alias: P0
+  note: '`P0`, `A`, `alpha`, `beta` -- Tosca 2021 Eq. 1-2 and Table 5 (one set per
+    125 / 375 / 750 / 1500 mg ring, batches A-D); `B = DOSE - P0 - A` is derived.'
+  from: bullet
+example_models: Tosca_2021_progesterone.R
+notes: >-
+  Ratified by the maintainers 2026-12-29 with the Tosca 2021 extraction. This
+  entry founds the per-load suffix convention for release-device parameter sets; an
+  earlier model with per-load release constants (`Kim_2024_islatravir.R`, `lkimpl_48`
+  ...) predates it and is not registered under it. The load is used as the suffix rather
+  than the paper's batch letter because the load is the physical quantity that drives
+  the release profile and reads without the paper in hand, whereas a batch letter means
+  something different in every study. The rate constants extend the registered bare
+  `krel` (release rate constant). Keep one independent set per load as the paper fitted
+  them; do not collapse the sets into one dose-scaled parameter, which would re-derive
+  the published result and discard the per-set uncertainties. Distinct from `lka_fast`
+  / `lka_slow` (two depots draining into `central`), from `lalpha` / `lbeta` (disposition
+  hybrid constants) and from the Weibull `lra_<formulation>` sets.
+gloss: canonical load-suffixed fixed in vitro bi-exponential release sets with burst
+section: Log-transformed structural PK parameters

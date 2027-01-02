@@ -11,7 +11,7 @@ Stein_2018_efalizumab <- function() {
   compartmentData <- list(
     central = list(analyte = "efalizumab", units = "nmol", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "efalizumab", units = "nmol", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "CD11a", units = "nmol", specimen = "not applicable", verified = FALSE)
+    target_total = list(analyte = "CD11a", units = "nmol", specimen = "not applicable", verified = FALSE)
   )
 
   covariateData <- list()
@@ -64,20 +64,20 @@ Stein_2018_efalizumab <- function() {
     k21  <- q  / vp
     t0   <- ksyn / kdeg
 
-    total_target(0) <- t0
+    target_total(0) <- t0
 
     # QSS approximation in the central compartment (paper Eq. 5).
-    ctot    <- central / vc
-    disc    <- ctot - total_target - kss
-    cfree   <- 0.5 * (disc + sqrt(disc * disc + 4 * kss * ctot))
-    complex <- total_target * cfree / (kss + cfree)
+    Cc_total    <- central / vc
+    disc    <- Cc_total - target_total - kss
+    Cc_unbound   <- 0.5 * (disc + sqrt(disc * disc + 4 * kss * Cc_total))
+    complex <- target_total * Cc_unbound / (kss + Cc_unbound)
 
     # ODEs (paper Eq. 7; central and peripheral1 are nmol amounts; total_target is nM).
-    d/dt(central)      <- -kel * cfree * vc - kint * complex * vc - k12 * cfree * vc + k21 * peripheral1
-    d/dt(peripheral1)  <-  k12 * cfree * vc - k21 * peripheral1
-    d/dt(total_target) <-  ksyn - kdeg * (total_target - complex) - kint * complex
+    d/dt(central)      <- -kel * Cc_unbound * vc - kint * complex * vc - k12 * Cc_unbound * vc + k21 * peripheral1
+    d/dt(peripheral1)  <-  k12 * Cc_unbound * vc - k21 * peripheral1
+    d/dt(target_total) <-  ksyn - kdeg * (target_total - complex) - kint * complex
 
     # Stein and Peletier 2018 Figure 1 reports total drug concentration on the y-axis.
-    Cc <- ctot
+    Cc <- Cc_total
   })
 }

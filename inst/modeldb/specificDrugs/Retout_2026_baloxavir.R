@@ -98,16 +98,16 @@ Retout_2026_baloxavir <- function() {
 
     # Relative bioavailability was set, not estimated
     lfdepot <- fixed(log(1)); label("Relative bioavailability of the reference formulations (unitless)")  # Retout 2026 Methods: F_rel set at 1.00 for all formulations except the T0822 10 mg tablet
-    e_form_bxm_tab10_fdepot <- fixed(0.88); label("Relative bioavailability of the 10 mg baloxavir marboxil tablet used in T0822 (unitless)")  # Retout 2026 Methods: F_rel 0.88 (Roche data on file)
+    cov_form_bxm_tab10_fdepot <- fixed(0.88); label("Relative bioavailability of the 10 mg baloxavir marboxil tablet used in T0822 (unitless)")  # Retout 2026 Methods: F_rel 0.88 (Roche data on file)
 
     # Covariate effects
-    e_wt_cl_q       <- 0.467; label("Power (allometric) exponent on (WT/70) shared by CL/F and Q/F (unitless)")   # Retout 2026 Table 1: effect of BW on CL/F, Q/F = 0.467 (RSE 5.61%)
-    e_wt_vc_vp      <- 0.887; label("Power (allometric) exponent on (WT/70) shared by Vc/F and Vp/F (unitless)")  # Retout 2026 Table 1: effect of BW on Vc/F, Vp/F = 0.887 (RSE 4.09%)
-    e_race_asian_cl <- 0.504; label("Fractional reduction of CL/F in Asian vs non-Asian patients (unitless)")     # Retout 2026 Table 1: effect of race (Asian) on CL/F = 0.504 (RSE 2.4%)
-    e_race_asian_vc <- 0.335; label("Fractional reduction of Vc/F in Asian vs non-Asian patients (unitless)")     # Retout 2026 Table 1: effect of race (Asian) on V/F = 0.335 (RSE 5.28%)
-    e_race_asian_q  <- 0.391; label("Fractional reduction of Q/F in Asian vs non-Asian patients (unitless)")      # Retout 2026 Table 1: effect of race (Asian) on Q/F = 0.391 (RSE 7.21%)
-    e_sexf_ka       <- 0.205; label("Fractional reduction of ka in female vs male patients (unitless)")           # Retout 2026 Table 1: effect of sex (female) on ka = 0.205 (RSE 36.4%)
-    e_age_ka        <- 0.242; label("Power exponent on (AGE/37) for ka (unitless)")                               # Retout 2026 Table 1: effect of age on ka = 0.242 (RSE 21.4%)
+    cov_wt_cl_q       <- 0.467; label("Power (allometric) exponent on (WT/70) shared by CL/F and Q/F (unitless)")   # Retout 2026 Table 1: effect of BW on CL/F, Q/F = 0.467 (RSE 5.61%)
+    cov_wt_vc_vp      <- 0.887; label("Power (allometric) exponent on (WT/70) shared by Vc/F and Vp/F (unitless)")  # Retout 2026 Table 1: effect of BW on Vc/F, Vp/F = 0.887 (RSE 4.09%)
+    cov_race_asian_cl <- 0.504; label("Fractional reduction of CL/F in Asian vs non-Asian patients (unitless)")     # Retout 2026 Table 1: effect of race (Asian) on CL/F = 0.504 (RSE 2.4%)
+    cov_race_asian_vc <- 0.335; label("Fractional reduction of Vc/F in Asian vs non-Asian patients (unitless)")     # Retout 2026 Table 1: effect of race (Asian) on V/F = 0.335 (RSE 5.28%)
+    cov_race_asian_q  <- 0.391; label("Fractional reduction of Q/F in Asian vs non-Asian patients (unitless)")      # Retout 2026 Table 1: effect of race (Asian) on Q/F = 0.391 (RSE 7.21%)
+    cov_sexf_ka       <- 0.205; label("Fractional reduction of ka in female vs male patients (unitless)")           # Retout 2026 Table 1: effect of sex (female) on ka = 0.205 (RSE 36.4%)
+    cov_age_ka        <- 0.242; label("Power exponent on (AGE/37) for ka (unitless)")                               # Retout 2026 Table 1: effect of age on ka = 0.242 (RSE 21.4%)
 
     # Inter-individual variability, omega^2 = log(CV^2 + 1) from the CV% in Table 1.
     # CL/F 45.6%, Vc/F 45.7%, Q/F 48.6%, ka 113%, Tlag 62.6%. Off-diagonals are
@@ -133,16 +133,16 @@ Retout_2026_baloxavir <- function() {
     #   Vc/F = 735   * (BW/70)^0.887 * (1 - 0.335 * Asian)
     #   Q/F  = 2.12  * (BW/70)^0.467 * (1 - 0.391 * Asian)
     #   Vp/F = 260   * (BW/70)^0.887                          (no race effect)
-    race_cl <- 1 - e_race_asian_cl * RACE_ASIAN
-    race_vc <- 1 - e_race_asian_vc * RACE_ASIAN
-    race_q  <- 1 - e_race_asian_q  * RACE_ASIAN
+    race_cl <- 1 - cov_race_asian_cl * RACE_ASIAN
+    race_vc <- 1 - cov_race_asian_vc * RACE_ASIAN
+    race_q  <- 1 - cov_race_asian_q  * RACE_ASIAN
 
     # ka = 1.39 * (1 - 0.205 * Sex) * (age/37)^0.242 (Table 1 footnote d)
-    ka   <- exp(lka + etalka) * (1 - e_sexf_ka * SEXF) * (AGE / 37)^e_age_ka
-    cl   <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q  * race_cl
-    vc   <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp * race_vc
-    q    <- exp(lq  + etalq)  * (WT / 70)^e_wt_cl_q  * race_q
-    vp   <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    ka   <- exp(lka + etalka) * (1 - cov_sexf_ka * SEXF) * (AGE / 37)^cov_age_ka
+    cl   <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q  * race_cl
+    vc   <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp * race_vc
+    q    <- exp(lq  + etalq)  * (WT / 70)^cov_wt_cl_q  * race_q
+    vp   <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
     tlag <- exp(ltlag + etaltlag)
 
     kel <- cl / vc
@@ -155,7 +155,7 @@ Retout_2026_baloxavir <- function() {
 
     # F_rel is 1 for every formulation in the analysis except the 10 mg tablet
     # used in T0822, for which it was set to 0.88.
-    f(depot)    <- exp(lfdepot) * (1 + (e_form_bxm_tab10_fdepot - 1) * FORM_BXM_TAB10)
+    f(depot)    <- exp(lfdepot) * (1 + (cov_form_bxm_tab10_fdepot - 1) * FORM_BXM_TAB10)
     alag(depot) <- tlag
 
     # Amounts are in mg and volumes in L, so central/vc is mg/L; x1000 -> ng/mL

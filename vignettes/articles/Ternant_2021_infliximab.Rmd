@@ -90,17 +90,17 @@ them in one place.
 | `lrbase_target_peripheral1` (R0_P) | log(0.46) nM | Table 2, final model |
 | `lkint_peripheral1` (kint_P) | log(0.0079) 1/day | Table 2, final model |
 | `lkdeg` (kout, both compartments) | fixed(log(20)) 1/day | Table 2; Results 3.1; Supplement Table S1 |
-| `e_wt_vc` | 0.33 | Table 2 `BW_V1` |
-| `e_sexmale_vc` | 0.13 | Table 2 `SX_V1` |
-| `e_sexmale_cl` | 0.36 | Table 2 `SX_CL`; Results 3.2 (CL in males 0.23 L/day) |
-| `e_dis_uc_rbase_target` | 0.57 | Table 2 `UC_RC0`; Results 3.2 (R0_C in UC 5.8 nM) |
+| `cov_wt_vc` | 0.33 | Table 2 `BW_V1` |
+| `cov_sexmale_vc` | 0.13 | Table 2 `SX_V1` |
+| `cov_sexmale_cl` | 0.36 | Table 2 `SX_CL`; Results 3.2 (CL in males 0.23 L/day) |
+| `cov_dis_uc_rbase_target` | 0.57 | Table 2 `UC_RC0`; Results 3.2 (R0_C in UC 5.8 nM) |
 | `etalvc`, `etalcl`, `etalvp` | 0.27^2, 0.35^2, 0.39^2 | Table 2 omega (SD) |
 | `etalrbase_target`, `etalrbase_target_peripheral1` | 1.0^2, 1.1^2 | Table 2 omega (SD) |
 | `addSd`, `propSd` | 1.8 mg/L, 0.20 | Table 2 sigma; Methods 2.2.2 (mixed additive-proportional) |
 | Covariate forms | `ln(theta) = ln(theta_ref) + beta * CAT`; power weight centred on median | Methods 2.2.2 |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Methods 2.2.1 equations; Appendix A `ddt_CT`, `ddt_CP` |
 | `d/dt(total_target)`, `d/dt(total_target_peripheral1)` | n/a | Methods 2.2.1 equations; Appendix A `ddt_cRT`, `ddt_pRT` |
-| QSS unbound drug `cfree`, `cfree_peripheral1` | n/a | Methods 2.2.1 equations; Appendix A `cINTER`, `cDELTA`, `Cf`, `Cp` |
+| QSS unbound drug `Cc_unbound`, `c_peripheral1_unbound` | n/a | Methods 2.2.1 equations; Appendix A `cINTER`, `cDELTA`, `Cf`, `Cp` |
 | Target initial conditions `R0 * IBD` | n/a | Appendix A `cRT_0`, `pRT_0` |
 | mg to nM conversion, 1 nM = 0.1442 mg/L | n/a | Appendix A `iv(p=(1/0.144200)/V1)`, `Cc = Cf*0.144200` |
 
@@ -185,8 +185,8 @@ sim <- rxode2::rxSolve(
   returnType = "data.frame"
 ) |>
   mutate(
-    ratio_central = target_free / total_target,
-    ratio_peripheral = target_free_peripheral1 / total_target_peripheral1
+    ratio_central = target_unbound / target_total,
+    ratio_peripheral = target_peripheral1_unbound / target_peripheral1_total
   )
 ```
 
@@ -201,16 +201,16 @@ peripheral drug on the same mg/L scale (`cfree_peripheral1 * 0.1442`).
 
 ```{r figure-3, fig.height = 6}
 fig3 <- sim |>
-  mutate(Cc_peripheral = cfree_peripheral1 * 0.1442) |>
+  mutate(Cc_peripheral = c_peripheral1_unbound * 0.1442) |>
   select(
     id, time,
     `Central|Concentration (mg/L)` = Cc,
-    `Central|Total target (nM)` = total_target,
-    `Central|Unbound target (nM)` = target_free,
+    `Central|Total target (nM)` = target_total,
+    `Central|Unbound target (nM)` = target_unbound,
     `Central|R/RT` = ratio_central,
     `Peripheral|Concentration (mg/L)` = Cc_peripheral,
-    `Peripheral|Total target (nM)` = total_target_peripheral1,
-    `Peripheral|Unbound target (nM)` = target_free_peripheral1,
+    `Peripheral|Total target (nM)` = target_peripheral1_total,
+    `Peripheral|Unbound target (nM)` = target_peripheral1_unbound,
     `Peripheral|R/RT` = ratio_peripheral
   ) |>
   pivot_longer(-c(id, time), names_to = "key", values_to = "value") |>
@@ -273,7 +273,7 @@ confirms that the solved model obeys this identity, then evaluates it at
 # difference is floating-point only.
 kss_c <- exp(rxode2::rxode2(mod)$theta[["lkss"]])
 post <- sim |> filter(time > 0)
-identity_err <- max(abs(post$ratio_central - kss_c / (kss_c + post$cfree)))
+identity_err <- max(abs(post$ratio_central - kss_c / (kss_c + post$Cc_unbound)))
 identity_err
 
 ratio_at <- function(cc_mgl) kss_c / (kss_c + cc_mgl / 0.1442)
@@ -301,8 +301,8 @@ at5 <- sim |>
 fold <- sim |>
   group_by(id) |>
   summarise(
-    fold_central = max(total_target) / first(total_target),
-    fold_peripheral = max(total_target_peripheral1) / first(total_target_peripheral1),
+    fold_central = max(target_total) / first(target_total),
+    fold_peripheral = max(target_peripheral1_total) / first(target_peripheral1_total),
     .groups = "drop"
   )
 
@@ -436,8 +436,8 @@ rel_err <- max(abs(as_sim$Cc / closed - 1))
 rel_err
 stopifnot(
   rel_err < 1e-5,
-  all(as_sim$total_target == 0),
-  all(as_sim$total_target_peripheral1 == 0)
+  all(as_sim$target_total == 0),
+  all(as_sim$target_peripheral1_total == 0)
 )
 ```
 

@@ -76,7 +76,7 @@ The packaged model integrates all eight compartments in molar **amounts (`fmol`)
 | Association rate | `kon = koff / kd` | `1/(pM*day)` | `kon * C1 * C2` has units `pM/day` |
 | Reaction flux | `vol * r1`, `vol * r2` | `fmol/day` | `mL * (pM/day)` = `fmol/day` |
 | Vitreous-to-aqueous transfer | `kel_i * state_vit` | `fmol/day` | `(1/day) * fmol` = `fmol/day` (exact mass conservation across `V_vit -> V_aq`) |
-| Retinal VEGF input | `vin` | `fmol/day` | `pM * mL / day` = `fmol/day` |
+| Retinal VEGF input | `ksyn_vegf_retina` | `fmol/day` | `pM * mL / day` = `fmol/day` |
 | Aqueous outflow | `cl * state_aq_c` | `fmol/day` | `(mL/day) * pM` = `fmol/day` |
 | Intravitreal bolus | `amt * f(ranib_vit)` | `fmol` | `mg * (1e-3 g/mg) / (48350 g/mol) * 1e15 fmol/mol` = `fmol` |
 
@@ -250,7 +250,7 @@ post_params <- tibble::tibble(
   lkoff    = log(koff_draw),
   lkd      = log(kd_draw),
   lcl      = log(cl_draw),
-  lvin     = log(vin_draw),
+  lksyn_vegf_retina     = log(vin_draw),
   lv_vitreous_humor = log(1.8),
   lv_aqueous_humor  = log(0.105)
 )

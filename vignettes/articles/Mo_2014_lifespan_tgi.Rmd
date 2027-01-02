@@ -28,8 +28,8 @@ library(ggplot2)
 Mo 2014 propose a lifespan-based tumor growth inhibition (LS TGI) model. Every
 tumor cell lives for a common lifespan `T` and then divides; the number of
 daughter cells that actually join the tumor, the division efficiency `p(w)`,
-falls from `p0` towards 1 as the tumor weight `w` grows past a threshold
-`wth`. A drug either removes proliferating cells at any point of their life
+falls from `division_efficiency` towards 1 as the tumor weight `w` grows past a threshold
+`tumor_size_threshold`. A drug either removes proliferating cells at any point of their life
 (non-cycle-specific) or only at the moment they divide (cycle-specific); the
 removed cells enter a non-proliferating apoptotic pool that dies after a
 second lifespan `TA`. The paper validates the model in three mouse xenograft
@@ -100,11 +100,11 @@ non-cycle-specific) and S8 (`CSKill`, cycle-specific).
 |---|---|---|---|
 | `td_div` (T) | paclitaxel / AZ968 / AZD1208 | 1.46 / 1.28 / 3 day (held constant) | Tables 2 / 4 / 6 |
 | `td_apo` (TA) | paclitaxel / AZ968 / AZD1208 | 0.536 / 5.56 / 1.92 day (held constant) | Tables 2 / 4 / 6 |
-| `p0` | paclitaxel / AZD1208 | 1.44 / 1.57 | Tables 2 / 6 |
-| `kin0` | paclitaxel / AZ968 / AZD1208 | 0.0404 g/day / 49.9 / 27.8 mm^3/day | Tables 2 / 4 / 6 |
-| `wth` | paclitaxel | 2.48 g | Table 2 |
-| `pwth` | AZ968 | 80.8 mm^3 | Table 4 |
-| `psi` | paclitaxel | 20 | Eq. 13-14, Figure 2B; S5 / S8 code |
+| `division_efficiency` | paclitaxel / AZD1208 | 1.44 / 1.57 | Tables 2 / 6 |
+| `kin_tumor` | paclitaxel / AZ968 / AZD1208 | 0.0404 g/day / 49.9 / 27.8 mm^3/day | Tables 2 / 4 / 6 |
+| `tumor_size_threshold` | paclitaxel | 2.48 g | Table 2 |
+| `coef_division_efficiency` | AZ968 | 80.8 mm^3 | Table 4 |
+| `pow_division_efficiency_switch` | paclitaxel | 20 | Eq. 13-14, Figure 2B; S5 / S8 code |
 | `emax`, `ec50` | paclitaxel | 1 (held constant), 9.45 ng/mL | Table 2 |
 | `emax`, `ec50` | AZD1208 | 0.159 1/day, 182 ng/mL | Table 6 |
 | `drugSlope` (k2) | AZ968 lifespan / Simeoni | 2.30e-3 / 2.0e-3 mL/ng/day | Table 4 |
@@ -126,7 +126,7 @@ spell out those delayed terms with `rxode2::delay()` for 40 lifespans (and, for
 the cycle-specific model, 40 more shifted by `TA`), so they are valid up to
 40.5 lifespans (59 days for paclitaxel, 52 days for AZ968). The AZD1208 model
 needs no delayed tumor sizes: with the threshold far above the observed
-volumes, `p(w)` is the constant `p0`, and the product is simply `p0^n(t)`.
+volumes, `p(w)` is the constant `division_efficiency`, and the product is simply `p0^n(t)`.
 Every solve below uses `method = "dop853"`, which `delay()` requires.
 
 Equations 7, 22, 30 and 31 count the elapsed lifespans with the floor function
@@ -155,7 +155,7 @@ overriding the two Table 1 values that differ.
 
 ```{r pac-solve}
 pac <- ui$Mo_2014_paclitaxel_mouse
-pac_t1 <- pac |> rxode2::ini(lkin0 = log(3.86e-2), lwth = log(2.54))
+pac_t1 <- pac |> rxode2::ini(lkin_tumor = log(3.86e-2), ltumor_size_threshold = log(2.54))
 obs_pac <- seq(0, 35, by = 0.05)
 ev_ctrl <- rxode2::et(obs_pac)
 ev_pac <- rxode2::et(amt = 30, time = c(8, 12, 16), cmt = "central") |>
@@ -493,9 +493,9 @@ Results (30 mg/kg / 0.81 L/kg).
 * **Cumulative kill hazard.** The surviving fraction `exp(-integral of E(C))`
   of Equation 22 is carried in the canonical `cumhaz` state, which the
   supplement S5 code carries as the surviving fraction itself.
-* **AZD1208 threshold.** Mo 2014 sets `wth` to "a very large value" without
+* **AZD1208 threshold.** Mo 2014 sets `tumor_size_threshold` to "a very large value" without
   stating it; the model uses the limit `p(w) = p0`, which the Equation 13
-  efficiency approaches for any `w` far below `wth`.
+  efficiency approaches for any `w` far below `tumor_size_threshold`.
 * **AZD1208 Emax units.** Table 6 prints Emax as unitless, but it replaces the
   rate `k2 C` of Equation 18 and is therefore a kill rate in 1/day.
 * **AZD1208 regimen.** Not stated in Mo 2014; the vignette uses once-daily

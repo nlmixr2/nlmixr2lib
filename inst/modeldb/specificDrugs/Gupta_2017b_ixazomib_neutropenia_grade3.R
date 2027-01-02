@@ -70,12 +70,12 @@ Gupta_2017b_ixazomib_neutropenia_grade3 <- function() {
   )
 
   ini({
-    # Gupta 2017 Figure 4b: logit(p) = logit_ref + e_auc_logit * AUC_IXAZ_EVT.
+    # Gupta 2017 Figure 4b: logit(p) = logit_ref + cov_auc_logit * AUC_IXAZ_EVT.
     # The intercept is read off the fitted (black) curve of the panel with
     # the slope held at the value below; the vignette checks it against
     # the observed event total and the per-quartile counts.
     logit_ref <- -1.431; label("Logit of the probability of grade >= 3 neutropenia at zero ixazomib exposure (unitless)") # figure-derived: Figure 4b fitted curve with the slope fixed; observed 69/347; quartiles 16/87, 18/87, 19/87, 16/86
-    e_auc_logit <- 0.000483; label("Log-odds of grade >= 3 neutropenia per 1 ng*h/mL/day increase in AUC_IXAZ_EVT (unitless)") # figure-derived: Figure 4b fitted curve, free fit (OR 1.00048); the printed OR 1.000 (95 percent CI 0.995-1.006, p = 0.8734) rounds it but carries no sign
+    cov_auc_logit <- 0.000483; label("Log-odds of grade >= 3 neutropenia per 1 ng*h/mL/day increase in AUC_IXAZ_EVT (unitless)") # figure-derived: Figure 4b fitted curve, free fit (OR 1.00048); the printed OR 1.000 (95 percent CI 0.995-1.006, p = 0.8734) rounds it but carries no sign
 
     # The source is a binomial logistic regression (Bernoulli likelihood, no
     # random effects). This residual exists only so rxode2 has an error
@@ -86,7 +86,7 @@ Gupta_2017b_ixazomib_neutropenia_grade3 <- function() {
   model({
     # Exposure enters linearly and uncentred, so logit_ref is the logit at
     # zero exposure, an extrapolation below the observed range.
-    logit_neutropenia_grade3 <- logit_ref + e_auc_logit * AUC_IXAZ_EVT
+    logit_neutropenia_grade3 <- logit_ref + cov_auc_logit * AUC_IXAZ_EVT
 
     prob_neutropenia_grade3 <- expit(logit_neutropenia_grade3)
 

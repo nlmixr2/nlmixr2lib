@@ -65,7 +65,7 @@ ElKhateeb_2023_tacrolimus_egfr <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Computed by the authors with the 2009 CKD-EPI creatinine equation without a race coefficient (Supplementary File 1). The model converts it to L/h/1.73 m^2 (x 60/1000) and uses it, without de-normalising for body surface area, as the glomerular filtration rate in the renal blood clearance CLr,b = fub * eGFR (Eq. 7), as the Monolix script does. It is also the covariate on CLint, entering as exp(0.11 * eGFR) with eGFR in L/h/1.73 m^2 and no centring; see the e_crcl_clint comment for why this form, not the printed Eq. 19, is the one that was fitted.",
+      notes = "Time-varying. Computed by the authors with the 2009 CKD-EPI creatinine equation without a race coefficient (Supplementary File 1). The model converts it to L/h/1.73 m^2 (x 60/1000) and uses it, without de-normalising for body surface area, as the glomerular filtration rate in the renal blood clearance CLr,b = fub * eGFR (Eq. 7), as the Monolix script does. It is also the covariate on CLint, entering as exp(0.11 * eGFR) with eGFR in L/h/1.73 m^2 and no centring; see the cov_crcl_clint comment for why this form, not the printed Eq. 19, is the one that was fitted.",
       source_name = "eGFR"
     ),
     OCC = list(
@@ -110,7 +110,7 @@ ElKhateeb_2023_tacrolimus_egfr <- function() {
     # fall per halving of eGFR, and on the authors' dataset (Supplementary
     # File 1) a -2LL drop of 55 from the base model against the published 50;
     # the centred power form drops it by 2.
-    e_crcl_clint <- 0.11; label("Exponential effect of eGFR (L/h/1.73 m^2) on log CLint (1/(L/h/1.73 m^2))") # El-Khateeb 2023 Table 1, eGFR row: beta = 0.11 (SE 0.016)
+    cov_crcl_clint <- 0.11; label("Exponential effect of eGFR (L/h/1.73 m^2) on log CLint (1/(L/h/1.73 m^2))") # El-Khateeb 2023 Table 1, eGFR row: beta = 0.11 (SE 0.016)
 
     fa <- fixed(1); label("Fraction of the oral dose absorbed (unitless)") # El-Khateeb 2023 Methods below Eq. 5: fa = 1, held constant; Monolix script fa = 1
     egut <- fixed(0.86); label("Gut-wall extraction ratio, 1 - fg (unitless)") # El-Khateeb 2023 Methods below Eq. 5: fg = 0.14, held constant; Monolix script fg = 0.14; egut = 1 - 0.14
@@ -140,8 +140,8 @@ ElKhateeb_2023_tacrolimus_egfr <- function() {
     bpr <- ep_ratio * hct + (1 - hct)
 
     # Plasma unbound fraction, Eq. 10: fup,healthy = 0.013, albumin 45 g/L.
-    fup <- 1 / (1 + (ALB / 45) * (1 - 0.013) / 0.013)
-    fub <- fup / bpr # Eq. 9
+    fu_plasma <- 1 / (1 + (ALB / 45) * (1 - 0.013) / 0.013)
+    fu_blood <- fu_plasma / bpr # Eq. 9
 
     # Total blood volume (L), Eq. 14 (male) and Eq. 15 (female), height in m.
     vb <- sexm * (0.3669 * (HT / 100)^3 + 0.03219 * WT + 0.6041) +
@@ -176,10 +176,10 @@ ElKhateeb_2023_tacrolimus_egfr <- function() {
     co <- 187 * WT^0.81 * 0.001 * 60
     qh <- 0.227 * co
 
-    clint <- exp(lclint + e_crcl_clint * CRCL * 60 / 1000 + etalclint + etaiov_lclint)
+    clint <- exp(lclint + cov_crcl_clint * CRCL * 60 / 1000 + etalclint + etaiov_lclint)
 
-    clh <- qh * fub * clint / (qh + fub * clint) # Eq. 8, hepatic blood clearance
-    clr <- fub * CRCL * 60 / 1000 # Eq. 7, renal blood clearance
+    clh <- qh * fu_blood * clint / (qh + fu_blood * clint) # Eq. 8, hepatic blood clearance
+    clr <- fu_blood * CRCL * 60 / 1000 # Eq. 7, renal blood clearance
     eh <- clh / qh # Eq. 5, fh = 1 - eh
     fbio <- fa * (1 - egut) * (1 - eh) # Eq. 4
     kel <- (clh + clr) / vss_b # Eq. 6

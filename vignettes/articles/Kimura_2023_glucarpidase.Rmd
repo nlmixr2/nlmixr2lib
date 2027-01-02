@@ -59,7 +59,7 @@ collects them in one place.
 | CPG2 `cl_cpg2` | 0.310 | L/h | Kimura 2023 Table II (Mean column) |
 | CPG2 `vc_cpg2` | 4.114 | L | Kimura 2023 Table II (Mean column) |
 | `km_cpg2` | 86 | umol/L | Kimura 2023 Table I ref 18 (EMA Voraxaze 2021) |
-| `alpha` | 2.88e6 | L/h | Kimura 2023 Table I ref 18 and Equation 3 (alpha = 800 mol/s at 1 mol/L CPG2 = 800 L/s = 2.88e6 L/h) |
+| `sf_vmax_cpg2` | 2.88e6 | L/h | Kimura 2023 Table I ref 18 and Equation 3 (alpha = 800 mol/s at 1 mol/L CPG2 = 800 L/s = 2.88e6 L/h) |
 | MTX 2-cmt structure | n/a | -- | Kimura 2023 Equations 1, 4 |
 | CPG2 1-cmt structure | n/a | -- | Kimura 2023 text page 1920 (Cat with V and Ke) |
 | MM hydrolysis term | alpha * `[CPG2]` * `[MTX]`/(Km + `[MTX]`) | umol/h | Kimura 2023 Equations 2-4 |

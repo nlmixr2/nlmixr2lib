@@ -83,9 +83,9 @@ str(mod6$meta$population)
 
 | Parameter / equation | Model 6 | Model 7 | Source |
 |----------------------|---------|---------|--------|
-| `e_crcl_cl` (L/h per mL/min) | 0.00498 | -- | Table 3, theta_slope_Ccr |
-| `e_crcl_alb_ratio_cl` (L/h per (mL/min)/(g/dL)) | -- | 0.0117 | Table 3, theta_slope_Ccr/Alb |
-| `e_wt_cl` (L/h per kg) | 0.00426 | 0.00468 | Table 3, theta_slope_wt |
+| `cov_crcl_cl` (L/h per mL/min) | 0.00498 | -- | Table 3, theta_slope_Ccr |
+| `cov_crcl_alb_ratio_cl` (L/h per (mL/min)/(g/dL)) | -- | 0.0117 | Table 3, theta_slope_Ccr/Alb |
+| `cov_wt_cl` (L/h per kg) | 0.00426 | 0.00468 | Table 3, theta_slope_wt |
 | `lvc` | log(10.4) | log(10.3) | Table 3, V (L) |
 | `lk12` | log(0.380) | log(0.384) | Table 3, k12 (1/h) |
 | `lk21` | log(0.0485) | log(0.0492) | Table 3, k21 (1/h) |

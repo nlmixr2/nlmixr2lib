@@ -145,6 +145,8 @@ Kandala_2022_covid19Vaccine_joint_mbma <- function() {
   # residual SD are published (the species random effect was dropped), so the
   # residual below is a placeholder.
   # ==========================================================================
+  paper_specific_parameters <- c("vemax", "it50_rm_bal", "it50_rm_nasal", "snhcs50")
+
   ini({
     vemax <- fixed(1)
     label("Maximum vaccine efficacy, shared across species (fraction)")  # Kandala 2022 Figure 4 table, row 'VEmax': 1 (fixed)

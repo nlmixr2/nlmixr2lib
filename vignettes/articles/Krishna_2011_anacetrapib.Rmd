@@ -118,11 +118,11 @@ table below collects them.
 | `lfdepot` | 1, **fixed** | Anchor; Table I reports no F1 typical value, Eq. 4 builds F1 entirely from covariate terms |
 | `dose_max` | 1, **fixed** | Table I `Dmax` |
 | `dose_50` | 55 mg | Table I `D50` (SE 5); 95% CI 44-66 mg in Final Model Description |
-| `e_fed_highfat_dose_50` | 274 mg | Table I `theta_D` (SE 99.5); raises the half-maximal dose to 329 mg (95% CI 123-535) |
-| `e_fed_highfat_fdepot` | 2.7 | Table I `theta_HF` (SE 0.3) |
-| `e_fed_lowfat_fdepot` | 2.4 | Table I `theta_LF` (SE 0.4) |
-| `e_fed_patientselected_fdepot` | 3.3 | Table I `theta_PB` (SE 0.4) |
-| `e_ndoseunits_fdepot` | 0.07 per unit | Table I `theta_Fast` (SE 0.02) |
+| `cov_fed_highfat_dose_50` | 274 mg | Table I `theta_D` (SE 99.5); raises the half-maximal dose to 329 mg (95% CI 123-535) |
+| `cov_fed_highfat_fdepot` | 2.7 | Table I `theta_HF` (SE 0.3) |
+| `cov_fed_lowfat_fdepot` | 2.4 | Table I `theta_LF` (SE 0.4) |
+| `cov_fed_patientselected_fdepot` | 3.3 | Table I `theta_PB` (SE 0.4) |
+| `cov_ndoseunits_fdepot` | 0.07 per unit | Table I `theta_Fast` (SE 0.02) |
 | `ndoseunits_50` | 0.67 units | Table I `Cap50` (SE 0.14) |
 | `etalcl`, `etalfdepot` block | 0.098 / 0.04 / 0.21 | Table I `omega_CL`, `Cov(omega_CL, omega_F1)`, `omega_F1` |
 | `propSd`, `addSd` | sqrt(0.184), sqrt(32.4) | Table I `sigma_proportional`, `sigma_additive` |
@@ -152,8 +152,8 @@ table below collects them.
 | `rbase_pts` | 140 mg/dL | Table III `BL Pts` (SE 1) |
 | `emax` | -0.80 | Table III `Emax` (SE 0.04) |
 | `lec50` | 237 ng/mL | Table III `EC50` (SE 25) |
-| `e_conmed_atorvastatin_ldlc` | -0.442 | Table III `theta_A` (SE 0.009); 44.2% reduction, 95% CI 42.5-46% |
-| `e_conmed_atorvastatin_emax` | 0.99 | Table III `gamma` (SE 0.06); 95% CI 0.88-1.1 |
+| `cov_conmed_atorvastatin_ldlc` | -0.442 | Table III `theta_A` (SE 0.009); 44.2% reduction, 95% CI 42.5-46% |
+| `cov_conmed_atorvastatin_emax` | 0.99 | Table III `gamma` (SE 0.06); 95% CI 0.88-1.1 |
 | `etarbase` | 25^2 | Table III `w_BL` (SE 0.9) |
 | `addSd` | 16 mg/dL | Table III `sigma` (SE 0.2) |
 | Eq. 9 proportional Emax with interaction | n/a | Eq. 9 |
@@ -676,7 +676,7 @@ effect the exact product of the two monotherapy effects.
 ```{r independence}
 css100 <- ss_trough(100, pb = 1)
 
-ldl_gamma1 <- rxode2::zeroRe(ldl_ui) |> rxode2::ini(e_conmed_atorvastatin_emax = 1)
+ldl_gamma1 <- rxode2::zeroRe(ldl_ui) |> rxode2::ini(cov_conmed_atorvastatin_emax = 1)
 solve_ldl <- function(mod, css, atv) {
   rxode2::rxSolve(mod, data.frame(id = 1L, time = 0, CSS_ANACETRAPIB = css,
                                   DIS_HYPERLIP = 1, CONMED_ATORVASTATIN = atv),

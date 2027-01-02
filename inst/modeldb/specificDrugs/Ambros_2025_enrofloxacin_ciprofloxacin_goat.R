@@ -146,15 +146,15 @@ Ambros_2025_enrofloxacin_ciprofloxacin_goat <- function() {
     km <- exp(lkm + etalkm)
 
     # Unbound enrofloxacin concentration in central
-    cu <- fu * central / vc
+    Cc_unbound <- fu * central / vc
 
     # ODEs as in the supplement MLXTRAN code: clearance, distribution and
     # metabolite formation act on the unbound drug; formation does not
     # subtract from the enrofloxacin central amount.
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl * cu - q * cu + q / vp * peripheral1
-    d/dt(peripheral1) <- q * cu - q / vp * peripheral1
-    d/dt(central_cipro) <- vmax * cu / (km + cu) - cl_cipro / vc * central_cipro
+    d/dt(central) <- ka * depot - cl * Cc_unbound - q * Cc_unbound + q / vp * peripheral1
+    d/dt(peripheral1) <- q * Cc_unbound - q / vp * peripheral1
+    d/dt(central_cipro) <- vmax * Cc_unbound / (km + Cc_unbound) - cl_cipro / vc * central_cipro
 
     f(depot) <- fdepot
 

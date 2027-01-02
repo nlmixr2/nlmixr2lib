@@ -47,7 +47,7 @@ Inauen_2025_monomolecularGrowth_dairyCattle <- function() {
     label("Mature (asymptotic adult) body weight A (kg)") # Table 3, row 'Dairy cattle / Monopool': A (kg) = 1808.9 +/- 566.9
     bw0 <- 39.7
     label("Body weight at age 0 (birth or hatch weight) W0 (kg)") # Table 3, row 'Dairy cattle / Monopool': W0 (kg) = 39.7 +/- 3.1
-    lku <- log(0.0004)
+    lkgrow_max_relative <- log(0.0004)
     label("Maximal growth rate relative to A, kU (1/day)") # Table 3, row 'Dairy cattle / Monopool': kU (10^-3 day^-1) = 0.4 +/- 0.2
 
     # gnls varPower(): residual SD = sigma * |W(t)|^theta (Methods, Fitting; Additional file 1, Pooled model)
@@ -61,10 +61,10 @@ Inauen_2025_monomolecularGrowth_dairyCattle <- function() {
     age <- time
 
     bwmax <- exp(lbwmax)
-    ku <- exp(lku)
+    kgrow_max_relative <- exp(lkgrow_max_relative)
 
     # Table 2, Monomolecular curve, weight W(t)
-    bw <- bwmax + (bw0 - bwmax) * exp(-ku * age)
+    bw <- bwmax + (bw0 - bwmax) * exp(-kgrow_max_relative * age)
 
     bw ~ pow(propSd, powExp)
   })

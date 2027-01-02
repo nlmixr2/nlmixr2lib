@@ -1,0 +1,34 @@
+names:
+- KI67_PCT
+type: continuous
+scope: general
+units: '%'
+description: 'Baseline tumour Ki-67 proliferation index expressed as the percentage
+  of tumour cells staining Ki-67-positive by immunohistochemistry (0-100%). Standard
+  prognostic and pharmacodynamic biomarker in breast and other solid tumours;
+  time-fixed baseline or time-varying (document per model via
+  `covariateData[[KI67_PCT]]$notes`).'
+source_aliases:
+- alias: Ki67
+  note: '`Ki67` / `Ki67 score` / `Ki67 expression` -- Zheng 2021 palbociclib PFS
+    Cox model (Table 1 and Table 3, percentage of tumour cells staining positive by
+    immunohistochemistry per the Finn 2020 PALOMA-2 biomarker protocol); same
+    orientation, no value transformation.'
+  from: bullet
+- alias: Ki-67
+  note: '`Ki-67` / `MIB-1` -- common clinical-pathology spellings for the same
+    immunohistochemistry proliferation index (percentage of stained tumour nuclei,
+    0-100%).'
+  from: bullet
+example_models:
+- Zheng_2021_palbociclib_pfs.R
+notes: 'Reference: enters linearly on the log-hazard scale (`cov_ki67_haz * KI67_PCT`,
+  uncentred in Zheng 2021) or centred / power-scaled depending on the source model.
+  Values observed in Zheng 2021 (PALOMA-2 HR+/HER2- advanced breast cancer, n = 351):
+  mean 24.98% (SD 23.12%), median 20.00%, range 0.00-95.00%. Joins the
+  `<QUANTITY>_PCT` family for percentage-valued columns (`LYMPH_PCT`, `BODYFAT_PCT`,
+  `BMBLAST_PCT`). General scope because tumour Ki-67 IHC percentage is a standard
+  oncology prognostic biomarker. Document the IHC antibody clone and scoring
+  protocol per model.'
+gloss: canonical for tumour Ki-67 proliferation index (%)
+section: Oncology

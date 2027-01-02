@@ -61,6 +61,8 @@ Strydom_2024_tbi223_combination <- function() {
     )
   )
 
+  paper_specific_compartments <- c("depot_ir", "depot_sr")
+
   ini({
     # Clinical population PK, Table 1 (TBI-223 column) and Figure S1.
     lclint <- log(32.8); label("Intrinsic clearance CLint = Vmax/Km (L/h)") # Table 1 'Intrinsic clearance, Clint (L/h)' = 32.8 (17.6)

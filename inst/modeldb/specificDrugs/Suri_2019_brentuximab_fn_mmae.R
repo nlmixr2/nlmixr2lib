@@ -62,6 +62,8 @@ Suri_2019_brentuximab_fn_mmae <- function() {
     notes = "MMAE AUC/time was a significant predictor of febrile neutropenia (P < 0.001). Observed febrile neutropenia incidence in the A+AVD arm was 19% overall, 21% without and 11% with primary G-CSF prophylaxis."
   )
 
+  paper_specific_parameters <- c("b0_fn")
+
   ini({
     # ==================================================================
     # Provenance: DIGITISED FROM FIGURE 4d (red = no G-CSF, blue = G-CSF),
@@ -72,14 +74,14 @@ Suri_2019_brentuximab_fn_mmae <- function() {
     # inside the paper's stated '55-81%'.
     # ==================================================================
     b0_fn        <- -2.784; label("Logit of febrile neutropenia probability at zero MMAE AUC/time without G-CSF (unitless)")  # digitised from Suri 2019 Figure 4d; no printed value exists
-    e_auc_fn     <- 0.1095; label("Log-odds of febrile neutropenia per ng*day/mL of MMAE AUC/time (1/(ng*day/mL))") # digitised from Suri 2019 Figure 4d; no printed value exists
-    e_conmed_gcsf_fn <- -0.8917; label("Log-odds shift of febrile neutropenia with primary G-CSF prophylaxis (unitless)")   # digitised from Suri 2019 Figure 4d; no printed value exists
+    cov_auc_fn     <- 0.1095; label("Log-odds of febrile neutropenia per ng*day/mL of MMAE AUC/time (1/(ng*day/mL))") # digitised from Suri 2019 Figure 4d; no printed value exists
+    cov_conmed_gcsf_fn <- -0.8917; label("Log-odds shift of febrile neutropenia with primary G-CSF prophylaxis (unitless)")   # digitised from Suri 2019 Figure 4d; no printed value exists
 
     addSd_prob_febrile_neutropenia <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_febrile_neutropenia <- b0_fn + e_auc_fn * AUC_BV_MMAE + e_conmed_gcsf_fn * CONMED_GCSF
+    logit_febrile_neutropenia <- b0_fn + cov_auc_fn * AUC_BV_MMAE + cov_conmed_gcsf_fn * CONMED_GCSF
     prob_febrile_neutropenia  <- expit(logit_febrile_neutropenia)
 
     prob_febrile_neutropenia ~ add(addSd_prob_febrile_neutropenia)

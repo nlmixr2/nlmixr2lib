@@ -13,10 +13,16 @@ example_models:
 - McKnite_2026_midazolam_crrt.R
 - OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
 - Tikiso_2023_linezolid.R
+- Isberner_2022_trametinib.R
 notes: PK-Sim and similar platforms compute this internally from lipophilicity and
   the red-cell composition rather than exposing it as an input; when extracting from
   such a paper, evaluate the platform's own stored formula rather than substituting
   a literature blood-to-plasma ratio, and check the implied B:P against the published
   value.
+former_names:
+- name: ep
+  now: kp_rbc
+  models: 5
+  step: short-names
 gloss: canonical red-cell to plasma concentration ratio
 section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

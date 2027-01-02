@@ -58,6 +58,7 @@ example_models:
 - Galileya_2023_isoniazid.R
 - Francis_2021_medroxyprogesterone.R
 - Sundell_2021_rifampicin.R
+- vanderLaan_2021_aminosalicylicAcid.R
 notes: 'Specific scope because the comparator regimen (LPV/r 4:1 in Tikiso 2021) is
   paper-defined; future ART population-PK models that test EFV-vs-other contrasts
   should extend the example list when the comparator matches, or register a finer-grained

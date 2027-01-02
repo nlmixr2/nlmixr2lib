@@ -62,7 +62,7 @@ residence times (see Assumptions).
 
 | Model | Parameter | Value | Source |
 |-------|-----------|-------|--------|
-| 1-cmt | `lfwb` (f') | 0.54e-3 | Table 3, f' x10^3 = 0.54 |
+| 1-cmt | `lkp_breath_water` (f') | 0.54e-3 | Table 3, f' x10^3 = 0.54 |
 | 1-cmt | `lkup` = 1/tau_uptake | 1/8.2 min | Table 3, tau_uptake = 8.2 min |
 | 1-cmt | `lkel` = 1/tau_decay | 1/7.7 min | Table 3, tau_decay = 7.7 min |
 | 1-cmt | `ltlag` (T0) | 4.4 min | Table 3, T0 = 4.4 min |
@@ -77,7 +77,7 @@ residence times (see Assumptions).
 |----------|--------|-------|
 | Breath concentration | `Cbreath`, `central` | ng/L |
 | Bathwater concentration | `WATER_CHLOROFORM` | ng/mL |
-| Breath:water ratio | `fwb` (f') | unitless (both media in ng/L) |
+| Breath:water ratio | `kp_breath_water` (f') | unitless (both media in ng/L) |
 | Uptake / decay rate | `kup`, `kel` | 1/min |
 | Lag time | `tlag` | min |
 
@@ -128,8 +128,8 @@ These compare the solved ODE to its own analytic solution, so the tolerances are
 tight.
 
 ```{r onecmt-checks}
-fwb <- 0.54e-3
-Css <- fwb * Cw * 1000 # equilibrium breath concentration (ng/L)
+kp_breath_water <- 0.54e-3
+Css <- kp_breath_water * Cw * 1000 # equilibrium breath concentration (ng/L)
 tlag <- 4.4
 tau_up <- 8.2
 tau_de <- 7.7
@@ -265,7 +265,7 @@ ggplot(sim2, aes(time, Cbreath)) +
   the lower-temperature f' and rate constants, which the paper does not tabulate.
 - **Unit convention for f'.** The breath assay is reported in ng/L and the
   bathwater concentration in ng/mL. The one-compartment model applies
-  `Css = fwb * WATER_CHLOROFORM * 1000`, with `fwb` the dimensionless breath:water
+  `Css = fwb * WATER_CHLOROFORM * 1000`, with `kp_breath_water` the dimensionless breath:water
   ratio taken with both media in ng/L (f' = 0.54e-3).
 - **Immersion and lag.** The model reads immersion off `WATER_CHLOROFORM > 0`
   (set the covariate to 0 on post-bath records), so no separate immersion flag

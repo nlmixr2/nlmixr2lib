@@ -70,7 +70,7 @@ sampled at 0, 0.5, 1, 2, 4, 6, 8, 10, 12, 24, 36, 48, 72, 96, 120, 144 and
 | `lcl` (CL1, S-irinotecan) | 29.7 L/h | Table 2; `$THETA(1)` |
 | `lvc_np` (V1 = V6) | 54.4 L | Table 2; `$PK` `V6 = V1` |
 | `lvp_np` (V2 = V7) | 287 L | Table 2; `$PK` `V7 = V2` |
-| `lq_np` (Q1 = Q4) | 6.45 L/h | Table 2; `$PK` `Q4 = Q1` |
+| `lq_nanoparticle` (Q1 = Q4) | 6.45 L/h | Table 2; `$PK` `Q4 = Q1` |
 | `lkrel` (k13) | 64.4 1/h | Table 2 |
 | `lvc`, `lvp`, `lvp2` (V3, V4, V5) | 68.6, 67.2, 127 L, fixed | Table 2 ('FIX'); Minichmayr 2021 |
 | `lq`, `lq2` (Q2, Q3) | 114, 9.89 L/h, fixed | Table 2 ('FIX'); Minichmayr 2021 |

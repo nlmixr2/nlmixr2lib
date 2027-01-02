@@ -60,7 +60,7 @@ Yates_2023_tgi_exponential <- function() {
 
     # ---- Tumor growth ----------------------------------------------------
     lrbase <- fixed(log(1))    ; label("Initial tumor volume V0 (L)")          # Figure 2 caption (V0 = 1); initial condition V(0) = V0
-    lp     <- fixed(log(0.005)); label("Exponential tumor growth rate k (1/day)")  # Figure 2 caption (k = 0.005)
+    lkgrow     <- fixed(log(0.005)); label("Exponential tumor growth rate k (1/day)")  # Figure 2 caption (k = 0.005)
 
     # ---- Sigmoidal Emax drug effect on the growth rate -------------------
     # dV/dt = V * (k - Emax * C^n / (EC50^n + C^n)).
@@ -80,7 +80,7 @@ Yates_2023_tgi_exponential <- function() {
     cl    <- exp(lcl)
     vc    <- exp(lvc)
     rbase <- exp(lrbase)
-    p     <- exp(lp)
+    kgrow     <- exp(lkgrow)
     emax  <- exp(lemax)
     ec50  <- exp(lec50)
     hill  <- exp(lhill)
@@ -96,6 +96,6 @@ Yates_2023_tgi_exponential <- function() {
     drugEffect <- emax * Cc^hill / (ec50^hill + Cc^hill)
 
     # Paper Eq. dV/dt = V * (k - Emax * C(t) / (EC50 + C(t))), p. 1595.
-    d/dt(tumor_vol) <- tumor_vol * (p - drugEffect)
+    d/dt(tumor_vol) <- tumor_vol * (kgrow - drugEffect)
   })
 }

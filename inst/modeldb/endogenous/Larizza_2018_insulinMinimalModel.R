@@ -118,7 +118,7 @@ Larizza_2018_insulinMinimalModel <- function() {
     # Held on the log scale per the canonical micro-constant convention; each is back-
     # transformed in model(). The log() sits inside fixed() so the marked-as-fixed quantity is
     # the linear-scale rate constant the paper reports.
-    lk01 <- fixed(log(0.0607)) ; label("C-peptide irreversible loss rate constant from the central compartment (1/min)") # Table 1 M0 'k01' = 0.061; Supporting Information 2 value 0.0607
+    lkel <- fixed(log(0.0607)) ; label("C-peptide irreversible loss rate constant from the central compartment (1/min)") # Table 1 M0 'k01' = 0.061; Supporting Information 2 value 0.0607
     lk12 <- fixed(log(0.0491)) ; label("C-peptide transfer rate constant from peripheral to central (1/min)") # Table 1 M0 'k12' = 0.049; Supporting Information 2 value 0.0491
     lk21 <- fixed(log(0.0503)) ; label("C-peptide transfer rate constant from central to peripheral (1/min)") # Table 1 M0 'k21' = 0.050; Supporting Information 2 value 0.0503
 
@@ -142,11 +142,11 @@ Larizza_2018_insulinMinimalModel <- function() {
     #
     # Paper symbols m and h are spelled msecr and gthresh here: single-character model
     # variables are collision-prone in rxode2 / R, and the longer names carry the role.
-    msecr <- 0.817 ; label("Beta-cell C-peptide release rate constant, paper symbol m (1/min)") # Table 2 MLE: m = 0.817 min^-1
-    alpha <- 0.061 ; label("Rate constant of the second-phase provisionary factor (1/min)") # Table 2 MLE: alpha = 0.061 min^-1
-    beta <- 9.790 ; label("Second-phase beta-cell responsivity to glucose above threshold (pmol/L/min/(mg/dL))") # Table 2 MLE: beta = 9.790
-    x0 <- 1.384 ; label("First-phase beta-cell C-peptide store released at t = 0 (pmol/L)") # Table 2 MLE: x0 = 1.384 pmol/l
-    gthresh <- 89.002 ; label("Plasma glucose threshold above which second-phase provision is stimulated, paper symbol h (mg/dL)") # Table 2 MLE: h = 89.002
+    k_secretion_cpeptide <- 0.817 ; label("Beta-cell C-peptide release rate constant, paper symbol m (1/min)") # Table 2 MLE: m = 0.817 min^-1
+    kout_provision <- 0.061 ; label("Rate constant of the second-phase provisionary factor (1/min)") # Table 2 MLE: alpha = 0.061 min^-1
+    responsivity_static_glucose <- 9.790 ; label("Second-phase beta-cell responsivity to glucose above threshold (pmol/L/min/(mg/dL))") # Table 2 MLE: beta = 9.790
+    rbase_betacell <- 1.384 ; label("First-phase beta-cell C-peptide store released at t = 0 (pmol/L)") # Table 2 MLE: x0 = 1.384 pmol/l
+    glucose_threshold <- 89.002 ; label("Plasma glucose threshold above which second-phase provision is stimulated, paper symbol h (mg/dL)") # Table 2 MLE: h = 89.002
 
     # ================= Residual error =================
     # Larizza 2018 Mathematical Models: 'The residual error model was supposed normally
@@ -161,14 +161,14 @@ Larizza_2018_insulinMinimalModel <- function() {
     # between rows, matching the source's own preprocessing.
     linear(GLU)
 
-    k01 <- exp(lk01)
+    kel <- exp(lkel)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
 
     # Insulin (and therefore C-peptide) secretion rate, Larizza 2018 Mathematical Models:
     # ISR(t) = m * X(t). Defined here because it is the input of the disposition subsystem
     # below; the state it reads, `betacell`, is declared in subsystem 2.
-    ISR <- msecr * betacell
+    ISR <- k_secretion_cpeptide * betacell
 
     # ---------------- Subsystem 1: C-peptide disposition ----------------
     # Larizza 2018 Mathematical Models, 'Glucose-insulin minimal model', first subsystem:
@@ -184,7 +184,7 @@ Larizza_2018_insulinMinimalModel <- function() {
     # baseline-subtracted plasma C-peptide, and the zero initial conditions are the basal
     # steady state. Because ISR is already volume-normalised, the central volume V predicted by
     # the companion regression models does not appear here.
-    d/dt(central) <- -(k01 + k21) * central + k12 * peripheral1 + ISR
+    d/dt(central) <- -(kel + k21) * central + k12 * peripheral1 + ISR
     d/dt(peripheral1) <- k21 * central - k12 * peripheral1
     central(0) <- 0
     peripheral1(0) <- 0
@@ -207,8 +207,8 @@ Larizza_2018_insulinMinimalModel <- function() {
     # 0 at or below it -- identical to the paper's branch and differentiable-free for the
     # solver in the same way.
     d/dt(betacell) <- -ISR + provision
-    d/dt(provision) <- -alpha * (provision - beta * (GLU - gthresh) * (GLU > gthresh))
-    betacell(0) <- x0
+    d/dt(provision) <- -kout_provision * (provision - responsivity_static_glucose * (GLU - glucose_threshold) * (GLU > glucose_threshold))
+    betacell(0) <- rbase_betacell
     provision(0) <- 0
 
     # ---------------- Beta-cell sensitivity indexes ----------------
@@ -223,7 +223,7 @@ Larizza_2018_insulinMinimalModel <- function() {
     # convention. deltaG is a property of the observed glucose profile rather than of the
     # model, so phi1 is reported per-subject in the vignette rather than as a model output;
     # phi2 needs no data and is emitted here.
-    phi2 <- beta
+    phi2 <- responsivity_static_glucose
 
     # ---------------- Observation ----------------
     # Baseline-subtracted plasma C-peptide concentration in pmol/L.

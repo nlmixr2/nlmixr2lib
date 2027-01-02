@@ -1,0 +1,661 @@
+---
+title: "Esomeprazole IV and oral PK in children 0-17 years (FDA 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Esomeprazole IV and oral PK in children 0-17 years (FDA 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, message = FALSE)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+The FDA Office of Clinical Pharmacology pediatric (PREA) review of the Nexium
+I.V. (esomeprazole sodium) efficacy supplement NDA 21-689 S017 (signed
+2011-04-05) summarises two population PK models of esomeprazole and its
+5-hydroxy and sulphone metabolites in children. Both were **fitted by the
+sponsor, AstraZeneca**. The FDA pharmacometrics reviewer re-ran the IV model,
+judged it acceptable "and does not require further refinement" (Section
+4.2.3.3), and used it unchanged for the FDA's own dosing simulations. The
+review closes the pediatric requirement set when NDA 21-689 was first approved
+on 2005-03-31; the parameters below come from the 2011 review.
+
+1. `FDA_2011_esomeprazole_iv` -- the IV model (Figure 4 and Table 3), fitted
+   to Study D9615C00021: children 0 to 17 years given IV esomeprazole once
+   daily for 4 days. The parent has a two-compartment disposition, and its
+   clearance has two arms: a CYP2C19 arm that forms the 5-hydroxy metabolite
+   and a CYP3A4 arm that forms the sulphone. Each metabolite is one
+   compartment, written as CL/fm and Vss/fm because the fraction metabolised
+   cannot be identified.
+2. `FDA_2011_esomeprazole_iv_oral` -- the joint IV and oral model (Table 5).
+   It keeps every disposition parameter of the IV model fixed and was fitted
+   to 117 children who took oral esomeprazole. It adds a Savic transit chain,
+   oral bioavailability that depends on postnatal age, and postnatal-age
+   effects on absorption and residual error. The sponsor used it to compare
+   IV and oral exposure (Table 6) and to select IV doses.
+
+```{r citation, echo = FALSE, results = "asis"}
+for (nm in c("FDA_2011_esomeprazole_iv", "FDA_2011_esomeprazole_iv_oral")) {
+  m <- rxode2::rxode(readModelDb(nm))
+  cat("* **", nm, "**: ", m$description, "\n\n", sep = "")
+}
+cat("* Citation: ", rxode2::rxode(readModelDb("FDA_2011_esomeprazole_iv"))$reference, "\n", sep = "")
+```
+
+Related library models: `FDA_2009_esomeprazole_reviewer`, an oral
+one-compartment model that the FDA reviewer fitted to infants in the 2009
+pediatric review of NDA 21-957, and the `FDA_2014_esomeprazole_*` models from
+the 2014 hepatic-impairment supplement of the same NDA. Earp et al. (J Pediatr
+Gastroenterol Nutr 2017;65:272) published a later pediatric esomeprazole
+analysis that also pools 65 adults. It is a different data set, so it is not
+the model packaged here.
+
+# Population
+
+The IV model was fitted to Study D9615C00021, a randomized, open-label,
+multinational study. It enrolled seven age and dose groups, and each child
+received a 3-minute IV injection once daily for 4 days. Samples were taken
+before the dose and up to 8.5 h after it on Day 4: 6 per child aged 0-11 years
+and 8 per child aged 12-17 years (review Section 2.3.1). The review's appendix
+plots subjects 1-50. Table 4 summarises 49 of them, from 2 days to 17.6 years
+of postnatal age and 2.4 to 76 kg; one outlier with a suspected wrong dose is
+excluded. The 0-1 month group is defined by a corrected (postmenstrual) age of
+32 to < 44 weeks.
+
+The oral part of the joint model was fitted to 117 children and 591 samples
+from SH-NEC-0002 (< 1 month post term), SH-NEC-0001 (1-24 months), D9614C00099
+(1-11 years) and D9614C00094 (12-17 years). The Study D9615C00021 data were
+not refitted; the IV-model parameters were carried over as fixed values.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure: 2-cmt parent; CYP2C19 arm forms the 5-hydroxy metabolite, CYP3A4 arm forms the sulphone | -- | Figure 4 (review p. 21) |
+| `lcl_3a4`, `lcl_2c19` | 2.55, 5.1 L/h/70 kg^0.75 | Table 3 (p. 22); Table 5 (p. 25), fixed |
+| `lvc`, `lq`, `lvp` | 2.65 L/70 kg, 27.3 L/h/70 kg^0.75, 12.8 L/70 kg | Table 3; Table 5, fixed |
+| `lcl_5oh`, `lvc_5oh` | 32.9 L/h/70 kg^0.75, 25.2 L/70 kg | Table 3; Table 5, fixed |
+| `lcl_sfn`, `lvc_sfn` | 3.53 L/h/70 kg^0.75, 22.5 L/70 kg | Table 3; Table 5, fixed |
+| Allometry: CL and Q with (WT/70)^0.75, volumes with WT/70 | fixed | p. 22 equation; Section 4.2.5.1 (p. 37) |
+| Maturation of CL/fm5-hyd: `1 / (1 + (PAGE / tmat50)^-hill)` | `tmat50` 41.6 weeks, `hill` 18.9 | Table 3 and equation on p. 22 |
+| IIV (%): CL3A4 79, CL2C19 57, CL/fm5-hyd 45, CL/fmsul 59, Vc 61, Q 52, Vp 36, metabolite volumes 56 (one shared term) | -- | Table 3 (footnote e); Table 5 |
+| Esomeprazole residual error (IV model): prop 0.19, add 0.01 umol/L, IIV 13% on both | -- | Table 3 |
+| Metabolite residual error: 5-hydroxy 0.08 / 0.01 umol/L; sulphone 0.11 / 0.03 umol/L | -- | Table 3; Table 5, fixed |
+| Molecular weight of esomeprazole, 345.4 g/mol | -- | Section 2.2.2 (p. 9) |
+| `lfdepot_pna0` 85.7%, `lfdepot_pna_kdes` 1.4%/day, `lfdepot_max` 99.6%, `lpna50` 1920 days | -- | Table 5 and footnote f; prose p. 24 |
+| `cov_pna_etalogitfdepot` -0.458, IIV on F 87.2% | -- | Table 5 and footnotes f, g |
+| `lmat` 0.151 h (fixed, = 1/ka) | -- | Table 5 footnote h |
+| `lmtt` 1.6 h (IIV 41%), `lntr` 8.43 (IIV 104%) | -- | Table 5 |
+| `cov_pna_mtt` -0.369, `cov_pna_ntr` 2.75 | -- | Table 5 and footnote g |
+| Esomeprazole residual error (joint model): prop 0.252, add 0.035 umol/L; `cov_pna_propSd` -0.307, `cov_pna_addSd` 1.5 | -- | Table 5 and footnote g |
+| Postnatal-age factor `log(PNA_days) / 6` | -- | Table 5 footnote g (see Assumptions) |
+
+# Typical-value checks
+
+The checks in this section solve the typical subject deterministically, so
+their assertions are exact and do not depend on random draws.
+
+```{r typical-setup}
+mod_iv <- rxode2::rxode(readModelDb("FDA_2011_esomeprazole_iv"))
+mod_po <- rxode2::rxode(readModelDb("FDA_2011_esomeprazole_iv_oral"))
+mod_iv_typ <- rxode2::zeroRe(mod_iv)
+mod_po_typ <- rxode2::zeroRe(mod_po)
+
+mw <- 345.4 # g/mol, review Section 2.2.2
+
+# One subject, one dose; observations on the parent's central state, which
+# returns Cc and the metabolite concentrations at every row
+one_dose <- function(cmt, amt, dur_h, wt, pna_days, obs_times, gest_weeks = 40) {
+  dose <- data.frame(
+    id = 1L, time = 0, evid = 1L, amt = amt, cmt = cmt,
+    rate = if (dur_h > 0) amt / dur_h else 0, dvid = NA_integer_
+  )
+  obs <- data.frame(
+    id = 1L, time = obs_times, evid = 0L, amt = 0, cmt = "central",
+    rate = 0, dvid = 1L
+  )
+  ev <- rbind(dose, obs)
+  ev$WT <- wt
+  ev$PNA <- pna_days / 30.4375
+  ev$PAGE <- gest_weeks + pna_days / 7
+  ev
+}
+```
+
+## Clearance by age group (Table 4)
+
+The review's Table 4 lists geometric means of the individual (Bayesian)
+estimates for each age and dose group. The typical clearance at the group's
+median weight is `(WT/70)^0.75 * (2.55 + 5.1)`, and the typical AUC over a
+dosing interval at steady state is the molar dose divided by that clearance.
+
+```{r table4}
+tab4 <- tibble::tribble(
+  ~group,              ~wt,  ~dose_mg_kg, ~dose_mg, ~cl_pub, ~auc_pub,
+  "0-1 month",         2.8,  0.50,        NA,       0.5,     7.5,
+  "1-11 months",       6.1,  1.00,        NA,       1.7,     10.5,
+  "1-5 years 10 mg",   16.8, NA,          10,       3.4,     7.9,
+  "6-11 years 10 mg",  30.0, NA,          10,       3.8,     6.9,
+  "6-11 years 20 mg",  32.8, NA,          20,       3.6,     14.4,
+  "12-17 years 20 mg", 58.0, NA,          20,       7.0,     8.1,
+  "12-17 years 40 mg", 52.4, NA,          40,       6.4,     17.6
+) |>
+  mutate(
+    dose = ifelse(is.na(dose_mg), dose_mg_kg * wt, dose_mg),
+    cl_typ = (wt / 70)^0.75 * (2.55 + 5.1),
+    auc_typ = dose / mw * 1000 / cl_typ,
+    pct_diff_auc = 100 * (auc_typ - auc_pub) / auc_pub
+  )
+
+# The packaged model gives the same clearance as the closed form
+sol <- rxode2::rxSolve(
+  mod_iv_typ,
+  one_dose("central", 10, 0.05, 30, 3000, c(0, 1)),
+  returnType = "data.frame"
+)
+stopifnot(abs(sol$cl[1] - (30 / 70)^0.75 * 7.65) < 1e-8)
+
+tab4 |>
+  select(group, wt, dose, cl_typ, cl_pub, auc_typ, auc_pub, pct_diff_auc) |>
+  mutate(across(where(is.numeric), ~ signif(.x, 3))) |>
+  rename(
+    "Group" = group, "Median WT (kg)" = wt, "Dose (mg)" = dose,
+    "Typical CL (L/h)" = cl_typ, "Table 4 CL (L/h)" = cl_pub,
+    "Typical AUCtau (umol*h/L)" = auc_typ, "Table 4 AUCtau (umol*h/L)" = auc_pub,
+    "AUC difference (%)" = pct_diff_auc
+  ) |>
+  knitr::kable(caption = "Typical clearance and AUCtau at each group's median weight and dose, against the geometric means of the individual estimates in Table 4.")
+
+stopifnot(
+  # A mis-transcribed clearance or a wrong molar conversion moves every
+  # group by the same factor
+  abs(median(tab4$pct_diff_auc)) < 15,
+  # Groups of 6-8 children: the geometric mean of their individual
+  # clearances departs from the typical value by up to about 40%
+  all(abs(tab4$pct_diff_auc) < 45)
+)
+```
+
+The adolescent and school-age groups agree within 8%. The three youngest
+groups differ by 20-40%, in both directions. These are geometric means of 6
+or 7 individual estimates in a model whose clearance IIV is 57-79%, and their
+clearances do not follow a single weight trend (Table 4 itself lists 0.17,
+0.26 and 0.24 L/h/kg for the three youngest groups).
+
+## Bioavailability by age (Table 6) and Tmax shift (p. 24)
+
+```{r table6-f}
+tab6 <- tibble::tribble(
+  ~group,              ~pna_days,          ~wt,  ~f_pub,
+  "0-1 month",         45,                 3.1,  46,
+  "1-11 months",       6.0 * 30.4375,      7.3,  15,
+  "1-5 years",         2.7 * 365.25,       16.8, 34,
+  "6-11 years 10 mg",  8.6 * 365.25,       30.0, 62,
+  "6-11 years 20 mg",  8.6 * 365.25,       31.3, 62,
+  "12-17 years 20 mg", 14.6 * 365.25,      57.1, 73,
+  "12-17 years 40 mg", 15.7 * 365.25,      60.7, 75
+)
+grid <- c(0, seq(0.05, 24, by = 0.05))
+typ_oral <- lapply(seq_len(nrow(tab6)), function(i) {
+  s <- rxode2::rxSolve(
+    mod_po_typ,
+    one_dose("depot", 10, 0, tab6$wt[i], tab6$pna_days[i], grid),
+    returnType = "data.frame"
+  )
+  cl <- (tab6$wt[i] / 70)^0.75 * 7.65
+  auc <- sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+  # AUC beyond 24 h by the terminal log-linear tail of the last 4 h
+  last <- s[s$time >= 20, ]
+  lz <- -coef(lm(log(Cc) ~ time, data = last))[[2]]
+  auc_inf <- auc + tail(s$Cc, 1) / lz
+  data.frame(
+    f_model = 100 * s$fdepot[1],
+    tmax = s$time[which.max(s$Cc)],
+    mass_balance = auc_inf * cl / (s$fdepot[1] * 10 / mw * 1000)
+  )
+})
+tab6 <- bind_cols(tab6, bind_rows(typ_oral))
+
+tab6 |>
+  mutate(pna_days = round(pna_days), across(c(f_model, tmax, mass_balance), ~ round(.x, 3))) |>
+  rename(
+    "Group" = group, "Median PNA (days)" = pna_days, "Median WT (kg)" = wt,
+    "Table 6 F (%)" = f_pub, "Typical F (%)" = f_model, "Typical Tmax (h)" = tmax,
+    "AUCinf * CL / (F * Dose)" = mass_balance
+  ) |>
+  knitr::kable(caption = "Typical oral bioavailability at each group's median postnatal age against Table 6, with the typical Tmax and an oral mass-balance check.")
+
+stopifnot(
+  # Deterministic: the reconstructed F(PNA) against the printed values
+  all(abs(tab6$f_model - tab6$f_pub) < 3),
+  # The transit input delivers exactly F * dose (no lost or doubled dose)
+  all(abs(tab6$mass_balance - 1) < 0.01),
+  # Tmax falls with age, from about 2 h to about 1.5 h (review p. 24)
+  tab6$tmax[1] > tab6$tmax[nrow(tab6)],
+  tab6$tmax[1] > 1.8, tab6$tmax[nrow(tab6)] < 1.9
+)
+```
+
+The review's text also gives a bioavailability of about 15% at the minimum
+(7.5 months) and 77% at 17.9 years:
+
+```{r f-curve, fig.cap = "Typical oral bioavailability against postnatal age (reconstructed form). Points: Table 6 values at each group's median age."}
+f_typ <- function(pna_days) {
+  0.857 * exp(-0.014 * pna_days) + 0.996 * pna_days / (pna_days + 1920)
+}
+c(at_7.5_months = f_typ(7.5 * 30.4375), at_17.9_years = f_typ(17.9 * 365.25))
+stopifnot(
+  abs(f_typ(7.5 * 30.4375) - 0.15) < 0.02,
+  abs(f_typ(17.9 * 365.25) - 0.77) < 0.01
+)
+curve_df <- data.frame(pna_days = exp(seq(log(2), log(18 * 365.25), length.out = 200)))
+curve_df$f <- 100 * f_typ(curve_df$pna_days)
+ggplot(curve_df, aes(pna_days / 365.25, f)) +
+  geom_line() +
+  geom_point(data = tab6, aes(pna_days / 365.25, f_pub)) +
+  scale_x_log10() +
+  labs(x = "Postnatal age (years, log scale)", y = "Oral bioavailability (%)")
+```
+
+## Infusion duration and Cmax (Table 7)
+
+Table 7 gives the sponsor's predicted Cmax 45 seconds after the end of a
+3-minute injection and of 10-, 20- and 30-minute infusions, together with the
+percentage reduction against the injection. The reduction depends almost only
+on the distribution kinetics (Vc, Q, Vp) and on weight, so the typical subject
+at each group's Table 4 median weight is a structural check.
+
+```{r table7}
+tab7 <- tibble::tribble(
+  ~group,              ~wt,  ~dose,      ~d10, ~d20, ~d30,
+  "0-1 month",         2.8,  0.5 * 2.8,  49,   66,   72,
+  "1-11 months",       6.1,  1.0 * 6.1,  45,   62,   70,
+  "1-5 years 10 mg",   16.8, 10,         40,   58,   66,
+  "6-11 years 10 mg",  30.0, 10,         41,   60,   67,
+  "6-11 years 20 mg",  32.8, 20,         37,   54,   61,
+  "12-17 years 20 mg", 58.0, 20,         42,   61,   68,
+  "12-17 years 40 mg", 52.4, 40,         44,   61,   68
+)
+cmax45 <- function(dose, wt, dur_min) {
+  dur <- dur_min / 60
+  s <- rxode2::rxSolve(
+    mod_iv_typ,
+    one_dose("central", dose, dur, wt, 3000, dur + 0.75 / 60),
+    returnType = "data.frame"
+  )
+  s$Cc[1]
+}
+red <- tab7 |>
+  rowwise() |>
+  mutate(
+    c3 = cmax45(dose, wt, 3),
+    m10 = 100 * (c3 - cmax45(dose, wt, 10)) / c3,
+    m20 = 100 * (c3 - cmax45(dose, wt, 20)) / c3,
+    m30 = 100 * (c3 - cmax45(dose, wt, 30)) / c3
+  ) |>
+  ungroup()
+red |>
+  transmute(
+    group,
+    `10 min (model)` = round(m10), `10 min (Table 7)` = d10,
+    `20 min (model)` = round(m20), `20 min (Table 7)` = d20,
+    `30 min (model)` = round(m30), `30 min (Table 7)` = d30
+  ) |>
+  rename("Group" = group) |>
+  knitr::kable(caption = "Reduction (%) of the concentration 45 s after the end of administration against the 3-minute injection: typical subject against the Table 7 group means.")
+stopifnot(
+  all(abs(red$m10 - red$d10) < 8),
+  all(abs(red$m20 - red$d20) < 8),
+  all(abs(red$m30 - red$d30) < 8)
+)
+```
+
+# Virtual cohort and simulation
+
+Each Table 6 age and dose group gets 50 virtual children. Postnatal age is
+drawn uniformly within the group's printed range. Weight is log-normal around
+the group's median with a 20% CV (the review prints no weight ranges for this
+cohort). Doses are the group's mean mg/kg dose for the two infant groups and a
+flat dose otherwise. Every child is assumed born at term (40 weeks), so
+postmenstrual age is 40 weeks plus postnatal age. Each child receives the same
+dose once daily for 4 days, either as a 3-minute IV injection or orally, and
+the model is solved with its random effects.
+
+```{r cohort}
+rxode2::rxSetSeed(20110405)
+n_per_group <- 50
+groups <- tibble::tribble(
+  ~group,              ~age_lo_d,       ~age_hi_d,        ~wt_med, ~mg_kg, ~mg,
+  "0-1 month",         2,               112,              3.1,     0.51,   NA,
+  "1-11 months",       1.39 * 30.4375,  8.79 * 30.4375,   7.3,     0.95,   NA,
+  "1-5 years",         1.15 * 365.25,   5.16 * 365.25,    16.8,    NA,     10,
+  "6-11 years 10 mg",  6.18 * 365.25,   11.95 * 365.25,   30.0,    NA,     10,
+  "6-11 years 20 mg",  6.10 * 365.25,   11.95 * 365.25,   31.3,    NA,     20,
+  "12-17 years 20 mg", 12.04 * 365.25,  17.58 * 365.25,   57.1,    NA,     20,
+  "12-17 years 40 mg", 12.45 * 365.25,  17.74 * 365.25,   60.7,    NA,     40
+)
+cohort <- groups[rep(seq_len(nrow(groups)), each = n_per_group), ] |>
+  mutate(
+    id = row_number(),
+    pna_days = runif(n(), age_lo_d, age_hi_d),
+    WT = wt_med * exp(rnorm(n(), 0, sqrt(log(1 + 0.2^2)))),
+    dose = ifelse(is.na(mg), mg_kg * WT, mg),
+    PNA = pna_days / 30.4375,
+    PAGE = 40 + pna_days / 7
+  )
+
+obs_day4 <- 72 + c(0, 0.05, 0.05 + 5 / 60, seq(0.25, 24, by = 0.25))
+make_events <- function(route) {
+  dose <- cohort |>
+    transmute(
+      id, time = 0, evid = 1L, amt = dose, ii = 24, addl = 3L,
+      cmt = ifelse(route == "IV", "central", "depot"),
+      rate = ifelse(route == "IV", dose / 0.05, 0), dvid = NA_integer_
+    )
+  obs <- tidyr::expand_grid(id = cohort$id, time = obs_day4) |>
+    mutate(evid = 0L, amt = 0, ii = 0, addl = 0L, cmt = "central", rate = 0, dvid = 1L)
+  bind_rows(dose, obs) |>
+    left_join(select(cohort, id, WT, PNA, PAGE), by = "id") |>
+    arrange(id, time, desc(evid))
+}
+sim <- bind_rows(
+  rxode2::rxSolve(mod_po, make_events("IV"), returnType = "data.frame") |> mutate(route = "IV"),
+  rxode2::rxSolve(mod_po, make_events("Oral"), returnType = "data.frame") |> mutate(route = "Oral")
+) |>
+  left_join(select(cohort, id, group), by = "id")
+
+stopifnot(
+  !anyNA(sim$Cc), !anyNA(sim$Cc_5oh), !anyNA(sim$Cc_sfn),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+```
+
+```{r profiles, fig.height = 6, fig.cap = "Simulated Day-4 esomeprazole profiles (median and 5th-95th percentiles) by group after IV (3-minute injection) and oral dosing."}
+sim |>
+  group_by(route, group, time) |>
+  summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time - 72, med, colour = route, fill = route)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~group, scales = "free_y") +
+  labs(x = "Time after the Day-4 dose (h)", y = "Esomeprazole (umol/L)")
+```
+
+```{r metabolites, fig.cap = "Simulated Day-4 metabolite profiles (median) after IV dosing. The 5-hydroxy clearance is lowest in the neonates because of its postmenstrual-age maturation."}
+sim |>
+  filter(route == "IV") |>
+  select(group, time, Cc_5oh, Cc_sfn) |>
+  pivot_longer(c(Cc_5oh, Cc_sfn), names_to = "analyte", values_to = "conc") |>
+  group_by(group, analyte, time) |>
+  summarise(med = median(conc), .groups = "drop") |>
+  mutate(analyte = recode(analyte, Cc_5oh = "5-hydroxy", Cc_sfn = "sulphone")) |>
+  ggplot(aes(time - 72, med, colour = group)) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Time after the Day-4 dose (h)", y = "Concentration / fm (umol/L)")
+```
+
+# NCA at steady state (PKNCA)
+
+```{r pknca}
+nca_in <- sim |>
+  mutate(treatment = paste(route, group, sep = ": "), time = time - 72) |>
+  select(id, treatment, time, Cc) |>
+  # Neonates clear esomeprazole within hours, so the late Day-4 samples fall
+  # to solver-noise levels (about 1e-9 umol/L, either sign); drop the
+  # post-peak tail below 1e-6 of each child's peak
+  group_by(treatment, id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+nca_dose <- cohort |>
+  select(id, dose, group) |>
+  tidyr::expand_grid(route = c("IV", "Oral")) |>
+  mutate(treatment = paste(route, group, sep = ": "), time = 0) |>
+  select(id, treatment, time, dose)
+# Each subject was simulated once per route: keep the ids distinct by route
+nca_in <- nca_in |> mutate(id = paste(id, sub(":.*", "", treatment)))
+nca_dose <- nca_dose |> mutate(id = paste(id, sub(":.*", "", treatment)))
+
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc ~ time | treatment + id,
+                             concu = "umol/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(nca_dose, dose ~ time | treatment + id,
+                             doseu = "mg", route = "extravascular")
+# AUC over the whole interval; Cmax from 5 minutes after the end of the
+# injection, the time Table 6 uses for its IV Cmax (an oral peak comes later)
+intervals <- data.frame(
+  start = c(0, 0.05 + 5 / 60), end = 24,
+  auclast = c(TRUE, FALSE), cmax = c(FALSE, TRUE)
+)
+# Linear trapezoids on a 15-minute grid: the absorption phase starts from
+# solver-noise concentrations of either sign (about 1e-12 umol/L), where the
+# log-down rule is undefined
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = intervals, options = list(auc.method = "linear")
+))
+```
+
+Table 6 reports geometric means of model-predicted individual values for the
+oral patients. Its IV Cmax is the concentration 5 minutes after the end of the
+injection. Oral data carry almost no information about Vc, Q and Vp, so those
+patients' individual estimates of the distribution parameters sit near the
+typical values. The simulated cohort, by contrast, draws the full IIV on Vc
+(61%) and Q (52%), which speeds up the early fall after an injection in many
+children and lowers the geometric-mean IV Cmax. The IV Cmax rows are therefore
+shown but not asserted; the typical-value check in the next section covers them.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,                    ~cmax, ~auclast,
+  "IV: 0-1 month",               5.3,   5.5,
+  "Oral: 0-1 month",             0.9,   2.6,
+  "IV: 1-11 months",             11.9,  13.0,
+  "Oral: 1-11 months",           0.7,   2.0,
+  "IV: 1-5 years",               10.1,  11.2,
+  "Oral: 1-5 years",             1.7,   3.8,
+  "IV: 6-11 years 10 mg",        5.8,   6.5,
+  "Oral: 6-11 years 10 mg",      1.8,   4.0,
+  "IV: 6-11 years 20 mg",        11.2,  12.6,
+  "Oral: 6-11 years 20 mg",      3.4,   7.8,
+  "IV: 12-17 years 20 mg",       7.0,   7.9,
+  "Oral: 12-17 years 20 mg",     2.6,   5.9,
+  "IV: 12-17 years 40 mg",       13.4,  15.3,
+  "Oral: 12-17 years 40 mg",     5.1,   11.4
+)
+# Geometric means per group, the statistic Table 6 reports
+sim_gm <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(gm = exp(mean(log(PPORRES))), .groups = "drop")
+stopifnot(!anyNA(sim_gm$gm))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = c("cmax", "auclast"),
+  units = c(cmax = "umol/L", auclast = "umol*h/L"),
+  tolerance_pct = 30
+)
+knitr::kable(cmp, caption = "Simulated cohort (50 children per group) against Table 6 (geometric means of individual predictions). * differs by more than 30%.")
+
+chk <- sim_gm |>
+  mutate(treatment = as.character(treatment)) |>
+  inner_join(
+    pivot_longer(published, c(cmax, auclast), names_to = "PPTESTCD", values_to = "pub"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  mutate(pct_diff = 100 * (gm - pub) / pub)
+asserted <- chk |> filter(!(PPTESTCD == "cmax" & startsWith(treatment, "IV")))
+stopifnot(
+  nrow(chk) == 28,
+  # Centre: a wrong clearance, F or unit shifts every group together
+  abs(median(asserted$pct_diff[asserted$PPTESTCD == "auclast"])) < 15,
+  abs(median(asserted$pct_diff[asserted$PPTESTCD == "cmax"])) < 25,
+  # Envelope across groups, robust to which children land in the tails
+  quantile(abs(asserted$pct_diff), 0.9) < 40
+)
+chk |>
+  select(treatment, PPTESTCD, gm, pub, pct_diff) |>
+  mutate(gm = signif(gm, 3), pct_diff = round(pct_diff)) |>
+  rename("Group" = treatment, "Parameter" = PPTESTCD, "Simulated geometric mean" = gm,
+         "Table 6" = pub, "Difference (%)" = pct_diff) |>
+  knitr::kable(caption = "Simulated geometric means against Table 6.")
+```
+
+```{r ratio}
+# Oral / IV AUC ratio per group, the quantity the sponsor's dose matching uses
+ratio <- chk |>
+  filter(PPTESTCD == "auclast") |>
+  mutate(route = sub(":.*", "", treatment), group = sub("^[^:]*: ", "", treatment)) |>
+  select(group, route, gm, pub) |>
+  pivot_wider(names_from = route, values_from = c(gm, pub)) |>
+  mutate(sim_ratio = gm_Oral / gm_IV, pub_ratio = pub_Oral / pub_IV)
+ratio |>
+  transmute(Group = group, `Simulated oral/IV` = round(sim_ratio, 2), `Table 6 oral/IV` = round(pub_ratio, 2)) |>
+  knitr::kable(caption = "Oral to IV AUC ratio by group.")
+stopifnot(abs(median(ratio$sim_ratio - ratio$pub_ratio)) < 0.1)
+```
+
+## Table 6 for the typical child
+
+Solving the typical child of each group (median weight and age, mean dose)
+reproduces Table 6 closely for both routes, including the IV Cmax 5 minutes
+after the injection. The typical AUCs run about 10% above the Table 6
+geometric means, as expected: total clearance is the sum of two log-normal
+arms, and the geometric mean of a sum exceeds the sum of the typical values.
+
+```{r table6-typical}
+t6 <- tab6 |>
+  select(group, pna_days, wt) |>
+  mutate(
+    dose = c(0.51 * 3.1, 0.95 * 7.3, 10, 10, 20, 20, 40),
+    iv_cmax_pub = c(5.3, 11.9, 10.1, 5.8, 11.2, 7.0, 13.4),
+    iv_auc_pub = c(5.5, 13.0, 11.2, 6.5, 12.6, 7.9, 15.3),
+    po_cmax_pub = c(0.9, 0.7, 1.7, 1.8, 3.4, 2.6, 5.1),
+    po_auc_pub = c(2.6, 2.0, 3.8, 4.0, 7.8, 5.9, 11.4)
+  )
+fine_grid <- sort(unique(c(0.05, 0.05 + 5 / 60, seq(0, 24, by = 0.01))))
+trap <- function(s) sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+typ6 <- lapply(seq_len(nrow(t6)), function(i) {
+  iv <- rxode2::rxSolve(
+    mod_po_typ,
+    one_dose("central", t6$dose[i], 0.05, t6$wt[i], t6$pna_days[i], fine_grid),
+    returnType = "data.frame"
+  )
+  po <- rxode2::rxSolve(
+    mod_po_typ,
+    one_dose("depot", t6$dose[i], 0, t6$wt[i], t6$pna_days[i], fine_grid),
+    returnType = "data.frame"
+  )
+  data.frame(
+    iv_cmax = iv$Cc[abs(iv$time - (0.05 + 5 / 60)) < 1e-9][1],
+    iv_auc = trap(iv),
+    po_cmax = max(po$Cc),
+    po_auc = trap(po)
+  )
+})
+t6 <- bind_cols(t6, bind_rows(typ6))
+t6_long <- bind_rows(lapply(c("iv_cmax", "iv_auc", "po_cmax", "po_auc"), function(m) {
+  data.frame(group = t6$group, metric = m, model = t6[[m]], published = t6[[paste0(m, "_pub")]])
+})) |>
+  mutate(pct_diff = 100 * (model - published) / published)
+t6_long |>
+  mutate(model = signif(model, 3), pct_diff = round(pct_diff)) |>
+  rename("Group" = group, "Metric" = metric, "Typical child" = model,
+         "Table 6" = published, "Difference (%)" = pct_diff) |>
+  knitr::kable(caption = "Typical-child IV and oral Cmax (umol/L) and AUC0-24 (umol*h/L) against Table 6.")
+stopifnot(
+  !anyNA(t6_long$model),
+  abs(median(t6_long$pct_diff)) < 10,
+  all(abs(t6_long$pct_diff[startsWith(t6_long$metric, "iv")]) < 15)
+)
+```
+
+# Assumptions and deviations
+
+- **Year in the name.** The parameters come from the 2011 review of S017
+  (signed 2011-04-05), so the files are named `FDA_2011_*`. That review closes
+  the pediatric requirement of the original 2005-03-31 approval of NDA 21-689,
+  and the `reference` field records both.
+- **Which clearance matures.** Tables 3 and 5 put the maturation function on
+  the 5-hydroxy metabolite clearance ("Maturation half-life CL/fm5-hyd", and
+  footnote a). The reviewer's prose under Table 3 says the model improved
+  with maturation "for only the sulphone metabolite". The maintainers follow
+  the two tables, which reproduce the sponsor's report. Parent esomeprazole
+  is not affected either way.
+- **Age scale of the maturation function.** The equation on p. 22 writes
+  "age" with a half-maturation value of 41.6 "(w)" and a Hill coefficient of
+  18.9. That is only physiological as postmenstrual age in weeks: on postnatal
+  weeks the factor would be below 0.001 throughout the first six months. The
+  review uses corrected (postmenstrual) age for its neonatal group, so the
+  model uses `PAGE` in weeks. The virtual cohort assumes term birth.
+- **IIV scale.** The review prints IIV as "%" (Section 2.3.5.2 calls it "%CV").
+  The model reads it as `100 * sqrt(omega^2)`, so `omega^2 = (IIV/100)^2`.
+  This is the reading the library uses for the sponsor's other esomeprazole
+  models of the same NDA (`FDA_2014_esomeprazole_*`), where the review's
+  prediction intervals confirmed it. The alternative, `log(1 + CV^2)`, would
+  give smaller variances (for example 0.49 instead of 0.62 for the CYP3A4
+  arm).
+- **Shared metabolite-volume eta.** Footnote e: "A single IIV term was
+  estimated for Vss/fm5-hyd and Vss/fmsul". One eta, `etalvc_5oh`, scales both
+  volumes.
+- **Residual error.** The values are read as standard deviations, combined as
+  `sqrt(add^2 + (prop * f)^2)` (`combined2`). The IV model's 13% IIV on the
+  esomeprazole residual is one eta: it is printed on both rows with one
+  bootstrap %RSE (81.0%). It multiplies both SDs, which is the NONMEM
+  `W * exp(eta)` idiom. Table 5 marks it "NE", so the joint model has no such
+  eta.
+- **Metabolite amounts.** The metabolite states hold amount divided by the
+  fraction metabolised (umol / fm), formed at clearance x parent
+  concentration. Their concentrations are therefore concentration / fm, the
+  only quantity the CL/fm, Vss/fm parameterisation identifies. The parent is
+  dosed in mg and converted to umol/L with 345.4 g/mol.
+- **Oral bioavailability: functional form reconstructed.** The review prints
+  the parameters and a verbal description (footnote f and p. 24): F declines
+  from 85.7% at birth at 1.4% per day, then matures with a half-time of 1920
+  days towards 99.6%. It does not print the equation. The maintainers use
+  `F = 0.857 * exp(-0.014 * PNA) + 0.996 * PNA / (PNA + 1920)`, with PNA in
+  days. This reproduces all seven Table 6 group values within 2 percentage
+  points, gives 14% at 7.5 months against the "approximately 15%" minimum the
+  review places there, and 77% at 17.9 years, without any tuning. The same form also gives 16% at 1 year, against the review's
+  "15% at 1 year of age".
+- **Postnatal-age factor: reconstructed.** Footnote g is cut off at the page
+  margin and reads `log(PNA/6)^theta`, "where PNA = postnatal age (days)
+  normalized to the log of the mean PNA". As printed it is undefined below 6
+  days, yet the fitted data start at 2 days. The model uses
+  `(log(PNA_days) / 6)^theta`, where 6 is the log of the mean postnatal age
+  (about 400 days). This form reproduces the review's statement that Tmax
+  moves from about 2 h in the youngest group to about 1.5 h in the oldest. The
+  factor is undefined at or below 1 day of postnatal age.
+- **IIV on F.** Table 5 gives an IIV of 87.2% on F, and footnote f says this
+  IIV "was a function of postnatal age". The model puts the eta on the logit
+  of F, which keeps F in (0, 1), with SD `0.872 * (log(PNA_days)/6)^-0.458`.
+  The review does not print the scale of this eta (logit, log or linear). The
+  logit-scale eta has no fixed effect of its own, because its typical value is
+  the age function above; this is why the convention check warns about
+  `etalogitfdepot`.
+- **Transit chain.** Savic form, `ktr = (n + 1) / MTT`, into an absorption
+  compartment emptied by `ka = 1 / MAbsT` (footnote h). MTT and n carry the
+  postnatal-age factor: `MTT = 1.6 * factor^-0.369` and `n = 8.43 *
+  factor^2.75`, each with log-normal IIV. The chain follows the most recent
+  oral dose; with MTT near 2 h and once-daily dosing, the earlier doses have
+  left it.
+- **Dose-matching simulations not packaged.** The FDA reviewer's own dosing
+  simulations (body-weight cut-offs and infusion durations, Section 4.2.4)
+  reuse the sponsor's IV model unchanged. They add no new model.
+- **Earp 2017.** The related publication pools 65 adults with these
+  children. Its estimates were not compared, because it is a different data
+  set.

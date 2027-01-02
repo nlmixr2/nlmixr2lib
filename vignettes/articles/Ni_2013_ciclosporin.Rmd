@@ -66,10 +66,10 @@ table below collects them in one place for review.
 | `lka` (Ka)           | fixed(log(0.68)) (1/h) | Ni 2013 Results paragraph 1; Table 2 'Ka (Fixed)' |
 | `lvc` (V/F at 70 kg) | log(178) (L)           | Ni 2013 Table 2 theta1 |
 | `lcl` (CL/F intercept at 70 kg, CREA=0, no stanozolol) | log(31.5) (L/h) | Ni 2013 Table 2 theta2 |
-| `e_wt_cl` (allometric CL exponent) | fixed(0.75) | Ni 2013 Methods 'Covariate analysis'; Table 2 equation |
-| `e_wt_vc` (allometric V exponent)  | fixed(1.0)  | Ni 2013 Methods 'Covariate analysis'; Table 2 equation |
-| `e_creat_cl` (slope on CREAT/44 in RF)  | 0.0821 | Ni 2013 Table 2 theta3 |
-| `e_conmed_stanozolol_cl` (F_comedication ratio) | 0.83 | Ni 2013 Table 2 'F comedication' |
+| `cov_wt_cl` (allometric CL exponent) | fixed(0.75) | Ni 2013 Methods 'Covariate analysis'; Table 2 equation |
+| `cov_wt_vc` (allometric V exponent)  | fixed(1.0)  | Ni 2013 Methods 'Covariate analysis'; Table 2 equation |
+| `cov_creat_cl` (slope on CREAT/44 in RF)  | 0.0821 | Ni 2013 Table 2 theta3 |
+| `cov_conmed_stanozolol_cl` (F_comedication ratio) | 0.83 | Ni 2013 Table 2 'F comedication' |
 | IIV Ka (58.5% CV)     | omega^2 = log(0.585^2 + 1) = 0.29433 | Ni 2013 Table 2 IIV Ka |
 | IIV CL/F (12.8% CV)   | omega^2 = log(0.128^2 + 1) = 0.01625 | Ni 2013 Table 2 IIV CL/F |
 | Residual proportional | 22.4% (propSd = 0.224)               | Ni 2013 Table 2 |

@@ -180,17 +180,16 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     "don_urine"
   )
   paper_specific_parameters <- c(
-    "dint",
-    "fudon",
+    "diameter_intestine",
     "k_ileum_large_intestine",
     "k_jejunum_ileum",
     "kffrac",
     "kmbsep",
-    "l1",
-    "l2",
-    "l3",
+    "length_jejunum",
+    "length_ileum",
+    "length_colon",
     "mwbsep",
-    "vlm"
+    "sf_bile_acid_pool"
   )
 
   # DON enters don_stomach as three daily meal boluses; the gall-bladder GCDCA
@@ -299,7 +298,7 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     label("BSEP protein abundance; hepatocytes; reference individual (pmol/(10^6 cells))") # S3, deterministic aBSEP = 0.839 (Burt 2016)
     mwbsep <- fixed(140000)
     label("BSEP molecular weight (g/mol)") # S3, 140 kDa
-    hep <- fixed(99)
+    hepatocellularity <- fixed(99)
     label("Hepatocellularity; hepatocytes, liver (10^6 cells/g)") # S3, Hep (Barter 2007)
     liver_g_per_kg <- fixed(20)
     label("Liver weight per kg body weight (g/kg)") # S3, WL = 20 * BW (Soars 2002)
@@ -309,7 +308,7 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     label("Fasting systemic plasma GCDCA concentration; before sens scaling (umol/L)") # S3, CBfs (Garcia-Canaveras 2012)
     gdose0 <- fixed(3020)
     label("Gall-bladder GCDCA content at start; before sens scaling (umol)") # S3, Gdose = 3020 (Sips 2018)
-    sens <- fixed(1)
+    sf_bile_acid_pool <- fixed(1)
     label("Empirical individual GCDCA-pool scaling factor (unitless)") # S3, sens (reference individual = 1)
 
     # =====================================================================
@@ -333,7 +332,7 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # =====================================================================
     bpr_don <- fixed(0.6523)
     label("DON blood:plasma ratio (unitless)") # S3, RDON = 0.6523
-    fudon <- fixed(0.862)
+    fu_plasma_don <- fixed(0.862)
     label("DON fraction unbound in plasma (unitless)") # S3, FuDON = 0.862
     pc_liver_numerator_don <- fixed(0.76)
     label("DON liver:blood partition numerator (unitless)") # S3, PLDON = 0.76 / RDON (Table S1 1.17)
@@ -351,13 +350,13 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # =====================================================================
     papp_donc <- fixed(1.2883)
     label("DON in vivo apparent permeability coefficient (10^-4 cm/s)") # S3, PappDONc = 1.2883
-    dint <- fixed(0.5)
+    diameter_intestine <- fixed(0.5)
     label("Average diameter of small / large intestine (dm)") # S3, D = 0.5 {dm}
-    l1 <- fixed(30.0)
+    length_jejunum <- fixed(30.0)
     label("Length of jejunum (dm)") # S3, L1 = 30 {dm}
-    l2 <- fixed(30.0)
+    length_ileum <- fixed(30.0)
     label("Length of ileum (dm)") # S3, L2 = 30 {dm}
-    l3 <- fixed(18.7)
+    length_colon <- fixed(18.7)
     label("Length of large intestine (dm)") # S3, L3 = 18.7 {dm}
     kst <- fixed(1.99)
     label("Stomach emptying rate (1/h)") # S3, ksto = 1.99
@@ -371,7 +370,7 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # =====================================================================
     clint_donc <- fixed(0.008)
     label("Unscaled hepatic intrinsic clearance; per mg microsomal protein (mL/min/mg)") # S3, CLintDONc = 0.008 (Faeste 2018)
-    vlm <- fixed(32)
+    mppgl <- fixed(32)
     label("Hepatic microsomal protein yield per gram liver (mg/g)") # S3, VLM = 32 (Barter 2007)
     gfr <- fixed(1.8)
     label("Glomerular filtration rate per kg body weight (mL/min/kg)") # S3, GFR = 1.8 (Walton 2004)
@@ -418,26 +417,26 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # luminal volumes / surface areas from intestinal geometry.
     # =====================================================================
     PappDON <- papp_donc / 10000 * 3600 / 10 # dm/h
-    Vin1 <- 3.14 * (dint / 2) * (dint / 2) * l1
-    SAin1 <- 3.14 * dint * l1
+    Vin1 <- 3.14 * (diameter_intestine / 2) * (diameter_intestine / 2) * length_jejunum
+    SAin1 <- 3.14 * diameter_intestine * length_jejunum
     kab1 <- PappDON * SAin1 / Vin1
-    Vin2 <- 3.14 * (dint / 2) * (dint / 2) * l2
-    SAin2 <- 3.14 * dint * l2
+    Vin2 <- 3.14 * (diameter_intestine / 2) * (diameter_intestine / 2) * length_ileum
+    SAin2 <- 3.14 * diameter_intestine * length_ileum
     kab2 <- PappDON * SAin2 / Vin2
-    SAin3 <- 3.14 * dint * l3
+    SAin3 <- 3.14 * diameter_intestine * length_colon
     kab3 <- PappDON * SAin3 / v_colon_lumen
 
     # =====================================================================
     # Sens-scaled pool quantities and BSEP Vmax IVIVE (S3). CLint and renal
     # GF for DON.
     # =====================================================================
-    CBfs <- cbfs0 * sens # fasting plasma GCDCA (umol/L)
-    Gdose <- gdose0 * sens # gall-bladder GCDCA content at start (umol)
+    CBfs <- cbfs0 * sf_bile_acid_pool # fasting plasma GCDCA (umol/L)
+    Gdose <- gdose0 * sf_bile_acid_pool # gall-bladder GCDCA content at start (umol)
     WL <- liver_g_per_kg * bw # liver weight (g)
-    SF <- absep * mwbsep * hep * WL * 60 * 1e-9 # mg BSEP / entire liver
+    SF <- absep * mwbsep * hepatocellularity * WL * 60 * 1e-9 # mg BSEP / entire liver
     VmaxBSEP <- vmax_bsepc * SF # umol/h/entire liver
 
-    CLintDON <- clint_donc * vlm * (fvol_liver * 1000) * bw * 60 / 1000 # L/h
+    CLintDON <- clint_donc * mppgl * (fvol_liver * 1000) * bw * 60 / 1000 # L/h
     GF <- gfr / 1000 * bw * 60 # L/h
 
     # =====================================================================
@@ -542,9 +541,9 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     d/dt(don_rapid) <- QR * (CBDON - CVRDON)
     d/dt(don_slow) <- QS * (CBDON - CVSDON)
     d/dt(don_blood) <- (QL + QI) * CVLDON + QF * CVFDON + QS * CVSDON +
-      QR * CVRDON - QC * CBDON - GF * CBDON * fudon
+      QR * CVRDON - QC * CBDON - GF * CBDON * fu_plasma_don
     d/dt(don_auc) <- don_blood
-    d/dt(don_urine) <- GF * CBDON * fudon
+    d/dt(don_urine) <- GF * CBDON * fu_plasma_don
 
     # =====================================================================
     # Observations (umol/L = uM). Cc is systemic plasma GCDCA (whole-blood

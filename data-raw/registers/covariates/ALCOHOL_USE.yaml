@@ -14,7 +14,10 @@ source_aliases:
     3A panel label is "Consumes alcohol" and the Figure 3 caption defines the reference
     individual as having "no history of alcohol use". Used in `Riggs_2013_empagliflozin.R`.'
   from: bullet
-example_models: Riggs_2013_empagliflozin.R
+example_models:
+- Riggs_2013_empagliflozin.R
+- Pan_2020_ustekinumab.R
+- Pan_2020_ustekinumab_single.R
 notes: '**Critically distinct from `ALCOHOL_ABUSE`, and the two must never be pooled
   into one column.** `ALCOHOL_ABUSE` encodes a narrow clinical diagnosis (chronic
   abuse, commonly >= 6 units/day sustained, per the Swart 2004 / VUMC criteria); `ALCOHOL_USE`

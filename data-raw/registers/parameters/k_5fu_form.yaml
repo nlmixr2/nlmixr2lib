@@ -16,6 +16,8 @@ names:
 - k_endox_form
 - k_ndmtam_form
 - k_ohtam_form
+- k_urate_form
+- k_xanthine_form
 type: paper-named-param
 role: First-order rate constant for formation of a downstream species, named for what
   it FORMS rather than for the pool it drains. The family shape is `k_<destination>_form`,
@@ -50,6 +52,7 @@ example_models:
 - Dahmane_2013_tamoxifen.R
 - Drevin_2022_daunorubicin.R
 - Jacobs_2019_capecitabine.R
+- Chu_2022_allopurinol.R
 notes: The pattern predates this register (in use since the Urien 2005 and DDMoRe
   lidocaine extractions); formalised on 2026-09-23 alongside the Kim 2017 tegafur
   extraction, under the maintainers' ruling of 2026-09-21 (PMC6151713). A new member
@@ -67,5 +70,8 @@ notes: The pattern predates this register (in use since the Urien 2005 and DDMoR
   destination -- rather than by the source paper's `K12` / `K23` digits -- is what
   keeps the name stable when a state is inserted into the cascade, the same reasoning
   recorded under `k_presystemic_central`.
+  Chu 2022 Eqs. 1-3 and Table 3B write the xanthine-oxidase conversion rate
+  constants `hypoxanthine -> xanthine` (`lk_xanthine_form`) and `xanthine -> urate`
+  (`k_urate_form`) as `K34` and `K45`.
 gloss: canonical formation rate constant, named for its destination
 section: Paper-named mechanistic parameters

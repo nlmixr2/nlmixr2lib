@@ -7,5 +7,10 @@ role: Non-formation (renal / non-metabolite-forming hepatic / other) component o
   central` to account for parent elimination not captured by the metabolite-formation
   flux.
 example_models: Lehr_2010_tesofensine.R
+former_names:
+- name: lclp
+  now: lcl_nonmet
+  models: 1
+  step: short-names
 gloss: canonical log-transformed non-metabolic-formation clearance arm
 section: Log-transformed structural PK parameters

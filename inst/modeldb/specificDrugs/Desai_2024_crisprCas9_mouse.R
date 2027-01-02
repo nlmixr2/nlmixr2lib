@@ -145,6 +145,8 @@ Desai_2024_crisprCas9_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ldlr_total", "k_deopsonization", "k_opsonization", "krelease", "kphagocytosis_lnp")
+
   ini({
     # ---------------------------------------------------------------
     # Estimated drug-specific attributes -- Table 2, Mice column
@@ -157,7 +159,7 @@ Desai_2024_crisprCas9_mouse <- function() {
     # ---------------------------------------------------------------
     kin_endo <- fixed(0.14); label("Rate of endocytosis for LNP, sgRNA and mRNA; taken from the NHP estimate and scaled with an allometric exponent of -0.25 (1/h)")  # Table 2, mice footnote a
     kdeg_dr <- fixed(2.04); label("Rate of degradation of the LNP-LDL receptor complex; assumed the same as in NHP (1/h)")  # Table 2, mice footnote b
-    ldltot <- fixed(539); label("Total LDL receptor concentration; assumed the same as in NHP (ug/mL)")                     # Table 2, mice footnote b
+    ldlr_total <- fixed(539); label("Total LDL receptor concentration; assumed the same as in NHP (ug/mL)")                     # Table 2, mice footnote b
     k_deopsonization <- fixed(0.47); label("Rate of dissociation from opsonins; taken from the step-1 mechanistic model (1/h)")         # Table 2, mice footnote c
     k_opsonization <- fixed(1550.34); label("Rate of association to opsonins; taken from the step-1 mechanistic model (1/h)")         # Table 2, mice footnote c
     krelease <- fixed(0.0056); label("Rate of release of sgRNA and mRNA from LNP; literature value from Miyazawa 2024 (1/h)")  # Table 2, mice
@@ -166,12 +168,12 @@ Desai_2024_crisprCas9_mouse <- function() {
     kdeg_sgrna <- fixed(0.378); label("Rate of degradation of sgRNA; assumed the same as the mRNA degradation rate (1/h)")  # Table 2, mice footnote e
     koff_rnp <- fixed(0.00188); label("Rate of dissociation of the RNP complex; taken from the step-1 mechanistic model (1/h)")  # Table 2, mice footnote c
     kd <- fixed(0.49); label("Equilibrium dissociation constant for Cas9-sgRNA; literature value from Sternberg 2014 (nM)")      # Table 2
-    kint <- fixed(0.9063); label("Rate of phagocytosis into the mononuclear phagocyte system; literature value from Miyazawa 2024 (1/h)")  # Table 2
+    kphagocytosis_lnp <- fixed(0.9063); label("Rate of phagocytosis into the mononuclear phagocyte system; literature value from Miyazawa 2024 (1/h)")  # Table 2
     kon_lnp <- fixed(0.18); label("Rate of association of LNP with the LDL receptor; literature value from Harwood 1997 (mL/ug/h)")       # Table 2
     koff_lnp <- fixed(33.12); label("Rate of dissociation of the LNP-LDL receptor complex; literature value from Harwood 1997 (1/h)")     # Table 2
     fu_lnp <- fixed(0.002); label("Plasma free fraction of LNP; calculated from the renal clearance of mice reported by Mager 2012 (unitless)")  # Table 2 footnote f
     fu_rna <- fixed(0.15); label("Plasma free fraction of sgRNA and mRNA; literature value from Ayyar 2021 (unitless)")   # Table 2
-    ktrans <- fixed(0.36); label("Rate of translation from mRNA to Cas9; taken from the step-1 mechanistic model (1/h)")  # Table 2, mice footnote c
+    ktranslation <- fixed(0.36); label("Rate of translation from mRNA to Cas9; taken from the step-1 mechanistic model (1/h)")  # Table 2, mice footnote c
 
     # ---------------------------------------------------------------
     # Residual error -- proportional per output (Methods, Step 2).
@@ -246,7 +248,7 @@ Desai_2024_crisprCas9_mouse <- function() {
 
     # LDL-receptor synthesis balances elimination at baseline,
     # k_syn = LDL_tot * k_el.
-    ksyn_ldlr <- ldltot * kel
+    ksyn_ldlr <- ldlr_total * kel
 
     # Cas9-sgRNA association rate, kon = koff / KD (Table 2). KD is
     # tabulated in nM while every concentration in the model is in
@@ -315,13 +317,13 @@ Desai_2024_crisprCas9_mouse <- function() {
       ql * c_lnp_plasma - (ql - ll) * c_lnp_livervas -
       clin_livervas * c_lnp_livervas -
       ll * (1 - sigma_v) * c_lnp_livervas -
-      kint * vlivervas * c_lnp_livervas -
+      kphagocytosis_lnp * vlivervas * c_lnp_livervas -
       k_opsonization * vlivervas * c_lnp_livervas +
       k_deopsonization * lnp_opsonin +
       clout_endo * c_lnp_ldlr
 
     d/dt(lnp_mps) <-
-      kint * vlivervas * c_lnp_livervas - kdeg_lnp * vmps * c_lnp_mps
+      kphagocytosis_lnp * vlivervas * c_lnp_livervas - kdeg_lnp * vmps * c_lnp_mps
 
     d/dt(lnp_opsonin) <-
       k_opsonization * vlivervas * c_lnp_livervas - k_deopsonization * lnp_opsonin
@@ -453,7 +455,7 @@ Desai_2024_crisprCas9_mouse <- function() {
       ll * (1 - sigma_v) * c_mrna_livervas +
       krelease * vliverinter * c_lnp_liverinter -
       ll * (1 - sigma_l) * c_mrna_liverinter -
-      ktrans * vliverinter * c_mrna_liverinter
+      ktranslation * vliverinter * c_mrna_liverinter
 
     d/dt(mrna_rem) <-
       qt * c_mrna_plasma - (qt - lt) * c_mrna_rem -
@@ -471,7 +473,7 @@ Desai_2024_crisprCas9_mouse <- function() {
       koff_rnp * vliverinter * c_rnp
 
     d/dt(cas9) <-
-      ktrans * vliverinter * c_mrna_liverinter +
+      ktranslation * vliverinter * c_mrna_liverinter +
       koff_rnp * vliverinter * c_rnp -
       kon_rnp * c_sgrna_cell * c_cas9 * vliverinter
 
@@ -482,7 +484,7 @@ Desai_2024_crisprCas9_mouse <- function() {
     # ===============================================================
     # 8. Initial condition for the free LDL receptor pool
     # ===============================================================
-    ldlr(0) <- ldltot * vliverendo
+    ldlr(0) <- ldlr_total * vliverendo
 
     # ===============================================================
     # 9. Observations. Only sgRNA and mRNA plasma concentrations were

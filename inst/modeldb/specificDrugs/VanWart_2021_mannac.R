@@ -46,7 +46,7 @@ VanWart_2021_mannac <- function() {
       reference_category = NULL,
       notes = paste(
         "Amount of a single administration, not the daily total: a 4 g TID subject carries 4000.",
-        "Enters relative bioavailability as the power term (DOSE_MANNAC_MG / 6000)^e_dose_fdepot,",
+        "Enters relative bioavailability as the power term (DOSE_MANNAC_MG / 6000)^cov_dose_fdepot,",
         "reproducing the control stream line 'IF(DOSEMG.GT.0)F1=1*(DOSEMG/6000)**THETA(11)'",
         "(Online Resource 6). DOSE_MANNAC_MG = 0 leaves F at 1, as in the stream. rxode2 evaluates",
         "F for a dose moved by the absorption lag with the covariates in force when it arrives",
@@ -188,13 +188,13 @@ VanWart_2021_mannac <- function() {
     lkout_neu5ac <- log(0.283); label("First-order Neu5Ac elimination rate constant, also the precursor transfer rate, kout (1/h)") # Table 4 kout = 0.283 1/h (%SEM 5.65)
     lslope0 <- log(0.000619); label("Initial linear stimulation slope of ManNAc-to-Neu5Ac conversion, SLP0 (mL/ng)") # Table 4 SLP0 = 0.000619 (ng/mL)^-1 (%SEM 29.1)
     lslope_ss <- log(0.00334); label("Steady-state linear stimulation slope of ManNAc-to-Neu5Ac conversion, SLPSS (mL/ng)") # Table 4 SLPSS = 0.00334 (ng/mL)^-1 (%SEM 35.0)
-    lkinc <- log(0.0287); label("First-order rate constant of the rise from SLP0 to SLPSS, kinc (1/h)") # Table 4 kinc = 0.0287 1/h (%SEM 45.3)
+    lkdecay_slope_stimulation <- log(0.0287); label("First-order rate constant of the rise from SLP0 to SLPSS, kinc (1/h)") # Table 4 kinc = 0.0287 1/h (%SEM 45.3)
 
     # Relative bioavailability: F = (dose / 6 g)^slope, F = 1 at 6 g (Table 4
     # 'F for 6 g dose = 1 Fixed'). Check against the Results: (3/6)^-0.405 =
     # 1.32 and (10/6)^-0.405 = 0.81, the printed range of F.
     lfdepot <- fixed(log(1)); label("Relative bioavailability of ManNAc at the 6 g reference dose (unitless)") # Table 4 'F for 6 g dose = 1, Fixed'
-    e_dose_fdepot <- -0.405; label("Power exponent on (dose / 6000 mg) for relative bioavailability (unitless)") # Table 4 'F-Dose slope' = -0.405 (%SEM 39.0); stream F1 = (DOSEMG/6000)**THETA(11)
+    cov_dose_fdepot <- -0.405; label("Power exponent on (dose / 6000 mg) for relative bioavailability (unitless)") # Table 4 'F-Dose slope' = -0.405 (%SEM 39.0); stream F1 = (DOSEMG/6000)**THETA(11)
 
     # IIV: Table 4 prints omega^2 with a '%CV' equal to sqrt(omega^2)
     # (sqrt(0.0697) = 0.264 -> 26.4% CV), so the values are log-scale
@@ -242,7 +242,7 @@ VanWart_2021_mannac <- function() {
     kout_neu5ac <- exp(lkout_neu5ac)
     slope0 <- exp(lslope0)
     slope_ss <- exp(lslope_ss + etalslope_ss)
-    kinc <- exp(lkinc)
+    kdecay_slope_stimulation <- exp(lkdecay_slope_stimulation)
 
     # 3. Endogenous ManNAc production (paper k_syn = M0 * CLM/F). M0 is in
     #    ng/mL = ug/L, so M0 / 1000 is mg/L and ksyn is in mg/h (Table 4
@@ -268,7 +268,7 @@ VanWart_2021_mannac <- function() {
     #    SLP0) * exp(-kinc * t). t is time since the start of the subject's
     #    record (NONMEM T in $DES), i.e. time since first dose when dosing
     #    starts at t = 0; it is NOT reset by a washout.
-    slope <- slope_ss - (slope_ss - slope0) * exp(-kinc * t)
+    slope <- slope_ss - (slope_ss - slope0) * exp(-kdecay_slope_stimulation * t)
 
     # 6. ODEs (Eqs. 1-4; stream $DES). Cc is plasma ManNAc in ng/mL.
     Cc <- 1000 * central / vc
@@ -288,7 +288,7 @@ VanWart_2021_mannac <- function() {
     #    (stream: F1 = 1; IF(DOSEMG.GT.0) F1 = (DOSEMG/6000)**THETA(11))
     alag(depot) <- tlag
     fdose <- 1
-    if (DOSE_MANNAC_MG > 0) fdose <- (DOSE_MANNAC_MG / 6000)^e_dose_fdepot
+    if (DOSE_MANNAC_MG > 0) fdose <- (DOSE_MANNAC_MG / 6000)^cov_dose_fdepot
     f(depot) <- exp(lfdepot) * fdose
 
     # 9. Observations: plasma ManNAc (Cc) and plasma Neu5Ac (Cc_neu5ac), both

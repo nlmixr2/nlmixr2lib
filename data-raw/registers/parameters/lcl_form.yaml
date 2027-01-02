@@ -29,7 +29,7 @@ example_models:
 - deHoogd_2017_morphine.R
 - Hennig_2015_rifabutin.R
 - Djerada_2014_nefopam.R
-notes: The `lcl_form_<metab>` pattern predates the parameter-names.md register (in
+notes: The `lcl_form_<metab>` pattern predates the data-raw/registers/parameters/ register (in
   use since at least Knibbe 2009); formalised on 2026-06-21 alongside the Djerada
   2014 nefopam extraction so the convention is discoverable to future extractions.
   The `lcl_form_<metab>` form does not require a companion `lcl_nonform_<metab>` parameter

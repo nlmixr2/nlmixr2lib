@@ -77,8 +77,8 @@ collects them in one place for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL at reference covariates) | 1.96 L/h | Table 3, theta1 (SE 0.06, CV 3.11%, 95% CI 1.84-2.08) |
-| `e_crcl_cl` (exponent on CLcr) | 0.63 | Table 3, theta2 (SE 0.06, CV 9.72%, 95% CI 0.51-0.76) |
-| `e_alb_cl` (exponent on Alb) | 0.22 | Table 3, theta3 (SE 0.09, CV 41.75%, 95% CI 0.03-0.40) |
+| `cov_crcl_cl` (exponent on CLcr) | 0.63 | Table 3, theta2 (SE 0.06, CV 9.72%, 95% CI 0.51-0.76) |
+| `cov_alb_cl` (exponent on Alb) | 0.22 | Table 3, theta3 (SE 0.09, CV 41.75%, 95% CI 0.03-0.40) |
 | `lq` (intercompartmental clearance) | 4.86 L/h | Table 3, theta4 (SE 0.91, CV 18.63%, 95% CI 3.08-6.64); Abstract agrees. See Errata for the conflicting 3.24 in the Results narrative |
 | `lvc` (central volume) | 31.78 L | Table 3, theta5 (SE 3.86, CV 12.16%, 95% CI 24.19-39.38) |
 | `lvp` (peripheral volume) | 53.64 L | Table 3, theta6 (SE 4.22, CV 7.86%, 95% CI 45.36-61.93) |

@@ -19,7 +19,7 @@ notes: 'Uppercase, following the `PT` / `INR` / `aPTT` / `ECT` / `PCA` coagulati
   the extrinsic arm, and `PCA` is a clotting-factor ACTIVITY percentage rather than
   a time at all. Different activators, different specimens and different dynamic ranges,
   so a model must name the assay it actually fitted. The per-subject baseline that
-  such a model adds to its prediction is the covariate `ACT_BASE`, registered in `inst/references/covariate-columns.md`;
+  such a model adds to its prediction is the covariate `ACT_BASE`, registered in `data-raw/registers/covariates/`;
   the `_BASE` suffix on the covariate is what keeps it from colliding with this observation-variable
   name inside `model()`. Point-of-care ACT devices have a hard measurement ceiling
   (400 s on the Hemochron Signature Elite used by the founding example), so much published

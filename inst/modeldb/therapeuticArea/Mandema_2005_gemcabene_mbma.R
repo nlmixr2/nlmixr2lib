@@ -170,7 +170,7 @@ Mandema_2005_gemcabene_mbma <- function() {
     e0 <- 0.802
     label("Placebo effect: percentage change in LDL-C on placebo, North American trials (%)")  # Mandema 2005 Table 2, E0 = 0.802 [0.0598 to 1.54]
 
-    e_region_europe_e0 <- -4
+    cov_region_europe_e0 <- -4
     label("Additional percentage-point change in LDL-C on the placebo intercept for European trials (%)")  # Mandema 2005 Results, LDL-C section: "An additional 4% reduction in LDL-C was consistently observed in Europeans trials." Prose-only: no Table 2 row and no confidence interval; recorded to the single significant figure printed.
 
     # ------------------------------------------------------------------------
@@ -219,7 +219,7 @@ Mandema_2005_gemcabene_mbma <- function() {
     lhill_ezt <- fixed(log(1))
     label("Ezetimibe Hill coefficient; held at 1 per the paper's Methods (unitless)")  # Mandema 2005 Table 2, n Ezetimibe = 1 (no CI); Results: "A Hill coefficient for ezetimibe could not be estimated and was fixed to 1."
 
-    gamma_ezt <- fixed(1)
+    interaction_statin_ezetimibe <- fixed(1)
     label("Statin x ezetimibe interaction coefficient; 1 = pharmacologically independent (unitless)")  # Mandema 2005 Table 2, g Ezetimibe = 1 (no CI); Results: "The interaction coefficient (g) was not statistically significantly different from 1 and was, therefore, fixed to this pharmacological value." When estimated it was 0.87 [0.70 to 1.04] (Discussion).
 
     # ------------------------------------------------------------------------
@@ -237,7 +237,7 @@ Mandema_2005_gemcabene_mbma <- function() {
     lhill_gem <- log(2.27)
     label("Gemcabene Hill coefficient (unitless)")  # Mandema 2005 Table 2, n gemcabene = 2.27 [1.19 to 4.34]
 
-    gamma_gem <- 1.69
+    interaction_statin_gemcabene <- 1.69
     label("Statin x gemcabene interaction coefficient; >1 = less than independent (unitless)")  # Mandema 2005 Table 2, g gemcabene = 1.69 [1.49 to 1.88]; Results also quote 1.69 +/- 0.10 (mean +/- SE) and p < 0.001 versus 1.
 
     # ========================================================================
@@ -310,7 +310,7 @@ Mandema_2005_gemcabene_mbma <- function() {
     e_gem <- emax_gem * u_gem / (u_gem + 1)
 
     # ---- Placebo intercept, with the European trial shift ------------------
-    e0_arm <- e0 + e_region_europe_e0 * REGION_EUROPE
+    e0_arm <- e0 + cov_region_europe_e0 * REGION_EUROPE
 
     # ---- Equation 1 --------------------------------------------------------
     # Y = E0 + Estatin + Enonstatin + 0.01 * g * Estatin * Enonstatin.
@@ -322,8 +322,8 @@ Mandema_2005_gemcabene_mbma <- function() {
     # their effects with no ezetimibe-gemcabene interaction term, a combination
     # the paper never studied and did not parameterise.
     Cc <- e0_arm + e_statin + e_ezt + e_gem +
-      0.01 * gamma_ezt * e_statin * e_ezt +
-      0.01 * gamma_gem * e_statin * e_gem
+      0.01 * interaction_statin_ezetimibe * e_statin * e_ezt +
+      0.01 * interaction_statin_gemcabene * e_statin * e_gem
 
     # Cc is overloaded here as the single-output observation per nlmixr2lib
     # convention; it is NOT a drug concentration but the percentage change in

@@ -1,0 +1,363 @@
+---
+title: "Thrombopoiesis during multi-cyclic chemotherapy (Kheifetz 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Thrombopoiesis during multi-cyclic chemotherapy (Kheifetz 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Kheifetz_2019_thrombopoiesis")()$meta$reference`
+* Description: `r readModelDb("Kheifetz_2019_thrombopoiesis")()$meta$description`
+* Article: <https://doi.org/10.1371/journal.pcbi.1006775> (open access, PLoS Computational Biology)
+
+This is a comprehensive, deterministic quantitative-systems-pharmacology (QSP)
+model of human bone-marrow thrombopoiesis and circulating platelet dynamics. It
+has 48 ordinary-differential-equation states spanning the osteoblast/osteoclast
+niche, quiescent and active hematopoietic stem cells, megakaryocyte-progenitor
+(CM) maturation, ploidy-resolved megakaryocytes (MKC), proplatelets,
+age-structured spleen and circulating platelets, endogenous and pegylated
+thrombopoietin (TPO), and the pharmacokinetics / pharmacodynamics of four
+cytotoxic drugs (cyclophosphamide, doxorubicin, etoposide, procarbazine). It is
+a bio-mechanistic (not NLME/PK-NCA) model, so validation follows the package's
+recipe for endogenous / mechanistic models: a steady-state hold, then
+perturbation-recovery against the two published experimental settings
+(pegylated-TPO stimulation and multi-cyclic chemotherapy).
+
+The whole system is initialised at the analytic steady state derived in the
+paper's S10 Appendix, scaled so that the summed circulating platelet count
+equals the subject's baseline `PLT_BASE` (10^9/L). That recursion is unrolled
+inside the model's `model()` block, so the steady state is recomputed from the
+parameters for any baseline.
+
+```{r metadata}
+mod_fn <- readModelDb("Kheifetz_2019_thrombopoiesis")
+mod <- mod_fn()
+length(mod$state) # 48 ODE states
+str(mod$meta$covariateData)
+```
+
+# Population
+
+The model was calibrated against four data sources (Kheifetz 2019, "Clinical and
+biological data"): close-meshed individual platelet and TPO time courses from 3
+intensively-treated lymphoma patients (Engel et al), 16 healthy adults given a
+single 3 ug/kg subcutaneous pegylated-TPO injection (Harker et al 2000),
+thrombocytopenic patients with labelled-platelet kinetics (Hanson & Slichter
+1985), and osteoblast counts before/after chemotherapy (Li et al). It was then
+applied to 135 elderly patients with aggressive non-Hodgkin lymphoma from the
+German NHL-B trial, each treated with 6 cycles of CHO(E)P-14 or CHO(E)P-21 and
+measured over at least 4 cycles.
+
+```{r population}
+str(mod$meta$population)
+```
+
+# Source trace
+
+Per-parameter origin is recorded as in-file comments next to each `ini()` entry
+in `inst/modeldb/endogenous/Kheifetz_2019_thrombopoiesis.R` (and derived
+constants carry equation-number comments in `model()`). The table below collects
+the structural blocks and representative parameters; the model equations are
+numbered as in Kheifetz 2019.
+
+| Equation / parameter block | Source location |
+|----------------------------|-----------------|
+| Chemotherapy toxicity `Psi_Y = sum_X pd(X,Y) * C(X,1)` | Eq. 1; S2 Table 7; S4 Table 1 |
+| Modified sigmoidal Z-function and `Trans_tanh` (TPO regulation) | Eq. 2-3; S6 Appendix |
+| Osteoblast/osteoclast niche `d/dt(coc,cob,ostloss)` | Eq. 4; S2 Table 1 (Komarova 2003) |
+| Bone-marrow capacity `Capdor = cob/COB_nor` | Eq. 5 |
+| Stem cells `d/dt(sact,sdorm)`; self-renewal probability `p` | Eq. 6, 9; S2 Table 2 |
+| MKC feedback on stem cells `kdorm = kdorm_nor * CTTBrel` | Eq. 7-8 |
+| CM maturation with split influx/efflux amplification | Eq. 11-12; S5, S7 Appendices |
+| Amplification split `Ain = (A-1)/log2(A)`, `Aout = A/Ain` | S5 Appendix (Eqs S.5.1-S.5.2) |
+| Megakaryocytes by ploidy `d/dt(m2..m128, d8..d32)` | Eq. 14-19; S2 Table 4; S8 Appendix |
+| Proplatelets `d/dt(pplt)`, efflux `CPPout` | Eq. 23-24; S2 Table 5 |
+| Platelet consumption `E_i` (non-exponential) | Eq. 30; S2 Table 5 (Hanson 1985) |
+| Spleen/circulating platelets `d/dt(plc1..7, pls1..7)` | Eq. 31-34; S11 Appendix (ksc) |
+| Endogenous + pegylated TPO PK/PD; synthesis `alpha` (Eq. 29) | Eq. 25-28; S2 Table 6; S9 Appendix |
+| Steady-state initial conditions (recursion) | S10 Appendix |
+| Chemotherapy PK (cyclophosphamide/doxorubicin/etoposide/procarbazine) | S3 Appendix; S2 Table 7 |
+
+# Steady-state check (primary validation)
+
+With no perturbation, every state must hold at its seeded baseline. This is the
+strongest internal-consistency gate for a 48-state system: the analytic
+steady-state recursion, the endogenous-TPO synthesis constant `alpha` (fixed by
+Eq. 29), and every ODE coupling must be mutually consistent for the platelet and
+TPO levels to stay flat. We hold a healthy baseline of `PLT_BASE = 250` for 2000
+hours.
+
+```{r steady-state}
+ev_ss <- data.frame(
+  id = 1L,
+  time = seq(0, 2000, by = 8),
+  amt = 0, evid = 0L, cmt = "plc1",
+  PLT_BASE = 250
+)
+sim_ss <- rxode2::rxSolve(mod, events = ev_ss, atol = 1e-10, rtol = 1e-8,
+                          returnType = "data.frame")
+
+pl_drift <- diff(range(sim_ss$PL)) / mean(sim_ss$PL)
+tpo_drift <- diff(range(sim_ss$TPOtot))
+mkc_drift <- diff(range(sim_ss$MKCtot)) / mean(sim_ss$MKCtot)
+c(platelet = pl_drift, tpo = tpo_drift, megakaryocyte = mkc_drift)
+
+stopifnot(!anyNA(sim_ss$PL))
+stopifnot(sim_ss$PL[1] > 249.9, sim_ss$PL[1] < 250.1) # seeded exactly to PLT_BASE
+stopifnot(pl_drift < 1e-3, tpo_drift < 1e-3, mkc_drift < 1e-3)
+```
+
+The platelet, TPO and megakaryocyte totals are flat to better than 0.1% over 2000
+hours, confirming the reconstructed system is internally consistent and correctly
+seeded. The same holds for any baseline, because the steady-state recursion is
+recomputed from the parameters:
+
+```{r steady-state-baselines}
+for (plb in c(150, 350)) {
+  ev <- transform(ev_ss, PLT_BASE = plb)
+  s <- rxode2::rxSolve(mod, events = ev, atol = 1e-10, rtol = 1e-8,
+                       returnType = "data.frame")
+  stopifnot(abs(s$PL[1] - plb) < 0.1,
+            diff(range(s$PL)) / mean(s$PL) < 1e-3)
+}
+"steady state holds at PLT_BASE 150, 250 and 350"
+```
+
+# Pegylated-TPO stimulation (replicates Harker 2000; Kheifetz Fig 4B / 6B)
+
+A single subcutaneous pegylated-TPO injection enters the depot compartment
+`tpg0`. Harker et al observed that total TPO peaks at about day 2 and returns to
+endogenous levels by days 7-9, with platelets rising over the following weeks.
+The injected amount is in units of the relative endogenous TPO pool; a large
+pharmacological dose is required because the absorption flux `ka_pegylated_tpo` is slow. We
+use a dose that raises peak total TPO several-fold, matching the scale of the
+Harker observations, and read off the response shape (the maintainers calibrated
+the relative dose to the observed TPO peak; the dynamics, not the absolute dose,
+are the validation target).
+
+```{r pegtpo}
+peg_dose <- 400 # relative endogenous-TPO-pool units (maintainer-calibrated to the Harker TPO peak)
+ev_peg <- rbind(
+  data.frame(id = 1L, time = 0, amt = peg_dose, evid = 1L, cmt = "tpg0", PLT_BASE = 250),
+  data.frame(id = 1L, time = seq(0, 28 * 24, by = 6), amt = 0, evid = 0L, cmt = "plc1", PLT_BASE = 250)
+)
+sim_peg <- rxode2::rxSolve(mod, events = ev_peg, atol = 1e-9, rtol = 1e-7,
+                           returnType = "data.frame")
+sim_peg$day <- sim_peg$time / 24
+stopifnot(!anyNA(sim_peg$PL))
+
+tpo_peak_day <- sim_peg$day[which.max(sim_peg$TPOtot)]
+pl_peak_day <- sim_peg$day[which.max(sim_peg$PL)]
+c(tpo_peak_day = tpo_peak_day, tpo_peak_fold = max(sim_peg$TPOtot),
+  platelet_peak_day = pl_peak_day, platelet_peak_pct = 100 * max(sim_peg$PL) / 250)
+```
+
+```{r pegtpo-fig}
+sim_peg |>
+  transmute(day,
+            `Total TPO (relative)` = TPOtot,
+            `Platelets (% baseline)` = 100 * PL / 250) |>
+  pivot_longer(-day) |>
+  ggplot(aes(day, value)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~name, scales = "free_y", ncol = 1) +
+  labs(x = "Time (day)", y = NULL,
+       title = "Response to a single pegylated-TPO injection",
+       caption = "Replicates Kheifetz 2019 Fig 4B / 6B (Harker 2000): TPO peaks ~day 2 and resolves by days 7-9; platelets rise over the following weeks.") +
+  theme_minimal()
+```
+
+```{r pegtpo-assert}
+# Harker-described timing: TPO peaks around day 2; platelets peak well after TPO
+stopifnot(tpo_peak_day >= 1.5, tpo_peak_day <= 3)
+stopifnot(pl_peak_day >= 8, pl_peak_day <= 18)
+stopifnot(max(sim_peg$PL) / 250 > 1.1) # platelets rise above baseline
+```
+
+# Multi-cyclic chemotherapy (replicates Engel et al; Kheifetz Fig 3 / Fig 5)
+
+The paper's central purpose is to explain the three qualitative observations of
+multi-cyclic poly-chemotherapy (Engel et al): (i) platelet nadirs deepen from
+cycle to cycle, (ii) the first cycle's decline is milder than later cycles, and
+(iii) average TPO rises from cycle to cycle. The mechanistic driver is the slow,
+cumulative loss of osteoblasts (and therefore of bone-marrow capacity for
+dormant stem cells and megakaryocytes). We simulate six standard CHOP-21 cycles
+(cyclophosphamide 750 mg/m^2 and doxorubicin 50 mg/m^2 on day 1 of each 21-day
+cycle, for a ~1.8 m^2 adult). Doses enter the central PK compartments in mg/L,
+using the published central volumes (cyclophosphamide V1 = 34.6 L, doxorubicin
+V1 = 12.3 L; Kheifetz 2019 S2 Table 7).
+
+```{r chemo}
+V1_cyclo <- 34.6; V1_doxo <- 12.3
+dose_cyclo <- 1350 / V1_cyclo # mg/L jump in cyclo
+dose_doxo <- 90 / V1_doxo # mg/L jump in doxo1
+cycle_h <- 21 * 24; ncyc <- 6
+
+doses <- do.call(rbind, lapply(0:(ncyc - 1), function(c) {
+  rbind(
+    data.frame(id = 1L, time = c * cycle_h, amt = dose_cyclo, evid = 1L, cmt = "cyclo", PLT_BASE = 250),
+    data.frame(id = 1L, time = c * cycle_h, amt = dose_doxo, evid = 1L, cmt = "doxo1", PLT_BASE = 250)
+  )
+}))
+obs <- data.frame(id = 1L, time = seq(0, (ncyc + 2) * cycle_h, by = 6),
+                  amt = 0, evid = 0L, cmt = "plc1", PLT_BASE = 250)
+ev_chemo <- rbind(doses, obs)
+ev_chemo <- ev_chemo[order(ev_chemo$time, -ev_chemo$evid), ]
+
+sim_chemo <- rxode2::rxSolve(mod, events = ev_chemo, atol = 1e-9, rtol = 1e-7,
+                             returnType = "data.frame")
+sim_chemo$day <- sim_chemo$time / 24
+stopifnot(!anyNA(sim_chemo$PL))
+
+nadirs <- vapply(0:(ncyc - 1), function(c) {
+  w <- sim_chemo$day >= c * 21 & sim_chemo$day < (c + 1) * 21
+  100 * min(sim_chemo$PL[w]) / 250
+}, numeric(1))
+data.frame(cycle = 1:ncyc, nadir_pct_baseline = round(nadirs, 1))
+```
+
+```{r chemo-fig}
+sim_chemo |>
+  transmute(day,
+            `Platelets (% baseline)` = 100 * PL / 250,
+            `Total TPO (relative)` = TPOtot,
+            `Osteoblasts (relative)` = OBrel) |>
+  pivot_longer(-day) |>
+  ggplot(aes(day, value)) +
+  geom_line(linewidth = 0.6) +
+  facet_wrap(~name, scales = "free_y", ncol = 1) +
+  labs(x = "Time (day)", y = NULL,
+       title = "Six cycles of CHOP-21 chemotherapy",
+       caption = "Replicates Kheifetz 2019 Fig 3 (Engel et al): platelet nadirs deepen cycle to cycle, TPO rises, and cumulative osteoblast loss drives the delayed recovery.") +
+  theme_minimal()
+```
+
+```{r chemo-assert}
+# (i) nadirs deepen from cycle to cycle (cumulative toxicity)
+stopifnot(all(diff(nadirs) < 0))
+# (ii) first cycle is milder than the last
+stopifnot(nadirs[1] > nadirs[ncyc])
+# (iii) TPO rises from cycle to cycle; osteoblasts fall below baseline
+cyc_tpo_peak <- vapply(0:(ncyc - 1), function(c) {
+  w <- sim_chemo$day >= c * 21 & sim_chemo$day < (c + 1) * 21
+  max(sim_chemo$TPOtot[w])
+}, numeric(1))
+stopifnot(cyc_tpo_peak[ncyc] > cyc_tpo_peak[1])
+stopifnot(min(sim_chemo$OBrel) < 0.95) # cumulative osteoblast loss
+```
+
+All three of the paper's qualitative findings are reproduced: the per-cycle
+platelet nadir deepens monotonically, the first cycle is the mildest, total TPO
+rises from cycle to cycle, and the relative osteoblast count falls progressively
+below baseline -- the mechanistic explanation Kheifetz 2019 offers for the
+cumulative (late-onset) toxicity of multi-cyclic chemotherapy.
+
+# Individual heterogeneity (Kheifetz Fig 3 / Fig 5 patients)
+
+Kheifetz 2019 explains inter-patient differences with a small set of
+heterogeneous parameters. The deepest-nadir patient has a large cyclophosphamide
+toxicity `pd_cyclo` and a large dormant-cell death rate `dOsteoloss`; a
+resilient patient has small values. We vary those two parameters around their
+population means to show the resulting spread of responses.
+
+```{r heterogeneity}
+scenarios <- data.frame(
+  patient = c("resilient", "typical", "severe"),
+  pd_cyclo = c(0.008, 0.0134, 0.020),
+  dOsteoloss = c(0.7, 1.42, 2.5)
+)
+sim_het <- do.call(rbind, lapply(seq_len(nrow(scenarios)), function(i) {
+  m <- mod |>
+    rxode2::ini(pd_cyclo = scenarios$pd_cyclo[i]) |>
+    rxode2::ini(dOsteoloss = scenarios$dOsteoloss[i])
+  s <- rxode2::rxSolve(m, events = ev_chemo, atol = 1e-9, rtol = 1e-7,
+                       returnType = "data.frame")
+  s$day <- s$time / 24
+  s$patient <- scenarios$patient[i]
+  s[, c("day", "PL", "patient")]
+}))
+stopifnot(!anyNA(sim_het$PL))
+
+ggplot(sim_het, aes(day, 100 * PL / 250, colour = patient)) +
+  geom_line(linewidth = 0.6) +
+  labs(x = "Time (day)", y = "Platelets (% baseline)",
+       title = "Inter-patient variability over six CHOP-21 cycles",
+       caption = "Varying pd_cyclo and dOsteoloss around their population means reproduces the range of individual responses in Kheifetz 2019 Fig 3 / Fig 5.") +
+  theme_minimal()
+```
+
+# Assumptions and deviations
+
+* **Deterministic typical-value model.** Kheifetz 2019 is a bio-mechanistic model
+  fitted with a bespoke likelihood (not a standard NLME), and it lets nine
+  parameters vary between subjects: `pd_cyclo`, `dOsteoloss`, `bS_act`,
+  `nCM_unreg`, `km_TPO`, `wre_hat`, `mtt_platelet`, and the steady-state ratios
+  `r_PL,0,nor` and `r_TPO,nor,0`. The packaged model ships the population
+  typical values (Engel-cohort means from S2 and S13) and carries no formal IIV
+  or residual-error block; the "Individual heterogeneity" section shows how to
+  vary the key parameters for individual simulation. The two steady-state-ratio
+  parameters are not exposed: the model seeds exactly at steady state
+  (`r_PL,0,nor = r_TPO,nor,0 = 1`), which is the value the paper used for the
+  NHL-B patients (S13 Appendix).
+* **Baseline platelet count is a covariate (`PLT_BASE`).** The whole system scale
+  is pinned by the subject's pre-treatment platelet count via the S10 steady-state
+  recursion; the reference value is 250 (10^9/L). Marrow-cell "counts" are
+  therefore in a relative scale tied to the platelet-production chain, not absolute
+  cell numbers.
+* **TPO is modelled in relative concentration.** `tpoe` and `tpg2` are relative to
+  the endogenous steady-state TPO level (1 at baseline). The endogenous synthesis
+  rate `alpha` is not a free parameter; it is fixed by the steady-state condition
+  (Kheifetz 2019 Eq. 29) so that total degradation balances synthesis at
+  `TPOtot = 1`. The specific-elimination weights are normalised so that the
+  platelet contribution equals the fitted `wre_hat` at baseline (S9 Appendix); the
+  absolute receptor count and blood volume cancel in this relative formulation.
+* **Pegylated-TPO dose scale.** The injected amount in the Harker scenario is in
+  relative endogenous-TPO-pool units and was calibrated by the maintainers so that
+  the peak total TPO matches the several-fold rise Harker 2000 observed. The
+  validated behaviour is the response *shape and timing* (TPO peak ~day 2,
+  delayed platelet rise), not the absolute dose; the paper notes its own patient
+  simulations show a muted megakaryocyte response relative to the young healthy
+  Harker cohort, attributed to reduced TPO responsiveness in elderly patients.
+* **Doxorubicin/etoposide PD from fixed ratios.** Per-drug toxicity is
+  `pd_X = (pd_X / pd_cyclo) * pd_cyclo`, with the ratios taken from the
+  neutropenia models of Friberg 2002 and Crombag 2016 (Kheifetz 2019 S4 Table 1:
+  doxorubicin/cyclophosphamide = 229.2, etoposide/cyclophosphamide = 1.597).
+  Doxorubicin is far more potent per mg/L, but both scale with the single
+  individual parameter `pd_cyclo`, which therefore sets overall chemo-sensitivity.
+  Procarbazine toxicity was unidentifiable and is set to 0 (Kheifetz 2019 Results;
+  S2 Table 7). Cyclophosphamide and doxorubicin share the same stem/CM effect per
+  the paper's parsimony (S4.3, `pdr_CM = 1`).
+* **Chemotherapy doses enter in concentration units (mg/L).** Each PK compartment
+  holds a concentration; a dose is entered as the amount divided by the published
+  central volume (S2 Table 7). The vignette uses standard CHOP-21 doses for a
+  ~1.8 m^2 adult; the paper used each patient's individual therapy record.
+* **S2 Table 7 vs S9/S4 transcription points (maintainer notes).** Two source
+  tables print a value inconsistently with the appendix that derives it; the
+  packaged model follows the derivation. (a) The maximum per-receptor TPO
+  elimination `wre` is computed from `wre_hat` as `wre = wre_hat / (30 * PLT_BASE)`
+  (S9 Eq. S.9.2, reciprocal of the form printed in S2 Table 6), which is the form
+  that makes the baseline specific elimination equal `wre_hat`. (b) The stem-cell
+  steady-state ratio is `sdorm/sact = kdorm_nor/kact = 182` (Eq. 6 balance and the
+  stated biology of ~20-209 dormant cells per active cell), with `kact` derived as
+  `kdorm_nor / 182`. (c) The self-renewal half-range `p_delta` is taken from S2
+  Table 2 (0.4); the main-text value (0.1) is inconsistent with the same text's
+  stated `p` range and is superseded by the parameter table.
+* **Labelled-platelet compartment omitted.** The paper's labelled transfused-platelet
+  compartment (Table 1, `C_PLCl`) exists only to fit the Hanson & Slichter 1985
+  tracer data and is empty for every other scenario; it is not included.
+* **No long-term chemotherapy effect on the Komarova osteoclast dynamics beyond
+  `ostloss`.** The osteoblast/osteoclast sub-model (Eq. 4) uses the Komarova 2003
+  rate constants converted from per-day to per-hour; its slow (~50-day) time
+  constant is what produces the cumulative toxicity, and is preserved.

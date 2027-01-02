@@ -1,0 +1,9 @@
+names:
+- hippocampus
+role: The hippocampus, a brain region.
+example_models:
+- Grimm_2023_gantenerumab.R
+- Linninger_2023_aso_monkey.R
+- Pais_2026_cefepime_rat.R
+gloss: 'place word: hippocampus'
+section: Whole-organ and tissue places

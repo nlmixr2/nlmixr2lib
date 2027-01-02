@@ -28,7 +28,7 @@ Jonsson_2005_disufenton <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at baseline. Linear-deviation effect on the central volume of distribution centered at 76 kg: vc = vc * (1 + e_wt_vc * (WT - 76)). The 76 kg reference is encoded directly in the DDMODEL00000245 .mod $PK block (line 37: `V1WT = THETA(7)*(WT-76.00)`); the rerun comment `;Rerun to estimate parameters at CLCR 70 and WT 75` describes the pop-typical patient discussed in the publication, not the parameterisation reference. Source data column WT is missing-coded as -99 in the bundle's NMTRAN dataset; for those rows the .mod sets V1WT = 0 (i.e., V1 falls back to the 76 kg typical value).",
+      notes = "Time-fixed at baseline. Linear-deviation effect on the central volume of distribution centered at 76 kg: vc = vc * (1 + cov_wt_vc * (WT - 76)). The 76 kg reference is encoded directly in the DDMODEL00000245 .mod $PK block (line 37: `V1WT = THETA(7)*(WT-76.00)`); the rerun comment `;Rerun to estimate parameters at CLCR 70 and WT 75` describes the pop-typical patient discussed in the publication, not the parameterisation reference. Source data column WT is missing-coded as -99 in the bundle's NMTRAN dataset; for those rows the .mod sets V1WT = 0 (i.e., V1 falls back to the 76 kg typical value).",
       source_name = "WT"
     ),
     CRCL = list(
@@ -39,7 +39,7 @@ Jonsson_2005_disufenton <- function() {
       notes = paste(
         "Time-varying (CRCL is updated within-subject across the maintenance",
         "infusion in the bundle's NMTRAN dataset). Piecewise-linear effect on",
-        "CL with breakpoint at 40 mL/min: cl = cl * (1 + e_crcl_cl * max(0, CRCL - 40)).",
+        "CL with breakpoint at 40 mL/min: cl = cl * (1 + cov_crcl_cl * max(0, CRCL - 40)).",
         "Below 40 mL/min CL takes its CRCL=40 typical value. Reference 40 is the",
         "breakpoint; the publication discusses parameter values at the population",
         "centre CRCL = 70 mL/min (TVCL = 4.54 L/h there). Deviation from canonical",
@@ -83,8 +83,8 @@ Jonsson_2005_disufenton <- function() {
     lvp <- log(7.17)  ; label("Peripheral volume of distribution, typical individual (L)")               # THETA(4) FINAL = 7.17E+00
 
     # Covariate effects (linear-deviation form per .mod $PK lines 31-41)
-    e_crcl_cl <- 0.0187 ; label("Slope of (CRCL - 40) on CL above the 40 mL/min breakpoint: cl = cl * (1 + e_crcl_cl * max(0, CRCL - 40)) (1/(mL/min))") # THETA(6) FINAL = 1.87E-02
-    e_wt_vc   <- 0.0194 ; label("Linear WT effect on Vc: vc = vc * (1 + e_wt_vc * (WT - 76)) (1/kg)")         # THETA(7) FINAL = 1.94E-02
+    cov_crcl_cl <- 0.0187 ; label("Slope of (CRCL - 40) on CL above the 40 mL/min breakpoint: cl = cl * (1 + cov_crcl_cl * max(0, CRCL - 40)) (1/(mL/min))") # THETA(6) FINAL = 1.87E-02
+    cov_wt_vc   <- 0.0194 ; label("Linear WT effect on Vc: vc = vc * (1 + cov_wt_vc * (WT - 76)) (1/kg)")         # THETA(7) FINAL = 1.94E-02
 
     # Inter-individual variability - $OMEGA BLOCK(2) on (ETA1 = log-CL, ETA2 = log-Vc).
     # Final estimates from Output_real_run111.lst lines 250-256:
@@ -107,8 +107,8 @@ Jonsson_2005_disufenton <- function() {
     # Individual PK parameters with the linear-deviation covariate effects from
     # the .mod $PK block. The CLCR effect is a hockey-stick: zero contribution
     # below the 40 mL/min breakpoint, slope * (CRCL - 40) above it.
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * max(0, CRCL - 40))
-    vc <- exp(lvc + etalvc) * (1 + e_wt_vc   * (WT   - 76))
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * max(0, CRCL - 40))
+    vc <- exp(lvc + etalvc) * (1 + cov_wt_vc   * (WT   - 76))
     q  <- exp(lq)
     vp <- exp(lvp)
 

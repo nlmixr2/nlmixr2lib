@@ -39,7 +39,7 @@ Mody_2023_doxorubicin_dexrazoxane <- function() {
   # AC16 % cell viability is a proliferating-cell pool endpoint that does
   # not map to the Simeoni-family `cycling_cells` (tumour cells) or the
   # Friberg-family `circ` (haematopoietic cells) canonicals; declared as
-  # paper-specific per compartment-names.md.
+  # paper-specific per data-raw/registers/compartments/.
   paper_specific_compartments <- c("viability")
 
   population <- list(
@@ -53,6 +53,8 @@ Mody_2023_doxorubicin_dexrazoxane <- function() {
     dosing_frequency = "Q3W (once every 3 weeks) preferred regimen; Q1W (once every 1 week) dose-fractionation alternative; both drugs given as 15-min IV infusions simultaneously; three cycles simulated (9 weeks total).",
     notes = "Simulation cohort of n=500 subjects with an arbitrary 10% CV IIV on TD parameters (Methods: 'introducing an arbitrary inter-individual variability (IIV) of 10% on the TD parameters'). No demographic covariates modelled; the clinical PK parameters are per 1.8 m^2 typical body-surface-area subject. Table 1 (TD parameters, in vitro AC16 data) is the paper's core deliverable; Table 2 (clinical PK parameters) is plumbing to drive the in vivo TD simulation. Third author (Sihem Ait-Oudhia) affiliation is Merck & Co Quantitative Pharmacology and Pharmacometrics (QP2); first two authors (Hardik Mody and Tanaya R. Vaidya) contributed equally."
   )
+
+  paper_specific_parameters <- c("lconv_dox", "lconv_dex")
 
   ini({
     # ===================================================================
@@ -95,10 +97,10 @@ Mody_2023_doxorubicin_dexrazoxane <- function() {
     # ===================================================================
     # From Mody 2023 Table 1. Simultaneous fit to single-agent DOX,
     # single-agent DEX, and DOX+DEX combination cell-viability data.
-    lkg  <- log(0.0115) ; label("AC16 first-order growth rate constant kg (1/h)")                   # Mody 2023 Table 1
-    lr0  <- log(101)    ; label("AC16 baseline cell viability R0 (%)")                              # Mody 2023 Table 1
-    lsdex <- log(0.00968) ; label("Slope of DEX linear growth-inhibition on kg, S_DEX (1/uM)")      # Mody 2023 Table 1
-    lsdox <- log(0.167)   ; label("Slope of DOX linear growth-inhibition on kg, S_DOX (1/uM)")     # Mody 2023 Table 1
+    lkgrow  <- log(0.0115) ; label("AC16 first-order growth rate constant kg (1/h)")                   # Mody 2023 Table 1
+    lrbase  <- log(101)    ; label("AC16 baseline cell viability R0 (%)")                              # Mody 2023 Table 1
+    lslope_dex <- log(0.00968) ; label("Slope of DEX linear growth-inhibition on kg, S_DEX (1/uM)")      # Mody 2023 Table 1
+    lslope_dox <- log(0.167)   ; label("Slope of DOX linear growth-inhibition on kg, S_DOX (1/uM)")     # Mody 2023 Table 1
     lemax <- log(0.0697)  ; label("Maximal DOX-induced stimulation-of-death rate Kmax,DOX (1/h)")   # Mody 2023 Table 1
     lec50 <- log(0.107)   ; label("DOX concentration for half-maximal stimulation-of-death KC50,DOX (uM)")  # Mody 2023 Table 1
     lktr  <- log(0.126)   ; label("Transit-chain rate constant 1/tau_DOX for DOX stimulation-of-death delay (1/h)")  # Mody 2023 Table 1
@@ -153,10 +155,10 @@ Mody_2023_doxorubicin_dexrazoxane <- function() {
     vc_dex <- exp(lvc_dex)
     q_dex  <- exp(lq_dex)
     vp_dex <- exp(lvp_dex)
-    kg   <- exp(lkg)
-    r0   <- exp(lr0)
-    sdex <- exp(lsdex)
-    sdox <- exp(lsdox)
+    kgrow   <- exp(lkgrow)
+    rbase   <- exp(lrbase)
+    slope_dex <- exp(lslope_dex)
+    slope_dox <- exp(lslope_dox)
     emax <- exp(lemax)
     ec50 <- exp(lec50)
     ktr  <- exp(lktr)
@@ -226,13 +228,13 @@ Mody_2023_doxorubicin_dexrazoxane <- function() {
     d/dt(transit2) <- ktr * (transit1   - transit2)
     d/dt(transit3) <- ktr * (transit2   - transit3)
 
-    d/dt(viability) <- kg * viability * (1 - sdox * c_dox_uM) * (1 - sdex * c_dex_uM) -
+    d/dt(viability) <- kgrow * viability * (1 - slope_dox * c_dox_uM) * (1 - slope_dex * c_dex_uM) -
                        transit3 * viability
 
     # AC16 cell viability starts at baseline R0 = 101%. Transit chain
     # starts at 0 (no delayed death signal at t = 0); PK compartments
     # start at 0 (dose amounts arrive via the event table).
-    viability(0) <- r0
+    viability(0) <- rbase
 
     # ===================================================================
     # 6. Observation variables and error models

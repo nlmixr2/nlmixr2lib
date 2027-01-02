@@ -27,10 +27,21 @@ Pin_2026_ribociclib_organoid <- function() {
   paper_specific_parameters <- c(
     "c50arrest",
     "c50kill",
-    "delta_nd",
+    "k_nonprolif_dead",
     "hillarrest",
     "hillkill",
-    "karrest"
+    "karrest",
+    "k_prolif_nonprolif",
+    "kwaste",
+    "kkillwaste",
+    "c50waste",
+    "n_proliferative_ref",
+    "n_nonproliferative_ref",
+    "n_proliferative_day0",
+    "n_dead_day0",
+    "waste_day0",
+    "kdetach_dead",
+    "n_nonproliferative_day0"
   )
 
   units <- list(
@@ -93,13 +104,13 @@ Pin_2026_ribociclib_organoid <- function() {
 
   ini({
     # hSIO cell dynamics -- Pin 2026 Table 1, Ribociclib column.
-    lambda_p <- 0.0334
+    kgrow_proliferative <- 0.0334
     label("Proliferation rate of proliferative cells lambda_P (1/h)") # Table 1, Ribociclib column: 0.0334
-    delta_pn <- 0.0076
+    k_prolif_nonprolif <- 0.0076
     label("Transfer rate proliferative to non-proliferative delta_PN (1/h)") # Table 1, Ribociclib column: 0.0076
-    delta_nd <- 0.0152
+    k_nonprolif_dead <- 0.0152
     label("Transfer rate non-proliferative to dead delta_ND (1/h)") # Table 1, Ribociclib column: 0.0152
-    tau_d <- fixed(log(2) / 12)
+    kdetach_dead <- fixed(log(2) / 12)
     label("Detachment rate of dead cells tau_D (1/h)") # Table 1: ln(2)/12, fixed [ref 16]
     kwaste <- fixed(0.1)
     label("Cell waste production rate k_waste (1/(cell/h))") # Table 1: 0.1, fixed
@@ -107,11 +118,11 @@ Pin_2026_ribociclib_organoid <- function() {
     label("Waste-induced cell killing rate k_killwaste (1/h)") # Table 1: 0.02
     c50waste <- 59874.14
     label("Waste level inducing half-maximal killing C_50waste (unitless)") # Table 1: 59874.14 (exp(11) in the deposited code)
-    phi <- fixed(0)
+    kel_waste <- fixed(0)
     label("Clearance rate of waste from the medium phi (1/h)") # Table 1: 0, fixed (no medium refreshment)
-    pref <- 4316
+    n_proliferative_ref <- 4316
     label("Reference number of proliferative MCM2+ cells p_ref (cells)") # Table 1, Ribociclib column: 4316
-    nref <- 1.3e7
+    n_nonproliferative_ref <- 1.3e7
     label("Reference number of non-proliferative cells n_ref (cells)") # Table 1, Ribociclib column: 1.3 x 10^7
 
     # Drug effect -- Pin 2026 Table 1 'Drug effects', Eqs 5-6.
@@ -131,7 +142,7 @@ Pin_2026_ribociclib_organoid <- function() {
     # Initial conditions -- Pin 2026 Table 1 'Initial values', Ribociclib column.
     n_proliferative_day0 <- 997
     label("Proliferative MCM2+ cells on day 0 P(0) (cells)") # Table 1, Ribociclib column: 997
-    n0 <- 222
+    n_nonproliferative_day0 <- 222
     label("Non-proliferative cells on day 0 N(0) (cells)") # Table 1, Ribociclib column: 222
     n_dead_day0 <- 1
     label("Dead cells on day 0 D(0) (cells)") # Table 1: 1
@@ -147,16 +158,16 @@ Pin_2026_ribociclib_organoid <- function() {
     wastekill <- kkillwaste * waste / (waste + c50waste)
 
     # hSIO cell dynamics (Eqs 1-4).
-    d/dt(prolif) <- lambda_p * prolif * (1 - farrest - fkill) -
-      delta_pn * prolif * prolif / pref - wastekill * prolif
-    d/dt(nonprolif) <- delta_pn * prolif * prolif / pref + lambda_p * prolif * farrest -
-      delta_nd * nonprolif * nonprolif / nref - wastekill * nonprolif
-    d/dt(dead) <- delta_nd * nonprolif * nonprolif / nref + lambda_p * prolif * fkill -
-      tau_d * dead + wastekill * (prolif + nonprolif)
-    d/dt(waste) <- kwaste * (prolif + nonprolif) - phi * waste
+    d/dt(prolif) <- kgrow_proliferative * prolif * (1 - farrest - fkill) -
+      k_prolif_nonprolif * prolif * prolif / n_proliferative_ref - wastekill * prolif
+    d/dt(nonprolif) <- k_prolif_nonprolif * prolif * prolif / n_proliferative_ref + kgrow_proliferative * prolif * farrest -
+      k_nonprolif_dead * nonprolif * nonprolif / n_nonproliferative_ref - wastekill * nonprolif
+    d/dt(dead) <- k_nonprolif_dead * nonprolif * nonprolif / n_nonproliferative_ref + kgrow_proliferative * prolif * fkill -
+      kdetach_dead * dead + wastekill * (prolif + nonprolif)
+    d/dt(waste) <- kwaste * (prolif + nonprolif) - kel_waste * waste
 
     prolif(0) <- n_proliferative_day0
-    nonprolif(0) <- n0
+    nonprolif(0) <- n_nonproliferative_day0
     dead(0) <- n_dead_day0
     waste(0) <- waste_day0
 

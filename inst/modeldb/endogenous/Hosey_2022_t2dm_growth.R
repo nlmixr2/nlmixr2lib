@@ -84,6 +84,29 @@ Hosey_2022_t2dm_growth <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ht_a_male",
+    "ht_q_male",
+    "ht_p_male",
+    "ht_b1_male",
+    "ht_c1_male",
+    "ht_b2_male",
+    "ht_c2_male",
+    "ht_f_male",
+    "ht_b3_male",
+    "ht_c3_male",
+    "ht_a_female",
+    "ht_q_female",
+    "ht_p_female",
+    "ht_b1_female",
+    "ht_c1_female",
+    "ht_b2_female",
+    "ht_c2_female",
+    "ht_f_female",
+    "ht_b3_female",
+    "ht_c3_female"
+  )
+
   ini({
     # Height: Ht(age) = a*q/(1+exp(-b1*(age-c1))) + a*p/(1+exp(-b2*(age-c2)))
     #                   + (f-a)/(1+exp(-b3*(age-c3)))

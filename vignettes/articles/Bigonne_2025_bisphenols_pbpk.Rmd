@@ -62,7 +62,7 @@ All seven share one 19-compartment ODE structure and the chemical-independent
 physiology; they differ in molecular weight, tissue:blood partition coefficients,
 glucuronidation kinetics (Michaelis-Menten for BPA / BPF / BPS, substrate
 inhibition for BPAF / BPB / BPE / BPM) and the enterohepatic-circulation rate
-`ehcr`. All are **deterministic typical-value simulators**: the paper reports no
+`f_enterohepatic`. All are **deterministic typical-value simulators**: the paper reports no
 between-subject variance and no residual-error model, so none of the files
 carries `eta*` or residual-error terms. The paper's uncertainty bands come from
 Monte-Carlo resampling of the physiological and kinetic parameters, demonstrated
@@ -86,12 +86,12 @@ phys_tab <- tibble::tribble(
   "SEXF",      0,             1,              0,             0,
   "height_m",  1.76,          1.63,           1.09,          0.76,
   "qc",        6.5,           5.9,            3.4,           1.2,
-  "sasi",      2917.5,        2709.1,         1771.3,        1250.3,
-  "sali",      107.8,         107.8,          73.5,          58.8,
+  "sa_small_intestine",      2917.5,        2709.1,         1771.3,        1250.3,
+  "sa_large_intestine",      107.8,         107.8,          73.5,          58.8,
   "ttransi",   40,            52,             38,            36,
-  "gest",      11.8,          11.8,           11.8,          11.8,
-  "gfrc",      125,           125,            125,           125,
-  "sfg",       1,             1,              0.64,          0.64,
+  "thalf_gastric_emptying",      11.8,          11.8,           11.8,          11.8,
+  "gfr_bsa_normalized",      125,           125,            125,           125,
+  "sf_ontogeny_ugt2b15",       1,             1,              0.64,          0.64,
   "fvol_liver",  0.032,         0.02983,        0.037,         0.038,
   "fvol_rapidly_perfused", 0.027, 0.025825,     0.028,         0.028,
   "fvol_slowly_perfused",  0.556, 0.433041667,  0.438,         0.316,
@@ -280,7 +280,7 @@ mc <- data.frame(
   fq_liver = rNn(n_mc, 0.065, 0.32),
   vmax_liver_gluc = rlN(n_mc, 4.058, 0.50),
   km_liver_gluc = rlN(n_mc, 13100, 0.20),
-  ehcr = pmin(pmax(rlN(n_mc, 0.67, 0.59), 0), 1) # EHCr constrained to [0,1] (paper)
+  f_enterohepatic = pmin(pmax(rlN(n_mc, 0.67, 0.59), 0), 1) # EHCr constrained to [0,1] (paper)
 )
 # carry the remaining man physiology unchanged (constant across subjects)
 for (nm in setdiff(names(pman), names(mc))) mc[[nm]] <- pman[[nm]]
@@ -436,7 +436,7 @@ knitr::kable(t3, caption = "Typical-value repeated-dose Cmax per organ (cf. Tabl
 * **Reference physiology and overrides.** The `ini()` defaults are the adult man.
   The woman, child and toddler standards are applied by overriding the `fv_*`,
   `fq_*` and whole-body scalars from Table S2 (reproduced in the physiology
-  table). `gfrc` and `gest` are conserved across all human models, and the male
+  table). `gfr_bsa_normalized` and `thalf_gastric_emptying` are conserved across all human models, and the male
   blood-flow fractions are conserved for child and toddler (Table S2 footnotes).
 * **Sex-specific organs.** The testes (males) and breast (females) share the
   structure; `SEXF` gates which is perfused (`sex_m = 1 - SEXF` on the testes
@@ -472,7 +472,7 @@ knitr::kable(t3, caption = "Typical-value repeated-dose Cmax per organ (cf. Tabl
 * **EHCr.** The man values (Table S10) are the `ini()` defaults; the woman values
   are slightly higher (BPA 0.68, BPAF/BPM 0.89, etc.) and child/toddler reuse the
   man value. The woman EHCr is noted per file but not overridden in the figures
-  above for simplicity; override `ehcr` alongside the physiology to match the
+  above for simplicity; override `f_enterohepatic` alongside the physiology to match the
   paper's woman predictions exactly.
 * **Dose.** External ng/kg (or ug/kg) intakes are converted to the nmol dosed
   into the stomach via `dose_nmol = dose_ng_per_kg * WT / MW`. Repeated dosing is

@@ -16,6 +16,10 @@ source_aliases:
   note: '`KT`, `T50`, `gammaT` -- Ernest 2023 supplement Eq. S1 and Table S2 (KT printed
     in percent).'
   from: bullet
+example_models:
+- Ernest_2023_bedaquiline_mouse.R
+- Ernest_2023_isoniazid_mouse.R
+- Ernest_2023_pretomanid_mouse.R
 notes: 'Ratified by the maintainers 2026-12-10. Joins the sigmoidal-in-time family
   [[cl_time_max]] / [[cl_t50]] / [[cl_time_hill]] (and `ec50_time_*`, `kin_t50`) on
   the `kgrow` stem, with the same token roles: `time_max` the magnitude, `t50` the

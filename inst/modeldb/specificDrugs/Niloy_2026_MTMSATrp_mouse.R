@@ -95,7 +95,7 @@ Niloy_2026_MTMSATrp_mouse <- function() {
     # with Dose_median = 3 mg/kg. Negative beta means CL decreases
     # with increasing dose (greater-than-proportional AUC).
     # ------------------------------------------------------------
-    e_cohdose_cl <- -0.30; label("Dose (mg/kg) exponent on CL (unitless)")  # Niloy 2026 Table 1: beta = -0.30 (RSE 10.9%)
+    cov_cohdose_cl <- -0.30; label("Dose (mg/kg) exponent on CL (unitless)")  # Niloy 2026 Table 1: beta = -0.30 (RSE 10.9%)
 
     # ------------------------------------------------------------
     # Inter-individual variability. Niloy 2026 Methods: lognormal
@@ -127,7 +127,7 @@ Niloy_2026_MTMSATrp_mouse <- function() {
     # 1. Individual PK parameters with dose-power covariate on CL
     #    (Niloy 2026 Eq. 2). Reference dose 3 mg/kg.
     # ------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (COHDOSE / 3)^e_cohdose_cl
+    cl <- exp(lcl + etalcl) * (COHDOSE / 3)^cov_cohdose_cl
     vc <- exp(lvc + etalvc)
 
     # ------------------------------------------------------------

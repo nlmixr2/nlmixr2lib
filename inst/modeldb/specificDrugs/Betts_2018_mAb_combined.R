@@ -32,6 +32,8 @@ Betts_2018_mAb_combined <- function() {
     notes = "Combined-species jointly-fitted 2-compartment model with allometric scaling on all four disposition parameters (CL, V1, Q, V2). Reference body weight 70 kg (human). Species-representative body weights in the source fit: 70 kg human, 3 kg cynomolgus monkey, 0.02 kg hFcRn Tg32 mouse."
   )
 
+  paper_specific_parameters <- c("allo_v1", "allo_v2")
+
   ini({
     # Structural parameters at 70 kg reference. Betts 2018 Table 4 combined
     # 'Tg32 Mouse, Cyno and Human (n=27 mAbs)' column reports CL, V1, Q, V2 in
@@ -48,9 +50,9 @@ Betts_2018_mAb_combined <- function() {
     # Allometric exponents (unitless). Betts 2018 Table 4 note gives the scaling
     # equation Y_species = Y_typical * (BW / BW_ref)^exponent. All exponents are
     # estimated (not held constant at 0.75 / 1); reported with narrow CIs.
-    e_wt_cl <- 0.89; label("Allometric exponent on CL (unitless)")                  # Betts 2018 Table 4, all-species column: alpha
+    cov_wt_cl <- 0.89; label("Allometric exponent on CL (unitless)")                  # Betts 2018 Table 4, all-species column: alpha
     allo_v1 <- 0.98; label("Allometric exponent on V1 (unitless)")                  # Betts 2018 Table 4, all-species column: beta
-    e_wt_q  <- 0.67; label("Allometric exponent on Q (unitless)")                   # Betts 2018 Table 4, all-species column: gamma
+    cov_wt_q  <- 0.67; label("Allometric exponent on Q (unitless)")                   # Betts 2018 Table 4, all-species column: gamma
     allo_v2 <- 0.95; label("Allometric exponent on V2 (unitless)")                  # Betts 2018 Table 4, all-species column: delta
 
     # IIV block on CL and V1 (variances and covariance on log scale).
@@ -65,9 +67,9 @@ Betts_2018_mAb_combined <- function() {
   })
   model({
     # WT is body weight in kg. Allometric scaling with reference 70 kg per Betts 2018 Table 4.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     vc <- exp(lvc + etalvc) * (WT / 70)^allo_v1
-    q  <- exp(lq)           * (WT / 70)^e_wt_q
+    q  <- exp(lq)           * (WT / 70)^cov_wt_q
     vp <- exp(lvp)          * (WT / 70)^allo_v2
 
     kel <- cl / vc

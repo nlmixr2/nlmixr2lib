@@ -71,7 +71,7 @@ consolidates the citations for review.
 | `lec50` (EC50)      | log(2.44)   | Table 3, EC50 = 2.44 mg/L (SE 11.8%) |
 | `le0`   (E0)        | log(134)    | Table 3, E0 = 134 s (SE 0.98%) |
 | RBC effect on EC50: `(EC50)_i = theta_EC50 * exp(eta) * (1 + 1.70 * (RBC - 4.40))` | n/a | Page 1391 equation following 'The final covariate model was as follows' |
-| `e_rbc_ec50`        | 1.70        | Table 3, theta_RBC = 1.70 (SE 3.54%) |
+| `cov_rbc_ec50`        | 1.70        | Table 3, theta_RBC = 1.70 (SE 3.54%) |
 | `etalemax` (omega^2)| log(1 + 0.068^2) | Table 3, Emax CV 6.80% |
 | `etalec50` (omega^2)| log(1 + 0.464^2) | Table 3, EC50 CV 46.4% |
 | `etale0`   (omega^2)| log(1 + 0.041^2) | Table 3, E0 CV 4.10% |

@@ -59,8 +59,6 @@ Abdelgawad_2025_rifampicin <- function() {
   # the CSF prediction as CE = A(5) with no volume division. Its units are
   # therefore mg/L, not mg. This matches the sibling LASER-TBM linezolid model
   # `Abdelgawad_2024_linezolid.R` (issue #482).
-  paper_specific_parameters <- c("ldur")
-
   compartmentData <- list(
     depot = list(
       analyte = "rifampicin",
@@ -382,7 +380,7 @@ Abdelgawad_2025_rifampicin <- function() {
     label("Prehepatic oral bioavailability, the fraction absorbed from the gastrointestinal tract before hepatic extraction (unitless)")  # Table 2 "Prehepatic oral 0.934 (0.852-0.991)" with footnote e; control stream $THETA (0,0.934124,1) ; 3 BIO_ORAL
     lfcentral <- fixed(log(1))
     label("Absolute intravenous bioavailability F for a dose given into the central compartment (unitless)")              # Table 2 "Intravenous, F: 1 fixed"; control stream $THETA 1 FIX ; 10 BIO_IV
-    ldur <- fixed(log(1))
+    ldur_iv <- fixed(log(1))
     label("Duration of the intravenous infusion into the central compartment (h)")                                        # Table 2 footnote g "The infusion duration is 1 hour according to the protocol"; control stream D2 = DUR*EXP(BSVD2) with the protocol DUR column
 
     # ----- Fixed hepatic physiology (Table 2 footnote a) -------------------
@@ -390,7 +388,7 @@ Abdelgawad_2025_rifampicin <- function() {
     label("Liver volume VH at the reference fat-free mass of 56.1 kg (L)")                                                # Table 2 footnote a "Hepatic volume of distribution ... fixed to 1 L"; control stream $THETA 1 FIX ; 8 VH
     lq_liver <- fixed(log(90))
     label("Hepatic blood flow QH at the reference fat-free mass of 56.1 kg (L/h)")                                        # Table 2 footnote a "hepatic intercompartmental clearance ... fixed to ... 90 L/h"; control stream $THETA 90 FIX ; 9 QH
-    fub <- fixed(0.2)
+    fu_blood <- fixed(0.2)
     label("Fraction of rifampicin unbound in blood, fu (unitless)")                                                       # Table 2 footnote a "fraction unbound ... fixed to ... 0.2"
 
     # ----- Maximal intrinsic clearance, one typical value per dose group ---
@@ -434,17 +432,17 @@ Abdelgawad_2025_rifampicin <- function() {
     # disposition parameters via the fixed power exponents of 0.75 for
     # clearance parameters and 1 for volume parameters". Hardcoded in the
     # control stream $PK block rather than estimated as THETAs.
-    e_ffm_clint_max <- fixed(0.75)
+    cov_ffm_clint_max <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CLint,max (unitless)")            # control stream ALLMCL_FFM = (FFM/TVFFM)**0.75 with TVFFM = 46
-    e_ffm_q <- fixed(0.75)
+    cov_ffm_q <- fixed(0.75)
     label("Allometric exponent of fat-free mass on Q (unitless)")                    # control stream TVQ = THETA(11)*ALLMCL_FFM
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V (unitless)")                    # control stream ALLMV_FFM = (FFM/TVFFM) with TVFFM = 46
-    e_ffm_vp <- fixed(1)
+    cov_ffm_vp <- fixed(1)
     label("Allometric exponent of fat-free mass on Vp (unitless)")                   # control stream TVV2 = THETA(12)*ALLMV_FFM
-    e_ffm_q_liver <- fixed(0.75)
+    cov_ffm_q_liver <- fixed(0.75)
     label("Allometric exponent of fat-free mass on QH (unitless)")                   # control stream ALLMCL_H_FFM = (FFM/56.1)**0.75
-    e_ffm_v_liver <- fixed(1)
+    cov_ffm_v_liver <- fixed(1)
     label("Allometric exponent of fat-free mass on VH (unitless)")                   # control stream ALLMV_H_FFM = (FFM/56.1)
 
     # =======================================================================
@@ -470,7 +468,7 @@ Abdelgawad_2025_rifampicin <- function() {
     label("Between-subject variability in CLint,max (log-scale variance)")           # Table 2 BSV in CLint,max*fu = 25.3% (24.1-26.6); control stream $OMEGA BLOCK(1) 0.0642298 ; 1 BSVCL; sqrt(0.0642298) = 0.2534
     etalvc ~ 0.0295196
     label("Between-subject variability in central volume (log-scale variance)")      # Table 2 BSV in central volume = 17.2% (14.8-18.5); control stream $OMEGA BLOCK(1) 0.0295196 ; 2 BSVV; sqrt(0.0295196) = 0.1718
-    etaldur ~ 0.0288515
+    etaldur_iv ~ 0.0288515
     label("Between-subject variability in the intravenous infusion duration (log-scale variance)")  # Table 2 BSV in infusion duration = 17.0% (14.9-18.6) with footnote g; control stream $OMEGA BLOCK(1) 0.0288515 ; 21 BSV D2; sqrt(0.0288515) = 0.1699
 
     # Between-occasion variability over five occasions, each a single shared
@@ -545,12 +543,12 @@ Abdelgawad_2025_rifampicin <- function() {
     #     in play: 46 kg (the dataset median carried by the control stream as
     #     TVFFM) for the estimated disposition parameters and 56.1 kg for the
     #     fixed hepatic physiology.
-    allm_cl <- (FFM / 46)^e_ffm_clint_max
-    allm_q  <- (FFM / 46)^e_ffm_q
-    allm_v  <- (FFM / 46)^e_ffm_vc
-    allm_vp <- (FFM / 46)^e_ffm_vp
-    allm_qh <- (FFM / 56.1)^e_ffm_q_liver
-    allm_vh <- (FFM / 56.1)^e_ffm_v_liver
+    allm_cl <- (FFM / 46)^cov_ffm_clint_max
+    allm_q  <- (FFM / 46)^cov_ffm_q
+    allm_v  <- (FFM / 46)^cov_ffm_vc
+    allm_vp <- (FFM / 46)^cov_ffm_vp
+    allm_qh <- (FFM / 56.1)^cov_ffm_q_liver
+    allm_vh <- (FFM / 56.1)^cov_ffm_v_liver
 
     # --- 3. Dose-group and visit selection of the typical CLint,max. -------
     #     The four control-stream branches, written as mutually exclusive
@@ -596,7 +594,7 @@ Abdelgawad_2025_rifampicin <- function() {
     #     the smooth form is used here so the solver sees no discontinuity.
     c_liver <- liver / v_liver
     clint   <- vmax / (c_liver + km)
-    eh      <- (clint * fub) / (clint * fub + q_liver)
+    eh      <- (clint * fu_blood) / (clint * fu_blood + q_liver)
     fh      <- 1 - eh
 
     k30 <- q_liver * eh / v_liver   # liver -> eliminated
@@ -639,7 +637,7 @@ Abdelgawad_2025_rifampicin <- function() {
     # Dose records targeting `central` must therefore set rate = -2 so
     # rxode2 uses the modelled duration.
     f(central)   <- exp(lfcentral)
-    dur(central) <- exp(ldur + etaldur)
+    dur(central) <- exp(ldur_iv + etaldur_iv)
 
     # --- 7. Observations. --------------------------------------------------
     Ccsf <- csf

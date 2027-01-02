@@ -160,7 +160,7 @@ Takechi_2025_nemolizumab_ppnrs <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkdrug")
+  paper_specific_parameters <- c("lkdrug_nemolizumab")
 
   population <- list(
     species = "human",
@@ -282,7 +282,7 @@ Takechi_2025_nemolizumab_ppnrs <- function() {
     # 0.431-0.894). Already on the log scale - NOT wrapped in log(). See the
     # log-scale block above.
 
-    lkp <- log(2.74e-3)
+    lkplacebo <- log(2.74e-3)
     label("Log rate constant for the onset of the placebo effect; back-transform Kp = 0.00274 1/day, onset half-life 253 days (1/day)")
     # Table 2 Kp = 2.74 x 10^-3 /day (%RSE 47.4; bootstrap median 2.75, 95% CI
     # 1.04-6.70). The column header carries the 10^-3 multiplier.
@@ -297,7 +297,7 @@ Takechi_2025_nemolizumab_ppnrs <- function() {
     # all of that maximum within the 112-day observation window while the
     # placebo expresses only about a quarter of its own.
 
-    lkdrug <- log(28.7e-3)
+    lkdrug_nemolizumab <- log(28.7e-3)
     label("Log rate constant for the onset of the nemolizumab effect; back-transform Kd = 0.0287 1/day, onset half-life 24.1 days (1/day)")
     # Table 2 Kd = 28.7 x 10^-3 /day (%RSE 13.8; bootstrap median 28.7, 95% CI
     # 21.8-37.6). The column header carries the 10^-3 multiplier. Kd / Kp =
@@ -312,13 +312,13 @@ Takechi_2025_nemolizumab_ppnrs <- function() {
     etalpmax  ~ 1.55
     # Table 2 IIV Pmax = 1.55 (%RSE 39.9; bootstrap median 1.56, 95% CI
     # 0.641-3.18).
-    etalkp    ~ 10.4
+    etalkplacebo    ~ 10.4
     # Table 2 IIV Kp = 10.4 (%RSE 26.2; bootstrap median 10.2, 95% CI
     # 5.80-16.6).
     etalemax  ~ 1.19
     # Table 2 IIV Edrug = 1.19 (%RSE 15.3; bootstrap median 1.18, 95% CI
     # 0.812-1.59).
-    etalkdrug ~ 2.10
+    etalkdrug_nemolizumab ~ 2.10
     # Table 2 IIV Kd = 2.10 (%RSE 19.6; bootstrap median 2.09, 95% CI
     # 1.37-3.06).
 
@@ -344,9 +344,9 @@ Takechi_2025_nemolizumab_ppnrs <- function() {
     # ---- 1. Individual parameters -------------------------------------------
     # Log-normal IIV throughout (Methods: exponential error model).
     pmaxPlacebo <- exp(lpmax  + etalpmax)
-    kp          <- exp(lkp    + etalkp)
+    kplacebo          <- exp(lkplacebo    + etalkplacebo)
     edrug       <- exp(lemax  + etalemax)
-    kdrug       <- exp(lkdrug + etalkdrug)
+    kdrug_nemolizumab       <- exp(lkdrug_nemolizumab + etalkdrug_nemolizumab)
 
     # ---- 2. Treatment switch -------------------------------------------------
     # Constant drug effect above zero dose; there is no exposure-response.
@@ -358,8 +358,8 @@ Takechi_2025_nemolizumab_ppnrs <- function() {
     # Both are reductions in the PP-NRS score. `time` is days since the first
     # dose, matching the 1/day units of Kp and Kd and the 0-112 day axis of
     # the source's Fig. 2.
-    placeboResponse <- pmaxPlacebo * (1 - exp(-kp    * time))
-    drugResponse    <- edrug       * (1 - exp(-kdrug * time)) * onDrug
+    placeboResponse <- pmaxPlacebo * (1 - exp(-kplacebo    * time))
+    drugResponse    <- edrug       * (1 - exp(-kdrug_nemolizumab * time)) * onDrug
 
     # ---- 4. Observation and error -------------------------------------------
     # The score starts at the subject's own observed baseline and is reduced by

@@ -48,7 +48,7 @@ Morales_2023_type1Diabetes <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (GADA negative)",
-      notes = "Time-fixed at the derived baseline. Categorical power effect on DPmax: DPmax = DPmax_pop * exp(e_gada_pos_emax * GADA_POS) (Supplementary Equation S2). 89.6% of the analysis cohort was GADA positive (Table 1).",
+      notes = "Time-fixed at the derived baseline. Categorical power effect on DPmax: DPmax = DPmax_pop * exp(cov_gada_pos_emax * GADA_POS) (Supplementary Equation S2). 89.6% of the analysis cohort was GADA positive (Table 1).",
       source_name = "BSCORE_GADA"
     ),
     IA2A_POS = list(
@@ -56,7 +56,7 @@ Morales_2023_type1Diabetes <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (IA-2A negative)",
-      notes = "Time-fixed at the derived baseline. Categorical power effect on DP50: DP50 = DP50_pop * exp(e_ia2a_pos_t50 * IA2A_POS) (Supplementary Equation S2). 61.9% of the analysis cohort was IA-2A positive (Table 1).",
+      notes = "Time-fixed at the derived baseline. Categorical power effect on DP50: DP50 = DP50_pop * exp(cov_ia2a_pos_t50 * IA2A_POS) (Supplementary Equation S2). 61.9% of the analysis cohort was IA-2A positive (Table 1).",
       source_name = "BSCORE_IA2A"
     ),
     HBA1C = list(
@@ -146,22 +146,22 @@ Morales_2023_type1Diabetes <- function() {
     # Supplementary S2 covariate centring values.
     le0 <- log(107.31); label("Typical baseline 2-h OGTT glucose DP0 (mg/dL)") # Table 2 'Typical value of DP0' = 107.31 mg/dL (RSE 0.414%)
     lemax <- log(208.72); label("Typical maximum rise in 2-h OGTT glucose DPmax (mg/dL)") # Table 2 'Typical value of DPmax' = 208.72 mg/dL (RSE 23.9%)
-    lt50 <- log(6.09); label("Typical time from the derived baseline to half of DPmax, DP50 (year)") # Table 2 'Typical value of DP50' = 6.09 years (RSE 12.2%)
+    lemax_dp_t50 <- log(6.09); label("Typical time from the derived baseline to half of DPmax, DP50 (year)") # Table 2 'Typical value of DP50' = 6.09 years (RSE 12.2%)
     lhill <- log(1.75); label("Typical Hill coefficient gamma of the GLU120 time course (unitless)") # Table 2 'Typical value of gamma' = 1.75 (RSE 21.5%)
 
     # Covariate effects (Supplementary Equations S1 / S2: exponent on the
     # centred log covariate, or log-scale shift for a 0/1 indicator).
-    e_gada_pos_emax <- -0.73; label("Log-scale shift in DPmax for GADA positivity at the derived baseline (unitless)") # Table 2 'beta_DPmax_BSCORE_GADA_1' = -0.73 (RSE 29.5%)
-    e_hba1c_emax <- 8.92; label("Power exponent of baseline HbA1c / 5.10576% on DPmax (unitless)") # Table 2 'beta_DPmax_logtBSCORE_HbA1c' = 8.92 (RSE 13.2%)
-    e_ia2a_pos_t50 <- -0.71; label("Log-scale shift in DP50 for IA-2A positivity at the derived baseline (unitless)") # Table 2 'beta_DP50_BSCORE_IA2A_1' = -0.71 (RSE 16.5%)
-    e_fpg_e0 <- 0.88; label("Power exponent of baseline fasting glucose / 88.0112 mg/dL on DP0 (unitless)") # Table 2 'beta_DP0_logtBSCORE_GLU0' = 0.88 (RSE 4.39%)
-    e_ogtt_glu_ratio_bl_e0 <- 0.79; label("Power exponent of baseline GLU120/GLU0 ratio / 1.25818 on DP0 (unitless)") # Table 2 'beta_DP0_logtBSCORE_GLURATIO' = 0.79 (RSE 1.71%)
+    cov_gada_pos_emax <- -0.73; label("Log-scale shift in DPmax for GADA positivity at the derived baseline (unitless)") # Table 2 'beta_DPmax_BSCORE_GADA_1' = -0.73 (RSE 29.5%)
+    cov_hba1c_emax <- 8.92; label("Power exponent of baseline HbA1c / 5.10576% on DPmax (unitless)") # Table 2 'beta_DPmax_logtBSCORE_HbA1c' = 8.92 (RSE 13.2%)
+    cov_ia2a_pos_emax_dp_t50 <- -0.71; label("Log-scale shift in DP50 for IA-2A positivity at the derived baseline (unitless)") # Table 2 'beta_DP50_BSCORE_IA2A_1' = -0.71 (RSE 16.5%)
+    cov_fpg_e0 <- 0.88; label("Power exponent of baseline fasting glucose / 88.0112 mg/dL on DP0 (unitless)") # Table 2 'beta_DP0_logtBSCORE_GLU0' = 0.88 (RSE 4.39%)
+    cov_ogtt_glu_ratio_bl_e0 <- 0.79; label("Power exponent of baseline GLU120/GLU0 ratio / 1.25818 on DP0 (unitless)") # Table 2 'beta_DP0_logtBSCORE_GLURATIO' = 0.79 (RSE 1.71%)
 
     # Weibull time-to-diagnosis model (Eqs. 2 and 4). The paper's scale Te is
-    # a time; llam_haz carries its reciprocal so lam_haz = 1 / Te.
-    llam_haz <- log(1 / 91.81); label("Reciprocal of the Weibull scale Te at GLU120 = 112 mg/dL (1/year)") # Table 2 'Te' = 91.81 years (RSE 4.33%)
-    lalfa_haz <- log(1.20); label("Weibull shape p (unitless)") # Table 2 'p' = 1.20 (RSE 0.683%)
-    e_glucose_2h_haz <- 6.13; label("Power exponent of predicted GLU120 / 112 mg/dL on the Weibull rate 1/Te (unitless)") # Table 2 'beta_Te' = 6.13 (RSE 2.29%)
+    # a time; lhaz_rate carries its reciprocal so haz_rate = 1 / Te.
+    lhaz_rate <- log(1 / 91.81); label("Reciprocal of the Weibull scale Te at GLU120 = 112 mg/dL (1/year)") # Table 2 'Te' = 91.81 years (RSE 4.33%)
+    lhaz_shape <- log(1.20); label("Weibull shape p (unitless)") # Table 2 'p' = 1.20 (RSE 0.683%)
+    cov_glucose_2h_haz <- 6.13; label("Power exponent of predicted GLU120 / 112 mg/dL on the Weibull rate 1/Te (unitless)") # Table 2 'beta_Te' = 6.13 (RSE 2.29%)
 
     # Between-subject variability: Table 2 SDs, squared to variances. The
     # three correlations come from the Supplementary S2 [INDIVIDUAL] block
@@ -174,7 +174,7 @@ Morales_2023_type1Diabetes <- function() {
       0.8487756 * 1.69 * 0.043, 0.043^2,
       0.7281359 * 1.69 * 1.76, 0.3707610 * 0.043 * 1.76, 1.76^2
     ) # Table 2 'BSV DPmax' SD 1.69, 'BSV DP0' SD 0.043, 'BSV gamma' SD 1.76; correlations from Supplementary S2
-    etalt50 ~ 0.72^2 # Table 2 'BSV DP50' SD 0.72 (CV 82%, shrinkage 77.4%); uncorrelated in Supplementary S2
+    etalemax_dp_t50 ~ 0.72^2 # Table 2 'BSV DP50' SD 0.72 (CV 82%, shrinkage 77.4%); uncorrelated in Supplementary S2
 
     propSd_glucose_2h <- 0.16; label("Proportional residual error on 2-h OGTT glucose (fraction)") # Table 2 'RV proportional error' = 0.16 (RSE 1.23%)
   })
@@ -183,12 +183,12 @@ Morales_2023_type1Diabetes <- function() {
     # Individual GLU120 parameters (Supplementary Equations S1 / S2 and the
     # S2 [INDIVIDUAL] DEFINITION block; all log-normal).
     e0 <- exp(le0 + etale0 +
-      e_fpg_e0 * log(FPG / 88.0112) +
-      e_ogtt_glu_ratio_bl_e0 * log(OGTT_GLU_RATIO_BL / 1.25818))
+      cov_fpg_e0 * log(FPG / 88.0112) +
+      cov_ogtt_glu_ratio_bl_e0 * log(OGTT_GLU_RATIO_BL / 1.25818))
     emax <- exp(lemax + etalemax +
-      e_hba1c_emax * log(HBA1C / 5.10576) +
-      e_gada_pos_emax * GADA_POS)
-    t50 <- exp(lt50 + etalt50 + e_ia2a_pos_t50 * IA2A_POS)
+      cov_hba1c_emax * log(HBA1C / 5.10576) +
+      cov_gada_pos_emax * GADA_POS)
+    emax_dp_t50 <- exp(lemax_dp_t50 + etalemax_dp_t50 + cov_ia2a_pos_emax_dp_t50 * IA2A_POS)
     hill <- exp(lhill + etalhill)
 
     # Eq. 1: GLU120(t) = DP0 + DPmax * t^gamma / (DP50^gamma + t^gamma), with
@@ -196,20 +196,20 @@ Morales_2023_type1Diabetes <- function() {
     # The sigmoid fraction is evaluated in the two branches of Supplementary
     # S3 so that a large individual gamma (SD 1.76 on the log scale) never
     # forms Inf / Inf.
-    if (t <= t50) {
-      rsig <- (t / t50)^hill
+    if (t <= emax_dp_t50) {
+      rsig <- (t / emax_dp_t50)^hill
       fsig <- rsig / (1 + rsig)
     } else {
-      rsig <- (t50 / t)^hill
+      rsig <- (emax_dp_t50 / t)^hill
       fsig <- 1 / (1 + rsig)
     }
     glucose_2h <- e0 + emax * fsig
 
     # Eq. 4: Te' = exp(ln Te - beta_Te * ln(GLU120(t) / 112)), so the Weibull
-    # rate 1/Te' = lam_haz * (GLU120 / 112)^beta_Te. The hazard uses the
+    # rate 1/Te' = haz_rate * (GLU120 / 112)^beta_Te. The hazard uses the
     # individual prediction without residual error (Supplementary S3 'E').
-    lam <- exp(llam_haz) * (glucose_2h / 112)^e_glucose_2h_haz
-    alfa <- exp(lalfa_haz)
+    lam <- exp(lhaz_rate) * (glucose_2h / 112)^cov_glucose_2h_haz
+    alfa <- exp(lhaz_shape)
     hazard <- alfa * lam * (lam * t)^(alfa - 1)
 
     d/dt(cumhaz) <- hazard

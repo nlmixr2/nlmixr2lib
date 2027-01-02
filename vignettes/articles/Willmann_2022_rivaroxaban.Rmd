@@ -362,7 +362,7 @@ mod_2021 <- rxode2::rxode(nlmixr2lib::readModelDb("Willmann_2021_rivaroxaban"))
 
 # Read theta point-estimates from each model's iniDf. Both models use
 # canonical log-transform names (lcl, lfdepot); the 2022 model also has
-# the e_age_lt5y_f1 shift for the <5 y F1 bin.
+# the cov_age_lt5y_f1 shift for the <5 y F1 bin.
 theta_2022 <- setNames(mod_2022$iniDf$est[mod_2022$iniDf$ntheta > 0],
                        mod_2022$iniDf$name[mod_2022$iniDf$ntheta > 0])
 theta_2021 <- setNames(mod_2021$iniDf$est[mod_2021$iniDf$ntheta > 0],
@@ -372,7 +372,7 @@ cl_2022 <- exp(theta_2022[["lcl"]])
 cl_2021 <- exp(theta_2021[["lcl"]])
 
 f1_ge5  <- exp(theta_2022[["lfdepot"]])
-f1_lt5  <- exp(theta_2022[["lfdepot"]] + theta_2022[["e_age_lt5y_f1"]])
+f1_lt5  <- exp(theta_2022[["lfdepot"]] + theta_2022[["cov_age_lt5y_f1"]])
 
 summary_tbl <- data.frame(
   Quantity      = c("CL at 82.48 kg (L/h)",

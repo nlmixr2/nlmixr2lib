@@ -120,13 +120,13 @@ Muller_2026_mycophenolic_acid <- function() {
     lq <- log(40.6); label("Apparent intercompartmental clearance Q/F for a 70 kg patient (L/h)") # Table 2 Q/F = 40.6 L/h (RSE 17.5%)
     lvp <- log(142); label("Apparent peripheral volume Vp/F for a 70 kg patient (L)") # Table 2 Vp/F = 142 L (RSE 8.60%)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table S1 footnote b; control file THETA(8) 0.75 FIX
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Table S1 footnote b; control file THETA(9) 1 FIX
-    e_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q/F (unitless)") # Table S1 footnote b; control file THETA(10) 0.75 FIX
-    e_wt_vp <- fixed(1); label("Allometric exponent of body weight on Vp/F (unitless)") # Table S1 footnote b; control file THETA(11) 1 FIX
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table S1 footnote b; control file THETA(8) 0.75 FIX
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Table S1 footnote b; control file THETA(9) 1 FIX
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q/F (unitless)") # Table S1 footnote b; control file THETA(10) 0.75 FIX
+    cov_wt_vp <- fixed(1); label("Allometric exponent of body weight on Vp/F (unitless)") # Table S1 footnote b; control file THETA(11) 1 FIX
 
-    e_alb_cl <- 1.63; label("Power exponent of (44 / albumin) on CL/F (unitless)") # Table 2 'Effect of albumin on CL/F' = 1.63 (RSE 9.40%); form (44/ALB)^THETA(12) from the Table 2 footnote and control file
-    e_crcl_cl <- 0.317; label("Power exponent of (eGFR / 107) on CL/F (unitless)") # Table 2 'Effect of eGFR on CL/F' = 0.317 (RSE 24.8%); form (CRCL/107)^THETA(13)
+    cov_alb_cl <- 1.63; label("Power exponent of (44 / albumin) on CL/F (unitless)") # Table 2 'Effect of albumin on CL/F' = 1.63 (RSE 9.40%); form (44/ALB)^THETA(12) from the Table 2 footnote and control file
+    cov_crcl_cl <- 0.317; label("Power exponent of (eGFR / 107) on CL/F (unitless)") # Table 2 'Effect of eGFR on CL/F' = 0.317 (RSE 24.8%); form (CRCL/107)^THETA(13)
 
     etalcl ~ 0.09063 # Table 2 IIV CL/F 30.8% CV; omega^2 = log(1 + 0.308^2)
     etalq ~ 0.1561 # Table 2 IIV Q/F 41.1% CV; omega^2 = log(1 + 0.411^2)
@@ -138,10 +138,10 @@ Muller_2026_mycophenolic_acid <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl + etaiov_lcl) * (WT / 70)^e_wt_cl * (44 / ALB)^e_alb_cl * (CRCL / 107)^e_crcl_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl + etaiov_lcl) * (WT / 70)^cov_wt_cl * (44 / ALB)^cov_alb_cl * (CRCL / 107)^cov_crcl_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

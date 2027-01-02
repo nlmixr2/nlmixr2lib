@@ -304,9 +304,9 @@ diag_omega <- function(v) {
   dimnames(m) <- list(names(v), names(v))
   m
 }
-omega14_ebe <- diag_omega(c(etaa_bi = 0.0427 * (1 - 0.27)^2, etalslope_bi = 0.785 * (1 - 0.47)^2))
+omega14_ebe <- diag_omega(c(etaamplitude_log_ttp_slow = 0.0427 * (1 - 0.27)^2, etalslope_bi = 0.785 * (1 - 0.47)^2))
 omega28_ebe <- diag_omega(c(
-  etala_exp = 0.0788 * (1 - 0.18)^2, etalalpha_exp = 0.34 * (1 - 0.44)^2,
+  etala_exp = 0.0788 * (1 - 0.18)^2, etalkrise_ttp = 0.34 * (1 - 0.44)^2,
   etalb_exp = 0.227 * (1 - 0.31)^2
 ))
 sim14_ebe <- rxode2::rxSolve(mod14, obs_events(c(0, 14)), omega = omega14_ebe, returnType = "data.frame")
@@ -382,8 +382,8 @@ median checks above take its place.
   Figure 3 and the reported medians.
 * **Shared slope variability (14-day model).** Table S2 reports a single
   `omega2 slope` (0.785) with a single shrinkage value (47%) for a model
-  with two slopes. It is encoded as one eta shared by `alpha_bi` and
-  `beta_bi`; `B_bi` has no IIV, and the `omega2 baseline` eta acts
+  with two slopes. It is encoded as one eta shared by `kttp_slow` and
+  `kttp_fast`; `B_bi` has no IIV, and the `omega2 baseline` eta acts
   exponentially on `A_bi` itself (which is a log amplitude).
 * **Covariate functional form.** No covariate equation is printed. The
   stepwise covariate model was run in PsN, whose default linear form is

@@ -84,9 +84,9 @@ the paper, its supplement, or the authors' deposit. Per-line provenance is in
 | `log10pi` | 2.7749 (log10 copies/cell/day) | Table S4 |
 | `log10rho` | -1.4723 (log10 1/day) | Table S4 |
 | `log10phi` | -4.9954 (log10 mL/cell/day) | Table S4 |
-| `delta` | 1.6443 /day | Table S4 |
+| `kdeath_infected` | 1.6443 /day | Table S4 |
 | `m` | 19.086 /day | Table S4 |
-| `tau` | 8.3389 day | Table S4 |
+| `tdelay_adapt` | 8.3389 day | Table S4 |
 | `tzero` | 1.5750 day (logit on [0.75, 20]) | Table S4 / deposit |
 | `paf` | 0.162 (log10paf = -0.7898) | Table S4 |
 | `k` | 4 /day (fixed) | Table S4 (Ke et al.) |
@@ -96,7 +96,7 @@ the paper, its supplement, or the authors' deposit. Per-line provenance is in
 | `ka` | 21.763 /day (fixed) | Table S1 |
 | `kLP` | 1.3055 /day (fixed) | Table S1 |
 | `kCL` | 19.039 /day (fixed) | Table S1 |
-| `kPL1`, `alpha` | 324.14, -1.013 (kPL = kPL1*Dose^alpha) | Table S1 |
+| `kPL1`, `pow_dose_k_plasma_peripheral` | 324.14, -1.013 (kPL = kPL1*Dose^alpha) | Table S1 |
 | `Vol` | 133944 mL (fixed) | Table S1 |
 | `MolMass` | 329.31 g/mol (fixed) | deposit |
 | `Emax`, `EC50`, `n` | 1, 0.177 umol/L, 2.05 (fixed) | Table S2 |
@@ -430,7 +430,7 @@ tibble::tibble(
   drop = c(ctl_drop, trt_drop)
 ) |>
   ggplot(aes(drop, fill = arm)) +
-  geom_histogram(alpha = 0.5, position = "identity", bins = 30) +
+  geom_histogram(pow_dose_k_plasma_peripheral = 0.5, position = "identity", bins = 30) +
   labs(
     x = "Drop in total viral load over 5 days from treatment start (log10 copies/mL)",
     y = "Count", fill = "Arm",
@@ -445,7 +445,7 @@ tibble::tibble(
   `t = 0`: susceptible pool `T0` and inoculum `Vzero`). Symptom onset is `tzero`
   days later. The authors integrate each subject from `t = -tzero` with symptom
   onset at 0; the shift is algebraically identical and `tsymptom = t - tzero` is
-  output for plotting against trial time. Acquired immunity activates `tau` days
+  output for plotting against trial time. Acquired immunity activates `tdelay_adapt` days
   after symptom onset (`t > tzero + tau`).
 - **Dose-dependent `kPL`.** The plasma-to-peripheral rate is
   `kPL = kPL1 * DOSE_MOLNUPIRAVIR_MG^alpha` with `kPL1 = 324.14` and
@@ -472,8 +472,8 @@ tibble::tibble(
   table by overriding `paf`; set `log10paf <- log10(<value>)` to simulate a
   specific trial.
 - **Cohort / vaccine covariates not encoded.** The joint fit used a cohort
-  covariate (NBA natural-history vs clinical trial) on `tau` and `tzero`
-  (deviations +0.163 and +0.334 for NBA) and a vaccine-status covariate on `tau`
+  covariate (NBA natural-history vs clinical trial) on `tdelay_adapt` and `tzero`
+  (deviations +0.163 and +0.334 for NBA) and a vaccine-status covariate on `tdelay_adapt`
   (deviation -0.008, RSE 434%, indistinguishable from zero). The shipped typical
   values are the clinical-trial reference category (the simulation target); the
   negligible vaccine covariate is not encoded and the NBA deviations are recorded

@@ -101,8 +101,8 @@ those of the trial.
 
 # Source trace
 
-Every logistic model is `logit(p) = logit_ref + e_auc_logit * AUC`, and every
-Cox model is `hr = exp(e_auc_haz * AUC)`, with the exposure entering linearly
+Every logistic model is `logit(p) = logit_ref + cov_auc_logit * AUC`, and every
+Cox model is `hr = exp(cov_auc_haz * AUC)`, with the exposure entering linearly
 and uncentred. The table reads the coefficients back out of the packaged
 models.
 
@@ -131,9 +131,9 @@ src <- tibble::tribble(
   dplyr::mutate(model = paste0("Gupta_2017b_ixazomib_", model))
 src$slope <- sapply(src$model, function(m) {
   if (m %in% c("Gupta_2017b_ixazomib_pfs", "Gupta_2017b_ixazomib_dose_reduction")) {
-    coef_of(m, "e_auc_haz")
+    coef_of(m, "cov_auc_haz")
   } else {
-    coef_of(m, "e_auc_logit")
+    coef_of(m, "cov_auc_logit")
   }
 })
 src$intercept <- sapply(src$model, function(m) {
@@ -169,7 +169,7 @@ ors <- tibble::tribble(
   "rash_grade2", 1.020, 2.014, 0.497
 ) |>
   dplyr::mutate(model = paste0("Gupta_2017b_ixazomib_", model))
-ors$b1 <- sapply(ors$model, coef_of, nm = "e_auc_logit")
+ors$b1 <- sapply(ors$model, coef_of, nm = "cov_auc_logit")
 ors <- ors |>
   dplyr::mutate(m_or1 = exp(b1), m_up = exp(35 * b1), m_down = exp(-35 * b1))
 ors |>

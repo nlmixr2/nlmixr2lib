@@ -21,9 +21,15 @@ source_aliases:
     medication, a COV of 1 represents co-administration and 0 represents no co-administration";
     same 0/1 orientation).'
   from: bullet
+- alias: PAR
+  note: '`PAR` -- used in `Chen_2025_quetiapine.R` (Chen 2025 Results, after Equation
+    (vii): "When patients with depression received paroxetine ..., PAR ... was 1; If
+    not, PAR ... was 0"; same 0/1 orientation).'
+  from: bullet
 example_models:
 - Zhang_2025_olanzapine.R
 - Yan_2026_mirtazapine.R
+- Chen_2025_quetiapine.R
 notes: 'Paroxetine appears in the popPK literature on both sides of the DDI -- as
   the victim drug (`Kim_2015_paroxetine.R`, `Shigetome_2025_paroxetine.R`, where paroxetine''s
   own disposition is modelled) and, here, as the perpetrator on a co-prescribed CYP2D6

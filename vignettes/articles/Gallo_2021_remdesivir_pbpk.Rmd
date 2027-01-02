@@ -73,7 +73,7 @@ sources in one place.
 | GS-704277 formation / elimination: `lk_gs704277_form`, `lkel_gs704277` | 0.17 /h, 1.1 /h | Table S1 (krdva, kela) |
 | GS-441524 formation / elimination: `lk_gs441524_form`, `lkel_gs441524` | 0.32 /h, 0.04 /h | Table S1 (kan, keln) |
 | Metabolite forcing equations in concentration: `dA/dt = krdva*C_RDV - kela*A`, `dN/dt = kan*A - keln*N` | -- | `ffRDV_v50.csl`, 'A model' and 'N model' |
-| Unbound fractions `fu_p`, `fu_p_gs441524` | 0.12, 1 | Table S2 footnote; Methods |
+| Unbound fractions `fu_plasma`, `fu_plasma_gs441524` | 0.12, 1 | Table S2 footnote; Methods |
 | Membrane flux `clin * fu * (C_ec - C_ic / kp)` | -- | Methods transport equation; `ffRDV_v50.csl` `tRDV<x>12`, `tRDV<x>21` |
 | Plasma flows `q_<tissue>`, cardiac output `qc` | Table S2 column 1 | Table S2 |
 | Extracellular / intracellular volumes `v_is_<tissue>`, `v_int_<tissue>`, `v_arterial` | Table S2 columns 2-3 | Table S2 |
@@ -393,7 +393,7 @@ clearance (0.0084 L/h). Neither affects the lung extracellular RDV
 concentration, which is why Figure 5a shows a single line.
 
 ```{r fig5, fig.width = 8, fig.height = 6}
-lung_etas <- c("etalclin_lung", "etalcl_lung_tn")
+lung_etas <- c("etalps_lung_ew_iw", "etalcl_lung_tn")
 dose_times <- 24 * (0:4)
 dose_amts <- c(200, 100, 100, 100, 100)
 grid_lung <- sort(unique(c(seq(0, 144, by = 0.25), dose_times + 1, dose_times + 2)))

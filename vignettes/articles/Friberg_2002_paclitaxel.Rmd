@@ -92,7 +92,7 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `lcirc0`             | log(7.21) | `Executable_Myelosuppression.mdl` PARAMETERS / STRUCTURAL `POP_CIRC0` (mirrored as `$THETA(1) 7.21` in `Output_simulated_SEE_NONMEM.lst` line 100) |
 | `lmtt`               | log(124)  | `.mdl` STRUCTURAL `POP_MTT` ($THETA(2) line 101) |
 | `lslopu`             | log(28.9) | `.mdl` STRUCTURAL `POP_SLOPU` ($THETA(4) line 103) |
-| `gamma`              | 0.239     | `.mdl` STRUCTURAL `POP_GAMMA` ($THETA(3) line 102; no IIV in source) |
+| `pow_feedback`              | 0.239     | `.mdl` STRUCTURAL `POP_GAMMA` ($THETA(3) line 102; no IIV in source) |
 | `propSd`             | 0.286     | `.mdl` STRUCTURAL `PROP_ERROR` ($THETA(5) line 104, applied as proportional residual error: `W = PROP_ERROR * IPRED ; Y = IPRED + W * EPS(1)` with `$SIGMA 1.0 FIX`) |
 | `etalcirc0`          | 0.107 (var) | `.mdl` VARIABILITY `OMEGA_CIRC0` ($OMEGA line 107) |
 | `etalmtt`            | 0.0296 (var) | `.mdl` VARIABILITY `OMEGA_MTT` ($OMEGA line 108) |
@@ -335,7 +335,7 @@ sim_bundle <- rxode2::rxSolve(
   than re-estimating PK and PD jointly. The packaged model preserves
   this encoding by carrying `CL_INDIV` / `VC_INDIV` / `VP_INDIV` as
   per-subject covariate columns (registered in
-  `inst/references/covariate-columns.md`) and using them directly inside
+  `data-raw/registers/covariates/`) and using them directly inside
   `model()`. Intercompartmental clearance `Q` is hard-coded at 204 L/h
   per the `.mod`. Users who do not have per-subject paclitaxel EBEs in
   their dataset will need to substitute population-mean values or
@@ -355,9 +355,9 @@ sim_bundle <- rxode2::rxSolve(
   `Cc <- central / VC_INDIV` derivation preserves the convention's
   "Cc = central concentration of the modelled drug" meaning, but the
   residual-error endpoint is `WBC ~ prop(propSd)`.
-- **Feedback exponent `gamma` is not log-transformed.** Although the
+- **Feedback exponent `pow_feedback` is not log-transformed.** Although the
   naming convention recommends log-transforming positive-constrained
-  parameters, `gamma` has no IIV in the source (the `.mdl` declares no
+  parameters, `pow_feedback` has no IIV in the source (the `.mdl` declares no
   `eta_GAMMA`) and is treated as a population fixed-effect with
   positive lower bound. This matches the parameter's role as a
   feedback-strength exponent and parallels how covariate-effect

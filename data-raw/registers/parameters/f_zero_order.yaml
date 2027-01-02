@@ -1,0 +1,36 @@
+names:
+- f_zero_order
+- llogitf_zero_order
+type: paper-named-param
+role: Fraction of the absorbed dose entering by the zero-order absorption process; estimated on the logit (`logitf_zero_order`) or log (`lf_zero_order`) scale.
+example_models:
+- Bhatnagar_2024_upadacitinib.R
+- Kim_2017_fimasartan.R
+former_names:
+- name: lfk0
+  now: lf_zero_order
+  models: 1
+  step: short-names
+- name: lrf
+  now: llogitf_zero_order
+  models: 1
+  step: short-names
+- name: lfr
+  now: lf_zero_order
+  models: 1
+  step: short-stems
+- name: lfr_zo
+  now: lf_zero_order
+  models: 1
+  step: short-stems
+- name: logitfr_zo
+  now: logitf_zero_order
+  models: 2
+  step: short-stems
+- name: logitfr_zo
+  now: logitf_zero_order
+  models: 2
+  step: incoming-models
+gloss: canonical logit-transformed fraction of absorbed dose entering by zero-order
+  absorption
+section: Paper-named mechanistic parameters

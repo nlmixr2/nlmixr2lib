@@ -25,7 +25,7 @@ Mo_2018_olaratumab <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline (time-fixed); Mo 2018 states covariates were held at their values at the time of initial assessment. Power scaling on CL and V1 with reference 79.7 kg (population median WTE per Mo 2018 Table 2). Renamed from source column WTE to the canonical WT per covariate-columns.md.",
+      notes = "Baseline (time-fixed); Mo 2018 states covariates were held at their values at the time of initial assessment. Power scaling on CL and V1 with reference 79.7 kg (population median WTE per Mo 2018 Table 2). Renamed from source column WTE to the canonical WT per data-raw/registers/covariates/.",
       source_name = "WTE"
     ),
     TUMSZ = list(
@@ -33,7 +33,7 @@ Mo_2018_olaratumab <- function() {
       units = "mm",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear deviation from population median 86.5 mm on CL (Mo 2018 Table 3 footnote a; Table 2 median). Patients without measurable tumor data (e.g., GBM substudy) are represented by the median value so the deviation term is zero. Renamed from source column TUMR to the canonical TUMSZ per covariate-columns.md.",
+      notes = "Linear deviation from population median 86.5 mm on CL (Mo 2018 Table 3 footnote a; Table 2 median). Patients without measurable tumor data (e.g., GBM substudy) are represented by the median value so the deviation term is zero. Renamed from source column TUMR to the canonical TUMSZ per data-raw/registers/covariates/.",
       source_name = "TUMR"
     )
   )
@@ -70,9 +70,9 @@ Mo_2018_olaratumab <- function() {
     lq  <- log(0.0315); label("Intercompartmental clearance (L/h)")                    # Mo 2018 Table 3, Final PK model
 
     # Covariate effects (Mo 2018 Table 3 footnotes a and b)
-    e_wt_cl    <- 0.431;   label("Power exponent of WT on CL (unitless)")                 # Mo 2018 Table 3, WTE_CL
-    e_wt_vc    <- 0.610;   label("Power exponent of WT on V1 (unitless)")                 # Mo 2018 Table 3, WTE_V1
-    e_tumsz_cl <- 0.00158; label("Linear coefficient of TUMSZ deviation on CL (1/mm)")  # Mo 2018 Table 3, TUMR_CL
+    cov_wt_cl    <- 0.431;   label("Power exponent of WT on CL (unitless)")                 # Mo 2018 Table 3, WTE_CL
+    cov_wt_vc    <- 0.610;   label("Power exponent of WT on V1 (unitless)")                 # Mo 2018 Table 3, WTE_V1
+    cov_tumsz_cl <- 0.00158; label("Linear coefficient of TUMSZ deviation on CL (1/mm)")  # Mo 2018 Table 3, TUMR_CL
 
     # IIV on log-scale: omega^2 = log(CV^2 + 1).
     # Mo 2018 reports "no significant correlation between the IPV of V1 and CL" -> diagonal omega.
@@ -85,11 +85,11 @@ Mo_2018_olaratumab <- function() {
   })
   model({
     # Individual PK parameters (Mo 2018 Table 3 footnotes):
-    #   CL_ind = CL * (WT / median(WT))^e_wt_cl * (1 + e_tumsz_cl * (TUMSZ - median(TUMSZ)))
-    #   V1_ind = V1 * (WT / median(WT))^e_wt_vc
+    #   CL_ind = CL * (WT / median(WT))^cov_wt_cl * (1 + cov_tumsz_cl * (TUMSZ - median(TUMSZ)))
+    #   V1_ind = V1 * (WT / median(WT))^cov_wt_vc
     # Reference (median) values: WT = 79.7 kg, TUMSZ = 86.5 mm (Mo 2018 Table 2).
-    cl <- exp(lcl + etalcl) * (WT / 79.7)^e_wt_cl * (1 + e_tumsz_cl * (TUMSZ - 86.5))
-    vc <- exp(lvc + etalvc) * (WT / 79.7)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 79.7)^cov_wt_cl * (1 + cov_tumsz_cl * (TUMSZ - 86.5))
+    vc <- exp(lvc + etalvc) * (WT / 79.7)^cov_wt_vc
     vp <- exp(lvp)
     q  <- exp(lq)
 

@@ -60,7 +60,7 @@ Straube_2025_omalizumab_2cmt <- function() {
     # Drug-target binding. For the two-compartment refit BOTH koff and Kd were
     # estimated (only F carries the fixed-value footnote), so kon = koff/Kd is
     # still derived in model() (Equation 7).
-    lk2     <- log(1.98);         label("Dissociation (off) rate constant of drug-target binding (1/day)")  # Table S1, Omalizumab: koff = 1.98 1/day (pooled)
+    lkoff     <- log(1.98);         label("Dissociation (off) rate constant of drug-target binding (1/day)")  # Table S1, Omalizumab: koff = 1.98 1/day (pooled)
     lkd     <- log(1.96);         label("Equilibrium dissociation constant; Kd = koff/kon (nM)")     # Table S1, Omalizumab: Kd = 1.96 nM (estimated; NOT fixed here, unlike Table 2). Table S1 reports the derived kon = koff/Kd = 1.01 1/(nM*day)
 
     # Target turnover (Figure 1): ksyn = keR*Rb, baseline Rb = ksyn/keR.
@@ -76,14 +76,14 @@ Straube_2025_omalizumab_2cmt <- function() {
     cl    <- exp(lcl)
     q     <- exp(lq)
     ka    <- exp(lka)
-    k2    <- exp(lk2)
+    koff    <- exp(lkoff)
     kd    <- exp(lkd)
     rbase_target <- exp(lrbase_target)
     kdeg  <- exp(lkdeg)
     kint  <- exp(lkint)
 
     kel  <- cl / vc      # keD = CL/Vc
-    k1   <- k2 / kd      # kon = koff/Kd (Equation 7)
+    k1   <- koff / kd      # kon = koff/Kd (Equation 7)
     ksyn <- kdeg * rbase_target # ksyn = keR*Rb (Figure 1)
 
     # Two-compartment TMDD system, Straube 2025 Equations (S18)-(S21). The
@@ -92,11 +92,11 @@ Straube_2025_omalizumab_2cmt <- function() {
     # terms are q*(central/vc) and q*(peripheral1/vp). Only free drug
     # distributes: Equation (S18) gives the periphery no target and no binding.
     d/dt(depot)       <- -ka * depot
-    d/dt(central)     <-  ka * depot - k1 * central * target / vc + k2 * complex - kel * central +
+    d/dt(central)     <-  ka * depot - k1 * central * target / vc + koff * complex - kel * central +
                           q * (peripheral1 / vp - central / vc)
     d/dt(peripheral1) <-  q * (central / vc - peripheral1 / vp)
-    d/dt(target)      <- -k1 * central * target / vc + k2 * complex + ksyn * vc - kdeg * target
-    d/dt(complex)     <-  k1 * central * target / vc - k2 * complex - kint * complex
+    d/dt(target)      <- -k1 * central * target / vc + koff * complex + ksyn * vc - kdeg * target
+    d/dt(complex)     <-  k1 * central * target / vc - koff * complex - kint * complex
 
     # Equation (S19): the target starts at its drug-free steady state Rb.
     target(0) <- rbase_target * vc
@@ -110,8 +110,8 @@ Straube_2025_omalizumab_2cmt <- function() {
     # free target (R); the FTBR is Equation (28). Total drug is the central
     # (plasma) species only -- peripheral1 is a separate tissue compartment.
     Cc          <- (central + complex) / vc
-    totalTarget <- (target + complex) / vc
-    freeTarget  <- target / vc
-    ftbr        <- freeTarget / rbase_target
+    target_total <- (target + complex) / vc
+    target_unbound  <- target / vc
+    ftbr        <- target_unbound / rbase_target
   })
 }

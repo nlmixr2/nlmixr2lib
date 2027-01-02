@@ -94,6 +94,8 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     notes = "Olsson Gisleskog 2021 Table 1 (inhaler row) and Table 2 (Inhaler column)."
   )
 
+  paper_specific_parameters <- c("logitf_swallowed")
+
   ini({
     # Disposition fixed to the IV model (ESM inhaler control stream
     # $THETA ... FIX; Table 3).
@@ -109,15 +111,15 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     label("Inter-compartmental flow Q3 to peripheral2 for a 70-kg subject (L/h)") # ESM $THETA 216.29 FIX (Table 3 Q3 216)
     lvp2 <- fixed(log(53.4189))
     label("Peripheral volume V3 for a 70-kg subject (L)") # ESM $THETA 53.4189 FIX (Table 3 V3 53.4)
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on CL, Q2 and Q3 (unitless)") # Sect. 2.3.1
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on V1, V2 and V3 (unitless)") # Sect. 2.3.1
 
     # Absorption (Table 5, Inhaler column).
     lka <- log(0.753)
     label("Oromucosal absorption rate constant ka (1/h)") # Table 5 'Ka (h-1)' 0.753
-    logitfsw <- logit(0.669)
+    logitf_swallowed <- logit(0.669)
     label("Fraction of the dose swallowed, Frsw; logit scale (unitless)") # Table 5 'Frsw (%)' 66.9
     lktr <- log(5.26)
     label("Gut and transit rate constant Ktrg (1/h)") # Table 5 'Ktrg (h-1)' 5.26
@@ -125,7 +127,7 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     label("Bioavailability of the oromucosally absorbed fraction (fraction)") # ESM $PK TVFBUCC = 1 with IIV; Sect. 2.3.4 'a F of 100%'
     lfdepot_oral <- fixed(log(0.395))
     label("Bioavailability of the swallowed fraction, from the oral model (fraction)") # ESM $PK ORAL_F = 0.395*EXP(ETA(6)); Table 4 F study 92NNBT005 39.5%
-    e_study_97nnin024_f <- 0.660
+    cov_study_97nnin024_f <- 0.660
     label("Fractional increase in buccal and oral bioavailability in study 97NNIN024 (fraction)") # Table 5 'F increase, Study 97NNIN024 (%)' 66.0
 
     # Time-dependent clearance change, Eq. 2 (Table 5).
@@ -161,8 +163,8 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     # per $OMEGA BLOCK(1) SAME.
     etaiov_fcentral_1 ~ 0.0579 # Table 5 'IOV pre-washout nicotine dose' 24.4% CV; ESM output OMEGA(11,11) 5.79E-02
     etaiov_fcentral_2 ~ fixed(0.0579) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_1 ~ 0.483 # Table 5 'IOV Frsw' 0.483 (logit scale); ESM output OMEGA(13,13) 4.83E-01
-    etaiov_fsw_2 ~ fixed(0.483) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_1 ~ 0.483 # Table 5 'IOV Frsw' 0.483 (logit scale); ESM output OMEGA(13,13) 4.83E-01
+    etaiov_f_swallowed_2 ~ fixed(0.483) # $OMEGA BLOCK(1) SAME
     etaiov_ktr_1 ~ 0.246 # Table 5 'IOV Ktr' 52.8% CV; ESM output OMEGA(15,15) 2.46E-01
     etaiov_ktr_2 ~ fixed(0.246) # $OMEGA BLOCK(1) SAME
 
@@ -176,12 +178,12 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     oc1 <- (OCC == 1)
     oc2 <- (OCC == 2)
     iov_fcentral <- oc1 * etaiov_fcentral_1 + oc2 * etaiov_fcentral_2
-    iov_fsw <- oc1 * etaiov_fsw_1 + oc2 * etaiov_fsw_2
+    iov_f_swallowed <- oc1 * etaiov_f_swallowed_1 + oc2 * etaiov_f_swallowed_2
     iov_ktr <- oc1 * etaiov_ktr_1 + oc2 * etaiov_ktr_2
 
     # 2. Allometric scaling (ESM $PK).
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
 
     # 3. Time-dependent clearance change, Eq. 2, with T the time since the
     #    first dose of the period (ESM TSSP), taken as the time after the
@@ -209,8 +211,8 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     ka <- exp(lka)
     ktr <- exp(lktr + iov_ktr)
 
-    logit_fsw <- logitfsw + iov_fsw
-    fsw <- expit(logit_fsw)
+    logit_fsw <- logitf_swallowed + iov_f_swallowed
+    f_swallowed <- expit(logit_fsw)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -237,11 +239,11 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     #    effective input duration is F * 20 min. ESM F1 = (1-FRSW)*BUCCAL_F
     #    and F5 = FRSW*ORAL_F. Only the virtual pre-washout smoking bolus
     #    enters central.
-    f_study <- 1 + e_study_97nnin024_f * STUDY_97NNIN024
+    f_study <- 1 + cov_study_97nnin024_f * STUDY_97NNIN024
     fdepot_buccal <- exp(lfdepot_buccal + etalfdepot_buccal) * f_study
     fdepot_oral <- exp(lfdepot_oral + etalfdepot_oral) * f_study
-    f(depot_buccal) <- fdepot_buccal * (1 - fsw)
-    f(depot_oral) <- fdepot_oral * fsw
+    f(depot_buccal) <- fdepot_buccal * (1 - f_swallowed)
+    f(depot_oral) <- fdepot_oral * f_swallowed
     fcentral <- exp(lfcentral + etalfcentral + iov_fcentral)
     f(central) <- fcentral
 

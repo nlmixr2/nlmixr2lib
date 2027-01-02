@@ -55,11 +55,11 @@ table below collects them in one place.
 | `lvc`     (Vc)               | 37.7 L         | Table 2                                                  |
 | `lq`      (Q)                | 1.22 L/min     | Table 2                                                  |
 | `lvp`     (Vp)               | 60.8 L         | Table 2                                                  |
-| `lqmf`    (QM-F)             | 0.0138 L/min   | Table 2                                                  |
+| `lq_fetus`    (QM-F)             | 0.0138 L/min   | Table 2                                                  |
 | `lvfetus` (VFetus)           | 0.144 L        | Table 2 + Fig 3 caption                                  |
-| `e_hr_cl` (theta2)           | 0.764          | Table 2                                                  |
+| `cov_hr_cl` (theta2)           | 0.764          | Table 2                                                  |
 | `etalcl`  (omega1, CL IIV)   | 21.8 %CV       | Table 2                                                  |
-| `etalqmf` (omega5, QM-F IIV) | 66.5 %CV       | Table 2                                                  |
+| `etalq_fetus` (omega5, QM-F IIV) | 66.5 %CV       | Table 2                                                  |
 | `propSd`        (sigma ewe)  | 26.0 %CV       | Table 2                                                  |
 | `propSd_Cfetus` (sigma fetus)| 21.8 %CV       | Table 2                                                  |
 | `CL = theta1 * (HR/158)^theta2` | n/a         | Table 2 (equation row)                                   |

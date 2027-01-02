@@ -1,0 +1,536 @@
+---
+title: "Tolterodine in children (FDA 2004)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tolterodine in children (FDA 2004)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article covers the three population PK models of tolterodine and its
+active 5-hydroxymethyl metabolite (DD 01, 5-HMT) in children that the FDA
+Clinical Pharmacology and Biopharmaceutics Review of the Detrol / Detrol LA
+pediatric exclusivity submission prints. All three were **fitted by the sponsor
+(Pfizer)**; the FDA pharmacometrics reviewer (He Sun) summarised them and
+commented on them, but did not refit them.
+
+* `FDA_2004_tolterodine_study018`: base structural model for Study 018
+  (prolonged-release capsule, 11-15 years).
+* `FDA_2004_tolterodine_study044`: base structural model for Study 044
+  (immediate-release tablet, 5-10 years).
+* `FDA_2004_tolterodine_pooled`: the final, refined covariate model fitted to
+  both studies together.
+
+The two per-study models were fitted separately, to different cohorts given
+different formulations, and each is a complete model (structural parameters,
+IIV and residual error), so each is packaged as its own model. The review also
+describes a second sponsor analysis that added the sparse phase 3 data
+(Studies 008 and 020) to the pooled model, and an exposure-response analysis
+(a threshold active-moiety AUC0-24 of about 14 nM*h and a multivariable linear
+regression of the change in weekly incontinence episodes); it prints no
+estimates for either, so neither can be rebuilt.
+
+* Citation:
+
+```{r citation, echo = FALSE, results = "asis"}
+cat(paste0("    * ", rxode2::rxode(readModelDb("FDA_2004_tolterodine_pooled"))$reference, collapse = "\n"))
+```
+
+* Description (pooled model): `r rxode2::rxode(readModelDb("FDA_2004_tolterodine_pooled"))$description`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/tolterodine_DetrolLA_ClinPharmRev-21228s006.pdf>
+
+No tolterodine model was in the library before these. The fesoterodine models
+`Oishi_2014_fesoterodine`, `Sano_2023_fesoterodine` and
+`Sano_2023_fesoterodine_mcc` describe the same active moiety, 5-HMT (DD 01),
+formed from a different prodrug in adults; they are not the same analysis.
+
+# Population
+
+Study 018 enrolled 30 patients aged 10.9-14.7 years (mean 12.9; weight
+30.4-125.3 kg, mean 62.2; 60% female; 86.7% Caucasian; 28 extensive and 2 poor
+CYP2D6 metabolizers) who took tolterodine 2 or 4 mg once daily as the
+prolonged-release (MR) capsule for 7-10 days, with up to 11 samples over 25 h on
+the PK day at steady state. Study 044 enrolled 33 patients aged 5.0-10.2 years
+(mean 7.38; weight 17-39 kg, mean 26.8; 39.4% female; 93.9% Caucasian; 30
+extensive and 3 poor metabolizers) who took 0.5, 1 or 2 mg twice daily as the
+immediate-release (IR) tablet for 14 days, sampled after the first dose and over
+8 h after the last dose (review pp. 53 and 56-58, demographic tables).
+Formulation and age are confounded in the pooled data: every IR patient was
+5-10 years old and every MR patient 11-15.
+
+```{r population}
+str(readModelDb("FDA_2004_tolterodine_pooled")()$population)
+```
+
+# Model structure
+
+All three models share the structure of the review's figure 'Model Structure for
+Tolterodine Population PK Analysis' (p. 56): an oral depot with first-order
+absorption (ka) into a tolterodine compartment (V2), which loses drug by a
+clearance to routes other than DD 01 (CL20) and by conversion to DD 01 (CL23);
+DD 01 has its own volume (V3) and clearance (CL30). Bioavailability is not
+identified, so all parameters are apparent. In the per-study models CL23 is
+`2.10 x CL30` with its own IIV (the ratio CL23/CL30 was fixed at 2.10). In the
+pooled model the DD 01 formation clearance is `15.4 x 2.10 x EM x ...`
+(equation 6), zero in CYP2D6 poor metabolizers, and the MR capsule alone carries
+a lag time (`Tlag = 0.715 x PR`, equation 10).
+
+# Source trace
+
+| Model | Parameter | Value | Source location |
+|-------|-----------|-------|-----------------|
+| all | structure (depot -> TTD -> DD 01) | n/a | Model structure figure, p. 56 |
+| study018 | `lka` | log(0.0469) | Study 018 base table, p. 57 |
+| study018 | `lcl` (CL20) | log(22.9) | Study 018 base table, p. 57 |
+| study018 | `ratio_cl_met_cl_5hmt` | fixed(2.10) | Study 018 base table, p. 57 |
+| study018 | `lcl_5hmt` (CL30) | log(79.4) | Study 018 base table, p. 57 |
+| study018 | `lvc` (V2) | log(127) | Study 018 base table, p. 57 |
+| study018 | `lvc_5hmt` (V3) | log(59.4) | Study 018 base table, p. 57 |
+| study018 | `ltlag` | log(0.345) | Study 018 base table, p. 57 |
+| study018 | IIV ka, CL20, CL23, V2, lag | 42.6, 149, 82.7, 159, 128 %CV | Study 018 base table, p. 57 |
+| study018 | `propSd`, `propSd_5hmt` | 0.324, 0.170 | Study 018 base table, p. 57 |
+| study044 | `lka` | log(0.214) | Study 044 base table, p. 59 |
+| study044 | `lcl` (CL20) | log(10.3) | Study 044 base table, p. 59 |
+| study044 | `ratio_cl_met_cl_5hmt` | fixed(2.10) | Study 044 base table, p. 59 |
+| study044 | `lcl_5hmt` (CL30) | log(37.8) | Study 044 base table, p. 59 |
+| study044 | `lvc` (V2) | log(18.1) | Study 044 base table, p. 59 |
+| study044 | `lvc_5hmt` (V3) | log(3.74) | Study 044 base table, p. 59 |
+| study044 | IIV CL20, CL23, V2 | 144, 57.4, 124 %CV | Study 044 base table, p. 59 |
+| study044 | `propSd`, `propSd_5hmt` | 0.385, 0.373 | Study 044 base table, p. 59 |
+| pooled | `lka`, `cov_form_tolterodine_ir_ka`, `cov_cyp2d6_em_ka`, `cov_age_ka`, `cov_race_white_ka`, `etalka` | 0.0473, 3.03, 0.615, -0.353, -0.299, 0.0983 | Equation (4), p. 60 |
+| pooled | `lcl`, `cov_wt_cl`, `cov_form_tolterodine_ir_cl`, `cov_conmed_cyp3a4_inh_cl`, `etalcl` | 17.9, 0.975, -0.627, -0.858, 1.50 | Equation (5), p. 60 |
+| pooled | `lcl_met`, `ratio_cl_met_cl_5hmt`, `cov_aag_cl_met`, `cov_ht_cl_met`, `cov_race_white_cl_met`, `etalcl_met` | 15.4, 2.10, -1.60, 1.54, 0.770, 0.624 | Equation (6), p. 60 |
+| pooled | `lcl_5hmt`, `cov_ht_cl_5hmt`, `cov_aag_cl_5hmt`, `cov_form_tolterodine_ir_cl_5hmt`, `cov_race_white_cl_5hmt` | 67.8, 2.05, -1.23, -0.228, 0.538 | Equation (7), p. 60 |
+| pooled | `lvc`, `cov_form_tolterodine_ir_vc`, `cov_agec_vc`, `cov_aag_vc`, `cov_race_white_vc`, `etalvc` | 46.7, -1.16, 0.758, -1.61, -1.28, 4.66 | Equation (8), p. 60 |
+| pooled | `lvc_5hmt`, `cov_aag_vc_5hmt`, `cov_bsa_vc_5hmt`, `etalvc_5hmt` | 25.5, -1.53, 1.67, 1.79 | Equation (9), p. 60 |
+| pooled | `ltlag`, `etaltlag` | 0.715, 0.127 | Equation (10), p. 60 |
+| pooled | centring values (IR 0.52, EM 0.92, RACC 0.905, AGE 10, WT 43.7, HT 141, AGP 0.848, BSA 1.30) | n/a | Equations (4)-(9), p. 60 |
+| pooled | `propSd_Cc_ir`, `propSd_5hmt_ir` | 0.385, 0.373 | Carried from the Study 044 base table, p. 59 |
+| pooled | `propSd_Cc_sr`, `propSd_5hmt_sr` | 0.324, 0.170 | Carried from the Study 018 base table, p. 57 |
+
+# Virtual cohorts
+
+Each arm has 200 virtual patients dosed to steady state: 8 daily doses for the
+Study 018 regimens (the PK day was day 7 or 8) and 28 twice-daily doses for the
+Study 044 regimens (day 14), with dense sampling over the last dosing interval.
+The per-study models carry no covariates. The pooled model needs covariates: the
+cohorts below draw them from the demographic tables of each study (means, SDs
+and ranges on pp. 56 and 58), with height and weight correlated, BSA from the
+Gehan and George formula the sponsor used, and race at the study's Caucasian
+fraction. Because the review's NCA tables are for extensive metabolizers, the
+pooled-model cohorts are all extensive metabolizers without a CYP3A4 inhibitor.
+
+```{r cohort}
+set.seed(2004)
+n_arm <- 200L
+
+arms <- tibble::tribble(
+  ~treatment,       ~study, ~dose, ~ii, ~n_dose,
+  "018: 2 mg QD MR", "018",   2,    24,  8L,
+  "018: 4 mg QD MR", "018",   4,    24,  8L,
+  "044: 0.5 mg BID IR", "044", 0.5, 12, 28L,
+  "044: 1 mg BID IR",   "044", 1,   12, 28L,
+  "044: 2 mg BID IR",   "044", 2,   12, 28L
+) |>
+  mutate(id_offset = (row_number() - 1L) * n_arm)
+
+trunc_norm <- function(n, mean, sd, lo, hi) {
+  pmin(pmax(rnorm(n, mean, sd), lo), hi)
+}
+
+# Covariates for one arm of the pooled model, from the study's demographic table.
+draw_covariates <- function(n, study) {
+  z1 <- rnorm(n)
+  z2 <- 0.8 * z1 + sqrt(1 - 0.8^2) * rnorm(n)
+  covs <- if (study == "018") {
+    tibble(
+      AGE = trunc_norm(n, 12.9, 1.17, 10.9, 14.7),
+      HT = pmin(pmax(158 + 9.9 * z1, 134.7), 175.9),
+      WT = pmin(pmax(62.2 + 19.8 * z2, 30.4), 125.3),
+      AAG = trunc_norm(n, 0.86, 0.14, 0.61, 1.27),
+      RACE_WHITE = rbinom(n, 1, 0.867),
+      FORM_TOLTERODINE_IR = 0L
+    )
+  } else {
+    tibble(
+      AGE = trunc_norm(n, 7.38, 1.38, 5.0, 10.2),
+      HT = pmin(pmax(125 + 9.3 * z1, 110), 147),
+      WT = pmin(pmax(26.8 + 5.82 * z2, 17), 39),
+      AAG = trunc_norm(n, 0.84, 0.28, 0.4, 1.5),
+      RACE_WHITE = rbinom(n, 1, 0.939),
+      FORM_TOLTERODINE_IR = 1L
+    )
+  }
+  covs |>
+    mutate(
+      BSA = 0.0235 * HT^0.42246 * WT^0.51456, # Gehan and George (m^2)
+      CYP2D6_PM = 0L,
+      CONMED_CYP3A4_INH = 0L
+    )
+}
+
+make_arm <- function(arm) {
+  ids <- arm$id_offset + seq_len(n_arm)
+  t_last <- arm$ii * (arm$n_dose - 1)
+  obs_times <- sort(unique(c(t_last + c(0, 0.25, 0.5, 0.75), t_last + seq(1, arm$ii, by = 0.5))))
+  doses <- tidyr::expand_grid(id = ids, time = arm$ii * (seq_len(arm$n_dose) - 1)) |>
+    mutate(evid = 1L, amt = arm$dose, cmt = "depot", dvid = NA_integer_)
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+  covs <- draw_covariates(n_arm, arm$study) |> mutate(id = ids)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    left_join(covs, by = "id") |>
+    mutate(treatment = arm$treatment, study = arm$study, t_last = t_last, tau = arm$ii)
+}
+
+events <- bind_rows(lapply(split(arms, seq_len(nrow(arms))), make_arm))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+The per-study models are simulated only for their own study's regimens; the
+pooled model is simulated for all five.
+
+```{r simulate}
+mod018 <- readModelDb("FDA_2004_tolterodine_study018")
+mod044 <- readModelDb("FDA_2004_tolterodine_study044")
+modpool <- readModelDb("FDA_2004_tolterodine_pooled")
+keep_cols <- c("treatment", "study", "t_last", "tau")
+
+solve_model <- function(mod, ev, label) {
+  s <- rxode2::rxSolve(mod, events = ev, keep = keep_cols, addlKeepsCov = FALSE,
+                       returnType = "data.frame")
+  s$model <- label
+  s
+}
+sim <- bind_rows(
+  solve_model(mod018, filter(events, study == "018"), "Study 018 base"),
+  solve_model(mod044, filter(events, study == "044"), "Study 044 base"),
+  solve_model(modpool, events, "Pooled final")
+)
+stopifnot(
+  !anyNA(sim$Cc), !anyNA(sim$Cc_5hmt),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  all(sim$Cc_5hmt >= -1e-6 * max(sim$Cc_5hmt))
+)
+```
+
+# Steady-state profiles
+
+The review prints goodness-of-fit plots but no VPC or simulated profile, so the
+figure below is a visual check rather than a replication: the median and 90%
+interval of the simulated steady-state profiles of each model, by regimen.
+
+```{r profiles, fig.height = 7}
+sim |>
+  mutate(tad = time - t_last) |>
+  select(model, treatment, tad, Tolterodine = Cc, `DD 01` = Cc_5hmt) |>
+  pivot_longer(c(Tolterodine, `DD 01`), names_to = "analyte", values_to = "conc") |>
+  group_by(model, treatment, analyte, tad) |>
+  summarise(
+    Q05 = quantile(conc, 0.05), Q50 = median(conc), Q95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50, colour = model, fill = model)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_grid(analyte ~ treatment, scales = "free_x") +
+  scale_y_log10() +
+  labs(x = "Time after the last dose (h)", y = "Concentration (ug/L)",
+       colour = NULL, fill = NULL,
+       caption = "Median and 5th-95th percentiles of 200 virtual patients per regimen.") +
+  theme(legend.position = "bottom")
+```
+
+# CYP2D6 phenotype in the pooled model
+
+In the pooled model DD 01 is not formed in poor metabolizers and ka is lower.
+Typical-value profiles at steady state for a reference Study 044 patient
+(IR, 1 mg twice daily) show the expected rise in tolterodine and absence of
+DD 01:
+
+```{r phenotype}
+ref_pt <- tibble(
+  AGE = 7.4, WT = 26.8, HT = 125, BSA = 0.98, AAG = 0.84, RACE_WHITE = 1L,
+  FORM_TOLTERODINE_IR = 1L, CONMED_CYP3A4_INH = 0L
+)
+pheno_ev <- bind_rows(
+  tibble(id = 1:2, CYP2D6_PM = c(0L, 1L)) |>
+    tidyr::expand_grid(time = 12 * (0:27)) |>
+    mutate(evid = 1L, amt = 1, cmt = "depot", dvid = NA_integer_),
+  tibble(id = 1:2, CYP2D6_PM = c(0L, 1L)) |>
+    tidyr::expand_grid(time = 324 + seq(0, 12, by = 0.25)) |>
+    mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+) |>
+  arrange(id, time, desc(evid)) |>
+  bind_cols(ref_pt[rep(1, 2 * (28 + 49)), ])
+pheno <- rxode2::rxSolve(rxode2::zeroRe(modpool), events = pheno_ev,
+                         addlKeepsCov = FALSE, returnType = "data.frame")
+stopifnot(!anyNA(pheno$Cc), max(pheno$Cc_5hmt[pheno$id == 2]) == 0)
+pheno |>
+  mutate(phenotype = ifelse(id == 1, "Extensive metabolizer", "Poor metabolizer"),
+         tad = time - 324) |>
+  select(phenotype, tad, Tolterodine = Cc, `DD 01` = Cc_5hmt) |>
+  pivot_longer(c(Tolterodine, `DD 01`), names_to = "analyte", values_to = "conc") |>
+  ggplot(aes(tad, conc, colour = analyte)) +
+  geom_line() +
+  facet_wrap(~phenotype) +
+  labs(x = "Time after the last dose (h)", y = "Concentration (ug/L)", colour = NULL)
+```
+
+# Mass-balance check
+
+At steady state the AUC over one dosing interval equals the dose divided by the
+total tolterodine clearance, and the DD 01 AUC equals the dose times the
+formation fraction divided by the DD 01 clearance. A typical-value solve must
+meet both to numerical precision; this pins the structure, the unit conversion
+(mg and L to ug/L) and the parameter wiring of each model.
+
+```{r mass-balance}
+check_mass_balance <- function(mod, ev_one) {
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_one, addlKeepsCov = FALSE,
+                       returnType = "data.frame")
+  last <- s[s$time >= ev_one$t_last[1], ]
+  # Dense grid for the trapezoidal AUC.
+  auc <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+  dose <- ev_one$amt[ev_one$evid == 1][1]
+  expected_ttd <- 1000 * dose / (last$cl[1] + last$cl_met[1])
+  expected_dd01 <- 1000 * dose * last$cl_met[1] / (last$cl[1] + last$cl_met[1]) / last$cl_5hmt[1]
+  c(ttd = auc(last$time, last$Cc) / expected_ttd,
+    dd01 = auc(last$time, last$Cc_5hmt) / expected_dd01)
+}
+dense_arm <- function(study, dose, ii, n_dose) {
+  t_last <- ii * (n_dose - 1)
+  covs <- if (study == "018") {
+    tibble(AGE = 12.9, WT = 62.2, HT = 158, BSA = 1.66, AAG = 0.86, FORM_TOLTERODINE_IR = 0L)
+  } else {
+    tibble(AGE = 7.4, WT = 26.8, HT = 125, BSA = 0.98, AAG = 0.84, FORM_TOLTERODINE_IR = 1L)
+  }
+  bind_rows(
+    tibble(id = 1L, time = ii * (seq_len(n_dose) - 1), evid = 1L, amt = dose,
+           cmt = "depot", dvid = NA_integer_),
+    tibble(id = 1L, time = t_last + seq(0, ii, by = 0.01), evid = 0L, amt = 0,
+           cmt = "central", dvid = 1L)
+  ) |>
+    arrange(time, desc(evid)) |>
+    bind_cols(covs[rep(1, n_dose + length(seq(0, ii, by = 0.01))), ]) |>
+    mutate(RACE_WHITE = 1L, CYP2D6_PM = 0L, CONMED_CYP3A4_INH = 0L, t_last = t_last)
+}
+# 40 doses reach steady state for every model (slowest half-life: the MR
+# absorption, log(2)/0.0469 = 14.8 h).
+mb <- rbind(
+  study018 = check_mass_balance(mod018, dense_arm("018", 4, 24, 40)),
+  study044 = check_mass_balance(mod044, dense_arm("044", 1, 12, 80)),
+  pooled_mr = check_mass_balance(modpool, dense_arm("018", 4, 24, 40)),
+  pooled_ir = check_mass_balance(modpool, dense_arm("044", 1, 12, 80))
+)
+knitr::kable(mb, digits = 5, caption = "Simulated / expected steady-state AUC over one dosing interval.")
+# The expected values use the same parameters the solve used, so the ratio
+# differs from 1 only by trapezoidal and solver error.
+stopifnot(all(abs(mb - 1) < 1e-3))
+```
+
+# PKNCA validation
+
+Steady-state NCA over the last dosing interval (AUC0-tau, Cmax, Tmax), one PKNCA
+run per analyte and model.
+
+```{r pknca}
+run_nca <- function(sim_model, conc_col) {
+  conc_df <- sim_model |>
+    transmute(model, treatment, id, time, conc = .data[[conc_col]]) |>
+    as.data.frame()
+  dose_df <- events |>
+    filter(evid == 1, id %in% unique(conc_df$id)) |>
+    transmute(treatment, id, time, amt) |>
+    left_join(distinct(conc_df, id, model), by = "id") |>
+    as.data.frame()
+  intervals <- sim_model |>
+    distinct(treatment, t_last, tau) |>
+    transmute(treatment, start = t_last, end = t_last + tau,
+              cmax = TRUE, tmax = TRUE, auclast = TRUE) |>
+    as.data.frame()
+  conc_obj <- PKNCA::PKNCAconc(conc_df, conc ~ time | model + treatment + id)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | model + treatment + id)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+nca_ttd <- lapply(split(sim, sim$model), run_nca, conc_col = "Cc")
+nca_dd01 <- lapply(split(sim, sim$model), run_nca, conc_col = "Cc_5hmt")
+```
+
+## Comparison against the review's NCA
+
+The Study 018 NCA table (review p. 16) gives medians for extensive metabolizers;
+the Study 044 day-14 tables (pp. 13-14) give only means (extensive metabolizers).
+`ncaComparisonTable()` summarises the simulations by the median, so the Study
+044 rows compare a simulated median with an observed mean; with IIV of well
+over 100% on tolterodine clearance and volume, the mean of a skewed sample sits
+above its median, so simulated values below the reference are expected there.
+
+```{r nca-compare}
+ref_ttd <- tibble::tribble(
+  ~treatment,           ~auclast, ~cmax, ~tmax,
+  "018: 2 mg QD MR",    25.6,     1.91,  3.00,
+  "018: 4 mg QD MR",    31.0,     2.58,  3.53,
+  "044: 0.5 mg BID IR", 11.2,     3.4,   1.4,
+  "044: 1 mg BID IR",   14.8,     4.9,   1.2,
+  "044: 2 mg BID IR",   31.7,     11.5,  1.3
+)
+ref_dd01 <- tibble::tribble(
+  ~treatment,           ~auclast, ~cmax, ~tmax,
+  "018: 2 mg QD MR",    18.5,     1.26,  4.00,
+  "018: 4 mg QD MR",    31.0,     2.38,  5.05,
+  "044: 0.5 mg BID IR", 7.6,      2.0,   1.5,
+  "044: 1 mg BID IR",   17.4,     4.6,   1.6,
+  "044: 2 mg BID IR",   34.1,     8.5,   1.6
+)
+nca_units <- c(auclast = "ug*h/L", cmax = "ug/L", tmax = "h")
+
+compare_one <- function(res, ref, analyte) {
+  res_df <- as.data.frame(res$result)
+  cmp <- nlmixr2lib::ncaComparisonTable(
+    simulated = res_df,
+    reference = filter(ref, treatment %in% unique(res_df$treatment)),
+    by = "treatment", units = nca_units, tolerance_pct = 20
+  )
+  cmp$Analyte <- analyte
+  cmp
+}
+cmp <- bind_rows(lapply(names(nca_ttd), function(m) {
+  bind_rows(
+    compare_one(nca_ttd[[m]], ref_ttd, "Tolterodine"),
+    compare_one(nca_dd01[[m]], ref_dd01, "DD 01")
+  ) |> mutate(Model = m)
+}))
+cmp |>
+  relocate(Model, Analyte) |>
+  knitr::kable(caption = "Simulated (median) vs. review NCA. * differs from the reference by more than 20%.")
+```
+
+```{r nca-assert}
+# Centre check on AUC0-tau for every model, regimen and analyte: a
+# mis-transcribed clearance or volume, a wrong dose or a unit slip (the review
+# also reports exposures in nM; tolterodine 325.5 g/mol) moves the simulated
+# median by a factor of 3 or more. The band is wide because the Study 044
+# references are means of 9-10 patients with CVs near 100%.
+sim_auc <- bind_rows(
+  lapply(names(nca_ttd), function(m) {
+    bind_rows(
+      as.data.frame(nca_ttd[[m]]$result) |> mutate(analyte = "ttd"),
+      as.data.frame(nca_dd01[[m]]$result) |> mutate(analyte = "dd01")
+    ) |> mutate(model = m)
+  })
+) |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(model, treatment, analyte) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  left_join(
+    bind_rows(mutate(ref_ttd, analyte = "ttd"), mutate(ref_dd01, analyte = "dd01")) |>
+      select(treatment, analyte, ref = auclast),
+    by = c("treatment", "analyte")
+  ) |>
+  mutate(ratio = sim / ref)
+knitr::kable(sim_auc, digits = 2, caption = "Median simulated AUC0-tau / review value.")
+# Two references are too noisy to gate on: the Study 018 2 mg medians come from
+# 7 patients, with a tolterodine AUC (25.6) almost as high as at 4 mg (31.0),
+# which the review itself calls not dose-linear; the Study 044 0.5 mg mean
+# (11.2 +/- 13.5 ug*h/L, n = 9) has an SD larger than the mean. Both stay in the
+# table above.
+noisy <- c("018: 2 mg QD MR", "044: 0.5 mg BID IR")
+gated <- filter(sim_auc, !treatment %in% noisy)
+stopifnot(
+  all(gated$ratio > 0.4 & gated$ratio < 2.5),
+  # Over all 20 comparisons the simulated exposures are centred on the review's.
+  abs(mean(log(sim_auc$ratio))) < log(1.5)
+)
+```
+
+Over all models, regimens and analytes the simulated median AUC0-tau is close
+to the review's values on average (geometric mean ratio
+`r signif(exp(mean(log(sim_auc$ratio))), 2)`). The per-study base models put
+more of the dose through DD 01 than the observed data, and the pooled model
+less; in both cases the two analytes err in opposite directions, so their sum
+is closer to the observed exposure than either analyte alone. Simulated
+tolterodine Tmax for the IR tablet (about 0.5-0.75 h) is earlier than the
+observed means (1.2-1.6 h): Study 044's base model has no lag time and its ka of
+0.214 1/h is slower than tolterodine elimination (about 5 1/h), so the profile
+peaks early and its decline follows absorption.
+
+# Assumptions and deviations
+
+- **Who fitted the models.** All three models are the sponsor's (Pfizer's);
+  the FDA reviewer reported and commented on them. The review reports them
+  under the pharmacometrics appendix (pp. 51-61).
+- **Units.** The review prints no model units. Doses are entered as mg of
+  tolterodine tartrate (the labelled strength used throughout the review) and
+  concentrations are returned in ug/L (= ng/mL), the units of the review's
+  individual-study NCA tables, with which the models agree (the alternative,
+  nM, would put every simulated exposure about three times too high). The Study
+  044 tables label their units 'mcg/mL' and 'mcg*h/mL'; the footnote of the
+  same table ('ug*h/L') and the magnitudes show these are ug/L and ug*h/L.
+- **DD 01 in tolterodine mass equivalents.** DD 01 is formed mole for mole
+  from tolterodine; the models carry its amount in the same mass units as the
+  tolterodine dose. If the sponsor's dataset was molar, DD 01 concentrations in
+  ug/L would be about 5% higher (molar masses 341.5 vs 325.5 g/mol).
+- **ka units.** Both base-model tables give the unit of ka as 'L/hr', a
+  misprint for 1/hr.
+- **IIV scale.** The base-model tables print IIV as %CV without a definition;
+  they are converted as exact log-normal CVs, omega^2 = log(1 + CV^2). The
+  pooled-model equations print each random effect as e^N(0, x), and x is read
+  as the variance omega^2. Several of these are very large (omega^2 = 4.66 on
+  tolterodine volume), so simulated tolterodine exposures span orders of
+  magnitude; the review's own NCA tables show a similar spread (for example a
+  13-fold range of CL/F in Study 018).
+- **Omitted zero random effects.** IIV entries printed as '0 FIXED' or 'NE'
+  (V3 and CL30 in Study 018; ka, CL30 and V3 in Study 044; DD 01 clearance in the
+  pooled model) have no eta. Study 044's lag time is '0 FIXED', so that model has
+  no lag.
+- **Residual error of the pooled model.** The review prints no residual error
+  for the pooled model. The two per-study base models each print a proportional
+  residual error for tolterodine and for DD 01; the pooled model carries them
+  forward by formulation, the Study 044 values for the IR tablet and the Study
+  018 values for the MR capsule (`propSd_Cc_ir`, `propSd_Cc_sr`,
+  `propSd_5hmt_ir`, `propSd_5hmt_sr`). This is an assumption: the sponsor may
+  have used a single residual error, or study-specific ones, in the pooled fit.
+- **Age-group indicator AGEC.** Equation (8) uses an indicator 'AGEC' that the
+  review does not define. It is centred on 0.52, the same value as the IR
+  indicator, which is the fraction 33/63 of pooled patients from Study 044
+  (the centring values of the other covariates are likewise the pooled means).
+  The maintainers therefore read AGEC as 1 for the 5-10-year-old group and 0 for
+  the 11-15-year-olds, and derive it in the model as `AGE < 10.5` years, a cut
+  that reproduces the two studies' age ranges (5.0-10.2 and 10.9-14.7 years).
+  In the pooled data AGEC and the IR indicator were identical, so only their
+  product is informed by the data; for a child who is 5-10 years old and given
+  the IR tablet (or 11-15 and the MR capsule), the model reproduces the fit,
+  while other combinations extrapolate.
+- **Other covariate readings.** The review's EM indicator is entered as
+  `1 - CYP2D6_PM`, because the analysis classed patients as extensive or poor
+  metabolizers only. 'RACC' (centred on the pooled Caucasian fraction 0.905) is
+  `RACE_WHITE`; 'DEC3' (CYP3A4 inhibitor) is `CONMED_CYP3A4_INH`; 'PR' is
+  `1 - FORM_TOLTERODINE_IR`. The demographic tables give AGP in 'mg/dL' with
+  values 0.4-1.5; that is the normal range of alpha-1 acid glycoprotein in g/L
+  (50-120 mg/dL), so AGP is read as `AAG` in g/L with reference 0.848 g/L.
+- **Covariate cohorts.** Covariates for the pooled-model cohorts are drawn
+  from normal distributions with the demographic-table means and SDs, truncated
+  to the observed ranges, with a correlation of 0.8 between height and weight
+  (the review notes that age, weight, height and sex were highly correlated but
+  gives no coefficient). BSA is computed from the Gehan and George formula the
+  sponsor used.
+- **NCA comparison.** The per-study base models describe the whole study
+  cohort including its 2-3 poor metabolizers, while the review's NCA tables
+  are for extensive metabolizers; with 2 of 30 and 3 of 33 poor metabolizers
+  the effect on the simulated median is small.

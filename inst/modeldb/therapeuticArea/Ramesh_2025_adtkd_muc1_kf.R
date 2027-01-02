@@ -61,9 +61,9 @@ Ramesh_2025_adtkd_muc1_kf <- function() {
     # The Weibull scale is carried as the canonical rate lambda = 1 / Te;
     # model() rebuilds Te so the paper's covariate exponents apply to Te
     # with their published signs.
-    llam_haz <- log(1 / 51.54); label("Weibull rate lambda = 1/Te at the reference age at first clinic visit (1/year)") # Table 2B Te = 51.54 years (RSE 1.97%)
-    lalfa_haz <- log(6.82); label("Weibull shape p (unitless)") # Table 2B p = 6.82 (RSE 8.81%)
-    e_age_base_te <- 0.81; label("Power exponent of age at first clinic visit on Te (unitless)") # Table 2B beta_Te_AFCV = 0.81 (RSE 7.01%)
+    lhaz_rate <- log(1 / 51.54); label("Weibull rate lambda = 1/Te at the reference age at first clinic visit (1/year)") # Table 2B Te = 51.54 years (RSE 1.97%)
+    lhaz_shape <- log(6.82); label("Weibull shape p (unitless)") # Table 2B p = 6.82 (RSE 8.81%)
+    cov_age_base_te <- 0.81; label("Power exponent of age at first clinic visit on Te (unitless)") # Table 2B beta_Te_AFCV = 0.81 (RSE 7.01%)
     # No interindividual variability ('no-variability' in Supplementary S2)
     # and no residual error: the time-to-event likelihood is carried by the
     # event / censoring density.
@@ -71,9 +71,9 @@ Ramesh_2025_adtkd_muc1_kf <- function() {
   model({
     age <- t
 
-    te <- exp(-llam_haz) * (AGE_BASE / 35.2138)^e_age_base_te
+    te <- exp(-lhaz_rate) * (AGE_BASE / 35.2138)^cov_age_base_te
     lam <- 1 / te
-    alfa <- exp(lalfa_haz)
+    alfa <- exp(lhaz_shape)
 
     # Ramesh 2025 Equation 2, h = (p / Te) * (t / Te)^(p - 1), written with
     # lambda = 1 / Te. The cumulative hazard has the closed form (t / Te)^p,

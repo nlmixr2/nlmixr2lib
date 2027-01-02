@@ -139,14 +139,14 @@ Du_2025_repotrectinib_pfs_ros1 <- function() {
     # returns the relative hazard hr only. Survival software, no variance
     # components: no IIV, no residual error, no observation endpoint.
     # ==================================================================
-    e_cav_haz        <- -0.9438   ; label("Log hazard ratio per natural-log unit of Cavgc (unitless)")                     # Du 2025 Table S10 ROS1 'Repo Log Cavgc [ng/mL]' -0.9438, SE 0.4524; HR 0.3892 (0.1603, 0.9445)
-    e_age_haz        <- 0.003978  ; label("Log hazard ratio per year of age (1/year)")                                      # Du 2025 Table S10 ROS1 'Age [yr]' 0.003978, SE 0.01158; HR 1.004
-    e_wt_haz         <- -0.01772  ; label("Log hazard ratio per kg of baseline body weight (1/kg)")                         # Du 2025 Table S10 ROS1 'Body Weight [kg]' -0.01772, SE 0.01561; HR 0.9824
-    e_tumsz_haz      <- 0.08498   ; label("Log hazard ratio per cm of baseline tumor size (1/cm)")                          # Du 2025 Table S10 ROS1 'Baseline Tumor Size [cm]' 0.08498, SE 0.0328; HR 1.089 (1.021, 1.161)
-    e_sexf_haz       <- -0.7708   ; label("Log hazard ratio, female vs male (unitless)")                                    # Du 2025 Table S10 ROS1 'Sex [Female: Male]' -0.7708, SE 0.3555; HR 0.4626 (0.2305, 0.9286)
-    e_race_asian_haz <- -0.4399   ; label("Log hazard ratio, Asian vs Caucasian or other (unitless)")                       # Du 2025 Table S10 ROS1 'Race [Asian:Caucasian/Others]' -0.4399, SE 0.3655; HR 0.6441
-    e_ecog_ge1_haz   <- 0.2098    ; label("Log hazard ratio, ECOG performance status 1 vs 0 (unitless)")                    # Du 2025 Table S10 ROS1 'Baseline Performance Status [1:0]' 0.2098, SE 0.307; HR 1.233
-    e_prior_tki_haz  <- 1.499     ; label("Log hazard ratio, ROS1-TKI-pretreated vs TKI-naive (unitless)")                  # Du 2025 Table S10 ROS1 'TKI pretreatment [TKI-pretreated:TKI-naive]' 1.499, SE 0.3176; HR 4.476 (2.402, 8.342)
+    cov_cav_haz        <- -0.9438   ; label("Log hazard ratio per natural-log unit of Cavgc (unitless)")                     # Du 2025 Table S10 ROS1 'Repo Log Cavgc [ng/mL]' -0.9438, SE 0.4524; HR 0.3892 (0.1603, 0.9445)
+    cov_age_haz        <- 0.003978  ; label("Log hazard ratio per year of age (1/year)")                                      # Du 2025 Table S10 ROS1 'Age [yr]' 0.003978, SE 0.01158; HR 1.004
+    cov_wt_haz         <- -0.01772  ; label("Log hazard ratio per kg of baseline body weight (1/kg)")                         # Du 2025 Table S10 ROS1 'Body Weight [kg]' -0.01772, SE 0.01561; HR 0.9824
+    cov_tumsz_haz      <- 0.08498   ; label("Log hazard ratio per cm of baseline tumor size (1/cm)")                          # Du 2025 Table S10 ROS1 'Baseline Tumor Size [cm]' 0.08498, SE 0.0328; HR 1.089 (1.021, 1.161)
+    cov_sexf_haz       <- -0.7708   ; label("Log hazard ratio, female vs male (unitless)")                                    # Du 2025 Table S10 ROS1 'Sex [Female: Male]' -0.7708, SE 0.3555; HR 0.4626 (0.2305, 0.9286)
+    cov_race_asian_haz <- -0.4399   ; label("Log hazard ratio, Asian vs Caucasian or other (unitless)")                       # Du 2025 Table S10 ROS1 'Race [Asian:Caucasian/Others]' -0.4399, SE 0.3655; HR 0.6441
+    cov_ecog_ge1_haz   <- 0.2098    ; label("Log hazard ratio, ECOG performance status 1 vs 0 (unitless)")                    # Du 2025 Table S10 ROS1 'Baseline Performance Status [1:0]' 0.2098, SE 0.307; HR 1.233
+    cov_prior_tki_haz  <- 1.499     ; label("Log hazard ratio, ROS1-TKI-pretreated vs TKI-naive (unitless)")                  # Du 2025 Table S10 ROS1 'TKI pretreatment [TKI-pretreated:TKI-naive]' 1.499, SE 0.3176; HR 4.476 (2.402, 8.342)
   })
 
   model({
@@ -157,14 +157,14 @@ Du_2025_repotrectinib_pfs_ros1 <- function() {
     # the paper gives no reference Cavgc). Under proportional hazards the
     # subject hazard is h0(t) * hr for any baseline h0(t); only ratios of
     # hr are meaningful, and centring changes nothing but h0.
-    lhr <- e_cav_haz * log(CAV) +
-      e_age_haz * (AGE - 57) +
-      e_wt_haz * (WT - 64) +
-      e_tumsz_haz * (TUMSZ / 10 - 4.9) +
-      e_sexf_haz * SEXF +
-      e_race_asian_haz * RACE_ASIAN +
-      e_ecog_ge1_haz * ECOG_GE1 +
-      e_prior_tki_haz * PRIOR_TKI
+    lhr <- cov_cav_haz * log(CAV) +
+      cov_age_haz * (AGE - 57) +
+      cov_wt_haz * (WT - 64) +
+      cov_tumsz_haz * (TUMSZ / 10 - 4.9) +
+      cov_sexf_haz * SEXF +
+      cov_race_asian_haz * RACE_ASIAN +
+      cov_ecog_ge1_haz * ECOG_GE1 +
+      cov_prior_tki_haz * PRIOR_TKI
 
     hr <- exp(lhr)
   })

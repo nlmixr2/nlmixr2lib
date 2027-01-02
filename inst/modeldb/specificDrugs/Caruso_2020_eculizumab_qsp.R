@@ -42,7 +42,7 @@ Caruso_2020_eculizumab_qsp <- function() {
     "C9_init",
     "CD59_init",
     "CR1_init",
-    "C_e",
+    "conc_rbc",
     "Cn_init",
     "DAF_init",
     "D_init",
@@ -56,15 +56,12 @@ Caruso_2020_eculizumab_qsp <- function() {
     "K_D_m_C3_H2OB",
     "K_D_m_C3bB",
     "K_FI_m_C3bH",
-    "LDH0",
     "LDHmax",
     "MAC50",
     "MW_ecu",
-    "MW_h",
     "N_h_e",
     "P_init",
     "Surface_init",
-    "V_e",
     "Vn_init",
     "ce_assay",
     "invivo_c3_scale",
@@ -167,14 +164,14 @@ Caruso_2020_eculizumab_qsp <- function() {
     "k_pr_P",
     "k_pr_Vn",
     "k_pr_surface",
-    "koff_ecu",
     "scale_cd59",
     "scale_cr1",
     "scale_daf",
     "serum_frac",
     "use_ecu",
     "use_surface",
-    "use_turnover"
+    "use_turnover",
+    "t_hemolysis"
   )
   units <- list(time = "s", dosing = "mg", concentration = "M")
 
@@ -664,14 +661,14 @@ Caruso_2020_eculizumab_qsp <- function() {
     # =========================================================================
 
     # --- S2 Appendix: physiological, physical, hemolysis & LDH parameters ---
-    C_e <- fixed(5.00000e+12); label("Concentration of erythrocytes (cells/L)") # S2 Appendix row 2 (Physiological value)
-    V_e <- fixed(9.00000e-14); label("Mean corpuscular volume (L)") # S2 Appendix row 3 (Physiological value)
+    conc_rbc <- fixed(5.00000e+12); label("Concentration of erythrocytes (cells/L)") # S2 Appendix row 2 (Physiological value)
+    vcell_rbc <- fixed(9.00000e-14); label("Mean corpuscular volume (L)") # S2 Appendix row 3 (Physiological value)
     N_h_e <- fixed(2.70000e+08); label("Number of hemoglobin molecules per erythrocyte (molecules/cell)") # S2 Appendix row 4 (Physiological value)
-    MW_h <- fixed(6.45000e+04); label("Molecular weight of hemoglobin (Da)") # S2 Appendix row 5 (Physiological value)
+    mw_hemoglobin <- fixed(6.45000e+04); label("Molecular weight of hemoglobin (Da)") # S2 Appendix row 5 (Physiological value)
     avogadro <- fixed(6.02000e+23); label("Avogadro constant (1/mol)") # S2 Appendix row 6 (Physical constant)
     LDHmax <- 1.49500e+03; label("Maximal LDH level (U/L)") # S2 Appendix row 7 (S1 Figure)
     H_LDH50 <- 7.94000e+00; label("Hemoglobin level at half-maximal LDH levels (g/dL)") # S2 Appendix row 8 (S1 Figure)
-    LDH0 <- 2.96000e+02; label("Baseline LDH level (U/L)") # S2 Appendix row 9 (S1 Figure)
+    rbase_ldh <- 2.96000e+02; label("Baseline LDH level (U/L)") # S2 Appendix row 9 (S1 Figure)
     MAC50 <- 1.15000e+00; label("Number of MAC/cell resulting in 50% hemolysis (1/cell)") # S2 Appendix row 10 (Fig. 2, S3 Appendix)
     k_p_C3_H20 <- fixed(8.30000e-07); label("Hydrolysis of C3(H2O) (1/s)") # S2 Appendix row 11 ([1])
     k_p_C3_H20B <- fixed(2.13000e+05); label("Association of Factor B to C3(H2O) (1/(M*s))") # S2 Appendix row 12 ([2] (Estimation))
@@ -743,7 +740,7 @@ Caruso_2020_eculizumab_qsp <- function() {
     k_m_C3bBbC3bP <- fixed(5.70000e-04); label("Decay of C3bBbC3bP on cell (1/s)") # S2 Appendix row 80 ([17])
     k_pr_surface <- fixed(1.61000e-12); label("Production of erythrocytes surface due to physiological turnover; S2 Appendix prints M-1 s-1 typo for M/s (M/s)") # S2 Appendix row 81 (Assumption of steady-state in vivo)
     kdeath_erythrocyte <- fixed(1.34000e-07); label("Physiological turnover of erythrocytes (1/s)") # S2 Appendix row 82 (Physiological half- live of 60 days)
-    tau <- 1.33060e+06; label("Hemolysis scaling coefficient (s)") # S2 Appendix row 83 (Derived from PNH patients)
+    t_hemolysis <- 1.33060e+06; label("Hemolysis scaling coefficient (s)") # S2 Appendix row 83 (Derived from PNH patients)
     k_el_C3 <- fixed(4.61000e-06); label("Elimination of C3 (1/s)") # S2 Appendix row 84 (Calculated from MW (S4 Appendix, S4 Table))
     k_el_C5 <- fixed(4.48000e-06); label("Elimination of C5 (1/s)") # S2 Appendix row 85 (Calculated from MW (S4 Appendix, S4 Table))
     k_el_C6 <- fixed(9.52000e-06); label("Elimination of C6 (1/s)") # S2 Appendix row 86 (Calculated from MW (S4 Appendix, S4 Table))
@@ -826,13 +823,13 @@ Caruso_2020_eculizumab_qsp <- function() {
     #    rate constant (Eqs 2-3)
     # =========================================================================
     vc <- exp(lvc)
-    cell_scale <- ce_assay / C_e
+    cell_scale <- ce_assay / conc_rbc
 
     # In vivo erythrocyte concentration tracks Surface_host relative to
     # healthy baseline (Surface_init = 12.1 uM = 12.1e-6 M at C_e = 5e12 cells/L);
     # in vitro assays hold erythrocyte concentration at ce_assay.
     surface_pos <- max(Surface_host, 1e-30)
-    ce_curr <- use_turnover * (C_e * surface_pos / (Surface_init * 1e-6)) + (1 - use_turnover) * ce_assay
+    ce_curr <- use_turnover * (conc_rbc * surface_pos / (Surface_init * 1e-6)) + (1 - use_turnover) * ce_assay
     mac_pos <- max(MAC_host, 0)
     MAC_per_cell <- mac_pos * avogadro / max(ce_curr, 1)
 
@@ -840,7 +837,7 @@ Caruso_2020_eculizumab_qsp <- function() {
     H_pct <- ifelse(MAC_per_cell > 0, 100 / (1 + (MAC50 / MAC_per_cell)^hill), 0)
 
     # Eqs 2-3: Hemolysis-driven erythrocyte & surface-complex elimination rate
-    k_H <- -log(max(1 - H_pct / 100, 1e-15)) / tau
+    k_H <- -log(max(1 - H_pct / 100, 1e-15)) / t_hemolysis
     k_el_S <- kdeath_erythrocyte + k_H
 
     # =========================================================================
@@ -1201,9 +1198,9 @@ Caruso_2020_eculizumab_qsp <- function() {
     # =========================================================================
     Cc <- eculizumab                                      # free eculizumab concentration (M)
     Cc_uM <- eculizumab * 1e6                             # free eculizumab concentration (uM)
-    C5_free_nM <- C5 * 1e9                                # free C5 concentration (nM)
-    Hct <- ce_curr * V_e * 100                            # Eq 4: hematocrit (%)
-    Ch <- ce_curr * N_h_e * MW_h / avogadro / 10          # Eq 5: hemoglobin (g/dL; /10 converts g/L to g/dL)
-    CLDH <- LDHmax / (1 + exp(Ch - H_LDH50)) + LDH0       # Eq 6: lactate dehydrogenase (U/L)
+    C5_unbound_nM <- C5 * 1e9                                # free C5 concentration (nM)
+    Hct <- ce_curr * vcell_rbc * 100                            # Eq 4: hematocrit (%)
+    Ch <- ce_curr * N_h_e * mw_hemoglobin / avogadro / 10          # Eq 5: hemoglobin (g/dL; /10 converts g/L to g/dL)
+    CLDH <- LDHmax / (1 + exp(Ch - H_LDH50)) + rbase_ldh       # Eq 6: lactate dehydrogenase (U/L)
   })
 }

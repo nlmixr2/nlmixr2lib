@@ -1,0 +1,24 @@
+names:
+- mt103_205_211
+- mt103_104_202_206
+type_qualifier: study
+role: Blinatumomab study groups of the pooled popPK dataset in the 2016 FDA pediatric
+  review of BLA 125557, each with its own residual error. `mt103_205_211` is the multicenter
+  sparse-sampling studies MT103-205 (pediatric) and MT103-211 (adult), selected by
+  `STUDY_MT103_205_211` = 1; `mt103_104_202_206` is the single-site intensive-sampling
+  studies MT103-104, MT103-202 and MT103-206 (`STUDY_MT103_205_211` = 0).
+source_aliases:
+- alias: For study MT103-211 and/or MT103-205
+  note: '`For study MT103-211 and/or MT103-205` (Table 7) and `For study MT103205
+    and MT103211` (Table 8) of the FDA review; `For other studies` for the complement.'
+  from: header
+example_models:
+- FDA_2016_blinatumomab_sponsor.R
+- FDA_2016_blinatumomab_reviewer.R
+notes: '`STUDY_MT103_205_211` is a member of the pattern-reserved `STUDY_<id>` family
+  and is not enumerated in the covariate register, so its level is registered here
+  rather than derived from a covariate entry. The review attributes the larger residual
+  error in MT103-205 and MT103-211 (56.7 vs 40.5 / 40.1 CV%) to multicenter sparse
+  sampling but defines the groups by study.'
+gloss: blinatumomab FDA 2016 review study-group stratum levels
+section: Stratum-suffixed parameters

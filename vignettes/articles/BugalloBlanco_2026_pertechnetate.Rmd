@@ -1,0 +1,244 @@
+---
+title: "CAR T cell infiltration SPECT tracer kinetics (Bugallo-Blanco 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CAR T cell infiltration SPECT tracer kinetics (Bugallo-Blanco 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Bugallo-Blanco E, Maher J, Fruhwirth GO, et al. Dynamic SPECT
+  imaging kinetic modelling characterises tracer influx and efflux in
+  tumour-infiltrating CAR T cells. EJNMMI Res. 2026;16:160.
+* Article: <https://doi.org/10.1186/s13550-026-01492-y> (open access,
+  PMC13768539, with eight supplementary files).
+
+The study tracks prostate-specific-membrane-antigen (PSMA) targeting chimeric
+antigen receptor (CAR) T cells inside subcutaneous prostate xenografts in mice.
+The CAR T cells co-express the human sodium iodide symporter (hNIS) reporter
+gene, which concentrates the single-photon-emission tracer technetium-99m
+pertechnetate, [99mTc]TcO4-. Dynamic SPECT/CT imaging gives tumour and blood
+(heart region-of-interest) time-activity curves, which are interpreted with a
+**reversible two-compartment kinetic model**: blood exchanges tracer with the
+tumour at an influx rate constant K1 and an efflux rate constant K2 (Fig. 9a,
+Additional file 1). A two-compartment reversible model was selected over
+two-/three-compartment reversible and irreversible alternatives by the Akaike
+and Bayesian information criteria.
+
+The blood compartment is not modelled. The heart ROI blood radioactivity
+(percentage of injected dose per gram, %ID/g) is fitted with a two-phase
+exponential forcing function and then supplied as the time-varying covariate
+`CP_PERTECHNETATE_PCTIDG` that drives tumour uptake. The output is the tumour ROI
+concentration `Ctumor` (%ID/g). The binary covariate `HNIS_POS` selects the
+group-average rate constants of the two arms:
+
+| `HNIS_POS` | Group | Cells | K1 (1/min) | K2 (1/min) |
+|---|---|---|---|---|
+| 1 | hNIS-expressing | 4Pm28zetaN (PSMA CAR + hNIS) | 0.14 | 0.056 |
+| 0 | control | 4Pm28zeta (PSMA CAR, no hNIS) | 0.07 | 0.21 |
+
+hNIS expression roughly doubles influx and lowers efflux, so the distribution
+volume K1/K2 (equivalent to the steady-state tumour-to-blood ratio) is about
+2.5 in the hNIS group versus 0.33 in the control group -- a 7.5-fold contrast
+that the authors highlight as a more consistent surrogate for CAR T cell
+presence than influx alone.
+
+The package ships one model file, `BugalloBlanco_2026_pertechnetate_mouse`, that
+carries both group-average parameter sets and selects one through `HNIS_POS`.
+This is a deterministic typical-value model: the three animals per group were
+fitted individually by weighted least squares in SAAM II, and no between-animal
+variability or residual error is estimated.
+
+# Population
+
+Male NSG mice bearing subcutaneous PLP (PC3-LN3 PSMA-overexpressing,
+luciferase-TdTomato) prostate xenografts (Methods, *In vivo studies*). Tumours
+were inoculated and, on day 12, two million PSMA CAR+ T cells were transferred
+intravenously. Dynamic SPECT/CT imaging used a 30 s background frame followed by
+78 frames over roughly 60 minutes after a 10 MBq [99mTc]TcO4- injection. Three
+hNIS-expressing (4Pm28zetaN) and three non-hNIS control (4Pm28zeta) tumours underwent
+dynamic imaging and kinetic modelling (Table 1, Supplementary Table S1).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model structure (reversible 2C) | blood q1 exchanges with tumour q2 at K1, K2 | Fig. 9a; Additional file 1 |
+| Tumour ODE | `dC_tumour/dt = K1 C_blood(t) - K2 C_tumour(t)` | Additional file 1 |
+| Blood input | heart ROI time-activity curve, two-phase exponential forcing function | Methods, *Compartmental modelling*; Fig. 9b red dotted line |
+| K1, K2 (hNIS, 4Pm28zetaN) | 0.14, 0.056 1/min | Table S1 group-average rows |
+| K1, K2 (control, 4Pm28zeta) | 0.07, 0.21 1/min | Table S1 group-average rows |
+| Residual error | none reported (SAAM II weighted least squares); fixed to 0 | Methods |
+| Model selection | reversible two-compartment preferred by AIC/BIC | Results; Fig. 9 |
+
+# Source table
+
+The per-animal and group-average rate constants of Supplementary Table S1
+(Additional file 8) are reproduced below verbatim.
+
+```{r source-table}
+S1 <- read.csv(text = "group,animal,K1,K2
+hnis,I,0.089,0.0363
+hnis,II,0.1604,0.0723
+hnis,III,0.1463,0.0440
+hnis,average,0.14,0.056
+ctrl,I,0.0084,0.099
+ctrl,II,0.0774,0.257
+ctrl,III,0.196,0.448
+ctrl,average,0.07,0.21", stringsAsFactors = FALSE)
+knitr::kable(S1, caption = "Supplementary Table S1 rate constants (1/min).")
+```
+
+## The packaged values are the Table S1 group averages
+
+Every rate constant in the model file must equal the corresponding Table S1
+group-average value.
+
+```{r ini-equals-printed}
+ui <- rxode2::rxode2(readModelDb("BugalloBlanco_2026_pertechnetate_mouse"))
+est <- setNames(ui$iniDf$est, ui$iniDf$name)
+packaged <- data.frame(
+  name = c("lkin_tumor_hnis", "lkout_tumor_hnis", "lkin_tumor_ctrl", "lkout_tumor_ctrl"),
+  packaged = exp(est[c("lkin_tumor_hnis", "lkout_tumor_hnis", "lkin_tumor_ctrl", "lkout_tumor_ctrl")]),
+  printed = c(0.14, 0.056, 0.07, 0.21)
+)
+knitr::kable(packaged, digits = 4, row.names = FALSE)
+stopifnot(all(abs(packaged$packaged - packaged$printed) < 1e-9))
+```
+
+# The solver reproduces the closed form
+
+With a constant blood concentration the tumour ODE has the closed-form solution
+`C_tumour(t) = (K1/K2) C_blood (1 - exp(-K2 t))`, starting from an empty tumour.
+The two sides share the same fixed rate constants, so this is a pure
+numerical-accuracy check and takes a tight bound.
+
+```{r closed-form}
+Cb <- 10
+grid <- seq(0, 300, by = 1)
+check_closed <- function(hnis, K1, K2) {
+  ev <- data.frame(id = 1, time = grid, CP_PERTECHNETATE_PCTIDG = Cb, HNIS_POS = hnis)
+  sim <- rxode2::rxSolve(ui, ev, returnType = "data.frame")
+  stopifnot(!anyNA(sim$Ctumor))
+  analytic <- (K1 / K2) * Cb * (1 - exp(-K2 * grid))
+  max(abs(sim$Ctumor - analytic))
+}
+err_hnis <- check_closed(1, 0.14, 0.056)
+err_ctrl <- check_closed(0, 0.07, 0.21)
+cat("max |numeric - closed form|:",
+    "hNIS", signif(err_hnis, 3), "/ control", signif(err_ctrl, 3), "\n")
+stopifnot(err_hnis < 1e-4, err_ctrl < 1e-4)
+```
+
+The steady-state tumour-to-blood ratio equals the distribution volume K1/K2.
+
+```{r distribution-volume}
+dv <- c(hNIS = 0.14 / 0.056, control = 0.07 / 0.21)
+ss <- c(hNIS = tail((0.14 / 0.056) * Cb * (1 - exp(-0.056 * grid)), 1),
+        control = tail((0.07 / 0.21) * Cb * (1 - exp(-0.21 * grid)), 1))
+knitr::kable(data.frame(group = names(dv), `K1/K2` = round(dv, 3),
+                        `steady-state Ctumor` = round(ss, 3), check.names = FALSE),
+             row.names = FALSE)
+stopifnot(abs(dv["hNIS"] / dv["control"] - 7.5) < 0.01)
+```
+
+# Replicating the tumour time-activity curves (Fig. 9b)
+
+The two-phase forcing-function coefficients are not tabulated, so a
+representative blood input is digitised by the maintainers from the heart /
+forcing-function trace of the 4Pm28zetaN panels of Fig. 9b (one value per read
+point; illustrative only). It is applied unchanged to both groups so that any
+difference in the tumour curve is due to the rate constants alone.
+
+```{r forcing-function}
+blood <- data.frame(
+  time = c(0, 0.5, 1, 2, 3, 5, 7, 10, 15, 20, 25, 30, 40, 50, 60),
+  cb   = c(0, 32, 40, 32, 26, 21, 18, 16, 14, 12.5, 11.5, 10.5, 9.2, 8.3, 7.8)
+)
+tgrid <- seq(0, 60, by = 0.5)
+cb_fun <- approx(blood$time, blood$cb, tgrid, rule = 2)$y
+
+sim_group <- function(hnis) {
+  ev <- data.frame(id = 1, time = tgrid, CP_PERTECHNETATE_PCTIDG = cb_fun, HNIS_POS = hnis)
+  s <- rxode2::rxSolve(ui, ev, returnType = "data.frame")
+  stopifnot(!anyNA(s$Ctumor))
+  s
+}
+sh <- sim_group(1)
+sc <- sim_group(0)
+
+tac <- bind_rows(
+  data.frame(time = tgrid, conc = cb_fun, series = "Blood (forcing function)"),
+  data.frame(time = tgrid, conc = sh$Ctumor, series = "Tumour, hNIS (4Pm28zN)"),
+  data.frame(time = tgrid, conc = sc$Ctumor, series = "Tumour, control (4Pm28z)")
+)
+ggplot(tac, aes(time, conc, colour = series)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (min)", y = "%ID/g", colour = NULL,
+       title = "Tumour tracer kinetics driven by a shared blood input (replicates Fig. 9b)") +
+  theme(legend.position = "bottom")
+```
+
+The hNIS tumour accumulates tracer well above blood-perfusion levels, whereas
+the control tumour stays low -- the qualitative contrast of Fig. 9b. The two
+curves differ only through K1 and K2.
+
+```{r tac-assertions}
+peak_hnis <- max(sh$Ctumor)
+peak_ctrl <- max(sc$Ctumor)
+late <- tgrid >= 15
+cat("peak tumour %ID/g: hNIS", round(peak_hnis, 1), "/ control", round(peak_ctrl, 1), "\n")
+stopifnot(
+  # hNIS tumour retains far more tracer than control at every late time.
+  all(sh$Ctumor[late] > sc$Ctumor[late]),
+  # the hNIS tumour reaches at least 3x the control peak (the distribution-volume contrast).
+  peak_hnis > 3 * peak_ctrl,
+  # control tumour stays near passive-perfusion levels (well below blood peak).
+  peak_ctrl < max(cb_fun)
+)
+```
+
+# Assumptions and deviations
+
+* **Blood forcing function.** The two-phase exponential coefficients that
+  Bugallo-Blanco 2026 fitted to the heart ROI are not reported. The model reads
+  the blood curve as the user-supplied covariate `CP_PERTECHNETATE_PCTIDG`; the
+  curve used in the figure above is digitised by the maintainers from the Fig. 9b
+  forcing-function trace and is illustrative only. Supply a measured curve for a
+  quantitative analysis.
+* **Group-average K2 of the hNIS arm.** Supplementary Table S1 lists the
+  4Pm28zetaN group-average K2 as 0.056 1/min, internally consistent with its own
+  standard deviation (0.012), 95% CI (0.03-0.08) and coefficient of variation
+  (21.6%). The Results text instead quotes 0.066 1/min (and the derived "3.3
+  times lower" ratio); 0.066 is inconsistent with the reported CV, so the
+  packaged model uses the Table S1 value 0.056. With 0.056 the efflux is about
+  3.75-fold lower in the hNIS group than in the control group.
+* **Table 1 versus Table S1 (control animal III K2).** The main-text Table 1
+  prints the third control (4Pm28zeta) animal's K2 as 0.0448 1/min, whereas
+  Supplementary Table S1 prints 0.448 1/min. A K2 of 0.0448 would give that
+  control tumour a distribution volume K1/K2 ~ 4.4 -- strong retention, which
+  contradicts the paper's finding of no active uptake in control tumours -- while
+  0.448 gives K1/K2 ~ 0.44, consistent with passive perfusion. The Table 1 value
+  is therefore read as a decimal-point typo; the model packages the group
+  averages and does not use the individual control animal III value.
+* **Group averages, not a joint fit.** Each group's average row in Table S1 is a
+  separate SAAM II fit to the averaged time-activity data (it carries its own
+  objective function and scaled data variance), so the packaged group averages
+  are not the arithmetic means of the three per-animal estimates and are not
+  pooled across groups.
+* **No variability or residual error.** The per-animal fits used weighted least
+  squares; no population IIV, inter-occasion variability or residual-error model
+  is reported, so none is encoded (`propSd_Ctumor` is fixed to 0).
+* **Units.** Rate constants are 1/min; concentrations are %ID/g; time is minutes.
+  The tracer radioactivity is not convertible to a drug mass concentration.

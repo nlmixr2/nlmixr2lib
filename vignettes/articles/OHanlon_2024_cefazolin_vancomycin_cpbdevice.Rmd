@@ -105,7 +105,7 @@ one place.
 | `propSd_van`, `addSd_van` | `0.129`, `1.30 mg/L` | Table 6 (RUV CV, RUV SD); Eq. 6; Data S1 `$ERROR` |
 | `koff = log(2)/thalf_off`, `kon = koff/kd` | n/a | Equations 1-2 (p. 1411); Data S1 `$PK` |
 | `bmax_alb` scaling | `exp(lbmax_albumin) * cont_alb * (alb_conc / 37) * ncf_vol_dev` | Data S1 `$PK` (Equation 3 prints denominator 40 g/L) |
-| ODEs & sampling removal (`20 s`, `2 mL`) | 14 ODE states (`central`, `bound_device`, ..., `vol_removed`) | Figure 2; Methods p. 1411; Data S1 `$MODEL` and `$DES` |
+| ODEs & sampling removal (`20 s`, `2 mL`) | 14 ODE states (`central`, `device_bound`, ..., `vol_removed`) | Figure 2; Methods p. 1411; Data S1 `$MODEL` and `$DES` |
 
 # Virtual cohort
 
@@ -509,7 +509,7 @@ t4_sim <- rxode2::rxSolve(
 
 t4_cmp <- t4_ref |>
   dplyr::mutate(
-    sim_amt = t4_sim$bound_device[match(id, t4_sim$id)],
+    sim_amt = t4_sim$device_bound[match(id, t4_sim$id)],
     sim_pct = 100 * sim_amt / dose_exact,
     pct_diff_amt = 100 * (sim_amt - pub_amt) / pub_amt
   )
@@ -574,9 +574,9 @@ plus first-order depot input (`Tabs = 1.15 h`) required for run `APRV`.
 ```{r vancomycin-profiles}
 van_plot_df <- sim_van_typ |>
   dplyr::filter(time >= min(sample_times_h) - 1e-6) |>
-  dplyr::select(run_id, time, Cc_van, bound_device_van) |>
+  dplyr::select(run_id, time, Cc_van, device_van_bound) |>
   tidyr::pivot_longer(
-    cols = c(Cc_van, bound_device_van),
+    cols = c(Cc_van, device_van_bound),
     names_to = "metric",
     values_to = "value"
   ) |>
@@ -584,7 +584,7 @@ van_plot_df <- sim_van_typ |>
     metric = dplyr::recode(
       metric,
       Cc_van = "Unbound concentration (mg/L)",
-      bound_device_van = "Amount bound to device (mg)"
+      device_van_bound = "Amount bound to device (mg)"
     )
   )
 

@@ -33,10 +33,7 @@ Ibarra_2021_enterohepatic_drugA <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
   dosing <- c("central", "gut_lumen")
 
-  paper_specific_parameters <- c(
-    "lkh",
-    "lkhc"
-  )
+  paper_specific_parameters <- c("lk_gut_lumen_liver", "ltmeal", "ldurrel")
 
   compartmentData <- list(
     central = list(
@@ -95,40 +92,40 @@ Ibarra_2021_enterohepatic_drugA <- function() {
   ini({
     # All typical values are author-chosen constants for a hypothetical drug, so they are fixed().
     lvc <- fixed(log(10)); label("Central volume of distribution Vc (L)") # Supplementary Table Ia caption: central volume set to 10 L; R script V1 <- 10
-    lkh <- fixed(log(1.1)); label("Hepatic elimination (metabolism) rate constant from the hepatocyte, kh (1/h)") # Supplementary Table Ia drug A kh = 1.1 1/h
-    lkg <- fixed(log(0.06)); label("Intestinal elimination (gut-wall metabolism plus faecal excretion) rate constant, kg (1/h)") # Supplementary Table Ia drug A kg = 0.06 1/h
-    lkr <- fixed(log(0.01)); label("Renal elimination rate constant from central, kr (1/h)") # Supplementary Table Ia drug A kr = 0.01 1/h
+    lkel_liver <- fixed(log(1.1)); label("Hepatic elimination (metabolism) rate constant from the hepatocyte, kh (1/h)") # Supplementary Table Ia drug A kh = 1.1 1/h
+    lkel_gut_lumen <- fixed(log(0.06)); label("Intestinal elimination (gut-wall metabolism plus faecal excretion) rate constant, kg (1/h)") # Supplementary Table Ia drug A kg = 0.06 1/h
+    lkel_renal <- fixed(log(0.01)); label("Renal elimination rate constant from central, kr (1/h)") # Supplementary Table Ia drug A kr = 0.01 1/h
     lka <- fixed(log(1.5)); label("Absorption (and reabsorption) rate constant, gut to central, ka (1/h)") # Supplementary Table Ia drug A ka = 1.5 1/h
-    lkch <- fixed(log(0.3)); label("Central to hepatocyte transfer rate constant, kch (1/h)") # Supplementary Table Ia drug A kch = 0.3 1/h
-    lkhc <- fixed(log(2.5)); label("Hepatocyte to central transfer rate constant, khc (1/h)") # Supplementary Table Ia drug A khc = 2.5 1/h
-    lkcg <- fixed(log(0.2)); label("Central to gut (basolateral enterocyte uptake) transfer rate constant, kcg (1/h)") # Supplementary Table Ia drug A kcg = 0.2 1/h
-    lkgh <- fixed(log(0.2)); label("Gut to hepatocyte transfer via portal venous blood, kgh (1/h)") # Supplementary Table Ia drug A kgh = 0.2 1/h
+    lk_central_liver <- fixed(log(0.3)); label("Central to hepatocyte transfer rate constant, kch (1/h)") # Supplementary Table Ia drug A kch = 0.3 1/h
+    lk_liver_central <- fixed(log(2.5)); label("Hepatocyte to central transfer rate constant, khc (1/h)") # Supplementary Table Ia drug A khc = 2.5 1/h
+    lk_central_gut_lumen <- fixed(log(0.2)); label("Central to gut (basolateral enterocyte uptake) transfer rate constant, kcg (1/h)") # Supplementary Table Ia drug A kcg = 0.2 1/h
+    lk_gut_lumen_liver <- fixed(log(0.2)); label("Gut to hepatocyte transfer via portal venous blood, kgh (1/h)") # Supplementary Table Ia drug A kgh = 0.2 1/h
     lkbile <- fixed(log(1)); label("Hepatobiliary secretion rate constant, hepatocyte to gallbladder, khb (1/h)") # Supplementary Table Ia drug A khb = 1 1/h
     lkrel <- fixed(log(50)); label("Gallbladder emptying rate constant during a release window (1/h)") # Supplementary R script Bb <- 50 (parameter B); Mlxtran Relgb*B*Agb
     ltmeal <- fixed(log(8)); label("Interval from the end of one release window to the start of the next (h)") # Supplementary R script d1 <- 8; Methods Assumptions: meal intakes every 8 h
     ldurrel <- fixed(log(0.2)); label("Duration of each gallbladder release window (h)") # Supplementary R script d2 <- 0.2
 
     # IIV: log-normal; Supplementary Table Ia lists the standard deviation of each log-normal rate constant, entered as variance = SD^2.
-    etalkh ~ 0.04 # Supplementary Table Ia drug A kh SD 0.2
-    etalkg ~ 0.04 # Supplementary Table Ia drug A kg SD 0.2
-    etalkr ~ 0.04 # Supplementary Table Ia drug A kr SD 0.2
+    etalkel_liver ~ 0.04 # Supplementary Table Ia drug A kh SD 0.2
+    etalkel_gut_lumen ~ 0.04 # Supplementary Table Ia drug A kg SD 0.2
+    etalkel_renal ~ 0.04 # Supplementary Table Ia drug A kr SD 0.2
     etalka ~ 0.09 # Supplementary Table Ia drug A ka SD 0.3
-    etalkch ~ 0.01 # Supplementary Table Ia drug A kch SD 0.1
-    etalkhc ~ 0.01 # Supplementary Table Ia drug A khc SD 0.1
-    etalkcg ~ 0.01 # Supplementary Table Ia drug A kcg SD 0.1
-    etalkgh ~ 0.01 # Supplementary Table Ia drug A kgh SD 0.1
+    etalk_central_liver ~ 0.01 # Supplementary Table Ia drug A kch SD 0.1
+    etalk_liver_central ~ 0.01 # Supplementary Table Ia drug A khc SD 0.1
+    etalk_central_gut_lumen ~ 0.01 # Supplementary Table Ia drug A kcg SD 0.1
+    etalk_gut_lumen_liver ~ 0.01 # Supplementary Table Ia drug A kgh SD 0.1
     etalkbile ~ 1 # Supplementary Table Ia drug A khb SD 1
   })
   model({
     vc <- exp(lvc)
-    kh <- exp(lkh + etalkh)
-    kg <- exp(lkg + etalkg)
-    kr <- exp(lkr + etalkr)
+    kel_liver <- exp(lkel_liver + etalkel_liver)
+    kel_gut_lumen <- exp(lkel_gut_lumen + etalkel_gut_lumen)
+    kel_renal <- exp(lkel_renal + etalkel_renal)
     ka <- exp(lka + etalka)
-    kch <- exp(lkch + etalkch)
-    khc <- exp(lkhc + etalkhc)
-    kcg <- exp(lkcg + etalkcg)
-    kgh <- exp(lkgh + etalkgh)
+    k_central_liver <- exp(lk_central_liver + etalk_central_liver)
+    k_liver_central <- exp(lk_liver_central + etalk_liver_central)
+    k_central_gut_lumen <- exp(lk_central_gut_lumen + etalk_central_gut_lumen)
+    k_gut_lumen_liver <- exp(lk_gut_lumen_liver + etalk_gut_lumen_liver)
     kbile <- exp(lkbile + etalkbile)
     krel <- exp(lkrel)
     tmeal <- exp(ltmeal)
@@ -148,10 +145,10 @@ Ibarra_2021_enterohepatic_drugA <- function() {
 
     # Equations 1-4 of Ibarra 2021 with b(t) = relopen * krel * gallbladder
     # (Supplementary Mlxtran: Relgb * B * Agb).
-    d/dt(central) <- ka * gut_lumen + khc * liver - (kch + kcg + kr) * central
-    d/dt(liver) <- kch * central + kgh * gut_lumen - (khc + kbile + kh) * liver
+    d/dt(central) <- ka * gut_lumen + k_liver_central * liver - (k_central_liver + k_central_gut_lumen + kel_renal) * central
+    d/dt(liver) <- k_central_liver * central + k_gut_lumen_liver * gut_lumen - (k_liver_central + kbile + kel_liver) * liver
     d/dt(gallbladder) <- kbile * liver - relopen * krel * gallbladder
-    d/dt(gut_lumen) <- kcg * central + relopen * krel * gallbladder - (ka + kgh + kg) * gut_lumen
+    d/dt(gut_lumen) <- k_central_gut_lumen * central + relopen * krel * gallbladder - (ka + k_gut_lumen_liver + kel_gut_lumen) * gut_lumen
 
     Cc <- central / vc
   })

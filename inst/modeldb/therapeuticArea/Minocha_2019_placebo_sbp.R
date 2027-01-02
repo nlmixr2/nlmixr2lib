@@ -78,16 +78,18 @@ Minocha_2019_placebo_sbp <- function() {
     notes = "Minocha 2019 Results 'Data sources and baseline demographics' and Table 1 (systolic and diastolic blood pressure column). Blood pressure was recorded from 3 days before the first placebo dose to 12 weeks after it. Studies were conducted 2007-2014."
   )
 
+  paper_specific_parameters <- c("drift_max", "lkdrift")
+
   ini({
     # Baseline at midnight for a 70-kg White male (Eq. 11, Table 2).
     rbase <- 123; label("Typical midnight baseline systolic pressure for a 70-kg White male (mmHg)") # Table 2, 'Baseline for males' = 123 (95% CI 122, 125)
-    e_wt_rbase <- 0.09; label("Power exponent of body weight (normalised to 70 kg) on the typical baseline (unitless)") # Table 2, 'Exponent for weight; power model (normalized to 70 kg)' = 0.09 (0.06, 0.12)
-    e_sexf_rbase <- -8.3; label("Additive shift of the baseline for females (mmHg)") # Table 2, 'Additive factor for female baseline' = -8.3 (-9.6, -7.2)
-    e_race_black_rbase <- 3.8; label("Additive shift of the baseline for Black subjects (mmHg)") # Table 2, 'Additive factor for black race' = 3.8 (2.8, 4.9)
+    cov_wt_rbase <- 0.09; label("Power exponent of body weight (normalised to 70 kg) on the typical baseline (unitless)") # Table 2, 'Exponent for weight; power model (normalized to 70 kg)' = 0.09 (0.06, 0.12)
+    cov_sexf_rbase <- -8.3; label("Additive shift of the baseline for females (mmHg)") # Table 2, 'Additive factor for female baseline' = -8.3 (-9.6, -7.2)
+    cov_race_black_rbase <- 3.8; label("Additive shift of the baseline for Black subjects (mmHg)") # Table 2, 'Additive factor for black race' = 3.8 (2.8, 4.9)
 
     # Circadian cosine AMP * cos(2 * 3.14 * (t - PS) / 24) (Eq. 4).
     amp_24h <- 1.0; label("Amplitude of the 24-h cosine (mmHg)") # Table 2, '24 hours circadian amplitude' = 1.0 (0.7, 1.3)
-    acrophase_24h <- 19.3; label("Phase shift (peak clock time) of the 24-h cosine, after midnight (h)") # Table 2, '24 hours circadian phase shift' = 19.3 (18.4, 20.3)
+    tacro1 <- 19.3; label("Phase shift (peak clock time) of the 24-h cosine, after midnight (h)") # Table 2, '24 hours circadian phase shift' = 19.3 (18.4, 20.3)
 
     # Exponential drift TE = MAX * (1 - exp(-(TIME / 24) * SLP)) (Eq. 6), subtracted (Eq. 11).
     drift_max <- 7.6; label("Maximum reduction of systolic pressure by the time drift (mmHg)") # Table 2, 'Time drift model' = 7.6 x (1-exp(-1.2 x TIME)); Results: 'maximum reduction of 7.6 mmHg'
@@ -104,14 +106,14 @@ Minocha_2019_placebo_sbp <- function() {
   model({
     # Individual baseline (Eq. 11): the power term scales only the typical
     # value; the categorical shifts and eta are additive (Eq. 3).
-    rbase_i <- rbase * (WT / 70)^e_wt_rbase + e_sexf_rbase * SEXF +
-      e_race_black_rbase * RACE_BLACK + etarbase
+    rbase_i <- rbase * (WT / 70)^cov_wt_rbase + cov_sexf_rbase * SEXF +
+      cov_race_black_rbase * RACE_BLACK + etarbase
 
     amp_24h_i <- amp_24h + etaamp_24h
 
     # Cosine uses 2 * 3.14 exactly as in Eq. 4 and the Data S1 control stream.
     # t is clock time (h) since the midnight before the first measurement.
-    circ_24h <- amp_24h_i * cos(2 * 3.14 * (t - acrophase_24h) / 24)
+    circ_24h <- amp_24h_i * cos(2 * 3.14 * (t - tacro1) / 24)
 
     kdrift <- exp(lkdrift)
     drift <- drift_max * (1 - exp(-kdrift * t / 24))

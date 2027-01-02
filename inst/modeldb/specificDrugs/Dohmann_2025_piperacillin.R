@@ -101,8 +101,8 @@ Dohmann_2025_piperacillin <- function() {
     lcl_hemodialysis <- log(3.96);  label("Additive haemodialysis-arm clearance CL_HD (L/h)")          # Table 2: CL_HD = 3.96 L/h (SE 1.36, RSE 34.4%)
 
     # ---- Covariate effects (Dohmann 2025 Table 2) ------------------------
-    e_crcl_cl <- 0.54; label("Power exponent of (CRCL / 21.8 mL/min) on non-dialysis CL (unitless)")  # Table 2: beta_eGFR = 0.54 (SE 0.11, RSE 20.0%)
-    e_bsa_vc  <- 1.46; label("Power exponent of (BSA / 1.88 m^2) on Vd (unitless)")                   # Table 2: beta_BSA  = 1.46 (SE 0.42, RSE 28.7%)
+    cov_crcl_cl <- 0.54; label("Power exponent of (CRCL / 21.8 mL/min) on non-dialysis CL (unitless)")  # Table 2: beta_eGFR = 0.54 (SE 0.11, RSE 20.0%)
+    cov_bsa_vc  <- 1.46; label("Power exponent of (BSA / 1.88 m^2) on Vd (unitless)")                   # Table 2: beta_BSA  = 1.46 (SE 0.42, RSE 28.7%)
 
     # ---- Interindividual variability (Dohmann 2025 Table 2) --------------
     # Monolix lognormal random effects; the Table 2 note defines omega_CL and
@@ -156,7 +156,7 @@ Dohmann_2025_piperacillin <- function() {
     # and Lee_2024_gentamicin_teigen.R; regression-tested for every model
     # carrying an *_ACTIVE gate covariate in
     # tests/testthat/test-modeldb-active-gate.R.
-    cl <- exp(lcl + etalcl) * (CRCL / 21.8)^e_crcl_cl +
+    cl <- exp(lcl + etalcl) * (CRCL / 21.8)^cov_crcl_cl +
       RRT_HEMODIAL_ACTIVE * cl_hemodialysis  # L/h
 
     # Central volume with the power effect of body surface area. The
@@ -164,7 +164,7 @@ Dohmann_2025_piperacillin <- function() {
     # BSA, Methods 2.6) rather than the 1.66 m^2 printed in the Methods 2.5
     # Vd equation; see covariateData$BSA$notes for the evidence and the
     # vignette errata section for the side-by-side comparison.
-    vc <- exp(lvc + etalvc) * (BSA / 1.88)^e_bsa_vc    # L
+    vc <- exp(lvc + etalvc) * (BSA / 1.88)^cov_bsa_vc    # L
 
     kel <- cl / vc
 

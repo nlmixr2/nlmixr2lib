@@ -67,13 +67,10 @@ Borsos_2026_alternariol_mouse_pbpk <- function() {
     "gestc",
     "gfrate",
     "kmgluc",
-    "kmp1",
     "logpapp",
     "qcoef",
     "tpassli",
     "tpasssi",
-    "vlmp",
-    "vls9",
     "vmaxglucc",
     "vmaxp1c"
   )
@@ -213,11 +210,11 @@ Borsos_2026_alternariol_mouse_pbpk <- function() {
     # Phase-I Michaelis-Menten (Borsos et al. 2024, rat microsomal) and
     # phase-II UGT glucuronidation (Table 2, rat liver S9).
     # ------------------------------------------------------------------
-    vlmp <- fixed(62)
+    mppgl <- fixed(62)
     label("Microsomal protein per gram liver (mg/g)") # Smith et al. 2008 (rat)
-    vls9 <- fixed(143)
+    s9pgl <- fixed(143)
     label("S9 protein per gram liver (mg/g)") # Wang et al. 2020 (rat)
-    kmp1 <- fixed(78.7)
+    km_phase1 <- fixed(78.7)
     label("Phase-I Michaelis constant (umol/L)") # Borsos et al. 2024 (rat)
     vmaxp1c <- fixed(0.00283)
     label("Phase-I Vmax per mg microsomal protein (umol/mg/min)") # Borsos et al. 2024 (rat)
@@ -271,8 +268,8 @@ Borsos_2026_alternariol_mouse_pbpk <- function() {
     kupli <- peff * areali
 
     # Whole-liver maximum metabolic rates (umol/h).
-    vmaxp1 <- vmaxp1c * vlmp * vl * 60 * 1000
-    vmaxgluc <- vmaxglucc * vls9 * vl * 60 * 1000
+    vmaxp1 <- vmaxp1c * mppgl * vl * 60 * 1000
+    vmaxgluc <- vmaxglucc * s9pgl * vl * 60 * 1000
 
     # ================================================================
     # Concentrations (umol/L). Tissue venous-equilibrated concentrations use
@@ -332,7 +329,7 @@ Borsos_2026_alternariol_mouse_pbpk <- function() {
     transLItoL <- kupli * cli
 
     # Saturable hepatic metabolism (umol/h) on the liver free concentration.
-    phase1 <- vmaxp1 * cvliv / (kmp1 + cvliv)
+    phase1 <- vmaxp1 * cvliv / (km_phase1 + cvliv)
     glucur <- vmaxgluc * cvliv / (kmgluc + cvliv)
 
     # ================================================================
@@ -367,7 +364,7 @@ Borsos_2026_alternariol_mouse_pbpk <- function() {
     # Free (unbound) plasma concentration (umol/L); deposited code CVBAOH =
     # CBAOH * FUAOH. In the code fu enters only this reported output, not the
     # GFR urine term, despite the Methods prose - see the vignette Errata.
-    Cfree <- cb * fu
+    Cc_unbound <- cb * fu
     Cc <- cbug
     Cc ~ prop(propSd)
   })

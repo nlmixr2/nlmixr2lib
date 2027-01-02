@@ -67,11 +67,11 @@ page).
 | `lka` | 8.25 1/h (SE 90%) | Table 7, `Ka = THETA(3)` |
 | `ld2` | 1.22 h (SE 15%) | Table 7, `D2 = THETA(4)` (duration of zero-order absorption) |
 | `ltlag` | 0.416 h (SE 35%) | Table 7, `ALAG2 = THETA(5)` (lag time of zero-order absorption) |
-| `logitffo` | logit(0.423) (SE 30%) | Table 7, `F1 = THETA(6)` (fraction absorbed by first order) |
+| `logitf_first_order` | logit(0.423) (SE 30%) | Table 7, `F1 = THETA(6)` (fraction absorbed by first order) |
 | `etalcl` | 0.24^2 | Table 7, ETA(1) 24% |
 | `etalvc` | 0.43^2 | Table 7, ETA(2) 43% |
 | `etaltlag` | 0.61^2 | Table 7, ETA(3) 61% |
-| `etalogitffo` | 0.53^2 | Table 7, ETA(4) 53% |
+| `etalogitf_first_order` | 0.53^2 | Table 7, ETA(4) 53% |
 | `propSd` | 0.17 | Table 7, residual error EPS 17% |
 | One compartment, parallel first-order (depot) and lagged zero-order (central) input | -- | Table 7 parameter set (CL/F and Vd/F only; Ka, F1, D2, ALAG2) |
 

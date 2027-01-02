@@ -41,7 +41,7 @@ Naik_2013_fasiglifam <- function() {
   )
   vignette <- "Naik_2013_fasiglifam"
   paper_specific_compartments <- c("glucose", "Hba1c")
-  paper_specific_parameters <- c("mpl")
+  paper_specific_parameters <- c("hl_placebo")
 
   units <- list(
     time = "h",
@@ -290,12 +290,12 @@ Naik_2013_fasiglifam <- function() {
     lkout_fpg <- log(0.00542)    ; label("First-order rate constant for FPG elimination Kout (1/h)")           # Table 2 Kout = 0.00542 1/h (12.5 pct RSE); s06 TH2
     lemax_fpg <- log(0.366)      ; label("Maximum fractional stimulation of Kout by fasiglifam Emax for typical subject (fraction)")  # Table 2 Emax = 0.366 (16.2 pct RSE); s06 TH3
     lec50_fpg <- log(3.16)       ; label("Fasiglifam plasma concentration producing half-maximal Emax EC50 (mg/L)")  # Table 2 EC50 = 3.16 ug/mL (32.3 pct RSE); s06 TH4
-    e_bfpg_emax <- 0.00746       ; label("Exponential coefficient of (FPG - 163.5) on Emax (1/(mg/dL))")        # Table 2 'BFPG on Emax' = 0.00746 (13.1 pct RSE); s06 TH5
-    e_ast_emax <- 0.00731        ; label("Exponential coefficient of (AST - 21) on Emax (1/(U/L))")            # Table 2 'AST on Emax' = 0.00731 (44.2 pct RSE); s06 TH6 -- exponential per supplement control stream s06, despite paper text 'increased linearly with AST' (see vignette Errata)
+    cov_bfpg_emax <- 0.00746       ; label("Exponential coefficient of (FPG - 163.5) on Emax (1/(mg/dL))")        # Table 2 'BFPG on Emax' = 0.00746 (13.1 pct RSE); s06 TH5
+    cov_ast_emax <- 0.00731        ; label("Exponential coefficient of (AST - 21) on Emax (1/(U/L))")            # Table 2 'AST on Emax' = 0.00731 (44.2 pct RSE); s06 TH6 -- exponential per supplement control stream s06, despite paper text 'increased linearly with AST' (see vignette Errata)
 
     etalrbase_fpg ~ 0.0610          # Table 2 omega^2 on BL = 0.0610 (9.3 pct RSE); s06 OMEGA1 EXP
     etalemax_fpg ~ 0.0854        # Table 2 omega^2 on Emax = 0.0854 (53.9 pct RSE); s06 OMEGA2 EXP
-    propSd_glucose <- sqrt(0.0187) ; label("Proportional residual SD for FPG; additive on log scale per Methods = proportional in linear space (fraction)")  # Table 2 sigma^2 (additive on log-transformed scale) = 0.0187 (1.39 pct RSE); s06 SIGMA1
+    expSd_glucose <- sqrt(0.0187) ; label("Residual SD on the log scale, FPG (unitless)")  # Table 2 sigma^2 (additive on log-transformed scale) = 0.0187 (1.39 pct RSE); s06 SIGMA1
 
     # ================================================================
     # HbA1c model (Naik 2013 Table 2, 'Pharmacokinetic-efficacy
@@ -306,23 +306,23 @@ Naik_2013_fasiglifam <- function() {
     # by KA1C. KIG = BLA1 * KA1C / FPG is the steady-state anchor.
     # Reference typical subject: female, DD = 4.61 y, BFPG = 163.5 mg/dL.
     # ================================================================
-    bla1 <- 8.25                 ; label("Baseline HbA1c BLA1 for the typical subject (%)")               # Table 2 BLA1 = 8.25 pct (0.5 pct RSE); s05 TH1
-    e_dd_bla1 <- 0.0133          ; label("Linear (additive) coefficient of (T_DIAG_DIAB - 4.61) on BLA1 (%/year)")   # Table 2 'DD on BLA1' = 0.0133 pct/year (55.6 pct RSE); s05 TH6
-    e_bfpg_bla1 <- 0.00181       ; label("Exponential coefficient of (FPG - 163.5) on BLA1 (1/(mg/dL))")     # Table 2 'BFPG on BLA1' = 0.00181 pct/(mg/dL) (5.1 pct RSE); s05 TH7 -- entered in supplement s05 as EXP(TH7 * (BLI - 163.5)) so 0.00181 is an exponential coefficient (see vignette Errata)
-    lka1c <- log(0.00052)        ; label("First-order rate constant for HbA1c elimination KA1C (1/h)")       # Table 2 KA1C = 0.00052 1/h (11.3 pct RSE); s05 TH2
+    rbase_hba1c <- 8.25                 ; label("Baseline HbA1c BLA1 for the typical subject (%)")               # Table 2 BLA1 = 8.25 pct (0.5 pct RSE); s05 TH1
+    cov_dd_rbase_hba1c <- 0.0133          ; label("Linear (additive) coefficient of (T_DIAG_DIAB - 4.61) on BLA1 (%/year)")   # Table 2 'DD on BLA1' = 0.0133 pct/year (55.6 pct RSE); s05 TH6
+    cov_bfpg_rbase_hba1c <- 0.00181       ; label("Exponential coefficient of (FPG - 163.5) on BLA1 (1/(mg/dL))")     # Table 2 'BFPG on BLA1' = 0.00181 pct/(mg/dL) (5.1 pct RSE); s05 TH7 -- entered in supplement s05 as EXP(TH7 * (BLI - 163.5)) so 0.00181 is an exponential coefficient (see vignette Errata)
+    lkout_hba1c <- log(0.00052)        ; label("First-order rate constant for HbA1c elimination KA1C (1/h)")       # Table 2 KA1C = 0.00052 1/h (11.3 pct RSE); s05 TH2
     hl_placebo <- fixed(720)     ; label("Placebo-effect half-life HL; per Naik 2013 Methods: '720 h observed based upon graphical analysis of data' (h)")   # Table 2 HL = 720 h FIXED; s05 TH3 FIX
-    mpl <- 0.0590                ; label("Maximum placebo response MPL for typical female subject (unitless)")   # Table 2 MPL = 0.0590 (21.7 pct RSE); s05 TH4
-    mpl_male_delta <- 0.0363     ; label("Additive shift on MPL for male (unitless)")                        # Table 2 'Gender on MPL' = 0.0363 (32.1 pct RSE); s05 TH5
+    emax_placebo <- 0.0590                ; label("Maximum placebo response MPL for typical female subject (unitless)")   # Table 2 MPL = 0.0590 (21.7 pct RSE); s05 TH4
+    cov_male_emax_placebo <- 0.0363     ; label("Additive shift on MPL for male (unitless)")                        # Table 2 'Gender on MPL' = 0.0363 (32.1 pct RSE); s05 TH5
 
     # omega^2 BLA1 = 0.0057 (9.4 pct RSE) s05 OMEGA(diag) EXP; block-2:
     # omega^2 KA1C = 0.95 (17.6 pct RSE), cov(MPL, KA1C) = 0.506
     # (35.0 pct RSE), omega^2 MPL = 0.305 (44.9 pct RSE) -- Table 2
     # 'Pharmacokinetic-efficacy analysis' rows + s05 OMEGA + OMEGA
     # BLOCK(2).
-    etabla1 ~ 0.0057
-    etalka1c + etampl ~ c(0.95,
+    etarbase_hba1c ~ 0.0057
+    etalkout_hba1c + etaemax_placebo ~ c(0.95,
                           0.506, 0.305)
-    propSd_Hba1c <- sqrt(0.00164); label("Proportional residual SD for HbA1c; additive on log scale per Methods = proportional in linear space (fraction)")   # Table 2 sigma^2 (additive on log-transformed scale) = 0.00164 (3.3 pct RSE); s05 SIGMA1
+    expSd_Hba1c <- sqrt(0.00164); label("Residual SD on the log scale, HbA1c (unitless)")   # Table 2 sigma^2 (additive on log-transformed scale) = 0.00164 (3.3 pct RSE); s05 SIGMA1
   })
 
   model({
@@ -378,8 +378,8 @@ Naik_2013_fasiglifam <- function() {
     kin_fpg  <- kout_fpg * bl_fpg_i
 
     emax_typ <- exp(lemax_fpg) *
-                exp(e_bfpg_emax * (FPG - ref_bfpg) +
-                    e_ast_emax  * (AST - ref_ast))
+                exp(cov_bfpg_emax * (FPG - ref_bfpg) +
+                    cov_ast_emax  * (AST - ref_ast))
     emax_i <- emax_typ * exp(etalemax_fpg)
 
     ec50 <- exp(lec50_fpg)
@@ -399,14 +399,14 @@ Naik_2013_fasiglifam <- function() {
     # LIFE(t) = 1 - MPL * (1 - exp(-ln(2) * t / HL_pl))
     # dHbA1c/dt = KIG * LIFE(t) * glucose - KA1C * HbA1c
     # ================================================================
-    bla1_typ_dd  <- bla1 + e_dd_bla1 * (T_DIAG_DIAB - ref_dd)
-    bla1_typ_fpg <- bla1_typ_dd * exp(e_bfpg_bla1 * (FPG - ref_bfpg))
-    bla1_i       <- bla1_typ_fpg * exp(etabla1)
+    bla1_typ_dd  <- rbase_hba1c + cov_dd_rbase_hba1c * (T_DIAG_DIAB - ref_dd)
+    bla1_typ_fpg <- bla1_typ_dd * exp(cov_bfpg_rbase_hba1c * (FPG - ref_bfpg))
+    bla1_i       <- bla1_typ_fpg * exp(etarbase_hba1c)
 
-    ka1c_i <- exp(lka1c + etalka1c)
+    ka1c_i <- exp(lkout_hba1c + etalkout_hba1c)
 
-    mpl_typ <- mpl + mpl_male_delta * (1.0 - SEXF)
-    mpl_i   <- mpl_typ * exp(etampl)
+    mpl_typ <- emax_placebo + cov_male_emax_placebo * (1.0 - SEXF)
+    mpl_i   <- mpl_typ * exp(etaemax_placebo)
 
     kig_i <- bla1_i * ka1c_i / FPG
 
@@ -419,12 +419,11 @@ Naik_2013_fasiglifam <- function() {
     Hba1c(0)    <- bla1_i
 
     # ================================================================
-    # Residual error (proportional in linear space; Methods:
-    # 'additive on log-transformed scale' == proportional on
-    # untransformed scale).
+    # Residual error. Methods: proportional for the untransformed PK data;
+    # additive on the log-transformed scale for FPG and HbA1c.
     # ================================================================
     Cc      ~ prop(propSd)
-    glucose ~ prop(propSd_glucose)
-    Hba1c   ~ prop(propSd_Hba1c)
+    glucose ~ lnorm(expSd_glucose)
+    Hba1c   ~ lnorm(expSd_Hba1c)
   })
 }

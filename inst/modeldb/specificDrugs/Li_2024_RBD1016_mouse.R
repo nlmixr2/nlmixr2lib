@@ -78,6 +78,8 @@ Li_2024_RBD1016_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pow_mrna_hbsag")
+
   ini({
     # PK - Li 2024 Table 1, 'Mice Estimate (RSE%)' column
     lka <- log(2.10); label("Subcutaneous absorption rate constant Ka (1/h)") # Table 1 'Ka' mice = 2.10 (RSE 1.5%)
@@ -99,7 +101,7 @@ Li_2024_RBD1016_mouse <- function() {
     lec50 <- log(6.62); label("Liver RBD1016 concentration at half-maximal stimulation SC50_Cliver (nmol/g)") # Table 1 'SC50_Cliver' = 6.62 (RSE 58.7%), unit printed as nM; see vignette
     lrbase_mrna <- fixed(log(100)); label("Baseline liver X-gene mRNA mRNA0, relative to vehicle control (%)") # Table 1 'mRNA0' = 100 (Fixed)
     lkout_hbsag <- log(0.0431); label("Degradation rate constant for serum HBsAg Kout_HBsAg (1/h)") # Table 1 'Kout_HBsAg' = 0.0431 (RSE 26.6%)
-    gamma <- 2.29; label("Power of the mRNA ratio to baseline on HBsAg synthesis beta (unitless)") # Table 1 'beta' = 2.29 (RSE 23.8%)
+    pow_mrna_hbsag <- 2.29; label("Power of the mRNA ratio to baseline on HBsAg synthesis beta (unitless)") # Table 1 'beta' = 2.29 (RSE 23.8%)
     lrbase_hbsag <- log(85400); label("Baseline serum HBsAg HBsAg0 (IU/mL)") # Not tabulated: digitised by the maintainers from the t = 0 value of the model-prediction lines of Fig. 4 (five panels, 8.3e4-8.6e4, geometric mean 8.54e4)
 
     # Residual error: Methods 'Statistical model' gives Cobs = Cpred*(1 + eps1) + eps2 for every
@@ -168,7 +170,7 @@ Li_2024_RBD1016_mouse <- function() {
     mrna_liver(0) <- rbase_mrna
 
     # Equation 7: HBsAg synthesis scales with (mRNA / mRNA0)^beta
-    d/dt(hbsag) <- kin_hbsag * (mrna_liver / rbase_mrna)^gamma - kout_hbsag * hbsag
+    d/dt(hbsag) <- kin_hbsag * (mrna_liver / rbase_mrna)^pow_mrna_hbsag - kout_hbsag * hbsag
     hbsag(0) <- rbase_hbsag
 
     Cc ~ add(addSd) + prop(propSd) + combined2()

@@ -14,7 +14,7 @@ Park_2025_testosterone_invitro <- function() {
     "absorption model (see Park_2025_rosiglitazone_invitro). HepaRG cells in",
     "the insert clear testosterone by a per-cell first-order metabolic",
     "clearance cl scaled non-proportionally by the seeded cell count,",
-    "cl = exp(lcl + e_cell_count_cl*log(CELL_COUNT)). The model is a",
+    "cl = exp(lcl + cov_cell_count_cl*log(CELL_COUNT)). The model is a",
     "deterministic typical-value structure; the source states a 30%",
     "metabolic-parameter variability for validation, encoded here as a fixed",
     "IIV on cl so that simulation reproduces the Figure 5B 90% prediction",
@@ -53,7 +53,7 @@ Park_2025_testosterone_invitro <- function() {
       description = paste(
         "Number of HepaRG cells seeded into the insert. Drives the per-cell",
         "metabolic clearance non-proportionally through",
-        "cl = exp(lcl + e_cell_count_cl*log(CELL_COUNT))."
+        "cl = exp(lcl + cov_cell_count_cl*log(CELL_COUNT))."
       ),
       units = "(count)",
       type = "continuous",
@@ -103,17 +103,17 @@ Park_2025_testosterone_invitro <- function() {
 
     # Fixed 508-mesh Weibull diffusion shape, carried from the rosiglitazone
     # absorption model. ra = 1/alpha so that (ra*t)^gam1 = (t/alpha)^beta.
-    lra <- fixed(log(1 / 1.565))
+    lrate_weibull <- fixed(log(1 / 1.565))
     label("Weibull diffusion rate-scaling parameter, ra = 1/alpha (1/h)") # alpha = 1.565 (FIX); Results p.2429; Table 2 rounds to 1.56
     # Magnitude of the (negative) Weibull shape; the negative sign is applied in
     # model() so the transfer rate decays rather than rises (beta = -3.3).
-    lgam1 <- fixed(log(3.3))
+    lshape_weibull <- fixed(log(3.3))
     label("Magnitude of the Weibull diffusion shape parameter, |beta| (unitless)") # beta = -3.3 (FIX); Table 2
 
     # Per-cell metabolic clearance and its cell-count scaling exponent.
     lcl <- log(9.56e-6)
     label("Per-cell metabolic clearance of testosterone, meta (1/h/cell)") # Table 2 Testosterone meta final = 9.56e-6 (RSE 137.6%); Table 4 unit 1/h/cell
-    e_cell_count_cl <- 0.589
+    cov_cell_count_cl <- 0.589
     label("Cell-count scaling exponent on metabolic clearance (unitless)") # Table 2 Testosterone 'scaling factor' final = 0.589 (RSE 0.9%)
 
     # Insert volume, fixed to 1 so the state value equals its concentration.
@@ -131,15 +131,15 @@ Park_2025_testosterone_invitro <- function() {
 
   model({
     kamax <- exp(lkamax)
-    ra <- exp(lra)
-    gam1 <- exp(lgam1)
-    cl <- exp(lcl + e_cell_count_cl * log(CELL_COUNT) + etalcl)
+    rate_weibull <- exp(lrate_weibull)
+    shape_weibull <- exp(lshape_weibull)
+    cl <- exp(lcl + cov_cell_count_cl * log(CELL_COUNT) + etalcl)
     vc <- exp(lvc)
 
     # Weibull time factor: transfer rate is maximal at t = 0 and decays to 0 as
     # the chambers equilibrate. The negative exponent reproduces the published
     # (1 - exp(-((time/alpha)^beta))) with ra = 1/alpha and beta = -gam1.
-    wb <- 1 - exp(-(ra * time)^(-gam1))
+    wb <- 1 - exp(-(rate_weibull * time)^(-shape_weibull))
 
     elim <- cl * insert
     flow_parent <- kamax * (media - insert) * wb

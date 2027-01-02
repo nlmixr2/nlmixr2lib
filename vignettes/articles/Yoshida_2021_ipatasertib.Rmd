@@ -90,10 +90,10 @@ below collects the same provenance for review.
 | `lka`            | log(1.84 1/h)  | run230.lst TH7 / Table 3 ka_I |
 | `ldurdepot`      | log(0.348 h)   | run230.lst TH9 / Table 3 Dur_I |
 | `lfdepot`        | log(1) FIXED   | run230.lst TH8 / paper Methods (F apparent) |
-| `e_md_fdepot`    | 0.201          | run230.lst TH10 / Table 3 theta_FI,MD |
-| `e_age_cl`       | -0.382         | run230.lst TH13 / Table 3 theta_CLI,Age |
-| `e_abi_cl`       | -0.185         | run230.lst TH20 / Table 3 theta_CLI,Abi |
-| `e_wt_fdepot`    | -0.617         | run230.lst TH34 / Table 3 theta_FI,Weight |
+| `cov_md_fdepot`    | 0.201          | run230.lst TH10 / Table 3 theta_FI,MD |
+| `cov_age_cl`       | -0.382         | run230.lst TH13 / Table 3 theta_CLI,Age |
+| `cov_abi_cl`       | -0.185         | run230.lst TH20 / Table 3 theta_CLI,Abi |
+| `cov_wt_fdepot`    | -0.617         | run230.lst TH34 / Table 3 theta_FI,Weight |
 | `etalcl`         | variance 0.0729 | run230.lst OMEGA(1,1) / Table 3 |
 | `etalka`         | variance 1.74  | run230.lst OMEGA(7,7) / Table 3 |
 | `etalfdepot`     | variance 0.139 | run230.lst OMEGA(8,8) / Table 3 |
@@ -108,10 +108,10 @@ below collects the same provenance for review.
 | `lka_m1`         | log(0.191 1/h) | Yoshida 2021 Table 4 kf_M1 |
 | `ldurdepot_m1`   | log(0.730 h)   | Yoshida 2021 Table 4 Dur_M1 |
 | `lfdepot_m1`     | log(1) FIXED   | Yoshida 2021 Methods (F_M1 apparent) |
-| `e_md_fdepot_m1` | 0.331          | Yoshida 2021 Table 4 theta_FM1,MD |
-| `e_abi_md_fdepot_m1` | 0.615      | Yoshida 2021 Table 4 theta_FM1,Abi |
-| `e_wt_vp_m1`     | 0.870          | Yoshida 2021 Table 4 theta_V3M1,Weight |
-| `e_wt_q_m1`      | 0.958          | Yoshida 2021 Table 4 theta_Q3M1,Weight |
+| `cov_md_fdepot_m1` | 0.331          | Yoshida 2021 Table 4 theta_FM1,MD |
+| `cov_abi_md_fdepot_m1` | 0.615      | Yoshida 2021 Table 4 theta_FM1,Abi |
+| `cov_wt_vp_m1`     | 0.870          | Yoshida 2021 Table 4 theta_V3M1,Weight |
+| `cov_wt_q_m1`      | 0.958          | Yoshida 2021 Table 4 theta_Q3M1,Weight |
 | `etalcl_m1`      | variance 0.154 | Yoshida 2021 Table 4 omega^2(CL_M1) |
 | `etalvc_m1`      | variance 0.657 | Yoshida 2021 Table 4 omega^2(V2_M1) |
 | `etalfdepot_m1`  | variance 0.297 | Yoshida 2021 Table 4 omega^2(F_M1) |

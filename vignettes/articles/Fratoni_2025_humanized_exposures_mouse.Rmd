@@ -158,7 +158,7 @@ sim <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
   )
   s <- as.data.frame(rxode2::rxSolve(ui, events = ev))
   # Free concentration: fu * total in plasma; ELF is treated as unbound
-  fconc <- if (is_plasma) s$Cu else s$Celf
+  fconc <- if (is_plasma) s$Cc_unbound else s$Celf
   tibble(
     drug = r$drug, matrix = r$matrix, treatment = r$treatment,
     tau = r$tau, n_cycles = r$n_cycles,

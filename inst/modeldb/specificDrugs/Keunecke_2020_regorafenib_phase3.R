@@ -219,13 +219,13 @@ Keunecke_2020_regorafenib_phase3 <- function() {
     # ---------------------------------------------------------------------
     # Enterohepatic circulation. Identical to phase 1.
     # ---------------------------------------------------------------------
-    lkbm  <- fixed(log(0.141)); label("Central-to-gallbladder transfer rate constant k_CG (1/h)")  # Keunecke 2020 Table 3: k_CG = 0.141 1/h, Fixed
+    lk_central_gallbladder  <- fixed(log(0.141)); label("Central-to-gallbladder transfer rate constant k_CG (1/h)")  # Keunecke 2020 Table 3: k_CG = 0.141 1/h, Fixed
     lkehc <- fixed(log(100));   label("Gallbladder emptying rate constant k_GE (1/h)")             # Keunecke 2020 Table 3: k_GE = 100 1/h, Fixed
 
     tmeal1 <- fixed(8);   label("Clock time of breakfast, the first gallbladder-emptying trigger; since midnight (h)")  # Keunecke 2020 Table 3: Breakfast = 08:00, Fixed
     tmeal2 <- fixed(12);  label("Clock time of lunch, the second gallbladder-emptying trigger; since midnight (h)")     # Keunecke 2020 Table 3: Lunch = 12:00, Fixed
     tmeal3 <- fixed(18);  label("Clock time of dinner, the third gallbladder-emptying trigger; since midnight (h)")     # Keunecke 2020 Table 3: Dinner = 18:00, Fixed
-    dge    <- fixed(0.5); label("Duration of gallbladder emptying after each meal (h)")                                # Keunecke 2020 Table 3: DGE = 0.5 h, Fixed
+    dur_gallbladder_emptying    <- fixed(0.5); label("Duration of gallbladder emptying after each meal (h)")                                # Keunecke 2020 Table 3: DGE = 0.5 h, Fixed
 
     # ---------------------------------------------------------------------
     # Metabolite clearances, re-estimated on the phase 3 data.
@@ -239,10 +239,10 @@ Keunecke_2020_regorafenib_phase3 <- function() {
     # See the covariateData notes for the two independent checks that fix
     # the BMI parameterisation and the sign of the sex effect.
     # ---------------------------------------------------------------------
-    e_sexf_cl    <- fixed(0.169); label("Fractional reduction in parent clearance for female sex (unitless)")  # Keunecke 2020 Table 3: Sex on regorafenib clearance = 0.169, Fixed; Appendix Section 3.1 "women had on average a 17% lower CLP than men (2.53 L h-1 and 3.05 L h-1)"
-    e_bmi_cl     <- fixed(-0.363); label("Exponential coefficient for median-normalised BMI on parent clearance (unitless)")  # Keunecke 2020 Table 3: BMI on regorafenib clearance = -0.363, Fixed; Appendix Section 3.1 "The coefficient of the exponential term was estimated at -0.363 ... an expected 0.15% higher CLP for a patient with a 0.1 kg m-2 reduced BMI"
-    e_sexf_cl_m2 <- 0.380; label("Fractional reduction in M-2 clearance for female sex (unitless)")  # Keunecke 2020 Table 3: Sex on M-2 clearance = 0.380, SE 0.0192, RSE 5.06%, 95% CI 0.342 to 0.418
-    e_sexf_cl_m5 <- 0.761; label("Fractional reduction in M-5 clearance for female sex (unitless)")  # Keunecke 2020 Table 3: Sex on M-5 clearance = 0.761, SE 0.0387, RSE 5.08%, 95% CI 0.685 to 0.837
+    cov_sexf_cl    <- fixed(0.169); label("Fractional reduction in parent clearance for female sex (unitless)")  # Keunecke 2020 Table 3: Sex on regorafenib clearance = 0.169, Fixed; Appendix Section 3.1 "women had on average a 17% lower CLP than men (2.53 L h-1 and 3.05 L h-1)"
+    cov_bmi_cl     <- fixed(-0.363); label("Exponential coefficient for median-normalised BMI on parent clearance (unitless)")  # Keunecke 2020 Table 3: BMI on regorafenib clearance = -0.363, Fixed; Appendix Section 3.1 "The coefficient of the exponential term was estimated at -0.363 ... an expected 0.15% higher CLP for a patient with a 0.1 kg m-2 reduced BMI"
+    cov_sexf_cl_m2 <- 0.380; label("Fractional reduction in M-2 clearance for female sex (unitless)")  # Keunecke 2020 Table 3: Sex on M-2 clearance = 0.380, SE 0.0192, RSE 5.06%, 95% CI 0.342 to 0.418
+    cov_sexf_cl_m5 <- 0.761; label("Fractional reduction in M-5 clearance for female sex (unitless)")  # Keunecke 2020 Table 3: Sex on M-5 clearance = 0.761, SE 0.0387, RSE 5.08%, 95% CI 0.685 to 0.837
 
     # Ratio of the M-5 to the M-2 clearance random-effect SD. Appendix
     # Section 3.3: the variance of IIV on CL_M-5 could not be estimated
@@ -300,10 +300,10 @@ Keunecke_2020_regorafenib_phase3 <- function() {
     #    median of 24.5 kg/m^2 (Appendix Table A2). The normalisation is what
     #    reproduces the Appendix's "0.15% higher CL_P per 0.1 kg/m^2 lower
     #    BMI": 0.363 / 24.5 * 0.1 = 0.148%.
-    sex_cl    <- 1 - e_sexf_cl    * SEXF
-    sex_cl_m2 <- 1 - e_sexf_cl_m2 * SEXF
-    sex_cl_m5 <- 1 - e_sexf_cl_m5 * SEXF
-    bmi_cl    <- exp(e_bmi_cl * (BMI - 24.5) / 24.5)
+    sex_cl    <- 1 - cov_sexf_cl    * SEXF
+    sex_cl_m2 <- 1 - cov_sexf_cl_m2 * SEXF
+    sex_cl_m5 <- 1 - cov_sexf_cl_m5 * SEXF
+    bmi_cl    <- exp(cov_bmi_cl * (BMI - 24.5) / 24.5)
 
     # 2. Formation fractions. Individual logit-scale values collected on their
     #    own lines so the etas stay mu-referenced, then inverse-logit back onto
@@ -328,7 +328,7 @@ Keunecke_2020_regorafenib_phase3 <- function() {
     vc    <- exp(lvc) * fpar
     q     <- exp(lq)  * fpar
     vp    <- exp(lvp) * fpar
-    kbm   <- exp(lkbm)
+    k_central_gallbladder   <- exp(lk_central_gallbladder)
     kehc  <- exp(lkehc)
 
     cl_m2 <- exp(lcl_m2 + etalcl_m2) * sex_cl_m2
@@ -340,42 +340,42 @@ Keunecke_2020_regorafenib_phase3 <- function() {
     #    studies mealtimes were not recorded and breakfast was imputed 1 h
     #    before the dose (section 3.3.1), i.e. dosing at 09:00.
     tod   <- t - 24 * floor(t / 24)
-    meal  <- (tod >= tmeal1) * (tod < tmeal1 + dge) +
-             (tod >= tmeal2) * (tod < tmeal2 + dge) +
-             (tod >= tmeal3) * (tod < tmeal3 + dge)
+    meal  <- (tod >= tmeal1) * (tod < tmeal1 + dur_gallbladder_emptying) +
+             (tod >= tmeal2) * (tod < tmeal2 + dur_gallbladder_emptying) +
+             (tod >= tmeal3) * (tod < tmeal3 + dur_gallbladder_emptying)
 
     # 5. Parent regorafenib (Figure 1 caption ODEs for A3, A4, A5).
     d/dt(depot)       <- -ka * depot
     d/dt(transit1)    <-  ka * (1 - fm_m2) * depot - ka * transit1
     d/dt(transit2)    <-  ka * transit1 - ka * transit2
     d/dt(central)     <-  ka * transit2 -
-                            kbm * central -
+                            k_central_gallbladder * central -
                             (cl / vc) * central -
                             (q / vc) * central + (q / vp) * peripheral1 +
                             meal * kehc * gallbladder
     d/dt(peripheral1) <-  (q / vc) * central - (q / vp) * peripheral1
-    d/dt(gallbladder) <-  kbm * central - meal * kehc * gallbladder
+    d/dt(gallbladder) <-  k_central_gallbladder * central - meal * kehc * gallbladder
 
     # 6. M-2, formed pre-systemically through its own three-transit chain.
     d/dt(transit1_m2)    <-  ka * fm_m2 * depot - ka * transit1_m2
     d/dt(transit2_m2)    <-  ka * transit1_m2 - ka * transit2_m2
     d/dt(transit3_m2)    <-  ka * transit2_m2 - ka * transit3_m2
     d/dt(central_m2)     <-  ka * transit3_m2 -
-                               kbm * central_m2 -
+                               k_central_gallbladder * central_m2 -
                                (cl_m2 / vc) * central_m2 -
                                (q / vc) * central_m2 + (q / vp) * peripheral1_m2 +
                                meal * kehc * gallbladder_m2
     d/dt(peripheral1_m2) <-  (q / vc) * central_m2 - (q / vp) * peripheral1_m2
-    d/dt(gallbladder_m2) <-  kbm * central_m2 - meal * kehc * gallbladder_m2
+    d/dt(gallbladder_m2) <-  k_central_gallbladder * central_m2 - meal * kehc * gallbladder_m2
 
     # 7. M-5, formed systemically as the fraction fm_m5 of parent clearance.
     d/dt(central_m5)     <-  fm_m5 * (cl / vc) * central -
-                               kbm * central_m5 -
+                               k_central_gallbladder * central_m5 -
                                (cl_m5 / vc) * central_m5 -
                                (q / vc) * central_m5 + (q / vp) * peripheral1_m5 +
                                meal * kehc * gallbladder_m5
     d/dt(peripheral1_m5) <-  (q / vc) * central_m5 - (q / vp) * peripheral1_m5
-    d/dt(gallbladder_m5) <-  kbm * central_m5 - meal * kehc * gallbladder_m5
+    d/dt(gallbladder_m5) <-  k_central_gallbladder * central_m5 - meal * kehc * gallbladder_m5
 
     # 8. Bioavailability. None is applied: the depot receives the full nominal
     #    dose and the Figure 1 split routes fm_m2 of it down the M-2 chain and

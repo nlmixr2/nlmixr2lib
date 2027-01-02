@@ -479,7 +479,7 @@ visible in Figure 6's later samples.
   PK-PD study; it has its own one-compartment first-order absorption PK
   (Table I) and its own depot / central compartments. Rather than
   introduce a new canonical metabolite-suffix token (the
-  `inst/references/compartment-names.md` "sibling-drug suffix" register --
+  `data-raw/registers/compartments/` "sibling-drug suffix" register --
   e.g., `ftc`, `rtv`, `dha`, `col`), the rat model uses the documented
   `paper_specific_compartments` escape hatch with full-word compartment
   names (`depot_spiradoline`, `central_spiradoline`) and `_spiradoline`-

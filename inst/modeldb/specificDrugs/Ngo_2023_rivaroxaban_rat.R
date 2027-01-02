@@ -63,8 +63,8 @@ Ngo_2023_rivaroxaban_rat <- function() {
     #     Equation 1 / 3:  CL/F = TVCL * (1 + CL_CBZ)
     #     Equation 2:      D2   = TVD2 * (1 + D2_CBZ)
     # ====================================================================
-    e_conmed_cbz_cl <- 2.11;  label("Fractional increase in apparent clearance CL/F with carbamazepine pretreatment (unitless)")             # Ngo 2023 Equation 1 and Section 2.1: CL_CBZ = 2.11 (a 211 % increase); check 0.609 * (1 + 2.11) = 1.894 L/h/kg, the Table 1 test-group value (RSE 69.7 %)
-    e_conmed_cbz_d2 <- 0.339; label("Fractional increase in the zero-order absorption duration D2 with carbamazepine pretreatment (unitless)")  # Ngo 2023 Equation 2 and Section 2.1: D2_CBZ = 0.339 (a 33.9 % increase, RSE 17.2 %); 6.62 * (1 + 0.339) = 8.86 h vs the 8.84 h printed in Table 1 -- see vignette Errata
+    cov_conmed_cbz_cl <- 2.11;  label("Fractional increase in apparent clearance CL/F with carbamazepine pretreatment (unitless)")             # Ngo 2023 Equation 1 and Section 2.1: CL_CBZ = 2.11 (a 211 % increase); check 0.609 * (1 + 2.11) = 1.894 L/h/kg, the Table 1 test-group value (RSE 69.7 %)
+    cov_conmed_cbz_d2 <- 0.339; label("Fractional increase in the zero-order absorption duration D2 with carbamazepine pretreatment (unitless)")  # Ngo 2023 Equation 2 and Section 2.1: D2_CBZ = 0.339 (a 33.9 % increase, RSE 17.2 %); 6.62 * (1 + 0.339) = 8.86 h vs the 8.84 h printed in Table 1 -- see vignette Errata
 
     # ====================================================================
     # Inter-individual variability. Ngo 2023 Table 1 reports IIV as a
@@ -94,12 +94,12 @@ Ngo_2023_rivaroxaban_rat <- function() {
     # paper did not use and would not reproduce the printed test-group
     # values.
     # ====================================================================
-    cl     <- exp(lcl + etalcl) * WT * (1 + e_conmed_cbz_cl * CONMED_CBZ)
+    cl     <- exp(lcl + etalcl) * WT * (1 + cov_conmed_cbz_cl * CONMED_CBZ)
     vc     <- exp(lvc + etalvc) * WT
     q      <- exp(lq) * WT
     vp     <- exp(lvp) * WT
     ka     <- exp(lka)
-    d2     <- exp(ld2) * (1 + e_conmed_cbz_d2 * CONMED_CBZ)
+    d2     <- exp(ld2) * (1 + cov_conmed_cbz_d2 * CONMED_CBZ)
     tlag   <- exp(ltlag)
     fdepot <- exp(lfdepot)
 

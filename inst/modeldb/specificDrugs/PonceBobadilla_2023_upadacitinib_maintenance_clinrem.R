@@ -126,13 +126,13 @@ PonceBobadilla_2023_upadacitinib_maintenance_clinrem <- function() {
     # p-values are as printed.
     logite0 <- -2.22
     label("Logit of the probability of clinical remission per Adapted Mayo score at Week 52 for a reference placebo patient (unitless)") # OSM Table 7 Intercept = -2.22 (95% CI -2.80, -1.64)
-    e_cav_clinrem <- 0.57
+    cov_cav_clinrem <- 0.57
     label("Log-odds shift per unit of log(1 + CAV), CAV in ng/mL (unitless)") # OSM Table 7 log(1+CAVG) = 0.57 (95% CI 0.404, 0.737), p < 0.05
-    e_biologic_ir_clinrem <- -0.156
+    cov_biologic_ir_clinrem <- -0.156
     label("Log-odds shift for biologic-intolerant or inadequate responders (unitless)") # OSM Table 7 Bio-IR (yes versus no) = -0.156 (95% CI -0.598, 0.286), p not significant
-    e_conmed_steroid_clinrem <- -0.121
+    cov_conmed_steroid_clinrem <- -0.121
     label("Log-odds shift for corticosteroid use at maintenance Week 0 (unitless)") # OSM Table 7 corticosteroid use (yes versus no) = -0.121 (95% CI -0.587, 0.344), p not significant
-    e_clinical_remission_bl_clinrem <- 1.02
+    cov_clinical_remission_bl_clinrem <- 1.02
     label("Log-odds shift for clinical remission at maintenance Week 0 (unitless)") # OSM Table 7 Clinical Remission at Week 0 of Study 3 (yes versus no) = 1.02 (95% CI 0.570, 1.46), p < 0.05
 
     # The source maximises a Bernoulli likelihood on a 0/1 outcome; this
@@ -144,10 +144,10 @@ PonceBobadilla_2023_upadacitinib_maintenance_clinrem <- function() {
   model({
     # OSM Methods: logit P = alpha + f(Cavg) + sum(beta_j * x_j).
     logit_clinrem <- logite0 +
-      e_cav_clinrem * log(1 + CAV) +
-      e_biologic_ir_clinrem * BIOLOGIC_IR +
-      e_conmed_steroid_clinrem * CONMED_STEROID +
-      e_clinical_remission_bl_clinrem * CLINICAL_REMISSION_BL
+      cov_cav_clinrem * log(1 + CAV) +
+      cov_biologic_ir_clinrem * BIOLOGIC_IR +
+      cov_conmed_steroid_clinrem * CONMED_STEROID +
+      cov_clinical_remission_bl_clinrem * CLINICAL_REMISSION_BL
     prob_clinrem <- expit(logit_clinrem)
     prob_clinrem ~ add(addSd_prob_clinrem)
   })

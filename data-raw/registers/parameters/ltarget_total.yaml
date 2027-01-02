@@ -1,0 +1,26 @@
+names:
+- ltarget_total
+type: paper-named-param
+role: Log of the total (free plus bound) receptor or target concentration of a binding
+  model in which it is constant.
+source_aliases:
+- alias: lrtot
+  note: Earlier spelling of `ltarget_total`.
+- alias: Rtot
+  note: '`Rtot`.'
+  from: header
+example_models:
+- Aoki_2024_intratarget_microdosing_pbpk.R
+- Ayyar_2024_givosiran.R
+- Gao_2012_exenatide_glucose_insulin_rat.R
+former_names:
+- name: lrmax
+  now: ltarget_total
+  models: 1
+  step: one-meaning
+- name: lrtot
+  now: ltarget_total
+  models: 20
+  step: binding-state
+gloss: canonical log-transformed total target concentration
+section: Paper-named mechanistic parameters

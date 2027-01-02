@@ -1,0 +1,23 @@
+names:
+- responsivity_static_glucose
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  responsivity_static_glucose: Static (second-phase) beta-cell responsivity to glucose above its threshold.
+example_models:
+- Larizza_2018_insulinMinimalModel.R
+former_names:
+- name: beta
+  now: responsivity_static_glucose
+  models: 2
+  step: grandfathered-list
+- name: beta_sec
+  now: responsivity_static_glucose
+  models: 2
+  step: greek-letters
+- name: lbeta
+  now: lresponsivity_static_glucose
+  models: 3
+  step: greek-letters
+gloss: static beta-cell responsivity to glucose
+section: Parameters shared within one model lineage

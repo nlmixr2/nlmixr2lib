@@ -89,13 +89,13 @@ omitted random-effect terms against Yang et al. (2025).
 | PLA (2-VOFS) | `lkel` (`k10`, elimination rate constant) | `log(0.0029)` 1/min (95% CI 0.0019-0.0039, RSE 17.3%) | Table 2, row `PLA / k10`; Table 3 |
 | PLA (2-VOFS) | `lk12` (`k12`, central-to-peripheral rate) | `log(0.0319)` 1/min (95% CI 0.0220-0.0419, RSE 15.8%) | Table 2, row `PLA / k12`; Table 3 |
 | PLA (2-VOFS) | `lk21` (`k21`, peripheral-to-central rate, awake) | `log(0.1608)` 1/min (95% CI -0.082 to 0.404, RSE 76.8%) | Table 2, row `PLA / k21`; Table 3 (Conscious Cats) |
-| PLA (2-VOFS) | `e_anesth_ga_k21` (anesthesia effect on `k21`) | `-6.028` (95% CI -9.492 to -2.564, RSE -29.2%) | Table 2, row `Effect of anesthesia on k21`; Equation 7 (`k21_anesth = k21_awake * exp(-6.028) = 0.0003876/min`, Table 3 `0.0004/min`) |
+| PLA (2-VOFS) | `cov_anesth_ga_k21` (anesthesia effect on `k21`) | `-6.028` (95% CI -9.492 to -2.564, RSE -29.2%) | Table 2, row `Effect of anesthesia on k21`; Equation 7 (`k21_anesth = k21_awake * exp(-6.028) = 0.0003876/min`, Table 3 `0.0004/min`) |
 | PLA (2-VOFS) | `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(urine)` | Linear 2-VOFS microconstant ODEs on excess volumes `v_c - V_c`, `v_p - V_p` | Methods 'Volume kinetic modeling', Equations 5-6; Figure 5 & Figure 7 |
 | PLA (2-VOFS) | `Cc = central / vc`, `urine` | Fractional plasma dilution `(v_c - V_c)/V_c` and cumulative urine output (mL) | Methods 'Plasma dilution' & 'Volume kinetic modeling', Equations 1-3; Figure 5 |
 | PLA (2-VOFS) | `addSd`, `addSd_urine` | `fixed(0)` (magnitude not published) | Methods & Figure 5 (residual form and magnitudes omitted in paper) |
 | T-HES (1-VOFS) | `lvc` (`V`, expandable central volume) | `log(77.85)` mL (95% CI 63.41-92.28, RSE 9.4%) | Table 2, row `T-HES (E = 20) / 1-VOFS with significant covariate / V`; Table 3 |
 | T-HES (1-VOFS) | `lkel` (`k10`, elimination rate constant, awake) | `log(0.0043)` 1/min (95% CI 0.0016-0.0070, RSE 31.6%) | Table 2, row `T-HES / k10`; Table 3 (Conscious Cats) |
-| T-HES (1-VOFS) | `e_anesth_ga_kel` (anesthesia effect on `k10`) | `1.827` (95% CI 1.16-2.49, RSE 18.5%) | Table 2, row `Effect of anesthesia on k10`; Equation 8 (`k10_anesth = k10_awake * exp(1.827) = 0.02673/min`, Table 3 `0.0267/min`) |
+| T-HES (1-VOFS) | `cov_anesth_ga_kel` (anesthesia effect on `k10`) | `1.827` (95% CI 1.16-2.49, RSE 18.5%) | Table 2, row `Effect of anesthesia on k10`; Equation 8 (`k10_anesth = k10_awake * exp(1.827) = 0.02673/min`, Table 3 `0.0267/min`) |
 | T-HES (1-VOFS) | `d/dt(central)` | Linear 1-VOFS microconstant ODE on excess volume `v - V` | Methods 'Volume kinetic modeling', Equation 4 |
 | T-HES (1-VOFS) | `Cc = central / vc` | Fractional plasma dilution `(v - V)/V` (urine excluded from fit) | Methods 'Plasma dilution' & 'Volume kinetic modeling', Equations 1-3; Figure 6 |
 | T-HES (1-VOFS) | `addSd` | `fixed(0)` (magnitude not published) | Methods & Figure 6 (residual form and magnitude omitted in paper) |

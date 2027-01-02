@@ -76,7 +76,7 @@ entry in `inst/modeldb/specificDrugs/Murinova_2022_oxacillin.R`.
 |----------------------|-------|-----------------|
 | `lvc` (Vd) | 11.2 L | Table 2, `Vd_pop` (R.S.E. 30.4%) |
 | `lkel` (Ke at eGFR = 0) | 0.73 1/h | Table 2, `Ke_pop` (R.S.E. 26.1%) |
-| `e_crcl_kel` | 0.3 per mL/s/1.73 m2 | Table 2, `beta_Ke_eGFR` (R.S.E. 50.8%) |
+| `cov_crcl_kel` | 0.3 per mL/s/1.73 m2 | Table 2, `beta_Ke_eGFR` (R.S.E. 50.8%) |
 | `etalvc` | 0.7 SD -> 0.49 variance | Table 2, `omega_Vd`, under "Standard deviation of the random effects" |
 | `etalkel` | 0.11 SD -> 0.0121 variance | Table 2, `omega_Ke`, same heading |
 | `propSd` | 0.4 | Table 2, error model parameter `b`; Results 2.1 "A proportional error model" |
@@ -173,7 +173,7 @@ rel_err <- max(abs(typ$Cc / closed - 1))
 rel_err
 # Same parameters on both sides, so the difference is integrator error only
 # (measured around 1e-9 at these tolerances).
-stopifnot(rel_err < 1e-6, all(abs(typ$Cu / typ$Cc - 0.14) < 1e-12))
+stopifnot(rel_err < 1e-6, all(abs(typ$Cc_unbound / typ$Cc - 0.14) < 1e-12))
 ```
 
 # Virtual cohort
@@ -292,16 +292,16 @@ ev_reg <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
 sim_reg <- rxode2::rxSolve(mod, events = ev_reg, keep = "regimen") |>
   as.data.frame() |>
   mutate(regimen = factor(regimen, levels = regimens$regimen))
-stopifnot(!anyNA(sim_reg$Cu))
+stopifnot(!anyNA(sim_reg$Cc_unbound))
 ```
 
 ```{r figure3, fig.height = 6}
 sim_reg |>
   group_by(regimen, time) |>
   summarise(
-    p05 = stats::quantile(Cu, 0.05),
-    p50 = stats::quantile(Cu, 0.50),
-    p95 = stats::quantile(Cu, 0.95),
+    p05 = stats::quantile(Cc_unbound, 0.05),
+    p50 = stats::quantile(Cc_unbound, 0.50),
+    p95 = stats::quantile(Cc_unbound, 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(time - 24, p50)) +
@@ -331,8 +331,8 @@ pta_sub <- sim_reg |>
   filter(time < 48) |>
   group_by(regimen, id) |>
   summarise(
-    ft_025 = mean(Cu > 0.25),
-    ft_2 = mean(Cu > 2),
+    ft_025 = mean(Cc_unbound > 0.25),
+    ft_2 = mean(Cc_unbound > 2),
     .groups = "drop"
   )
 pta_sim <- pta_sub |>
@@ -435,7 +435,7 @@ sim_graded <- rxode2::rxSolve(mod, events = ev_graded, keep = "daily_mg") |>
 pta_graded <- sim_graded |>
   filter(time < 48) |>
   group_by(id, daily_mg) |>
-  summarise(ok = all(Cu > 2), .groups = "drop")
+  summarise(ok = all(Cc_unbound > 2), .groups = "drop")
 pta_graded_pct <- 100 * mean(pta_graded$ok)
 c(simulated = pta_graded_pct, published = 90.18)
 # Model-true ~ 90%; SE ~ 2.1 points at n = 200.
@@ -541,7 +541,7 @@ nca_df |>
   state how unbound concentrations were generated in Simulx; a fixed median
   fraction is the simplest reading and reproduces the continuous-infusion PTAs.
   Measured binding ranged from 74% to 97%, so an individual's unbound exposure
-  can differ from `Cu` by roughly a factor of two either way.
+  can differ from `Cc_unbound` by roughly a factor of two either way.
 * **Covariate distribution.** eGFR is drawn from Table 1's five-number summary
   by quantile interpolation; the individual values are not published.
 * **PTA definition.** fT > MIC is evaluated on the unbound concentration

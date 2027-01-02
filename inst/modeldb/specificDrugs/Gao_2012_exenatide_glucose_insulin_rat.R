@@ -72,7 +72,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
   # covariate. `insulin` carries no volume at all: eq. 6 is written directly
   # on the insulin CONCENTRATION, so that state is nmol/L rather than an
   # amount.
-  paper_specific_parameters <- c("lvg")
+  paper_specific_parameters <- c("lkadair1", "lkadair2")
 
   compartmentData <- list(
     central = list(analyte = "exenatide", units = "nmol", specimen = "plasma", verified = TRUE),
@@ -180,7 +180,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     lkon  <- log(0.0207)  ; label("Second-order association rate constant of exendin-4 with GLP-1R; kon (1/(nM*min))") # Table 2: kon = 0.0207 (CV 42%)
     lkoff <- log(0.0153)  ; label("First-order dissociation rate constant of the drug-receptor complex (1/min)") # Table 2: koff = 0.0153 (CV 206%)
     lkint <- log(0.0966)  ; label("Internalisation / degradation rate constant of the drug-receptor complex (1/min)") # Table 2: kint = 0.0966 (CV 38%)
-    lrtot <- log(5.21)    ; label("Total GLP-1R concentration, held constant (nmol/L)")                       # Table 2: Rtot = 5.21 nmol/L (CV 5%)
+    ltarget_total <- log(5.21)    ; label("Total GLP-1R concentration, held constant (nmol/L)")                       # Table 2: Rtot = 5.21 nmol/L (CV 5%)
 
     # ------------------------------------------------------------------
     # PHARMACODYNAMICS -- Gao 2012 Table 4, the final integrated TMDD
@@ -192,7 +192,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     # ------------------------------------------------------------------
     lkout_glucose <- log(0.046)   ; label("First-order glucose elimination rate constant (1/min)")  # Table 4: koutG = 0.046 (CV 9%)
     lkout_insulin <- log(0.483)   ; label("First-order insulin elimination rate constant (1/min)")  # Table 4: koutI = 0.483 (CV 50%)
-    lvg           <- log(0.208)   ; label("Glucose apparent volume of distribution; per kg body weight (L/kg)") # Table 4: Vg = 0.208 l/kg (CV 5%)
+    lvc_glucose           <- log(0.208)   ; label("Glucose apparent volume of distribution; per kg body weight (L/kg)") # Table 4: Vg = 0.208 l/kg (CV 5%)
 
     # Linear inter-pool stimulation factors of the feedback loop
     # (Gao 2012 eqs. 5-6). Each enters as (1 + S * (driver - baseline)).
@@ -242,11 +242,11 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     kon  <- exp(lkon)
     koff <- exp(lkoff)
     kint <- exp(lkint)
-    rtot <- exp(lrtot)
+    target_total <- exp(ltarget_total)
 
     kout_glucose <- exp(lkout_glucose)
     kout_insulin <- exp(lkout_insulin)
-    vg           <- exp(lvg)
+    vc_glucose           <- exp(lvc_glucose)
 
     sstim_glucose_insulin <- exp(lsstim_glucose_insulin)
     sstim_insulin_glucose <- exp(lsstim_insulin_glucose)
@@ -267,7 +267,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     # and Ib are the basal glucose and insulin concentrations". kinG is
     # multiplied by vg because the `glucose` state is an amount per kg
     # while eq. 5 is written on the concentration.
-    kin_glucose <- kout_glucose * gb * vg
+    kin_glucose <- kout_glucose * gb * vc_glucose
     kin_insulin <- kout_insulin * ib
 
     # 4. Free (unoccupied) receptor concentration -- Gao 2012 eq. 3 writes
@@ -275,7 +275,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     # constant and free receptor is the total pool less the occupied
     # fraction. RC is a CONCENTRATION in the source and `complex` is the
     # corresponding AMOUNT, hence the division by vc.
-    rfree <- rtot - complex / vc
+    target_unbound <- target_total - complex / vc
 
     # 5. Pharmacokinetics -- Gao 2012 eqs. 1-3, rewritten from the
     # published concentration form (dC/dt) to the amount form used by
@@ -283,9 +283,9 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     # pharmacodynamic study administered exendin-4 by intravenous
     # infusion only, so the subcutaneous input of eq. 4 does not apply.
     d/dt(central)     <- -(kel + k12) * central + k21 * peripheral1 -
-                          kon * rfree * central + koff * complex
+                          kon * target_unbound * central + koff * complex
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
-    d/dt(complex)     <-  kon * rfree * central - (koff + kint) * complex
+    d/dt(complex)     <-  kon * target_unbound * central - (koff + kint) * complex
 
     # 6. Free exendin-4 concentration in plasma (nmol/L). This is the
     # driving function of the pharmacodynamic model: Gao 2012 tested the
@@ -303,7 +303,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     # values, the effect is shut off" -- without the rectification the
     # term turns negative during the post-challenge undershoot and the
     # drug would spuriously SUPPRESS insulin secretion.
-    glucose_conc <- glucose / vg
+    glucose_conc <- glucose / vc_glucose
     delta_g      <- glucose_conc - gb
 
     # 9. Glucose-insulin feedback -- Gao 2012 eqs. 5-6. Insulin
@@ -320,7 +320,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     # both pools sit at their measured predose values; the D-glucose
     # bolus is supplied as a dosing record into `glucose` (mmol/kg), which
     # reproduces the printed Glu(0) = Dose/Vg + Gb.
-    glucose(0) <- gb * vg
+    glucose(0) <- gb * vc_glucose
     insulin(0) <- ib
 
     # 11. Observations: exendin-4 (nmol/L), glucose (mmol/L) and insulin

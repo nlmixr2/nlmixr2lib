@@ -84,8 +84,8 @@ reported variability percentages. Each is flagged below and detailed under
 |---|---|---|
 | `d/dt(depot)` | n/a | Eq. 5: `dXa/dt = -ka * Xa`, `Xa(0) = Dose` |
 | `d/dt(central)` | n/a | Eq. 6 with Eq. 8 (`Drugfree = Cfree * V`) substituted |
-| `cfree` (QE quadratic) | n/a | Eq. 7 |
-| `bound` | n/a | Eq. 7 mass balance (`Ctol - Cfree`), identical to `Rtol*Cfree/(KD+Cfree)` under quasi-equilibrium |
+| `Cc_unbound` (QE quadratic) | n/a | Eq. 7 |
+| `Cc_bound` | n/a | Eq. 7 mass balance (`Ctol - Cfree`), identical to `Rtol*Cfree/(KD+Cfree)` under quasi-equilibrium |
 | `d/dt(total_target)` | n/a | Eq. 9, with `Rtol(0) = R0` |
 | `ksyn` | n/a | Eqs. 10 and 11; **sign taken from Data S2** `KSYN = REC0*KDEG*EXP(-THETA(9)*TIME)` (Eq. 11 is misprinted without the minus) |
 | `lcl` (CL/F) | 0.136 L/h | Table 2, RSE 5.3%, bootstrap 95% CI 0.124-0.148 |
@@ -95,9 +95,9 @@ reported variability percentages. Each is flagged below and detailed under
 | `lkint` (kint) | 0.0827 1/h | Table 2, RSE 10.5%, bootstrap 95% CI 0.0706-0.0999 |
 | `lkdeg` (kdeg) | 0.544 1/h **FIXED** | Table 2 + footnote (a): fixed to the Besremi (ropeginterferon alfa-2b) popPK result, reference [1] |
 | `lkd` (KD) | 0.0493 ug/L **FIXED** | Table 2 + footnote (b): fixed from the healthy-subject model |
-| `lkdes` (kR) | 0.0068 1/day | Table 2, RSE 19.9%, bootstrap 95% CI 0.0054-0.0095 |
-| `e_crcl_cl` | 0.00504 per mL/min | Table 2 value; **linear** form `(1 + theta*(CrCL-110.38))` from Data S2 `CLB_CLCR` (the Table 2 row label misprints it as `exp()`); reference 110.38 mL/min also named in the Figure 4 caption |
-| `e_chb_ka` | -0.405 | Table 2 row `theta CHB on ka [(1 + theta) x ka for CHB patients]`; Section 3.4 "CHB patients had a 40.5% lower ka"; Data S2 `KAPHASE` block |
+| `lkdecay_ksyn` (kR) | 0.0068 1/day | Table 2, RSE 19.9%, bootstrap 95% CI 0.0054-0.0095 |
+| `cov_crcl_cl` | 0.00504 per mL/min | Table 2 value; **linear** form `(1 + theta*(CrCL-110.38))` from Data S2 `CLB_CLCR` (the Table 2 row label misprints it as `exp()`); reference 110.38 mL/min also named in the Figure 4 caption |
+| `cov_chb_ka` | -0.405 | Table 2 row `theta CHB on ka [(1 + theta) x ka for CHB patients]`; Section 3.4 "CHB patients had a 40.5% lower ka"; Data S2 `KAPHASE` block |
 | `etalcl` | 0.118 (reported 34.4%) | Data S2 `$OMEGA` 1; `100*sqrt(0.118)` = Table 2 IIV CL/F |
 | `etalvc` | 0.232 (reported 48.2%) | Data S2 `$OMEGA` 2; `100*sqrt(0.232)` = Table 2 IIV V/F |
 | `etalka` | 0.197 (reported 44.4%) | Data S2 `$OMEGA` 3; `100*sqrt(0.197)` = Table 2 IIV ka |
@@ -117,9 +117,9 @@ modz <- rxode2::zeroRe(mod)
 
 theta <- ui$theta
 ka_healthy <- exp(unname(theta[["lka"]]))
-e_chb      <- unname(theta[["e_chb_ka"]])
-e_crcl     <- unname(theta[["e_crcl_cl"]])
-kdes       <- exp(unname(theta[["lkdes"]]))
+e_chb      <- unname(theta[["cov_chb_ka"]])
+e_crcl     <- unname(theta[["cov_crcl_cl"]])
+kdecay_ksyn       <- exp(unname(theta[["lkdecay_ksyn"]]))
 
 # (1) CHB absorption is 40.5% slower than healthy (Section 3.4).
 ka_chb <- ka_healthy * (1 + e_chb)
@@ -127,8 +127,8 @@ stopifnot(isTRUE(all.equal(ka_chb / ka_healthy, 0.595, tolerance = 1e-12)))
 
 # (2) Receptor-synthesis decay: Jian 2025 Discussion states a half-decay of
 #     14.5 weeks and ~10% of baseline remaining after 48 weeks of dosing.
-half_decay_weeks <- log(2) / kdes / 7
-frac_at_48wk     <- exp(-kdes * 48 * 7)
+half_decay_weeks <- log(2) / kdecay_ksyn / 7
+frac_at_48wk     <- exp(-kdecay_ksyn * 48 * 7)
 stopifnot(abs(half_decay_weeks - 14.5) < 0.1, abs(frac_at_48wk - 0.10) < 0.01)
 
 # (3) CrCL forest-plot ratios (Section 3.5): 0.904 and 1.21 relative to the
@@ -468,9 +468,9 @@ frac_tmdd <- simz_multi |>
   filter(!is.na(Cc), arm == "CHB, CrCL 110") |>
   mutate(week = cut(time, breaks = c(-1, 168, 8 * 168, 48 * 168),
                     labels = c("Week 1", "Week 8", "Week 48")),
-         bound = Cc - cfree,
-         rate_tmdd = kint_t * bound * vc_t,
-         rate_lin  = cl_typ * cfree) |>
+         Cc_bound = Cc - Cc_unbound,
+         rate_tmdd = kint_t * Cc_bound * vc_t,
+         rate_lin  = cl_typ * Cc_unbound) |>
   filter(!is.na(week)) |>
   group_by(week) |>
   summarise(`TMDD share of elimination` = sum(rate_tmdd) / sum(rate_tmdd + rate_lin),
@@ -710,9 +710,9 @@ tibble::tibble(
   not identifiable and is not estimated.
 - **Observed analyte.** The ELISA quantifies total drug, and Jian 2025
   integrates `Drugtol`; the model therefore reports `Cc = Ctol`. Free
-  concentration is available as the derived variable `cfree`. The paper does
+  concentration is available as the derived variable `Cc_unbound`. The paper does
   not state the total-vs-free assay specificity explicitly.
-- **Receptor state units.** `total_target` carries a drug-equivalent
+- **Receptor state units.** `target_total` carries a drug-equivalent
   *concentration* (ug/L), not an amount: Eq. 9 is written on the concentration
   scale and Table 2 reports R0 in ug/L, even though the symbol glossary
   loosely calls `Rtol` an "amount".

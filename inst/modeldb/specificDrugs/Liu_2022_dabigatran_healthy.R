@@ -32,7 +32,7 @@ Liu_2022_dabigatran_healthy <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power effect on apparent clearance, (22 / AGE)^e_age_cl, with reference 22 years,",
+        "Power effect on apparent clearance, (22 / AGE)^cov_age_cl, with reference 22 years,",
         "the healthy-volunteer median (Liu 2022 Table 1). The printed",
         "Equation 3 form theta_cov^(COV / COVpop) is not used; see the",
         "vignette 'Assumptions and deviations' for the reasoning."
@@ -45,7 +45,7 @@ Liu_2022_dabigatran_healthy <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power effect on apparent clearance, (1.42 / HDLC)^e_hdlc_cl, with",
+        "Power effect on apparent clearance, (1.42 / HDLC)^cov_hdlc_cl, with",
         "reference 1.42 mmol/L, the healthy-volunteer median (Liu 2022",
         "Table 1). Supply in mmol/L (divide mg/dL by 38.67)."
       ),
@@ -108,9 +108,9 @@ Liu_2022_dabigatran_healthy <- function() {
     lvp <- fixed(log(345))
     label("Apparent peripheral volume V3/F (L)") # Table 2 V3/F = 345, FIX
 
-    e_age_cl <- 0.506
+    cov_age_cl <- 0.506
     label("Power exponent of (22 / AGE) on CL/F (unitless)") # Table 2 'Impact of AGE on CL/F' = 0.506 (RSE 37.4%)
-    e_hdlc_cl <- 0.694
+    cov_hdlc_cl <- 0.694
     label("Power exponent of (1.42 / HDLC) on CL/F (unitless)") # Table 2 'Impact of HDL on CL/F' = 0.694 (RSE 33.0%)
 
     # ---- aPTT (s) ---------------------------------------------------------
@@ -154,7 +154,7 @@ Liu_2022_dabigatran_healthy <- function() {
     ka <- exp(lka)
     tlag <- exp(ltlag)
     fdepot <- exp(lfdepot)
-    cl <- exp(lcl + etalcl) * (22 / AGE)^e_age_cl * (1.42 / HDLC)^e_hdlc_cl
+    cl <- exp(lcl + etalcl) * (22 / AGE)^cov_age_cl * (1.42 / HDLC)^cov_hdlc_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

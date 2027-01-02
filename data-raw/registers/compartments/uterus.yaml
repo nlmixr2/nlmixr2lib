@@ -1,0 +1,9 @@
+names:
+- uterus
+role: Uterine tissue.
+example_models:
+- Berton_2024_pregnancy_physiology.R
+- Borsos_2026_alternariol_woman_pbpk.R
+- Budiansah_2025_dotatate_pbpk.R
+gloss: 'place word: uterus'
+section: Whole-organ and tissue places

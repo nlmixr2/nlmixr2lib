@@ -187,20 +187,20 @@ Shin_2006_quinidine_QT <- function() {
     # Table 3 apply to E0 / DEmax / EC50 typical values, not to the
     # covariate coefficients themselves.
     # ------------------------------------------------------------------
-    e_sexf_E0 <- fixed(34)
+    cov_sexf_E0 <- fixed(34)
     label("Additive E0 shift in females (ms)")
     # Shin 2006 Table 3 footnote and Results paragraph after Table 2:
     # E0(ms) = 408 + 34*(1-SEX) with SEX = 1 male / 0 female, so the
     # +34 ms shift applies to female subjects. Implemented here as
     # 34 * SEXF after the source-to-canonical inversion.
 
-    e_white_Emax <- fixed(0.26)
+    cov_white_Emax <- fixed(0.26)
     label("Multiplicative DeltaEmax factor in Caucasians (unitless)")
     # Shin 2006 Table 3 footnote: fETHN = 1 for Koreans, 1.26 for
     # Caucasians. Implemented here as (1 + 0.26 * RACE_WHITE) after the
     # source-to-canonical inversion (RACE_WHITE = 1 - ETHN).
 
-    e_white_sexf_Emax <- fixed(106)
+    cov_white_sexf_Emax <- fixed(106)
     label("Additive DeltaEmax interaction in Caucasian females (ms)")
     # Shin 2006 Table 3 footnote and Results paragraph after Table 2:
     # Cfemale = 106 for Caucasian female, 0 otherwise. Implemented as
@@ -253,8 +253,8 @@ Shin_2006_quinidine_QT <- function() {
     #    fETHN = 1 (Korean) or 1.26 (Caucasian)
     #    Cfem  = 106 (Caucasian female) or 0 (other)
     # ================================================================
-    fETHN <- 1 + e_white_Emax * RACE_WHITE
-    Cfem  <- e_white_sexf_Emax * SEXF * RACE_WHITE
+    fETHN <- 1 + cov_white_Emax * RACE_WHITE
+    Cfem  <- cov_white_sexf_Emax * SEXF * RACE_WHITE
 
     # ================================================================
     # 3. Individual PD parameters. Typical values are the
@@ -262,7 +262,7 @@ Shin_2006_quinidine_QT <- function() {
     #    multiplicatively as exp(eta) around the typical value, per the
     #    source paper's lognormal-distribution assumption.
     # ================================================================
-    E0_typ   <- exp(le0) + e_sexf_E0 * SEXF
+    E0_typ   <- exp(le0) + cov_sexf_E0 * SEXF
     E0_ind   <- E0_typ * exp(etale0)
 
     Emax_typ <- exp(lemax) * fETHN + Cfem

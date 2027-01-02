@@ -1,0 +1,10 @@
+names:
+- total
+type_qualifier: binding-state
+role: Bound plus unbound together, where a model also carries one of the two separately.
+example_models:
+- Abdelgawad_2024_linezolid.R
+- Abrams_2022_sar442257_qsp.R
+- Aguiar_2021_ustekinumab.R
+gloss: binding-state word
+section: Binding states

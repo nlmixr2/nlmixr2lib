@@ -14,7 +14,7 @@ role: 'Log-scale MAXIMUM clearance of an extracorporeal hemoadsorption (hemoperf
   via `cl_total / vc`: for some model shapes rxode2 solves the linear system analytically
   from variables named `cl` and `vc` and discards the explicit `d/dt()`, which silently
   disables the gated arm. See the encoding rule in the `RRT_HEMODIAL_ACTIVE` entry
-  of `covariate-columns.md`. The `max` element is load-bearing and must not be dropped
+  of `data-raw/registers/covariates/`. The `max` element is load-bearing and must not be dropped
   to a bare `lcl_hemoadsorption`: the `ini()` value is the ceiling of a saturating
   arm, not the arm''s typical value, and naming it `lcl_hemoadsorption` would misreport
   it as a constant clearance.'
@@ -36,7 +36,7 @@ example_models:
 notes: 'Joins the established `lcl_*` clearance-arm family (`lcl_ss`, `lcl_time`,
   `lcl_renal`, `lcl_nonrenal`, `lcl_hemodialysis`, `lcl_dialysis`, `lcl_crrt`, `lcl_tsnet`,
   ...) as another additive arm of the central clearance, with `hemoadsorption` registered
-  in `R/conventions.R::clComponents` so covariate effects classify as `e_<cov>_clmax_hemoadsorption`.
+  in `R/conventions.R::clComponents` so covariate effects classify as `cov_<cov>_clmax_hemoadsorption`.
   Deliberately device-generic: hemoadsorption is a distinct extracorporeal modality
   from intermittent hemodialysis (`_hemodialysis`) and continuous RRT (`_crrt`) --
   it removes solute by sorbent binding rather than by diffusion or convection across

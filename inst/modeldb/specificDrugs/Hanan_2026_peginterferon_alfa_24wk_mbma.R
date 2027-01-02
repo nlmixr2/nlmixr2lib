@@ -151,7 +151,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
         "d. It is a treatment-arm definition, NOT an additive",
         "covariate effect, which is why the model file carries two",
         "intercepts (logitp_mono, logitp_comb) rather than one",
-        "intercept plus an e_conmed_nuc_* coefficient - that is the",
+        "intercept plus a cov_conmed_nuc_* coefficient - that is the",
         "form the paper estimated and reports in Table 2.",
         "",
         "The class token NUC is used rather than the paper's",
@@ -229,7 +229,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
         "",
         "CONMED_NUC_CONTINUED is a descriptive name used for",
         "documentation only - it is not a ratified entry in",
-        "inst/references/covariate-columns.md, because the covariate is",
+        "data-raw/registers/covariates/, because the covariate is",
         "never referenced in model()."
       ),
       source_name = "Continuation of NA after Peg-IFNalpha cessation"
@@ -295,7 +295,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
         "retrospective cohorts and 3 from single-arm trials (Hanan",
         "2026 Results Section 3.1). DESIGN_RCT is a descriptive name",
         "used for documentation only - it is not a ratified entry in",
-        "inst/references/covariate-columns.md, because the covariate is",
+        "data-raw/registers/covariates/, because the covariate is",
         "never referenced in model()."
       ),
       source_name = "Study design (RCT vs non-RCT)"
@@ -361,6 +361,8 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitprob_hbsag_loss_mono", "logitprob_hbsag_loss_comb")
+
   ini({
     # ================================================================
     # Hanan 2026 Section 2.3.3 final covariate model, 24-week
@@ -377,7 +379,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     # in the vignette.
     # ================================================================
 
-    logitp_mono <- -2.08
+    logitprob_hbsag_loss_mono <- -2.08
     label("Peg-IFNalpha monotherapy logit-scale 24-week post-treatment HBsAg-loss intercept in the reference population (baseline HBsAg 3 log10 IU/mL, 48 weeks of Peg-IFNalpha; no HBeAg qualifier - HBeAg was not retained in this model); back-transform logit^-1(-2.08) = 11.1% (unitless)")
     # Table 2, 24-week post-treatment model, "Drug effect
     # (Peg-IFNalpha)": estimate (logit) -2.08, transformed estimate
@@ -385,7 +387,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     # column: "11.1% HBsAg loss in reference population (baseline HBsAg
     # 3 log10 IU/mL, 48 weeks Peg-IFNalpha)."
 
-    logitp_comb <- -1.81
+    logitprob_hbsag_loss_comb <- -1.81
     label("Peg-IFNalpha + nucleos(t)ide analogue logit-scale 24-week post-treatment HBsAg-loss intercept in the reference population; back-transform logit^-1(-1.81) = 14.1% (unitless)")
     # Table 2, 24-week post-treatment model, "Drug effect
     # (Peg-IFNalpha +NA)": estimate (logit) -1.81, transformed estimate
@@ -395,7 +397,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     # where the row is the Peg-IFNalpha + NA arm - are cosmetic and do
     # not affect any estimate; see the vignette Errata.)
 
-    e_t_pegifn_logitp <- 0.0303
+    cov_t_pegifn_logitp <- 0.0303
     label("Peg-IFNalpha treatment-duration effect on the logit-scale 24-week post-treatment HBsAg-loss probability (per week above the 48-week reference); OR 1.03 per week (1/week)")
     # Table 2, 24-week post-treatment model, "Peg-IFNalpha treatment
     # duration (per week, ref.=48 weeks)": estimate (logit) 0.0303,
@@ -403,7 +405,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     # p < 0.001 (Results Section 3.3 gives the same term as
     # p = 0.0002).
 
-    e_hbsag_bl_log10_logitp <- -1.58
+    cov_hbsag_bl_log10_logitp <- -1.58
     label("Baseline HBsAg effect on the logit-scale 24-week post-treatment HBsAg-loss probability (per log10 IU/mL above the 3 log10 IU/mL reference); OR 0.21 per log10 IU/mL (unitless)")
     # Table 2, 24-week post-treatment model, "Baseline HBsAg (per log10
     # IU/mL, ref.=3)": estimate (logit) -1.58, transformed estimate
@@ -463,15 +465,15 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     # drug.eff_d: one fixed effect per regimen d, selected by the
     # combination-therapy indicator rather than estimated as a
     # contrast.
-    drug_eff <- logitp_mono * (1 - CONMED_NUC) +
-                logitp_comb * CONMED_NUC
+    drug_eff <- logitprob_hbsag_loss_mono * (1 - CONMED_NUC) +
+                logitprob_hbsag_loss_comb * CONMED_NUC
 
     # -------- Final covariate model on the logit scale --------------
     # No HBeAg term: baseline HBeAg status was screened in this model
     # and not retained (Results Section 3.3).
     logit_p <- drug_eff +
-               e_t_pegifn_logitp       * dur_dev   +
-               e_hbsag_bl_log10_logitp * hbsag_dev +
+               cov_t_pegifn_logitp       * dur_dev   +
+               cov_hbsag_bl_log10_logitp * hbsag_dev +
                eta_study
 
     # -------- Study-arm HBsAg-loss probability ----------------------

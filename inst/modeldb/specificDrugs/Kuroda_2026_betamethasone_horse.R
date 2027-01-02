@@ -57,7 +57,7 @@ Kuroda_2026_betamethasone_horse <- function() {
   )
   dosing <- c("central", "depot_im", "depot_nasal")
 
-  paper_specific_parameters <- c("lfurine")
+  paper_specific_parameters <- c("lratio_urine_central")
 
   compartmentData <- list(
     depot_im = list(analyte = "betamethasone", units = "ug/kg", specimen = "administration site", verified = TRUE),
@@ -174,7 +174,7 @@ Kuroda_2026_betamethasone_horse <- function() {
 
     # Steady-state urine-to-plasma concentration ratio Rss: urine BET is
     # Rss times plasma BET (Data S1: Curine = Rss*C).
-    lfurine <- log(25.8); label("Steady-state urine-to-plasma concentration ratio Rss (unitless)") # Table 1 tvRss = 25.8 (bootstrap mean 25.6, RSE 8.0%)
+    lratio_urine_central <- log(25.8); label("Steady-state urine-to-plasma concentration ratio Rss (unitless)") # Table 1 tvRss = 25.8 (bootstrap mean 25.6, RSE 8.0%)
 
     # Extravascular absorption. KabsIM was unidentifiable and fixed at
     # 50 1/h (Methods; Data S1 'fixef(tvKabsIM(freeze) = c(,50,))').
@@ -211,7 +211,7 @@ Kuroda_2026_betamethasone_horse <- function() {
     # The eta order follows the Data S1 block. The etas on the two logit
     # bioavailabilities are exponential on the LOGIT value, as in Data S1
     # 'stparm(fIM = tvfIM * exp(nfIM))', not additive on the logit scale.
-    etalvc + etalcl + etalq + etalq2 + etalvp + etalvp2 + etalfurine + etalogitfdepot_im + etalogitfdepot_intranasal + etalka_intranasal ~ c(
+    etalvc + etalcl + etalq + etalq2 + etalvp + etalvp2 + etalratio_urine_central + etalogitfdepot_im + etalogitfdepot_intranasal + etalka_intranasal ~ c(
       0.541803,
       0.377593, 0.266823,
       0.0726031, 0.0490326, 0.128957,
@@ -253,7 +253,7 @@ Kuroda_2026_betamethasone_horse <- function() {
     q2 <- exp(lq2 + etalq2)
     vp <- exp(lvp + etalvp)
     vp2 <- exp(lvp2 + etalvp2)
-    furine <- exp(lfurine + etalfurine)
+    ratio_urine_central <- exp(lratio_urine_central + etalratio_urine_central)
     ka_im <- exp(lka_im)
     ka_intranasal <- exp(lka_intranasal + etalka_intranasal)
 
@@ -286,7 +286,7 @@ Kuroda_2026_betamethasone_horse <- function() {
     # Dose in ug/kg, volume in mL/kg: ug/mL, times 1000 for ng/mL.
     Cc <- 1000 * central / vc
     # Data S1: Curine = Rss * C
-    Curine <- furine * Cc
+    Curine <- ratio_urine_central * Cc
 
     # Route-specific residual error (intramuscular when both indicators are 0)
     route_im <- 1 - ROUTE_IV - ROUTE_INTRANASAL

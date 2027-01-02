@@ -1,0 +1,173 @@
+names:
+- tdelay
+type: paper-named-param
+role: 'Time that passes before a process starts or a signal arrives: a discrete delay (`delay(x, tdelay_<x>)`) or the onset time of a response. Always suffixed with what is delayed. Log form `ltdelay_<x>`.'
+example_models:
+- Best_2021_zika_innate.R
+- Best_2021_zika_innate_dosetau.R
+- Best_2021_zika_interference.R
+- Billat_2023_bisphenolAF_zebrafish_pbpk.R
+- Billat_2023_bisphenolA_zebrafish_pbpk.R
+- Billat_2023_bisphenolF_zebrafish_pbpk.R
+- Billat_2023_bisphenolS_zebrafish_pbpk.R
+- Bilous_2019_nsclc_bm_dormancy_patient1.R
+notes: 'Papers write it `tau`. An absorption lag is `tlag`; a mean transit time is `mtt_<x>`.'
+former_names:
+- name: ltau
+  now: ltdelay_adapt
+  models: 5
+  step: one-meaning
+- name: eta_inhib_slope
+  now: tdelay_ramp_inhibition_et_a
+  models: 1
+  step: greek-letters
+- name: lnu_lung
+  now: ltdelay_lung
+  models: 1
+  step: greek-letters
+- name: lnu_nasal
+  now: ltdelay_nasal
+  models: 1
+  step: greek-letters
+- name: ltau_adapt
+  now: ltdelay_adapt
+  models: 7
+  step: greek-letters
+- name: ltau_cm
+  now: ltdelay_cm
+  models: 2
+  step: greek-letters
+- name: ltau_dorm
+  now: ltdelay_dormancy
+  models: 2
+  step: greek-letters
+- name: ltau_immune
+  now: ltdelay_immune
+  models: 3
+  step: greek-letters
+- name: tau_111
+  now: tdelay_venetoclax_cmyc
+  models: 1
+  step: greek-letters
+- name: tau_121
+  now: tdelay_tedizolid_cmyc
+  models: 1
+  step: greek-letters
+- name: tau_221
+  now: tdelay_tedizolid_chop
+  models: 1
+  step: greek-letters
+- name: tau_224
+  now: tdelay_tedizolid_chop_decay
+  models: 1
+  step: greek-letters
+- name: tau_ab
+  now: tdelay_antibody
+  models: 2
+  step: greek-letters
+- name: tau_apc_mig
+  now: tdelay_apc_mig
+  models: 1
+  step: greek-letters
+- name: tau_b
+  now: tdelay_bcell
+  models: 1
+  step: greek-letters
+- name: tau_bone
+  now: tdelay_growth_bone
+  models: 4
+  step: greek-letters
+- name: tau_brain
+  now: tdelay_growth_brain
+  models: 4
+  step: greek-letters
+- name: tau_c
+  now: tdelay_cd8
+  models: 1
+  step: greek-letters
+- name: tau_caseum
+  now: tdelay_caseum_onset
+  models: 2
+  step: greek-letters
+- name: tau_ctl_mig
+  now: tdelay_ctl_mig
+  models: 1
+  step: greek-letters
+- name: tau_delay
+  now: tdelay_tsh_secretion
+  models: 1
+  step: greek-letters
+- name: tau_ecl
+  now: tdelay_ecl
+  models: 4
+  step: greek-letters
+- name: tau_eye
+  now: tdelay_growth_eye
+  models: 4
+  step: greek-letters
+- name: tau_gut
+  now: tdelay_growth_gut
+  models: 4
+  step: greek-letters
+- name: tau_heart
+  now: tdelay_growth_heart
+  models: 4
+  step: greek-letters
+- name: tau_inh
+  now: tdelay_inhibin
+  models: 1
+  step: greek-letters
+- name: tau_liver
+  now: tdelay_growth_liver
+  models: 4
+  step: greek-letters
+- name: tau_muscle
+  now: tdelay_growth_muscle
+  models: 4
+  step: greek-letters
+- name: tau_other
+  now: tdelay_growth_other
+  models: 4
+  step: greek-letters
+- name: tau_skin
+  now: tdelay_growth_skin
+  models: 4
+  step: greek-letters
+- name: lTinf
+  now: ltdelay_symptom_onset
+  models: 1
+  step: short-names
+- name: ltada
+  now: ltdelay_ada
+  models: 1
+  step: short-names
+- name: ltg
+  now: ltdelay_gallbladder_emptying
+  models: 1
+  step: short-names
+- name: ltgb
+  now: ltdelay_gallbladder_emptying
+  models: 1
+  step: short-names
+- name: ltgb1
+  now: ltdelay_gallbladder_emptying_early
+  models: 1
+  step: short-names
+- name: ltgb2
+  now: ltdelay_gallbladder_emptying_late
+  models: 1
+  step: short-names
+- name: lti
+  now: ltdelay_symptom_onset
+  models: 1
+  step: short-names
+- name: ltinc
+  now: ltdelay_symptom_onset
+  models: 4
+  step: short-names
+- name: tinc
+  now: tdelay_symptom_onset
+  models: 4
+  step: short-names
+gloss: canonical delay before a process starts
+section: Paper-named mechanistic parameters

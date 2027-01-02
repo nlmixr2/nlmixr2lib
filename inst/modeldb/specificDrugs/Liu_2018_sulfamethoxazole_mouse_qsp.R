@@ -27,13 +27,20 @@ Liu_2018_sulfamethoxazole_mouse_qsp <- function() {
   vignette <- "Liu_2018_pneumocystis_qsp"
 
   # The two Pneumocystis life-cycle stages are paper-mechanistic states with no
-  # canonical analogue in inst/references/compartment-names.md: `trophic` is the
+  # canonical analogue in data-raw/registers/compartments/: `trophic` is the
   # vegetative, actively proliferating trophic form and `asci` the
   # non-proliferating ascus (cyst) form.
   paper_specific_compartments <- c("trophic", "asci")
   paper_specific_parameters <- c(
-    "kat",
-    "lkdt"
+    "k_asci_trophic",
+    "sf_ka_depot_loss",
+    "sf_peripheral1_rate",
+    "kstro",
+    "kdtro",
+    "k_trophic_asci",
+    "kdasci",
+    "trophic0",
+    "asci0"
   )
 
   units <- list(
@@ -118,11 +125,11 @@ Liu_2018_sulfamethoxazole_mouse_qsp <- function() {
     label("Peripheral tissue to plasma transfer rate constant KTP (1/h)")  # Table 1
     lkel <- fixed(log(0.2))
     label("Plasma decay rate constant KdP (1/h)")  # Table 1
-    lkdt <- fixed(log(0.2))
+    lkel_peripheral1 <- fixed(log(0.2))
     label("Peripheral tissue decay rate constant KdT (1/h)")  # Table 1
-    rap <- fixed(3)
+    sf_ka_depot_loss <- fixed(3)
     label("Administration-compartment scaling factor RAP (unitless)")  # Table 1
-    rtp <- fixed(0.01)
+    sf_peripheral1_rate <- fixed(0.01)
     label("Peripheral tissue scaling factor RTP (unitless)")  # Table 1
 
     # ==================================================================
@@ -141,7 +148,7 @@ Liu_2018_sulfamethoxazole_mouse_qsp <- function() {
     label("Maximal SMX-induced increment in the asci death rate MEAsci (1/day)")  # Table 5
     emax_trophic <- fixed(650)
     label("Maximal fractional SMX-induced increase in the trophic death rate METro (unitless)")  # Table 5
-    tau <- fixed(7)
+    tlag_effect <- fixed(7)
     label("Delay between the plasma SMX level and its pharmacodynamic effect tau (day)")  # Table 5
 
     # ==================================================================
@@ -152,9 +159,9 @@ Liu_2018_sulfamethoxazole_mouse_qsp <- function() {
     label("Trophic form proliferation rate KsTro (1/day)")  # Table 4
     kdtro <- fixed(1e-7)
     label("Trophic form second-order death rate KdTro (1/day/organism)")  # Table 4
-    kta <- fixed(0.1)
+    k_trophic_asci <- fixed(0.1)
     label("Trophic form to asci transformation rate KTA (1/day)")  # Table 4
-    kat <- fixed(0.1)
+    k_asci_trophic <- fixed(0.1)
     label("Asci to trophic form transformation rate KAT (1/day)")  # Table 4
     kdasci <- fixed(2e-12)
     label("Asci death rate KdAsci (1/day)")  # Table 4
@@ -208,13 +215,13 @@ Liu_2018_sulfamethoxazole_mouse_qsp <- function() {
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     kel <- exp(lkel)
-    kdt <- exp(lkdt)
+    kel_peripheral1 <- exp(lkel_peripheral1)
 
-    d/dt(depot) <- (-rap * ka * depot) * hrday
+    d/dt(depot) <- (-sf_ka_depot_loss * ka * depot) * hrday
     d/dt(central) <- (ka * depot - (k12 + kel) * central +
       k21 * peripheral1) * hrday
-    d/dt(peripheral1) <- (rtp * (-k21 * peripheral1 + k12 * central) -
-      kdt * peripheral1) * hrday
+    d/dt(peripheral1) <- (sf_peripheral1_rate * (-k21 * peripheral1 + k12 * central) -
+      kel_peripheral1 * peripheral1) * hrday
 
     # The plasma state IS the plasma concentration: the module carries no
     # volume, and a dose is given as an initial concentration increment
@@ -237,7 +244,7 @@ Liu_2018_sulfamethoxazole_mouse_qsp <- function() {
     # initial condition central(0) = 0 is returned, which is exactly right:
     # no drug had been given.
     # ==================================================================
-    smxeff <- delay(central, tau)
+    smxeff <- delay(central, tlag_effect)
 
     # ==================================================================
     # TMP/SMX effects -- Liu 2018 Table 5. 'TMP-SMX represses folate
@@ -264,8 +271,8 @@ Liu_2018_sulfamethoxazole_mouse_qsp <- function() {
     # first order.
     # ==================================================================
     d/dt(trophic) <- vstro * trophic - vdtro * trophic * trophic -
-      kta * trophic + kat * asci
-    d/dt(asci) <- kta * trophic - kat * asci - vdasci * asci
+      k_trophic_asci * trophic + k_asci_trophic * asci
+    d/dt(asci) <- k_trophic_asci * trophic - k_asci_trophic * asci - vdasci * asci
 
     trophic(0) <- trophic0
     asci(0) <- asci0

@@ -84,8 +84,8 @@ Sheng_2024_sugemalimab_tgi_claret <- function() {
     # study-specific OS model returns 26.6 and 18.5 months. The printed values
     # are taken as KL x 10^2; the estimates were not fixed (RSE 19.1% and
     # 23.3%).
-    lp_drug <- log(0.587 / 100); label("Typical tumor-growth rate KL, sugemalimab arm (1/week)") # Table 2 Claret: KL (Suge) (1/week) printed 0.587, RSE 19.10%; encoded as 0.587/100 = 0.00587 (scale erratum, see vignette)
-    lp_placebo <- log(0.995 / 100); label("Typical tumor-growth rate KL, placebo arm (1/week)") # Table 2 Claret: KL (PBO) (1/week) printed 0.995, RSE 23.30%; encoded as 0.995/100 = 0.00995 (scale erratum, see vignette)
+    lkgrow_drug <- log(0.587 / 100); label("Typical tumor-growth rate KL, sugemalimab arm (1/week)") # Table 2 Claret: KL (Suge) (1/week) printed 0.587, RSE 19.10%; encoded as 0.587/100 = 0.00587 (scale erratum, see vignette)
+    lkgrow_placebo <- log(0.995 / 100); label("Typical tumor-growth rate KL, placebo arm (1/week)") # Table 2 Claret: KL (PBO) (1/week) printed 0.995, RSE 23.30%; encoded as 0.995/100 = 0.00995 (scale erratum, see vignette)
 
     lkkill_drug <- log(0.0691); label("Typical exposure-adjusted tumor-inhibition rate KDE, sugemalimab arm (1/week)") # Table 2 Claret: KDE (Suge) (1/week) = 0.0691, RSE 6.80%
     lkkill_placebo <- log(0.0697); label("Typical exposure-adjusted tumor-inhibition rate KDE, placebo arm (1/week)") # Table 2 Claret: KDE (PBO) (1/week) = 0.0697, RSE 9.50%
@@ -107,7 +107,7 @@ Sheng_2024_sugemalimab_tgi_claret <- function() {
   })
   model({
     # Arm-specific typical values (PLACEBO = 1 selects the placebo column).
-    lp <- lp_drug * (1 - PLACEBO) + lp_placebo * PLACEBO
+    lp <- lkgrow_drug * (1 - PLACEBO) + lkgrow_placebo * PLACEBO
     lkkill <- lkkill_drug * (1 - PLACEBO) + lkkill_placebo * PLACEBO
     lres <- lres_drug * (1 - PLACEBO) + lres_placebo * PLACEBO
 

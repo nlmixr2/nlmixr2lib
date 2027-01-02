@@ -75,23 +75,23 @@ Xu_2020_jnj54175446 <- function() {
     lka <- log(0.428); label("First-order absorption rate constant (1/h)") # Table 1 'K a' = 0.428 (10.8)
     lcl <- log(5.10); label("Apparent clearance CL/F for 70 kg (L/h)") # Table 1 'CL/F' = 5.10 (4.77)
     lvc <- log(272); label("Apparent volume of distribution V/F for 70 kg (L)") # Table 1 'V/F' = 272 (3.56)
-    e_wt_cl <- 0.426; label("Power exponent of (WT / 70) on CL/F (unitless)") # Table 1 'BWT on CL/F' = 0.426 (47.6); footnote c
-    e_wt_vc <- 1.14; label("Power exponent of (WT / 70) on V/F (unitless)") # Table 1 'BWT on V/F' = 1.14 (12.5); footnote e
+    cov_wt_cl <- 0.426; label("Power exponent of (WT / 70) on CL/F (unitless)") # Table 1 'BWT on CL/F' = 0.426 (47.6); footnote c
+    cov_wt_vc <- 1.14; label("Power exponent of (WT / 70) on V/F (unitless)") # Table 1 'BWT on V/F' = 1.14 (12.5); footnote e
 
     # Parallel absorption. FK0 = 0.0760 of the absorbed dose enters by the
     # zero-order arm, so the first-order fraction is 1 - 0.0760 = 0.924
     # (Results: 'The majority of the oral dose (92.4%) was absorbed via the
     # first-order absorption route'). No IIV, so the logit encoding is exact.
-    logitffo <- log(0.924 / 0.076); label("Logit of the dose fraction absorbed by the first-order arm (unitless)") # Table 1 'FK0' = 0.0760 (35.7); ffo = 1 - FK0
+    logitf_first_order <- log(0.924 / 0.076); label("Logit of the dose fraction absorbed by the first-order arm (unitless)") # Table 1 'FK0' = 0.0760 (35.7); ffo = 1 - FK0
     ld2 <- log(1.05); label("Duration of the zero-order input TK0 (h)") # Table 1 'TK0' = 1.05 (29.6); File S1 'D2=TK0'
     ltlag <- log(0.287); label("Lag time of the first-order arm ALAG1 (h)") # Table 1 'ALAG1' = 0.287 (8.58)
     ltlag2 <- log(2.03); label("Lag time of the zero-order arm ALAG2 (h)") # Table 1 'ALAG2' = 2.03 (0.0343)
 
     # Relative bioavailability Fr (Eq. 1; File S1 $PK). Fr itself is the
     # reference 1 (Table 1 'F r' = 1, fixed); the factors below scale it.
-    e_dose_fdepot <- 0.178; label("Exponential rate of decline of Fr with DOSE / 150 mg (unitless)") # Table 1 'beta' = 0.178 (11.2); Eq. 1 Fr = exp(-beta * DOSE/150) * EFOOD
-    e_fed_fdepot <- 1.63; label("Multiplicative factor on Fr for a standard meal (unitless)") # Table 1 'E FOOD ... regular food' = 1.63 (4.70)
-    e_fed_highfat_fdepot <- 1.76; label("Multiplicative factor on Fr for a high-fat meal (unitless)") # Table 1 'E FOOD ... high-fat food' = 1.76 (6.10)
+    cov_dose_fdepot <- 0.178; label("Exponential rate of decline of Fr with DOSE / 150 mg (unitless)") # Table 1 'beta' = 0.178 (11.2); Eq. 1 Fr = exp(-beta * DOSE/150) * EFOOD
+    cov_fed_fdepot <- 1.63; label("Multiplicative factor on Fr for a standard meal (unitless)") # Table 1 'E FOOD ... regular food' = 1.63 (4.70)
+    cov_fed_highfat_fdepot <- 1.76; label("Multiplicative factor on Fr for a high-fat meal (unitless)") # Table 1 'E FOOD ... high-fat food' = 1.76 (6.10)
 
     # IIV: Table 1 reports CV% = sqrt(omega^2) x 100 (footnote), so omega^2 = (CV/100)^2.
     etalka ~ 1.0816 # Table 1 'IIV of K a' 104% -> 1.04^2
@@ -120,11 +120,11 @@ Xu_2020_jnj54175446 <- function() {
 
   model({
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
-    ffo <- expit(logitffo)
+    f_first_order <- expit(logitf_first_order)
     d2 <- exp(ld2)
     tlag <- exp(ltlag)
     tlag2 <- exp(ltlag2)
@@ -133,17 +133,17 @@ Xu_2020_jnj54175446 <- function() {
     # standard-meal factor by the high-fat factor. As printed and as coded
     # in File S1, Fr = exp(-beta * DOSE / 150), which is exp(-0.178) = 0.837
     # (not 1) at the 150 mg reference dose.
-    f_food <- e_fed_fdepot^(FED * (1 - FED_HIGHFAT)) * e_fed_highfat_fdepot^FED_HIGHFAT
-    fr <- exp(-e_dose_fdepot * DOSE_JNJ54175446_MG / 150) * f_food
+    f_food <- cov_fed_fdepot^(FED * (1 - FED_HIGHFAT)) * cov_fed_highfat_fdepot^FED_HIGHFAT
+    fr <- exp(-cov_dose_fdepot * DOSE_JNJ54175446_MG / 150) * f_food
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
 
     # NONMEM ADVAN2 with two dose records per administration: CMT 1 (depot,
     # F1, ALAG1) and CMT 2 (central, RATE = -2, D2 = TK0, F2, ALAG2).
-    f(depot) <- fr * ffo
+    f(depot) <- fr * f_first_order
     alag(depot) <- tlag
-    f(central) <- fr * (1 - ffo)
+    f(central) <- fr * (1 - f_first_order)
     alag(central) <- tlag2
     dur(central) <- d2
 

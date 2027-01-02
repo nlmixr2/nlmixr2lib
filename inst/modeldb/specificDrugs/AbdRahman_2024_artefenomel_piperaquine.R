@@ -128,8 +128,8 @@ AbdRahman_2024_artefenomel_piperaquine <- function() {
     lq_artefenomel <- log(10.6); label("Artefenomel apparent intercompartmental clearance Q1x1 at 71.2 kg (L/h)") # Table S6: Q1x1 = 10.6 (RSE 4.32%)
     lvp_artefenomel <- log(1070); label("Artefenomel apparent peripheral volume Vp1x1 at 71.2 kg (L)") # Table S6: Vp1x1 = 1070 (RSE 7.61%)
     ltlag_artefenomel <- log(0.409); label("Artefenomel absorption lag time Tlag1 (h)") # Table S6: Tlag1 = 0.409 (RSE 2.18%)
-    e_dose_ka_artefenomel <- -0.377; label("Power exponent of artefenomel dose/WT^0.75 on kax1 (unitless)") # Table S6: beta_kax1(AUC1) = -0.377 (RSE 11.6%)
-    e_dose_cl_artefenomel <- -0.383; label("Power exponent of artefenomel dose/WT^0.75 on CLx1 (unitless)") # Table S6: beta_CLx1(AUC1) = -0.383 (RSE 16.7%)
+    cov_dose_ka_artefenomel <- -0.377; label("Power exponent of artefenomel dose/WT^0.75 on kax1 (unitless)") # Table S6: beta_kax1(AUC1) = -0.377 (RSE 11.6%)
+    cov_dose_cl_artefenomel <- -0.383; label("Power exponent of artefenomel dose/WT^0.75 on CLx1 (unitless)") # Table S6: beta_CLx1(AUC1) = -0.383 (RSE 16.7%)
 
     # ---- Piperaquine PK: Additional file 2, Table S6 ('x2') ----------------
     lka_piperaquine <- log(0.0794); label("Piperaquine absorption rate constant kax2 (1/h)") # Table S6: kax2 = 0.0794 (RSE 9.32%)
@@ -140,8 +140,8 @@ AbdRahman_2024_artefenomel_piperaquine <- function() {
     ltlag_piperaquine <- log(0.39); label("Piperaquine absorption lag time Tlag2 (h)") # Table S6: Tlag2 = 0.39 (RSE 2.8%)
 
     # ---- Allometric exponents (both drugs): Table S6, all FIX ---------------
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of weight on CL and Q of both drugs (unitless)") # Table S6: beta_CLx1/Q1x1/CLx2/Q1x2(WT0) = 0.75 (FIX)
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of weight on Vc and Vp of both drugs (unitless)") # Table S6: beta_Vcx1/Vp1x1/Vcx2/Vp1x2(WT0) = 1 (FIX)
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of weight on CL and Q of both drugs (unitless)") # Table S6: beta_CLx1/Q1x1/CLx2/Q1x2(WT0) = 0.75 (FIX)
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of weight on Vc and Vp of both drugs (unitless)") # Table S6: beta_Vcx1/Vp1x1/Vcx2/Vp1x2(WT0) = 1 (FIX)
 
     # ---- Natural parasite growth: Additional file 2, Table S7 --------------
     lrbase <- -3.64; label("Baseline parasitaemia at the start of integration PLbase (parasites/mL)") # Table S7: PLbase (ln parasites) = -3.64 (RSE 19%)
@@ -194,20 +194,20 @@ AbdRahman_2024_artefenomel_piperaquine <- function() {
 
     # ---- Artefenomel PK --------------------------------------------------------
     ka_artefenomel <- exp(lka_artefenomel + etalka_artefenomel) *
-      (dose_wt_artefenomel / 7.37)^e_dose_ka_artefenomel
+      (dose_wt_artefenomel / 7.37)^cov_dose_ka_artefenomel
     cl_artefenomel <- exp(lcl_artefenomel + etalcl_artefenomel) *
-      (WT / 71.2)^e_wt_cl_q * (dose_wt_artefenomel / 7.37)^e_dose_cl_artefenomel
-    vc_artefenomel <- exp(lvc_artefenomel + etalvc_artefenomel) * (WT / 71.2)^e_wt_vc_vp
-    q_artefenomel <- exp(lq_artefenomel + etalq_artefenomel) * (WT / 71.2)^e_wt_cl_q
-    vp_artefenomel <- exp(lvp_artefenomel + etalvp_artefenomel) * (WT / 71.2)^e_wt_vc_vp
+      (WT / 71.2)^cov_wt_cl_q * (dose_wt_artefenomel / 7.37)^cov_dose_cl_artefenomel
+    vc_artefenomel <- exp(lvc_artefenomel + etalvc_artefenomel) * (WT / 71.2)^cov_wt_vc_vp
+    q_artefenomel <- exp(lq_artefenomel + etalq_artefenomel) * (WT / 71.2)^cov_wt_cl_q
+    vp_artefenomel <- exp(lvp_artefenomel + etalvp_artefenomel) * (WT / 71.2)^cov_wt_vc_vp
     tlag_artefenomel <- exp(ltlag_artefenomel + etaltlag_artefenomel)
 
     # ---- Piperaquine PK --------------------------------------------------------
     ka_piperaquine <- exp(lka_piperaquine + etalka_piperaquine)
-    cl_piperaquine <- exp(lcl_piperaquine + etalcl_piperaquine) * (WT / 71.2)^e_wt_cl_q
-    vc_piperaquine <- exp(lvc_piperaquine + etalvc_piperaquine) * (WT / 71.2)^e_wt_vc_vp
-    q_piperaquine <- exp(lq_piperaquine + etalq_piperaquine) * (WT / 71.2)^e_wt_cl_q
-    vp_piperaquine <- exp(lvp_piperaquine + etalvp_piperaquine) * (WT / 71.2)^e_wt_vc_vp
+    cl_piperaquine <- exp(lcl_piperaquine + etalcl_piperaquine) * (WT / 71.2)^cov_wt_cl_q
+    vc_piperaquine <- exp(lvc_piperaquine + etalvc_piperaquine) * (WT / 71.2)^cov_wt_vc_vp
+    q_piperaquine <- exp(lq_piperaquine + etalq_piperaquine) * (WT / 71.2)^cov_wt_cl_q
+    vp_piperaquine <- exp(lvp_piperaquine + etalvp_piperaquine) * (WT / 71.2)^cov_wt_vc_vp
     tlag_piperaquine <- exp(ltlag_piperaquine + etaltlag_piperaquine)
 
     # ---- PD parameters ---------------------------------------------------------

@@ -76,21 +76,21 @@ are collected here for review.
 | `lrbase` (BASE) | 90 mm | Supplementary Table S1 (RSE 2.37%) |
 | `lkge` (KL) | 0.00107 /day | Supplementary Table S1 (RSE 7.70%) |
 | `lkdrug` (KDE) | 0.0103 /day | Supplementary Table S1, estimate read off the *lambda* row (RSE 5.16% from the KDE row); see "Supplementary Table S1 transposes KDE and lambda" and Errata item 1 |
-| `llambda` (lambda) | 0.0193 /day | Supplementary Table S1, estimate read off the *KDE* row (RSE 3.72% from the lambda row); see "Supplementary Table S1 transposes KDE and lambda" and Errata item 1 |
+| `lkdecay_drug_effect` (lambda) | 0.0193 /day | Supplementary Table S1, estimate read off the *KDE* row (RSE 3.72% from the lambda row); see "Supplementary Table S1 transposes KDE and lambda" and Errata item 1 |
 | `etalrbase` | SD 0.683 -> var 0.4665 | Supplementary Table S1, "SD" column |
 | `etalkge` | SD 1.18 -> var 1.3924 | Supplementary Table S1, "SD" column |
 | `etalkdrug` | SD 0.679 -> var 0.4610 | Supplementary Table S1, "SD" column |
-| `etallambda` | SD 0.797 -> var 0.6352 | Supplementary Table S1, "SD" column |
+| `etalkdecay_drug_effect` | SD 0.797 -> var 0.6352 | Supplementary Table S1, "SD" column |
 | `addSd` (Sigma) | 7.849 mm | Supplementary Table S1 (RSE 1.18%) |
-| `mu_os_int_logdays` | 1.079 | Table 3, Intercept (SE 0.436) |
-| `e_tsb_mu_os` | -0.00197 /mm | Table 3, Baseline TS (SE 0.00035) |
-| `e_ttg_mu_os` | 0.97695 | Table 3, Log(TTG*(day)) (SE 0.0794) |
-| `e_race_asian_mu_os` | 0.319 | Table 3, Asian ethnicity (SE 0.069) |
-| `e_smoke_ever_mu_os` | -0.264 | Table 3, Smoking history (SE 0.063) |
-| `sigma_os_log` | -0.24 | Table 3, Log(scale) (SE 0.0282) |
-| Nonevaluable `mu_os_int_logdays` | 0.681 | Supplementary Table S2, Intercept (SE 0.881) |
-| Nonevaluable `e_alb_mu_os` | 0.108 /(g/L) | Supplementary Table S2, Baseline albumin (SE 0.0237) |
-| Nonevaluable `sigma_os_log` | 0.502 | Supplementary Table S2, Log(scale) (SE 0.0702) |
+| `mean_log_time_os_int_logdays` | 1.079 | Table 3, Intercept (SE 0.436) |
+| `cov_tsb_mu_os` | -0.00197 /mm | Table 3, Baseline TS (SE 0.00035) |
+| `cov_ttg_mu_os` | 0.97695 | Table 3, Log(TTG*(day)) (SE 0.0794) |
+| `cov_race_asian_mu_os` | 0.319 | Table 3, Asian ethnicity (SE 0.069) |
+| `cov_smoke_ever_mu_os` | -0.264 | Table 3, Smoking history (SE 0.063) |
+| `lsd_log_time_os` | -0.24 | Table 3, Log(scale) (SE 0.0282) |
+| Nonevaluable `mean_log_time_os_int_logdays` | 0.681 | Supplementary Table S2, Intercept (SE 0.881) |
+| Nonevaluable `cov_alb_mu_os` | 0.108 /(g/L) | Supplementary Table S2, Baseline albumin (SE 0.0237) |
+| Nonevaluable `lsd_log_time_os` | 0.502 | Supplementary Table S2, Log(scale) (SE 0.0702) |
 | TTG time unit (days, not the Methods' "weeks") | n/a | Table 3 row heading `Log(TTG*(day))` + footnote c; see Errata item 11 |
 | Nonevaluable model VPC (validation target) | n/a | Supplementary Figure S3 |
 | TS goodness-of-fit (axes mislabelled "cm") | n/a | Supplementary Figure S1; see Errata item 7 |
@@ -106,7 +106,7 @@ supplementary table to read them from.
 
 Tumor size grows exponentially at rate `kge` (the paper's KL) and is suppressed by
 a drug term that starts at `kdrug` (KDE) and decays exponentially at rate
-`lambda`, representing acquired resistance and dose reductions. Net growth is
+`kdecay_drug_effect`, representing acquired resistance and dose reductions. Net growth is
 therefore negative early and turns positive once `kdrug * exp(-lambda*t)` falls
 below `kge`. The instant that happens is the tumor-size nadir, and the time to it
 is **TTG** -- the metric this paper proposes as the driver of survival benefit.
@@ -318,7 +318,7 @@ TTG is negative whenever KL > KDE, and the published shifted log is undefined
 for TTG <= -100 days. No guard is added because none is published. The exact
 probability under the Supplementary Table S1 IIV is available in closed form --
 `TTG = N / lambda` with `N ~ Normal(log(KDE) - log(KL), sqrt(var_KDE +
-var_KL))` and `lambda` log-normal -- so it is integrated rather than estimated
+var_KL))` and `kdecay_drug_effect` log-normal -- so it is integrated rather than estimated
 by Monte Carlo:
 
 ```{r ttg-undefined}
@@ -841,7 +841,7 @@ CP-plus-motesanib arm among nonevaluable patients.
 
 Neither model contains a pharmacokinetic compartment. The simplified TGI model
 is explicitly *not* exposure-driven -- motesanib's 125 mg once-daily regimen
-enters only through the estimated `kdrug` and `lambda` -- and the OS models
+enters only through the estimated `kdrug` and `kdecay_drug_effect` -- and the OS models
 consume covariates, not concentrations. There is therefore no concentration-time
 profile to run through PKNCA. Validation here is by structural identity and by
 comparison against the paper's published figures and tables, following the same
@@ -934,7 +934,7 @@ pattern as `vignette("Struemper_2025_tumorsize_OS_nsclc")` and
 11. **TTG time unit: the Methods say weeks, everything else says days.** The
     Methods define metric 2 as "Time to tumor growth (TTG), the time to nadir
     TS (in weeks)". Four other locations contradict that word: the Methods
-    themselves state that "the parameters KL, KDE, and `lambda` have inverse of
+    themselves state that "the parameters KL, KDE, and `kdecay_drug_effect` have inverse of
     time units (e.g., day^-1)", so `(log(KDE) - log(KL)) / lambda` is in days;
     Table 3 heads the row `Log(TTG*(day))`; Table 3 footnote c states that
     survival time was analysed in days; and the Results report the TTG medians

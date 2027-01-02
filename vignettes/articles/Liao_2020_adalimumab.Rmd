@@ -60,24 +60,24 @@ The per-parameter origin is recorded as an in-file comment next to each
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` (CL_D, unbound drug clearance) | 0.0124 L/h | Table 3; Supplemental Table S1 theta1 |
-| `e_wt_cl` (WT exponent on CL_D and CL_C) | 0.701 | Table 3; S1 theta12 |
-| `e_ada_cl` (CL_D ratio ADA+ / ADA-) | 1.38 | Table 3; S1 theta15^ADA |
+| `cov_wt_cl` (WT exponent on CL_D and CL_C) | 0.701 | Table 3; S1 theta12 |
+| `cov_ada_cl` (CL_D ratio ADA+ / ADA-) | 1.38 | Table 3; S1 theta15^ADA |
 | `lvc` (V_D, unbound drug volume) | 10.3 L | Table 3; S1 theta2 |
-| `e_wt_vc` | 1 (fixed) | Table 3 |
+| `cov_wt_vc` | 1 (fixed) | Table 3 |
 | `lcl_complex` (CL_C, complex clearance) | 0.111 L/h | Table 3; S1 theta3 |
 | `lvc_ada` (V_A = V_C) | 1.86 L | Table 3; S1 theta5 |
-| `e_wt_vc_ada` | 1 (fixed) | Table 3 |
+| `cov_wt_vc_ada` | 1 (fixed) | Table 3 |
 | `lkel_ada` (CL_A / V_A) | 0.00138 1/h (fixed) | Table 3 |
 | `kd` (K_d) | 3 nM (fixed) | Table 3 |
 | `lka` (K_a) | 0.0221 1/h | Table 3; S1 theta6 |
 | `lktr` (K_tr) | 0.000644 1/h | Table 3; S1 theta8 |
 | `lkin_ada` (K_INP) | 0.132 nmol/h | Table 3; S1 theta9 |
-| `e_ada_kin_ada` (K_INP ratio ADA+ / ADA-) | 9.45 | Table 3; S1 theta14^ADA |
+| `cov_ada_kin_ada` (K_INP ratio ADA+ / ADA-) | 9.45 | Table 3; S1 theta14^ADA |
 | IIV CL_D, V_D, corr | 33.2%, 23.4%, 0.236 | Table 3 |
 | IIV K_a | 45.9% | Table 3 |
 | IIV K_tr, K_INP, corr | 56.7%, 24.7%, -0.149 | Table 3 |
-| `propSd` (drug) | 0.123 | Table 3 |
-| `propSd_log10_ada_titer` | 0.291 | Table 3 |
+| `expSd` (drug) | 0.123 | Table 3 |
+| `expSd_log10_ada_titer` | 0.291 | Table 3 |
 | Drug ODE `d/dt(central)`, `d/dt(depot)` | n/a | Supplemental Table S1, Adalimumab Disposition |
 | ADA ODEs `d/dt(ada)`, transit chain, `ada_transit1(0) = 1` | n/a | Supplemental Table S1, ADA Kinetics |
 | Complex amount (quadratic), unbound / total concentrations | n/a | Supplemental Table S1, Additional Relationships |
@@ -542,10 +542,12 @@ reconstruction.
   bootstrap CIs cannot distinguish this from omega = CV/100. Correlations
   are converted to covariances with the corresponding variances.
 - **Residual error.** The paper writes `Y = F exp(eps)` for both measurement
-  types. With FOCE-I on untransformed data this is a proportional error, and
-  it is encoded as `prop()`. The ADA endpoint is the log10 titre, with the
-  29.1% proportional error applied on that scale (Table 3 row 'Residual
-  variability for log10(ADAtiter)').
+  types; both are encoded as log-normal (`lnorm`), which is the form the source writes and simulates;
+  NONMEM's first-order methods estimate it as if it were proportional.
+  The ADA endpoint is the log10 titre, with the 29.1% error applied on that
+  scale (Table 3 row 'Residual variability for log10(ADAtiter)'). A predicted
+  log10 titre of 0 has no logarithm, so `lnorm` returns essentially 0 there in
+  simulation and such records cannot enter an estimation as they are.
 - **Units of K_INP.** Table 3 lists K_INP in 1/h. Because the first transit
   compartment starts at the dimensionless value 1, the product K_INP * A_3 is
   the ADA input into the total-ADA amount, so K_INP acts in nmol (of

@@ -17,7 +17,7 @@ example_models:
 - FernandezTeruel_2024_capivasertib.R
 - FernandezTeruel_2025_capivasertib.R
 notes: 'Reference: used as a linear-deviation term centred on 480 mg, `(1 + (DOSE_CAPIVASERTIB_MG
-  - 480) * e_dose_cl_time_emax)`. The 480 mg centring constant is printed literally
+  - 480) * cov_dose_cl_time_emax)`. The 480 mg centring constant is printed literally
   in the paper''s covariate equation (f) and is also the modal planned dose of the
   pooled cohort (175 of 441 patients, 39.7%). A drug-specific member of the auto-approved
   `DOSE_<drug>_<units>` family, required here rather than the general `DOSE` canonical

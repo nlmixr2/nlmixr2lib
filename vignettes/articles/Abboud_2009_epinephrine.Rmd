@@ -49,8 +49,8 @@ collects them in one place for review.
 | `lcl` (CL at reference) | 127 L/h | Table 3 row "CL (L/hr/70 kg BW/50 SAPS II units)" |
 | `lvc` (V) | 7.9 L | Table 3 row "V (L)" |
 | `lr0` (R0) | 43.5 nmol/h | Table 3 row "R0 (nmol/h)" |
-| `e_wt_cl` (WT exponent on CL) | 0.60 | Table 3 row "theta_BW effect on CL" |
-| `e_saps_ii_cl` (SAPS II exponent on CL) | -0.67 | Table 3 row "theta_SAPS II effect on CL" |
+| `cov_wt_cl` (WT exponent on CL) | 0.60 | Table 3 row "theta_BW effect on CL" |
+| `cov_saps_ii_cl` (SAPS II exponent on CL) | -0.67 | Table 3 row "theta_SAPS II effect on CL" |
 | `etalcl` variance | 0.33^2 = 0.1089 | Table 3 row "BSV(CL)" (reports SD = sqrt(omega^2)) |
 | `etalr0` variance | 1.23^2 = 1.5129 | Table 3 row "BSV(R0)" (reports SD = sqrt(omega^2)) |
 | `propSd` (FIXED) | 0.10 | Table 3 row "Residual variability, proportional component" with footnote "b Fixed values"; Methods "the residual variability parameters were fixed as follows: 10% and 0.1 nmol/L" |

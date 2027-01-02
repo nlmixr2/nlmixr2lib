@@ -94,18 +94,18 @@ below collects them in one place.
 | `lka` (ka) | 0.46 /h | Table 2, AST column |
 | `lvc` (V/F) | 653 L/m^2 | Table 2, AST column |
 | `lcl` (CL/F) | 36.5 L/h/m^2 | Table 2, AST column |
-| `e_ast_cl` | -0.3 | Table 2, AST column; p = 0.0066 |
+| `cov_ast_cl` | -0.3 | Table 2, AST column; p = 0.0066 |
 | AST centring value | 25 U/L | Table 1 (cohort median); section 2.3.1 |
 | `etaltlag`, `etalka`, `etalvc`, `etalcl` | 0.67, 0.87, 0.04, 0.26 (SD) | Table 2, AST column; footnote "IIV and IOV are reported as a standard deviation" |
 | `etaiov_cl_1/2` | 0.12 (SD) | Table 2, AST column |
 | `propSd` | 0.32 | Table 2, AST column |
 | ANC `lrbase` (Ncirc0) | 3.95 x 10^3/uL | Table 3A |
-| ANC `lkin`, `logitfktr`, `lic50` | 0.90 /day, 0.78/0.90, 383.5 | Table 3A |
+| ANC `lkin`, `logitratio_ktr_kin`, `lic50` | 0.90 /day, 0.78/0.90, 383.5 | Table 3A |
 | ANC `lkout`, `lhill` | 4.80 /day, 1 (both fixed) | Table 3A |
 | ANC IIV / IOV | CV% per Table 3A | Table 3A |
 | ANC `propSd_ANC` | 0.29 | Table 3A (b) |
 | PLT `lrbase` (Ncirc0) | 267.40 x 10^9/L | Table 3B |
-| PLT `lkin`, `logitfktr`, `lic50` | 0.93 /day, 0.52/0.93, 559.14 | Table 3B |
+| PLT `lkin`, `logitratio_ktr_kin`, `lic50` | 0.93 /day, 0.52/0.93, 559.14 | Table 3B |
 | PLT `lkout`, `lhill` | 4.80 /day, 1 (both fixed) | Table 3B |
 | PLT `propSd_PLT` | 0.20 | Table 3B (b) |
 | One-compartment PK with lag | n/a | Section 2.3 |

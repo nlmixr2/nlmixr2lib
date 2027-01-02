@@ -44,5 +44,38 @@ notes: 'A ratio, not a fraction: values above 1 (drug concentrated in red cells)
   parameter rather than a measured blood:plasma equilibrium. Endorsed by the maintainers
   alongside the Wieland 2026 extraction (response to sidecar q1, 2026-12-24, which
   names `bpr_ndmace` as a mirrored sub-model parameter).'
+former_names:
+- name: rb
+  now: bpr
+  models: 8
+  step: one-meaning
+- name: rb_endox
+  now: bpr_endox
+  models: 1
+  step: one-meaning
+- name: rb_fetal
+  now: bpr_fetal
+  models: 1
+  step: one-meaning
+- name: rb_m1
+  now: bpr_m1
+  models: 1
+  step: one-meaning
+- name: rb_ndmtam
+  now: bpr_ndmtam
+  models: 1
+  step: one-meaning
+- name: rb_ohtam
+  now: bpr_ohtam
+  models: 1
+  step: one-meaning
+- name: rb_ohtamg
+  now: bpr_ohtamg
+  models: 1
+  step: one-meaning
+- name: rbp
+  now: bpr
+  models: 5
+  step: short-names
 gloss: canonical blood-to-plasma concentration ratio
 section: Paper-named mechanistic parameters

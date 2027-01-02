@@ -64,10 +64,10 @@ troughs were drawn about half an hour before the next dose.
 | Structure | One compartment, IV infusion (ADVAN1 TRANS2) | Results p. 411 |
 | `lcl` | log(0.18) L/h | Table 4, 'Base clearance' theta1 |
 | `lvc` | log(1.7) L | Table 4, 'Base volume' theta4 |
-| `e_wt_cl` | 0.75, fixed | Table 4 CL equation; Results p. 411 |
-| `e_wt_vc` | 1, fixed | Table 4 V equation; Results p. 411 |
-| `e_creat_cl` | 0.7 on (0.42/CREAT) | Table 4, 'Effect of serum creatinine' theta2 |
-| `e_page_cl` | 1.4 on (PMA/37) | Table 4, 'Effect of PMA' theta3 |
+| `cov_wt_cl` | 0.75, fixed | Table 4 CL equation; Results p. 411 |
+| `cov_wt_vc` | 1, fixed | Table 4 V equation; Results p. 411 |
+| `cov_creat_cl` | 0.7 on (0.42/CREAT) | Table 4, 'Effect of serum creatinine' theta2 |
+| `cov_page_cl` | 1.4 on (PMA/37) | Table 4, 'Effect of PMA' theta3 |
 | `etalcl` | 0.06204 = log(1 + 0.253^2) | Table 4, IIV clearance 25.3% CV |
 | `etalvc` | 0.04643 = log(1 + 0.218^2) | Table 4, IIV volume 21.8% CV |
 | `addSd_Cc_loq05` | 1.5 mg/L | Table 4, additive error, LOQ 0.5 mg/L |

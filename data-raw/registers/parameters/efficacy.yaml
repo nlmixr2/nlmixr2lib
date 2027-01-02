@@ -1,0 +1,143 @@
+names:
+- efficacy
+- llogitefficacy
+type: paper-named-param
+role: 'Fraction, between 0 and 1, by which a treatment blocks one step of a viral life cycle or of another mechanistic process: infection `(1 - efficacy) * kinfect * target * virus`, production `(1 - efficacy) * prod_virus * infected`. Suffixed with the drug, or with the step blocked when a model has several (`efficacy_remdesivir`, `efficacy_production`). Logit form `logitefficacy`, `logitefficacy_<x>`; `llogitefficacy` is the log of the logit, for a fit that puts a log-normal distribution on logit(efficacy) (Monolix parameter `logitepsilon` with its default log-normal law), as in `Cento_2017_hcv_viral_kinetics`.'
+example_models:
+- Canini_2017_daclatasvir_asunaprevir.R
+- Cento_2017_hcv_viral_kinetics.R
+- Chhetri_2022_covid19_qsp.R
+- Deng_2025_mpxv_id_macaque_qsp.R
+- Deng_2025_mpxv_ir_macaque_qsp.R
+- Deng_2025_mpxv_iv_macaque_qsp.R
+- Desmee_2015_PSA_mCRPC.R
+- ElMessaoudi_2024_bulevirtide.R
+- Ghosh_2021_covid19_patientA_qsp.R
+notes: 'Papers write it `epsilon` or `eta`. A concentration-dependent effect is built from `emax` / `ec50`, not from this constant.'
+former_names:
+- name: eps_free
+  now: efficacy_cellfree
+  models: 2
+  step: binding-state
+- name: gamma_umifenovir
+  now: efficacy_binding_umifenovir
+  models: 1
+  step: gamma-x
+- name: eps
+  now: efficacy
+  models: 2
+  step: greek-letters
+- name: eps1
+  now: efficacy_infection
+  models: 2
+  step: greek-letters
+- name: eps2
+  now: efficacy_production
+  models: 2
+  step: greek-letters
+- name: eps_bar
+  now: efficacy_andrographolide
+  models: 2
+  step: greek-letters
+- name: eps_binding_umifenovir
+  now: efficacy_binding_umifenovir
+  models: 1
+  step: greek-letters
+- name: eps_cellfree
+  now: efficacy_cellfree
+  models: 2
+  step: greek-letters
+- name: eps_ifnb1a
+  now: efficacy_ifnb1a
+  models: 1
+  step: greek-letters
+- name: eps_long_lived
+  now: efficacy_long_lived
+  models: 1
+  step: greek-letters
+- name: eps_lopinavir_ritonavir
+  now: efficacy_lopinavir_ritonavir
+  models: 1
+  step: greek-letters
+- name: eps_r
+  now: efficacy_resistant
+  models: 2
+  step: greek-letters
+- name: eps_remdesivir
+  now: efficacy_remdesivir
+  models: 1
+  step: greek-letters
+- name: eps_s
+  now: efficacy_sensitive
+  models: 2
+  step: greek-letters
+- name: eps_tecovirimat
+  now: efficacy_tecovirimat
+  models: 3
+  step: greek-letters
+- name: eps_umifenovir
+  now: efficacy_umifenovir
+  models: 1
+  step: greek-letters
+- name: logiteps
+  now: logitefficacy
+  models: 5
+  step: greek-letters
+- name: logiteps_100mg
+  now: logitefficacy_100mg
+  models: 1
+  step: greek-letters
+- name: logiteps_200mg
+  now: logitefficacy_200mg
+  models: 1
+  step: greek-letters
+- name: logiteps_300mg
+  now: logitefficacy_300mg
+  models: 1
+  step: greek-letters
+- name: logiteps_alpha
+  now: logitefficacy_rna_production
+  models: 3
+  step: greek-letters
+- name: logiteps_blv
+  now: logitefficacy_blv
+  models: 1
+  step: greek-letters
+- name: logiteps_pegifn
+  now: logitefficacy_pegifn
+  models: 1
+  step: greek-letters
+- name: logiteps_s
+  now: logitefficacy_assembly_secretion
+  models: 3
+  step: greek-letters
+- name: eps
+  now: efficacy
+  models: 2
+  step: incoming-models
+- name: eps
+  now: efficacy_production
+  models: 3
+  step: incoming-models
+- name: eps_art
+  now: efficacy_art
+  models: 1
+  step: incoming-models
+- name: eps_cancer
+  now: efficacy_cancer
+  models: 2
+  step: incoming-models
+- name: eps_infect
+  now: efficacy_infection
+  models: 3
+  step: incoming-models
+- name: eps_mutant
+  now: efficacy_mutant
+  models: 1
+  step: incoming-models
+- name: epsart
+  now: efficacy_art
+  models: 1
+  step: greek-fused
+gloss: canonical fractional efficacy blocking a mechanistic step
+section: Paper-named mechanistic parameters

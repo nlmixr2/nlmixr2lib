@@ -11,7 +11,7 @@ MenonAndersen_2009_imatinib <- function() {
     "Every disposition parameter of both analytes is scaled allometrically ",
     "by total body weight referenced to 70 kg, with the standard fixed ",
     "exponents 0.75 on clearances and 1 on volumes. Residual error is ",
-    "log-scale additive (equivalent to proportional in linear space) for ",
+    "log-scale additive (lognormal) for ",
     "both analytes. TRANSCRIBED FROM A SECONDARY SOURCE: the parameter ",
     "values come from Table 1 of Yang 2025, an external evaluation of 15 ",
     "published imatinib population PK models, not from the primary ",
@@ -126,8 +126,8 @@ MenonAndersen_2009_imatinib <- function() {
     # Yang 2025 Table 1 prints 0.75 on every clearance and an implicit
     # exponent of 1 on every volume, with no uncertainty. Two parameters
     # are enough because the same pair is reused for both analytes.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT / 70) on every clearance (unitless)")  # Yang 2025 Table 1: (TBW/70)^0.75 on CL/F, CLm/fm and Qm/fm
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT / 70) on every volume (unitless)")  # Yang 2025 Table 1: (TBW/70) on Vc/F, V1m/fm and V2m/fm
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT / 70) on every clearance (unitless)")  # Yang 2025 Table 1: (TBW/70)^0.75 on CL/F, CLm/fm and Qm/fm
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT / 70) on every volume (unitless)")  # Yang 2025 Table 1: (TBW/70) on Vc/F, V1m/fm and V2m/fm
 
     # ----- Inter-individual variability -----
     # Yang 2025 Table 1 reports, for this row, 'Imatinib: CV%(CL): 31.5%,
@@ -144,20 +144,16 @@ MenonAndersen_2009_imatinib <- function() {
 
     # ----- Residual unexplained variability -----
     # Yang 2025 Table 1 reports 'Log-scale add: 40.8%' (imatinib) and
-    # 'Log-scale add: 34.7%' (metabolite). An additive residual on the
-    # log-transformed observation is equivalent to a proportional residual
-    # in linear space for small-to-moderate values, and the secondary
-    # source reports the magnitude as a PERCENT, i.e. already converted to
-    # the coefficient-of-variation scale. It is therefore encoded as
-    # prop().
-    propSd <- 0.408; label("Imatinib proportional residual error; log-scale additive in the source (fraction)")  # Yang 2025 Table 1: imatinib log-scale add 40.8%
-    propSd_ndmima <- 0.347; label("N-desmethyl imatinib proportional residual error; log-scale additive in the source (fraction)")  # Yang 2025 Table 1: metabolite log-scale add 34.7%
+    # 'Log-scale add: 34.7%' (metabolite): additive residuals on the
+    # log-transformed observations (lognormal), used as SDs on the log scale.
+    expSd <- 0.408; label("Residual SD on the log scale, imatinib (unitless)")  # Yang 2025 Table 1: imatinib log-scale add 40.8%
+    expSd_ndmima <- 0.347; label("Residual SD on the log scale, N-desmethyl imatinib (unitless)")  # Yang 2025 Table 1: metabolite log-scale add 34.7%
   })
 
   model({
     # ----- 1. Allometric factors -----
-    wt_cl <- (WT / 70)^e_wt_cl
-    wt_vc <- (WT / 70)^e_wt_vc
+    wt_cl <- (WT / 70)^cov_wt_cl
+    wt_vc <- (WT / 70)^cov_wt_vc
 
     # ----- 2. Individual parameters -----
     cl <- exp(lcl + etalcl) * wt_cl
@@ -204,7 +200,7 @@ MenonAndersen_2009_imatinib <- function() {
     Cc <- 1000 * central / vc
     Cc_ndmima <- 1000 * central_ndmima / vc_ndmima
 
-    Cc ~ prop(propSd)
-    Cc_ndmima ~ prop(propSd_ndmima)
+    Cc ~ lnorm(expSd)
+    Cc_ndmima ~ lnorm(expSd_ndmima)
   })
 }

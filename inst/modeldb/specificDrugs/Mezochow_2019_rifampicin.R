@@ -118,7 +118,7 @@ Mezochow_2019_rifampicin <- function() {
 
     lke0 <- log(0.081)
     label("Serum-to-CSF equilibration rate constant Ke0 (1/h)") # Table 2 'Rate constant for rifampicin transfer between serum and CSF (Ke0, hour-1)' = 0.081, footnote c
-    lppc <- log(0.18)
+    lkp_csf <- log(0.18)
     label("CSF penetration coefficient PC, the steady-state CSF-to-serum concentration ratio (fraction)") # Table 2 'Penetration coefficient' = 0.18, footnote c
 
     # ----- Parameters fixed at the Chirehwa et al. estimates ---------------
@@ -140,13 +140,13 @@ Mezochow_2019_rifampicin <- function() {
     label("Fraction of rifampicin unbound (fraction)") # Table 2 'Fraction of unbound rifampicin (fu)' = 0.2
 
     # ----- Allometric exponents (Table 2 footnotes a and b) ----------------
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V (unitless)") # Table 2 footnote a 'Allometrically scaled according to (weight/55 kg)'
-    e_wt_v_liver <- fixed(1)
+    cov_wt_v_liver <- fixed(1)
     label("Allometric exponent of body weight on VH (unitless)") # Table 2 footnote a on VH
-    e_wt_clint_max <- fixed(0.75)
+    cov_wt_clint_max <- fixed(0.75)
     label("Allometric exponent of body weight on CLint,max0 and CLint,maxss (unitless)") # Table 2 footnote b 'Allometrically scaled according to (weight/55 kg)0.75'
-    e_wt_q_liver <- fixed(0.75)
+    cov_wt_q_liver <- fixed(0.75)
     label("Allometric exponent of body weight on QH (unitless)") # Table 2 footnote b on QH
 
     # ----- Between-subject variability --------------------------------------
@@ -156,7 +156,7 @@ Mezochow_2019_rifampicin <- function() {
     # Log-normal variances omega^2 = log(1 + CV^2).
     etalclint_max ~ fixed(0.0392207) # Table 2 'Between-subject variability in clearance (%)' = 20%; log(1 + 0.2^2)
     etalvc ~ fixed(0.0392207) # Table 2 'Between-subject variability in volume of central compartment (%)' = 20%; log(1 + 0.2^2)
-    etalppc ~ fixed(0.0861777) # Table 2 'Between-subject variability in the partition coefficient (%)' = 30%; log(1 + 0.3^2)
+    etalkp_csf ~ fixed(0.0861777) # Table 2 'Between-subject variability in the partition coefficient (%)' = 30%; log(1 + 0.3^2)
 
     # ----- Residual error ----------------------------------------------------
     # Not among the footnote-c estimated parameters; held at the tabulated
@@ -171,10 +171,10 @@ Mezochow_2019_rifampicin <- function() {
 
   model({
     # Allometric scaling to a 55 kg adult (Table 2 footnotes a and b).
-    allm_v <- (WT / 55)^e_wt_vc
-    allm_vh <- (WT / 55)^e_wt_v_liver
-    allm_cl <- (WT / 55)^e_wt_clint_max
-    allm_qh <- (WT / 55)^e_wt_q_liver
+    allm_v <- (WT / 55)^cov_wt_vc
+    allm_vh <- (WT / 55)^cov_wt_v_liver
+    allm_cl <- (WT / 55)^cov_wt_clint_max
+    allm_qh <- (WT / 55)^cov_wt_q_liver
 
     vc <- exp(lvc + etalvc) * allm_v
     v_liver <- exp(lv_liver) * allm_vh
@@ -182,7 +182,7 @@ Mezochow_2019_rifampicin <- function() {
     ka <- exp(lka)
     km <- exp(lkm)
     ke0 <- exp(lke0)
-    ppc <- exp(lppc + etalppc)
+    kp_csf <- exp(lkp_csf + etalkp_csf)
 
     # Autoinduction of the maximum intrinsic clearance. `time` is the time
     # since the start of rifampicin treatment, so an event table must start
@@ -214,7 +214,7 @@ Mezochow_2019_rifampicin <- function() {
 
     # CSF effect compartment holding a concentration (Methods equation,
     # Savic et al. 2015).
-    d/dt(csf) <- ke0 * (ppc * Cc - csf)
+    d/dt(csf) <- ke0 * (kp_csf * Cc - csf)
     Ccsf <- csf
 
     Cc ~ add(addSd) + prop(propSd)

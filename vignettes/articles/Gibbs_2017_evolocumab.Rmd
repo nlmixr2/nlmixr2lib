@@ -104,7 +104,7 @@ collects them in one place for review.
 | `lrbase_target` | 5.27 nM | Table 2; Results ("5.27 nM (or 379 ng/mL)") |
 | `lkss` | 0.253 nM | Table 2 |
 | `lkint` | 0.0529 1/day | Table 2 |
-| `e_dis_healthy_rbase_target` | 0.637 | Table 2 (theta 1); Results ("3.36 nM (or 242 ng/mL) in healthy subjects") |
+| `cov_dis_healthy_rbase_target` | 0.637 | Table 2 (theta 1); Results ("3.36 nM (or 242 ng/mL) in healthy subjects") |
 | `lkout` | 0.305 1/day | Table 3 |
 | `lrbase_ldl` | 116 mg/dL | Table 3 |
 | `limax` | 1.00 (fixed) | Table 3; Results ("near the boundary of 1.00, so its value was fixed") |
@@ -115,7 +115,7 @@ collects them in one place for review.
 | `etalrbase_ldl` | 0.0465 | Table 3 |
 | `etalic50` | 0.481 | Table 3 |
 | `propSd` (unbound evolocumab) | sqrt(0.0576) = 0.240 | Table 2 sigma^2 (evolocumab) |
-| `propSd_freePcsk9` | sqrt(0.0942) = 0.3069 | Table 2 sigma^2 (PCSK9) |
+| `propSd_pcsk9_unbound` | sqrt(0.0942) = 0.3069 | Table 2 sigma^2 (PCSK9) |
 | `propSd_ldl` | sqrt(0.0130) = 0.1140 | Table 3 sigma^2 (proportional) |
 | `addSd_ldl` | sqrt(60.1) = 7.7524 mg/dL | Table 3 sigma^2 (additive), footnote b |
 | `MW_EVO` = 141800 g/mol | -- | **Not in the paper** -- see Assumptions and deviations |
@@ -238,12 +238,12 @@ share the same parameters -- so a tight bound is the correct assertion here.
 ```{r baseline-hold}
 hold <- solve_regimen(amt = 0, ii = 0, addl = 0, until = 120)
 c(max_ldl_drift   = max(abs(hold$ldl - 116)),
-  max_pcsk9_drift = max(abs(hold$total_target - 5.27)))
+  max_pcsk9_drift = max(abs(hold$target_total - 5.27)))
 stopifnot(
   max(abs(hold$ldl - 116)) < 1e-6,
-  max(abs(hold$total_target - 5.27)) < 1e-6,
+  max(abs(hold$target_total - 5.27)) < 1e-6,
   # Free and total PCSK9 coincide when no drug is present (equation 6 with TDC = 0).
-  max(abs(hold$freePcsk9 - hold$total_target)) < 1e-9
+  max(abs(hold$pcsk9_unbound - hold$target_total)) < 1e-9
 )
 ```
 
@@ -254,10 +254,10 @@ The paper prints both typical baselines, which over-determines the coding of
 
 ```{r healthy-baseline}
 hold_hv <- solve_regimen(amt = 0, ii = 0, addl = 0, until = 10, dis_healthy = 1)
-c(patient_nM = hold$total_target[1], healthy_nM = hold_hv$total_target[1])
+c(patient_nM = hold$target_total[1], healthy_nM = hold_hv$target_total[1])
 stopifnot(
-  abs(hold$total_target[1]    - 5.27) < 1e-6,   # Results: 5.27 nM (379 ng/mL)
-  abs(hold_hv$total_target[1] - 3.36) < 0.01    # Results: 3.36 nM (242 ng/mL)
+  abs(hold$target_total[1]    - 5.27) < 1e-6,   # Results: 5.27 nM (379 ng/mL)
+  abs(hold_hv$target_total[1] - 3.36) < 0.01    # Results: 3.36 nM (242 ng/mL)
 )
 ```
 
@@ -290,7 +290,7 @@ arms <- tibble::tribble(
 fig5 <- do.call(rbind, lapply(seq_len(nrow(arms)), function(i) {
   s <- solve_regimen(arms$amt[i], arms$ii[i], arms$addl[i], until = 84)
   data.frame(regimen = arms$regimen[i], time = s$time, ldl = s$ldl,
-             freePcsk9 = s$freePcsk9, Cc = s$Cc)
+             pcsk9_unbound = s$pcsk9_unbound, Cc = s$Cc)
 }))
 
 ggplot(fig5, aes(time / 7, ldl, colour = regimen)) +
@@ -391,11 +391,11 @@ lloq_pcsk9_nM <- 15 / mw_pcsk9_kda   # 15 ng/mL assay LLOQ -> nM
 single_doses <- c(7, 21, 70, 210, 420)
 supp <- do.call(rbind, lapply(single_doses, function(d) {
   s <- solve_regimen(d, ii = 0, addl = 0, until = 90, dis_healthy = 1)
-  base_hv <- s$total_target[1]
-  blq <- s$freePcsk9 < lloq_pcsk9_nM
+  base_hv <- s$target_total[1]
+  blq <- s$pcsk9_unbound < lloq_pcsk9_nM
   data.frame(
     dose_mg         = d,
-    max_suppression = 100 * (1 - min(s$freePcsk9) / base_hv),
+    max_suppression = 100 * (1 - min(s$pcsk9_unbound) / base_hv),
     days_full_supp  = if (any(blq)) max(s$time[blq]) else 0
   )
 }))
@@ -482,10 +482,10 @@ sim <- rxode2::rxSolve(
 # The QSS free-drug root involves a square root; confirm the solve produced no
 # NaN anywhere before any of it is summarised.
 stopifnot(
-  all(is.finite(sim$Cc)), all(is.finite(sim$freePcsk9)), all(is.finite(sim$ldl)),
-  all(sim$Cc >= -1e-8), all(sim$freePcsk9 >= -1e-8), all(sim$ldl > 0),
+  all(is.finite(sim$Cc)), all(is.finite(sim$pcsk9_unbound)), all(is.finite(sim$ldl)),
+  all(sim$Cc >= -1e-8), all(sim$pcsk9_unbound >= -1e-8), all(sim$ldl > 0),
   # Free ligand can never exceed total ligand (equations 5 and 6).
-  all(sim$freePcsk9 <= sim$total_target + 1e-8)
+  all(sim$pcsk9_unbound <= sim$target_total + 1e-8)
 )
 ```
 
@@ -497,11 +497,11 @@ unbound evolocumab, unbound PCSK9, and LDL-C in the statin-treated cohort.
 ```{r figure-4b}
 vpc <- sim |>
   filter(cohort == "Statin-treated patients") |>
-  select(time, Cc, freePcsk9, ldl) |>
+  select(time, Cc, pcsk9_unbound, ldl) |>
   pivot_longer(-time, names_to = "analyte", values_to = "value") |>
   mutate(analyte = factor(
     analyte,
-    levels = c("Cc", "freePcsk9", "ldl"),
+    levels = c("Cc", "pcsk9_unbound", "ldl"),
     labels = c("Unbound evolocumab (nM)", "Unbound PCSK9 (nM)", "LDL-C (mg/dL)")
   )) |>
   group_by(analyte, time) |>

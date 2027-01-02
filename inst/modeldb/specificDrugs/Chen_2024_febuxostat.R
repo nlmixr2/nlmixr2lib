@@ -123,7 +123,7 @@ Chen_2024_febuxostat <- function() {
 
     # Absorption
     lka     <- log(4.02); label("First-depot absorption rate constant ka1 (1/h)")                  # Table 3: ka1 = 4.02 1/h (RSE 11.4%)
-    lka2    <- log(4.34); label("Second-depot absorption rate constant ka2 (1/h)")                 # Table 3: ka2 = 4.34 1/h (RSE 15.6%)
+    lka_depot2    <- log(4.34); label("Second-depot absorption rate constant ka2 (1/h)")                 # Table 3: ka2 = 4.34 1/h (RSE 15.6%)
     lfdepot <- log(0.51); label("Fraction of the dose absorbed via the first depot F1 (unitless)") # Table 3: F1 = 0.51 (RSE 3.7%); the remaining 1 - F1 enters the second depot
     ltlag   <- log(0.22); label("First-depot absorption lag time Tlag1 (h)")                       # Table 3: Tlag1 = 0.22 h (RSE 8.93%)
     ltlag2  <- log(0.92); label("Second-depot absorption lag time Tlag2 (h)")                      # Table 3: Tlag2 = 0.92 h (RSE 7.63%)
@@ -152,11 +152,11 @@ Chen_2024_febuxostat <- function() {
     #   "Linear functions were used for continuous covariates" (linear on
     #   the log-log scale). WT_ref = 60 kg is assumed; see covariateData.
     # =====================================================================
-    e_fed_highfat_ka   <- -2.04; label("Effect of a high-fat meal on ka1; log-scale shift (unitless)")       # Table 3: Food_ka1 = -2.04 (RSE 8%)
-    e_fed_highfat_ka2  <- -1.08; label("Effect of a high-fat meal on ka2; log-scale shift (unitless)")       # Table 3: Food_ka2 = -1.08 (RSE 19.9%)
-    e_fed_highfat_tlag <- 0.73;  label("Effect of a high-fat meal on Tlag1; log-scale shift (unitless)")     # Table 3: Food_Tlag1 = 0.73 (RSE 18.2%)
-    e_wt_vc            <- 0.58;  label("Power exponent of body weight on Vc/F (unitless)")         # Table 3: WT_Vc/F = 0.58 (RSE 27.9%)
-    e_wt_vp            <- 1.15;  label("Power exponent of body weight on Vp/F (unitless)")         # Table 3: WT_Vp/F = 1.15 (RSE 22.5%)
+    cov_fed_highfat_ka   <- -2.04; label("Effect of a high-fat meal on ka1; log-scale shift (unitless)")       # Table 3: Food_ka1 = -2.04 (RSE 8%)
+    cov_fed_highfat_ka_depot2  <- -1.08; label("Effect of a high-fat meal on ka2; log-scale shift (unitless)")       # Table 3: Food_ka2 = -1.08 (RSE 19.9%)
+    cov_fed_highfat_tlag <- 0.73;  label("Effect of a high-fat meal on Tlag1; log-scale shift (unitless)")     # Table 3: Food_Tlag1 = 0.73 (RSE 18.2%)
+    cov_wt_vc            <- 0.58;  label("Power exponent of body weight on Vc/F (unitless)")         # Table 3: WT_Vc/F = 0.58 (RSE 27.9%)
+    cov_wt_vp            <- 1.15;  label("Power exponent of body weight on Vp/F (unitless)")         # Table 3: WT_Vp/F = 1.15 (RSE 22.5%)
 
     # =====================================================================
     # Inter-individual variability - Chen 2024 Table 3, "IIV (CV%) (RSE%)"
@@ -187,7 +187,7 @@ Chen_2024_febuxostat <- function() {
     # unaffected. See the vignette Errata.
     # =====================================================================
     etalka     ~ 0.704247  # CV 101.11% (RSE 7.62%)  -> log(1.0111^2 + 1) = 0.704247 (omega 0.8392)
-    etalka2    ~ 1.187690  # CV 150.98% (RSE 7.72%)  -> log(1.5098^2 + 1) = 1.187690 (omega 1.0898)
+    etalka_depot2    ~ 1.187690  # CV 150.98% (RSE 7.72%)  -> log(1.5098^2 + 1) = 1.187690 (omega 1.0898)
     etalfdepot ~ 0.102596  # CV  32.87% (RSE 7.24%)  -> log(0.3287^2 + 1) = 0.102596 (omega 0.3203)
     etaltlag   ~ 0.505737  # CV  81.13% (RSE 6.91%)  -> log(0.8113^2 + 1) = 0.505737 (omega 0.7112)
     etaltlag2  ~ 0.723643  # CV 103.05% (RSE 6.64%)  -> log(1.0305^2 + 1) = 0.723643 (omega 0.8507)
@@ -216,9 +216,9 @@ Chen_2024_febuxostat <- function() {
     # Food (FED_HIGHFAT) acts multiplicatively on ka1, ka2 and Tlag1
     # via Eq. (1); body weight acts as a power function on the two
     # apparent volumes via Eq. (2), referenced to 60 kg.
-    ka     <- exp(lka  + etalka)  * exp(e_fed_highfat_ka  * FED_HIGHFAT)
-    ka2    <- exp(lka2 + etalka2) * exp(e_fed_highfat_ka2 * FED_HIGHFAT)
-    tlag   <- exp(ltlag + etaltlag) * exp(e_fed_highfat_tlag * FED_HIGHFAT)
+    ka     <- exp(lka  + etalka)  * exp(cov_fed_highfat_ka  * FED_HIGHFAT)
+    ka_depot2    <- exp(lka_depot2 + etalka_depot2) * exp(cov_fed_highfat_ka_depot2 * FED_HIGHFAT)
+    tlag   <- exp(ltlag + etaltlag) * exp(cov_fed_highfat_tlag * FED_HIGHFAT)
     tlag2  <- exp(ltlag2 + etaltlag2)
     # Lognormal individual F1 (mu-referenced) and the fraction actually
     # dosed, capped at 1 (see the bound note on etalfdepot in ini()).
@@ -226,9 +226,9 @@ Chen_2024_febuxostat <- function() {
     fdepot_capped <- min(fdepot, 1)
 
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (WT / 60)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 60)^cov_wt_vc
     q  <- exp(lq  + etalq)
-    vp <- exp(lvp + etalvp) * (WT / 60)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 60)^cov_wt_vp
 
     # ---- Micro-constants ------------------------------------------
     kel <- cl / vc
@@ -237,8 +237,8 @@ Chen_2024_febuxostat <- function() {
 
     # ---- ODE system (Fig. 2) --------------------------------------
     d/dt(depot)       <- -ka  * depot
-    d/dt(depot2)      <- -ka2 * depot2
-    d/dt(central)     <-  ka * depot + ka2 * depot2 -
+    d/dt(depot2)      <- -ka_depot2 * depot2
+    d/dt(central)     <-  ka * depot + ka_depot2 * depot2 -
                           kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 

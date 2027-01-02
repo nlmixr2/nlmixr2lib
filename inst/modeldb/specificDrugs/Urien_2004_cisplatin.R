@@ -99,6 +99,8 @@ Urien_2004_cisplatin <- function() {
     notes = "Demographics from Urien 2004 Table 1 (male/female 25/18). Concomitant chemotherapy (irofulven in 18 patients, 5-FU in 25 patients) was tested as a covariate and not retained. Infusion duration typically 30 min but varied 0.25-1 h across 146 infusions; one to five consecutive daily infusions per evaluation. Modelling software: MP2 nonlinear mixed-effect program (Urien 2004 reference 3)."
   )
 
+  paper_specific_parameters <- c("lclm0_vm")
+
   ini({
     # Unbound platinum, structural parameters - Urien 2004 Table 4 final-model
     # estimates. Typical values hold at the cohort median covariates: BSA = 1.62
@@ -114,9 +116,9 @@ Urien_2004_cisplatin <- function() {
     lvp <- log(12.0); label("Unbound peripheral volume V2 (L)")                                           # Urien 2004 Table 4: V2 = 12.0 L
 
     # Unbound-layer covariate exponents - Urien 2004 Table 4.
-    e_bsa_vc  <- 1.60; label("Power exponent of BSA/1.62 on Vc (unitless)")                               # Urien 2004 Table 4: theta_BSA on V1 = +1.60
-    e_bsa_cl  <- 0.83; label("Power exponent of BSA/1.62 on CL (unitless)")                               # Urien 2004 Table 4: theta_BSA on CL = +0.83
-    e_crcl_cl <- 0.36; label("Power exponent of CRCL/81 on CL (unitless)")                                # Urien 2004 Table 4: theta_CLCr on CL = +0.36
+    cov_bsa_vc  <- 1.60; label("Power exponent of BSA/1.62 on Vc (unitless)")                               # Urien 2004 Table 4: theta_BSA on V1 = +1.60
+    cov_bsa_cl  <- 0.83; label("Power exponent of BSA/1.62 on CL (unitless)")                               # Urien 2004 Table 4: theta_BSA on CL = +0.83
+    cov_crcl_cl <- 0.36; label("Power exponent of CRCL/81 on CL (unitless)")                                # Urien 2004 Table 4: theta_CLCr on CL = +0.36
 
     # Bound-layer composite parameters - Urien 2004 Table 5. The metabolite
     # volume Vm is structurally not identifiable, so fm/Vm and CLm0/Vm
@@ -131,10 +133,10 @@ Urien_2004_cisplatin <- function() {
     # (Table 5: "(fixed)") so the bound-formation flux (fm/Vm)*CL*Cc is net
     # BSA- and CLCr-neutral; only the dose-per-area and total-protein
     # exponents are estimated.
-    e_dose_fmVm <- -0.48;        label("Power exponent of (DOSE/BSA)/25 on fm/Vm (unitless)")             # Urien 2004 Table 5: theta_DOSEm-2 on fm/Vm = -0.48
-    e_tpro_fmVm <-  1.33;        label("Power exponent of TPRO/70 on fm/Vm (unitless)")                   # Urien 2004 Table 5: theta_PROT  on fm/Vm = +1.33
-    e_bsa_fmVm  <- fixed(-0.83); label("Power exponent of BSA/1.62 on fm/Vm (unitless)")            # Urien 2004 Table 5: theta_BSA   on fm/Vm = -0.83 (fixed)
-    e_crcl_fmVm <- fixed(-0.36); label("Power exponent of CRCL/81 on fm/Vm (unitless)")             # Urien 2004 Table 5: theta_CLCr on fm/Vm = -0.36 (fixed)
+    cov_dose_fmVm <- -0.48;        label("Power exponent of (DOSE/BSA)/25 on fm/Vm (unitless)")             # Urien 2004 Table 5: theta_DOSEm-2 on fm/Vm = -0.48
+    cov_tpro_fmVm <-  1.33;        label("Power exponent of TPRO/70 on fm/Vm (unitless)")                   # Urien 2004 Table 5: theta_PROT  on fm/Vm = +1.33
+    cov_bsa_fmVm  <- fixed(-0.83); label("Power exponent of BSA/1.62 on fm/Vm (unitless)")            # Urien 2004 Table 5: theta_BSA   on fm/Vm = -0.83 (fixed)
+    cov_crcl_fmVm <- fixed(-0.36); label("Power exponent of CRCL/81 on fm/Vm (unitless)")             # Urien 2004 Table 5: theta_CLCr on fm/Vm = -0.36 (fixed)
 
     # Inter-individual variability - log-normal IIV (omega^2 = log(1 + CV^2)).
     # Urien 2004 reports ISV as percent CV in Tables 4 and 5. Q and V2 ISVs
@@ -163,17 +165,17 @@ Urien_2004_cisplatin <- function() {
 
     # Individual unbound-layer PK parameters with the Urien 2004 Table 4
     # covariate equations (power form, centred on cohort medians).
-    vc <- exp(lvc + etalvc) * (BSA / 1.62)^e_bsa_vc
-    cl <- exp(lcl + etalcl) * (BSA / 1.62)^e_bsa_cl * (CRCL / 81)^e_crcl_cl
+    vc <- exp(lvc + etalvc) * (BSA / 1.62)^cov_bsa_vc
+    cl <- exp(lcl + etalcl) * (BSA / 1.62)^cov_bsa_cl * (CRCL / 81)^cov_crcl_cl
     q  <- exp(lq)
     vp <- exp(lvp)
 
     # Individual bound-layer composite parameters - Urien 2004 Table 5.
     fmVm <- exp(lfm_vm + etalfm_vm) *
-             (dose_per_bsa / 25)^e_dose_fmVm *
-             (TPRO / 70)^e_tpro_fmVm *
-             (BSA / 1.62)^e_bsa_fmVm *
-             (CRCL / 81)^e_crcl_fmVm
+             (dose_per_bsa / 25)^cov_dose_fmVm *
+             (TPRO / 70)^cov_tpro_fmVm *
+             (BSA / 1.62)^cov_bsa_fmVm *
+             (CRCL / 81)^cov_crcl_fmVm
     clm0Vm <- exp(lclm0_vm + etalclm0_vm)
 
     # Unbound concentrations in the central and peripheral compartments.

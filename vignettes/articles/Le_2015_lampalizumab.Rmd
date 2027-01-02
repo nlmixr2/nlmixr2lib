@@ -79,7 +79,7 @@ collects the equations and parameters in one place for reviewers.
 | `d/dt(depot)` (lampalizumab in vitreous, mg)                       | n/a                | Le 2015 Eq. 1, p.596 |
 | `d/dt(total_target)` (total CFD in vitreous, mg/L = ug/mL)         | n/a                | Le 2015 Eq. 2, p.596 |
 | `d/dt(central)` (lampalizumab in serum, mg)                        | n/a                | Le 2015 Eq. 3, p.596 |
-| `Cunbound` (QSS algebra)                                            | n/a                | Le 2015 Eq. 4, p.596 |
+| `CVITR_unbound` (QSS algebra)                                            | n/a                | Le 2015 Eq. 4, p.596 |
 | `CAQ = CVITR / kAQ` (aqueous humor lampalizumab, mg/L)             | n/a                | Le 2015 Eq. 5, p.596 |
 | `RAQ = total_target / kTAQ` (aqueous humor total CFD, mg/L)        | n/a                | Le 2015 Eq. 6, p.596 |
 | `kTAQ = kAQ * kA`                                                   | 29.0               | Le 2015 Eq. 7, p.596; Results p.598 |
@@ -91,12 +91,12 @@ collects the equations and parameters in one place for reviewers.
 | `koutT` (ocular target degradation rate, 1/day)                     | 0.27               | Le 2015 Table 1, row 6 |
 | `kAQ` (vitreous-to-aqueous partition of drug, unitless)             | 13.0               | Le 2015 Table 1, row 7 |
 | `Vc` (serum volume, L)                                              | 2.41 (2410 mL)     | Le 2015 Table 1, row 8 |
-| `k` (systemic elimination rate, 1/day)                              | 1.89               | Le 2015 Table 1, row 9 |
+| `kel` (systemic elimination rate, 1/day)                              | 1.89               | Le 2015 Table 1, row 9 |
 | `Kss` (QSS binding constant, mg/L) -- FIXED                         | 0.00096 (~20 pM)   | Le 2015 Table 1, row 10 (footnote d: fixed) |
-| `e_age_kout` (power exponent for AGE/80 on kout)                    | -0.770             | Le 2015 Table 1, Covariates block |
-| `e_age_k` (power exponent for AGE/80 on k)                          | -1.63              | Le 2015 Table 1, Covariates block |
-| `e_sexf_k` (multiplier for female sex on k; ref = male)             | 0.739              | Le 2015 Table 1, Covariates block |
-| IIV CV% on `kout` / `kA` / `k`                                       | 27.3 / 59.1 / 27.5 | Le 2015 Table 1, Variability block |
+| `cov_age_kout` (power exponent for AGE/80 on kout)                    | -0.770             | Le 2015 Table 1, Covariates block |
+| `cov_age_kel` (power exponent for AGE/80 on k)                          | -1.63              | Le 2015 Table 1, Covariates block |
+| `cov_sexf_kel` (multiplier for female sex on k; ref = male)             | 0.739              | Le 2015 Table 1, Covariates block |
+| IIV CV% on `kout` / `kA` / `kel`                                       | 27.3 / 59.1 / 27.5 | Le 2015 Table 1, Variability block |
 | Proportional residual SD: serum / aqueous                            | 0.329 / 0.258      | Le 2015 Table 1, Variability block |
 
 The pre-dose initial condition `total_target(0) = kinT / koutT` =
@@ -170,7 +170,7 @@ build_regimen <- function(pop, regimen_label, dose_days, id_offset) {
 
   d_obs_raq <- pop_off |>
     tidyr::crossing(time = obs_times) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "total_target", dvid = 3L)
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "target_total", dvid = 3L)
 
   dplyr::bind_rows(d_dose, d_obs_cc, d_obs_caq, d_obs_raq) |>
     dplyr::arrange(id, time, dplyr::desc(evid)) |>
@@ -294,8 +294,8 @@ algebra,
 > free CFD concentration in vitreous = R_total * Kss / (Kss + Cunbound)
 > FTR = free CFD / baseline target = (R_total * Kss / (Kss + Cunbound)) / (kinT / koutT)
 
-is derived directly from the model's internal `total_target` and
-`Cunbound` states (both available in `sim`).
+is derived directly from the model's internal `target_total` and
+`CVITR_unbound` states (both available in `sim`).
 
 ```{r figure-6, fig.width = 7.5, fig.height = 4.5}
 ftr_typ_events <- events |>
@@ -313,7 +313,7 @@ R_baseline <- kinT_val / koutT_val
 sim_ftr <- sim_typ |>
   dplyr::filter(CMT == 5) |>                        # any output row is fine; pick CAQ rows
   dplyr::mutate(
-    free_target = total_target * Kss_val / (Kss_val + Cunbound),
+    free_target = target_total * Kss_val / (Kss_val + CVITR_unbound),
     FTR         = free_target / R_baseline
   )
 
@@ -347,7 +347,7 @@ single_dose_events <- cohort |>
     tidyr::crossing(cohort |> dplyr::slice(1L), time = obs_times) |>
       dplyr::mutate(amt = 0, evid = 0L, cmt = "depot", dvid = 2L),
     tidyr::crossing(cohort |> dplyr::slice(1L), time = obs_times) |>
-      dplyr::mutate(amt = 0, evid = 0L, cmt = "total_target", dvid = 3L)
+      dplyr::mutate(amt = 0, evid = 0L, cmt = "target_total", dvid = 3L)
   ) |>
   dplyr::arrange(id, time, dplyr::desc(evid)) |>
   as.data.frame()
@@ -478,7 +478,7 @@ Fabs (Le 2015 Discussion p.601) -- not a model artefact.
   are derived algebraically from `depot / VVITR` via the partition
   coefficient `kAQ`, not carried as a separate state. The serum
   sampling site is the canonical `central` compartment. The CFD
-  compartment uses the canonical `total_target` name (total free +
+  compartment uses the canonical `target_total` name (total free +
   bound target in the QSS approximation; Gibiansky 2008). No
   compartment names outside the canonical register are introduced.
 * **`target_total` carries CONCENTRATION units, not amount.** Paper
@@ -500,7 +500,7 @@ Fabs (Le 2015 Discussion p.601) -- not a model artefact.
   exactly.
 * **IIV variance scale.** Le 2015 Table 1 reports inter-subject
   variability as a CV% for the three retained random effects
-  (`kout` 27.3%, `kA` 59.1%, `k` 27.5%). Per the source paper's
+  (`kout` 27.3%, `kA` 59.1%, `kel` 27.5%). Per the source paper's
   convention with log-normal etas at these CV magnitudes, the
   packaged variance of the log-eta is taken as `CV^2` directly
   (0.0745, 0.349, 0.0756). The alternative log-normal form

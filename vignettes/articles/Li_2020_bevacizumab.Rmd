@@ -48,12 +48,12 @@ information is available as `readModelDb("Li_2020_bevacizumab")$population`.
 | `lvc` | V1 = 2.99 L | Table 2 |
 | `lq` | Q = 0.269 L/h | Table 2 |
 | `lvp` | V2 = 6.09 L | Table 2 |
-| `e_wt_cl` | 0.354, power on (BWT/71) | Table 2; final-model CL equation |
-| `e_wt_vc` | 0.468, power on (BWT/71) | Table 2; final-model V1 equation |
-| `e_male_cl` | 0.262, (1 + theta) in males | Table 2; Eq. 4; equation '1.262 in male' |
-| `e_male_vc` | 0.247, (1 + theta) in males | Table 2; Eq. 4; equation '1.247 in male' |
-| `e_pf06439535_cl` | 1.02, theta^COV | Table 2; Eq. 5; equation '1.02 in PF-06439535' |
-| `e_pf06439535_vc` | 1.07, theta^COV | Table 2; Eq. 5; equation '1.07 in PF-06439535' |
+| `cov_wt_cl` | 0.354, power on (BWT/71) | Table 2; final-model CL equation |
+| `cov_wt_vc` | 0.468, power on (BWT/71) | Table 2; final-model V1 equation |
+| `cov_male_cl` | 0.262, (1 + theta) in males | Table 2; Eq. 4; equation '1.262 in male' |
+| `cov_male_vc` | 0.247, (1 + theta) in males | Table 2; Eq. 4; equation '1.247 in male' |
+| `cov_pf06439535_cl` | 1.02, theta^COV | Table 2; Eq. 5; equation '1.02 in PF-06439535' |
+| `cov_pf06439535_vc` | 1.07, theta^COV | Table 2; Eq. 5; equation '1.07 in PF-06439535' |
 | `etalcl` | omega^2 = 0.0871 (29.5% CV) | Table 2; Discussion |
 | `etalvc` | omega^2 = 0.117 (34.2% CV) | Table 2; Discussion |
 | `expSd` | W = 0.284 on ln(concentration) | Table 2; Eq. 2 |

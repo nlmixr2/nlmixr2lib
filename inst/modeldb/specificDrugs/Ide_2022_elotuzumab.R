@@ -158,24 +158,24 @@ Ide_2022_elotuzumab <- function() {
     lvc <- log(4.06); label("Central volume of distribution VC_REF (L)") # Table S2: VCREF = exp(theta2) = 4.06 L
     lq <- log(0.512); label("Intercompartmental clearance Q_REF (L/day)") # Table S2: QREF = exp(theta3) = 0.512 L/day
     lvp <- log(1.93); label("Peripheral volume of distribution VP_REF (L)") # Table S2: VPREF = exp(theta4) = 1.93 L
-    lrmax <- log(849); label("Initial target concentration in the peripheral compartment RMAX (ug/mL)") # Table S2: RMAX = exp(theta5) = 849 ug/mL
+    lrbase_target_peripheral1 <- log(849); label("Initial target concentration in the peripheral compartment RMAX (ug/mL)") # Table S2: RMAX = exp(theta5) = 849 ug/mL
     lkirrev <- log(0.216e-3); label("Second-order target-mediated elimination rate constant KINT_REF (mL/ug/day)") # Table S2: KINTREF = exp(theta6) = 0.216 x 10^-3 /day/(ug/mL); control stream KINT = EXP(MU_6+ETA(6))/1000
     lvmax <- log(12.2); label("Maximum Michaelis-Menten elimination rate VMAX_REF at MCPROT = 0 (ug/mL/day)") # Table S2: VMAXREF = exp(theta7) = 12.2 ug/mL/day
     lkm <- log(281); label("Michaelis-Menten constant KM (ug/mL)") # Table S2: KM = exp(theta8) = 281 ug/mL
 
     # Covariate effects (Supplementary Table S2).
-    e_wt_cl <- 1.32; label("Power exponent of WT/75 on CL (unitless)") # Table S2: CLWT = theta9 = 1.32
-    e_wt_vc <- 0.345; label("Power exponent of WT/75 on VC (unitless)") # Table S2: VCWT = theta10 = 0.345
-    e_wt_q <- fixed(0.75); label("Power exponent of WT/75 on Q (unitless)") # Table S2: QWT = theta11 = 0.75 Fixed
-    e_wt_vp <- 0.696; label("Power exponent of WT/75 on VP (unitless)") # Table S2: VPWT = theta12 = 0.696
-    e_mono_cl <- log(0.825); label("Log of CLMono; CL is multiplied by CLMono^-1 under elotuzumab monotherapy (unitless)") # Table S2: CLMono = exp(theta19) = 0.825, applied as (CLMono)^-Mono
-    e_combo_pom_dex_cl <- log(0.811); label("Log factor of Pd (vs Ld) co-administration on CL (unitless)") # Table S2: CLPomDex = exp(theta20) = 0.811
-    e_sexf_vc <- log(0.797); label("Log factor of female sex on VC (unitless)") # Table S2: VCSEX = exp(theta17) = 0.797
-    e_race_asian_vc <- log(0.885); label("Log factor of Asian race on VC (unitless)") # Table S2: VCRACE = exp(theta18) = 0.885
-    e_b2m_ge35_vc <- log(1.11); label("Log factor of B2M >= 3.5 mg/L (0.35 mg/dL) on VC (unitless)") # Table S2: VCB2MICG>0.35 = exp(theta36) = 1.11
-    e_mcprot_vmax <- 0.27; label("Coefficient of MCPROT on log(VMAX) (1/(g/dL))") # Table S2: VMAXMCPROT = theta23 = 0.27 (g/dL)^-1
-    e_mono_kirrev <- log(9.78); label("Log of KINTMono; KINT is multiplied by KINTMono^-1 under elotuzumab monotherapy (unitless)") # Table S2: KINTMono = exp(theta21) = 9.78, applied as (KINTMono)^-Mono
-    e_combo_pom_dex_kirrev <- log(0.487); label("Log factor of Pd (vs Ld) co-administration on KINT (unitless)") # Table S2: KINTPomDex = exp(theta22) = 0.487
+    cov_wt_cl <- 1.32; label("Power exponent of WT/75 on CL (unitless)") # Table S2: CLWT = theta9 = 1.32
+    cov_wt_vc <- 0.345; label("Power exponent of WT/75 on VC (unitless)") # Table S2: VCWT = theta10 = 0.345
+    cov_wt_q <- fixed(0.75); label("Power exponent of WT/75 on Q (unitless)") # Table S2: QWT = theta11 = 0.75 Fixed
+    cov_wt_vp <- 0.696; label("Power exponent of WT/75 on VP (unitless)") # Table S2: VPWT = theta12 = 0.696
+    cov_mono_cl <- log(0.825); label("Log of CLMono; CL is multiplied by CLMono^-1 under elotuzumab monotherapy (unitless)") # Table S2: CLMono = exp(theta19) = 0.825, applied as (CLMono)^-Mono
+    cov_combo_pom_dex_cl <- log(0.811); label("Log factor of Pd (vs Ld) co-administration on CL (unitless)") # Table S2: CLPomDex = exp(theta20) = 0.811
+    cov_sexf_vc <- log(0.797); label("Log factor of female sex on VC (unitless)") # Table S2: VCSEX = exp(theta17) = 0.797
+    cov_race_asian_vc <- log(0.885); label("Log factor of Asian race on VC (unitless)") # Table S2: VCRACE = exp(theta18) = 0.885
+    cov_b2m_ge35_vc <- log(1.11); label("Log factor of B2M >= 3.5 mg/L (0.35 mg/dL) on VC (unitless)") # Table S2: VCB2MICG>0.35 = exp(theta36) = 1.11
+    cov_mcprot_vmax <- 0.27; label("Coefficient of MCPROT on log(VMAX) (1/(g/dL))") # Table S2: VMAXMCPROT = theta23 = 0.27 (g/dL)^-1
+    cov_mono_kirrev <- log(9.78); label("Log of KINTMono; KINT is multiplied by KINTMono^-1 under elotuzumab monotherapy (unitless)") # Table S2: KINTMono = exp(theta21) = 9.78, applied as (KINTMono)^-Mono
+    cov_combo_pom_dex_kirrev <- log(0.487); label("Log factor of Pd (vs Ld) co-administration on KINT (unitless)") # Table S2: KINTPomDex = exp(theta22) = 0.487
 
     # Inter-individual variability (Supplementary Table S2); all diagonal
     # (control stream $OMEGA has no BLOCK).
@@ -183,7 +183,7 @@ Ide_2022_elotuzumab <- function() {
     etalvc ~ 0.0361 # Table S2: omega2 VC = 0.0361 (CV 19%)
     etalq ~ 0.454 # Table S2: omega2 Q = 0.454 (CV 67.4%)
     etalvp ~ 0.133 # Table S2: omega2 VP = 0.133 (CV 36.5%)
-    etalrmax ~ 0.189 # Table S2: omega2 RMAX = 0.189 (CV 43.4%)
+    etalrbase_target_peripheral1 ~ 0.189 # Table S2: omega2 RMAX = 0.189 (CV 43.4%)
     etalkirrev ~ 1.69 # Table S2: omega2 KINT = 1.69 (CV 130%)
     etalvmax ~ fixed(0.0001) # Table S2: omega2 VMAX = 0.0001, held near zero per footnote d (IMPMAP requirement)
     etalkm ~ 0.385 # Table S2: omega2 KM = 0.385 (CV 62%)
@@ -192,10 +192,10 @@ Ide_2022_elotuzumab <- function() {
     # Residual error: saturable log-scale SD (Supplementary Table S2; control
     # stream $ERROR W = (SDL-(SDL-SDH)*TY/(SD50+TY))*THETA(16)**STOTHER*EXP(ETA(9)),
     # Y = LOG(TY) + W*EPS(1), $SIGMA 1 FIXED).
-    sdl <- 2.46; label("Log-scale residual SD at low concentrations SDL (unitless)") # Table S2: SDL = theta13 = 2.46
-    sdh <- 0.0976; label("Log-scale residual SD at high concentrations SDH (unitless)") # Table S2: SDH = theta14 = 0.0976
-    sd50 <- 6.17; label("Concentration at which the residual SD is (SDL+SDH)/2, SD50 (ug/mL)") # Table S2: SD50 = theta15 = 6.17 ug/mL
-    e_phase12_sd <- 0.843; label("Multiplier on the residual SD for the phase 1/2 studies (unitless)") # Table S2: SDphase1,2 = theta16 = 0.843
+    sd_resid_low <- 2.46; label("Log-scale residual SD at low concentrations SDL (unitless)") # Table S2: SDL = theta13 = 2.46
+    sd_resid_high <- 0.0976; label("Log-scale residual SD at high concentrations SDH (unitless)") # Table S2: SDH = theta14 = 0.0976
+    conc_sd_resid_50 <- 6.17; label("Concentration at which the residual SD is (SDL+SDH)/2, SD50 (ug/mL)") # Table S2: SD50 = theta15 = 6.17 ug/mL
+    cov_phase12_sd <- 0.843; label("Multiplier on the residual SD for the phase 1/2 studies (unitless)") # Table S2: SDphase1,2 = theta16 = 0.843
   })
 
   model({
@@ -206,13 +206,13 @@ Ide_2022_elotuzumab <- function() {
     B2M_GE35 <- B2M >= 3.5 # control stream B2MICG.GE.0.35 (mg/dL) = 3.5 mg/L
 
     # ---- Individual parameters (control stream MU_1..MU_8) ---------------
-    cl <- exp(lcl + etalcl + e_wt_cl * log(WT / 75) - e_mono_cl * mono + e_combo_pom_dex_cl * COMBO_POM_DEX)
-    vc <- exp(lvc + etalvc + e_wt_vc * log(WT / 75) + e_sexf_vc * SEXF + e_race_asian_vc * RACE_ASIAN + e_b2m_ge35_vc * B2M_GE35)
-    q <- exp(lq + etalq + e_wt_q * log(WT / 75))
-    vp <- exp(lvp + etalvp + e_wt_vp * log(WT / 75))
-    rmax <- exp(lrmax + etalrmax)
-    kirrev <- exp(lkirrev + etalkirrev - e_mono_kirrev * mono + e_combo_pom_dex_kirrev * COMBO_POM_DEX)
-    vmax <- exp(lvmax + etalvmax) * exp(e_mcprot_vmax * MCPROT)
+    cl <- exp(lcl + etalcl + cov_wt_cl * log(WT / 75) - cov_mono_cl * mono + cov_combo_pom_dex_cl * COMBO_POM_DEX)
+    vc <- exp(lvc + etalvc + cov_wt_vc * log(WT / 75) + cov_sexf_vc * SEXF + cov_race_asian_vc * RACE_ASIAN + cov_b2m_ge35_vc * B2M_GE35)
+    q <- exp(lq + etalq + cov_wt_q * log(WT / 75))
+    vp <- exp(lvp + etalvp + cov_wt_vp * log(WT / 75))
+    rbase_target_peripheral1 <- exp(lrbase_target_peripheral1 + etalrbase_target_peripheral1)
+    kirrev <- exp(lkirrev + etalkirrev - cov_mono_kirrev * mono + cov_combo_pom_dex_kirrev * COMBO_POM_DEX)
+    vmax <- exp(lvmax + etalvmax) * exp(cov_mcprot_vmax * MCPROT)
     km <- exp(lkm + etalkm)
 
     kel <- cl / vc
@@ -227,11 +227,11 @@ Ide_2022_elotuzumab <- function() {
     d/dt(central) <- -k12 * central + k21 * peripheral1 - kel * central - vmax * central / (Cc + km)
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1 - kirrev * peripheral1 * target
     d/dt(target) <- -kirrev * peripheral1 / vp * target
-    target(0) <- rmax # control stream A_0(3) = RMAX
+    target(0) <- rbase_target_peripheral1 # control stream A_0(3) = RMAX
 
     # ---- Residual error (control stream $ERROR) --------------------------
     # Y = log(Cc) + W * EPS with EPS ~ N(0, 1) is lnorm(W) on Cc.
-    W <- (sdl - (sdl - sdh) * Cc / (sd50 + Cc)) * e_phase12_sd^(1 - STUDY_PHASE3) * exp(etaruv)
+    W <- (sd_resid_low - (sd_resid_low - sd_resid_high) * Cc / (conc_sd_resid_50 + Cc)) * cov_phase12_sd^(1 - STUDY_PHASE3) * exp(etaruv)
     Cc ~ lnorm(W)
   })
 }

@@ -20,7 +20,7 @@ Zheng_2012_cocaine <- function() {
   # starts at 0). This is how the paper parameterises every simulation
   # (Table 1 uses x1(0) = 1, 5, 50, 100, 200 uM; the base-case fit uses
   # x1(0) = 3.1e-3 uM from ~11 ug [11C]cocaine divided by Vp).
-  paper_specific_parameters <- c("conc_enz", "lkbp", "lkpb")
+  paper_specific_parameters <- c("conc_enz")
   units <- list(time = "min", dosing = "uM", concentration = "uM")
 
   # Cocaine enters the plasma (central) compartment as an initial concentration.
@@ -72,21 +72,21 @@ Zheng_2012_cocaine <- function() {
     # quantities; the model has no IIV, so these are typical-value point fits.
     lvc <- log(11.89); label("Effective plasma (central) volume Vp (L)") # Results: Vp = 11.89 L (fitted)
     lv_brain_striatum <- log(0.3292); label("Effective brain (striatum) volume Vb (L)") # Results: Vb = 0.3292 L (fitted)
-    lkpb <- log(0.01898); label("Cocaine diffusion rate constant, plasma to brain (1/min)") # Results: Kpb = 0.01898 /min (fitted)
-    lkbp <- log(0.01780); label("Cocaine diffusion rate constant, brain to plasma (1/min)") # Results: Kbp = 0.01780 /min (fitted)
+    lk_central_brain_striatum <- log(0.01898); label("Cocaine diffusion rate constant, plasma to brain (1/min)") # Results: Kpb = 0.01898 /min (fitted)
+    lk_brain_striatum_central <- log(0.01780); label("Cocaine diffusion rate constant, brain to plasma (1/min)") # Results: Kbp = 0.01780 /min (fitted)
   })
   model({
     vc <- exp(lvc)
     v_brain_striatum <- exp(lv_brain_striatum)
-    kpb <- exp(lkpb)
-    kbp <- exp(lkbp)
+    k_central_brain_striatum <- exp(lk_central_brain_striatum)
+    k_brain_striatum_central <- exp(lk_brain_striatum_central)
     # Maximum enzymatic velocity Vmax = kcat * [E] (uM/min); Methods.
     vmax <- kcat * conc_enz
     # Eq. 1: plasma cocaine, with Michaelis-Menten BChE elimination.
-    d/dt(central) <- -(vmax / (km + central) + kpb) * central + kbp * brain_striatum
+    d/dt(central) <- -(vmax / (km + central) + k_central_brain_striatum) * central + k_brain_striatum_central * brain_striatum
     # Eq. 2: brain (striatum) cocaine; the Vp/Vb factor converts the plasma
     # diffusive flux into the (smaller) brain volume.
-    d/dt(brain_striatum) <- (vc / v_brain_striatum) * (kpb * central - kbp * brain_striatum)
+    d/dt(brain_striatum) <- (vc / v_brain_striatum) * (k_central_brain_striatum * central - k_brain_striatum_central * brain_striatum)
     Cc <- central # plasma cocaine concentration (uM)
     Cbrain_striatum <- brain_striatum # brain (striatum) cocaine concentration (uM)
   })

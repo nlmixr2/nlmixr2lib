@@ -68,7 +68,7 @@ Final column unless otherwise noted.
 | `lvp`  (V2)         | `log(2.09)` L      | Table 1 Final: V2 = 2.09 L (RSE 8.37%) |
 | `lka`  (ka)         | `log(0.162)` /day  | Table 1 Final: ka = 0.162 day^-1 (RSE 16.5%) |
 | `lfdepot` (F)       | `log(0.756)`       | Table 1 Final: F  = 75.6% (RSE 4.81%); supplement PD `$PK` hard-codes F1 = 0.756 |
-| `lendo` (endogenous anti-IL-6) | `log(0.0741)` ug/mL | Table 1 Final: endogenous anti-IL-6 = 0.0741 ug/mL (RSE 6.94%); Methods p.6: "additive term in the error model" |
+| `lrbase_anti_il6_endogenous` (endogenous anti-IL-6) | `log(0.0741)` ug/mL | Table 1 Final: endogenous anti-IL-6 = 0.0741 ug/mL (RSE 6.94%); Methods p.6: "additive term in the error model" |
 | `le0`  (baseline CRP) | `log(3.32)` ug/mL | Table 1 Final: baseline CRP = 3.32 ug/mL (RSE 15.3%) |
 | `emax` (Imax)       | `fixed(0.99)`      | Table 1 (all columns) reports Emax = 0.99 (fixed); supplement `$ERROR` hard-codes 0.99 |
 | `lec50` (EC50)      | `log(0.415)` ug/mL | Table 1 Final: EC50 = 0.415 ug/mL (RSE 23.4%) |
@@ -359,7 +359,7 @@ properties are visible in the PKNCA summary table above.
   intercept added to the observed PK.** Kretsos 2014 Methods p.6 says
   "The effect of endogenous anti-IL-6 levels was included as an additive
   term in the error model." The model file encodes this as a structural
-  per-subject parameter `endo` with IIV (CV% = 32.7%; Table 1) that is
+  per-subject parameter `rbase_anti_il6_endogenous` with IIV (CV% = 32.7%; Table 1) that is
   *added* to the model-predicted plasma concentration at the
   observation step (`Cc = ccent + endo`). The effect compartment that
   drives the PD is driven by `ccent` (model-only OKZ), not by `Cc`,

@@ -24,7 +24,7 @@ Fattinger_1991_quinidine <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Estimated from serum creatinine via the modified Cockcroft-Gault equation reported on page 281: CLcr = (150 - age) * Body weight / Scr, with +10% for males and -10% for females (Dettli 1983). Used as a linear effect on the renal-clearance arm of total apparent CL: CL_renal = e_crcl_cl_renal * CRCL (L/h per mL/min). Source column 'CLcr' renamed to canonical 'CRCL' on input. The published cohort had median CRCL 62.5 mL/min (range 17 to >100 mL/min, page 281).",
+      notes = "Estimated from serum creatinine via the modified Cockcroft-Gault equation reported on page 281: CLcr = (150 - age) * Body weight / Scr, with +10% for males and -10% for females (Dettli 1983). Used as a linear effect on the renal-clearance arm of total apparent CL: CL_renal = cov_crcl_cl_renal * CRCL (L/h per mL/min). Source column 'CLcr' renamed to canonical 'CRCL' on input. The published cohort had median CRCL 62.5 mL/min (range 17 to >100 mL/min, page 281).",
       source_name = "CLcr"
     ),
     DIS_HF_OR_LF_SEV = list(
@@ -63,6 +63,8 @@ Fattinger_1991_quinidine <- function() {
     notes = "Demographics from Methods 'Study population' page 280-281. The model was fit by NONMEM using a stepwise covariate-selection procedure (Methods page 281). Bioavailability of oral quinidine sulphate was assumed to be 100% per the abstract item 3 (so CL and V in this file are apparent CL/F and V/F at the quinidine-sulphate reference). External validation in a separate cohort of 30 consecutive patients (median CrCl 48.7 mL/min, range 19.5 to >100 mL/min, no severe HF/LF) showed 28/30 measured concentrations within the 90% prediction interval (page 282)."
   )
 
+  paper_specific_parameters <- c("cov_dis_hf_or_lf_sev_cl_nonren", "ldur_qs", "ldur_qbs")
+
   ini({
     # Final population PK parameters from Table 1 of Fattinger 1991 (page
     # 282). Interindividual variability is reported as coefficient of
@@ -70,22 +72,20 @@ Fattinger_1991_quinidine <- function() {
     # per the lognormal IIV convention. Residual error is reported as 22%
     # CV with the paper stating "A log-additive error distribution was
     # assumed for description of the interindividual variability ... and
-    # of the intraindividual variability" (page 281), which is a log-
-    # normal proportional residual error in linear space (mapped to
-    # nlmixr2's propSd).
+    # of the intraindividual variability" (page 281).
 
     # Renal-clearance arm: proportionality between creatinine clearance and
     # apparent renal clearance of quinidine, in (L/h) per (mL/min).
     # Encoded as a linear-additive covariate effect with the typical value
     # of an intercept-free renal-clearance arm.
-    e_crcl_cl_renal <- log(0.0566); label("Log proportionality constant of CRCL on apparent renal CL of quinidine (L/h/(mL/min))")  # Table 1 'CL_renal' = 0.0566 L/h per mL/min, s.e. 0.0242
+    cov_crcl_cl_renal <- log(0.0566); label("Log proportionality constant of CRCL on apparent renal CL of quinidine (L/h/(mL/min))")  # Table 1 'CL_renal' = 0.0566 L/h per mL/min, s.e. 0.0242
 
     # Non-renal clearance arm in patients without severe heart or liver
     # failure. The Table 1 effect of severe HF or LF is encoded as a
     # log-multiplicative covariate effect that reduces this value by a
     # factor of 0.5397 (= 6.8 / 12.6) when DIS_HF_OR_LF_SEV = 1.
     lcl_nonrenal            <- log(12.6); label("Apparent non-renal clearance in patients without severe HF/LF (L/h)")            # Table 1 'CL_nonrenal for patients without severe HF and LF' = 12.6 L/h, s.e. 1.8
-    e_dis_hf_or_lf_sev_cl_nonren <- log(6.8 / 12.6); label("Log-multiplicative effect of severe HF or LF on apparent non-renal CL (unitless)")  # Derived from Table 1 'CL_nonrenal for patients with severe HF or LF' / 'CL_nonrenal for patients without severe HF/LF' = 6.8 / 12.6 = 0.5397
+    cov_dis_hf_or_lf_sev_cl_nonren <- log(6.8 / 12.6); label("Log-multiplicative effect of severe HF or LF on apparent non-renal CL (unitless)")  # Derived from Table 1 'CL_nonrenal for patients with severe HF or LF' / 'CL_nonrenal for patients without severe HF/LF' = 6.8 / 12.6 = 0.5397
 
     # Central volume of distribution.
     lvc <- log(161); label("Apparent central volume of distribution V1 (L)")  # Table 1 'V1' = 161 L, s.e. 14
@@ -120,12 +120,9 @@ Fattinger_1991_quinidine <- function() {
     etalvc     ~ log(1 + 0.756^2)   # Table 1 IIV on V1        = 75.6% CV, s.e. 53%
     etaldur_qs ~ log(1 + 0.494^2)   # Table 1 IIV on t_max,QS  = 49.4% CV, s.e. 65%
 
-    # Proportional residual error (linear-space CV; the paper's "log-
-    # additive error distribution" -- Methods page 281 -- maps to
-    # nlmixr2's propSd because additive on log-scale is proportional on
-    # linear scale at the small-CV limit and is conventionally encoded
-    # as propSd in linear-space proportional residuals).
-    propSd <- 0.22; label("Proportional residual error (fraction)")  # Table 1 'sigma' = 22% CV, s.e. 39%
+    # Fattinger 1991 page 281: "log-additive error distribution" for the
+    # intraindividual variability.
+    expSd <- 0.22; label("Residual SD on the log scale (unitless)")  # Table 1 'sigma' = 22% CV, s.e. 39%
   })
 
   model({
@@ -134,8 +131,8 @@ Fattinger_1991_quinidine <- function() {
     # (renal + non-renal) typical clearance, matching the paper's
     # NONMEM parameterisation in which a log-additive eta is attached
     # to total CL.
-    cl_renal_tv  <- exp(e_crcl_cl_renal) * CRCL
-    cl_nonren_tv <- exp(lcl_nonrenal + e_dis_hf_or_lf_sev_cl_nonren * DIS_HF_OR_LF_SEV)
+    cl_renal_tv  <- exp(cov_crcl_cl_renal) * CRCL
+    cl_nonren_tv <- exp(lcl_nonrenal + cov_dis_hf_or_lf_sev_cl_nonren * DIS_HF_OR_LF_SEV)
     cl <- (cl_renal_tv + cl_nonren_tv) * exp(etalcl)
 
     # Central and peripheral volumes; inter-compartmental clearance.
@@ -174,6 +171,6 @@ Fattinger_1991_quinidine <- function() {
     # the f(central) term then captures only the formulation-driven
     # relative absorption difference.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

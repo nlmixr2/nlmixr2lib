@@ -89,8 +89,8 @@ Kong_2025_rosuvastatin <- function() {
     lvp <- log(2740); label("Apparent peripheral volume Vp/F (L)") # Table 3 RSV Vp/F 2,740 (RSE 22.5%)
     lq <- log(48.6); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 3 RSV Q/F 48.6 (RSE 11.7%)
 
-    e_gut_clostridium_xivb_pct_cl <- -3.26; label("Exponent of exp(Clos)/1.08 on CL/F (unitless)") # Table 3 'Clos on CL/F' -3.26 (RSE 54.3%); Eq. 4
-    e_alb_vc <- -6.42; label("Power exponent of ALB/44 on Vc/F (unitless)") # Table 3 'ALB on Vc/F' -6.42 (RSE 24.3%); functional form not printed
+    cov_gut_clostridium_xivb_pct_cl <- -3.26; label("Exponent of exp(Clos)/1.08 on CL/F (unitless)") # Table 3 'Clos on CL/F' -3.26 (RSE 54.3%); Eq. 4
+    cov_alb_vc <- -6.42; label("Power exponent of ALB/44 on Vc/F (unitless)") # Table 3 'ALB on Vc/F' -6.42 (RSE 24.3%); functional form not printed
 
     etalcl ~ log(1 + 0.508^2) # Table 3 RSV CL/F IIV 50.8% (RSE 30.4%); omega^2 = log(1 + CV^2)
     etalvc ~ log(1 + 0.224^2) # Table 3 RSV Vc/F IIV 22.4% (RSE 59.4%); omega^2 = log(1 + CV^2)
@@ -99,9 +99,9 @@ Kong_2025_rosuvastatin <- function() {
   })
   model({
     # Eq. 4: CL/F = TVCL x e^eta x (e^Clos / 1.08)^theta_Clos
-    clos_cl <- (exp(GUT_CLOSTRIDIUM_XIVB_PCT) / 1.08)^e_gut_clostridium_xivb_pct_cl
+    clos_cl <- (exp(GUT_CLOSTRIDIUM_XIVB_PCT) / 1.08)^cov_gut_clostridium_xivb_pct_cl
     # ALB on Vc/F: power form centred on the rounded pooled mean 44 g/L
-    alb_vc <- (ALB / 44)^e_alb_vc
+    alb_vc <- (ALB / 44)^cov_alb_vc
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * clos_cl

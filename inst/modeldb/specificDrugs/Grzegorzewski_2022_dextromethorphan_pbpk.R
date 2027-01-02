@@ -331,12 +331,35 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "f_shunting_forearm",
+    "mr_dxm",
+    "ftissue_dxm",
+    "ftissue_dxo",
+    "ftissue_dxoglu",
+    "f_dxm_abs",
+    "gu_cyp3a4_vmax",
+    "gu_cyp3a4_km",
+    "lvmax2d6",
+    "lkm2d6",
+    "cyp2d6_lambda1",
+    "lvmax3a4",
+    "lkm3a4",
+    "li_ugt_vmax",
+    "li_ugt_km",
+    "kex_dxm",
+    "kex_dxo",
+    "kex_dxoglu",
+    "ti_dxm",
+    "kdissolution_dextromethorphan"
+  )
+
   ini({
     # ============ Reference physiology (Table 2; SBML archive) ============
     # The whole-body circulation ODEs are not printed in the paper; they and
     # the physiological constants Table 2 omits were taken from the cited
     # model archive (Zenodo 7025683, dextromethorphan_body_flat.xml).
-    cobw <- fixed(1.548); label("Cardiac output per body weight (mL/s/kg)")  # Table 2 COBW
+    q_cardiac_output_per_wt <- fixed(1.548); label("Cardiac output per body weight (mL/s/kg)")  # Table 2 COBW
     hct <- fixed(0.51); label("Hematocrit (fraction)")  # Table 2 HCT, upper range male
     fblood <- fixed(0.02); label("Blood fraction of organ volume (unitless)")  # SBML Fblood
 
@@ -388,7 +411,7 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
     # header reads 1/hr while a 0.0217/hr dissolution gives a >24 h Tmax that
     # contradicts the 1-2 h Tmax of every oral panel in Figures 3-4. Treating
     # the rate as 0.0217/min reproduces those figures. See the vignette Errata.
-    ka_dis_dxm <- fixed(1.30434782608696); label("Dissolution + stomach passage rate, dextromethorphan (1/h)")  # Table 2 Ka_dis_dxm 0.0217 reinterpreted as 1/min = 1.304/hr
+    kdissolution_dextromethorphan <- fixed(1.30434782608696); label("Dissolution + stomach passage rate, dextromethorphan (1/h)")  # Table 2 Ka_dis_dxm 0.0217 reinterpreted as 1/min = 1.304/hr
     ka_abs_dxm <- fixed(3.42854395495006); label("Intestinal absorption rate, dextromethorphan (1/h)")  # Table 2 GU__Ka_abs_dxm (fitted)
     f_dxm_abs <- fixed(0.55); label("Fraction of dissolved dextromethorphan absorbed (unitless)")  # Table 2 GU__F_dxm = 0.55 (Schadel 1995)
 
@@ -481,7 +504,7 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
     vfo_plasma <- 1 * fblood * (1 - hct)
 
     # ============ Blood flows (L/min) ============
-    co <- WT * cobw
+    co <- WT * q_cardiac_output_per_wt
     qc <- (co / 1000) * 60
     fqre <- 1 - (fq_kidney + fq_hepatic_vein + fq_forearm)
 
@@ -498,7 +521,7 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
 
     # ============ Absorption (oral), SBML intestine model ============
     vgulumen <- 1
-    dissolution <- (ka_dis_dxm / 60) * depot / mr_dxm
+    dissolution <- (kdissolution_dextromethorphan / 60) * depot / mr_dxm
     absorption <- (vgu_tissue * ka_abs_dxm / 60) * gut_lumen
 
     # ============ Intravenous input ============

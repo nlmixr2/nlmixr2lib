@@ -67,11 +67,11 @@ patient developed detectable antibodies to infliximab during induction.
 | `lcl` | log(0.252) L/day | Table 3 Theta2 |
 | `lvp` | log(2.11) L | Table 3 Theta3 |
 | `lq` | log(1.41) L/day | Table 3 Theta4 |
-| `e_alb_cl` | -1.73 | Table 3 Theta5; footnote CL equation |
-| `e_alb_vp` | -1.86 | Table 3 Theta6; footnote Vp equation |
-| `e_alb_vc` | -0.906 | Table 3 Theta7; footnote VC equation |
-| `e_wt_cl`, `e_wt_q` | 0.75, fixed | Table 3 footnote equations |
-| `e_wt_vc`, `e_wt_vp` | 1, fixed | Table 3 footnote equations |
+| `cov_alb_cl` | -1.73 | Table 3 Theta5; footnote CL equation |
+| `cov_alb_vp` | -1.86 | Table 3 Theta6; footnote Vp equation |
+| `cov_alb_vc` | -0.906 | Table 3 Theta7; footnote VC equation |
+| `cov_wt_cl`, `cov_wt_q` | 0.75, fixed | Table 3 footnote equations |
+| `cov_wt_vc`, `cov_wt_vp` | 1, fixed | Table 3 footnote equations |
 | Reference covariates | WT 51.2 kg, albumin 4.2 g/dL | Table 3 footnote equations |
 | `etalcl` | log(1 + 0.454^2) = 0.18742 | Table 3 IIV on CL 45.4% |
 | `etalvc` | log(1 + 0.216^2) = 0.04560 | Table 3 IIV on VC 21.6% |

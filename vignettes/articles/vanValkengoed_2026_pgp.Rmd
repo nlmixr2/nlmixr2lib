@@ -61,8 +61,8 @@ default `ini()` values are amprenavir's.
 
 | Equation / parameter | Value (amprenavir default) | Source location |
 |----------------------|------|-----------------|
-| `k1` (kon) | 1e8 1/M/s | Table 2, amprenavir |
-| `k2` (koff) | 7e4 1/s | Table 2, amprenavir |
+| `kon_pgp` (kon) | 1e8 1/M/s | Table 2, amprenavir |
+| `koff_pgp` (koff) | 7e4 1/s | Table 2, amprenavir |
 | `ke` | 30 1/s | Table 2, amprenavir |
 | `PAC` | 350 nm/s | Table 2, amprenavir |
 | `PBC` | 420 nm/s | Table 2, amprenavir |
@@ -75,7 +75,7 @@ default `ini()` values are amprenavir's.
 | `VB` | 1.5e-3 dm^3 | Table 1 |
 | `VC` | 1e-6 dm^3 | Table 1 |
 | `VIL` | 1e-9 dm^3 | Table 1 |
-| `kv` | 1e-6 1/s | Table 1 (amprenavir, negligible loss) |
+| `kloss_unexplained` | 1e-6 1/s | Table 1 (amprenavir, negligible loss) |
 | `Dose` = CAC(0) | 1e-6 mol/L (1 uM) | "Determining the EAR for P-gp substrates" |
 | `Cpgptot` = CPgp,free(0) | 1e-3 mol/L (1000 uM) | reference 100% P-gp expression |
 | d/dt(apical) | n/a | Equation 6 |
@@ -105,7 +105,7 @@ here as parameter overrides.
 
 ```{r substrates}
 substrates <- tibble::tribble(
-  ~drug,          ~k1,  ~k2,   ~k_efflux_pgp,  ~pac, ~pbc, ~kao, ~kbo, ~kil,
+  ~drug,          ~kon_pgp,  ~koff_pgp,   ~k_efflux_pgp,  ~perm_apical_cytoplasm, ~perm_basolateral_cytoplasm, ~kp_apical_outer_leaflet, ~kp_basolateral_outer_leaflet, ~kp_inner_leaflet,
   "amprenavir",   1e8,  7e4,   30,   350,  420,  150,  200,  100,
   "digoxin",      1e8,  3e4,   3,    40,   50,   100,  100,  100,
   "ketoconazole", 1e8,  3e4,   0.2,  730,  680,  400,  400,  1000,
@@ -132,9 +132,9 @@ tend <- 21600 # seconds (6 h), per the paper
 efflux_cum <- function(drug, pgp_pct, dose_uM = 1, ref_uM = 1000) {
   p <- substrates |> dplyr::filter(drug == !!drug)
   pars <- c(
-    k1 = p$k1, k2 = p$k2, k_efflux_pgp = p$k_efflux_pgp, pac = p$pac, pbc = p$pbc,
-    kao = p$kao, kbo = p$kbo, kil = p$kil,
-    dose = dose_uM * 1e-6, cpgptot = ref_uM * 1e-6 * pgp_pct / 100
+    kon_pgp = p$kon_pgp, koff_pgp = p$koff_pgp, k_efflux_pgp = p$k_efflux_pgp, perm_apical_cytoplasm = p$perm_apical_cytoplasm, perm_basolateral_cytoplasm = p$perm_basolateral_cytoplasm,
+    kp_apical_outer_leaflet = p$kp_apical_outer_leaflet, kp_basolateral_outer_leaflet = p$kp_basolateral_outer_leaflet, kp_inner_leaflet = p$kp_inner_leaflet,
+    apical0 = dose_uM * 1e-6, cpgp_total = ref_uM * 1e-6 * pgp_pct / 100
   )
   s <- rxode2::rxSolve(
     mod, params = pars, events = rxode2::et(time = c(0, tend)),
@@ -160,16 +160,16 @@ structural invariant.
 ```{r conservation}
 p <- substrates |> dplyr::filter(drug == "amprenavir")
 pars <- c(
-  k1 = p$k1, k2 = p$k2, k_efflux_pgp = p$k_efflux_pgp, pac = p$pac, pbc = p$pbc,
-  kao = p$kao, kbo = p$kbo, kil = p$kil, dose = 1e-6, cpgptot = 1e-3
+  kon_pgp = p$kon_pgp, koff_pgp = p$koff_pgp, k_efflux_pgp = p$k_efflux_pgp, perm_apical_cytoplasm = p$perm_apical_cytoplasm, perm_basolateral_cytoplasm = p$perm_basolateral_cytoplasm,
+  kp_apical_outer_leaflet = p$kp_apical_outer_leaflet, kp_basolateral_outer_leaflet = p$kp_basolateral_outer_leaflet, kp_inner_leaflet = p$kp_inner_leaflet, apical0 = 1e-6, cpgp_total = 1e-3
 )
 s <- rxode2::rxSolve(
   mod, params = pars,
   events = rxode2::et(seq(0, tend, length.out = 200)),
   atol = 1e-12, rtol = 1e-10, method = "lsoda"
 )
-pgp_total <- s$pgp_free + s$pgp_bound
-rel_err <- max(abs(pgp_total - pars[["cpgptot"]]) / pars[["cpgptot"]])
+pgp_total <- s$pgp_unbound + s$pgp_bound
+rel_err <- max(abs(pgp_total - pars[["cpgp_total"]]) / pars[["cpgp_total"]])
 cat(sprintf("Max relative deviation of (free + bound) P-gp from Cpgptot: %.2e\n", rel_err))
 # Pure numerical error against an exact conservation law -> a tight bound is
 # correct here (the two sides share the same drawn parameters).
@@ -285,7 +285,7 @@ rEAR50%, reproducing the correlation reported in the paper's Figure 4C.
 
 ```{r efficiency}
 sim |>
-  dplyr::mutate(koff_ke = k2 / k_efflux_pgp, rEAR50 = round(rEAR50_sim, 1)) |>
+  dplyr::mutate(koff_ke = koff_pgp / k_efflux_pgp, rEAR50 = round(rEAR50_sim, 1)) |>
   dplyr::arrange(koff_ke) |>
   dplyr::select(drug, koff_ke, rEAR50) |>
   dplyr::rename(
@@ -317,7 +317,7 @@ vinblastine) goes with a non-linear EAR (rEAR50% near 95%), while high `koff/ke`
   exactly.
 - The default `ini()` carries amprenavir's drug parameters (the first substrate
   in Table 2, and the drug Tran et al. used to set the negligible-loss rate
-  `kv`). The six other substrates are reproduced in this article as parameter
+  `kloss_unexplained`). The six other substrates are reproduced in this article as parameter
   overrides, exactly as the paper does with a single kinetic model.
 - The "dose" is an initial apical concentration set as a model initial condition
   (`apical(0) <- Dose`), not an event-table dose, matching Equations 14-18.

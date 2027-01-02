@@ -3,5 +3,42 @@ names:
 type: paper-named-param
 role: Log-transformed counterpart of `kact` for use in `ini`.
 example_models: Hien_2017_cipargamin.R
+former_names:
+- name: lkakt
+  now: lkact_akt
+  models: 1
+  step: short-names
+- name: lkerk
+  now: lkact_erk
+  models: 1
+  step: short-names
+- name: lkmek
+  now: lkact_mek
+  models: 1
+  step: short-names
+- name: lkraf
+  now: lkact_raf
+  models: 1
+  step: short-names
+- name: lomegahat
+  now: lkact_effector_virus
+  models: 1
+  step: incoming-models
+- name: lp_immune
+  now: lkact_immune
+  models: 1
+  step: incoming-models
+- name: lbetab
+  now: lkact_macrophage_antigen_binding
+  models: 1
+  step: greek-fused
+- name: lbetac
+  now: lkact_macrophage_cd40_contact
+  models: 1
+  step: greek-fused
+- name: lbetak
+  now: lkact_macrophage_damps
+  models: 1
+  step: greek-fused
 gloss: canonical log-transformed activation-rate parameter
 section: Paper-named mechanistic parameters

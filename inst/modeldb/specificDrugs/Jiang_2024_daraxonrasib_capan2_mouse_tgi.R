@@ -111,7 +111,7 @@ Jiang_2024_daraxonrasib_capan2_mouse_tgi <- function() {
 
     ltumor_exp_growth <- fixed(log(2.61935338562544e-3)); label("Exponential-phase tumour growth rate lambda0 (1/h)") # Supplementary Table, Capan-2 PK-Efficacy: lambda0 = 2.619e-3 1/h, Fixed (vehicle fit)
     ltumor_lin_growth <- fixed(log(3.9089824)); label("Linear-phase tumour growth rate lambda1 (mm^3/h)") # Supplementary Table, Capan-2 PK-Efficacy: lambda1 = 3.909 mm3/h, Fixed (vehicle fit)
-    psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Supplementary Table, Capan-2 PK-Efficacy: Psi = 20, Fixed
+    pow_growth_switch <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Supplementary Table, Capan-2 PK-Efficacy: Psi = 20, Fixed
     ldrug_slope <- log(1.61088512288949e-5); label("Drug potency k2 on the whole-blood concentration (L/(h*nmol))") # Supplementary Table, Capan-2 PK-Efficacy: K2 = 1.611e-5, 'Reported for 10 mg/kg level'
     ldamage_transit <- log(0.113946841514348); label("Damaged-cell transit rate constant k1 (1/h)") # Supplementary Table, Capan-2 PK-Efficacy: K1 = 0.1139 1/h, 10 mg/kg level
   })
@@ -137,7 +137,7 @@ Jiang_2024_daraxonrasib_capan2_mouse_tgi <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
     d/dt(cycling_cells) <- tumorExpGrowth * cycling_cells /
-      (1 + (tumor_vol * tumorExpGrowth / tumorLinGrowth)^psi)^(1 / psi) -
+      (1 + (tumor_vol * tumorExpGrowth / tumorLinGrowth)^pow_growth_switch)^(1 / pow_growth_switch) -
       drugSlope * Cc * cycling_cells
     d/dt(damaged_cells1) <- drugSlope * Cc * cycling_cells - damageTransit * damaged_cells1
     d/dt(damaged_cells2) <- damageTransit * (damaged_cells1 - damaged_cells2)

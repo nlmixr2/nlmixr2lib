@@ -62,8 +62,8 @@ The same information is available programmatically via
 | `lvc` (V1 at 68 kg) | log(3.31 L) | Table S1, 'Parameter for V1 (L)' |
 | `lq` | log(0.0269 L/h) | Table S1, 'Inter-compartmental clearance (L/hr)' |
 | `lvp` | log(1.23 L) | Table S1, 'Peripheral volume of distribution; V2 (L)' |
-| `e_wt_cl` | 0.487 | Table S1 and footnote a |
-| `e_wt_vc` | 0.572 | Table S1 and footnote b |
+| `cov_wt_cl` | 0.487 | Table S1 and footnote a |
+| `cov_wt_vc` | 0.572 | Table S1 and footnote b |
 | `cl_time_max` (Emax) | -0.418 | Table S1, 'Maximum change in CL; Emax' |
 | `lcl_t50` (T50) | log(647 h) | Table S1, 'Time to half-maximal change in CL; T50 (hr)' |
 | `lcl_time_hill` | log(1.67) | Table S1, 'Hill coefficient' |

@@ -30,6 +30,15 @@ source_aliases:
     the model treats the modalities as a single binary covariate without distinguishing
     them.'
   from: bullet
+- alias: CVVH
+  note: '`CVVH` -- control-stream column in `Diepstraten_2023_nadroparin.R` (`IF (CVVH.GT.0)
+    DIAL=1`). All 12 RRT patients in Diepstraten 2023 were on purely diffusive continuous
+    venovenous hemodialysis (CVVHD; Ultraflux AV1000S high-flux filter, dialysate flow
+    2000 mL/h, regional citrate anticoagulation); the paper carries a single CVVHD-vs-none
+    indicator and no modality-specific parameter, so the general continuous-RRT status
+    applies. The indicator selects a fixed CVVHD clearance (49.5 mL/min, no IIV) in
+    place of the eGFR-driven clearance.'
+  from: bullet
 example_models:
 - Shekar_2014_meropenem.R
 - Wi_2017_teicoplanin.R
@@ -39,6 +48,7 @@ example_models:
 - Xu_2024_polymyxinB.R
 - Lei_2026_meropenem.R
 - Wang_2021_meropenem.R
+- Diepstraten_2023_nadroparin.R
 notes: Distinct from `RRT_HEMODIAL_STATUS` (intermittent hemodialysis IHD only) and
   from `RRT_HEMODIAL_ACTIVE` (per-time-point session gate in within-subject time-varying
   dialysis-clearance models such as Liesenfeld 2013 dabigatran). Anticipated as a

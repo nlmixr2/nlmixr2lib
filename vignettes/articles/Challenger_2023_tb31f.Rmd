@@ -85,17 +85,17 @@ clearance terms by age. That simulated population is not the fitted one.
 | `lka` | log(0.0128) 1/h | PK `$THETA(6)`; Supplementary Table 1 (0.013) |
 | `lvp2` | log(1.47) L | PK `$THETA(7)`; Supplementary Table 1 |
 | `lq2` | log(0.0078) L/h | PK `$THETA(8)`; Supplementary Table 1 |
-| `e_wt_vc_vp` | 1 (fixed) | PK `$PK` `WTV = (WT/70)**1`; Supplementary Methods |
-| `e_wt_cl_q_agege5` | 0.75 (fixed) | PK `$PK` `WTCL = (WT/70)**0.75`; Supplementary Methods (from 5 years) |
-| `e_wt_cl_q_age2to5` | 0.9 (fixed) | Supplementary Methods (2 to 5 years) |
-| `e_wt_cl_q_agelt2` | 1.0 (fixed) | Supplementary Methods (6 months to 2 years) |
+| `cov_wt_vc_vp` | 1 (fixed) | PK `$PK` `WTV = (WT/70)**1`; Supplementary Methods |
+| `cov_wt_cl_q_agege5` | 0.75 (fixed) | PK `$PK` `WTCL = (WT/70)**0.75`; Supplementary Methods (from 5 years) |
+| `cov_wt_cl_q_age2to5` | 0.9 (fixed) | Supplementary Methods (2 to 5 years) |
+| `cov_wt_cl_q_agelt2` | 1.0 (fixed) | Supplementary Methods (6 months to 2 years) |
 | `etalcl + etalvc` | 0.0863, 0.0797, 0.117 | PK `$OMEGA BLOCK(2)`; Supplementary Table 1 (30.0% CV, 35.2% CV, correlation 79%) |
 | `propSd` | sqrt(0.0337) = 0.1836 | PK `$SIGMA`; Supplementary Table 1 (18.5%) |
 | TRA = C^N / (C^N + IC50^N) | -- | Supplementary Methods equation; Figure 1C; PD `$PRED` (`EMAX = 1`) |
 | `lic50` | log(2.18) mg/L | PD `$THETA(1)`; Supplementary Table 1 |
 | `hill` | 3.05 | PD `$THETA(2)`; Supplementary Table 1 |
 | `lrbase` | log(22.2) oocysts | PD `$THETA(3)`; Supplementary Table 1 |
-| `lovdp` | log(0.445) | PD `$THETA(4)`; Supplementary Table 1 |
+| `loverdispersion` | log(0.445) | PD `$THETA(4)`; Supplementary Table 1 |
 | `etalrbase` | 0.618 | PD `$OMEGA`; Supplementary Table 1 (92.5% CV) |
 | Mean count `lambda = rbase * (1 - TRA)`, negative binomial with size `1/ovdp` | -- | Supplementary Methods; PD `$PRED` (`LAMB`, `LTRM1`, `LTRM2`) |
 
@@ -316,10 +316,10 @@ The likelihood that rxode2 and nlmixr2 use for this endpoint is checked first
 against R's `dnbinom()` with that non-integer size:
 
 ```{r oocyst-llik}
-ovdp <- exp(ui_pd$iniDf$est[ui_pd$iniDf$name == "lovdp"])
+overdispersion <- exp(ui_pd$iniDf$est[ui_pd$iniDf$name == "loverdispersion"])
 counts <- c(0, 1, 5, 22, 60, 150)
-ll_rx <- rxode2::llikNbinomMu(counts, size = 1 / ovdp, mu = 22.2)$fx
-ll_r <- dnbinom(counts, size = 1 / ovdp, mu = 22.2, log = TRUE)
+ll_rx <- rxode2::llikNbinomMu(counts, size = 1 / overdispersion, mu = 22.2)$fx
+ll_r <- dnbinom(counts, size = 1 / overdispersion, mu = 22.2, log = TRUE)
 stopifnot(all(abs(ll_rx - ll_r) < 1e-8))
 ```
 
@@ -344,7 +344,7 @@ pd_sum <- pd_sim |>
     lambda = dplyr::first(lambda),
     mean_count = mean(sim),
     var_count = var(sim),
-    var_model = dplyr::first(lambda + ovdp * lambda^2),
+    var_model = dplyr::first(lambda + overdispersion * lambda^2),
     var_size2 = dplyr::first(lambda + lambda^2 / 2),
     .groups = "drop"
   )

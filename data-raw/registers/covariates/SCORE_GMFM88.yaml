@@ -15,6 +15,6 @@ notes: 'Reference: continuous; Rachedi 2025 enters it as a linear deviation from
   so record it per model in `covariateData[["SCORE_GMFM88"]]$notes`. Baseline-only
   in the founding model; following the `SCORE_MGADL` / `SCORE_EASI` convention the
   canonical carries no `BL` marker. The paired change-from-baseline OUTPUT is the
-  `gmfm88cfb` compartment in `compartment-names.md`.'
+  `gmfm88cfb` compartment in `data-raw/registers/compartments/`.'
 gloss: canonical for Gross Motor Function Measure-88 total percent score
 section: Disease severity scores

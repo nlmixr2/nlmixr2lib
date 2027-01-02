@@ -1,9 +1,15 @@
 names:
 - erythrocytes
-role: Red blood cell pool.
+- RBC
+role: Red blood cell pool. `RBC` is the observed red blood cell count a model computes
+  from it (`RBC <- erythrocytes`, or the pool plus reticulocytes).
 example_models:
 - Dao_2020_sultiame.R
 - Rognas_2025_bitopertin.R
+- Cao_2025_ferricCarboxymaltose_rat.R
+- Pandey_2023_hydroxyurea.R
+- Fan_2023_rHuEPO_romiplostim_rat.R
+- Singh_2015_phi1_mouse_qsp.R
 notes: This is a red-cell **count** state (cells per volume). It is NOT the state
   to use for a drug or active metabolite accumulating *inside* erythrocytes -- that
   role belongs to the `rbc_<analyte>` family (see "Intracellular red-cell analyte
@@ -14,5 +20,14 @@ notes: This is a red-cell **count** state (cells per volume). It is NOT the stat
   the transit times sum to the erythrocyte lifespan and the sum over bins is the observed
   RBC count; see "Erythropoiesis cascade states" below. Use the bare `erythrocytes`
   for a single lumped pool.
+former_names:
+- name: rbc
+  now: erythrocytes
+  models: 2
+  step: red-cell-count
+- name: rbc_m
+  now: erythrocytes
+  models: 1
+  step: red-cell-count
 gloss: canonical erythrocyte pool
 section: Cell populations and lymphoid tissues

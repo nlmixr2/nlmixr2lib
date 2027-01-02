@@ -21,7 +21,7 @@ Sadiq_2024_tozorakimab <- function() {
   # needed to convert; see the vignette "Assumptions and deviations" section.
 
   # `sst2` (free soluble ST2 decoy receptor) and `complex_sst2` (the IL-33/sST2
-  # complex) have no canonical role in compartment-names.md. They are declared
+  # complex) have no canonical role in data-raw/registers/compartments/. They are declared
   # here per the documented paper-specific-compartment mechanism.
   paper_specific_compartments <- c("sst2", "complex_sst2")
 

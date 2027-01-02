@@ -47,7 +47,7 @@ Inauen_2025_vonBertalanffyGrowth_broilerMale <- function() {
     label("Mature (asymptotic adult) body weight A (kg)") # Table 3, row 'Broiler M / Bertpool': A (kg) = 9.03 +/- 0.25
     bw0 <- 0.02
     label("Body weight at age 0 (birth or hatch weight) W0 (kg)") # Table 3, row 'Broiler M / Bertpool': W0 (kg) = 0.02 +/- 0+ (below 0.01)
-    lku <- log(0.0107)
+    lkgrow_max_relative <- log(0.0107)
     label("Maximal growth rate relative to A, kU (1/day)") # Table 3, row 'Broiler M / Bertpool': kU (10^-3 day^-1) = 10.7 +/- 0.2
 
     # gnls varPower(): residual SD = sigma * |W(t)|^theta (Methods, Fitting; Additional file 1, Pooled model)
@@ -61,10 +61,10 @@ Inauen_2025_vonBertalanffyGrowth_broilerMale <- function() {
     age <- time
 
     bwmax <- exp(lbwmax)
-    ku <- exp(lku)
+    kgrow_max_relative <- exp(lkgrow_max_relative)
 
     # Table 2, VonBertalanffy curve, weight W(t)
-    bw <- bwmax * (1 + ((bw0 / bwmax)^(1 / 3) - 1) * exp(-9 / 4 * ku * age))^3
+    bw <- bwmax * (1 + ((bw0 / bwmax)^(1 / 3) - 1) * exp(-9 / 4 * kgrow_max_relative * age))^3
 
     bw ~ pow(propSd, powExp)
   })

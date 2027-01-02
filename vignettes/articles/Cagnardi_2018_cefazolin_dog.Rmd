@@ -559,13 +559,13 @@ rxode2::rxSetSeed(20181010)
 sim_pta <- rxode2::rxSolve(mod, events = events_pta, keep = "treatment") |>
   as.data.frame()
 
-stopifnot(nrow(sim_pta) == n_per_arm * length(obs_pta), all(sim_pta$Cu > 0))
+stopifnot(nrow(sim_pta) == n_per_arm * length(obs_pta), all(sim_pta$Cc_unbound > 0))
 
 mic_grid <- c(0.25, 0.5, 1, 2, 4, 8)
 
 # Cu is in ug/mL == mg/L, directly comparable with a MIC in mg/L. Each of the
 # 1440 grid points stands for one minute, so a count IS a time in minutes.
-cu_by_dog <- split(sim_pta$Cu, sim_pta$id)
+cu_by_dog <- split(sim_pta$Cc_unbound, sim_pta$id)
 stopifnot(all(lengths(cu_by_dog) == length(obs_pta)))
 
 # "Quantile 90%" in Table 5 is the time that 90% of curves EXCEED, i.e. the
@@ -675,7 +675,7 @@ stopifnot(
 sim_pta |>
   dplyr::group_by(time) |>
   dplyr::summarise(
-    Q10 = quantile(Cu, 0.10), Q50 = quantile(Cu, 0.50), Q90 = quantile(Cu, 0.90),
+    Q10 = quantile(Cc_unbound, 0.10), Q50 = quantile(Cc_unbound, 0.50), Q90 = quantile(Cc_unbound, 0.90),
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +

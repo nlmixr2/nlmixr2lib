@@ -147,7 +147,7 @@ Tuey_2024_cholecalciferol <- function() {
       notes = paste(
         "Screened as a serum protein covariate (Methods 4.7); not retained.",
         "No summary statistic is tabulated for it in Tuey 2024. No canonical",
-        "entry exists in inst/references/covariate-columns.md because no",
+        "entry exists in data-raw/registers/covariates/ because no",
         "model in the library has yet retained it; the name here is",
         "documentation of the paper's screen only, not a canonical claim."
       ),
@@ -161,7 +161,7 @@ Tuey_2024_cholecalciferol <- function() {
       notes = paste(
         "Screened as a serum protein covariate (Methods 4.7); not retained.",
         "No summary statistic is tabulated for it in Tuey 2024. No canonical",
-        "entry exists in inst/references/covariate-columns.md because no",
+        "entry exists in data-raw/registers/covariates/ because no",
         "model in the library has yet retained it; the name here is",
         "documentation of the paper's screen only, not a canonical claim."
       ),

@@ -58,16 +58,37 @@ $$\gamma = E_{con} + \frac{E_{max} \cdot \%T_{MIC}^H}{\%T_{MIC}^H + EC_{50}^H}$$
 * `Deshpande_2024_benzylpenicillin_hfs_tmic`: output `kill_rate` (1/day),
   exposure as the covariate `FTMIC_BENZYLPENICILLIN` (0-100).
 
-The drug exposure is not a model input. The authors fitted the mutant growth
-rate, the mutation rate, the capacity and the kill rate separately to each
-regimen, holding the wild-type growth rate at the non-treated-control estimate;
-a different exposure is simulated by supplying that regimen's parameter set.
+Four companion files encode the paper's traditional per-day inhibitory sigmoid
+Emax regressions of the HFS-MAC bacterial burden against %T>MIC (Methods Eq. 1,
+Figure 1B-E and Supplementary Table S2):
+
+$$\text{Effect}(\log_{10}\text{ CFU/mL}) = E_{con} - \frac{E_{max} \cdot \%T_{MIC}^H}{\%T_{MIC}^H + EC_{50}^H}$$
+
+* `Deshpande_2024_benzylpenicillin_hfs_tmic_day2`: day-2 burden (Figure 1B).
+* `Deshpande_2024_benzylpenicillin_hfs_tmic_day7`: day-7 burden (Figure 1C).
+* `Deshpande_2024_benzylpenicillin_hfs_tmic_day14`: day-14 burden (Figure 1D).
+* `Deshpande_2024_benzylpenicillin_hfs_tmic_day21`: day-21 burden (Figure 1E).
+
+Each has output `log_cfu` (log10 CFU/mL) and covariate
+`FTMIC_BENZYLPENICILLIN` (0-100), with `Emax` constrained (`fixed()`) to the
+observed span on that sampling day. The day-28 fit (Figure 1F) failed to
+converge (`H` and `EC50` reported as imprecise) and is not packaged.
+
+In the three ODE models, drug exposure is not a model input. The authors fitted
+the mutant growth rate, the mutation rate, the capacity and the kill rate
+separately to each regimen, holding the wild-type growth rate at the
+non-treated-control estimate; a different exposure is simulated by supplying
+that regimen's parameter set.
 
 ```{r models}
 mod_pen <- rxode2::rxode(readModelDb("Deshpande_2024_benzylpenicillin_hfs"))
 mod_azm <- rxode2::rxode(readModelDb("Deshpande_2024_azithromycin_hfs"))
 mod_azm_emb <- rxode2::rxode(readModelDb("Deshpande_2024_azithromycin_ethambutol_hfs"))
 mod_tmic <- rxode2::rxode(readModelDb("Deshpande_2024_benzylpenicillin_hfs_tmic"))
+mod_tmic_d2 <- rxode2::rxode(readModelDb("Deshpande_2024_benzylpenicillin_hfs_tmic_day2"))
+mod_tmic_d7 <- rxode2::rxode(readModelDb("Deshpande_2024_benzylpenicillin_hfs_tmic_day7"))
+mod_tmic_d14 <- rxode2::rxode(readModelDb("Deshpande_2024_benzylpenicillin_hfs_tmic_day14"))
+mod_tmic_d21 <- rxode2::rxode(readModelDb("Deshpande_2024_benzylpenicillin_hfs_tmic_day21"))
 ```
 
 # Population
@@ -103,13 +124,15 @@ The same information is available programmatically via each model's
 | `log10cfumax` (azithromycin; combination) | 7.87; 8.66 | Supplementary Table S3, row 'K max' |
 | `lkkill` (azithromycin; combination) | log(0.74); log(0.94) | Supplementary Table S3, row 'gamma s' |
 | `log10cfu0` (azithromycin; combination) | 5.5; 4.9, fixed | digitised from Figure 2H and 2I at day 0 |
-| `addSd` (all four) | 0, fixed | not reported |
+| `addSd` (all eight) | 0, fixed | not reported |
 | Kill-rate model, Eq. 1 with $\gamma$ as the response | -- | Methods, Eq. 1 and the paragraph after it |
 | `e0` (kill-rate model) | 0, fixed | Results, 'with an gamma Econ of 0' |
 | `lemax` (kill-rate model) | log(1.02) | Results, 'gamma Emax of 1.02 (95% CI 0.82-1.22)' |
 | `lec50` (kill-rate model) | log(59.40) | Results, 'EC50 %TMIC of 59.40 (95% CI 54.0-58.26)' |
 | `hill` (kill-rate model) | 3.92 | Results, 'H of 3.92 (95% CI 1.03-6.82)' |
 | EC80 %T>MIC | 84.6% | Results, 'The gamma-based EC80 was calculated as %TMIC of 84.6%' |
+| Per-day burden models, inhibitory sigmoid Emax | Eq. 1 | Methods Eq. 1; Supplementary Methods Eq. 1; Figure 1B-E |
+| `le0`, `lemax` (fixed), `lec50`, `hill` (days 2, 7, 14, 21) | per day, below | Supplementary Table S2 |
 
 The benzylpenicillin parameter sets, as printed in the Table. The Table heads
 its columns 'Regimen 1' to 'Regimen 7', but they are the seven treated
@@ -444,6 +467,176 @@ over the six treated points and the control) than an EC50 of 48% does (about
 they are the reported estimates and they also give the EC80 of 84.6% that the
 paper uses; see Assumptions and deviations.
 
+## Per-day bacterial burden against exposure (Figure 1B-E)
+
+Before adopting the kill-rate approach, Deshpande 2024 fitted the traditional
+inhibitory sigmoid Emax model (Methods Eq. 1) to total bacterial burden
+($\log_{10}$ CFU/mL) against %T>MIC on each sampling day, constraining $E_{max}$
+to the observed day-specific span between control and highest exposure
+(Supplementary Table S2). Four sampling days (days 2, 7, 14 and 21) yielded
+numeric estimates and are packaged as individual companion models; day 28
+failed to converge.
+
+```{r perday-params}
+perday_mods <- list(
+  "2" = mod_tmic_d2,
+  "7" = mod_tmic_d7,
+  "14" = mod_tmic_d14,
+  "21" = mod_tmic_d21
+)
+
+perday_pub <- tibble::tribble(
+  ~day, ~e0, ~emax, ~hill, ~ec50, ~r2_pub, ~aicc,
+  2L, 6.92, 1.60, 1.99, 46.14, 0.90, -8.45,
+  7L, 8.164, 4.265, 5.639, 65.68, 0.95, 2.781,
+  14L, 8.28, 4.786, 14.63, 82.24, 0.98, -2.62,
+  21L, 8.28, 5.12, 73.37, 97.43, 0.94, 5.70
+)
+
+for (i in seq_len(nrow(perday_pub))) {
+  row <- perday_pub[i, ]
+  ini_d <- perday_mods[[as.character(row$day)]]$iniDf
+  stopifnot(
+    isTRUE(all.equal(exp(ini_d$est[ini_d$name == "le0"]), row$e0)),
+    isTRUE(all.equal(exp(ini_d$est[ini_d$name == "lemax"]), row$emax)),
+    isTRUE(ini_d$fix[ini_d$name == "lemax"]),
+    isTRUE(all.equal(exp(ini_d$est[ini_d$name == "lec50"]), row$ec50)),
+    isTRUE(all.equal(ini_d$est[ini_d$name == "hill"], row$hill)),
+    isTRUE(ini_d$fix[ini_d$name == "addSd"])
+  )
+}
+
+perday_pub |>
+  dplyr::rename(
+    "Day" = day,
+    "Econ (log10 CFU/mL)" = e0,
+    "Emax, fixed (log10 CFU/mL)" = emax,
+    "H" = hill,
+    "EC50 (%T>MIC)" = ec50,
+    "Published r^2" = r2_pub,
+    "AICc" = aicc
+  ) |>
+  knitr::kable(caption = "Supplementary Table S2 and S1 parameters verified against the four packaged per-day models.")
+```
+
+```{r perday-solve}
+log_cfu_at <- function(mod, ftmic) {
+  ev <- data.frame(
+    id = seq_along(ftmic), time = 0, evid = 0, amt = NA_real_,
+    FTMIC_BENZYLPENICILLIN = ftmic
+  )
+  out <- withCallingHandlers(
+    suppressMessages(rxode2::rxSolve(mod, ev, returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("multi-subject simulation without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+  stopifnot(nrow(out) == length(ftmic), !anyNA(out$log_cfu))
+  out$log_cfu
+}
+
+# Non-treated control (R1, 0% T>MIC) burdens digitised from Figure 1A/1B-E,
+# combined with the treated regimens R2-R8 digitised in obs_fig2 above.
+obs_r1 <- tibble::tribble(
+  ~label, ~time, ~obs,
+  "R1", 2, 7.02,
+  "R1", 7, 8.66,
+  "R1", 14, 8.52,
+  "R1", 21, 8.95
+)
+ftmic_map <- dplyr::bind_rows(
+  tibble::tibble(label = "R1", ftmic = 0),
+  dplyr::select(pen_sets, label = regimen, ftmic)
+)
+obs_fig1 <- dplyr::bind_rows(obs_r1, dplyr::filter(obs_fig2, time %in% c(2, 7, 14, 21))) |>
+  dplyr::inner_join(ftmic_map, by = "label") |>
+  dplyr::mutate(day_label = factor(paste("Day", time), levels = paste("Day", c(2, 7, 14, 21))))
+stopifnot(nrow(obs_fig1) == 4L * 8L)
+
+grid_ftmic <- seq(0, 100, by = 0.5)
+perday_curves <- dplyr::bind_rows(lapply(seq_len(nrow(perday_pub)), function(i) {
+  row <- perday_pub[i, ]
+  mod <- perday_mods[[as.character(row$day)]]
+  pred <- log_cfu_at(mod, grid_ftmic)
+  exact <- row$e0 - row$emax * (grid_ftmic / row$ec50)^row$hill / (1 + (grid_ftmic / row$ec50)^row$hill)
+  stopifnot(max(abs(pred - exact)) < 1e-12)
+  data.frame(
+    day = row$day,
+    day_label = factor(paste("Day", row$day), levels = paste("Day", c(2, 7, 14, 21))),
+    ftmic = grid_ftmic,
+    log_cfu = pred
+  )
+}))
+
+perday_summary <- dplyr::bind_rows(lapply(seq_len(nrow(perday_pub)), function(i) {
+  row <- perday_pub[i, ]
+  mod <- perday_mods[[as.character(row$day)]]
+  pts <- dplyr::filter(obs_fig1, time == row$day)
+  pred_pts <- log_cfu_at(mod, pts$ftmic)
+  r2_sim <- 1 - sum((pts$obs - pred_pts)^2) / sum((pts$obs - mean(pts$obs))^2)
+  ec80_d <- uniroot(
+    function(x) (row$e0 - log_cfu_at(mod, x)) - 0.8 * row$emax,
+    c(1, 100), tol = 1e-10
+  )$root
+  tibble::tibble(
+    day = row$day,
+    pred_0 = log_cfu_at(mod, 0),
+    pred_100 = log_cfu_at(mod, 100),
+    r2_sim = r2_sim,
+    r2_pub = row$r2_pub,
+    ec80 = ec80_d
+  )
+}))
+
+stopifnot(
+  all(abs(perday_summary$pred_0 - perday_pub$e0) < 1e-12),
+  all(abs(perday_summary$r2_sim - perday_summary$r2_pub) < 0.02)
+)
+
+perday_summary |>
+  dplyr::mutate(
+    pred_0 = round(pred_0, 3),
+    pred_100 = round(pred_100, 3),
+    r2_sim = round(r2_sim, 3),
+    ec80 = round(ec80, 1)
+  ) |>
+  dplyr::rename(
+    "Day" = day,
+    "Predicted at 0% (log10 CFU/mL)" = pred_0,
+    "Predicted at 100% (log10 CFU/mL)" = pred_100,
+    "Computed r^2" = r2_sim,
+    "Published r^2" = r2_pub,
+    "Derived EC80 (%T>MIC)" = ec80
+  ) |>
+  knitr::kable(caption = "Per-day packaged model predictions, fit quality against digitised Figure 1B-E burdens, and derived EC80.")
+```
+
+```{r fig1-perday-plot, fig.height = 5.5}
+ggplot(perday_curves, aes(ftmic, log_cfu)) +
+  geom_line() +
+  geom_point(data = obs_fig1, aes(ftmic, obs), shape = 21, fill = "white", size = 2.2) +
+  facet_wrap(~day_label, ncol = 2) +
+  coord_cartesian(xlim = c(0, 100), ylim = c(0, 10)) +
+  labs(
+    x = "%T>MIC", y = "Intracellular MAC log10 CFU/mL",
+    caption = paste(
+      "Replicates Figure 1B-E of Deshpande 2024: packaged per-day inhibitory sigmoid Emax models",
+      "(lines) and observed HFS-MAC burdens (points, digitised). Day 28 (Figure 1F) did not converge.",
+      sep = "\n"
+    )
+  )
+```
+
+Every packaged per-day curve reproduces its panel in Figure 1B-E and recovers
+the published $r^2$ (0.90, 0.95, 0.98 and 0.94 on days 2, 7, 14 and 21). As the
+authors note, `EC50` shifts monotonically upward from 46.14% on day 2 to 97.43%
+on day 21 while the Hill slope steepens from 1.99 to 73.37 as acquired
+resistance overtakes the lower exposures; the derived EC80 moves between 84.0%
+and 99.3% across days, which motivated replacing the per-day fits with the
+time-integrated kill-rate regression above.
+
 # NCA
 
 There is no drug-concentration output: the models describe bacterial burden,
@@ -485,8 +678,22 @@ burden with the paper's figures instead.
   posterior draws other than the printed summaries; the model keeps the
   printed values.
 * **Residual error.** The MCMC fit used a Gaussian likelihood whose variance
-  is not reported; `addSd` is fixed at 0. The kill-rate regression reports
-  only $r^2$; its `addSd` is fixed at 0 as well.
+  is not reported; `addSd` is fixed at 0. The kill-rate regression and the four
+  per-day inhibitory sigmoid Emax regressions report only $r^2$; their `addSd`
+  is fixed at 0 as well.
+* **Per-day inhibitory sigmoid Emax models (Supplementary Table S2).** On every
+  sampling day the authors constrained `Emax` to the observed burden span
+  between control and highest exposure (`lemax` is wrapped in `fixed()`). On
+  day 21, only the 100% regimen remained below the control plateau, so the fit
+  approaches a step function (`H = 73.37`, 'Wide' CI; `EC50 = 97.43%`, 95% CI
+  `-6733137` to `6733332`). In the published article, Figure 1C prints
+  mislabelled axes ('Viral burden PFU/mL' and '% of dosing interval
+  concentration persists above EC95'); Supplementary Table S2 and the Figure 1
+  caption identify the panel as the day-7 MAC `%T>MIC` fit. The printed Methods
+  Eq. 1 omits brackets around the `Emax` term; the packaged models evaluate the
+  standard inhibitory form $E_{con} - E_{max} \cdot (X/EC_{50})^H / (1 + (X/EC_{50})^H)$,
+  which is algebraically equivalent to $E_{con} - E_{max} \cdot X^H / (X^H + EC_{50}^H)$
+  and avoids large intermediate powers at $H = 73.37$.
 * **Kill-rate EC50.** The Results print EC50 59.40% with the 95% CI
   54.0-58.26%, which does not contain the estimate, and EC80 84.6% with the CI
   76.91-82.98%, which does not contain it either. The point estimates agree
@@ -504,15 +711,14 @@ burden with the paper's figures instead.
   $\gamma$ 'log10 CFU/mL/day'; the output `kill_rate` is the same first-order
   rate per day as the `kkill` of `Deshpande_2024_benzylpenicillin_hfs`.
 * **Not extracted.**
-  - The per-day inhibitory sigmoid Emax fits of burden against %T>MIC
-    (Supplementary Table S2), which the paper reports as poor fits with
-    parameters that change between days and fail to converge on days 21 and
-    28, and which it replaces with the kill-rate approach.
+  - Day 28 of the per-day inhibitory sigmoid Emax fits (Supplementary Table S2,
+    Figure 1F), which failed to converge (`H` and `EC50` reported as
+    'Imprecise', $r^2 = 0.18$).
   - The 24-well static concentration-response fits (Supplementary Figure S1:
     Emax 1.32 and 1.31 log10 CFU/mL, EC50 0.06x and 4.13x MIC without and
-    with avibactam; no Hill coefficient printed) and the Day-2 quadratic of
-    resistant burden against exposure (Supplementary Figure S4C, no
-    coefficients printed).
+    with avibactam; no Econ or Hill coefficient printed in text or figure) and
+    the Day-2 quadratic of resistant burden against exposure (Supplementary
+    Figure S4C, no coefficients printed in text or figure).
   - The hollow fiber PK (extracellular clearance 0.07 L/h, volume 0.31 L;
     intracellular clearance 0.002 L/h, volume 0.004 L): the doses and the
     route between the extra- and intracellular compartments are not

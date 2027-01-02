@@ -63,10 +63,7 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     "trans_mf",
     "trans_fm"
   )
-  paper_specific_parameters <- c(
-    "lkefflux",
-    "lkunabs"
-  )
+  paper_specific_parameters <- c("lk_ptc_plasma", "lkunabs", "n_fetus", "lk_stomach_liver")
 
   compartmentData <- list(
     stomach = list(analyte = "F-53B", units = "mg", specimen = "administration site", verified = TRUE),
@@ -174,10 +171,10 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
 
     # Plasma protein binding
     lfu     <- fixed(log(0.067)); label("Free fraction of F-53B in maternal plasma (unitless)")  # Zhang 2024 Table S7, Free = 0.067 (calibrated)
-    lfu_fet <- fixed(log(0.076)); label("Free fraction of F-53B in fetal plasma (unitless)")     # Zhang 2024 Table S7, Free_Fet = 0.076 (calibrated)
+    lfu_plasma_fetal <- fixed(log(0.076)); label("Free fraction of F-53B in fetal plasma (unitless)")     # Zhang 2024 Table S7, Free_Fet = 0.076 (calibrated)
 
     # Absorption / gastric emptying
-    lk0     <- fixed(log(5.42));     label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # Zhang 2024 Table S7, K0C = 5.42 (calibrated)
+    lk_stomach_liver     <- fixed(log(5.42));     label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # Zhang 2024 Table S7, K0C = 5.42 (calibrated)
     lka   <- fixed(log(2.430));    label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # Zhang 2024 Table S7, KabsC = 2.430
     lkunabs <- fixed(log(5.400e-4)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # Zhang 2024 Table S7, KunabsC = 5.400E-04
     lkst     <- fixed(log(0.54));     label("Gastric emptying rate constant GEC (1/h/kg^-0.25)")             # Zhang 2024 Table S4, mouse GEC = 0.54
@@ -211,8 +208,8 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     lkm_apical           <- fixed(log(140.987));  label("Michaelis constant, apical transporters (mg/L)")             # Zhang 2024 Table S7, Km_apical = 140.987 (calibrated)
     lrafbaso             <- fixed(log(3.990));    label("Relative activity factor, basolateral transporters (unitless)") # Zhang 2024 Table S7, RAFbaso = 3.990
     lrafapi              <- fixed(log(2.810));    label("Relative activity factor, apical transporters (unitless)")      # Zhang 2024 Table S7, RAFapi = 2.810
-    lkdif                <- fixed(log(5.4e-5));   label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # Zhang 2024 Table S7, Kdif = 5.4E-05 (calibrated)
-    lkefflux             <- fixed(log(5.600));    label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)") # Zhang 2024 Table S7, KeffluxC = 5.600
+    lps_dif_proximal_tubule                <- fixed(log(5.4e-5));   label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # Zhang 2024 Table S7, Kdif = 5.4E-05 (calibrated)
+    lk_ptc_plasma             <- fixed(log(5.600));    label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)") # Zhang 2024 Table S7, KeffluxC = 5.600
 
     # Litter size. Not a subject-level covariate: it is a study constant of
     # the in-house TK experiment and enters the placental, fetal and
@@ -237,8 +234,8 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     # 0. Back-transforms
     # =====================================================================
     fu     <- exp(lfu)
-    fu_fet <- exp(lfu_fet)
-    K0C    <- exp(lk0)
+    fu_plasma_fetal <- exp(lfu_plasma_fetal)
+    K0C    <- exp(lk_stomach_liver)
     KabsC  <- exp(lka)
     KunabsC <- exp(lkunabs)
     GEC    <- exp(lkst)
@@ -264,8 +261,8 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     Km_apical <- exp(lkm_apical)
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
-    Kdif      <- exp(lkdif)
-    KeffluxC  <- exp(lkefflux)
+    Kdif      <- exp(lps_dif_proximal_tubule)
+    KeffluxC  <- exp(lk_ptc_plasma)
     N         <- n_fetus
 
     # =====================================================================
@@ -460,8 +457,8 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     #    dividing by the free fraction (Zhang 2024 SI code:
     #    CPlas = CPlas_free / Free).
     # =====================================================================
-    CPlas_free <- plasma / VPlas
-    CPlas      <- CPlas_free / fu
+    CPlas_unbound <- plasma / VPlas
+    CPlas      <- CPlas_unbound / fu
     CL         <- liver / VL
     CVL        <- CL / PL
     CKb        <- kidney_blood / VKb
@@ -479,8 +476,8 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     CVPla      <- CPla / PPla
     CAm        <- amniotic / (VAm + 1e-10)
 
-    CPlas_Fet_free <- plasma_fet / (VPlas_Fet + 1e-10)
-    CPlas_Fet      <- CPlas_Fet_free / fu_fet
+    CPlas_Fet_unbound <- plasma_fet / (VPlas_Fet + 1e-10)
+    CPlas_Fet      <- CPlas_Fet_unbound / fu_plasma_fetal
     CRest_Fet      <- rest_fet / (VRest_Fet + 1e-10)
     CVRest_Fet     <- CRest_Fet / PRest_Fet
     CL_Fet         <- liver_fet / (VL_Fet + 1e-10)
@@ -507,7 +504,7 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     # MATERNAL free fraction as published (Zhang 2024 eq S17 and SI code).
     Rtrans_1 <- Ktrans_1 * CVPla * fu
     Rtrans_2 <- Ktrans_2 * CPlas_Fet * fu
-    Rtrans_3 <- Ktrans_3 * CVRest_Fet * fu_fet
+    Rtrans_3 <- Ktrans_3 * CVRest_Fet * fu_plasma_fetal
     Rtrans_4 <- Ktrans_4 * CAm
 
     # =====================================================================
@@ -547,14 +544,14 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     d/dt(feces) <- Kbile * liver + Kunabs * intestine
 
     # Fetal circulation (Zhang 2024 eqs S16-S19)
-    d/dt(liver_fet) <- QL_Fet * (CPlas_Fet - CVL_Fet) * fu_fet
-    d/dt(brain_fet) <- QB_Fet * (CPlas_Fet - CVB_Fet) * fu_fet
-    d/dt(rest_fet)  <- QRest_Fet * (CPlas_Fet - CVRest_Fet) * fu_fet -
+    d/dt(liver_fet) <- QL_Fet * (CPlas_Fet - CVL_Fet) * fu_plasma_fetal
+    d/dt(brain_fet) <- QB_Fet * (CPlas_Fet - CVB_Fet) * fu_plasma_fetal
+    d/dt(rest_fet)  <- QRest_Fet * (CPlas_Fet - CVRest_Fet) * fu_plasma_fetal -
                        Rtrans_3 + Rtrans_4
-    d/dt(plasma_fet) <- QRest_Fet * CVRest_Fet * fu_fet +
-                        QL_Fet * CVL_Fet * fu_fet +
-                        QB_Fet * CVB_Fet * fu_fet -
-                        QC_Fet * CPlas_Fet * fu_fet + Rtrans_1 - Rtrans_2
+    d/dt(plasma_fet) <- QRest_Fet * CVRest_Fet * fu_plasma_fetal +
+                        QL_Fet * CVL_Fet * fu_plasma_fetal +
+                        QB_Fet * CVB_Fet * fu_plasma_fetal -
+                        QC_Fet * CPlas_Fet * fu_plasma_fetal + Rtrans_1 - Rtrans_2
     d/dt(amniotic)  <- Rtrans_3 - Rtrans_4
 
     # Cumulative placental transfer, carried for the mass-balance gate only

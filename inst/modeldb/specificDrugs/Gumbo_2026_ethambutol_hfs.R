@@ -92,6 +92,8 @@ Gumbo_2026_ethambutol_hfs <- function() {
     )
   )
 
+  paper_specific_parameters <- c("res0_d4", "res1_d4", "res2_d4", "res0_d7", "res1_d7", "res2_d7")
+
   ini({
     # Ethambutol MIC of the HFS-MKC strain; design constant, not estimated.
     mic <- fixed(8)

@@ -53,9 +53,9 @@ str(readModelDb("Fidler_2020_ranibizumab")()$population)
 | `lcl` (CL/F, 70-kg adult) | log(28.48) L/day | Table 2 |
 | `lvc` (V/F, 70-kg adult) | log(27.58) L | Table 2 |
 | `lka` (Ka) | log(0.12) 1/day | Table 2 |
-| `e_wt_cl` | fixed 0.75 | Supplementary Appendix, CL equation `(w/70)^(3/4)` |
-| `e_wt_vc` | fixed 1 | Supplementary Appendix, V equation `(w/70)` |
-| `e_crcl_cl` | fixed 0.266 | Supplementary Appendix, "thetaCRCL = 0.266" (adult value) |
+| `cov_wt_cl` | fixed 0.75 | Supplementary Appendix, CL equation `(w/70)^(3/4)` |
+| `cov_wt_vc` | fixed 1 | Supplementary Appendix, V equation `(w/70)` |
+| `cov_crcl_cl` | fixed 0.266 | Supplementary Appendix, "thetaCRCL = 0.266" (adult value) |
 | Infant CrCl 54.82 mL/min, adult CrCl 65.22 mL/min | constants | Supplementary Appendix (MCRCL, MCRCLa) |
 | `etalcl` variance | log(1 + 0.3492^2) = 0.11506 | Table 2, BSV 34.92% CV |
 | `etalvc` variance | log(1 + 2.9056^2) = 2.24522 | Table 2, BSV 290.56% CV |

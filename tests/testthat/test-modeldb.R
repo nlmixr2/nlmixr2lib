@@ -67,11 +67,6 @@ test_that("modeldb is correctly generated", {
   .modeldbSpy$fileRow(dir = dir, file = file)
 }
 
-.spyParseCovariateColumns <- function(path) {
-  .modeldbSpy$parses <- .modeldbSpy$parses + 1L
-  .modeldbSpy$parseCovariateColumns(path)
-}
-
 .spyBuildCovariateAliasMap <- function(conv) {
   .modeldbSpy$aliasBuilds <- .modeldbSpy$aliasBuilds + 1L
   .modeldbSpy$buildCovariateAliasMap(conv)
@@ -99,7 +94,17 @@ test_that("a build that stops on errors caches the models that loaded cleanly", 
   .fixturePackage(pkg)
   withr::local_dir(pkg)
   withr::defer(nlmixr2lib:::.conventionErrorsReset())
-  cachePath <- file.path(pkg, "data-raw", "modeldb-cache.rds")
+  # The spy goes in before the first build: the cache file is named for the
+  # code that extracts a row, which a stand-in for it changes.
+  .modeldbSpy$files <- character()
+  .modeldbSpy$fileRow <- nlmixr2lib:::.modeldbFileRow
+  testthat::local_mocked_bindings(.modeldbFileRow = .spyFileRow, .package = "nlmixr2lib")
+  cachePath <- nlmixr2lib:::.modeldbCachePath(pkg, nlmixr2lib:::.modeldbGlobalSig(pkg))
+  # dirname() writes forward slashes on Windows and the fixture path does not.
+  expect_identical(
+    normalizePath(dirname(cachePath), winslash = "/"),
+    normalizePath(file.path(pkg, "data-raw"), winslash = "/")
+  )
 
   err <- tryCatch(suppressMessages(nlmixr2lib:::buildModelDb(workers = 1L)), error = identity)
   expect_s3_class(err, "error")
@@ -132,8 +137,6 @@ test_that("a build that stops on errors caches the models that loaded cleanly", 
     )
   )
   .modeldbSpy$files <- character()
-  .modeldbSpy$fileRow <- nlmixr2lib:::.modeldbFileRow
-  testthat::local_mocked_bindings(.modeldbFileRow = .spyFileRow, .package = "nlmixr2lib")
   doc <- suppressMessages(nlmixr2lib:::buildModelDb(workers = 1L))
   expect_type(doc, "character")
   expect_identical(.modeldbSpy$files, c("sub/Fixture_2026_mismatch.R", "sub/Fixture_2026_nodesc.R"))
@@ -162,11 +165,15 @@ test_that("editing a register re-checks every model only when a recheck is asked
   # extraction checks what it added, and the consolidation merge sets
   # NLMIXR2LIB_MODELDB_RECHECK_ALL to re-check the rest.
   skip_on_cran()
+  # The session may have been started with a re-check asked for, as the
+  # consolidation merge's is.
+  withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = NA, NLMIXR2LIB_MODELDB_RECHECK_NAMES = NA)
   pkg <- withr::local_tempdir("modeldb-pkg")
   .fixturePackage(pkg, files = .buildFixtureFiles()[c("PK_1cmt.R", "PK_2cmt.R")])
-  register <- file.path(pkg, "inst", "references", "fixture-register.md")
-  dir.create(dirname(register))
-  writeLines(c("# Fixture register", "", "### FIXTURE_COV", "- **Type:** continuous"), register)
+  # Only the file's hash is read, so its content need not be a register.
+  register <- file.path(pkg, "data", "fixtureRegister.rda")
+  dir.create(dirname(register), showWarnings = FALSE)
+  writeLines("one", register)
   withr::local_dir(pkg)
   withr::defer(nlmixr2lib:::.conventionErrorsReset())
   .modeldbSpy$files <- character()
@@ -180,12 +187,28 @@ test_that("editing a register re-checks every model only when a recheck is asked
   expect_identical(.modeldbSpy$files, c("PK_1cmt.R", "PK_2cmt.R"))
 
   # A register edit alone: the models it did not change keep their verdict.
-  cat("- **Scope:** general\n", file = register, append = TRUE)
+  cat("two\n", file = register, append = TRUE)
   suppressMessages(nlmixr2lib:::buildModelDb(workers = 1L))
   expect_identical(.modeldbSpy$files, c("PK_1cmt.R", "PK_2cmt.R"))
 
-  # Asking for the full re-check does re-check them, against the edited register.
+  # Asking for the full re-check does re-check them against the edited register,
+  # from their cached facts: only the naming checks read a register, so no model
+  # is built again.
   withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = "1")
+  expect_message(
+    nlmixr2lib:::buildModelDb(workers = 1L),
+    "re-checked the names of 2 cached model(s) against the registers without building them; 0 with an error",
+    fixed = TRUE
+  )
+  expect_identical(.modeldbSpy$files, c("PK_1cmt.R", "PK_2cmt.R"))
+  # Once re-checked the verdict is current, and the next build only reads the cache.
+  expect_no_message(
+    nlmixr2lib:::buildModelDb(workers = 1L),
+    message = "re-checked the names"
+  )
+
+  # A change to the checker can change any verdict, so then every model is built.
+  writeLines("# an edited checker", file.path(pkg, "R", "conventions.R"))
   suppressMessages(nlmixr2lib:::buildModelDb(workers = 1L))
   expect_identical(.modeldbSpy$files, rep(c("PK_1cmt.R", "PK_2cmt.R"), 2L))
 })
@@ -231,35 +254,26 @@ test_that("a build reads the registers from package data and builds the alias ma
   dir <- withr::local_tempdir("modeldb-fixture")
   files <- .buildFixtureFiles()[c("PK_1cmt.R", "PK_2cmt.R", "sub/Fixture_2026_clean.R")]
   .writeModelFixtures(dir, files)
-  .modeldbSpy$parses <- 0L
   .modeldbSpy$aliasBuilds <- 0L
-  .modeldbSpy$parseCovariateColumns <- nlmixr2lib:::.parseCovariateColumns
   .modeldbSpy$buildCovariateAliasMap <- nlmixr2lib:::.buildCovariateAliasMap
   testthat::local_mocked_bindings(
-    .parseCovariateColumns = .spyParseCovariateColumns,
     .buildCovariateAliasMap = .spyBuildCovariateAliasMap,
     .package = "nlmixr2lib"
   )
 
   cold <- suppressMessages(nlmixr2lib:::.addDirToModelDbCached(dir, list(), reloadRegisters = TRUE))
   expect_identical(cold$modeldb$name, c("PK_1cmt", "PK_2cmt", "Fixture_2026_clean"))
-  # Zero, not one: the registers are compiled to package data when the
-  # documentation is rebuilt, so a build reads them instead of parsing the
-  # markdown. That parse was most of the cost of a cold build.
-  expect_identical(.modeldbSpy$parses, 0L)
   # Three models are checked, and every check asks for the alias map.
   expect_identical(.modeldbSpy$aliasBuilds, 1L)
 
   warm <- suppressMessages(nlmixr2lib:::.addDirToModelDbCached(dir, cold$entries, reloadRegisters = TRUE))
   expect_identical(warm$modeldb, cold$modeldb)
-  expect_identical(.modeldbSpy$parses, 0L)
 
   # A worker is seeded with the build's parse instead of parsing its own, and
   # rebuilds the alias map from it.
   nlmixr2lib:::.modeldbSeedRegisters(nlmixr2lib:::.modeldbRegisterSnapshot())
   expect_null(nlmixr2lib:::.covariateRegisterCache$aliasMap)
   nlmixr2lib:::.nlmixr2libCovariateAliasMap()
-  expect_identical(.modeldbSpy$parses, 0L)
   expect_identical(.modeldbSpy$aliasBuilds, 2L)
 })
 
@@ -380,7 +394,8 @@ test_that("a build whose convention checker raises an error stops and caches no 
   )
   # Nothing is published, and the next build re-checks the model whose check failed.
   expect_false(file.exists(file.path(pkg, "data", "modeldb.rda")))
-  expect_identical(names(readRDS(file.path(pkg, "data-raw", "modeldb-cache.rds"))$entries), "Fixture_2026_a.R")
+  cachePath <- nlmixr2lib:::.modeldbCachePath(pkg, nlmixr2lib:::.modeldbGlobalSig(pkg))
+  expect_identical(names(readRDS(cachePath)$entries), "Fixture_2026_a.R")
 })
 
 test_that("a parallel build gives the same rows, cache and errors as a serial one", {
@@ -412,6 +427,47 @@ test_that("a parallel build gives the same rows, cache and errors as a serial on
   expect_named(serialErrors$failures, file.path(dir, "sub/Fixture_2026_mismatch.R"))
 })
 
+test_that("a parallel re-check of names gives the same cache and errors as a serial one", {
+  skip_on_cran()
+  skip_if_not_installed("callr")
+  dir <- withr::local_tempdir("modeldb-fixture")
+  .writeModelFixtures(dir, .buildFixtureFiles())
+  withr::defer(nlmixr2lib:::.conventionErrorsReset())
+  sigA <- list(checkerHash = c(checker = "a"), registerHash = c(reg = "1"))
+  sigB <- list(checkerHash = c(checker = "a"), registerHash = c(reg = "2"))
+  withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = NA, NLMIXR2LIB_MODELDB_RECHECK_NAMES = NA)
+  nlmixr2lib:::.conventionErrorsReset()
+  built <- suppressMessages(nlmixr2lib:::.addDirToModelDbCached(dir, list(), conventionSig = sigA))
+  clean <- c("PK_1cmt.R", "PK_2cmt.R", "sub/Fixture_2026_clean.R")
+  expect_identical(names(built$entries), clean)
+  # As if a register edit had retired the name one cached model's parameter uses.
+  entries <- built$entries
+  ini <- entries[["PK_2cmt.R"]]$facts$iniDf
+  ini$name[ini$name == "lcl"] <- "lzznotaregisteredname"
+  entries[["PK_2cmt.R"]]$facts$iniDf <- ini
+
+  # Only the cached models are compared: the two fixtures that never built are
+  # built again by either run, which the test above covers.
+  withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = "1")
+  nlmixr2lib:::.conventionErrorsReset()
+  serial <- suppressMessages(nlmixr2lib:::.modeldbRunNames(dir, clean, lapply(entries[clean], `[[`, "facts"), 1L))
+  parallelRun <- suppressMessages(
+    nlmixr2lib:::.modeldbRunNames(dir, clean, lapply(entries[clean], `[[`, "facts"), 2L, chunkSize = 1L)
+  )
+  expect_identical(parallelRun, serial)
+  expect_identical(vapply(serial, `[[`, "", "file"), clean)
+  expect_identical(vapply(serial, function(r) is.null(r$errors), NA), c(TRUE, FALSE, TRUE))
+  expect_true("lzznotaregisteredname" %in% serial[[2]]$errors$name)
+
+  nlmixr2lib:::.conventionErrorsReset()
+  viaBuild <- suppressMessages(
+    nlmixr2lib:::.addDirToModelDbCached(dir, entries, workers = 2L, chunkSize = 1L, conventionSig = sigB)
+  )
+  expect_named(.conventionErrorState()$byModel, c("PK_2cmt", "Fixture_2026_nodesc"), ignore.order = TRUE)
+  expect_identical(viaBuild$entries[["PK_1cmt.R"]]$conventionSig, sigB)
+  expect_false("PK_2cmt.R" %in% names(viaBuild$entries))
+})
+
 test_that("a worker that is killed fails every file of its chunk, by name", {
   # The crash path: the process dies (a segfault, the DLL limit, the OOM
   # killer) and leaves no result, only its exit.
@@ -421,11 +477,15 @@ test_that("a worker that is killed fails every file of its chunk, by name", {
   files <- c("PK_1cmt.R", "PK_2cmt.R")
   .writeModelFixtures(dir, .buildFixtureFiles()[files])
   w <- nlmixr2lib:::.modeldbStartWorker(
-    loader = nlmixr2lib:::.modeldbWorkerLoader(),
-    dir = dir,
+    nlmixr2lib:::.modeldbWorkerMain,
+    list(
+      loader = nlmixr2lib:::.modeldbWorkerLoader(),
+      registers = nlmixr2lib:::.modeldbRegisterSnapshot(),
+      task = ".modeldbProcessFiles",
+      args = list(dir = dir, files = files, hashes = c("h1", "h2"))
+    ),
     files = files,
-    hashes = c("h1", "h2"),
-    registers = nlmixr2lib:::.modeldbRegisterSnapshot()
+    hashes = c("h1", "h2")
   )
   w$proc$kill()
   expect_false(w$proc$is_alive())
@@ -440,11 +500,15 @@ test_that("a worker that cannot load the package fails every file of its chunk, 
   skip_on_cran()
   skip_if_not_installed("callr")
   w <- nlmixr2lib:::.modeldbStartWorker(
-    loader = list(type = "installed", path = file.path(tempdir(), "no-such-lib", "nlmixr2lib")),
-    dir = tempdir(),
+    nlmixr2lib:::.modeldbWorkerMain,
+    list(
+      loader = list(type = "installed", path = file.path(tempdir(), "no-such-lib", "nlmixr2lib")),
+      registers = list(),
+      task = ".modeldbProcessFiles",
+      args = list(dir = tempdir(), files = c("a/One_2026_x.R", "Two_2026_y.R"), hashes = c("h1", "h2"))
+    ),
     files = c("a/One_2026_x.R", "Two_2026_y.R"),
-    hashes = c("h1", "h2"),
-    registers = list()
+    hashes = c("h1", "h2")
   )
   w$proc$wait(timeout = 60000)
   res <- suppressMessages(nlmixr2lib:::.modeldbCollectWorker(w))

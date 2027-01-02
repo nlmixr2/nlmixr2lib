@@ -51,7 +51,7 @@ Iwaki_2021_guselkumab <- function() {
     )
   )
 
-  paper_specific_parameters <- c("dp_slope")
+  paper_specific_parameters <- c("dp_slope", "lprecision_pppasi")
 
   compartmentData <- list(
     depot = list(analyte = "guselkumab", units = "mg", specimen = "administration site", verified = TRUE),
@@ -80,6 +80,8 @@ Iwaki_2021_guselkumab <- function() {
     notes = "Iwaki 2021 Methods 'Clinical Study Designs' and Results 'Exploratory Assessments of the Observed Data': 207 patients, 160 women (77%), 125 smokers (60%), 1813 PK and 2718 PPPASI observations; efficacy data through week 24 (phase 2) and week 52 (phase 3). Age is not reported. The PK parameters come from the Yao 2018 psoriasis population (median weight 87.1 kg, 71% White, 84% men)."
   )
 
+  paper_specific_compartments <- c("latent_pppasi")
+
   ini({
     # PK: Yao 2018 Table 4, final reduced model. Iwaki 2021 Methods 'Population
     # PK Modeling' applies this model unchanged and states its structure and
@@ -89,10 +91,10 @@ Iwaki_2021_guselkumab <- function() {
     lvc <- log(13.5); label("Apparent volume of distribution V/F at reference covariates (L)") # Yao 2018 Table 4: V/F = 13.5 L
     lka <- log(1.11); label("First-order SC absorption rate constant ka (1/day)") # Yao 2018 Table 4: ka = 1.11 1/day
 
-    e_wt_cl <- 0.998; label("Power exponent of body weight on CL/F (unitless)") # Yao 2018 Table 4 footnote b
-    e_wt_vc <- 0.829; label("Power exponent of body weight on V/F (unitless)") # Yao 2018 Table 4 footnote c
-    e_diab_cl <- 1.12; label("Multiplier on CL/F for diabetes, power form on DIS_DIAB (unitless)") # Yao 2018 Table 4 footnote b
-    e_race_cl <- 1.11; label("Multiplier on CL/F for non-White race, power form on 1 - RACE_WHITE (unitless)") # Yao 2018 Table 4 footnote b
+    cov_wt_cl <- 0.998; label("Power exponent of body weight on CL/F (unitless)") # Yao 2018 Table 4 footnote b
+    cov_wt_vc <- 0.829; label("Power exponent of body weight on V/F (unitless)") # Yao 2018 Table 4 footnote c
+    cov_diab_cl <- 1.12; label("Multiplier on CL/F for diabetes, power form on DIS_DIAB (unitless)") # Yao 2018 Table 4 footnote b
+    cov_race_cl <- 1.11; label("Multiplier on CL/F for non-White race, power form on 1 - RACE_WHITE (unitless)") # Yao 2018 Table 4 footnote b
 
     # Yao 2018 Table 4 IIV is (variance)^(1/2) x 100%, so omega^2 = (IIV/100)^2:
     # CL/F 35.6% -> 0.126736; V/F 28.0% -> 0.078400; ka 129% -> 1.664100;
@@ -108,7 +110,7 @@ Iwaki_2021_guselkumab <- function() {
 
     # PD: Iwaki 2021 Table 1 (final PK/PD model) and the Supplemental NONMEM
     # control stream ($THETA 1-8, $OMEGA 1-5).
-    ltau <- log(64.7); label("Precision of the beta distribution of the transformed PPPASI score, PhiBeta (unitless)") # Iwaki 2021 Table 1: phi = 64.7 (RSE 1.67%); THETA(1)
+    lprecision_pppasi <- log(64.7); label("Precision of the beta distribution of the transformed PPPASI score, PhiBeta (unitless)") # Iwaki 2021 Table 1: phi = 64.7 (RSE 1.67%); THETA(1)
     logitrbase <- logit(0.356); label("Logit of the typical baseline transformed PPPASI score mu_b; mu_b = 0.356 on the 0-1 scale (unitless)") # Iwaki 2021 Table 1: mu_beta = 0.356 (RSE 3.68%); THETA(2), entered as LOG(THETA(2)/(1-THETA(2)))
     lpmax <- log(1.55); label("Maximum placebo effect Pmax on the logit of the beta mean (unitless)") # Iwaki 2021 Table 1: Fp = 1.55 (RSE 6.71%); THETA(3) PBMX
     lkplacebo <- log(0.004); label("Placebo effect onset rate constant kp (1/day)") # Iwaki 2021 Table 1: kp = 0.004 1/day (RSE 19.4%); THETA(4) PBRATE
@@ -129,13 +131,13 @@ Iwaki_2021_guselkumab <- function() {
   model({
     # PK (Yao 2018 Table 4 footnotes b and c). Race factor uses 1 - RACE_WHITE
     # because Yao's RACE = 1 marks non-White subjects.
-    cl <- exp(lcl + etalcl) * (WT / 87.1)^e_wt_cl * e_diab_cl^DIS_DIAB * e_race_cl^(1 - RACE_WHITE)
-    vc <- exp(lvc + etalvc) * (WT / 87.1)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 87.1)^cov_wt_cl * cov_diab_cl^DIS_DIAB * cov_race_cl^(1 - RACE_WHITE)
+    vc <- exp(lvc + etalvc) * (WT / 87.1)^cov_wt_vc
     ka <- exp(lka + etalka)
     kel <- cl / vc
 
     # PD individual parameters (Supplemental $PK).
-    tau <- exp(ltau)
+    precision_pppasi <- exp(lprecision_pppasi)
     logit_mub <- logitrbase + etalogitrbase
     pmax <- exp(lpmax)
     kpbo <- exp(lkplacebo + etalkplacebo)
@@ -164,8 +166,8 @@ Iwaki_2021_guselkumab <- function() {
     placebo_eff <- pmax * (1 - exp(-kpbo * t))
     drug_eff <- emax * (1 - latent_pppasi)
     mu_pppasi <- expit(logit_mub - placebo_eff - drug_eff + kdspg * t)
-    alpha_pppasi <- mu_pppasi * tau
-    beta_pppasi <- (1 - mu_pppasi) * tau
+    alpha_pppasi <- mu_pppasi * precision_pppasi
+    beta_pppasi <- (1 - mu_pppasi) * precision_pppasi
 
     # Ordered-categorical likelihood of the observed score DV (0-72 in 0.1
     # steps, k = 10 * DV = 0..720): prob(k) = B((k + 1)/721) - B(k/721), where

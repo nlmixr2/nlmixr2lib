@@ -123,7 +123,7 @@ Wahlquist_2024_propofol <- function() {
     # -- k10, elimination rate constant (Eq. 10a) ------------------------
     lkel <- fixed(log(0.00342))
     label("k10 intercept of the covariate expression (1/s)") # Eq. 10a
-    e_wt_kel <- fixed(0.00441)
+    cov_wt_kel <- fixed(0.00441)
     label("k10 slope on normalised weight (1/s)") # Eq. 10a
 
     # -- k12, central -> peripheral1 (Eq. 10b) ---------------------------
@@ -135,15 +135,15 @@ Wahlquist_2024_propofol <- function() {
     # authors' deposited per-observation predictions (median ratio 1.006).
     k12_norm <- fixed(0.013328808)
     label("k12 network-output normalisation constant (1/s)") # reference-27 deposit, not printed in the paper
-    e_age_k12_num <- fixed(0.158)
+    cov_age_k12_num <- fixed(0.158)
     label("k12 numerator coefficient on normalised age (unitless)") # Eq. 10b
-    e_bmi_k12_num <- fixed(-0.00431)
+    cov_bmi_k12_num <- fixed(-0.00431)
     label("k12 numerator coefficient on normalised BMI (unitless)") # Eq. 10b
     k12_num_int <- fixed(-0.188)
     label("k12 numerator intercept (unitless)") # Eq. 10b
-    e_age_k12_den <- fixed(0.64)
+    cov_age_k12_den <- fixed(0.64)
     label("k12 denominator coefficient on normalised age (unitless)") # Eq. 10b
-    e_bmi_k12_den <- fixed(-0.0174)
+    cov_bmi_k12_den <- fixed(-0.0174)
     label("k12 denominator coefficient on normalised BMI (unitless)") # Eq. 10b
     k12_den_int <- fixed(-0.743)
     label("k12 denominator intercept (unitless)") # Eq. 10b
@@ -151,15 +151,15 @@ Wahlquist_2024_propofol <- function() {
     # -- k13, central -> peripheral2 (Eqs. 10c male, 10d female) ---------
     # The male and female forms differ only in the sign of the two
     # age-linear terms, applied below through sexsign.
-    e_age_k13_num_quad <- fixed(0.0058)
+    cov_age_k13_num_quad <- fixed(0.0058)
     label("k13 numerator coefficient on squared normalised age (1/s)") # Eqs. 10c, 10d
-    e_age_k13_num <- fixed(0.00208)
+    cov_age_k13_num <- fixed(0.00208)
     label("k13 numerator coefficient on normalised age, sign-switched by sex (1/s)") # Eqs. 10c, 10d
     k13_num_int <- fixed(0.0026)
     label("k13 numerator intercept (1/s)") # Eqs. 10c, 10d
-    e_age_k13_den_quad <- fixed(2.75)
+    cov_age_k13_den_quad <- fixed(2.75)
     label("k13 denominator coefficient on squared normalised age (unitless)") # Eqs. 10c, 10d
-    e_age_k13_den <- fixed(0.985)
+    cov_age_k13_den <- fixed(0.985)
     label("k13 denominator coefficient on normalised age, sign-switched by sex (unitless)") # Eqs. 10c, 10d
     k13_den_int <- fixed(0.601)
     label("k13 denominator intercept (unitless)") # Eqs. 10c, 10d
@@ -167,27 +167,27 @@ Wahlquist_2024_propofol <- function() {
     # -- k21, peripheral1 -> central (Eq. 10e) ---------------------------
     lk21 <- fixed(log(0.00218))
     label("k21 intercept of the covariate expression (1/s)") # Eq. 10e
-    e_bmi_k21_quad <- fixed(0.00408)
+    cov_bmi_k21_quad <- fixed(0.00408)
     label("k21 coefficient on squared normalised BMI (1/s)") # Eq. 10e
-    e_bmi_k21 <- fixed(-0.000816)
+    cov_bmi_k21 <- fixed(-0.000816)
     label("k21 coefficient on normalised BMI (1/s)") # Eq. 10e
-    e_bmi_wt_k21 <- fixed(-0.0057)
+    cov_bmi_wt_k21 <- fixed(-0.0057)
     label("k21 coefficient on the normalised BMI by normalised weight interaction (1/s)") # Eq. 10e
 
     # -- k31, peripheral2 -> central (Eqs. 10f male, 10g female) ---------
     lk31 <- fixed(log(4.52e-5))
     label("k31 intercept of the covariate expression (1/s)") # Eqs. 10f, 10g
-    e_age_k31 <- fixed(1.92e-5)
+    cov_age_k31 <- fixed(1.92e-5)
     label("k31 coefficient on normalised age, sign-switched by sex (1/s)") # Eqs. 10f, 10g
 
     # -- V1, central volume (Eq. 10h) ------------------------------------
-    e_age_vc <- fixed(0.0596)
+    cov_age_vc <- fixed(0.0596)
     label("Central volume coefficient on normalised age (L)") # Eq. 10h
-    e_wt_vc <- fixed(18.7)
+    cov_wt_vc <- fixed(18.7)
     label("Central volume coefficient on normalised weight (L)") # Eq. 10h
-    e_wt_vc_quad <- fixed(-13.7)
+    cov_wt_vc_quad <- fixed(-13.7)
     label("Central volume coefficient on squared normalised weight (L)") # Eq. 10h
-    e_age_wt_vc <- fixed(-3.5)
+    cov_age_wt_vc <- fixed(-3.5)
     label("Central volume coefficient on the normalised age by normalised weight interaction (L)") # Eq. 10h
     vc_int <- fixed(-0.0557)
     label("Central volume intercept (L)") # Eq. 10h
@@ -218,17 +218,17 @@ Wahlquist_2024_propofol <- function() {
     #    expression g3(z3) = |z3| of Eq. 8, which guarantees a positive PK
     #    parameter; the paper prints the bars explicitly only on k12 and
     #    k21, where the argument can change sign over the covariate range.
-    kel <- abs(exp(lkel) + e_wt_kel * wtn)
+    kel <- abs(exp(lkel) + cov_wt_kel * wtn)
     k12 <- k12_norm *
-      abs((e_age_k12_num * agen + e_bmi_k12_num * bmin + k12_num_int) /
-        (e_age_k12_den * agen + e_bmi_k12_den * bmin + k12_den_int))
-    k13 <- abs((e_age_k13_num_quad * agen^2 + sexsign * e_age_k13_num * agen + k13_num_int) /
-      (e_age_k13_den_quad * agen^2 + sexsign * e_age_k13_den * agen + k13_den_int))
-    k21 <- abs(exp(lk21) + e_bmi_k21_quad * bmin^2 + e_bmi_k21 * bmin +
-      e_bmi_wt_k21 * bmin * wtn)
-    k31 <- abs(exp(lk31) + sexsign * e_age_k31 * agen)
-    vc <- abs(e_age_vc * agen + e_wt_vc * wtn + e_wt_vc_quad * wtn^2 +
-      e_age_wt_vc * agen * wtn + vc_int)
+      abs((cov_age_k12_num * agen + cov_bmi_k12_num * bmin + k12_num_int) /
+        (cov_age_k12_den * agen + cov_bmi_k12_den * bmin + k12_den_int))
+    k13 <- abs((cov_age_k13_num_quad * agen^2 + sexsign * cov_age_k13_num * agen + k13_num_int) /
+      (cov_age_k13_den_quad * agen^2 + sexsign * cov_age_k13_den * agen + k13_den_int))
+    k21 <- abs(exp(lk21) + cov_bmi_k21_quad * bmin^2 + cov_bmi_k21 * bmin +
+      cov_bmi_wt_k21 * bmin * wtn)
+    k31 <- abs(exp(lk31) + sexsign * cov_age_k31 * agen)
+    vc <- abs(cov_age_vc * agen + cov_wt_vc * wtn + cov_wt_vc_quad * wtn^2 +
+      cov_age_wt_vc * agen * wtn + vc_int)
 
     # 3. Mammillary three-compartment system, Eq. 1, written on amounts.
     #    Eq. 1 is stated for xi = Ai / V1; multiplying through by V1 gives

@@ -98,6 +98,27 @@ Karrer_2018_bisphenolAF_pbpk <- function() {
     )
   )
 
+  paper_specific_compartments <- c("depot_td_thermalpaper", "depot_td_personalcare")
+
+  paper_specific_parameters <- c(
+    "coef_k_gastric_emptying",
+    "kgiing_c",
+    "kgiins_c",
+    "ehrrate_c",
+    "kenterobpag_c",
+    "kenterobpas_c",
+    "met1g",
+    "met1s",
+    "enterocytes",
+    "eoa_tp",
+    "eoa_pcp",
+    "ahl_tp",
+    "ahl_pcp",
+    "period_oral",
+    "period_dermal",
+    "coef_k_small_intestine_liver"
+  )
+
   ini({
     # =====================================================================
     # Reference physiology -- adult female, 60 kg (Table 4; fractions Table
@@ -155,8 +176,8 @@ Karrer_2018_bisphenolAF_pbpk <- function() {
     # Uptake, EHR and clearance -- Table 8. BPAF inherits the BPS calibration
     # for oral uptake and urinary clearance; EHR = 70%.
     # =====================================================================
-    ge_c <- fixed(3.50); label("Table 8, gastric emptying coefficient (1/h/kg^-0.25)")
-    k1_c <- fixed(5.00); label("Table 8, BPAF oral uptake small-intestine->liver coefficient; (BPS value) (1/h/kg^-0.25)")
+    coef_k_gastric_emptying <- fixed(3.50); label("Table 8, gastric emptying coefficient (1/h/kg^-0.25)")
+    coef_k_small_intestine_liver <- fixed(5.00); label("Table 8, BPAF oral uptake small-intestine->liver coefficient; (BPS value) (1/h/kg^-0.25)")
     kgiing_c <- fixed(50.0); label("Table 8, glucuronide enterocyte->serum transport coefficient (1/h/kg^-0.25)")
     kgiins_c <- fixed(50.0); label("Table 8, sulfate enterocyte->serum transport coefficient (1/h/kg^-0.25)")
     ehrrate_c <- fixed(0.20); label("Table 8, glucuronide reuptake-from-gut (EHR) coefficient (1/h/kg^-0.25)")
@@ -212,12 +233,12 @@ Karrer_2018_bisphenolAF_pbpk <- function() {
     # -------------------------------------------------------------------
     # 3. Allometric scaling.
     # -------------------------------------------------------------------
-    vmax_liver_gluc_tot <- vmax_liver_gluc * v_liver * 1000
-    vmax_liver_sulf_tot <- vmax_liver_sulf * v_liver * 1000
-    vmax_gut_gluc_tot <- vmax_gut_gluc * WT
+    vmax_liver_gluc_total <- vmax_liver_gluc * v_liver * 1000
+    vmax_liver_sulf_total <- vmax_liver_sulf * v_liver * 1000
+    vmax_gut_gluc_total <- vmax_gut_gluc * WT
 
-    ge <- ge_c / WT^0.25
-    k1 <- k1_c / WT^0.25
+    ge <- coef_k_gastric_emptying / WT^0.25
+    k1 <- coef_k_small_intestine_liver / WT^0.25
     kgiing <- kgiing_c / WT^0.25
     kgiins <- kgiins_c / WT^0.25
     ehrrate <- ehrrate_c / WT^0.25
@@ -265,11 +286,11 @@ Karrer_2018_bisphenolAF_pbpk <- function() {
     #    v = vmax*S / (Km + S*(1 + S/Ksi))) in both gut and liver
     #    glucuronidation; Michaelis-Menten hepatic sulfation.
     # -------------------------------------------------------------------
-    r_gut_gluc <- vmax_gut_gluc_tot * c_gut /
+    r_gut_gluc <- vmax_gut_gluc_total * c_gut /
       (km_gut_gluc + c_gut * (1 + c_gut / k_substrateinh_gut_gluc))
-    r_liver_gluc <- vmax_liver_gluc_tot * cv_liver /
+    r_liver_gluc <- vmax_liver_gluc_total * cv_liver /
       (km_liver_gluc + cv_liver * (1 + cv_liver / k_substrateinh_liver_gluc))
-    r_liver_sulf <- vmax_liver_sulf_tot * cv_liver / (km_liver_sulf + cv_liver)
+    r_liver_sulf <- vmax_liver_sulf_total * cv_liver / (km_liver_sulf + cv_liver)
 
     r_gi_gluc <- kgiing * a_small_intestine_gluc
     r_gi_sulf <- kgiins * a_small_intestine_sulf

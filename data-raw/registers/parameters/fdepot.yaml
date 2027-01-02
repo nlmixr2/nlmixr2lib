@@ -2,5 +2,41 @@ names:
 - fdepot
 type: bare-pk
 role: Fraction of dose absorbed via the depot (parallel-absorption models).
+example_models:
+- AbdRahman_2020_chloroquine_plasma.R
+- Hennig_2006_itraconazole.R
+former_names:
+- name: foral
+  now: fdepot
+  models: 1
+  step: one-meaning
+- name: ba
+  now: fdepot
+  models: 2
+  step: short-names
+- name: f_ee
+  now: fdepot_ee
+  models: 1
+  step: short-names
+- name: fpop
+  now: fdepot
+  models: 1
+  step: short-names
+- name: fsc
+  now: fdepot
+  models: 4
+  step: short-names
+- name: fsc
+  now: fdepot_sc
+  models: 1
+  step: short-names
+- name: fsc
+  now: fdepot_subcutaneous
+  models: 1
+  step: short-names
+- name: fafg
+  now: fdepot
+  models: 1
+  step: short-stems
 gloss: canonical bare depot fraction
 section: Bare structural PK parameters

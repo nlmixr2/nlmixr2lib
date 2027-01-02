@@ -1,0 +1,260 @@
+---
+title: "Total glucosides of paeony on serum bile acids (Jiang 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Total glucosides of paeony on serum bile acids (Jiang 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Jiang 2021 gave CCl4-injured male Sprague-Dawley rats a single oral dose of a
+Total Glucosides of Paeony (TGP) capsule at 2.82, 1.41 or 0.705 g/kg and
+followed two of its constituents, paeoniflorin (Pae) and albiflorin (Alb), in
+serum together with serum total bile acids (TBA), the pharmacodynamic index.
+Pharmacokinetics were summarised non-compartmentally only; the
+pharmacokinetic-pharmacodynamic link was an inhibitory sigmoid Emax model
+(WinNonlin 5.3) fitted **separately for each of the two markers in each of the
+three dose groups**, giving six independent concentration-effect fits
+(Jiang 2021 Table 4).
+
+The library therefore carries **six model files**, one per marker x dose group,
+sharing this vignette:
+
+```{r list-models}
+stems <- c(
+  "Jiang_2021_paeoniflorin_high_rat", "Jiang_2021_paeoniflorin_middle_rat",
+  "Jiang_2021_paeoniflorin_low_rat", "Jiang_2021_albiflorin_high_rat",
+  "Jiang_2021_albiflorin_middle_rat", "Jiang_2021_albiflorin_low_rat"
+)
+mods <- setNames(lapply(stems, readModelDb), stems)
+```
+
+* Citation: `r mods[["Jiang_2021_paeoniflorin_high_rat"]]()$reference`
+* Article: <https://doi.org/10.1080/13880209.2021.1937232>
+
+# How exposure enters
+
+There is **no structural pharmacokinetic model**: Jiang 2021 analysed the serum
+Pae and Alb curves with non-compartmental analysis only (Table 3). Each PD model
+is therefore a direct-effect algebraic relationship whose only input is the
+measured marker concentration, supplied as the time-varying covariate
+`CP_PAEONIFLORIN_UGML` or `CP_ALBIFLORIN_UGML` (ug/mL). A user who wants to
+drive these models from a simulated concentration trajectory must supply their
+own.
+
+## The sigmoid and the WinNonlin Model 108 convention
+
+Jiang 2021 Equation 1 is
+
+$$E = E_{\max} - (E_{\max} - E_0)\,\frac{C^{\gamma}}{C^{\gamma} + EC_{50}^{\gamma}}$$
+
+which takes the value `Emax` at `C = 0` and approaches `E0` as the concentration
+grows. This is WinNonlin's inhibitory sigmoid Emax (Model 108) parameterisation,
+in which the role of the two asymptotes is the reverse of the usual convention.
+To keep the canonical nlmixr2lib roles (`e0` = effect at zero exposure, `emax` =
+effect at saturating exposure), each model file maps
+
+* the paper's `Emax` onto the canonical `e0` (the value at `C = 0`), and
+* the paper's `E0` onto the canonical `emax` (the value at `C -> Inf`),
+
+and writes the algebraically identical
+`total_bile_acids = e0 - (e0 - emax) * C^gamma / (C^gamma + EC50^gamma)`.
+No value is changed by the remapping -- only the label each number carries. The
+same remapping is used in the library's other WinNonlin Model 108 extractions
+(`Huang_2019_tilmicosin_aucmic`, `Wei_2026_cefquinome_enrofloxacin_plasma_aucmic`).
+
+The convention is load-bearing here because the direction of the curve is **not
+the same across the six fits**: for most marker x dose combinations serum TBA
+rises with marker concentration (`e0 < emax`), but for albiflorin at 1.41 g/kg
+it falls (`e0 = 249.7 > emax = 92.9`). A validation gate below confirms that
+each packaged model reproduces both asymptotes and the midpoint of Table 4.
+
+# Population
+
+Male Sprague-Dawley rats (200-250 g, n = 6 per group) in which acute hepatic
+injury was induced 24 h before dosing by an intraperitoneal injection of CCl4
+(5 mL/kg of a 10% solution in soybean oil). The three treated groups received a
+single intragastric TGP capsule dose of 2.82 (treated-H), 1.41 (treated-M) or
+0.705 g/kg (treated-L); the capsule contained 0.312 g/g paeoniflorin and
+0.165 g/g albiflorin. Serum was sampled before CCl4, before dosing, and at 5,
+10, 20, 30, 60, 90, 120, 180, 240, 360, 480 and 720 min after dosing. The
+PK-PD models were fitted to the group-mean profiles in WinNonlin 5.3.
+
+The same information is available programmatically via each model's `population`
+metadata (`readModelDb("Jiang_2021_paeoniflorin_high_rat")()$population`).
+
+# Source trace
+
+Every `ini()` value comes from Jiang 2021 Table 4 (Equation 1 gives the model
+form). The paper's `Emax` column is carried as the canonical `e0` and its `E0`
+column as the canonical `emax`, as explained above.
+
+| Marker x dose | `e0` (paper Emax) | `emax` (paper E0) | `lec50` (EC50) | `hill` (gamma) |
+|---|---|---|---|---|
+| Pae 2.82 g/kg  | 53.0  | 158.1 | 9.3 | 8.2 |
+| Pae 1.41 g/kg  | 66.0  | 226.9 | 5.2 | 7.7 |
+| Pae 0.705 g/kg | 97.1  | 245.4 | 2.7 | 2.1 |
+| Alb 2.82 g/kg  | 117.4 | 146.1 | 2.3 | 5.0 |
+| Alb 1.41 g/kg  | 249.7 | 92.9  | 0.8 | 6.4 |
+| Alb 0.705 g/kg | 60.0  | 138.4 | 0.8 | 6.0 |
+
+`e0` and `emax` are serum TBA in umol/L; `EC50` is marker concentration in
+ug/mL. No between-subject variance or residual error was reported (Table 4 gives
+means with SDs of the per-rat estimates and AIC / SSR / CORR goodness-of-fit
+only), so every model carries no etas and `addSd_total_bile_acids = fixed(0)`.
+
+# Validation gate: Table 4 asymptotes and midpoint
+
+Solving each algebraic model at `C = 0`, at `C = EC50` and at a saturating
+concentration must return, respectively, the paper's `Emax`, the midpoint
+`(Emax + E0) / 2`, and (to the solver's tolerance) the paper's `E0`. This is a
+pure algebraic identity -- a tight bound is correct.
+
+```{r gate-asymptotes}
+# Table 4, as published (paper Emax, paper E0, EC50, gamma), keyed by model stem.
+tab4 <- tibble::tribble(
+  ~stem,                                ~paper_emax, ~paper_e0, ~ec50, ~gamma, ~cov,
+  "Jiang_2021_paeoniflorin_high_rat",   53.0,  158.1, 9.3, 8.2, "CP_PAEONIFLORIN_UGML",
+  "Jiang_2021_paeoniflorin_middle_rat", 66.0,  226.9, 5.2, 7.7, "CP_PAEONIFLORIN_UGML",
+  "Jiang_2021_paeoniflorin_low_rat",    97.1,  245.4, 2.7, 2.1, "CP_PAEONIFLORIN_UGML",
+  "Jiang_2021_albiflorin_high_rat",     117.4, 146.1, 2.3, 5.0, "CP_ALBIFLORIN_UGML",
+  "Jiang_2021_albiflorin_middle_rat",   249.7, 92.9,  0.8, 6.4, "CP_ALBIFLORIN_UGML",
+  "Jiang_2021_albiflorin_low_rat",      60.0,  138.4, 0.8, 6.0, "CP_ALBIFLORIN_UGML"
+)
+
+# Solve one model at a vector of marker concentrations. The models are purely
+# algebraic (no ODE, no PK), so a single evid=0 row per concentration suffices.
+solve_tba <- function(stem, cov, conc) {
+  mod <- mods[[stem]]
+  ev <- data.frame(id = seq_along(conc), time = 0, evid = 0, amt = NA_real_)
+  ev[[cov]] <- conc
+  out <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  stopifnot(nrow(out) == length(conc), !anyNA(out$bile_acids_total))
+  out$bile_acids_total
+}
+
+gate <- tab4 |>
+  rowwise() |>
+  mutate(
+    at_zero = solve_tba(stem, cov, 0),
+    at_ec50 = solve_tba(stem, cov, ec50),
+    at_sat  = solve_tba(stem, cov, ec50 * 1e4)
+  ) |>
+  ungroup()
+
+stopifnot(
+  # C = 0 returns the paper's Emax (canonical e0).
+  all(abs(gate$at_zero - gate$paper_emax) < 1e-6),
+  # C = EC50 returns the midpoint of the two asymptotes.
+  all(abs(gate$at_ec50 - (gate$paper_emax + gate$paper_e0) / 2) < 1e-6),
+  # Saturating C returns the paper's E0 (canonical emax).
+  all(abs(gate$at_sat - gate$paper_e0) < 1e-3)
+)
+knitr::kable(
+  gate |>
+    transmute(
+      `Marker x dose` = sub("Jiang_2021_", "", stem),
+      `E(C=0) = paper Emax` = round(at_zero, 1),
+      `E(C=EC50)` = round(at_ec50, 1),
+      `E(C->Inf) = paper E0` = round(at_sat, 1),
+      `Direction` = ifelse(paper_e0 > paper_emax, "rising", "falling")
+    ),
+  caption = "Each packaged model reproduces the Table 4 asymptotes and midpoint."
+)
+```
+
+# Replicate Figure 7: predicted serum TBA vs marker concentration
+
+Jiang 2021 Figure 7 plots the predicted mean serum TBA (TBA-pre) against marker
+concentration for each panel. The curves below are the packaged models evaluated
+across the concentration range of each fit (set by the observed Cmax of Table 3),
+and reproduce both the rising panels and the single falling panel
+(albiflorin, 1.41 g/kg).
+
+```{r figure-7}
+# Observed Cmax per marker x dose (Table 3) sets the x-axis span of each panel.
+cmax_tab3 <- c(
+  "Jiang_2021_paeoniflorin_high_rat"   = 28.6,
+  "Jiang_2021_paeoniflorin_middle_rat" = 9.3,
+  "Jiang_2021_paeoniflorin_low_rat"    = 4.4,
+  "Jiang_2021_albiflorin_high_rat"     = 10.4,
+  "Jiang_2021_albiflorin_middle_rat"   = 2.8,
+  "Jiang_2021_albiflorin_low_rat"      = 1.8
+)
+
+curve_df <- tab4 |>
+  rowwise() |>
+  reframe({
+    conc <- seq(0, cmax_tab3[[stem]], length.out = 60)
+    tibble(
+      marker = ifelse(grepl("paeoniflorin", stem), "Paeoniflorin", "Albiflorin"),
+      dose = dplyr::case_when(
+        grepl("high", stem) ~ "2.82 g/kg",
+        grepl("middle", stem) ~ "1.41 g/kg",
+        TRUE ~ "0.705 g/kg"
+      ),
+      conc = conc,
+      tba = solve_tba(stem, cov, conc)
+    )
+  }) |>
+  ungroup()
+
+stopifnot(!anyNA(curve_df$tba), all(curve_df$tba >= 0))
+
+ggplot(curve_df, aes(conc, tba, colour = marker)) +
+  geom_line(linewidth = 0.9) +
+  facet_grid(marker ~ factor(dose, c("2.82 g/kg", "1.41 g/kg", "0.705 g/kg")),
+             scales = "free_x") +
+  labs(
+    x = "Marker concentration (ug/mL)", y = "Predicted serum TBA (umol/L)",
+    colour = NULL,
+    title = "Replicates Figure 7 of Jiang 2021 (TBA-pre curves)",
+    caption = "Inhibitory sigmoid Emax fits; albiflorin 1.41 g/kg is the falling panel."
+  ) +
+  theme(legend.position = "none")
+```
+
+# Pharmacokinetic (NCA) validation
+
+There is no PKNCA validation here because Jiang 2021 fitted no structural
+pharmacokinetic model: the marker concentrations enter these PD models as an
+external covariate, and the paper's own PK characterisation (Table 3: Cmax,
+Tmax, t1/2, MRT, AUC, Vd/F, CL/F) is non-compartmental. The validation above is
+therefore an algebraic reproduction of the published concentration-effect
+relationship rather than an NCA of a simulated concentration curve.
+
+# Assumptions and deviations
+
+- **WinNonlin Model 108 asymptote remapping.** Jiang 2021 Equation 1 assigns
+  its `Emax` to `C = 0` and its `E0` to `C -> Inf` (the inhibitory sigmoid Emax
+  / Model 108 convention). The maintainers mapped the paper's `Emax` onto the
+  canonical `e0` and the paper's `E0` onto the canonical `emax`, writing the
+  algebraically identical curve. The validation gate confirms the remapping
+  reproduces both Table 4 asymptotes and the midpoint for all six fits,
+  including the falling albiflorin 1.41 g/kg panel. No value was altered.
+- **No between-subject variability or residual error.** Table 4 reports means
+  (with SDs) of the per-rat estimates and AIC / SSR / CORR goodness-of-fit, but
+  no variance components or residual error for simulation, so every model
+  carries no etas and `addSd_total_bile_acids = fixed(0)`; the models are for
+  typical-value simulation.
+- **No pharmacokinetic model.** The marker concentration is an external
+  covariate (`CP_PAEONIFLORIN_UGML`, `CP_ALBIFLORIN_UGML`); the library has no
+  Pae or Alb population PK model, so a user driving these PD models from a
+  simulated concentration trajectory must supply their own.
+- **New canonical names.** The maintainers registered the covariates
+  `CP_PAEONIFLORIN_UGML` and `CP_ALBIFLORIN_UGML` (the `CP_<drug>_<units>`
+  family) and the PD output `bile_acids_total` (spelled out rather than
+  abbreviated), distinct from the input covariate `TBA` that carries a measured
+  bile-acid value into a model.
+- **No correction notice** for Jiang 2021 was found as of 2026-12-29.

@@ -1,0 +1,625 @@
+---
+title: "Busulfan (Le Louedec 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Busulfan (Le Louedec 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("LeLouedec_2023_busulfan")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Abstract: [PAGE 31 (2023) Abstr 10294](https://www.page-meeting.org/?abstract=10294)
+* Poster: [10294-abstract.pdf](https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/10294-abstract.pdf)
+
+**Source notes.** This model was extracted solely from the PAGE 31 (2023) conference abstract and accompanying poster (Abstr 10294). A subsequent full journal publication reporting on this cohort later appeared as Puangpetch A, Le Louedec F, Anurathapan U, Pakakasama S, Hongeng S, Chatelut E, Thomas F, Sukasem C (*Ther Drug Monit* 2024;46(6):778-785; [doi:10.1097/FTD.0000000000001225](https://doi.org/10.1097/FTD.0000000000001225)); that later journal article was not used for this extraction.
+
+# Population
+
+The dataset comprised 135 Thai pediatric patients undergoing conditioning with high-dose once-daily intravenous busulfan (3-h infusion for 4 or 5 days) prior to hematopoietic stem cell transplantation at Ramathibodi Hospital, Mahidol University, Bangkok, Thailand, contributing 2,018 plasma busulfan concentrations across 285 courses on the poster (323 courses stated in the abstract text). Baseline demographics from the poster demographics table (median [IQR] or n [%]) were:
+
+* **Age:** 8.0 years (4.0, 12.0) in the full cohort (N = 135); 8.0 years (5.0, 12.0) in the genetics sub-cohort (N = 114; pharmacogenetic data missing for 21 patients).
+* **Body weight (BW):** 25 kg (15, 40) in the full cohort; 25 kg (18, 39) in the genetics sub-cohort.
+* **Height:** 126 cm (102, 146) in the full cohort; 127 cm (105, 147) in the genetics sub-cohort.
+* **Body surface area (BSA):** 0.93 m^2 (0.66, 1.28) in the full cohort; 0.94 m^2 (0.72, 1.27) in the genetics sub-cohort (printed as `kg/m^2` on the poster table; `m^2` is intended).
+* **Sex:** 62 female (46%) and 73 male (54%) in the full cohort; 51 female (45%) and 63 male (55%) in the genetics sub-cohort.
+* **Diagnosis:** hematologic benign disease 68 (50%), hematologic malignancy 38 (28%), non-hematologic malignancy 17 (13%), primary immunodeficiency 7 (5.2%), and metabolic disease 5 (3.7%). Malignancy (`MALIGN`) combined hematologic and non-hematologic malignancies (55/135 [41%] full cohort; 43/114 [38%] genetics sub-cohort).
+* **Conditioning regimen:** fludarabine co-administered in 104/135 (77%); busulfan duration 4 days in 116 (86%) and 5 days in 19 (14%), targeting a cumulative AUC of 16,000 or 18,000 uM*min (65.7 or 73.9 mg*h/L, using busulfan MW = 246.3 g/mol) with routine TDM (7 blood samples/day on Days 1 and 3).
+* **PK explorations:** 1 exploration in 7 patients (5.2%), 2 in 107 (79%), 3 in 20 (15%), and 4 in 1 (0.7%); performed on Day 0 (18 patients, 95% of 5-day regimens), Day 1 (133, 99%), Day 2 (50, 37%), Day 3 (83, 61%), and Day 4 (1, 0.7%).
+* **Pharmacogenetics (N = 114):** *GSTA1* (rs3957357 & rs3957356) WT 90 (79%) / HET 19 (17%) / HOM 5 (4%); *GSTP1* WT 65 (57%) / HET 46 (40%) / HOM 3 (3%); *GSTM1* copy number 0 / 1 / 2 / 3 in 78 (68%) / 33 (29%) / 2 (2%) / 1 (1%).
+
+The same population summary is available programmatically via `readModelDb("LeLouedec_2023_busulfan")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file comment next to each `ini()` entry in `inst/modeldb/specificDrugs/LeLouedec_2023_busulfan.R`. The table below collects every parameter and structural equation in one place for audit.
+
+| Equation / parameter | Encoded value | Source value (RSE%) | Source location |
+|---|---|---|---|
+| `lcl` | `log(5.85)` | 5.85 L/h (2.52%) | Poster Section 1 table, row `Clearance (L/h)` |
+| `lvc` | `log(18.8)` | 18.8 L (1.80%) | Poster Section 1 table, row `Volume (L)` |
+| `cov_wt_cl` | `0.834` | 0.834 (5.45%) | Poster Section 1 table, row `Body weight on CL` |
+| `cov_wt_vc` | `0.927` | 0.927 (3.58%) | Poster Section 1 table, row `Body weight on V` |
+| `cov_day2_cl_vc` | `0.942` | 0.942 (1.51%) | Poster Section 1 table, row `DAY234_CLV`, and bullet `- 6%` at Day 2-3-4 |
+| `etalcl` (IIV CL) | `0.065413` | 26.0% CV (8.05%) | Poster Section 1 table & Abstract Results; `log(1 + 0.260^2)` |
+| `etalvc` (IIV V) | `0.026222` | 16.3% CV (8.41%) | Poster Section 1 table & Abstract Results; `log(1 + 0.163^2)` |
+| `cov(etalcl, etalvc)` | `0.034955` | r = 84.4% (4.83%) | Poster Section 1 table, row `Correlation CL~V` (IIV); `0.844 * sqrt(0.065413 * 0.026222)` |
+| `etaiov_lcl_1..5` (IOV CL) | `0.019686` | 14.1% CV (9.88%) | Poster Section 1 table & Abstract Results; `log(1 + 0.141^2)` (occasions 2-5 fixed to occasion 1) |
+| `etaiov_lvc_1..5` (IOV V) | `0.018865` | 13.8% CV (8.63%) | Poster Section 1 table & Abstract Results; `log(1 + 0.138^2)` (occasions 2-5 fixed to occasion 1) |
+| `cov(etaiov_lcl, etaiov_lvc)` | `0.013085` | r = 67.9% (13.80%) | Poster Section 1 table, row `Correlation CL~V` (IOV); `0.679 * sqrt(0.019686 * 0.018865)` |
+| `propSd` | `0.061` | 6.1% (RSE not reported) | Poster Section 1 bullet `Small residual variability (6.1%)` (proportional assumed) |
+| Reference body weight (`WT / 25`) | `25 kg` | 25 kg | Cohort median in Poster demographics table and explicit `(BW/25)` in Poster Section 2 |
+| `cl` | `exp(lcl + etalcl + iov_cl) * (WT/25)^cov_wt_cl * cov_day2_cl_vc^DAY2` | n/a | Poster Section 1 bullets & table |
+| `vc` | `exp(lvc + etalvc + iov_vc) * (WT/25)^cov_wt_vc * cov_day2_cl_vc^DAY2` | n/a | Poster Section 1 bullets & table |
+| `d/dt(central)` | `-kel * central` | n/a | Poster Section 1 bullet `One-compartment model` & Abstract Results |
+| `Cc` | `central / vc`, `Cc ~ prop(propSd)` | n/a | Poster Section 1 (`mg/L` from `mg` dose and `L` volume) |
+
+## Note on the Poster Section 2 *a priori* clearance formula
+
+In Poster Section 2 ("A priori estimation of clearance"), the authors also performed stepwise covariate modelling in the genetics sub-cohort (N = 114) and reported a Day-1 clearance formula:
+
+$$\text{CL}_{\text{Day 1}} = 6.38 \cdot \left(\frac{\text{BW}}{25}\right)^{0.768} \cdot 0.896^{\text{MALIGN}} \cdot 0.894^{\text{GSTA1}}\quad (\text{L/h})$$
+
+with RMSE = 1.91 L/h and MPE = +2.4% (10-fold cross-validation: RMSE = 1.82 L/h, MPE = +2.5%). The abstract omits the leading `6.38` multiplier and prints the body-weight exponent as `0.786` instead of `0.768`. Because the source does not report `V`, `BW_V`, `DAY234_CLV`, IIV, IOV, or residual error for the N = 114 covariate model -- and because Poster Section 3 ("Limited Sampling Strategy") and the Conclusion explicitly apply the **Base Model** for Bayesian TDM -- only the complete Base Model is packaged as an `nlmixr2lib` model. The *a priori* formula is compared visually against the Base Model below.
+
+# Virtual cohort
+
+Original observed data are not publicly available. We construct virtual Thai pediatric cohorts (150 patients per arm, matching the published median age of 8.0 years [IQR 4.0-12.0] and median body weight of 25 kg [IQR 15-40]) using a WHO-consistent pediatric weight-for-age relationship with between-subject weight-for-age dispersion. All event tables use the ODE state name `central` on both dosing and observation rows and are constructed for last-observation-carried-forward (`covsInterpolation = "locf"`), with `DAY2` and `OCC` updated on each daily dosing record.
+
+```{r cohort}
+# set.seed() fixes R's covariate draw; rxode2's internal RNG streams are
+# partitioned per solver thread, so downstream assertions on stochastic
+# simulations are written to hold across thread counts.
+set.seed(20231029)
+
+# Busulfan molecular weight = 246.3 g/mol:
+# 1 uM*min = (246.3 ug/L) * (1/60 h) = 0.004105 mg*h/L
+mw_busulfan <- 246.3
+ummin_to_mghl <- mw_busulfan / 60000
+
+# Approximate WHO median weight-for-age (kg) for children 0.5-18 years
+# (sex-averaged WHO 2006 / 2007 growth reference anchor points)
+who_age_y <- c(0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18)
+who_wt_kg <- c(7.6, 9.3, 11.8, 14.1, 16.2, 18.2, 20.4, 25.2, 31.5, 40.5, 51.0, 58.5, 63.0)
+
+sample_pediatric_wt <- function(n) {
+  # Sample age matching median 8.0 y (IQR 4.0-12.0 y), bounded 0.5-18 y
+  age <- rnorm(n, mean = 8.0, sd = (12.0 - 4.0) / (2 * qnorm(0.75)))
+  age <- pmin(pmax(age, 0.5), 18.0)
+  wt_med <- approx(who_age_y, who_wt_kg, xout = age, rule = 2)$y
+  # Add weight-for-age dispersion (SD ~15%)
+  wt <- wt_med * exp(rnorm(n, mean = 0, sd = 0.15))
+  pmin(pmax(wt, 5.0), 80.0)
+}
+
+# Build a 4-day (Days 1-4) or 5-day (Days 0-4) once-daily 3-h IV infusion cohort
+# dosed a priori using the Base Model BW scaling to achieve a target cumulative AUC.
+make_busulfan_cohort <- function(n, target_ummin = 18000, n_days = 4L,
+                                 obs_times_after_dose = c(0, 1.5, 3, 3.25, 4, 5, 6, 8, 12, 18, 23.99),
+                                 treatment = "18,000 uM*min (4 days)",
+                                 id_offset = 0L) {
+  wt <- sample_pediatric_wt(n)
+  target_mghl <- target_ummin * ummin_to_mghl
+  cl_day1_typ <- 5.85 * (wt / 25)^0.834
+
+  # Day indexing:
+  #   4-day regimen: Days 1, 2, 3, 4 -> DAY2 = c(0, 1, 1, 1)
+  #   5-day regimen: Days 0, 1, 2, 3, 4 -> DAY2 = c(0, 0, 1, 1, 1)
+  if (n_days == 4L) {
+    day_vec <- c(1L, 2L, 3L, 4L)
+    day2_vec <- c(0L, 1L, 1L, 1L)
+  } else {
+    day_vec <- c(0L, 1L, 2L, 3L, 4L)
+    day2_vec <- c(0L, 0L, 1L, 1L, 1L)
+  }
+  n_d01 <- sum(day2_vec == 0L)
+  n_d24 <- sum(day2_vec == 1L)
+  # Daily dose achieving target cumulative AUC for a typical subject of weight WT
+  daily_dose <- target_mghl / (n_d01 / cl_day1_typ + n_d24 / (cl_day1_typ * 0.942))
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wt,
+    daily_dose = daily_dose,
+    target_mghl = target_mghl,
+    treatment = treatment
+  )
+
+  # Dosing records (3-h IV infusion every 24 h into 'central')
+  doses <- subj |>
+    tidyr::crossing(
+      tibble::tibble(
+        occ_idx = seq_len(n_days),
+        day_label = day_vec,
+        DAY2 = day2_vec,
+        time = (seq_len(n_days) - 1) * 24
+      )
+    ) |>
+    dplyr::mutate(
+      OCC = occ_idx,
+      amt = daily_dose,
+      dur = 3.0,
+      evid = 1L,
+      cmt = "central"
+    ) |>
+    dplyr::select(id, time, amt, dur, evid, cmt, WT, DAY2, OCC, treatment, daily_dose, target_mghl)
+
+  # Observation records per day (on ODE state 'central')
+  obs <- subj |>
+    tidyr::crossing(
+      tibble::tibble(
+        occ_idx = seq_len(n_days),
+        day_label = day_vec,
+        DAY2 = day2_vec,
+        dose_time = (seq_len(n_days) - 1) * 24
+      )
+    ) |>
+    tidyr::crossing(tad = obs_times_after_dose) |>
+    dplyr::mutate(
+      time = dose_time + tad,
+      OCC = occ_idx,
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    ) |>
+    dplyr::select(id, time, amt, dur, evid, cmt, WT, DAY2, OCC, treatment, daily_dose, target_mghl)
+
+  # Add final end-of-course time point (96 h for 4-day, 120 h for 5-day)
+  end_obs <- subj |>
+    dplyr::mutate(
+      time = n_days * 24,
+      DAY2 = 1L,
+      OCC = n_days,
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    ) |>
+    dplyr::select(id, time, amt, dur, evid, cmt, WT, DAY2, OCC, treatment, daily_dose, target_mghl)
+
+  dplyr::bind_rows(doses, obs, end_obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Two 4-day regimens for PKNCA validation + a 5-day cohort for the Day 0-3 VPC
+ev_16k <- make_busulfan_cohort(
+  n = 150L, target_ummin = 16000, n_days = 4L,
+  treatment = "16,000 uM*min (4 days)", id_offset = 0L
+)
+ev_18k <- make_busulfan_cohort(
+  n = 150L, target_ummin = 18000, n_days = 4L,
+  treatment = "18,000 uM*min (4 days)", id_offset = 150L
+)
+ev_5day <- make_busulfan_cohort(
+  n = 150L, target_ummin = 18000, n_days = 5L,
+  obs_times_after_dose = c(3, 3.25, 3.5, 4, 4.5, 5, 6, 8),
+  treatment = "18,000 uM*min (5 days)", id_offset = 300L
+)
+
+events_4d <- dplyr::bind_rows(ev_16k, ev_18k)
+stopifnot(!anyDuplicated(unique(events_4d[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(unique(ev_5day[, c("id", "time", "evid")])))
+
+# Summarize virtual cohort body weight vs poster demographics (median 25, IQR 15-40 kg)
+wt_summary <- events_4d |>
+  dplyr::distinct(id, WT) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    median_wt = median(WT),
+    q25_wt = quantile(WT, 0.25),
+    q75_wt = quantile(WT, 0.75)
+  )
+wt_summary
+```
+
+# Simulation
+
+## Deterministic typical-value check
+
+We first verify that the packaged model reproduces the exact analytical one-compartment 3-h IV infusion solution for a typical 25 kg child (`CL = 5.85 L/h`, `V = 18.8 L`, `t1/2 = 2.227 h` on Day 1; `CL = 5.5107 L/h`, `V = 17.7096 L`, `t1/2 = 2.227 h` on Days 2-4) receiving 103.3 mg/day over 4 days (exact dose for a 4-day cumulative AUC of 18,000 uM*min = 73.89 mg*h/L).
+
+```{r simulate-typical}
+dose_typ <- (18000 * ummin_to_mghl) / (1 / 5.85 + 3 / (5.85 * 0.942))
+ev_typ_doses <- tibble::tibble(
+  id = 1L,
+  time = c(0, 24, 48, 72),
+  amt = dose_typ,
+  dur = 3.0,
+  evid = 1L,
+  cmt = "central",
+  WT = 25,
+  DAY2 = c(0L, 1L, 1L, 1L),
+  OCC = 1:4
+)
+obs_t <- sort(unique(c(
+  0, 3, 3.25, 5, 8, 24,
+  27, 27.25, 29, 32, 48,
+  51, 56, 72, 75, 80, 96
+)))
+ev_typ_obs <- tibble::tibble(
+  id = 1L,
+  time = obs_t,
+  amt = NA_real_,
+  dur = NA_real_,
+  evid = 0L,
+  cmt = "central",
+  WT = 25,
+  DAY2 = as.integer(obs_t >= 24),
+  OCC = pmin(4L, as.integer(floor(obs_t / 24)) + 1L)
+)
+ev_typ <- dplyr::bind_rows(ev_typ_doses, ev_typ_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ev_typ,
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_typ$Cc))
+
+# Analytical end-of-infusion concentration on Day 1 (t = 3 h) and at t = 8 h
+kel_typ <- 5.85 / 18.8
+c3_exact <- (dose_typ / 3) / 5.85 * (1 - exp(-kel_typ * 3))
+c8_exact <- c3_exact * exp(-kel_typ * 5)
+
+row_3 <- sim_typ[sim_typ$time == 3, ]
+row_8 <- sim_typ[sim_typ$time == 8, ]
+row_27 <- sim_typ[sim_typ$time == 27, ]
+
+stopifnot(
+  abs(row_3$cl - 5.85) < 1e-10,
+  abs(row_3$vc - 18.8) < 1e-10,
+  abs(row_27$cl - 5.85 * 0.942) < 1e-10,
+  abs(row_27$vc - 18.8 * 0.942) < 1e-10,
+  abs(row_3$Cc / c3_exact - 1) < 1e-8,
+  abs(row_8$Cc / c8_exact - 1) < 1e-8
+)
+
+tibble::tibble(
+  Day = c("Day 1 (DAY2 = 0)", "Days 2-4 (DAY2 = 1)"),
+  `CL (L/h)` = c(row_3$cl, row_27$cl),
+  `V (L)` = c(row_3$vc, row_27$vc),
+  `t1/2 (h)` = log(2) * c(row_3$vc / row_3$cl, row_27$vc / row_27$cl),
+  `C(3 h) (ng/mL)` = round(c(row_3$Cc, row_27$Cc) * 1000, 1),
+  `C(8 h) (ng/mL)` = round(c(row_8$Cc, sim_typ$Cc[sim_typ$time == 32]) * 1000, 1)
+) |>
+  knitr::kable(digits = 3, caption = "Typical-value PK summary for a 25 kg child (103.3 mg/day 3-h IV infusion, targeting 18,000 uM*min over 4 days).")
+```
+
+## Stochastic population simulations
+
+We simulate the two 4-day cohorts (150 patients each) and the 5-day cohort (150 patients) with full correlated IIV (r = 0.844), correlated IOV (r = 0.679), and proportional residual variability (6.1%), using `covsInterpolation = "locf"`.
+
+```{r simulate-pop}
+sim_4d <- rxode2::rxSolve(
+  mod,
+  events = events_4d,
+  keep = c("treatment", "WT", "DAY2", "OCC", "daily_dose", "target_mghl"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+sim_5d <- rxode2::rxSolve(
+  mod,
+  events = ev_5day,
+  keep = c("treatment", "WT", "DAY2", "OCC", "daily_dose", "target_mghl"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_4d$Cc),
+  all(sim_4d$Cc >= -1e-6 * max(sim_4d$Cc)),
+  !anyNA(sim_5d$Cc),
+  all(sim_5d$Cc >= -1e-6 * max(sim_5d$Cc))
+)
+```
+
+# Replicate published figures
+
+## Poster Section 1: Prediction-corrected VPC (Days 0-3)
+
+The poster Section 1 VPC displays prediction-corrected busulfan plasma concentrations (`ng/mL`, log10 scale) from 3 to 8 h after the start of the 3-h infusion across `DAY: 0`, `DAY: 1`, `DAY: 2`, and `DAY: 3`. Because we simulate the 5-day regimen (`OCC = 1..5`, `DAY2 = 0` on Days 0-1 and `DAY2 = 1` on Days 2-3) with *a priori* BW-scaled dosing, each patient's typical concentration is already standardized to the same target exposure; we additionally compute exact prediction-corrected concentrations (`pcCc = sim_conc * pred_median / pred_indiv`) using a matched zero-random-effects run to mirror the poster's pcVPC directly.
+
+```{r figure-poster-sec1-vpc, fig.width = 7.5, fig.height = 6.5}
+# Replicates Poster Section 1 VPC of Le Louedec 2023 (PAGE 31 Abstr 10294)
+sim_5d_pred <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ev_5day,
+  keep = c("OCC"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_5d_pred$Cc), nrow(sim_5d) == nrow(sim_5d_pred))
+
+vpc_df <- sim_5d |>
+  dplyr::mutate(
+    pred_ipred = sim_5d_pred$Cc,
+    day_num = OCC - 1L,
+    tad = time - (OCC - 1L) * 24
+  ) |>
+  dplyr::filter(day_num %in% 0:3, tad >= 3, tad <= 8) |>
+  dplyr::group_by(day_num, tad) |>
+  dplyr::mutate(
+    pred_bin = median(pred_ipred),
+    # Prediction-corrected simulated concentration (ng/mL), including 6.1% prop RUV
+    pc_conc_ngml = (sim * (pred_bin / pred_ipred)) * 1000
+  ) |>
+  dplyr::summarise(
+    Q05 = quantile(pc_conc_ngml, 0.05),
+    Q50 = quantile(pc_conc_ngml, 0.50),
+    Q95 = quantile(pc_conc_ngml, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(day_facet = paste0("DAY: ", day_num))
+
+ggplot(vpc_df, aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#D95F02", alpha = 0.25) +
+  geom_line(color = "#333333", linewidth = 0.9) +
+  geom_line(aes(y = Q05), linetype = "dashed", color = "#555555") +
+  geom_line(aes(y = Q95), linetype = "dashed", color = "#555555") +
+  facet_wrap(~day_facet, ncol = 2) +
+  scale_y_log10(
+    breaks = c(300, 1000, 3000, 10000),
+    limits = c(200, 12000)
+  ) +
+  scale_x_continuous(breaks = 3:8) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Prediction-corrected concentrations (ng/mL)",
+    title = "Prediction-corrected VPC across conditioning Days 0-3",
+    caption = "Replicates Poster Section 1 VPC of Le Louedec 2023 (5th, 50th, and 95th percentiles; n = 150)."
+  ) +
+  theme_bw()
+```
+
+## Poster Section 4: Cumulative AUC dispersion without TDM
+
+Poster Section 4 evaluates dosing strategies via simulation (`N = 5000` in mrgsolve/mapbayr) and reports a 90% prediction interval of **67-151%** for cumulative AUC relative to target when dosing solely by an *a priori* formula without genetics (no TDM). Using the 150-subject 18,000 uM*min 4-day cohort simulated above, we compute each patient's cumulative 4-day AUC relative to target (`sum(daily_dose / CL_day) / target_mghl * 100%`) and compare the simulated 90% prediction interval against the poster's 67-151% benchmark.
+
+```{r figure-poster-sec4-notdm, fig.width = 6.5, fig.height = 4.2}
+# Replicates Poster Section 4 ('No TDM. Formula without Genetics') of Le Louedec 2023
+cum_auc_rel <- sim_4d |>
+  dplyr::filter(treatment == "18,000 uM*min (4 days)", time %in% c(3, 27, 51, 75)) |>
+  dplyr::group_by(id, target_mghl) |>
+  dplyr::summarise(
+    cum_auc_mghl = sum(daily_dose / cl),
+    rel_auc = cum_auc_mghl / dplyr::first(target_mghl),
+    .groups = "drop"
+  )
+
+pi90 <- quantile(cum_auc_rel$rel_auc, c(0.05, 0.50, 0.95)) * 100
+
+# Poster Section 4 reports 67-151% (analytic log-normal 90% PI from Base Model
+# IIV + 4-day IOV is ~65-155%). Bounds allow Monte-Carlo spread across thread counts.
+stopifnot(
+  pi90[["5%"]] > 50 && pi90[["5%"]] < 80,
+  pi90[["50%"]] > 88 && pi90[["50%"]] < 112,
+  pi90[["95%"]] > 130 && pi90[["95%"]] < 180
+)
+
+ggplot(cum_auc_rel, aes(x = rel_auc)) +
+  geom_histogram(bins = 24, fill = "#66C2A5", color = "white") +
+  geom_vline(xintercept = c(0.67, 1.51), linetype = "dashed", color = "#D95F02", linewidth = 0.8) +
+  geom_vline(xintercept = 1.0, linetype = "solid", color = "#333333", linewidth = 0.6) +
+  scale_x_log10(breaks = c(0.5, 0.67, 0.8, 1.0, 1.25, 1.5, 2.0), limits = c(0.45, 2.2)) +
+  labs(
+    x = "Relative cumulative 4-day AUC (simulated / target)",
+    y = "Count",
+    title = sprintf(
+      "No-TDM a priori BW dosing: simulated 90%% PI = %.0f-%.0f%% (poster: 67-151%%)",
+      pi90[["5%"]], pi90[["95%"]]
+    ),
+    caption = "Replicates Poster Section 4 ('No TDM. Formula without Genetics') of Le Louedec 2023. Dashed orange lines mark the poster's 67-151% interval."
+  ) +
+  theme_bw()
+```
+
+## Poster Section 2: Comparison with the *a priori* Day-1 CL formula
+
+To illustrate how the packaged Base Model (`CL = 5.85 * (WT/25)^0.834` on Day 1) compares with the separate *a priori* covariate formula reported in Poster Section 2 (`CL = 6.38 * (BW/25)^0.768 * 0.896^MALIGN * 0.894^GSTA1`, fitted on the N = 114 genetics sub-cohort), we plot Day-1 typical clearance across body weights 10-60 kg.
+
+```{r figure-poster-sec2-cl, fig.width = 7, fig.height = 4.2}
+# Compares Base Model Day-1 CL with Poster Section 2 a priori CL formula
+wt_grid <- seq(10, 60, by = 1)
+cl_cmp <- dplyr::bind_rows(
+  tibble::tibble(WT = wt_grid, CL = 5.85 * (wt_grid / 25)^0.834,
+                 Model = "Base Model (packaged, N = 135)"),
+  tibble::tibble(WT = wt_grid, CL = 6.38 * (wt_grid / 25)^0.768,
+                 Model = "Sec. 2 formula: Benign, GSTA1 WT"),
+  tibble::tibble(WT = wt_grid, CL = 6.38 * (wt_grid / 25)^0.768 * 0.896,
+                 Model = "Sec. 2 formula: Malignant, GSTA1 WT"),
+  tibble::tibble(WT = wt_grid, CL = 6.38 * (wt_grid / 25)^0.768 * 0.894,
+                 Model = "Sec. 2 formula: Benign, GSTA1 variant"),
+  tibble::tibble(WT = wt_grid, CL = 6.38 * (wt_grid / 25)^0.768 * 0.896 * 0.894,
+                 Model = "Sec. 2 formula: Malignant, GSTA1 variant")
+)
+
+ggplot(cl_cmp, aes(x = WT, y = CL, color = Model, linetype = Model)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Actual body weight (kg)",
+    y = "Day-1 busulfan clearance (L/h)",
+    title = "Base Model vs. Poster Section 2 a priori Day-1 clearance formula",
+    caption = "Compares packaged Base Model (Poster Section 1) with the N = 114 genetics-cohort Day-1 CL formula (Poster Section 2)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(color = guide_legend(ncol = 2))
+```
+
+# PKNCA validation
+
+We run non-compartmental analysis via `PKNCA` on the two 4-day treatment cohorts (`16,000 uM*min (4 days)` and `18,000 uM*min (4 days)`, `n = 150` per arm) across three intervals: Day 1 (`0-24 h`), Day 4 (`72-96 h`), and the full 4-day conditioning course (`0-96 h`).
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim_4d$Cc),
+  all(sim_4d$Cc >= -1e-6 * max(sim_4d$Cc))
+)
+
+sim_nca <- sim_4d |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a time = 0 row per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_df <- events_4d |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start     = c(0,  72, 0),
+  end       = c(24, 96, 96),
+  cmax      = c(TRUE, TRUE, FALSE),
+  tmax      = c(TRUE, TRUE, FALSE),
+  auclast   = c(TRUE, TRUE, TRUE),
+  half.life = c(TRUE, TRUE, FALSE)
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::mutate(
+    interval = dplyr::case_when(
+      start == 0 & end == 24 ~ "Day 1 (0-24 h)",
+      start == 72 & end == 96 ~ "Day 4 (72-96 h)",
+      start == 0 & end == 96 ~ "Cumulative (0-96 h)"
+    )
+  ) |>
+  dplyr::group_by(treatment, interval, PPTESTCD) |>
+  dplyr::summarise(
+    median = median(PPORRES),
+    q05 = quantile(PPORRES, 0.05),
+    q95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  )
+
+nca_summary_wide <- nca_tbl |>
+  dplyr::mutate(summary = sprintf("%.2f (%.2f-%.2f)", median, q05, q95)) |>
+  dplyr::select(treatment, interval, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::mutate(interval = factor(interval, levels = c("Day 1 (0-24 h)", "Day 4 (72-96 h)", "Cumulative (0-96 h)"))) |>
+  dplyr::arrange(treatment, interval) |>
+  dplyr::select(treatment, interval, cmax, tmax, auclast, half.life)
+
+nca_summary_wide |>
+  dplyr::rename(
+    "Target regimen" = treatment,
+    "Interval" = interval,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (mg*h/L)" = auclast,
+    "Half-life (h)" = half.life
+  ) |>
+  knitr::kable(
+    na = "--",
+    caption = "Simulated PKNCA summaries (median and 5th-95th percentiles; n = 150 per arm)."
+  )
+```
+
+## Comparison against target exposure and model-derived benchmarks
+
+The PAGE 2023 abstract and poster do not tabulate empirical NCA summary metrics (Cmax, Tmax, half-life); they state the clinical cumulative AUC targets (16,000 and 18,000 uM*min over 4-5 days, equal to 65.68 and 73.89 mg*h/L) and the 5.8% decrease in CL and V from Day 1 to Days 2-4 (`DAY234_CLV = 0.942`, implying a 6.2% increase in Day-4 AUC relative to Day 1 at a fixed daily dose and an unchanged typical half-life of `log(2) * 18.8 / 5.85 = 2.23 h` at 25 kg). We compare simulated PKNCA cumulative 4-day AUC (`auclast` over `0-96 h`) against the poster's two AUC targets using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+nca_cum <- as.data.frame(nca_res$result) |>
+  dplyr::filter(start == 0, end == 96, PPTESTCD == "auclast")
+
+published_targets <- tibble::tribble(
+  ~treatment,                ~auclast,
+  "16,000 uM*min (4 days)",  16000 * ummin_to_mghl,
+  "18,000 uM*min (4 days)",  18000 * ummin_to_mghl
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_cum,
+  reference = published_targets,
+  by = "treatment",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated cumulative 4-day AUClast vs. poster clinical targets (16,000 and 18,000 uM.min converted at MW = 246.3 g/mol). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Verify Day-4 / Day-1 median AUClast ratio reflects DAY234_CLV = 0.942 (+6.2%)
+day_ratio <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "auclast", end %in% c(24, 96), !(start == 0 & end == 96)) |>
+  dplyr::mutate(day = ifelse(start == 0, "day1", "day4")) |>
+  dplyr::select(id, treatment, day, PPORRES) |>
+  tidyr::pivot_wider(names_from = day, values_from = PPORRES) |>
+  dplyr::mutate(ratio = day4 / day1)
+
+# Expected typical ratio is 1 / 0.942 = 1.0616 (plus tiny residual carryover from Day 3)
+med_ratio <- median(day_ratio$ratio)
+stopifnot(med_ratio > 1.00 && med_ratio < 1.15)
+```
+
+Across the simulated cohorts, the median Day-4 to Day-1 `AUClast` ratio is `r sprintf("%.3f", med_ratio)` (theoretical `1 / 0.942 = 1.062`), and the median cumulative 4-day `AUClast` reproduces both the 16,000 uM*min (65.68 mg*h/L) and 18,000 uM*min (73.89 mg*h/L) clinical targets within a few percent.
+
+# Assumptions and deviations
+
+- **Conference abstract and poster provenance:** This extraction is based solely on PAGE 31 (2023) Abstr 10294 and its accompanying poster PDF (`10294-abstract.pdf`). Conference abstracts do not carry DOIs or journal errata/corrigenda (checked 2026-12-29). A subsequent full-length paper on this cohort was published as Puangpetch et al., *Ther Drug Monit* 2024;46(6):778-785 (doi:10.1097/FTD.0000000000001225), which was not used for this extraction.
+- **Reference body weight (`25 kg`):** Section 1 of the poster reports power-model exponents on CL (`0.834`) and V (`0.927`) without printing the reference weight inside the Section 1 table. `25 kg` is used because it is the cohort median body weight in both the full cohort (N = 135: 25 [15, 40] kg) and the genetics sub-cohort (N = 114: 25 [18, 39] kg), and is printed explicitly as `(BW / 25)` in Poster Section 2.
+- **Shared `DAY234_CLV` multiplier on CL and V:** Poster Section 1 states "Systematic decrease of CL and V at Day 2-3-4 (- 6%)" and tabulates a single parameter `DAY234_CLV = 0.942 (RSE 1.51%)`. This factor is applied identically to both `cl` and `vc` via `cov_day2_cl_vc^DAY2`, where `DAY2 = 0` on Days 0-1 and `DAY2 = 1` on Days 2-4. Because both CL and V scale by 0.942, the elimination rate constant `kel = cl / vc` and half-life remain unchanged between Day 1 and Days 2-4, while Day 2-4 concentrations and AUCs increase by `1 / 0.942 = 6.2%` at a fixed daily dose.
+- **Residual variability type:** Poster Section 1 states "Small residual variability (6.1%)" without specifying the residual error model or RSE. It is encoded as proportional error (`propSd = 0.061`), with no additive component. All IIV, IOV, and residual variability parameters were reported on the poster, so no `fixed(0)` unreported-variability placeholders were required.
+- **IIV and IOV log-normal variance conversion:** Reported %CV values for IIV (CL 26.0%, V 16.3%) and IOV (CL 14.1%, V 13.8%) are converted to internal log-scale variances using `omega^2 = log(CV^2 + 1)`, and the reported correlations (IIV 84.4%, IOV 67.9%) are converted to covariances via `corr * sqrt(omega1^2 * omega2^2)`.
+- **Occasion count (`OCC = 1..5`):** Five identical correlated 2x2 IOV blocks (occasions 2-5 fixed to occasion 1, matching NONMEM `$OMEGA BLOCK(2) SAME`) are encoded to support both 4-day (86%) and 5-day (14%) busulfan conditioning regimens.
+- **Abstract vs. poster discrepancies:**
+  1. *Course count:* the abstract text states 323 courses whereas Poster Section 1 states 285 courses (both report 135 patients and 2,018 plasma concentrations).
+  2. *Section 2 a priori Day-1 CL formula (N = 114):* the abstract omits the leading `6.38` multiplier and prints the body-weight exponent as `0.786` (`CL = (BW/25)^0.786 * 0.896^MALIGN * 0.894^GSTA1`), whereas Poster Section 2 prints `CL = 6.38 * (BW/25)^0.768 * 0.896^MALIGN * 0.894^GSTA1` (L/h). The Section 2 covariate model does not report V, BW_V, DAY234_CLV, IIV, IOV, or RUV, and Poster Section 3 uses the Base Model for Bayesian TDM; consequently only the Base Model is packaged as an `nlmixr2lib` model, and `MALIGN` / `GSTA1` (along with other screened covariates) are documented in `covariatesDataExcluded`.
+  3. *BSA unit typo:* the poster demographics table prints `Body Surface Area (kg/m^2)` instead of `m^2`; corrected to `m^2` in metadata and prose.
+- **Covariate interpolation rule:** Event tables are constructed for `covsInterpolation = "locf"` (passed explicitly to every `rxode2::rxSolve()` call), so each dosing record sets `DAY2` and `OCC` for the 24-h interval it opens.
+- **Virtual cohort and unit conversions:** Age and body-weight distributions are approximated from published medians and IQRs using WHO pediatric weight-for-age anchors. Busulfan cumulative AUC targets in `uM*min` are converted to `mg*h/L` using MW = 246.3 g/mol (`1 uM*min = 0.004105 mg*h/L`), and plasma concentrations are plotted in `ng/mL` (`Cc * 1000`) to match the poster VPC axis.

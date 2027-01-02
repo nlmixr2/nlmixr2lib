@@ -1,0 +1,24 @@
+names:
+- cimetidine
+role: Cimetidine drug-name suffix for multi-drug combination models in which no single
+  agent is the parent, covering its PD cell-kill parameters (`lkkill_cimetidine`,
+  `lkc50_cimetidine`, `lktr_cimetidine`), its static concentration-response parameters
+  (`limax_cimetidine`, `lic50_cimetidine`, `hill_cimetidine`) and its signal-transduction
+  transit chain (`transit1_cimetidine`, `transit2_cimetidine`, `transit3_cimetidine`).
+source_aliases:
+- alias: CIM
+  note: '`CIM` -- Mody 2022 notation.'
+  from: bullet
+example_models:
+- Mody_2022_cisplatin_cimetidine_huh7.R
+- Mody_2022_cisplatin_cimetidine_mdamb468.R
+- Mody_2022_cisplatin_cimetidine_static_huh7.R
+- Mody_2022_cisplatin_cimetidine_static_mdamb468.R
+notes: Full INN name (lowercase), matching the precedent set by `cisplatin` /
+  `dexrazoxane` / `sunitinib` / `irinotecan` for whole co-administered agents in
+  oncology combination models. Deliberately spelled out rather than abbreviated to
+  the paper's `CIM`, which is not globally unambiguous; the full INN also matches the
+  clinical OCT2/MATE1 perpetrator usage expected to recur in future DDI and
+  combination models. A standalone model of this drug keeps the bare canonical names.
+gloss: canonical cimetidine sibling-drug suffix
+section: K-PD virtual drug compartments

@@ -1,0 +1,40 @@
+names:
+- ktranslation
+- ktranslation_ror
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  ktranslation_ror: Translation rate constant of ROR mRNA into protein (circadian clock models).
+  ktranslation: Translation rate constant of mRNA into protein.
+example_models:
+- Albrecht_2022_dabrafenib_qsp.R
+- Dasti_2025_bnt162b2_molecular_qsp.R
+- Desai_2024_crisprCas9_human.R
+- Desai_2024_crisprCas9_mouse.R
+- Desai_2024_crisprCas9_nhp.R
+- Hesse_2021_circadianClock_liver_qsp.R
+- Hesse_2021_circadianClock_sw480_qsp.R
+- Hesse_2021_circadianClock_sw620_qsp.R
+former_names:
+- name: ktl_ror
+  now: ktranslation_ror
+  models: 4
+  step: grandfathered-list
+- name: ktrans
+  now: ktranslation
+  models: 4
+  step: grandfathered-list
+- name: lktau
+  now: lktranslation
+  models: 1
+  step: short-names
+- name: lk2
+  now: lktranslation
+  models: 1
+  step: short-stems
+- name: lksyn
+  now: lktranslation
+  models: 7
+  step: short-stems
+gloss: mRNA translation rate constant
+section: Parameters shared within one model lineage

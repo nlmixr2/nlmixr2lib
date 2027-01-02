@@ -104,8 +104,8 @@ vanHasselt_2014_cefazolin_empirical <- function() {
     # entered here is its square root.
     propSd          <- 0.181108; label("Proportional residual error, total cefazolin (fraction)")   # Table 2, row 'Proportional, total concentration' sigma_TP, empirical column = 0.0328 (variance) -> sqrt = 0.181108
     addSd           <- 0.917606; label("Additive residual error, total cefazolin (mg/L)")           # Table 2, row 'Additive, total concentration' sigma_TA, empirical column = 0.842 (variance) -> sqrt = 0.917606
-    propSd_Cunbound <- 0.125698; label("Proportional residual error, free cefazolin (fraction)")    # Table 2, row 'Proportional, free concentration' sigma_FP, empirical column = 0.0158 (variance) -> sqrt = 0.125698
-    addSd_Cunbound  <- 0.478539; label("Additive residual error, free cefazolin (mg/L)")            # Table 2, row 'Additive, free concentration' sigma_FA, empirical column = 0.229 (variance) -> sqrt = 0.478539
+    propSd_Cc_unbound <- 0.125698; label("Proportional residual error, free cefazolin (fraction)")    # Table 2, row 'Proportional, free concentration' sigma_FP, empirical column = 0.0158 (variance) -> sqrt = 0.125698
+    addSd_Cc_unbound  <- 0.478539; label("Additive residual error, free cefazolin (mg/L)")            # Table 2, row 'Additive, free concentration' sigma_FA, empirical column = 0.229 (variance) -> sqrt = 0.478539
   })
 
   model({
@@ -147,10 +147,10 @@ vanHasselt_2014_cefazolin_empirical <- function() {
     #    and the total concentration follows from the constant binding model of
     #    Results eq 7, C_total = C_free / fu. Equivalently CLtotal = CLfree * fu,
     #    as the corrigendum states.
-    Cunbound <- central / vc
-    Cc       <- Cunbound / fu
+    Cc_unbound <- central / vc
+    Cc       <- Cc_unbound / fu
 
     Cc       ~ add(addSd) + prop(propSd)
-    Cunbound ~ add(addSd_Cunbound) + prop(propSd_Cunbound)
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)
   })
 }

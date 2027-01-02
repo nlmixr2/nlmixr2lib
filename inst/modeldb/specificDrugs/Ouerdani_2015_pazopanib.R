@@ -65,11 +65,13 @@ Ouerdani_2015_pazopanib <- function() {
     notes = "Eligibility per Ouerdani 2015 Methods clinical-data section: ECOG PS 0 or 1, adequate haematologic / hepatic / renal function, treatment-naive or single prior systemic immunotherapy with cytokines and/or prior surgery (nephrectomy) and/or radiotherapy. Disease assessments via CT or MRI scheduled at baseline, weeks 8 and 12, then every 8 weeks until progression by RECIST 1.1. No dose interruptions were reported within the analyzed dataset despite the dose-reduction protocol."
   )
 
+  paper_specific_parameters <- c("lk_tumor", "lk_aa0", "lk_cyto0", "lk_res")
+
   ini({
     # Structural parameters -- clinical column of Ouerdani 2015 Table 1
     # (corrected November 2015 version).
     lk_tumor  <- log(0.0021);  label("Tumour growth rate k (1/day)")                              # Ouerdani 2015 Table 1 clinical k = 0.0021 (RSE 6%)
-    lk_cap    <- log(0.0392);  label("Carrying-capacity rate constant b (1/day)")                  # Ouerdani 2015 Table 1 clinical b = 0.0392 (RSE 22%); IIV fixed to 0 per Table 1
+    lkgrow_carrying_capacity    <- log(0.0392);  label("Carrying-capacity rate constant b (1/day)")                  # Ouerdani 2015 Table 1 clinical b = 0.0392 (RSE 22%); IIV fixed to 0 per Table 1
     lk_aa0    <- log(0.0023);  label("Baseline antiangiogenic effect rate c0 (1/day)")             # Ouerdani 2015 Table 1 clinical c = 0.0023 (RSE 9%)
     lk_cyto0  <- log(0.0032);  label("Baseline cytotoxic effect rate a0 (1/day)")                  # Ouerdani 2015 Table 1 clinical a = 0.0032 (RSE 2%)
     lk_res    <- log(0.0153);  label("Cytotoxic resistance rate d; multiplies exp(-d*t) (1/day)")  # Ouerdani 2015 Table 1 clinical d = 0.0153 (RSE 3%)
@@ -77,8 +79,8 @@ Ouerdani_2015_pazopanib <- function() {
 
     # Drug-exposure covariate effects on the two drug-effect rates (both
     # estimated in the clinical fit, vs only b_c estimated in the mouse fit).
-    e_auc_pazo_k_aa   <- 0.142;   label("Power exponent of AUC_PAZO on antiangiogenic rate c (unitless)")  # Ouerdani 2015 Table 1 clinical b_c = 0.142 (RSE 7%)
-    e_auc_pazo_k_cyto <- 0.125;   label("Power exponent of AUC_PAZO on cytotoxic rate a (unitless)")        # Ouerdani 2015 Table 1 clinical b_a = 0.125 (RSE 14%)
+    cov_auc_pazo_k_aa   <- 0.142;   label("Power exponent of AUC_PAZO on antiangiogenic rate c (unitless)")  # Ouerdani 2015 Table 1 clinical b_c = 0.142 (RSE 7%)
+    cov_auc_pazo_k_cyto <- 0.125;   label("Power exponent of AUC_PAZO on cytotoxic rate a (unitless)")        # Ouerdani 2015 Table 1 clinical b_a = 0.125 (RSE 14%)
 
     # Empirical structural exponent on tumour-driven capacity growth
     # dK/dt = b * P^n - c * K. Fixed at 0.5 for the clinical fit (vs 1 for
@@ -87,7 +89,7 @@ Ouerdani_2015_pazopanib <- function() {
     # this case to the value 0.5. This value allows the model to better
     # predict the tumor regrowth, as well as the second decrease due to
     # the long-term antiangiogenic effect".
-    n <- fixed(0.5); label("Empirical exponent on tumour volume in capacity ODE (unitless)")                # Ouerdani 2015 Results: clinical fit uses n = 0.5
+    pow_tumor_capacity <- fixed(0.5); label("Empirical exponent on tumour volume in capacity ODE (unitless)")                # Ouerdani 2015 Results: clinical fit uses n = 0.5
 
     # Inter-individual variability (IIV) -- Ouerdani 2015 Table 1 footnote
     # reports IIV as the omega (square root of NONMEM variance) expressed
@@ -108,7 +110,7 @@ Ouerdani_2015_pazopanib <- function() {
   model({
     # ----- Individual structural parameters (lognormal IIV where present) -----
     k_tumor <- exp(lk_tumor + etalk_tumor)
-    k_cap   <- exp(lk_cap)                                  # no IIV (Table 1)
+    kgrow_carrying_capacity   <- exp(lkgrow_carrying_capacity)                                  # no IIV (Table 1)
     a0      <- exp(lk_cyto0 + etalk_cyto0)
     c0      <- exp(lk_aa0   + etalk_aa0)
     k_res   <- exp(lk_res   + etalk_res)
@@ -124,8 +126,8 @@ Ouerdani_2015_pazopanib <- function() {
     # zero drug effect rather than the AUC^0 = 1 / NONMEM-convention
     # spurious activation.
     if (AUC_PAZO > 0) {
-      cyto_rate <- a0 * AUC_PAZO^e_auc_pazo_k_cyto
-      aa_rate   <- c0 * AUC_PAZO^e_auc_pazo_k_aa
+      cyto_rate <- a0 * AUC_PAZO^cov_auc_pazo_k_cyto
+      aa_rate   <- c0 * AUC_PAZO^cov_auc_pazo_k_aa
     } else {
       cyto_rate <- 0
       aa_rate   <- 0
@@ -141,7 +143,7 @@ Ouerdani_2015_pazopanib <- function() {
     # t = 0 so the exp(-d*t) resistance term decays from 1 at study start.
     d/dt(tumor_size)        <- k_tumor * tumor_size * (1 - tumor_size / carrying_capacity) -
                               cyto_rate * exp(-k_res * t) * tumor_size
-    d/dt(carrying_capacity) <- k_cap * tumor_size^n - aa_rate * carrying_capacity
+    d/dt(carrying_capacity) <- kgrow_carrying_capacity * tumor_size^pow_tumor_capacity - aa_rate * carrying_capacity
 
     # Initial state. P0 is per-patient (covariate TUM_SLD); K0 is the
     # population-typical-value parameter (no IIV in the clinical fit).

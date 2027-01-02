@@ -88,7 +88,7 @@ Mukonzo_2009_efavirenz <- function() {
     lvc <- log(19.1) ; label("Apparent central volume of distribution Vc/F (L)")                        # Mukonzo 2009 Table 3: Vc/F = 19.1 L (95% CI 7.46, 30.7)
     lvp <- log(155)  ; label("Apparent peripheral volume of distribution Vp/F at male reference (L)")   # Mukonzo 2009 Table 3: Vp/F = 155 L (95% CI 131, 179); typical for males
     lq  <- log(13.7) ; label("Apparent intercompartmental clearance Q/F (L/h)")                         # Mukonzo 2009 Table 3: Q/F = 13.7 L/h (95% CI 6.1, 21.3)
-    ld  <- log(1.07) ; label("Duration of zero-order input D (h)")                                      # Mukonzo 2009 Table 3: D = 1.07 h (95% CI 0.758, 1.38)
+    ld1  <- log(1.07) ; label("Duration of zero-order input D (h)")                                      # Mukonzo 2009 Table 3: D = 1.07 h (95% CI 0.758, 1.38)
 
     # Relative bioavailability anchor: Mukonzo 2009 Table 3 reports Frel = "1 FIX"
     # for the wild-type ABCB1 genotype; covariate effects shift mutant carriers
@@ -104,10 +104,10 @@ Mukonzo_2009_efavirenz <- function() {
     # 943 micromol.h/L) confirming the multiplicative-on-CL parameterisation.
     # Wild-type cross-check: AUC = 600 / 4 = 150 mg.h/L = 475 micromol.h/L
     # (vs reported 475 micromol.h/L).
-    e_2b6_6_cl       <- -0.209; label("Fractional change in CL/F for homozygous CYP2B6*6 (rs3745274 T/T) vs reference (unitless)")  # Mukonzo 2009 Table 3: Effect of CYP2B6*6 = -0.209 (95% CI -0.386, -0.032)
-    e_2b6_11_cl      <- -0.199; label("Fractional change in CL/F for homozygous CYP2B6*11 (rs35303484 G/G) vs reference (unitless)")# Mukonzo 2009 Table 3: Effect of CYP2B6*11 = -0.199 (95% CI -0.329, -0.0691)
-    e_rs3842_fdepot  <-  0.257; label("Fractional change in Frel for ABCB1 rs3842 mutant carrier vs AA wild-type (unitless)")       # Mukonzo 2009 Table 3: Effect of ABCB1 (rs3842) = 0.257 (95% CI 0.0873, 0.427)
-    e_sexf_vp        <-  2.08 ; label("Ratio of Vp/F in females (SEXF = 1) to males (SEXF = 0); applied as Vp = Vp_male * (e_sexf_vp^SEXF) (unitless)")  # Mukonzo 2009 Table 3: Effect of sex = 2.08 (95% CI 1.64, 2.52)
+    cov_2b6_6_cl       <- -0.209; label("Fractional change in CL/F for homozygous CYP2B6*6 (rs3745274 T/T) vs reference (unitless)")  # Mukonzo 2009 Table 3: Effect of CYP2B6*6 = -0.209 (95% CI -0.386, -0.032)
+    cov_2b6_11_cl      <- -0.199; label("Fractional change in CL/F for homozygous CYP2B6*11 (rs35303484 G/G) vs reference (unitless)")# Mukonzo 2009 Table 3: Effect of CYP2B6*11 = -0.199 (95% CI -0.329, -0.0691)
+    cov_rs3842_fdepot  <-  0.257; label("Fractional change in Frel for ABCB1 rs3842 mutant carrier vs AA wild-type (unitless)")       # Mukonzo 2009 Table 3: Effect of ABCB1 (rs3842) = 0.257 (95% CI 0.0873, 0.427)
+    cov_sexf_vp        <-  2.08 ; label("Ratio of Vp/F in females (SEXF = 1) to males (SEXF = 0); applied as Vp = Vp_male * (cov_sexf_vp^SEXF) (unitless)")  # Mukonzo 2009 Table 3: Effect of sex = 2.08 (95% CI 1.64, 2.52)
 
     # ---- IIV (exponential / log-normal on each structural parameter) ----
     # Mukonzo 2009 Table 3 reports between-subject variability as CV%. The
@@ -117,7 +117,7 @@ Mukonzo_2009_efavirenz <- function() {
     etalvp     ~ log(1 + 0.279^2)  # Mukonzo 2009 Table 3: omega(Vp) = 27.9% CV
     etalq      ~ log(1 + 0.321^2)  # Mukonzo 2009 Table 3: omega(Q)  = 32.1% CV
     etalka     ~ log(1 + 0.197^2)  # Mukonzo 2009 Table 3: omega(ka) = 19.7% CV
-    etald      ~ log(1 + 0.697^2)  # Mukonzo 2009 Table 3: omega(D1) = 69.7% CV
+    etald1      ~ log(1 + 0.697^2)  # Mukonzo 2009 Table 3: omega(D1) = 69.7% CV
     etalfdepot ~ log(1 + 0.188^2)  # Mukonzo 2009 Table 3: omega(Frel)= 18.8% CV
 
     # ---- Residual error ----
@@ -139,12 +139,12 @@ Mukonzo_2009_efavirenz <- function() {
     # 2. Individual PK parameters with multiplicative covariate effects.
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) *
-          (1 + e_2b6_6_cl  * is_2b6_6_hom) *
-          (1 + e_2b6_11_cl * is_2b6_11_hom)
+          (1 + cov_2b6_6_cl  * is_2b6_6_hom) *
+          (1 + cov_2b6_11_cl * is_2b6_11_hom)
     vc <- exp(lvc + etalvc)
-    vp <- exp(lvp + etalvp) * (e_sexf_vp ^ SEXF)
+    vp <- exp(lvp + etalvp) * (cov_sexf_vp ^ SEXF)
     q  <- exp(lq  + etalq)
-    d  <- exp(ld  + etald)
+    d1  <- exp(ld1  + etald1)
 
     # 3. Micro-constants for explicit two-compartment ODEs.
     kel <- cl / vc
@@ -162,8 +162,8 @@ Mukonzo_2009_efavirenz <- function() {
     #    transfer to central at rate ka. Bioavailability is anchored at 1
     #    for wild-type and scaled by (1 + 0.257) for ABCB1 rs3842 carriers;
     #    log-normal IIV on Frel multiplies the typical value.
-    dur(depot) <- d
-    f(depot)   <- (1 + e_rs3842_fdepot * SNP_ABCB1_RS3842) * exp(lfdepot + etalfdepot)
+    dur(depot) <- d1
+    f(depot)   <- (1 + cov_rs3842_fdepot * SNP_ABCB1_RS3842) * exp(lfdepot + etalfdepot)
 
     # 6. Observation: efavirenz concentration in mg/L (dose mg / Vc L).
     Cc <- central / vc

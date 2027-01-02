@@ -17,8 +17,6 @@ Wang_2010_romiplostim <- function() {
     "plt9",
     "plt10"
   )
-  paper_specific_parameters <- c("lxi")
-
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
@@ -97,7 +95,7 @@ Wang_2010_romiplostim <- function() {
     # dimensional analysis).
     # ---------------------------------------------------------------------
     lkint  <- log(0.173);   label("Drug-receptor complex internalisation rate kint (1/h)")                 # Wang 2010 Table I: kint = 0.173 1/h (RSE 29%)
-    lxi    <- log(0.0215);  label("c-Mpl receptor density per platelet, romiplostim weight equivalents (fg/cell)") # Wang 2010 Table I: xi = 0.0215 fg/platelet (RSE 31%)
+    lbmax_platelet    <- log(0.0215);  label("c-Mpl receptor density per platelet, romiplostim weight equivalents (fg/cell)") # Wang 2010 Table I: xi = 0.0215 fg/platelet (RSE 31%)
     lkd    <- log(0.131);   label("Equilibrium dissociation constant KD for romiplostim-c-Mpl binding (ng/mL)") # Wang 2010 Table I: KD = 0.131 ng/mL (RSE 129%)
 
     # ---------------------------------------------------------------------
@@ -113,7 +111,7 @@ Wang_2010_romiplostim <- function() {
     # as numeric constants in model() rather than as estimable thetas.
     # ---------------------------------------------------------------------
     lt_precursor_lifespan    <- log(142);     label("Mean megakaryocyte precursor-cell lifespan TP (h)")                     # Wang 2010 Table I: TP = 142 h (~5.9 days; RSE 5.1%)
-    ltplt  <- log(253);     label("Mean platelet lifespan TPLT (h)")                                       # Wang 2010 Table I: TPLT = 253 h (~10.5 days; RSE 1.6%)
+    lt_plt  <- log(253);     label("Mean platelet lifespan TPLT (h)")                                       # Wang 2010 Table I: TPLT = 253 h (~10.5 days; RSE 1.6%)
 
     # ---------------------------------------------------------------------
     # Baseline platelet count (lrbase) - the source paper fixed PLT0 to
@@ -147,13 +145,13 @@ Wang_2010_romiplostim <- function() {
     fdepot <- exp(lfdepot)
 
     kint  <- exp(lkint)
-    xi    <- exp(lxi)
+    bmax_platelet    <- exp(lbmax_platelet)
     kd    <- exp(lkd)
 
     ec50  <- exp(lec50)
     emax  <- exp(lemax)
     t_precursor_lifespan    <- exp(lt_precursor_lifespan)
-    tplt  <- exp(ltplt)
+    t_plt  <- exp(lt_plt)
     rbase <- exp(lrbase)
 
     # ---------------------------------------------------------------------
@@ -162,7 +160,7 @@ Wang_2010_romiplostim <- function() {
     # compartments ... NPLT = 10 age compartments").
     # ---------------------------------------------------------------------
     np_per_tp     <- 10 / t_precursor_lifespan     # transit rate constant in the precursor chain (1/h)
-    nplt_per_tplt <- 10 / tplt   # transit rate constant in the platelet chain (1/h)
+    nplt_per_tplt <- 10 / t_plt   # transit rate constant in the platelet chain (1/h)
 
     # ---------------------------------------------------------------------
     # Total circulating platelet count (sum of the 10 age compartments,
@@ -171,7 +169,7 @@ Wang_2010_romiplostim <- function() {
     # 10^-3 L/mL = ng/mL).
     # ---------------------------------------------------------------------
     PLT  <- plt1 + plt2 + plt3 + plt4 + plt5 + plt6 + plt7 + plt8 + plt9 + plt10
-    rtot <- xi * PLT
+    target_total <- bmax_platelet * PLT
 
     # ---------------------------------------------------------------------
     # Quasi-equilibrium TMDD relations (Wang 2010 Eq 5).
@@ -181,10 +179,10 @@ Wang_2010_romiplostim <- function() {
     # ctot = cfree + complex, i.e. the standard Mager-Krzyzanski
     # quadratic; complex = ctot - cfree.
     # ---------------------------------------------------------------------
-    ctot    <- central / vc
-    qe_disc <- ctot - rtot - kd
-    cfree   <- 0.5 * (qe_disc + sqrt(qe_disc * qe_disc + 4 * kd * ctot))
-    complex <- ctot - cfree
+    Cc_total    <- central / vc
+    qe_disc <- Cc_total - target_total - kd
+    Cc_unbound   <- 0.5 * (qe_disc + sqrt(qe_disc * qe_disc + 4 * kd * Cc_total))
+    complex <- Cc_total - Cc_unbound
 
     # ---------------------------------------------------------------------
     # PK ODEs (Wang 2010 Eqs 2-4; central tracks Atot = Ac + DR).
@@ -193,10 +191,10 @@ Wang_2010_romiplostim <- function() {
     # (kint * DR). Ac = cfree * vc; DR = complex * vc; Ap = peripheral1.
     # ---------------------------------------------------------------------
     d/dt(depot)       <- -ka * depot
-    d/dt(central)     <-  ka * depot - kel * cfree * vc -
-                          k12 * cfree * vc + k21 * peripheral1 -
+    d/dt(central)     <-  ka * depot - kel * Cc_unbound * vc -
+                          k12 * Cc_unbound * vc + k21 * peripheral1 -
                           kint * complex * vc
-    d/dt(peripheral1) <-  k12 * cfree * vc - k21 * peripheral1
+    d/dt(peripheral1) <-  k12 * Cc_unbound * vc - k21 * peripheral1
 
     # SC bioavailability applied to the depot (IV doses enter `central`
     # directly with f = 1 by default).
@@ -206,7 +204,7 @@ Wang_2010_romiplostim <- function() {
     # PD Hill stimulation of precursor production (Wang 2010 Eq 9).
     # stim drives kin -> kin * (1 + stim).
     # ---------------------------------------------------------------------
-    stim <- emax * cfree / (ec50 + cfree)
+    stim <- emax * Cc_unbound / (ec50 + Cc_unbound)
 
     # ---------------------------------------------------------------------
     # Megakaryocyte precursor chain (Wang 2010 Eqs 10-11; NP = 10).
@@ -216,7 +214,7 @@ Wang_2010_romiplostim <- function() {
     # holds rbase / NPLT cells/L. The catenary chain transfer-rate
     # constants are NP/TP for precursors and NPLT/TPLT for platelets.
     # ---------------------------------------------------------------------
-    kin <- rbase / tplt
+    kin <- rbase / t_plt
 
     d/dt(precursor1)  <- kin * (1 + stim) - np_per_tp * precursor1
     d/dt(precursor2)  <- np_per_tp * precursor1 - np_per_tp * precursor2
@@ -249,16 +247,16 @@ Wang_2010_romiplostim <- function() {
     # Initial conditions (drug-free steady state; Wang 2010 Eqs 7, 15, 16).
     # central / peripheral1 / depot default to 0 (no drug at t = 0).
     # ---------------------------------------------------------------------
-    precursor1(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor2(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor3(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor4(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor5(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor6(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor7(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor8(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor9(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor10(0) <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor1(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor2(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor3(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor4(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor5(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor6(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor7(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor8(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor9(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor10(0) <- rbase * t_precursor_lifespan / (10 * t_plt)
 
     plt1(0)  <- rbase / 10
     plt2(0)  <- rbase / 10
@@ -276,7 +274,7 @@ Wang_2010_romiplostim <- function() {
     # PLT (total circulating platelet count, 10^9 cells/L). Both follow
     # proportional error (Wang 2010 Eq 18).
     # ---------------------------------------------------------------------
-    Cc <- cfree
+    Cc <- Cc_unbound
     Cc  ~ prop(propSd)
     PLT ~ prop(propSd_PLT)
   })

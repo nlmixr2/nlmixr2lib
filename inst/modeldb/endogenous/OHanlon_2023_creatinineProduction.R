@@ -137,7 +137,9 @@ OHanlon_2023_creatinineProduction <- function() {
 
   paper_specific_parameters <- c(
     "ffat_cpr",
-    "ncr_offset"
+    "ncr_offset",
+    "f_maturation_kprod_creatinine_female",
+    "f_maturation_kprod_creatinine_male"
   )
 
   population <- list(
@@ -166,20 +168,20 @@ OHanlon_2023_creatinineProduction <- function() {
     # Eq. 12: FScr = (88.4 - NCrstd) / 88.4 = 0.748
     ncr_offset <- fixed(22.25)
     label("Noncreatinine chromogen offset of the Jaffe assay, NCrstd (umol/L)") # Methods Eq. 12: 'an average offset of 22.25 umol/L may be used, giving an FScr value of 0.748'; Appendix S2 NCRSTD = 22.25
-    lcpr_std_jaffe <- fixed(log(0.516))
+    lkprod_creatinine_std_jaffe <- fixed(log(0.516))
     label("Standard CPR for a 40-year-old 70 kg male on the Jaffe scale (mmol/h)") # Methods 'CPRstd ... (0.386 mmol/h/70 kg = 0.516 mmol/h/70 kg x FScr)' from Matthews 2004; Appendix S2 STDCPR = 0.516
     ffat_cpr <- fixed(0)
     label("Fat-mass fraction of normal fat mass for CPR, Ffat (unitless)") # Results 'FfatCPR = 0'; Appendix S2 CPR_FFAT = 0
-    e_ffm_cpr <- fixed(1)
+    cov_ffm_cpr <- fixed(1)
     label("Theory-based allometric exponent on normal fat mass for CPR (unitless)") # Methods 'The allometric exponent for CPR uses the theory-based value of one'; Appendix S2 PWRCPR = 1
 
-    cpr_int_female <- 0.720
+    f_maturation_kprod_creatinine_female <- 0.720
     label("Females: CPR maturation factor relative to adult at PMA <= 37 weeks, CPRint (fraction)") # Table 2 Females 'CPRint' = 0.720 (95% CI 0.609-0.822)
-    cpr_slope_female <- -0.0274
+    slope_maturation_kprod_creatinine_female <- -0.0274
     label("Females: slope of the CPR maturation factor per 100 weeks of PMA, CPRslope (unitless)") # Table 2 Females 'CPRslope' = -0.0274 (95% CI -0.0464 to -0.0123)
-    cpr_int_male <- 0.764
+    f_maturation_kprod_creatinine_male <- 0.764
     label("Males: CPR maturation factor relative to adult at PMA <= 37 weeks, CPRint (fraction)") # Table 2 Males 'CPRint' = 0.764 (95% CI 0.623-1.075)
-    cpr_slope_male <- -0.0315
+    slope_maturation_kprod_creatinine_male <- -0.0315
     label("Males: slope of the CPR maturation factor per 100 weeks of PMA, CPRslope (unitless)") # Table 2 Males 'CPRslope' = -0.0315 (95% CI -0.0515 to -0.0217)
 
     # Appendix S1 'Data Analysis': proportional residual error. Table 2
@@ -198,12 +200,12 @@ OHanlon_2023_creatinineProduction <- function() {
     scr_enz <- CREAT / 1000 * fscr
 
     # Enzymatic-equivalent CPR standard (Methods: 0.386 mmol/h).
-    cpr_std <- exp(lcpr_std_jaffe) * fscr
+    cpr_std <- exp(lkprod_creatinine_std_jaffe) * fscr
 
     # Maturation (Eqs. 14-17; Appendix S2 CPR()). The pediatric segments
     # apply below 1080 weeks PMA (20 years * 52 + 40 weeks).
-    cpr_int <- SEXF * cpr_int_female + (1 - SEXF) * cpr_int_male
-    cpr_slope <- SEXF * cpr_slope_female + (1 - SEXF) * cpr_slope_male
+    cpr_int <- SEXF * f_maturation_kprod_creatinine_female + (1 - SEXF) * f_maturation_kprod_creatinine_male
+    cpr_slope <- SEXF * slope_maturation_kprod_creatinine_female + (1 - SEXF) * slope_maturation_kprod_creatinine_male
     pma_adult <- 20 * 52 + 40
     fmat_cpr <- 1 + cpr_slope / 100 * (pma_adult - PAGE)
     if (PAGE <= 37) {
@@ -223,7 +225,7 @@ OHanlon_2023_creatinineProduction <- function() {
     # Eqs. 2-4: NFM = FFM + Ffat * (WT - FFM); NFMstd = 56.1 + Ffat * 13.9.
     nfm <- FFM + ffat_cpr * (WT - FFM)
     nfm_std <- 56.1 + ffat_cpr * (70 - 56.1)
-    fsize <- (nfm / nfm_std)^e_ffm_cpr
+    fsize <- (nfm / nfm_std)^cov_ffm_cpr
 
     cpr <- cpr_std * fsize * fmat_cpr
 

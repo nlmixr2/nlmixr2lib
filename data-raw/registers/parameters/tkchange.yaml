@@ -1,18 +1,29 @@
 names:
 - tkchange
 type: paper-named-param
-role: Time from the start of exposure (time) at which the assimilation and elimination
-  rate constants step together from their first-stage arms (`kassim`, `kel`) to their
-  `_late` arms while exposure continues. Carried on the linear scale.
+role: Switch time (time) within the exposure phase of a multi-stage one-compartment
+  toxicokinetic model at which the assimilation and elimination rate constants step
+  from their first-stage values (`lkassim` / `lkel`) to their second-stage values
+  (`lkassim_late` / `lkel_late`), while the external medium concentration is unchanged.
+  Carried on the linear scale. It may be an estimate (Skip 2014 fits it) or a
+  subjectively demarcated breakpoint read from the data (Zmudzki 2017 fixes it at a
+  sampling day); contrast `tdepur`, the design time of transfer to clean medium.
 source_aliases:
 - alias: ts
-  note: '`ts` -- Skip 2014 Table 1 (''switch time'', estimated from the model) and
-    Table 3.'
+  note: '`ts` -- Skip 2014 Table 3 (''switch time within the uptake phase'').'
   from: bullet
-example_models: Skip_2014_nickel.R
-notes: Ratified by the maintainers 2026-11-25 with the Skip 2014 extraction. The rate-constant
-  analogue of `tclchange` (a clearance-only step from treatment initiation) and of
-  `tkacut` (an absorption-only switch measured from each dose). Use `ltkchange` if
-  a future paper estimates the switch time on the log scale.
-gloss: canonical estimated switch time of the assimilation and elimination rate constants
+- alias: t1
+  note: '`t1` -- Zmudzki 2017 Fig. 2 (first subjectively demarcated breakpoint, stage
+    1 accumulation to stage 2 depuration).'
+  from: bullet
+example_models:
+- Skip_2014_nickel.R
+- Zmudzki_2017_copper_nc_nm.R
+notes: Ratified by the maintainers 2027-01-01 with the Zmudzki 2017 extraction
+  (PMC5487540), a second paper using the within-exposure stage switch that Skip 2014
+  introduced. A further within-exposure switch (stage 2 depuration to stage 3
+  stabilization) is `tkchange_stabilization`, covered by this stem. Distinct from
+  `tdepur`, which moves the external concentration to the clean-medium value at the
+  end of the exposure phase.
+gloss: canonical switch time between rate-constant stages within the exposure phase
 section: Paper-named mechanistic parameters

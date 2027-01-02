@@ -95,7 +95,7 @@ the combination partner was given.
 | Time origin of `t` = start of each infusion | -- | Discussion (release half-life 0.38 h at start of infusion, 22 h at 4 h) |
 | `lvc_np` (V1, 70 kg) | 3.16 L | Table 2 |
 | `lvp_np` (V2, 70 kg) | 2.09 L | Table 2 |
-| `lq_np` (Q1, 70 kg) | 0.0482 L/h | Table 2 |
+| `lq_camptothecin_conjugated` (Q1, 70 kg) | 0.0482 L/h | Table 2 |
 | `lcl_exp_inf_np` (CL_B, 70 kg) | 0.0988 L/h | Table 2 |
 | `lcl_exp_component_np` (CL_F) | 5.71 L/h | Table 2 |
 | `lcl_exp_kdes_np` | ln(2)/0.307 = 2.258 1/h | Table 2 (t1/2 = 0.307 h) |
@@ -103,7 +103,7 @@ the combination partner was given.
 | `lvp` (V4, 70 kg) | 19.4 L | Table 2 |
 | `lq` (Q3, 70 kg) | 25.6 L/h | Table 2 |
 | `lcl` (CL3, 70 kg) | 0.874 L/h | Table 2 |
-| `e_wt_vc_vp`, `e_wt_cl_q` | 1, 0.75 (fixed) | Table 2 formulas; Results 'Covariate model' |
+| `cov_wt_vc_vp`, `cov_wt_cl_q` | 1, 0.75 (fixed) | Table 2 formulas; Results 'Covariate model' |
 | `etalvc_np`, `etalcl_exp_inf_np` (block) | CV 18.1%, 33.5%; r = 0.918 | Table 2 |
 | `etalcl_exp_component_np` | CV 62.6% | Table 2 |
 | `etalvc`, `etalcl` (block) | CV 79.8%, 42.2%; r = 0.884 | Table 2 |

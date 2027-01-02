@@ -33,38 +33,24 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
   )
   vignette <- "Ballesta_2011_irinotecan_circadian"
   paper_specific_parameters <- c(
-    "Kces",
     "KeffCPT",
     "KeffSN",
-    "Kugt",
     "Mprot",
-    "Tper",
-    "Vces",
+    "period_circadian",
     "VeffCPT",
     "VeffCPTvera",
     "VeffSN",
-    "Vin",
-    "Vout",
-    "Vugt",
     "ampABCcpt",
     "ampABCsn",
     "ampCES",
     "ampUGT",
-    "kIrr",
+    "k_compl_icompl",
     "kdprot",
     "kdtop",
     "kentry",
-    "kf1",
-    "kf2",
     "kftop",
-    "kr1",
-    "kr2",
     "kupCPT",
-    "kupSN",
-    "phiABCcpt",
-    "phiABCsn",
-    "phiCES",
-    "phiUGT"
+    "kupSN"
   )
   units <- list(
     time = "h",
@@ -166,23 +152,23 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
     VeffCPTvera <- 409.3; label("CPT11 efflux Vmax x ABC_CPT with verapamil (1/h)") # Table 2 'VeffCPTvera' 409.3 +/- 66.09 h-1
 
     # --- CPT11 bioactivation to SN38 by CES, Michaelis-Menten (Table 2) ---
-    Vces <- 1.9; label("CPT11 activation Vmax x CES activity (1/h)") # Table 2 'Vces' 1.9 +/- 0.51 h-1
-    Kces <- 147.34; label("CPT11 activation Michaelis constant (uM)") # Table 2 'Kces' 147.34 +/- 34.98 uM
+    vmax_activation_cpt11 <- 1.9; label("CPT11 activation Vmax x CES activity (1/h)") # Table 2 'Vces' 1.9 +/- 0.51 h-1
+    km_activation_cpt11 <- 147.34; label("CPT11 activation Michaelis constant (uM)") # Table 2 'Kces' 147.34 +/- 34.98 uM
 
     # --- SN38 ABC efflux, Michaelis-Menten (Table 2) ---
     VeffSN <- 161.18; label("SN38 (and SN38G) efflux Vmax x ABC_SN activity (1/h)") # Table 2 'VeffSN' 161.18 +/- 46.24 h-1
     KeffSN <- 1.28; label("SN38 (and SN38G) efflux Michaelis constant (uM)") # Table 2 'KeffSN' 1.28 +/- 0.57 uM
 
     # --- SN38 glucuronidation to SN38G by UGT, Michaelis-Menten (Table 2) ---
-    Vugt <- 65.59; label("SN38 glucuronidation Vmax x UGT activity (1/h)") # Table 2 'Vugt' 65.59 +/- 23.25 h-1
-    Kugt <- 2.69; label("SN38 glucuronidation Michaelis constant (uM)") # Table 2 'Kugt' 2.69 +/- 0.9 uM
+    vmax_glucuronidation_sn38 <- 65.59; label("SN38 glucuronidation Vmax x UGT activity (1/h)") # Table 2 'Vugt' 65.59 +/- 23.25 h-1
+    km_glucuronidation_sn38 <- 2.69; label("SN38 glucuronidation Michaelis constant (uM)") # Table 2 'Kugt' 2.69 +/- 0.9 uM
 
     # --- DNA / TOP1 / SN38 complex kinetics (Table 2) ---
-    kf1 <- 0.75; label("DNA/TOP1 complex formation rate constant (1/(uM*h))") # Table 2 'kf1' 0.75 +/- 0.21 uM-1 h-1
-    kr1 <- 118.33; label("DNA/TOP1 complex dissociation rate constant (1/h)") # Table 2 'kr1' 118.33 +/- 35.12 h-1
-    kf2 <- 2432.42; label("DNA/TOP1/SN38 complex formation rate constant (1/(uM*h))") # Table 2 'kf2' 2432.42 +/- 967.28 uM-1 h-1
-    kr2 <- 2.56; label("DNA/TOP1/SN38 complex dissociation rate constant (1/h)") # Table 2 'kr2' 2.56 +/- 0.77 h-1
-    kIrr <- 0.0035; label("Irreversible complex formation rate constant (1/h)") # Table 2 'kIrr' 0.0035 +/- 0.0025 h-1
+    kon_dna_top1 <- 0.75; label("DNA/TOP1 complex formation rate constant (1/(uM*h))") # Table 2 'kf1' 0.75 +/- 0.21 uM-1 h-1
+    koff_dna_top1 <- 118.33; label("DNA/TOP1 complex dissociation rate constant (1/h)") # Table 2 'kr1' 118.33 +/- 35.12 h-1
+    kon_dna_top1_sn38 <- 2432.42; label("DNA/TOP1/SN38 complex formation rate constant (1/(uM*h))") # Table 2 'kf2' 2432.42 +/- 967.28 uM-1 h-1
+    koff_dna_top1_sn38 <- 2.56; label("DNA/TOP1/SN38 complex dissociation rate constant (1/h)") # Table 2 'kr2' 2.56 +/- 0.77 h-1
+    k_compl_icompl <- 0.0035; label("Irreversible complex formation rate constant (1/h)") # Table 2 'kIrr' 0.0035 +/- 0.0025 h-1
     kentry <- 10.42; label("DNA TOP1-entry-site spacing in base pairs (unitless)") # Table 2 'kentry' 10.42 +/- 3.1 base pairs
     kftop <- 0.018; label("TOP1 protein formation rate (uM/h)") # Table 2 'kftop' 0.018 +/- 0.009 uM h-1
 
@@ -198,13 +184,13 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
     Mprot <- fixed(1); label("Mean circadian translation rate (1/h)") # Eq. 12 text: M set to 1 so mean protein activity = 1
     kdprot <- fixed(1); label("Enzyme/transporter degradation rate (1/h)") # Eq. 12 text: kd set to 1 so mean protein activity = 1
     kdtop <- fixed(1); label("TOP1 degradation rate (1/h)") # Not tabulated; assumed = kdprot (common protein kd=1), giving TOP1 steady state kftop/kdtop = 0.018 uM (Text S1: TOP1 total ~0.025 uM)
-    Tper <- fixed(26.833); label("Circadian period (h)") # Table 1 / Results: 26 h 50 min
-    phiCES <- fixed(16.667); label("CES circadian phase (h)") # Table 1 CES2 phase 16 h 40 min
-    phiUGT <- fixed(14.533); label("UGT circadian phase (h)") # Table 1 UGT1A1 phase 14 h 32 min
-    phiABCcpt <- fixed(15.967); label("ABC_CPT circadian phase (h)") # Table 1 ABCB1 phase 15 h 58 min (dominant CPT11 effluxer; matches Figure 7A)
-    phiABCsn <- fixed(13.6); label("ABC_SN circadian phase (h)") # Table 1 ABCG2 phase 13 h 36 min (dominant SN38 effluxer; matches Figure 7A)
-    Vout <- fixed(2.5e-3); label("Extracellular medium volume (L)") # Model description: Vout = 2.5e-3 L
-    Vin <- fixed(8e-6); label("Total intracellular volume (L)") # Model description: 8e-12 L/cell x 1e6 cells = 8e-6 L
+    period_circadian <- fixed(26.833); label("Circadian period (h)") # Table 1 / Results: 26 h 50 min
+    tacro_ces <- fixed(16.667); label("CES circadian phase (h)") # Table 1 CES2 phase 16 h 40 min
+    tacro_ugt <- fixed(14.533); label("UGT circadian phase (h)") # Table 1 UGT1A1 phase 14 h 32 min
+    tacro_abc_cpt11 <- fixed(15.967); label("ABC_CPT circadian phase (h)") # Table 1 ABCB1 phase 15 h 58 min (dominant CPT11 effluxer; matches Figure 7A)
+    tacro_abc_sn38 <- fixed(13.6); label("ABC_SN circadian phase (h)") # Table 1 ABCG2 phase 13 h 36 min (dominant SN38 effluxer; matches Figure 7A)
+    v_extracellular <- fixed(2.5e-3); label("Extracellular medium volume (L)") # Model description: Vout = 2.5e-3 L
+    v_intracellular <- fixed(8e-6); label("Total intracellular volume (L)") # Model description: 8e-12 L/cell x 1e6 cells = 8e-6 L
   })
 
   model({
@@ -213,55 +199,55 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
 
     # --- Volume scaling: an intracellular-referenced molar flux changes the
     # large extracellular pool by the factor Vin/Vout (Eqs. 1, 3, 6 LHS) ---
-    vratio <- Vin / Vout
+    vratio <- v_intracellular / v_extracellular
 
     # --- DNA TOP1-binding-site capacity (Text S1 section 3.1):
     # entry site every kentry bp; 3.2e9 bp/cell / (Avogadro * kentry * Vcell),
     # Vcell = 8e-12 L, converted to uM ---
-    DNAtot <- 3.2e9 / (6.022e23 * kentry * 8e-12) * 1e6
+    DNA_total <- 3.2e9 / (6.022e23 * kentry * 8e-12) * 1e6
 
     # --- Circadian enzyme/transporter activities: closed-form steady solution
     # of Eq. 12  d[P]/dt = Mprot + amp*cos(2*pi/Tper*(t - phi)) - kdprot*P.
     # Mean = Mprot/kdprot = 1; amplitude attenuated by 1/sqrt(kd^2+omega^2) and
     # lagged by atan(omega/kd) (~1 h). Equivalent to the authors' steady
     # (second-period-onward) oscillation; driven off model time t (CT0 = t 0). ---
-    omega <- 2 * 3.141592653589793 / Tper
+    omega <- 2 * 3.141592653589793 / period_circadian
     atten <- 1 / sqrt(kdprot * kdprot + omega * omega)
     plag <- atan(omega / kdprot)
-    CES <- Mprot / kdprot + ampCES * atten * cos(omega * (t - phiCES) - plag)
-    UGT <- Mprot / kdprot + ampUGT * atten * cos(omega * (t - phiUGT) - plag)
-    ABCcpt <- Mprot / kdprot + ampABCcpt * atten * cos(omega * (t - phiABCcpt) - plag)
-    ABCsn <- Mprot / kdprot + ampABCsn * atten * cos(omega * (t - phiABCsn) - plag)
+    CES <- Mprot / kdprot + ampCES * atten * cos(omega * (t - tacro_ces) - plag)
+    UGT <- Mprot / kdprot + ampUGT * atten * cos(omega * (t - tacro_ugt) - plag)
+    ABCcpt <- Mprot / kdprot + ampABCcpt * atten * cos(omega * (t - tacro_abc_cpt11) - plag)
+    ABCsn <- Mprot / kdprot + ampABCsn * atten * cos(omega * (t - tacro_abc_sn38) - plag)
 
     # --- Michaelis-Menten fluxes (uM/h) ---
     efflux_cpt <- veffcpt * ABCcpt * cpt11_in / (KeffCPT + cpt11_in)
-    activ_cpt <- Vces * CES * cpt11_in / (Kces + cpt11_in)
+    activ_cpt <- vmax_activation_cpt11 * CES * cpt11_in / (km_activation_cpt11 + cpt11_in)
     efflux_sn <- VeffSN * ABCsn * sn38_in / (KeffSN + sn38_in)
-    glucuro_sn <- Vugt * UGT * sn38_in / (Kugt + sn38_in)
+    glucuro_sn <- vmax_glucuronidation_sn38 * UGT * sn38_in / (km_glucuronidation_sn38 + sn38_in)
     # SN38G transport parameters assumed equal to SN38 (Eqs. 6-7 text)
     efflux_sng <- VeffSN * ABCsn * sn38g_in / (KeffSN + sn38g_in)
 
     # --- Available DNA binding sites (Text S1) ---
-    DNAfree <- DNAtot - dnatop1 - compl - icompl
+    DNA_unbound <- DNA_total - dnatop1 - compl - icompl
 
     # --- ODE system (Eqs. 1-11) ---
     d/dt(cpt11_out) <- vratio * (-kupCPT * cpt11_out + efflux_cpt)
     d/dt(cpt11_in) <- kupCPT * cpt11_out - efflux_cpt - activ_cpt
     d/dt(sn38_out) <- vratio * (-kupSN * sn38_out + efflux_sn)
     d/dt(sn38_in) <- kupSN * sn38_out - efflux_sn + activ_cpt - glucuro_sn -
-      kf2 * dnatop1 * sn38_in + kr2 * compl
+      kon_dna_top1_sn38 * dnatop1 * sn38_in + koff_dna_top1_sn38 * compl
     d/dt(sn38g_out) <- vratio * (-kupSN * sn38g_out + efflux_sng)
     d/dt(sn38g_in) <- kupSN * sn38g_out - efflux_sng + glucuro_sn
-    d/dt(top1) <- kftop - kdtop * top1 - kf1 * top1 * DNAfree +
-      kr1 * dnatop1 + kr2 * compl
-    d/dt(dnatop1) <- kf1 * top1 * DNAfree - kf2 * dnatop1 * sn38_in - kr1 * dnatop1
-    d/dt(compl) <- kf2 * dnatop1 * sn38_in - kr2 * compl - kIrr * compl
-    d/dt(icompl) <- kIrr * compl
+    d/dt(top1) <- kftop - kdtop * top1 - kon_dna_top1 * top1 * DNA_unbound +
+      koff_dna_top1 * dnatop1 + koff_dna_top1_sn38 * compl
+    d/dt(dnatop1) <- kon_dna_top1 * top1 * DNA_unbound - kon_dna_top1_sn38 * dnatop1 * sn38_in - koff_dna_top1 * dnatop1
+    d/dt(compl) <- kon_dna_top1_sn38 * dnatop1 * sn38_in - koff_dna_top1_sn38 * compl - k_compl_icompl * compl
+    d/dt(icompl) <- k_compl_icompl * compl
 
     # --- Drug-free steady-state baseline (pre-exposure): TOP1 at kftop/kdtop,
     # about one third bound to DNA (Text S1) ---
     top1(0) <- kftop / kdtop
-    dnatop1(0) <- kf1 * (kftop / kdtop) * DNAtot / (kr1 + kf1 * (kftop / kdtop))
+    dnatop1(0) <- kon_dna_top1 * (kftop / kdtop) * DNA_total / (koff_dna_top1 + kon_dna_top1 * (kftop / kdtop))
 
     # --- Observables ---
     Ccpt11_out <- cpt11_out

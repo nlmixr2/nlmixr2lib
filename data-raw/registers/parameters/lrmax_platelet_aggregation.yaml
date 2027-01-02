@@ -11,7 +11,15 @@ source_aliases:
   note: '`Imax` -- Noh 2018 Table 1 and equation image e002 (`E = Base - (Base - Imax)
     * U^gamma / (U50^gamma + U^gamma)`).'
   from: bullet
-example_models: Noh_2018_indobufen.R
+- alias: Emax
+  note: '`Emax` -- Zhu 2019 Equation 1, where the local symbol Emax (6.81%) is the
+    platelet-aggregation FLOOR at the time origin (maximum inhibition), i.e. the
+    attained level under maximal drug effect. Scoped to Zhu 2019: do not map a
+    generic `Emax` here, which usually denotes the increment `emax`.'
+  from: bullet
+example_models:
+- Noh_2018_indobufen.R
+- Zhu_2019_ticagrelor_platelet.R
 notes: 'Do not encode the source''s `Imax` as `limax`: that name is an increment,
   and reading 6.38 as the aggregation removed would leave a typical sample near 84%
   rather than near 6% at full inhibition.'

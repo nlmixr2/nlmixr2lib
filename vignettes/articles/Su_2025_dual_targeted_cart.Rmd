@@ -295,7 +295,7 @@ sim_pop |>
     .groups = "drop"
   ) |>
   ggplot(aes(time, med, colour = dose_lbl, fill = dose_lbl)) +
-  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), intercept_log_qpcr_flow = 0.2, colour = NA) +
   geom_line() +
   labs(
     x = "Time (day)", y = "CAR-T cells (cells/uL)", colour = "Dose", fill = "Dose",

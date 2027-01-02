@@ -49,8 +49,8 @@ The same information is available programmatically via
 | `lka` (Ka) | 1.02 1/h | Table 3, final model |
 | `lcl` (CL/F at FFM 28 kg) | 27.9 L/h | Table 3, final model; Results |
 | `lvc` (V/F at age 10 years) | 234 L | Table 3, final model; Results |
-| `e_ffm_cl` | 1.24 | Table 3 (theta1); Results equation `CL/Fi = CL/Fref x (FFMi/FFMref)^theta1` |
-| `e_age_vc` | 2.28 | Table 3 (theta2); Results equation `V/Fi = V/Fref x (agei/ageref)^theta2` |
+| `cov_ffm_cl` | 1.24 | Table 3 (theta1); Results equation `CL/Fi = CL/Fref x (FFMi/FFMref)^theta1` |
+| `cov_age_vc` | 2.28 | Table 3 (theta2); Results equation `V/Fi = V/Fref x (agei/ageref)^theta2` |
 | FFM and age reference values | 28 kg, 10 years | Results ('median values of the present population') |
 | `etalcl` | 24.5% CV, so omega^2 = 0.0583 | Table 3, final model IIV |
 | `etalvc` | 11.4% CV, so omega^2 = 0.0129 | Table 3, final model IIV |

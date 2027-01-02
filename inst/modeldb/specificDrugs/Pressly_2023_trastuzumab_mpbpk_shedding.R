@@ -79,9 +79,12 @@ Pressly_2023_trastuzumab_mpbpk_shedding <- function() {
   paper_specific_compartments <- c("target_mem_isf", "complex_mem_isf")
   paper_specific_parameters <- c(
     "lc_fcrn_t",
-    "lkrec",
-    "lksh",
-    "lkup"
+    "lk_recycling_fcrn",
+    "lk_shedding_target",
+    "f_recycling_vascular",
+    "sf_kup_isf",
+    "lk_target_isf_target",
+    "f_complex_shed_release"
   )
 
   dosing <- "central"
@@ -113,18 +116,18 @@ Pressly_2023_trastuzumab_mpbpk_shedding <- function() {
     lv_lymph <- fixed(log(0.2702)); label("Lymph volume Vs (L)") # Table S2 'Vs' = 0.2702 L
     lqc <- fixed(log(300)); label("Cardiac output Q (L/h)") # Table S2 'Q' = 300 L/h
     lq_lymph <- fixed(log(0.119)); label("Lymph flow S (L/h)") # Table S2 'S' = 0.119 L/h
-    sigma_v <- fixed(0.9); label("Vascular reflection coefficient sigma_v (unitless)") # Table S2 'sigma_v' = 0.9
-    sigma_l <- fixed(0.2); label("Interstitial (lymphatic) reflection coefficient sigma_i (unitless)") # Table S2 'sigma_i' = 0.2
+    reflection_vascular <- fixed(0.9); label("Vascular reflection coefficient sigma_v (unitless)") # Table S2 'sigma_v' = 0.9
+    reflection_lymph <- fixed(0.2); label("Interstitial (lymphatic) reflection coefficient sigma_i (unitless)") # Table S2 'sigma_i' = 0.2
     lkup <- fixed(log(0.0298)); label("Endothelial uptake rate constant from the vascular space kup (1/h)") # Table S2 'kup' = 0.0298 1/h
-    delta_kup <- fixed(1); label("Multiplier on kup for uptake from the interstitial space delta (unitless)") # Table S2 'delta' = 1
+    sf_kup_isf <- fixed(1); label("Multiplier on kup for uptake from the interstitial space delta (unitless)") # Table S2 'delta' = 1
     lclint <- fixed(log(0.01751)); label("Clearance of FcRn-unbound antibody from the endothelial space CLint (L/h)") # Table S2 'CLint' = 0.01751 L/h
     kel <- fixed(0); label("First-order elimination rate constant of free antibody from plasma kel,p (1/h)") # Table S2 'kel,p' = 0; tmdd4.m 'k10=0'
 
     lc_fcrn_t <- fixed(log(40000)); label("Total FcRn concentration in the endothelial space R_FcRn (nM)") # Table S2 'FcRn' = 40000 nM
     lkon_fcrn <- fixed(log(1)); label("Association rate constant of antibody and FcRn kon,F (1/(nM*h))") # Table S2 'kon,F' = 1
     lkoff_fcrn <- fixed(log(774)); label("Dissociation rate constant of the antibody-FcRn complex koff,F (1/h)") # Table S2 'koff,F' = 774
-    fr <- fixed(0.715); label("Fraction of recycled FcRn-bound antibody returned to the vascular space FR (unitless)") # Table S2 'FR' = 0.715 (Simcyp V21)
-    lkrec <- fixed(log(16.7)); label("Recycling rate constant of FcRn-bound antibody krc (1/h)") # Table S2 'krc' = 16.7 1/h (Simcyp V21)
+    f_recycling_vascular <- fixed(0.715); label("Fraction of recycled FcRn-bound antibody returned to the vascular space FR (unitless)") # Table S2 'FR' = 0.715 (Simcyp V21)
+    lk_recycling_fcrn <- fixed(log(16.7)); label("Recycling rate constant of FcRn-bound antibody krc (1/h)") # Table S2 'krc' = 16.7 1/h (Simcyp V21)
 
     # One association / dissociation pair serves all three binding reactions:
     # Table S2 gives KD,sh = KD,m = koff,p / kon,p and the text sets
@@ -137,11 +140,11 @@ Pressly_2023_trastuzumab_mpbpk_shedding <- function() {
     lksyn_mem <- fixed(log(0.83)); label("Zero-order synthesis rate of membrane-bound target in the interstitium ksyn,m (nM/h)") # Table S2 'ksyn,m' = 0.83
     lkdeg_mem <- fixed(log(0.1)); label("First-order degradation rate constant of membrane-bound target kdeg,m (1/h)") # Table S2 'kdeg,m' = 0.1
     lkint_mem <- fixed(log(0.1)); label("Internalisation rate constant of the antibody-membrane target complex kint,m (1/h)") # Table S2 'kint,m' = 0.1
-    lksh <- fixed(log(0.138)); label("First-order shedding rate constant of membrane-bound target ksh (1/h)") # Table S2 'ksh' = 0.138
+    lk_shedding_target <- fixed(log(0.138)); label("First-order shedding rate constant of membrane-bound target ksh (1/h)") # Table S2 'ksh' = 0.138
     lkdeg_shed <- fixed(log(0.1)); label("First-order degradation rate constant of free shed target in the interstitium kdeg,sh (1/h)") # Table S2 'kdeg,sh' = 0.1
     lkint_shed <- fixed(log(0.01)); label("Internalisation rate constant of the antibody-shed target complex in the interstitium kint,sh (1/h)") # Table S2 'kint,sh' = 0.01
-    llambda_shed <- fixed(log(0.01)); label("Transfer rate constant of free shed target from the interstitium to plasma lambda (1/h)") # Table S2 'lambda' = 0.01 1/h
-    alpha_shed <- fixed(0); label("Fraction of membrane complex returned as free shed target by shedding alpha (unitless)") # Table S2 'alpha' = 0
+    lk_target_isf_target <- fixed(log(0.01)); label("Transfer rate constant of free shed target from the interstitium to plasma lambda (1/h)") # Table S2 'lambda' = 0.01 1/h
+    f_complex_shed_release <- fixed(0); label("Fraction of membrane complex returned as free shed target by shedding alpha (unitless)") # Table S2 'alpha' = 0
 
     mw <- fixed(145532); label("Molecular weight of trastuzumab (g/mol)") # Table S2 'MW' = 145,532 Da
 
@@ -167,19 +170,19 @@ Pressly_2023_trastuzumab_mpbpk_shedding <- function() {
     ksyn_mem <- exp(lksyn_mem)
     kdeg_mem <- exp(lkdeg_mem)
     kint_mem <- exp(lkint_mem)
-    ksh <- exp(lksh)
+    k_shedding_target <- exp(lk_shedding_target)
     kdeg_shed <- exp(lkdeg_shed)
     kint_shed <- exp(lkint_shed)
-    lambda_shed <- exp(llambda_shed)
+    k_target_isf_target <- exp(lk_target_isf_target)
     c_fcrn_t <- exp(lc_fcrn_t)
     kd_fcrn <- exp(lkoff_fcrn) / exp(lkon_fcrn) # KD,F = koff,F / kon,F
-    krec <- exp(lkrec)
+    k_recycling_fcrn <- exp(lk_recycling_fcrn)
 
     # Equations 29 and 30: antibody-free steady state of the three free
     # target species at time zero.
-    target_mem_isf(0) <- ksyn_mem / (kdeg_mem + ksh)
-    target_isf(0) <- ksh / (kdeg_shed + lambda_shed) * ksyn_mem / (kdeg_mem + ksh)
-    target(0) <- lambda_shed / kdeg * ksh / (kdeg_shed + lambda_shed) * ksyn_mem / (kdeg_mem + ksh) *
+    target_mem_isf(0) <- ksyn_mem / (kdeg_mem + k_shedding_target)
+    target_isf(0) <- k_shedding_target / (kdeg_shed + k_target_isf_target) * ksyn_mem / (kdeg_mem + k_shedding_target)
+    target(0) <- k_target_isf_target / kdeg * k_shedding_target / (kdeg_shed + k_target_isf_target) * ksyn_mem / (kdeg_mem + k_shedding_target) *
       v_tissue_isf / vc
 
     lig_p <- central / vc # Lp (nM)
@@ -192,32 +195,32 @@ Pressly_2023_trastuzumab_mpbpk_shedding <- function() {
     # (1 - fu) * Le, as the smaller root of the binding quadratic.
     sum_fcrn <- lig_e + c_fcrn_t + kd_fcrn
     lig_e_bound <- 0.5 * (sum_fcrn - sqrt(sum_fcrn^2 - 4 * lig_e * c_fcrn_t))
-    lig_e_free <- lig_e - lig_e_bound # fu * Le
+    lig_e_unbound <- lig_e - lig_e_bound # fu * Le
 
     # Equations 23, 24, 25, 28 and 36, each antibody equation multiplied
     # through by its volume. The plasma target is now the shed target, which
     # arrives only from the interstitium (Equation 23 has no ksyn,p).
     d/dt(central) <- (qc - q_lymph) * lig_v + q_lymph * lig_s - qc * lig_p +
       vc * (-kon * lig_p * target + koff * complex - kel * lig_p)
-    d/dt(target) <- lambda_shed * target_isf * v_tissue_isf / vc - kdeg * target -
+    d/dt(target) <- k_target_isf_target * target_isf * v_tissue_isf / vc - kdeg * target -
       kon * lig_p * target + koff * complex
     d/dt(complex) <- kon * lig_p * target - (koff + kint) * complex
-    d/dt(tissue_vasc) <- qc * lig_p - (qc - q_lymph) * lig_v - (1 - sigma_v) * q_lymph * lig_v -
-      kup * tissue_vasc + fr * krec * lig_e_bound * v_endosome
-    d/dt(endosome) <- kup * tissue_vasc + delta_kup * kup * tissue_isf - clint * lig_e_free -
-      krec * lig_e_bound * v_endosome
-    d/dt(tissue_isf) <- -delta_kup * kup * tissue_isf + (1 - sigma_v) * q_lymph * lig_v -
-      (1 - sigma_l) * q_lymph * lig_i + (1 - fr) * krec * lig_e_bound * v_endosome +
+    d/dt(tissue_vasc) <- qc * lig_p - (qc - q_lymph) * lig_v - (1 - reflection_vascular) * q_lymph * lig_v -
+      kup * tissue_vasc + f_recycling_vascular * k_recycling_fcrn * lig_e_bound * v_endosome
+    d/dt(endosome) <- kup * tissue_vasc + sf_kup_isf * kup * tissue_isf - clint * lig_e_unbound -
+      k_recycling_fcrn * lig_e_bound * v_endosome
+    d/dt(tissue_isf) <- -sf_kup_isf * kup * tissue_isf + (1 - reflection_vascular) * q_lymph * lig_v -
+      (1 - reflection_lymph) * q_lymph * lig_i + (1 - f_recycling_vascular) * k_recycling_fcrn * lig_e_bound * v_endosome +
       v_tissue_isf * (-kon * lig_i * target_isf + koff * complex_isf -
         kon * lig_i * target_mem_isf + koff * complex_mem_isf)
-    d/dt(target_isf) <- ksh * target_mem_isf - (kdeg_shed + lambda_shed) * target_isf -
-      kon * lig_i * target_isf + koff * complex_isf + alpha_shed * ksh * complex_mem_isf
+    d/dt(target_isf) <- k_shedding_target * target_mem_isf - (kdeg_shed + k_target_isf_target) * target_isf -
+      kon * lig_i * target_isf + koff * complex_isf + f_complex_shed_release * k_shedding_target * complex_mem_isf
     d/dt(complex_isf) <- kon * lig_i * target_isf - (koff + kint_shed) * complex_isf
-    d/dt(target_mem_isf) <- ksyn_mem - (kdeg_mem + ksh) * target_mem_isf -
+    d/dt(target_mem_isf) <- ksyn_mem - (kdeg_mem + k_shedding_target) * target_mem_isf -
       kon * lig_i * target_mem_isf + koff * complex_mem_isf
     d/dt(complex_mem_isf) <- kon * lig_i * target_mem_isf - (koff + kint_mem) * complex_mem_isf -
-      alpha_shed * ksh * complex_mem_isf
-    d/dt(lymph) <- (1 - sigma_l) * q_lymph * lig_i - q_lymph * lig_s
+      f_complex_shed_release * k_shedding_target * complex_mem_isf
+    d/dt(lymph) <- (1 - reflection_lymph) * q_lymph * lig_i - q_lymph * lig_s
 
     # Free trastuzumab in plasma: nM * g/mol = ng/L, / 1e6 = ug/mL.
     Cc <- lig_p * mw / 1e6

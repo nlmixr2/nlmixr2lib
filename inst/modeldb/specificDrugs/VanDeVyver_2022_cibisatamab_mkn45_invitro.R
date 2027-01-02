@@ -83,7 +83,7 @@ VanDeVyver_2022_cibisatamab_mkn45_invitro <- function() {
     label("Killing-rate EC50 (pM)") # Table S1 Cibi MKN45: EC50 = 28.0 pM (RSE 53.4%)
     lkkill <- fixed(log(0.133))
     label("Maximum killing rate kmax (1/h)") # Table S1 Cibi MKN45: kmax = 0.133 1/h (RSE 26.6%)
-    ltau <- fixed(log(22.8))
+    lmtt_effect <- fixed(log(22.8))
     label("Transit time of the killing-signal delay tau (h)") # Table S1 Cibi MKN45: tau = 22.8 h (RSE 20.5%)
     lkgrow <- fixed(log(0.0658))
     label("Logistic tumor growth rate kg (1/h)") # Table S1 Cibi MKN45: kg = 0.0658 1/h (RSE 6.6%)
@@ -102,7 +102,7 @@ VanDeVyver_2022_cibisatamab_mkn45_invitro <- function() {
   model({
     ec50 <- exp(lec50)
     kmax <- exp(lkkill)
-    tau <- exp(ltau)
+    mtt_effect <- exp(lmtt_effect)
     kgrow <- exp(lkgrow)
     tsmax <- exp(ltsmax)
     rbase <- exp(lrbase)
@@ -115,9 +115,9 @@ VanDeVyver_2022_cibisatamab_mkn45_invitro <- function() {
 
     # Eqs. 5-7: three transit compartments give the delayed drug effect;
     # k1(0) = k2(0) = k3(0) = 0 (Methods, p. 4).
-    d/dt(effect1) <- (kel - effect1) / tau
-    d/dt(effect2) <- (effect1 - effect2) / tau
-    d/dt(effect3) <- (effect2 - effect3) / tau
+    d/dt(effect1) <- (kel - effect1) / mtt_effect
+    d/dt(effect2) <- (effect1 - effect2) / mtt_effect
+    d/dt(effect3) <- (effect2 - effect3) / mtt_effect
 
     # Eq. 8: logistic tumor growth minus delayed killing. The printed Eq. 8
     # drops the '* Tumor' factor on the growth term; the Table S1 units (kg in

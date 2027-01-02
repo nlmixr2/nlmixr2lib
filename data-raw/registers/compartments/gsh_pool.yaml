@@ -21,7 +21,7 @@ notes: 'Dimensionless and normalised, so it is deliberately NOT named `gsh`: the
   carries a real measured concentration, and Cao 2025 explicitly states that active
   glutathione levels were not assayed and "full GSH dynamics could not be reconstructed".
   Initial condition `gsh_pool(0) <- 1`. The coupling constant that scales metabolic
-  flux to the pool is the paired parameter `sdep_gsh` (see `parameter-names.md`);
+  flux to the pool is the paired parameter `sdep_gsh` (see `data-raw/registers/parameters/`);
   the two are introduced together and should stay paired. Extend to a sibling (`sdep_<pool>`
   / `<pool>_pool`) for any other consumable co-substrate, e.g. NADPH, sulfate, or
   acetyl-CoA.'

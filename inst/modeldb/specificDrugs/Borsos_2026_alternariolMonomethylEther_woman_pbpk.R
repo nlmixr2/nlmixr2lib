@@ -65,12 +65,9 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     "gestc",
     "gfrate",
     "kmgluc",
-    "kmp1",
     "logpapp",
     "tpassli",
     "tpasssi",
-    "vlmp",
-    "vls9",
     "vmaxglucc",
     "vmaxp1c"
   )
@@ -205,11 +202,11 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     # Hepatic metabolism. Phase-I Michaelis-Menten (Borsos et al. 2024,
     # microsomal) and phase-II UGT glucuronidation (Table 2, human liver S9).
     # Scaling factors convert in-vitro per-mg rates to whole-liver clearance.
-    vlmp <- fixed(32)
+    mppgl <- fixed(32)
     label("Microsomal protein per gram liver (mg/g)") # Barter et al. 2007
-    vls9 <- fixed(107.3)
+    s9pgl <- fixed(107.3)
     label("S9 protein per gram liver (mg/g)") # Wang et al. 2020
-    kmp1 <- fixed(29.4)
+    km_phase1 <- fixed(29.4)
     label("Phase-I Michaelis constant (umol/L)") # Borsos et al. 2024
     vmaxp1c <- fixed(0.000772)
     label("Phase-I Vmax per mg microsomal protein (umol/mg/min)") # Borsos et al. 2024
@@ -237,7 +234,7 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     vk <- fvol_kidney * bw
     vb <- fvol_blood * bw
     vsi <- fvol_small_intestine * bw
-    vu <- fvol_uterus * bw
+    v_uterus <- fvol_uterus * bw
 
     qc <- qcc * 60
     qp <- fq_portal_perfused * qc
@@ -248,7 +245,7 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     qm <- fq_muscle * qc
     qk <- fq_kidney * qc
     qsi <- fq_small_intestine * qc
-    qu <- fq_uterus * qc
+    q_uterus <- fq_uterus * qc
 
     # Gastric emptying (first-order from the meal half-time), gut-lumen transit
     # constants, and passive effective permeability (Sun et al. 2002 regression
@@ -262,8 +259,8 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     kupli <- peff * areali
 
     # Whole-liver maximum metabolic rates (umol/h).
-    vmaxp1 <- vmaxp1c * vlmp * vl * 60 * 1000
-    vmaxgluc <- vmaxglucc * vls9 * vl * 60 * 1000
+    vmaxp1 <- vmaxp1c * mppgl * vl * 60 * 1000
+    vmaxgluc <- vmaxglucc * s9pgl * vl * 60 * 1000
 
     # ================================================================
     # Concentrations (umol/L). Tissue venous-equilibrated concentrations use
@@ -289,11 +286,11 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     cvkid <- ckid / pc_kidney
     cb <- blood / vb
     cbug <- cb * mw
-    cu <- uterus / vu
+    c_uterus <- uterus / v_uterus
     # Deposited code quirk: the uterus venous-equilibrated concentration
     # is CU * PM (muscle partition, multiplied), not CU / P - replicated
     # faithfully (code governs). See the vignette Errata.
-    cvu <- cu * pc_muscle
+    cv_uterus <- c_uterus * pc_muscle
 
     # ================================================================
     # Arterial (art) and venous (ven) blood flows (umol/h). The gut tissue
@@ -315,8 +312,8 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     venK <- qk * cvkid
     artK <- qk * cb
     venGS <- qsi * cvgsi
-    venU <- qu * cvu
-    artU <- qu * cb
+    ven_uterus <- q_uterus * cv_uterus
+    art_uterus <- q_uterus * cb
 
     # Renal (glomerular filtration of unbound; mL/min -> L/h) and fecal
     # excretion (umol/h).
@@ -330,7 +327,7 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     transLItoL <- kupli * cli
 
     # Saturable hepatic metabolism (umol/h) on the liver free concentration.
-    phase1 <- vmaxp1 * cvliv / (kmp1 + cvliv)
+    phase1 <- vmaxp1 * cvliv / (km_phase1 + cvliv)
     glucur <- vmaxgluc * cvliv / (kmgluc + cvliv)
 
     # ================================================================
@@ -357,7 +354,7 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     # to blood, but the deposited code's blood ODE does not carry the
     # uterus terms, so uterus exchange does not deplete blood (code
     # governs; a tiny mass-balance offset results - see the vignette).
-    d/dt(uterus) <- artU - venU
+    d/dt(uterus) <- art_uterus - ven_uterus
 
     # ================================================================
     # Target-tissue concentrations (umol/L = uM) for the QIVIVE risk
@@ -367,11 +364,11 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     Ckidney <- ckid
     Ccolon <- cli
     Cfat <- cfat
-    Cuterus <- cu
+    Cuterus <- c_uterus
     # Free (unbound) plasma concentration (umol/L); deposited code CVB =
     # C_blood * fu. In the code fu enters only this reported output, not the
     # GFR urine term, despite the Methods prose - see the vignette Errata.
-    Cfree <- cb * fu
+    Cc_unbound <- cb * fu
     Cc <- cbug
     Cc ~ prop(propSd)
   })

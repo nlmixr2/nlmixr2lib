@@ -84,10 +84,10 @@ ODEs implement the model schematic in Figure 1 and Equation 2.
 | `fu_base` (saturable fu intercept)           | 0.4984 (fixed)         | Equation 1      |
 | `fu_emax` (saturable fu Emax)                | 0.5339 (fixed)         | Equation 1      |
 | `fu_ec50` (saturable fu EC50)                | 230.9 ng/mL (fixed)    | Equation 1      |
-| `funi_plasma` (unionized fraction in plasma at pH 7.4) | 0.0076 (fixed)| Equation 6 / Results |
-| `funi_pmn_cyto` (unionized fraction in PML cytosol at pH ~7) | 0.0012 (fixed) | Equation 6 / Results |
-| `kin` (plasma -> tissue rate)                | 0.16 /h                | Table 1         |
-| `kout` (tissue -> plasma rate)               | 0.15 /h                | Table 1         |
+| `f_unionized_plasma` (unionized fraction in plasma at pH 7.4) | 0.0076 (fixed)| Equation 6 / Results |
+| `f_unionized_pmn_cyto` (unionized fraction in PML cytosol at pH ~7) | 0.0012 (fixed) | Equation 6 / Results |
+| `k_central_tissue` (plasma -> tissue rate)                | 0.16 /h                | Table 1         |
+| `k_tissue_central` (tissue -> plasma rate)               | 0.15 /h                | Table 1         |
 | `kon` (nonspecific tissue binding on rate)   | 0.56 /h                | Table 1; shared across tissues |
 | `koff` (nonspecific tissue binding off rate) | 0.05 /h                | Table 1; shared across tissues |
 | `DF_muscle`                                  | 0.55                   | Table 1         |
@@ -299,7 +299,7 @@ have multi-fold confidence intervals from this small dataset).
   DF_muscle, DF_subcutis, DF_PML, and most IIVs). The bootstrap
   medians are referenced in the Source trace table for context but
   not encoded.
-- **Boundary IIV values.** The reported IIV CVs of 0.22% on `kin` and
+- **Boundary IIV values.** The reported IIV CVs of 0.22% on `k_central_tissue` and
   on `DF_PML(cytosol)` are essentially zero and reflect convergence
   to a boundary in the single-run fit (the bootstrap medians are
   22.4% and 9.0% respectively). The single-run values are encoded

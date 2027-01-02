@@ -67,11 +67,13 @@ Sathe_2025b_sacituzumab_os <- function() {
     notes = "191 deaths (69.0%; Table S4). The proportional-hazards assumption was formally violated for CAVG_tAB, but Schoenfeld and Martingale residuals showed limited bias and the model was accepted (Supplementary Section 1). Prior treatment, body weight, age, race, region, number of prior lines, ECOG performance status, Trop-2 H score and UGT1A1 genotype were screened and not retained."
   )
 
+  paper_specific_parameters <- c("ch0_os_12mo")
+
   ini({
     # Sathe 2025b Supplementary Table S10, OS rows (log-hazard scale;
     # positive = higher risk of death).
-    e_cav_os_haz <- -0.0123; label("Log hazard ratio for death per 1 ug/mL increase in CAVG_tAB (1/(ug/mL))") # Sathe 2025b Table S10, OS Slope for CAVG_tAB (per ug/mL): -0.0123 [-0.0161 to -0.00854], p < 0.001
-    e_ldh_os_haz <- 0.000622; label("Log hazard ratio for death per 1 IU/L increase in baseline LDH (1/(IU/L))") # Sathe 2025b Table S10, OS Slope for LDH (per IU/L): 0.000622 [0.000411-0.000832], p < 0.001
+    cov_cav_os_haz <- -0.0123; label("Log hazard ratio for death per 1 ug/mL increase in CAVG_tAB (1/(ug/mL))") # Sathe 2025b Table S10, OS Slope for CAVG_tAB (per ug/mL): -0.0123 [-0.0161 to -0.00854], p < 0.001
+    cov_ldh_os_haz <- 0.000622; label("Log hazard ratio for death per 1 IU/L increase in baseline LDH (1/(IU/L))") # Sathe 2025b Table S10, OS Slope for LDH (per IU/L): 0.000622 [0.000411-0.000832], p < 0.001
 
     # Baseline (all covariates zero) cumulative hazard of death at 12
     # months, NOT printed. Back-solved from the Table S12 median-LDH
@@ -83,7 +85,7 @@ Sathe_2025b_sacituzumab_os <- function() {
   })
 
   model({
-    lhr <- e_cav_os_haz * CAV + e_ldh_os_haz * LDH
+    lhr <- cov_cav_os_haz * CAV + cov_ldh_os_haz * LDH
     hr <- exp(lhr)
 
     # Probability of being alive at the 12-month landmark. Valid at 12

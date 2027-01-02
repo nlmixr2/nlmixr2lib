@@ -152,6 +152,8 @@ BlussevanOudAlblas_2019_propofol_bis <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_effect1_effect2", "lk_effect2_effect1")
+
   ini({
     # -----------------------------------------------------------------
     # Propofol whole-blood disposition. Blusse van Oud-Alblas 2019
@@ -178,9 +180,9 @@ BlussevanOudAlblas_2019_propofol_bis <- function() {
     # -----------------------------------------------------------------
     lke0 <- log(0.102)
     label("Biophase equilibration rate constant, ke0 (1/min)") # Table 3: ke0 = 0.102 1/min (CV 20.4%)
-    lke12 <- log(0.121)
+    lk_effect1_effect2 <- log(0.121)
     label("Rate constant from the central to the peripheral biophase compartment, ke12 (1/min)") # Table 3: ke12 = 0.121 1/min (CV 49.3%)
-    lke21 <- log(0.172)
+    lk_effect2_effect1 <- log(0.172)
     label("Rate constant from the peripheral to the central biophase compartment, ke21 (1/min)") # Table 3: ke21 = 0.172 1/min (CV 35.8%)
 
     # -----------------------------------------------------------------
@@ -224,15 +226,15 @@ BlussevanOudAlblas_2019_propofol_bis <- function() {
     # Residual error.
     #
     # PK: Eq. 2 is additive on the LOG scale (Y_ij = log(cpred_ij) +
-    # eps_ij), which the Methods call 'a proportional error model' and
-    # which is proportional in nlmixr2's linear space. Table 2 prints the
-    # term as a percentage, '19.0%', so the proportional SD is 0.19.
+    # eps_ij), which the Methods call 'a proportional error model'.
+    # Table 2 prints the term as a percentage, '19.0%', so the log-scale
+    # SD is 0.19.
     #
     # PD: Eq. 5 is additive on the BIS scale (Y_ij = PDpred_ij + eps_ij)
     # and Table 3 prints the variance, so the additive SD is sqrt(59.5).
     # -----------------------------------------------------------------
-    propSd <- 0.19
-    label("Proportional residual error on whole-blood propofol (fraction)") # Table 2: sigma^2 = 19.0% (CV 11.9%)
+    expSd <- 0.19
+    label("Residual SD on the log scale, whole-blood propofol (unitless)") # Table 2: sigma^2 = 19.0% (CV 11.9%)
     addSd_BIS <- 7.713624
     label("Additive residual error on BIS; BIS units (unitless)") # Table 3: sigma^2 BIS = 59.5 (CV 11.1%); SD = sqrt(59.5)
   })
@@ -245,8 +247,8 @@ BlussevanOudAlblas_2019_propofol_bis <- function() {
     vp <- exp(lvp)
 
     ke0 <- exp(lke0 + etalke0)
-    ke12 <- exp(lke12)
-    ke21 <- exp(lke21)
+    k_effect1_effect2 <- exp(lk_effect1_effect2)
+    k_effect2_effect1 <- exp(lk_effect2_effect1)
     ec50 <- exp(lec50 + etalec50)
     hill <- exp(lhill + etalhill)
     e0 <- exp(le0)
@@ -280,8 +282,8 @@ BlussevanOudAlblas_2019_propofol_bis <- function() {
     #    time to peak effect-site concentration of 2.63 min for a bolus
     #    dose (Results, Propofol pharmacodynamics); the one-compartment
     #    biophase with the same ke0 would give 3.30 min. See the vignette.
-    d/dt(effect1) <- ke0 * (Cc - effect1) - ke12 * effect1 + ke21 * effect2
-    d/dt(effect2) <- ke12 * effect1 - ke21 * effect2
+    d/dt(effect1) <- ke0 * (Cc - effect1) - k_effect1_effect2 * effect1 + k_effect2_effect1 * effect2
+    d/dt(effect2) <- k_effect1_effect2 * effect1 - k_effect2_effect1 * effect2
 
     # 6. Inhibitory sigmoid Emax model on BIS, Eq. 4, driven by the
     #    concentration in the CENTRAL effect-site compartment.
@@ -290,7 +292,7 @@ BlussevanOudAlblas_2019_propofol_bis <- function() {
     effect1_pos <- max(effect1, 0)
     BIS <- e0 - imax * effect1_pos^hill / (ec50^hill + effect1_pos^hill)
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
     BIS ~ add(addSd_BIS)
   })
 }

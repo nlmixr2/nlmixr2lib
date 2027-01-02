@@ -9,7 +9,7 @@ Baaz_2023_panitumumab_folfox <- function() {
     "DOSE_PANITUMUMAB_MGKG) * exp(-lambda * t), where the doses are the total",
     "dose per 14-day cycle and lambda is a resistance rate shared by both",
     "drugs. There is no PK model. The NTP hazard is linked to the tumor's",
-    "rate of change, h = max(e_dsld_haz * d(tumor_size)/dt + base_haz, 0), and",
+    "rate of change, h = max(cov_dsld_haz * d(tumor_size)/dt + base_haz, 0), and",
     "its cumulative hazard gives the NTP survivor function sur. Time is in",
     "months from the start of treatment. The separately calibrated Weibull",
     "dropout model is modellib('Baaz_2023_panitumumab_folfox_dropout').",
@@ -121,7 +121,7 @@ Baaz_2023_panitumumab_folfox <- function() {
     )
   )
 
-  paper_specific_parameters <- c("llambda")
+  paper_specific_parameters <- c("lk_resistance_on", "lkdrug_folfox", "lkdrug_panitumumab", "lbase_haz")
 
   compartmentData <- list(
     tumor_size = list(
@@ -179,11 +179,11 @@ Baaz_2023_panitumumab_folfox <- function() {
     lkdrug_panitumumab <- log(7.3e-3)
     label("Panitumumab potency aPani, growth-rate reduction per mg/kg per cycle (kg/(mg*month))") # Table 1: aPani = 7.3e-3 kg/(mg month) (RSE 15%)
 
-    llambda <- log(0.18)
+    lk_resistance_on <- log(0.18)
     label("Resistance rate gamma shared by FOLFOX and panitumumab (1/month)") # Table 1: gamma = 0.18 1/month (RSE 10%)
 
     # NTP time-to-event parameters.
-    e_dsld_haz <- 0.0041
+    cov_dsld_haz <- 0.0041
     label("Slope linking the NTP hazard to d(tumor_size)/dt, alpha (1/mm)") # Table 1: alpha = 0.0041 1/mm (RSE 22%)
 
     lbase_haz <- log(0.035)
@@ -196,7 +196,7 @@ Baaz_2023_panitumumab_folfox <- function() {
     etalrbase ~ 0.5776 # Table 1: BSV SLD0 = 0.76 (RSE 5%) -> 0.76^2
     etalkge ~ 0.2809 # Table 1: BSV kg = 0.53 (RSE 11%) -> 0.53^2
     etalkdrug_folfox ~ 0.1681 # Table 1: BSV aFOLFOX = 0.41 (RSE 7.66%) -> 0.41^2
-    etallambda ~ 1.1236 # Table 1: BSV gamma = 1.06 (RSE 7%) -> 1.06^2
+    etalk_resistance_on ~ 1.1236 # Table 1: BSV gamma = 1.06 (RSE 7%) -> 1.06^2
 
     # Residual error on SLD: 'an additive and a proportional term' (Methods).
     addSd <- 2.27
@@ -210,14 +210,14 @@ Baaz_2023_panitumumab_folfox <- function() {
     kge <- exp(lkge + etalkge)
     kdrug_folfox <- exp(lkdrug_folfox + etalkdrug_folfox)
     kdrug_panitumumab <- exp(lkdrug_panitumumab)
-    lambda <- exp(llambda + etallambda)
+    k_resistance_on <- exp(lk_resistance_on + etalk_resistance_on)
     base_haz <- exp(lbase_haz)
 
     # Dose-driven kill rates, k_s,i = a_i * D_i * exp(-gamma * t) (Methods).
     # Data S1 Monolix code: atot = (a1 + a2) * exp(-gamma * t) with a1, a2
     # the per-month rates; Table 1 reports them per unit of per-cycle dose.
     kkill <- (kdrug_folfox * DOSE_FOLFOX_MGM2 +
-      kdrug_panitumumab * DOSE_PANITUMUMAB_MGKG) * exp(-lambda * t)
+      kdrug_panitumumab * DOSE_PANITUMUMAB_MGKG) * exp(-k_resistance_on * t)
 
     # TGI: dSLD/dt = kg*SLD - ks,Pani*SLD - ks,FOLFOX*SLD. Data S1 caps the
     # growth at SLD > 1e6 mm to avoid overflow.
@@ -230,7 +230,7 @@ Baaz_2023_panitumumab_folfox <- function() {
 
     # NTP hazard linked to the SLD rate of change: h1 = max(alpha*dSLD/dt +
     # beta, 0) (Methods; Data S1). The survivor function of NTP is sur.
-    haz_ntp <- max(e_dsld_haz * dsld + base_haz, 0)
+    haz_ntp <- max(cov_dsld_haz * dsld + base_haz, 0)
     d/dt(cumhaz) <- haz_ntp
     sur <- exp(-cumhaz)
 

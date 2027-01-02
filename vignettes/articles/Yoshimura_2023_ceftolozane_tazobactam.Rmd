@@ -1,0 +1,504 @@
+---
+title: "Ceftolozane-tazobactam in abdominal tissue (Yoshimura 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftolozane-tazobactam in abdominal tissue (Yoshimura 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Yoshimura_2023_ceftolozane"))$reference`
+* Article: <https://doi.org/10.1007/s40121-022-00720-x> (open access, PMC9868209)
+* Models:
+  * `Yoshimura_2023_ceftolozane`
+  * `Yoshimura_2023_tazobactam`
+
+Yoshimura 2023 measured ceftolozane (CTLZ) and tazobactam (TAZ) in plasma,
+peritoneal fluid, peritoneum and subcutaneous adipose tissue sampled during
+elective lower gastrointestinal surgery, after one or two 1-h infusions of
+ceftolozane-tazobactam 1 g/0.5 g. Because the three abdominal sites declined
+in parallel, the authors used a "hypothetical two-compartment model with
+correction factors" (Figure 1): plasma is the central compartment and all
+three abdominal sites are read from one peripheral compartment, each through
+its own correction factor (CF). The seven parameters (K12, K21, K10, V1 and
+three CFs) were estimated for each patient separately with MULTI, and
+Table 3 reports the mean and SD of the nine individual estimates. Those means
+drive the paper's simulated curves (Figure 3) and its site-specific
+T>MIC analysis (Figure 4, Table 4). The two drugs were analysed independently,
+so each is packaged as its own model file.
+
+# Population
+
+Nine Japanese adults (six men, three women) scheduled for elective lower
+gastrointestinal surgery at Hiroshima University Hospital between January
+2020 and January 2021 (Table 1): age 51.7 +/- 17.2 years, body weight
+57.8 +/- 3.4 kg, BMI 21.1 +/- 3.4 kg/m^2, Cockcroft-Gault creatinine
+clearance 93.8 +/- 27.2 mL/min (patients below 50 mL/min were excluded).
+Diagnoses were inflammatory bowel disease (5), colorectal cancer (2) and
+other ileal disease (2); none had an established intra-abdominal infection.
+Ceftolozane-tazobactam 1 g/0.5 g was infused over 1 h starting 1 h 20 min
+before surgery, and repeated 3 h after the end of the first infusion when
+the operation lasted longer than 4 h (five patients received one dose, four
+received two). The same information is in each model's `population`
+metadata.
+
+# Source trace
+
+| Item | Value (CTLZ / TAZ) | Source |
+|---|---|---|
+| Structure: central + one peripheral compartment, IV infusion into central | -- | Figure 1; Eqs. 1-2 |
+| `lk12` (K12, 1/h) | 0.478 / 3.29 | Table 3; Figure 3 caption |
+| `lk21` (K21, 1/h) | 1.48 / 2.86 | Table 3; Figure 3 caption |
+| `lkel` (K10, 1/h) | 0.508 / 1.56 | Table 3; Figure 3 caption |
+| `lvc` (V1, L) | 10.2 / 8.05 | Table 3; Figure 3 caption |
+| `vp` = K12 x V1 / K21 | derived | Methods, "Compartmental Pharmacokinetic Analysis" |
+| `cf_peritoneal_fluid` | 0.0865 / 0.107 | Table 3; Figure 3 caption |
+| `cf_peritoneum` | 0.187 / 0.194 | Table 3; Figure 3 caption |
+| `cf_adipose` | 0.366 / 0.398 | Table 3; Figure 3 caption |
+| `Cc` = A(1) / V1 | -- | Eq. 3 |
+| `Cperitoneum` (peritoneal fluid) = A(2) / V2 | -- | Eq. 4 as run (see below) |
+| `Cperitoneal_tissue` = `Cperitoneum` x CF_fluid / CF_peritoneum | -- | Eqs. 4-5 as run (see below) |
+| `Cadipose` = `Cperitoneum` x CF_fluid / CF_adipose | -- | Eqs. 4, 6 as run (see below) |
+| Residual error | not reported; fixed at 0 | Methods (individual MULTI fits) |
+| Between-subject variability | not estimated (two-stage means) | Table 3 |
+
+`Cperitoneum` follows the package's existing name for a peritoneal-fluid
+concentration; the peritoneal membrane biopsy ("peritoneum" in the paper) is
+`Cperitoneal_tissue`.
+
+```{r models}
+mods <- list(
+  ceftolozane = rxode2::rxode(readModelDb("Yoshimura_2023_ceftolozane")),
+  tazobactam = rxode2::rxode(readModelDb("Yoshimura_2023_tazobactam"))
+)
+dose <- c(ceftolozane = 1000, tazobactam = 500) # mg per infusion
+theta <- lapply(mods, function(m) {
+  ini <- m$iniDf
+  setNames(ini$est, ini$name)
+})
+
+# One subject: 1-h infusions of `amt` into `central` at `dose_times`,
+# observations on `obs_times` (time zero included). Each model declares four
+# residual-error endpoints, so rxode2 requires an observation row to name one
+# of them; naming the declared endpoint `Cc` injects no compartment (it
+# already owns a slot), and every output is returned as a column regardless.
+make_events <- function(amt, dose_times, obs_times) {
+  doses <- data.frame(
+    id = 1L, time = dose_times, amt = amt, rate = amt / 1,
+    evid = 1L, cmt = "central"
+  )
+  obs <- data.frame(
+    id = 1L, time = obs_times, amt = 0, rate = 0,
+    evid = 0L, cmt = "Cc"
+  )
+  dplyr::arrange(dplyr::bind_rows(doses, obs), time, dplyr::desc(evid))
+}
+
+solve_sites <- function(drug, dose_times, obs_times) {
+  s <- as.data.frame(rxode2::rxSolve(
+    mods[[drug]], events = make_events(dose[[drug]], dose_times, obs_times)
+  ))
+  out <- data.frame(
+    drug = drug, time = s$time, plasma = s$Cc,
+    peritoneal_fluid = s$Cperitoneum, peritoneum = s$Cperitoneal_tissue,
+    adipose = s$Cadipose
+  )
+  stopifnot(!anyNA(out[, -1]))
+  out
+}
+
+# Guard: the ODE states keep their slots (the dose lands in `central`): at
+# the end of a single 1-h infusion the plasma concentration equals the
+# closed-form two-compartment solution.
+guard <- vapply(names(mods), function(d) {
+  th <- theta[[d]]
+  k12 <- exp(th[["lk12"]]); k21 <- exp(th[["lk21"]])
+  kel <- exp(th[["lkel"]]); vc <- exp(th[["lvc"]])
+  a <- k12 + k21 + kel
+  l1 <- (a + sqrt(a^2 - 4 * k21 * kel)) / 2
+  l2 <- (a - sqrt(a^2 - 4 * k21 * kel)) / 2
+  rate <- dose[[d]] / 1
+  cf <- rate / vc * ((k21 - l1) / (l2 - l1) * (1 - exp(-l1)) / l1 +
+    (k21 - l2) / (l1 - l2) * (1 - exp(-l2)) / l2)
+  s <- solve_sites(d, 0, c(0, 1))
+  s$plasma[s$time == 1] / cf
+}, numeric(1))
+stopifnot(all(abs(guard - 1) < 1e-4))
+```
+
+# How the tissue equations are read
+
+Printed Eqs. 4-6 give each abdominal concentration as
+`A(2) / (V2 x CF_site)`. With the Table 3 correction factors (all well below
+1) that reading places every abdominal site far above plasma. In the
+terminal phase of a two-compartment model the peripheral:central
+concentration ratio is `K21 / (K21 - lambda_z)`, so the printed reading
+gives a peritoneal fluid:plasma ratio of that quantity divided by
+CF_fluid -- about 15 for ceftolozane and 12 for tazobactam -- against
+observed peritoneal fluid:plasma AUC ratios of 0.74-1.15 (Table 2) and the
+near-overlapping plasma and peritoneal-fluid curves of Figure 3.
+
+The paper's own model outputs pin the form that was actually run. Figure
+3 (digitised below), Figure 4 and Table 4 are all reproduced when the
+peritoneal-fluid concentration is the peripheral-compartment concentration
+`A(2) / V2`, and the peritoneum and adipose concentrations are that value
+scaled by `CF_fluid / CF_site`. The ratios between sites are those of the
+printed Eqs. 4-6 (inverse to CF); only the common scale differs. That is
+the form packaged here.
+
+```{r terminal-ratio}
+terminal <- dplyr::bind_rows(lapply(names(mods), function(d) {
+  th <- theta[[d]]
+  k12 <- exp(th[["lk12"]]); k21 <- exp(th[["lk21"]]); kel <- exp(th[["lkel"]])
+  a <- k12 + k21 + kel
+  lambda_z <- (a - sqrt(a^2 - 4 * k21 * kel)) / 2
+  ratio_cf <- k21 / (k21 - lambda_z)
+  late <- solve_sites(d, 0, c(0, 24))
+  late <- late[late$time == 24, ]
+  data.frame(
+    drug = d,
+    closed_form = ratio_cf,
+    packaged = late$peritoneal_fluid / late$plasma,
+    printed_eq4 = ratio_cf / th[["cf_peritoneal_fluid"]]
+  )
+}))
+# The packaged fluid:plasma ratio in the terminal phase equals the closed
+# form exactly (same parameters, so pure numerical error).
+stopifnot(all(abs(terminal$packaged / terminal$closed_form - 1) < 1e-4))
+# The printed reading is an order of magnitude above every observed ratio.
+stopifnot(all(terminal$printed_eq4 > 10))
+terminal |>
+  dplyr::mutate(dplyr::across(-drug, ~ signif(.x, 3))) |>
+  dplyr::rename(
+    Drug = drug,
+    "Closed form K21/(K21-lambda_z)" = closed_form,
+    "Packaged model" = packaged,
+    "Printed Eq. 4 reading" = printed_eq4
+  ) |>
+  knitr::kable(caption = "Terminal-phase peritoneal fluid:plasma concentration ratio.")
+```
+
+# Replicate Figure 3
+
+Figure 3 draws the typical-value curves for the two-dose schedule (1-h
+infusions at 0 and 4 h). The points below were digitised by the maintainers
+from those curves (not from the observed means).
+
+```{r fig3, fig.width = 7, fig.height = 4.5}
+fig3_sim <- dplyr::bind_rows(lapply(names(mods), function(d) {
+  solve_sites(d, c(0, 4), seq(0, 9, by = 0.02))
+})) |>
+  tidyr::pivot_longer(-c(drug, time), names_to = "site", values_to = "conc")
+
+fig3_dig <- tibble::tribble(
+  ~drug, ~time, ~peritoneal_fluid, ~plasma, ~peritoneum, ~adipose,
+  "ceftolozane", 2.5, 43.4, 34.4, 19.8, 10.0,
+  "ceftolozane", 3.5, 30.6, 23.8, 14.2, 7.2,
+  "ceftolozane", 6.5, 53.9, 42.0, 25.0, 12.6,
+  "ceftolozane", 7.5, 38.6, 29.1, 17.3, 9.0,
+  "ceftolozane", 8.5, 26.3, 20.5, 12.2, 6.3,
+  "ceftolozane", 8.9, 23.0, 17.6, 10.5, 5.5,
+  "tazobactam", 2.5, 7.9, 6.5, 5.5, 2.0,
+  "tazobactam", 3.5, 4.2, 3.4, 3.0, 1.1,
+  "tazobactam", 6.5, 8.6, 6.8, 6.0, 2.2,
+  "tazobactam", 8.9, 1.82, 1.52, 1.26, 0.48
+) |>
+  tidyr::pivot_longer(-c(drug, time), names_to = "site", values_to = "digitised")
+
+ggplot(fig3_sim, aes(time, conc, colour = site)) +
+  geom_line() +
+  geom_point(data = fig3_dig, aes(y = digitised), shape = 1) +
+  scale_y_log10() +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Concentration (mg/L or mg/kg)", colour = NULL,
+    caption = "Replicates Figure 3 of Yoshimura 2023 (lines: packaged models; circles: digitised curves)."
+  )
+```
+
+```{r fig3-check}
+fig3_cmp <- fig3_dig |>
+  dplyr::left_join(
+    fig3_sim |> dplyr::mutate(time = round(time, 2)),
+    by = c("drug", "time", "site")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (conc - digitised) / digitised)
+stopifnot(!anyNA(fig3_cmp$conc))
+
+# Site-to-fluid ratios read off the figure against the model's CF ratios.
+fig3_ratio <- fig3_dig |>
+  tidyr::pivot_wider(names_from = site, values_from = digitised) |>
+  dplyr::mutate(
+    fluid_plasma = peritoneal_fluid / plasma,
+    peritoneum_fluid = peritoneum / peritoneal_fluid,
+    adipose_fluid = adipose / peritoneal_fluid
+  ) |>
+  dplyr::group_by(drug) |>
+  dplyr::summarise(dplyr::across(c(fluid_plasma, peritoneum_fluid, adipose_fluid), median))
+model_ratio <- dplyr::bind_rows(lapply(names(mods), function(d) {
+  th <- theta[[d]]
+  data.frame(
+    drug = d,
+    peritoneum_fluid_model = th[["cf_peritoneal_fluid"]] / th[["cf_peritoneum"]],
+    adipose_fluid_model = th[["cf_peritoneal_fluid"]] / th[["cf_adipose"]]
+  )
+}))
+ratio_cmp <- dplyr::left_join(fig3_ratio, model_ratio, by = "drug")
+knitr::kable(
+  ratio_cmp |> dplyr::mutate(dplyr::across(-drug, ~ signif(.x, 3))),
+  caption = "Median digitised site ratios in Figure 3 vs. the packaged CF ratios."
+)
+
+ctlz <- ratio_cmp[ratio_cmp$drug == "ceftolozane", ]
+taz <- ratio_cmp[ratio_cmp$drug == "tazobactam", ]
+stopifnot(
+  # Ceftolozane: both tissue:fluid ratios match CF_fluid / CF_site.
+  abs(ctlz$peritoneum_fluid / ctlz$peritoneum_fluid_model - 1) < 0.05,
+  abs(ctlz$adipose_fluid / ctlz$adipose_fluid_model - 1) < 0.05,
+  # Tazobactam: the adipose ratio matches; the peritoneum curve does not
+  # (discussed under Assumptions and deviations).
+  abs(taz$adipose_fluid / taz$adipose_fluid_model - 1) < 0.05,
+  taz$peritoneum_fluid / taz$peritoneum_fluid_model > 1.15,
+  # Absolute level: every digitised curve within 15% of the model, except
+  # the tazobactam peritoneum curve.
+  all(abs(fig3_cmp$pct_diff[!(fig3_cmp$drug == "tazobactam" &
+    fig3_cmp$site == "peritoneum")]) < 15)
+)
+```
+
+The ceftolozane site ratios match Figure 3a exactly, but every drawn
+ceftolozane curve, plasma included, sits slightly above the packaged model
+after the end of each infusion (median difference
+`r round(median(fig3_cmp$pct_diff[fig3_cmp$drug == "ceftolozane"]), 1)`%,
+model minus digitised), while the tazobactam plasma and peritoneal-fluid
+curves agree within 5%. The offset is common to all four ceftolozane
+curves, so it lies in the plasma disposition the authors drew rather than
+in the tissue read-outs; it is consistent with the Figure 4 T>MIC values
+sitting 1-2 percentage points above the model (next section). It cannot be
+traced to a printed value and is not adjusted.
+
+# Replicate Figure 4 and Table 4 (site-specific T>MIC for ceftolozane)
+
+The paper simulated ceftolozane 1 g (with tazobactam 0.5 g) as 1-h infusions
+every 12, 8, 6 or 4 h and reported the percentage of a 24-h period with the
+site concentration above the MIC (MIC 0.125-128 mg/L), and the highest MIC
+reaching the 30% T>MIC bactericidal target in each site (Table 4). The window
+is not stated; the 24-48 h (steady-state) day reproduces Table 4, while the
+first day does not (it gives 16 mg/L for peritoneal fluid at q8h, against
+the printed 32 mg/L).
+
+```{r fig4}
+mics <- 2^(-3:7)
+regimens <- c(q12h = 12, q8h = 8, q6h = 6, q4h = 4)
+tmic <- dplyr::bind_rows(lapply(names(regimens), function(r) {
+  tau <- regimens[[r]]
+  s <- solve_sites("ceftolozane", seq(0, 47, by = tau), seq(24, 48, by = 0.005))
+  s <- s[s$time < 48, ]
+  dplyr::bind_rows(lapply(c("peritoneal_fluid", "peritoneum", "adipose"), function(site) {
+    data.frame(
+      regimen = r, site = site, mic = mics,
+      pct_tmic = vapply(mics, function(m) 100 * mean(s[[site]] > m), numeric(1))
+    )
+  }))
+}))
+
+ggplot(tmic, aes(mic, pct_tmic, colour = regimen)) +
+  geom_line() +
+  geom_point() +
+  geom_hline(yintercept = 30, linetype = "dashed") +
+  scale_x_log10(breaks = mics, labels = format(mics, drop0trailing = TRUE)) +
+  facet_wrap(~site, ncol = 1) +
+  labs(
+    x = "MIC (mg/L)", y = "T>MIC (% of 24 h)", colour = NULL,
+    caption = "Replicates Figure 4 of Yoshimura 2023."
+  )
+```
+
+```{r table4}
+breakpoints <- tmic |>
+  dplyr::group_by(regimen, site) |>
+  dplyr::summarise(
+    simulated = max(c(0, mic[pct_tmic >= 30])),
+    pct_at_next = pct_tmic[match(max(c(0, mic[pct_tmic >= 30])) * 2, mic)],
+    .groups = "drop"
+  )
+table4 <- tibble::tribble(
+  ~regimen, ~site, ~published,
+  "q12h", "peritoneal_fluid", 16, "q12h", "peritoneum", 8, "q12h", "adipose", 4,
+  "q8h", "peritoneal_fluid", 32, "q8h", "peritoneum", 8, "q8h", "adipose", 8,
+  "q6h", "peritoneal_fluid", 32, "q6h", "peritoneum", 16, "q6h", "adipose", 8,
+  "q4h", "peritoneal_fluid", 32, "q4h", "peritoneum", 16, "q4h", "adipose", 8
+)
+bp_cmp <- dplyr::left_join(table4, breakpoints, by = c("regimen", "site"))
+bp_cmp |>
+  dplyr::mutate(pct_at_next = round(pct_at_next, 1)) |>
+  dplyr::rename(
+    Regimen = regimen, Site = site, "Table 4 (mg/L)" = published,
+    "Simulated (mg/L)" = simulated,
+    "Simulated T>MIC at twice the simulated breakpoint (%)" = pct_at_next
+  ) |>
+  knitr::kable(caption = "Site-specific breakpoint MIC (T>MIC >= 30%), Table 4 vs. packaged model.")
+
+mismatch <- bp_cmp[bp_cmp$published != bp_cmp$simulated, ]
+stopifnot(
+  nrow(mismatch) == 1L,
+  mismatch$regimen == "q8h", mismatch$site == "adipose",
+  # The one miss is a borderline cell: 8 mg/L is held for just under 30%.
+  abs(tmic$pct_tmic[tmic$regimen == "q8h" & tmic$site == "adipose" &
+    tmic$mic == 8] - 30) < 2.5
+)
+
+# q12h T>MIC values read by the maintainers from Figure 4 (open circles).
+fig4_q12 <- tibble::tribble(
+  ~site, ~mic, ~published,
+  "peritoneal_fluid", 2, 92, "peritoneal_fluid", 4, 75, "peritoneal_fluid", 8, 57,
+  "peritoneal_fluid", 16, 40, "peritoneal_fluid", 32, 21,
+  "peritoneum", 1, 89, "peritoneum", 2, 72, "peritoneum", 4, 55,
+  "peritoneum", 8, 37, "peritoneum", 16, 18,
+  "adipose", 0.5, 90, "adipose", 1, 73, "adipose", 2, 56,
+  "adipose", 4, 38, "adipose", 8, 19
+) |>
+  dplyr::left_join(tmic[tmic$regimen == "q12h", ], by = c("site", "mic"))
+stopifnot(!anyNA(fig4_q12$pct_tmic), all(abs(fig4_q12$pct_tmic - fig4_q12$published) < 4))
+```
+
+Under the printed reading of Eqs. 4-6 every site would sit above 32 mg/L for
+more than 30% of the day in every regimen, so Table 4 could not contain any
+value below 64 mg/L; the as-run reading reproduces 11 of its 12 cells and
+the q12h T>MIC curves of Figure 4 to within about 2 percentage points. The
+remaining cell (q8h, adipose: 8 mg/L printed, 4 mg/L simulated) is a
+borderline case where the simulated T>MIC at 8 mg/L is
+`r round(tmic$pct_tmic[tmic$regimen == "q8h" & tmic$site == "adipose" & tmic$mic == 8], 1)`%,
+just under the 30% target.
+
+# NCA of the typical-value profiles against Table 2
+
+Table 2 gives the mean of the nine individual noncompartmental results after
+one and after two infusions; the model is the mean of the nine individual
+compartmental fits. The two need not agree, because a curve from mean
+parameters is not the mean of individual curves, and the one-dose and
+two-dose rows come from different patients (five and four).
+
+```{r nca}
+nca_input <- dplyr::bind_rows(lapply(names(mods), function(d) {
+  dplyr::bind_rows(
+    solve_sites(d, 0, seq(0, 48, by = 0.02)) |> dplyr::mutate(regimen = "1 administration"),
+    solve_sites(d, c(0, 4), seq(0, 48, by = 0.02)) |> dplyr::mutate(regimen = "2 administrations")
+  )
+})) |>
+  tidyr::pivot_longer(c(plasma, peritoneal_fluid, peritoneum, adipose),
+    names_to = "site", values_to = "conc"
+  ) |>
+  dplyr::mutate(id = 1L)
+stopifnot(!anyNA(nca_input$conc), all(nca_input$conc >= -1e-6 * max(nca_input$conc)))
+
+nca_dose <- nca_input |>
+  dplyr::distinct(drug, regimen, site, id) |>
+  dplyr::mutate(time = 0, amt = dose[drug])
+conc_obj <- PKNCA::PKNCAconc(nca_input, conc ~ time | drug + regimen + site + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | drug + regimen + site + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+table2 <- tibble::tribble(
+  ~drug, ~site, ~regimen, ~cmax, ~aucinf.obs,
+  "ceftolozane", "plasma", "1 administration", 73.7, 274.8,
+  "ceftolozane", "plasma", "2 administrations", 74.7, 400.3,
+  "ceftolozane", "peritoneal_fluid", "1 administration", 69.7, 203.0,
+  "ceftolozane", "peritoneal_fluid", "2 administrations", 65.1, 457.2,
+  "ceftolozane", "peritoneum", "1 administration", 32.3, 114.9,
+  "ceftolozane", "peritoneum", "2 administrations", 34.7, 170.2,
+  "ceftolozane", "adipose", "1 administration", 17.5, 46.1,
+  "ceftolozane", "adipose", "2 administrations", 15.3, 80.8,
+  "tazobactam", "plasma", "1 administration", 25.1, 45.9,
+  "tazobactam", "plasma", "2 administrations", 21.3, 65.9,
+  "tazobactam", "peritoneal_fluid", "1 administration", 19.7, 41.9,
+  "tazobactam", "peritoneal_fluid", "2 administrations", 16.8, 74.8,
+  "tazobactam", "peritoneum", "1 administration", 14.1, 29.6,
+  "tazobactam", "peritoneum", "2 administrations", 14.3, 46.1,
+  "tazobactam", "adipose", "1 administration", 5.4, 8.6,
+  "tazobactam", "adipose", "2 administrations", 3.3, 15.1
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = table2,
+  by = c("drug", "site", "regimen"),
+  params = c("cmax", "aucinf.obs"),
+  units = c(cmax = "mg/L", aucinf.obs = "h*mg/L"),
+  tolerance_pct = 20
+)
+stopifnot(nrow(cmp) == 32L)
+knitr::kable(
+  cmp,
+  row.names = FALSE,
+  caption = "NCA of the typical-value profiles vs. Table 2 (means of nine individual NCA results). * differs from reference by >20%."
+)
+
+# Deterministic check: single-dose plasma AUC(0-inf) equals Dose / (K10 x V1).
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs", site == "plasma", regimen == "1 administration")
+auc_cf <- vapply(nca_wide$drug, function(d) {
+  dose[[d]] / (exp(theta[[d]][["lkel"]]) * exp(theta[[d]][["lvc"]]))
+}, numeric(1))
+stopifnot(all(abs(nca_wide$PPORRES / auc_cf - 1) < 0.01))
+```
+
+The typical-value plasma Cmax is close to Table 2, but the typical-value
+plasma AUC(0-inf) is lower than the Table 2 mean (single dose: model
+`r round(auc_cf[["ceftolozane"]], 1)` vs. 274.8 h*mg/L for ceftolozane,
+`r round(auc_cf[["tazobactam"]], 1)` vs. 45.9 h*mg/L for tazobactam). The
+mean K10 x V1 product of Table 3 is a clearance of about 5.2 L/h for
+ceftolozane, against a Dose/AUC of about 3.6 L/h from the Table 2 means; the
+difference is between the paper's two analyses, not in the packaging.
+Tissue AUC differences follow the same pattern and the scatter of the CF
+estimates (SD close to the mean for every CF in Table 3).
+
+# Assumptions and deviations
+
+* **Tissue equations as run, not as printed.** Printed Eqs. 4-6 divide the
+  peripheral-compartment concentration by CF_site. With the Table 3 factors
+  that puts all three abdominal sites at 12-15 times plasma, contradicting
+  the observed concentrations (Table 2, Figure 3), the drawn curves
+  (Figure 3), the T>MIC curves (Figure 4) and the breakpoints (Table 4). The
+  packaged models use peritoneal fluid = `A(2) / V2` and site = peritoneal
+  fluid x CF_fluid / CF_site, which reproduces the ceftolozane Figure 3a
+  site ratios to within 5%, the Figure 4 q12h curves to within about 2
+  percentage points and 11 of 12 Table 4 cells. The CF values themselves
+  are the printed ones; no value was adjusted.
+* **Tazobactam peritoneum.** The tazobactam peritoneum curve in Figure 3b
+  lies at about 0.69 x peritoneal fluid, where the printed CFs
+  (0.107 / 0.194 = 0.55) give 0.55; matching it would need CFperitoneum
+  near 0.155. Table 3 and the Figure 3 caption both print 0.194, and no
+  tazobactam T>MIC analysis exists to arbitrate, so the printed value is
+  kept and the packaged tazobactam peritoneum concentration is about 20%
+  below the drawn curve.
+* **Ceftolozane curve level.** The drawn ceftolozane curves of Figure 3a
+  sit 5-9% above the packaged model at every site, plasma included, and the
+  Figure 4 T>MIC values 1-2 percentage points above it. No printed value
+  explains the offset; the Table 3 means are used as printed.
+* **Two-stage means.** The typical values are the arithmetic means of nine
+  individual MULTI fits. They are held fixed, as for other two-stage
+  analyses in the package; no between-subject variability is carried, and
+  the SDs in Table 3 are not converted to variances.
+* **Residual error** was not reported (individual least-squares fits), so
+  each proportional SD is fixed at 0.
+* **Units.** Tissue concentrations are in mg/kg, treated as mg/L (the
+  paper takes the specific gravity of tissue as 1).
+* **Total concentrations.** All matrices were assayed as total drug; the
+  paper treated tissue concentrations as free drug in the T>MIC analysis
+  without a protein-binding correction, and so does this article.
+* **T>MIC window.** The 24-h window of the T>MIC analysis is not stated;
+  the steady-state day (24-48 h) is used because it reproduces Table 4.

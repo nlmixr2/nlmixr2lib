@@ -11,7 +11,8 @@ reference_category: 0. **The reference differs by model and must be documented p
   model**; in `dePillis_2025_covid19Vaccine.R` every subject received one of two mRNA
   vaccines, so 0 means mRNA-1273 (elasomeran, Moderna). In the Ponce 2025 models the
   indicator is the *booster* product (every subject's primary series was BNT162b2),
-  and 0 again means mRNA-1273.
+  and 0 again means mRNA-1273. In the Hodgson 2025 models the indicator is the
+  second-dose product and 0 means ChAdOx1 nCoV-19 (the adenoviral-vector vaccine).
 source_aliases:
 - alias: dose1Type
   note: '`dose1Type` (`Pfizer` vs `Moderna`) / `D` -- de Pillis 2025 data column and
@@ -23,6 +24,8 @@ example_models:
 - Ponce_2025_covid19Vaccine_wtIgA.R
 - Ponce_2025_covid19Vaccine_ba1IgG.R
 - Ponce_2025_covid19Vaccine_ba1IgA.R
+- Hodgson_2025_covid19Vaccine_spike.R
+- Hodgson_2025_covid19Vaccine_rbd.R
 notes: Specific scope. Well-formed member of the `TRT_<INN>` family (`TRT_EPHEDRINE`,
   `TRT_RIFAMPICIN`), named with the INN of the vaccine's active substance. Register
   `TRT_ELASOMERAN` as the sibling when a model takes mRNA-1273 as the non-reference

@@ -343,7 +343,7 @@ stopifnot(
   behave almost the same.
 - **Observation names.** `Cc` is the plasma concentration (the model's
   central compartment is plasma), `Cblood` is the whole-blood concentration
-  that was measured, and `Cu` is the unbound plasma concentration. Hematocrit
+  that was measured, and `Cc_unbound` is the unbound plasma concentration. Hematocrit
   `HCT` is supplied in percent and divided by 100 inside the model, since
   Eqs. 1 and 3 use the volume fraction.
 - **S6K1 model.** The Imax model (Imax 97%, IC50 0.05 ng/mL unbound) comes from

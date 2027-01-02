@@ -20,5 +20,10 @@ notes: 'Member of the `lratio_<numerator>_<denominator>` family founded by `lrat
   concentration from the collected amount and volume (see `corr_urine_vol`), whereas
   this ratio maps the plasma concentration straight onto a spot-urine concentration
   and so carries no renal clearance of its own.'
+former_names:
+- name: lfurine
+  now: lratio_urine_central
+  models: 1
+  step: binding-state
 gloss: canonical log-transformed urine:central (plasma) concentration ratio
 section: Log-transformed structural PK parameters

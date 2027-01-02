@@ -1,0 +1,496 @@
+---
+title: "Ivabradine and S18982 PK and heart-rate PK/PD in children with dilated cardiomyopathy (FDA 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ivabradine and S18982 PK and heart-rate PK/PD in children with dilated cardiomyopathy (FDA 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article covers the two models printed in the FDA Office of Clinical
+Pharmacology pediatric review (BPCA) of Corlanor (ivabradine oral solution),
+NDA 209964 ORIG-1, signed 2019-04-12 and approved 2019-04-22:
+
+| Model | Content | Review location |
+|---|---|---|
+| `FDA_2019_ivabradine_pk` | Parent (S16257) + metabolite (S18982) population PK in children, Study CL2-090 | Appendix 4.4: Figure 9, Equations 2-3, Table 13 (printed pp. 29-30) |
+| `FDA_2019_ivabradine_hr` | Resting heart-rate PK/PD (effect compartments + competitive Emax), adult phase 2/3 studies | Section 3.2.1: Equation 1 and Figure 3 (printed pp. 10 and 12) |
+
+* Review: [FDA Pediatric Clinical Pharmacology Review, NDA 209964](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/209964%20ivabradine%20clinpharm%20bpca.pdf).
+* Citation (PK model):
+  `r rxode2::rxode(readModelDb("FDA_2019_ivabradine_pk"))$reference`
+
+**Who fitted the models.** Both models were fitted by the **sponsor**
+(Servier, for Amgen). The pediatric PK model was developed in MONOLIX 4.2.2
+(SAEM) on the sparse dried-blood-spot and plasma samples of Study CL2-090
+(clinical study report NP33304). The heart-rate PK/PD model was developed on
+adult phase 2/3 data (clinical study report NP32761, submitted to NDA 206143)
+and applied to the pediatric heart-rate data without re-estimation, because
+the adult parameters predicted the pediatric data adequately (review Figure
+5). The FDA reviewers did not refit either model. They judged the PK/PD model
+acceptable for comparing dosing regimens and used it to simulate the
+pediatric titration schemes of review Appendix 4.3. They also noted a caveat:
+the PK model was fitted to whole-blood (dried-blood-spot) concentrations,
+while plasma exposure drives the heart-rate response.
+
+No other ivabradine model is in nlmixr2lib. The two files share the
+metabolite suffix `s18982`.
+
+# Population
+
+Study CL2-090 was an international, randomised, double-blind,
+placebo-controlled PK/PD study in children aged 6 months to 18 years with
+symptomatic chronic heart failure due to dilated cardiomyopathy, on optimal
+background therapy. 73 children received ivabradine and 43 placebo. Doses
+were titrated twice daily by age and weight class (review Table 2): 0.02 to
+0.20 mg/kg (6-12 months), 0.05 to 0.30 mg/kg (1 to <18 years, <40 kg), and
+2.5 to 15 mg (>=40 kg). Each child gave up to five PK samples on days 13-14
+and between days 28 and 70 (review Table 12). The review does not print the
+demographics of the PK dataset or the number of adult subjects in the PK/PD
+analysis.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure: gut -> parent central (F1, ka1); gut -> metabolite (F2, ka2); parent central <-> peripheral (Q); CLpr out; CLpm parent -> metabolite; CLm out | -- | Figure 9; Assumptions 4-8 (p. 29) |
+| Equal molecular weights; metabolite volume = V1 + V3 | -- | Assumptions 2 and 7 (p. 29) |
+| `lka` (ka1) | 2.14 1/h, IIV 168% | Table 13 |
+| `logitfdepot` (F1) | 0.38 fixed, IIV 60.3% | Table 13 |
+| `lka_s18982` (ka2) | 0.51 1/h fixed | Table 13 |
+| `lfdepot_s18982` (F2) | 0.18 fixed | Table 13 |
+| `lvc` (V1) | 24.9 L, IIV 18.7% | Table 13 |
+| `lvp` (V3) | 82.6 L, IIV 54.7% | Table 13 |
+| `lq` (Q1) | 1.85 L/h, IIV 93.9% | Table 13 |
+| `lcl_met` (CLpm) | 9.21 L/h, IIV 14.2% | Table 13 |
+| `lcl_renal` (CLpr) | 1.02 L/h, IIV 27.4% | Table 13 |
+| `lcl_s18982` (CLm) | 48.6 L/h, IIV 22.9% | Table 13 |
+| `cov_wt_cl`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Equation 2 and caption (p. 30) |
+| `mat_hill` | 0.83 (fixed) | Equation 3 caption (p. 30) |
+| `mat_mf50` | 0.31 years | Not printed; Johnson et al. 2006 (see Assumptions) |
+| `propSd` | 38.9% | Table 13 'S 16257 prop' |
+| `addSd_s18982`, `propSd_s18982` | 0.122 ng/mL, 17.7% | Table 13 'S 18982 add', 'S 18982 prop' |
+| Equation 1: NUM = C/EC50D + Cm/EC50M; effect = Emax NUM/(1+NUM); HR = Base (1 - effect) | -- | Equation 1 (p. 10) |
+| `lrbase`, `lrbase_female` | 71, 76 beats/min | Figure 3 'Base' |
+| `cov_age_rbase` | -0.0024 | Figure 3 'Age on Base' (form assumed) |
+| `lke0`, `lke0_s18982` | 0.24, 0.048 1/h | Figure 3 'ke0D', 'ke0M' |
+| `lemax` | 0.42 | Figure 3 'Emax (%)' = 42; text p. 10 |
+| `lec50`, `lec50_s18982` | 41, 29 ng/mL | Figure 3 'EC50D', 'EC50M'; text p. 10 |
+| `etalrbase`, `etalemax`, `etalke0` | 0.017, 0.070, 2.1 | Figure 3, interindividual variability |
+| `etaiov_lrbase` | 0.0070 | Figure 3, interoccasion variability |
+| `addSd` | 0 (fixed) | Figure 3 residual rows not printed |
+
+# Virtual pediatric cohort
+
+Sixty children are simulated in each of the three age classes of review
+Table 2. Age is uniform within the class. Weight is an approximate median
+weight for age (WHO to 5 years, CDC above; sexes pooled) times a log-normal
+factor with a 12% CV. Half are girls. Children under 40 kg receive
+0.10 mg/kg twice daily and children of 40 kg or more receive 5 mg twice
+daily, doses inside the titration range of Table 2. Each dose goes to both
+`depot` (the directly absorbed parent) and `depot_s18982` (the
+pre-systemically formed metabolite), as the model's `dosing` field says.
+
+```{r cohort}
+set.seed(20190422)
+n_per_class <- 60
+classes <- tibble::tribble(
+  ~treatment, ~age_lo, ~age_hi,
+  "6-12 months", 0.5, 1,
+  "1 to <3 years", 1, 3,
+  "3 to <18 years", 3, 18
+)
+median_wt <- approxfun(
+  x = c(0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18),
+  y = c(7.6, 9.6, 12.2, 14.3, 16.3, 18.4, 20.7, 23, 25.6, 28.6, 32, 36, 40.5, 45.5, 50.5, 55, 58.5, 61, 63)
+)
+cohort <- classes |>
+  slice(rep(seq_len(n()), each = n_per_class)) |>
+  mutate(
+    id = row_number(),
+    AGE = runif(n(), age_lo, age_hi),
+    WT = median_wt(AGE) * exp(rnorm(n(), 0, 0.12)),
+    SEXF = rbinom(n(), 1, 0.5),
+    dose = ifelse(WT < 40, 0.10 * WT, 5)
+  ) |>
+  select(id, treatment, AGE, WT, SEXF, dose)
+cohort |>
+  group_by(treatment) |>
+  summarise(
+    n = n(), `median age (y)` = round(median(AGE), 2),
+    `median weight (kg)` = round(median(WT), 1),
+    `median dose (mg)` = round(median(dose), 2), .groups = "drop"
+  ) |>
+  knitr::kable(caption = "Virtual cohort by age class.")
+```
+
+# Pediatric PK simulation
+
+Twenty twice-daily doses (10 days) are simulated with interindividual
+variability. Observation rows are on the parent `central` state with
+`dvid = 1`, which returns both `Cc` and `Cc_s18982`.
+
+```{r pk-events}
+dose_times <- seq(0, by = 12, length.out = 20)
+obs_times <- seq(0, 240, by = 0.5)
+pk_doses <- cohort |>
+  tidyr::crossing(time = dose_times, cmt = c("depot", "depot_s18982")) |>
+  mutate(amt = dose, evid = 1L, dvid = NA_integer_)
+pk_obs <- cohort |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(cmt = "central", amt = 0, evid = 0L, dvid = 1L)
+pk_events <- bind_rows(pk_doses, pk_obs) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, cmt, amt, evid, dvid, WT, AGE)
+```
+
+```{r pk-sim}
+mod_pk <- readModelDb("FDA_2019_ivabradine_pk")
+rxode2::rxSetSeed(20190422)
+sim_pk <- rxode2::rxSolve(mod_pk, events = pk_events, returnType = "data.frame") |>
+  left_join(select(cohort, id, treatment), by = "id")
+stopifnot(!anyNA(sim_pk$Cc), !anyNA(sim_pk$Cc_s18982))
+stopifnot(
+  all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)),
+  all(sim_pk$Cc_s18982 >= -1e-6 * max(sim_pk$Cc_s18982))
+)
+```
+
+```{r pk-plot, fig.width = 7, fig.height = 5}
+sim_pk |>
+  select(id, treatment, time, Ivabradine = Cc, S18982 = Cc_s18982) |>
+  pivot_longer(c(Ivabradine, S18982), names_to = "analyte", values_to = "conc") |>
+  group_by(treatment, analyte, time) |>
+  summarise(
+    q05 = quantile(conc, 0.05), q50 = median(conc), q95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  filter(time >= 192) |>
+  ggplot(aes(time - 192, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25) +
+  geom_line() +
+  facet_grid(analyte ~ treatment, scales = "free_y") +
+  labs(
+    x = "Time after the 17th dose (h)", y = "Whole-blood concentration (ng/mL)",
+    title = "Steady state, days 9-10: median and 90% interval"
+  )
+```
+
+## NCA with PKNCA
+
+Day 1 (0-12 h) and steady state (day 7, 144-156 h) are analysed per analyte,
+grouped by age class.
+
+```{r pknca}
+nca_one <- function(conc_col, analyte) {
+  conc <- sim_pk |>
+    transmute(id, treatment, time, conc = .data[[conc_col]]) |>
+    group_by(id) |>
+    filter(time <= time[which.max(conc)] | conc >= 1e-6 * max(conc)) |>
+    ungroup() |>
+    mutate(treatment = paste(analyte, treatment, sep = " / "))
+  dose <- pk_doses |>
+    filter(cmt == "depot") |>
+    transmute(id, treatment = paste(analyte, treatment, sep = " / "), time, amt)
+  intervals <- data.frame(
+    start = c(0, 144), end = c(12, 156),
+    auclast = TRUE, cmax = TRUE, cmin = TRUE
+  )
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, conc ~ time | treatment + id),
+    PKNCA::PKNCAdose(dose, amt ~ time | treatment + id),
+    intervals = intervals
+  ))
+  as.data.frame(res$result)
+}
+nca <- bind_rows(nca_one("Cc", "Ivabradine"), nca_one("Cc_s18982", "S18982"))
+stopifnot(!anyNA(nca$PPORRES))
+```
+
+### Accumulation and effective half-life
+
+The review (Tables 10 and 11, Appendix 4.3) reports the accumulation factor
+and the effective half-life of ivabradine for the trial subjects (post hoc)
+and for a stochastic simulation of the model. With the accumulation factor
+R = AUC0-12,ss / AUC0-12,day 1, the effective half-life is
+12 log(2) / log(R / (R - 1)).
+
+```{r accumulation}
+acc <- nca |>
+  filter(grepl("^Ivabradine", treatment), PPTESTCD == "auclast") |>
+  mutate(period = ifelse(start == 0, "day1", "ss")) |>
+  select(id, treatment, period, PPORRES) |>
+  pivot_wider(names_from = period, values_from = PPORRES) |>
+  mutate(R = ss / day1, thalf_eff = 12 * log(2) / log(R / (R - 1)))
+acc_summary <- tibble::tibble(
+  Quantity = c("Accumulation factor", "Effective half-life (h)"),
+  `Simulated median` = c(median(acc$R), median(acc$thalf_eff)),
+  `Simulated 5th-95th percentile` = c(
+    paste(signif(quantile(acc$R, c(0.05, 0.95)), 3), collapse = " - "),
+    paste(signif(quantile(acc$thalf_eff, c(0.05, 0.95)), 3), collapse = " - ")
+  ),
+  `Review Table 11 median` = c(1.2, 4.6),
+  `Review Table 11 5th-95th percentile` = c("1.1 - 2.2", "3.5 - 13.7")
+)
+knitr::kable(acc_summary, digits = 2, caption = "Ivabradine accumulation (review Tables 10-11).")
+stopifnot(
+  median(acc$R) > 1.1, median(acc$R) < 1.35,
+  median(acc$thalf_eff) > 3.5, median(acc$thalf_eff) < 6.5
+)
+```
+
+The simulated median accumulation factor and effective half-life match the
+review's stochastic simulation (median 1.2 and 4.6 h). Because the half-life
+follows from R, the two checks are one constraint on the model's
+distribution and absorption kinetics, not two. The simulated upper tail is
+narrower than the review's (95th percentile of R about 1.6 against 2.2). The
+review's simulation used the trial's own covariates and doses, which are not
+printed, and the tails depend on them and on the 168% IIV on ka1.
+
+### Steady-state exposure
+
+The review's summary table (p. 6) gives a pediatric steady-state AUC of
+about 197 ng*h/mL for ivabradine and 64 ng*h/mL for S18982 at "the
+maintenance dose", with mean Cmax of 28 and 5.1 ng/mL. It does not say which
+dose or which age group. Children who reached a 20% heart-rate reduction
+needed 0.085 to 0.131 mg/kg (p. 6), so the 0.10 mg/kg cohort here is the
+closest comparison, not an exact one.
+
+```{r nca-compare}
+ss <- nca |>
+  filter(start == 144, PPTESTCD %in% c("auclast", "cmax")) |>
+  mutate(analyte = sub(" / .*", "", treatment), treatment = analyte)
+sim_geo <- ss |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(sim_median = median(PPORRES), .groups = "drop")
+reference <- tibble::tribble(
+  ~treatment, ~PPTESTCD, ~reported,
+  "Ivabradine", "auclast", 197,
+  "Ivabradine", "cmax", 28,
+  "S18982", "auclast", 64,
+  "S18982", "cmax", 5.1
+)
+nlmixr2lib::ncaComparisonTable(
+  simulated = select(ss, treatment, PPTESTCD, PPORRES),
+  reference = tidyr::pivot_wider(reference, names_from = PPTESTCD, values_from = reported),
+  by = "treatment",
+  params = c("auclast", "cmax"),
+  label_first_column = "NCA parameter"
+) |>
+  knitr::kable(caption = "Simulated steady state (all age classes pooled) vs the review's pediatric exposure summary (p. 6).")
+cmp <- reference |>
+  left_join(sim_geo, by = c("treatment", "PPTESTCD")) |>
+  mutate(pct_diff = 100 * (sim_median / reported - 1))
+stopifnot(
+  abs(cmp$pct_diff[cmp$PPTESTCD == "auclast"]) < 35
+)
+```
+
+Steady-state AUC agrees with the review for both analytes. The simulated
+Cmax is well above the review's mean Cmax for both analytes, so it is
+starred. The reported mean Cmax is probably the highest of the sparse
+samples taken 1, 2, 4 and 7 hours after a dose (review Table 12), not the
+true peak. The review also notes that the structural model mispredicts high
+concentrations (Figure 10). The model's ka1 of 2.14 1/h with a 24.9 L
+central volume gives an early, sharp parent peak that sparse samples miss.
+The AUC, which the sampling captures much better, is the quantity this
+article checks.
+
+# Heart-rate PK/PD
+
+The review applied the adult PK/PD model to the pediatric data with
+individual concentrations from the pediatric PK model. The same is done
+here. Each child's simulated parent and S18982 concentrations on the 0.5 h
+grid become the time-varying covariates `CONC_IVABRADINE_NGML` and
+`CONC_S18982_NGML`, interpolated linearly. Days 0-4 are occasion 1 and days
+5-10 occasion 2, so the interoccasion variability on baseline heart rate
+gets a second draw.
+
+```{r pd-sim}
+mod_hr <- readModelDb("FDA_2019_ivabradine_hr")
+pd_events <- sim_pk |>
+  transmute(
+    id, time, evid = 0L,
+    CONC_IVABRADINE_NGML = Cc, CONC_S18982_NGML = Cc_s18982
+  ) |>
+  left_join(select(cohort, id, treatment, AGE, SEXF), by = "id") |>
+  mutate(OCC = ifelse(time < 120, 1L, 2L))
+rxode2::rxSetSeed(20190423)
+sim_hr <- rxode2::rxSolve(
+  mod_hr, events = pd_events, covsInterpolation = "linear",
+  returnType = "data.frame", keep = "treatment"
+)
+nlmixr2lib:::assertDrawsPerLevel(sim_hr, eta = "etaiov_lrbase", by = "OCC")
+stopifnot(!anyNA(sim_hr$hr), !anyNA(sim_hr$drug_effect))
+sim_hr <- sim_hr |> mutate(pct_reduction = 100 * drug_effect)
+```
+
+```{r pd-plot, fig.width = 7, fig.height = 4}
+sim_hr |>
+  group_by(treatment, time) |>
+  summarise(
+    q05 = quantile(pct_reduction, 0.05), q50 = median(pct_reduction),
+    q95 = quantile(pct_reduction, 0.95), .groups = "drop"
+  ) |>
+  ggplot(aes(time / 24, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 20, linetype = "dashed") +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Day", y = "Heart-rate reduction from baseline (%)",
+    title = "Drug effect: median and 90% interval; dashed line = 20% target"
+  )
+```
+
+The review states that the heart-rate reduction reaches steady state by the
+third day (p. 10). The slow metabolite effect compartment (ke0M = 0.048 1/h,
+equilibration half-life 14 h) sets that timescale. Comparing the median
+effect at the same time after the morning dose on day 3 and day 9:
+
+```{r pd-steady}
+pd_ss <- sim_hr |>
+  filter(time %in% c(72 + 2, 216 + 2)) |>
+  group_by(id, treatment) |>
+  summarise(ratio = pct_reduction[time == 74] / pct_reduction[time == 218], .groups = "drop")
+pd_ss_summary <- sim_hr |>
+  filter(time %in% c(74, 218, 226)) |>
+  group_by(treatment, time) |>
+  summarise(median_reduction = median(pct_reduction), .groups = "drop") |>
+  mutate(time = paste0("t = ", time, " h")) |>
+  pivot_wider(names_from = time, values_from = median_reduction)
+knitr::kable(pd_ss_summary, digits = 1, caption = "Median heart-rate reduction (%) 2 h after the morning dose on day 3 (74 h) and day 9 (218 h), and at trough on day 9 (226 h is 10 h post-dose).")
+stopifnot(median(pd_ss$ratio) > 0.85)
+```
+
+The review does not print pediatric heart-rate reductions per dose, so this
+cohort has no direct numerical target. The dashed 20% line is the trial's
+responder threshold. At 0.10 mg/kg (or 5 mg at 40 kg and above), the median
+peak reduction is close to that threshold.
+
+## Adult dose-response (review Figure 2)
+
+The adult PK model that fed the PK/PD fit is not reprinted in the review.
+The review's summary table (p. 5) gives the population-PK steady-state AUC of
+adults with heart failure at 7.5 mg twice daily: 176 ng*h/mL for ivabradine
+and 54 ng*h/mL for S18982. Dividing by the 12 h interval gives average
+concentrations of 14.7 and 4.5 ng/mL. Exposure is dose-linear up to 24 mg
+(p. 6), so the averages are scaled to each dose of Figure 2 and held
+constant until the effect compartments equilibrate. The typical-value effect
+at the average concentration should lie between the mean trough and the mean
+peak reductions that Figure 2 plots. The maintainers digitised those means
+from the dashed lines of the figure, to about 1 percentage point.
+
+```{r adult-dr}
+fig2 <- tibble::tribble(
+  ~dose, ~peak, ~trough,
+  2.5, 9.0, 6.0,
+  5.0, 13.0, 10.5,
+  7.5, 17.0, 13.0,
+  10.0, 20.0, 15.5,
+  15.0, 25.0, 19.0,
+  20.0, 28.0, 21.0
+)
+dr_events <- fig2 |>
+  mutate(id = row_number()) |>
+  tidyr::crossing(time = c(0, 24, 96, 240)) |>
+  mutate(
+    # zeroRe() of an occasion-nested eta needs two OCC levels in the events;
+    # with one level rxode2 leaves the occasion effect as an unresolved THETA.
+    evid = 0L, SEXF = 0L, AGE = 60, OCC = ifelse(time < 240, 1L, 2L),
+    CONC_IVABRADINE_NGML = 176 / 12 * dose / 7.5,
+    CONC_S18982_NGML = 54 / 12 * dose / 7.5
+  )
+dr <- rxode2::rxSolve(rxode2::zeroRe(mod_hr), events = dr_events, returnType = "data.frame") |>
+  filter(time == 240) |>
+  transmute(id, predicted = 100 * drug_effect) |>
+  left_join(mutate(fig2, id = row_number()), by = "id")
+knitr::kable(
+  select(dr, "Dose (mg BID)" = dose, "Model, average concentration (%)" = predicted,
+    "Figure 2 mean trough (%)" = trough, "Figure 2 mean peak (%)" = peak),
+  digits = 1, caption = "Typical heart-rate reduction at steady state vs review Figure 2."
+)
+stopifnot(all(dr$predicted > dr$trough - 1.5 & dr$predicted < dr$peak + 1.5))
+```
+
+```{r adult-dr-plot, fig.width = 6, fig.height = 4}
+ggplot(dr, aes(dose)) +
+  geom_ribbon(aes(ymin = trough, ymax = peak), alpha = 0.2) +
+  geom_line(aes(y = predicted)) +
+  geom_point(aes(y = predicted)) +
+  labs(
+    x = "Dose (mg twice daily)", y = "Heart-rate reduction (%)",
+    title = "Model at average concentration (line) within Figure 2 trough-peak means (band)"
+  )
+```
+
+Replicates Figure 2 of the review. At every dose the model's typical effect
+at the average steady-state concentration falls inside the band between the
+mean trough and peak reductions.
+
+# Assumptions and deviations
+
+* **Maturation half-age (PK).** Equation 3 is printed as
+  AGE^0.83 / (AGE^0.83 + AGE^0.83), which is 0.5 at every age. The
+  denominator must hold a half-maturation age that the review never prints.
+  The caption says the exponent 0.83 was fixed to a literature value; it is
+  the Hill exponent of the CYP3A4 ontogeny function of Johnson et al. (2006),
+  whose half-maturation age of 0.31 years is used here, with age in years.
+  The maturation applies to the parent metabolic and renal clearances and to
+  the metabolite clearance, as the Equation 3 caption says. Section 3.2.3
+  mentions only the parent metabolic clearance.
+* **Undefined `COV` parameter (PK).** Table 13 lists `COV = 1 fixed` with a
+  64.6% IIV. Neither the text nor Figure 9 says where it acts, so it is
+  omitted.
+* **Reference weight (PK).** Equation 2 divides by WT_TV without giving it;
+  70 kg is used. The typical-value AUC at 0.10 mg/kg matches the review's
+  pediatric exposure with this reference.
+* **IIV scale (PK).** MONOLIX reports the standard deviation of each random
+  effect. Table 13's "IIV (%)" is read as 100 times that standard deviation,
+  so the variance is (IIV / 100)^2. This is the reading the same review's
+  PK/PD table confirms, where 'IIV' = 100 * sqrt(variance) (e.g. 0.017 and
+  13%). F1 has its IIV on the logit scale, MONOLIX's default for a
+  bioavailability.
+* **S18982 residual error (PK)** is MONOLIX's combined error, standard
+  deviation a + b * f (`combined1()`). Concentrations are whole blood (dried
+  blood spots). The review assumes blood and plasma parameters are
+  comparable (Assumption 3).
+* **Two depots (PK).** MONOLIX's dual-absorption model gives each dose to two
+  parallel absorption routes with bioavailabilities F1 and F2. Here that is
+  one dose record each to `depot` and `depot_s18982`.
+* **Age effect on baseline (PK/PD).** The footnotes of Figure 3 are cut off
+  in the review. The coefficient -0.0024 is applied as
+  exp(-0.0024 * (AGE - 60)), an exponential form centred at 60 years. The
+  form and the centring age are assumptions. The printed 95% CI (0.0013 to
+  0.0034) has lost its sign.
+* **Exercise terms omitted (PK/PD).** Figure 3 also prints exercise shifts
+  (bicycle 1.04, treadmill 1.14, IIV 0.0077) and slopes (bicycle 0.48 and
+  0.67 beats/min/watt for men and women, treadmill 11 beats/min/step, IIV
+  0.068, IOV 0.011). The equation combining them with the baseline is in a
+  cut-off footnote, so only the resting layer is encoded.
+* **Residual error (PK/PD)** is not printed (the 'Magnitude of residual
+  variability' section of Figure 3 has no rows), so `addSd` is fixed to 0.
+  Simulated heart rates carry between-subject and between-occasion
+  variability only.
+* **Emax scale (PK/PD).** Emax is a fraction (42% printed) with exponential
+  IIV; at the printed variance, draws stay below 1 in practice.
+* **Concentration covariates.** The PK/PD simulation is driven by whole-blood
+  concentrations from the pediatric PK model, as in the sponsor's pediatric
+  application. The adult model was fitted to plasma concentrations; the
+  reviewers note that the difference between sampling sites affects
+  simulated heart rate.
+* **Virtual cohort.** Weights come from approximate median weight-for-age
+  curves with a 12% CV, age is uniform within each class, and half the
+  children are girls. The review prints none of these distributions.

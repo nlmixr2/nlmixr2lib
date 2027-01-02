@@ -37,7 +37,7 @@ FDA_2019_lamotrigine_sponsor <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear effect on CL/F centred at the 9.5 kg population median: (1 + e_wt_cl * (WT - 9.5)), e_wt_cl = 0.129 per kg (review p. 100 full-model equation with the post-natal-age and sex terms removed; Table 8). The linear term reaches zero at 1.75 kg, below the 3.0-16.8 kg range of the analysis population (Table 2); do not extrapolate outside that range.",
+      notes = "Linear effect on CL/F centred at the 9.5 kg population median: (1 + cov_wt_cl * (WT - 9.5)), cov_wt_cl = 0.129 per kg (review p. 100 full-model equation with the post-natal-age and sex terms removed; Table 8). The linear term reaches zero at 1.75 kg, below the 3.0-16.8 kg range of the analysis population (Table 2); do not extrapolate outside that range.",
       source_name = "WT"
     ),
     CONMED_VPA = list(
@@ -45,7 +45,7 @@ FDA_2019_lamotrigine_sponsor <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant valproate; the 'neutral' AED group when CONMED_EIAED is also 0)",
-      notes = "Sponsor covariate INH ('Inhibitors' = valproic acid or divalproex sodium; review pp. 94-95 'Covariate Analyses'). Additive term inside the AED bracket of CL/F: (1 + e_conmed_vpa_cl * CONMED_VPA + e_conmed_eiaed_cl * CONMED_EIAED). The sponsor classified each subject into exactly one AED group (inducers, inhibitors, neutrals; Table 3), so CONMED_VPA and CONMED_EIAED are not both 1 in the analysis data.",
+      notes = "Sponsor covariate INH ('Inhibitors' = valproic acid or divalproex sodium; review pp. 94-95 'Covariate Analyses'). Additive term inside the AED bracket of CL/F: (1 + cov_conmed_vpa_cl * CONMED_VPA + cov_conmed_eiaed_cl * CONMED_EIAED). The sponsor classified each subject into exactly one AED group (inducers, inhibitors, neutrals; Table 3), so CONMED_VPA and CONMED_EIAED are not both 1 in the analysis data.",
       source_name = "INH"
     ),
     CONMED_EIAED = list(
@@ -97,11 +97,11 @@ FDA_2019_lamotrigine_sponsor <- function() {
     lvc <- log(32.9)
     label("Apparent volume of distribution V/F (L)") # Table 8 (p. 103): V/F = 32.9 L (22.3-43.5), RSE 16.4%
 
-    e_wt_cl <- 0.129
+    cov_wt_cl <- 0.129
     label("Linear body-weight effect on CL/F per kg from 9.5 kg (1/kg)") # Table 8 (p. 103): Effect of Weight = 0.129 (0.11-0.15), RSE 6.53%; form (1 + (WT - 9.5) * theta) from the p. 100 full-model equation
-    e_conmed_vpa_cl <- -0.708
+    cov_conmed_vpa_cl <- -0.708
     label("Fractional change in CL/F with concomitant valproate (unitless)") # Table 8 (p. 103): Effect of Inhibitors = -0.708 (-0.78 to -0.64), RSE 5.23%
-    e_conmed_eiaed_cl <- 0.64
+    cov_conmed_eiaed_cl <- 0.64
     label("Fractional change in CL/F with enzyme-inducing AEDs (unitless)") # Table 8 (p. 103): Effect of Inducers = 0.64 (0.36-0.93), RSE 22.4%
 
     # IIV is log-normal (p. 98). omega^2 = log(CV^2 + 1); this reading of the
@@ -120,8 +120,8 @@ FDA_2019_lamotrigine_sponsor <- function() {
     # Concomitant-AED bracket and linear weight term (review p. 100 full-model
     # form CL/F = theta1 * (1 + INH * theta4 + IND * theta6) * (1 + (WT - 9.5) * theta5 + ...),
     # reduced to the Table 8 refined model).
-    aed_cl <- 1 + e_conmed_vpa_cl * CONMED_VPA + e_conmed_eiaed_cl * CONMED_EIAED
-    wt_cl <- 1 + e_wt_cl * (WT - 9.5)
+    aed_cl <- 1 + cov_conmed_vpa_cl * CONMED_VPA + cov_conmed_eiaed_cl * CONMED_EIAED
+    wt_cl <- 1 + cov_wt_cl * (WT - 9.5)
     cl <- exp(lcl + etalcl) * aed_cl * wt_cl
     vc <- exp(lvc + etalvc)
 

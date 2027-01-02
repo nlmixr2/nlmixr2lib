@@ -153,6 +153,25 @@ Zurlinden_2016_paracetamol <- function() {
     notes = "Population demographic detail (n, age range, sex distribution, race) is NOT exposed by the DDMORE bundle (Forward_APAP1.in fixes BW=70 kg and reports only the 21 Bayesian posterior-mean parameter values). The original Zurlinden & Reisfeld 2016 publication was not available when this model was built, so no cross-check against the publication's Methods is possible. The model is intended for typical-value adult simulation under the Scenario-4 dosing regimen; downstream users wishing to characterise variability must consult the publication directly to obtain the Bayesian posterior distributions for each parameter (these are summarised in the paper but are not exposed by the dpastoor scrape of DDMODEL00000237)."
   )
 
+  paper_specific_parameters <- c(
+    "cyp_vmaxc",
+    "cyp_km",
+    "sult_vmaxc",
+    "sult_km_apap",
+    "sult_km_paps",
+    "sult_ki",
+    "ugt_vmaxc",
+    "ugt_km",
+    "ugt_km_ga",
+    "ugt_ki",
+    "kpaps_syn",
+    "kga_syn",
+    "sf_cl_renal_apap",
+    "sf_cl_renal_as",
+    "sf_cl_renal_ag",
+    "oral_dose_apap_mg"
+  )
+
   ini({
     # ---------------------------------------------------------------------
     # 21 Bayesian posterior-mean parameter estimates from Forward_APAP1.in
@@ -200,8 +219,8 @@ Zurlinden_2016_paracetamol <- function() {
     cl_renal_as         <- exp( -2.0404)  ; label("AS renal blood clearance per body weight (L/h/kg)")                            # line 8:   lnCLC_AS       = -2.0404
 
     # Bi-exponential gastric-emptying time constants (hours)
-    tg             <- exp( -1.1567)  ; label("Gastric-emptying time constant Tg (h)")                                        # line 20:  lnTg           = -1.1567
-    tp             <- exp( -2.0559)  ; label("Gastric-emptying time constant Tp (h)")                                        # line 10:  lnTp           = -2.0559
+    time_constant_gastric_emptying_slow             <- exp( -1.1567)  ; label("Gastric-emptying time constant Tg (h)")                                        # line 20:  lnTg           = -1.1567
+    time_constant_gastric_emptying_fast             <- exp( -2.0559)  ; label("Gastric-emptying time constant Tp (h)")                                        # line 10:  lnTp           = -2.0559
 
     # ---------------------------------------------------------------------
     # Physiological constants from Executable_APAP.model (NOT estimated;
@@ -236,9 +255,9 @@ Zurlinden_2016_paracetamol <- function() {
     fq_rapidly_perfused            <- 0.215   ; label("Rapidly-perfused blood-flow fraction (unitless)") # line 45
 
     # Renal-clearance scalars (alpha) per chemical (unitless)
-    alpha_apap     <- 1.0     ; label("APAP renal-clearance scalar (unitless)")  # line 59
-    alpha_as       <- 1.0     ; label("AS renal-clearance scalar (unitless)")    # line 60
-    alpha_ag       <- 1.0     ; label("AG renal-clearance scalar (unitless)")    # line 61
+    sf_cl_renal_apap     <- 1.0     ; label("APAP renal-clearance scalar (unitless)")  # line 59
+    sf_cl_renal_as       <- 1.0     ; label("AS renal-clearance scalar (unitless)")    # line 60
+    sf_cl_renal_ag       <- 1.0     ; label("AG renal-clearance scalar (unitless)")    # line 61
 
     # Blood:plasma ratio (also reused for AG and AS in the bundle's CalcOutputs)
     bpr_apap        <- 0.9     ; label("Blood:plasma ratio for APAP; reused for AG and AS by the bundle (unitless)")  # line 63
@@ -356,9 +375,9 @@ Zurlinden_2016_paracetamol <- function() {
     # 5. Renal clearances (L/h) and allometric metabolic Vmax (mcmol/h).
     #    Bundle lines 638-649.
     # ---------------------------------------------------------------------
-    CLR_APAP  <- alpha_apap * cl_renal_apap * WT
-    CLR_AS    <- alpha_as   * cl_renal_as   * WT
-    CLR_AG    <- alpha_ag   * cl_renal_ag   * WT
+    CLR_APAP  <- sf_cl_renal_apap * cl_renal_apap * WT
+    CLR_AS    <- sf_cl_renal_as   * cl_renal_as   * WT
+    CLR_AG    <- sf_cl_renal_ag   * cl_renal_ag   * WT
     CYP_Vmax  <- cyp_vmaxc  * WT^0.75
     UGT_Vmax  <- ugt_vmaxc  * WT^0.75
     SULT_Vmax <- sult_vmaxc * WT^0.75
@@ -461,7 +480,7 @@ Zurlinden_2016_paracetamol <- function() {
     r_renal_apap <- CLR_APAP * CA_APAP
     r_renal_apaps   <- CLR_AS   * CA_AS
     r_renal_apapg   <- CLR_AG   * CA_AG
-    gastric_in   <- true_dose * (exp(-t / tg) - exp(-t / tp)) / (tg - tp)
+    gastric_in   <- true_dose * (exp(-t / time_constant_gastric_emptying_slow) - exp(-t / time_constant_gastric_emptying_fast)) / (time_constant_gastric_emptying_slow - time_constant_gastric_emptying_fast)
 
     # ---------------------------------------------------------------------
     # 10. APAP ODE system (9 states). Bundle lines 753-780.

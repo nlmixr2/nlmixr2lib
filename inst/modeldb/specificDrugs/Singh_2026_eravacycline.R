@@ -86,7 +86,7 @@ Singh_2026_eravacycline <- function() {
     # ELF penetration: Table 4 'ELF-to-plasma ratio' = 8.26 (no IIV). Applied
     # to the TOTAL plasma concentration, which reproduces Figure 3A-E; see the
     # vignette Assumptions and deviations.
-    lrelf <- log(8.26)
+    lratio_elf_plasma <- log(8.26)
     label("ELF to total plasma concentration ratio (unitless)") # Table 4, 'ELF-to-plasma ratio' = 8.26
 
     # Between-subject variability. Table 4 prints percentages; they are read
@@ -113,7 +113,7 @@ Singh_2026_eravacycline <- function() {
     vp <- exp(lvp + etalvp)
     q2 <- exp(lq2 + etalq2)
     vp2 <- exp(lvp2 + etalvp2)
-    relf <- exp(lrelf)
+    ratio_elf_plasma <- exp(lratio_elf_plasma)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -128,7 +128,7 @@ Singh_2026_eravacycline <- function() {
     # Total plasma concentration (mg/L)
     Cc <- central / vc
     # ELF concentration (mg/L), direct proportional link to total plasma
-    Celf <- relf * Cc
+    Celf <- ratio_elf_plasma * Cc
 
     Cc ~ prop(propSd)
     Celf ~ prop(propSd_Celf)

@@ -67,7 +67,7 @@ Eloot_2016_urea <- function() {
     lvp <- log(32.9 - 10.2); label("Extraplasmatic volume V2 = Vtot - V1 at the start of dialysis (L)") # Table 3 urea 'Vtot (L)' = 32.9 +/- 8.1 (mean) minus V1 = 10.2 (mean)
     lq <- log(457 / 1000); label("Intercompartment clearance K21 (L/min)") # Table 3 urea 'K21 (mL/min)' = 457 +/- 175 (mean +/- SD), converted to L/min
     lrbase <- log(0.95 * 1000); label("Predialysis concentration Cpre, both compartments (mg/L)") # Table 2 urea 'Cpre' = 0.95 [0.90;1.28] (median [IQR]); printed under a mg/dL header but the value is g/L (Table 4 urea C1_pre is 1.13 g/L), so 0.95 g/L = 950 mg/L; see vignette Errata
-    qpfr <- fixed(0.41 / 60); label("Net ultrafiltration rate QUF during dialysis (L/min)") # Methods 'Patients': ultrafiltration rates 'averaged 0.41 +/- 0.29 L/h', converted to L/min; held at the cohort mean
+    q_fluid_removal <- fixed(0.41 / 60); label("Net ultrafiltration rate QUF during dialysis (L/min)") # Methods 'Patients': ultrafiltration rates 'averaged 0.41 +/- 0.29 L/h', converted to L/min; held at the cohort mean
     qgain <- fixed(0.41 / 60 * 720 / (10080 - 720)); label("Interdialytic fluid regain rate (L/min)") # Not printed: weekly ultrafiltrate (0.41 L/h x 12 h) spread over the 156 interdialytic hours of the 3 x 4 h schedule, so the weekly fluid balance is zero (Methods 'Kinetic analysis': same weekly weight loss in every strategy)
   })
 
@@ -98,7 +98,7 @@ Eloot_2016_urea <- function() {
     # Cumulative amount collected in spent dialysate (total solute removal).
     d/dt(dialysate) <- cl * Cc
     # Net body-fluid change from the start of the calibrated session (L).
-    d/dt(fluid_balance) <- (1 - RRT_HEMODIAL_ACTIVE) * qgain - RRT_HEMODIAL_ACTIVE * qpfr
+    d/dt(fluid_balance) <- (1 - RRT_HEMODIAL_ACTIVE) * qgain - RRT_HEMODIAL_ACTIVE * q_fluid_removal
 
     # Both compartments start at the measured predialysis plasma concentration
     # (Methods 'Calculations and kinetic modeling').

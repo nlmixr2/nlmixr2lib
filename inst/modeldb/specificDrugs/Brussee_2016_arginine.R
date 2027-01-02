@@ -44,8 +44,8 @@ Brussee_2016_arginine <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Allometric scaling on CL (estimated exponent e_wt_cl = 2.47) and V1",
-        "(estimated exponent e_wt_vc = 0.757), normalised to the reference",
+        "Allometric scaling on CL (estimated exponent cov_wt_cl = 2.47) and V1",
+        "(estimated exponent cov_wt_vc = 0.757), normalised to the reference",
         "weight of 60 kg. Reference weight is the standardising centring value",
         "used in the paper's equations for CL_i and V1_i (Brussee 2016 Table 2",
         "footnotes a and b, in the Yeo 2008 lineage). Median observed WT in the",
@@ -59,7 +59,7 @@ Brussee_2016_arginine <- function() {
       type = "binary",
       reference_category = "0 (non-Papuan; in the Brussee 2016 cohort, mainland-Indonesian transmigrants)",
       notes = paste(
-        "Multiplicative effect on CL: CL_i = CL * (WT/60)^e_wt_cl * f^RACE_PAPUAN",
+        "Multiplicative effect on CL: CL_i = CL * (WT/60)^cov_wt_cl * f^RACE_PAPUAN",
         "with f = 1.9 (Brussee 2016 Table 2). Source paper's binary covariate is",
         "named 'Papuan' (1 = indigenous Melanesian Papuan, 0 = non-Papuan).",
         "Cohort was 86% Papuan (63 of 73 subjects); the non-Papuan reference",
@@ -108,12 +108,14 @@ Brussee_2016_arginine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("coef_rbase_arg_time", "coef_rbase_arg_time_squared", "lsl_no", "lsl_ef")
+
   ini({
     # =====================================================================
     # PK MODEL (exogenous L-arginine)
     # Two-compartment IV model. Reference values are Brussee 2016 Table 2
-    # point estimates. Allometric exponents on CL (e_wt_cl, paper's k1) and V1
-    # (e_wt_vc, paper's k2) were estimated, not fixed (no FIX flag in Table 2).
+    # point estimates. Allometric exponents on CL (cov_wt_cl, paper's k1) and V1
+    # (cov_wt_vc, paper's k2) were estimated, not fixed (no FIX flag in Table 2).
     # Papuan-vs-non-Papuan multiplicative factor f on CL was estimated.
     # =====================================================================
     lcl     <- log(30.3)     ; label("L-arginine clearance (L/h)")                                        # Brussee 2016 Table 2 (CL = 30.3, RSE 15.4%)
@@ -122,14 +124,14 @@ Brussee_2016_arginine <- function() {
     lq      <- log(22)       ; label("L-arginine inter-compartmental clearance (L/h)")                    # Brussee 2016 Table 2 (Q = 22, RSE 18.6%)
 
     # Allometric WT scaling (estimated, not fixed at 0.75 / 1)
-    e_wt_cl <- 2.47          ; label("Allometric exponent of body weight on CL (unitless)")               # Brussee 2016 Table 2 (k1 = 2.47, RSE 21.9%)
-    e_wt_vc <- 0.757         ; label("Allometric exponent of body weight on V1 (unitless)")               # Brussee 2016 Table 2 (k2 = 0.757, RSE 70.4%)
+    cov_wt_cl <- 2.47          ; label("Allometric exponent of body weight on CL (unitless)")               # Brussee 2016 Table 2 (k1 = 2.47, RSE 21.9%)
+    cov_wt_vc <- 0.757         ; label("Allometric exponent of body weight on V1 (unitless)")               # Brussee 2016 Table 2 (k2 = 0.757, RSE 70.4%)
 
     # Papuan ethnicity effect on CL: multiplicative factor applied as
-    # e_papuan_cl^RACE_PAPUAN (same form as Goel 2016 sonidegib, Wang 2017
+    # cov_papuan_cl^RACE_PAPUAN (same form as Goel 2016 sonidegib, Wang 2017
     # benralizumab, Lu 2019 polatuzumab Asian effects). Paper's covariate is
     # named 'Papuan' (1 = Papuan, 0 = non-Papuan).
-    e_papuan_cl <- 1.9       ; label("Multiplicative Papuan-vs-non-Papuan CL ratio (unitless)")           # Brussee 2016 Table 2 (f = 1.9, RSE 16.9%)
+    cov_papuan_cl <- 1.9       ; label("Multiplicative Papuan-vs-non-Papuan CL ratio (unitless)")           # Brussee 2016 Table 2 (f = 1.9, RSE 16.9%)
 
     # =====================================================================
     # ENDOGENOUS L-ARGININE BASELINE (paper Eq. 1)
@@ -142,8 +144,8 @@ Brussee_2016_arginine <- function() {
     # scales the whole baseline trajectory.
     # =====================================================================
     lrbase_arg <- log(6.07)  ; label("Typical baseline arginine at symptom onset (mg/L)")                 # Brussee 2016 Table 2 (Arg_0 = 6.07 mg/L, RSE 5.7%)
-    theta_t1   <- 0.0365     ; label("First-order recovery coefficient of arginine baseline (mg/L/h)")    # Brussee 2016 Table 2 (theta_t1 = 0.0365, RSE 50.4%)
-    theta_t2   <- -0.0000348 ; label("Second-order recovery coefficient of arginine baseline (mg/L/h^2)") # Brussee 2016 Table 2 (theta_t2 = -3.48e-5, RSE 53.4%)
+    coef_rbase_arg_time   <- 0.0365     ; label("First-order recovery coefficient of arginine baseline (mg/L/h)")    # Brussee 2016 Table 2 (theta_t1 = 0.0365, RSE 50.4%)
+    coef_rbase_arg_time_squared   <- -0.0000348 ; label("Second-order recovery coefficient of arginine baseline (mg/L/h^2)") # Brussee 2016 Table 2 (theta_t2 = -3.48e-5, RSE 53.4%)
 
     # =====================================================================
     # PD MODEL: NITRIC OXIDE (paper Eq. 2)
@@ -190,9 +192,9 @@ Brussee_2016_arginine <- function() {
     # ===== Individual PK parameters =====
     # WT scaling normalised to the paper's 60 kg reference. Papuan effect is a
     # multiplicative factor f = 1.9, applied to CL via the same f^RACE_PAPUAN
-    # form used in Goel 2016 sonidegib (e_race_japanese_cl^RACE_JAPANESE).
-    cl <- exp(lcl + etalcl) * (WT / 60)^e_wt_cl * e_papuan_cl^RACE_PAPUAN
-    vc <- exp(lvc + etalvc) * (WT / 60)^e_wt_vc
+    # form used in Goel 2016 sonidegib (cov_race_japanese_cl^RACE_JAPANESE).
+    cl <- exp(lcl + etalcl) * (WT / 60)^cov_wt_cl * cov_papuan_cl^RACE_PAPUAN
+    vc <- exp(lvc + etalvc) * (WT / 60)^cov_wt_vc
     vp <- exp(lvp)
     q  <- exp(lq)
 
@@ -207,7 +209,7 @@ Brussee_2016_arginine <- function() {
     # observation window t_paper goes from 48 to ~96 h.
     t_sym      <- time + 48
     arg_0      <- exp(lrbase_arg)
-    bl_arg_typ <- arg_0 + theta_t1 * t_sym + theta_t2 * t_sym * t_sym
+    bl_arg_typ <- arg_0 + coef_rbase_arg_time * t_sym + coef_rbase_arg_time_squared * t_sym * t_sym
     bl_arg     <- bl_arg_typ * exp(etalrbase_arg)
 
     # ===== PD baselines (per-subject) =====

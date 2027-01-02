@@ -107,8 +107,8 @@ collects them. Table I rows marked type "C" (computed) are derived inside
 | `lec50` (EC50,PD, ng/mL) | 15 (estimated) | 15 (held) | 15 (held) | Table I |
 | `lhill` (n_PD) | 2 (estimated) | 2 (held) | 2 (held) | Table I |
 | `emax` (Emax,PD) | 0.9 | 0.9 | 0.9 | Table I (type A) |
-| `lgamma` | 0.02 | 0.01 | 0.017 | Table I (type R) |
-| `lbeta` | 20 | 20 | 20 | Table I (type A) |
+| `lpow_feedback` | 0.02 | 0.01 | 0.017 | Table I (type R) |
+| `lpow_feedback_egress` | 20 | 20 | 20 | Table I (type A) |
 | `lcirc0` (Circ0, 10^9 cells/L) | 4.5 | 4.5 | 4.5 | Table I (example typical value; patient-specific input) |
 | `lthalf_circ` (t1/2, h) | 30 | 30 | 30 | Table I; Results, "Model Parameterization" |
 | `lkd_mat` (kd, 1/h) | 0.001 | 0.001 | 0.001 | Table I (type A) |
@@ -436,7 +436,7 @@ patients receive every regimen, as in the paper.
 # Figure 4b histograms (bin breaks; counts of the 1000 virtual patients).
 # ANC baseline in 10^9 cells/L.
 fig4b_bins <- list(
-  gamma = list(
+  pow_feedback = list(
     breaks = c(0.0034989, 0.004275, 0.0050381, 0.0058142, 0.0065772, 0.0073534, 0.008117, 0.0088926, 0.0096562, 0.010432, 0.011195, 0.011971, 0.012735, 0.013511, 0.014274, 0.01505),
     count = c(4, 7, 18, 28, 58, 92, 115, 153, 150, 143, 97, 56, 42, 24, 13)
   ),
@@ -467,14 +467,14 @@ latin_hypercube <- function(n) (sample.int(n) - stats::runif(n)) / n
 set.seed(20210827)
 n_vp <- 200
 vp <- tibble(
-  gamma = histogram_quantile(latin_hypercube(n_vp), fig4b_bins$gamma$breaks, fig4b_bins$gamma$count),
+  pow_feedback = histogram_quantile(latin_hypercube(n_vp), fig4b_bins$pow_feedback$breaks, fig4b_bins$pow_feedback$count),
   ratio = histogram_quantile(latin_hypercube(n_vp), fig4b_bins$ratio$breaks, fig4b_bins$ratio$count),
   kmfrac = histogram_quantile(latin_hypercube(n_vp), fig4b_bins$kmfrac$breaks, fig4b_bins$kmfrac$count),
   anc0 = histogram_quantile(latin_hypercube(n_vp), fig4b_bins$anc0$breaks, fig4b_bins$anc0$count)
 )
 # Per-patient overrides of the typical values (the thetas are log-scale).
 vp_params <- data.frame(
-  lgamma = log(vp$gamma),
+  lpow_feedback = log(vp$pow_feedback),
   lratio_reserv = log(vp$ratio),
   lkm_frac = log(vp$kmfrac),
   lcirc0 = log(vp$anc0)

@@ -25,7 +25,7 @@ Jacobs_2016_colistin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (interdialytic / no dialysis running)",
-      notes = "Time-varying within subject. Gates the fixed hemodialysis-clearance contributions for CMS (90 mL/min) and colistin (137 mL/min) -- those terms are zero when RRT_HEMODIAL_ACTIVE = 0. The Jacobs 2016 PK sampling was performed between HD sessions, so RRT_HEMODIAL_ACTIVE = 0 throughout the data the model was fit to (Methods, Sample collection); HD-active dynamics are exercised in the paper's HD simulation scenarios (Methods, Simulations; Figure 4) where 4-h sessions are imposed at user-chosen times. For non-HD patients leave RRT_HEMODIAL_ACTIVE = 0 throughout. The source paper's data column was named `DIAL`; renamed to the canonical `RRT_HEMODIAL_ACTIVE` per inst/references/covariate-columns.md.",
+      notes = "Time-varying within subject. Gates the fixed hemodialysis-clearance contributions for CMS (90 mL/min) and colistin (137 mL/min) -- those terms are zero when RRT_HEMODIAL_ACTIVE = 0. The Jacobs 2016 PK sampling was performed between HD sessions, so RRT_HEMODIAL_ACTIVE = 0 throughout the data the model was fit to (Methods, Sample collection); HD-active dynamics are exercised in the paper's HD simulation scenarios (Methods, Simulations; Figure 4) where 4-h sessions are imposed at user-chosen times. For non-HD patients leave RRT_HEMODIAL_ACTIVE = 0 throughout. The source paper's data column was named `DIAL`; renamed to the canonical `RRT_HEMODIAL_ACTIVE` per data-raw/registers/covariates/.",
       source_name = "DIAL"
     )
   )
@@ -127,8 +127,8 @@ Jacobs_2016_colistin <- function() {
     # CMS is driven by the NONRENAL CMS-clearance arm only (cl, not cl_tot):
     # CMS removed by dialysis leaves the body in the dialysate and does not
     # become colistin.
-    cl_tot      <- cl     + RRT_HEMODIAL_ACTIVE * cl_hd_cms
-    cl_col_tot  <- cl_col + RRT_HEMODIAL_ACTIVE * cl_hd_col
+    cl_total      <- cl     + RRT_HEMODIAL_ACTIVE * cl_hd_cms
+    cl_col_total  <- cl_col + RRT_HEMODIAL_ACTIVE * cl_hd_col
 
     # Parent CMS and apparent colistin compartments. The colistin state is the
     # "apparent" mass = A_col / f_m, where f_m is the unknown CMS-to-colistin
@@ -136,8 +136,8 @@ Jacobs_2016_colistin <- function() {
     # for colistin scale by 1/f_m, the observed concentration
     # Ccol = central_col / vc_col is invariant to f_m and matches the published
     # plasma colistin reading.
-    d/dt(central)     <- -cl_tot * central / vc
-    d/dt(central_col) <-  cl * central / vc - cl_col_tot * central_col / vc_col
+    d/dt(central)     <- -cl_total * central / vc
+    d/dt(central_col) <-  cl * central / vc - cl_col_total * central_col / vc_col
 
     Cc      <- central     / vc
     Cc_col  <- central_col / vc_col

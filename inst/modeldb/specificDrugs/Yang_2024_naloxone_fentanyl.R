@@ -143,7 +143,7 @@ Yang_2024_naloxone_fentanyl <- function() {
     label("Naloxone transit absorption rate constant (1/min)")            # (C) THETA 1 = 0.696; Table S4
     lcl_naloxone <- fixed(log(3.26))
     label("Naloxone apparent clearance at 70 kg (L/min)")                # (C) THETA 2 = 3.26; Table S4
-    e_wt_cl_naloxone <- fixed(0.538)
+    cov_wt_cl_naloxone <- fixed(0.538)
     label("Allometric exponent of body weight on naloxone CL/F (unitless)")    # (C) THETA 3 = 0.538; Table S4
     lvc_naloxone <- fixed(log(404))
     label("Naloxone apparent central volume (L)")                        # (C) THETA 4 = 404; Table S4
@@ -172,7 +172,7 @@ Yang_2024_naloxone_fentanyl <- function() {
     # (equations 11-12)
     lec50 <- fixed(log(1.140))
     label("Fentanyl half-maximal effect-site concentration (ng/mL)")     # (C) THETA 13 = 1.140; Table S7
-    lalpha <- fixed(log(0.91))
+    limax_ve <- fixed(log(0.91))
     label("Fentanyl intrinsic activity; 0-1 (unitless)")                 # (C) THETA 14 = 0.91; Table S7
     lhill <- fixed(log(2.68))
     label("Fentanyl sigmoidicity slope parameter (unitless)")               # (C) THETA 15 = 2.68; Table S7
@@ -192,7 +192,7 @@ Yang_2024_naloxone_fentanyl <- function() {
     etalvc ~ fixed(0.329476)
     etalke0 ~ fixed(0.142884)
     etalec50 ~ fixed(0.035721)
-    etalalpha ~ fixed(0.064516)
+    etalimax_ve ~ fixed(0.064516)
     # Baseline ventilation IIV. Control stream (C) has no $OMEGA entry
     # for it because E0 arrived as a per-subject data column already
     # carrying the variability; Table S7 reports V0 IIV = 26.7%, giving
@@ -208,7 +208,7 @@ Yang_2024_naloxone_fentanyl <- function() {
   model({
     # ---- Naloxone individual parameters
     ktr_naloxone <- exp(lktr_naloxone + etalktr_naloxone)
-    cl_naloxone <- exp(lcl_naloxone + etalcl_naloxone) * (WT / 70)^e_wt_cl_naloxone
+    cl_naloxone <- exp(lcl_naloxone + etalcl_naloxone) * (WT / 70)^cov_wt_cl_naloxone
     vc_naloxone <- exp(lvc_naloxone + etalvc_naloxone)
     q_naloxone <- exp(lq_naloxone)
     vp_naloxone <- exp(lvp_naloxone)
@@ -230,8 +230,8 @@ Yang_2024_naloxone_fentanyl <- function() {
     # sizeable share of the population above 1. Without the cap those
     # subjects would be driven to negative ventilation at high
     # effect-site concentrations.
-    alpha_uncapped <- exp(lalpha + etalalpha)
-    alpha <- alpha_uncapped - (alpha_uncapped > 1) * (alpha_uncapped - 1)
+    alpha_uncapped <- exp(limax_ve + etalimax_ve)
+    imax_ve <- alpha_uncapped - (alpha_uncapped > 1) * (alpha_uncapped - 1)
 
     # ---- Naloxone PK, control stream (C) $DES DADT(1)-DADT(6).
     d/dt(depot_naloxone) <- -ktr_naloxone * depot_naloxone
@@ -266,7 +266,7 @@ Yang_2024_naloxone_fentanyl <- function() {
     # effect-site concentration slightly negative, where the non-integer
     # Hill power is NaN.
     effect_pos <- max(effect, 0)
-    VE <- e0 * (1 - alpha * effect_pos^hill /
+    VE <- e0 * (1 - imax_ve * effect_pos^hill /
       (effect_pos^hill + (ec50 * naleff)^hill))
     ERATIO <- VE / e0
 

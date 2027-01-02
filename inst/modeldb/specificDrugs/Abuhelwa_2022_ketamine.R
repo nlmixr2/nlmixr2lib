@@ -63,16 +63,16 @@ Abuhelwa_2022_ketamine <- function() {
     # Methods 'Pharmacokinetic modeling').
     lcl_nk <- log(30.3); label("Norketamine apparent clearance CL/fm at 70 kg (L/h)") # Table 2 'CL norketamine/fm' = 30.3 L/h (RSE 31.2%)
     lvc_nk <- log(73.6); label("Norketamine apparent central volume V1/fm at 70 kg (L)") # Table 2 'V1 norketamine/fm' = 73.6 L (RSE 12.4%)
-    lq_nk <- log(54.2); label("Norketamine apparent intercompartmental clearance Q/fm at 70 kg (L/h)") # Table 2 'Q norketamine/fm' = 54.2 L/h (RSE 11.3%)
+    lq_norketamine <- log(54.2); label("Norketamine apparent intercompartmental clearance Q/fm at 70 kg (L/h)") # Table 2 'Q norketamine/fm' = 54.2 L/h (RSE 11.3%)
     lvp_nk <- log(339); label("Norketamine apparent peripheral volume V2/fm at 70 kg (L)") # Table 2 'V2 norketamine/fm' = 339 L (RSE 34.2%)
 
     # Allometric exponents, fixed (Methods 'General modeling approach').
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT on ketamine CL and Q (unitless)") # Methods: 'clearances scaled to the exponent of 0.75'
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of WT on ketamine V1 and V2 (unitless)") # Methods: 'volume to 1'
-    e_wt_cl_nk <- fixed(0.75); label("Allometric exponent of WT on norketamine CL/fm (unitless)") # Methods: 'clearances scaled to the exponent of 0.75'
-    e_wt_q_nk <- fixed(0.75); label("Allometric exponent of WT on norketamine Q/fm (unitless)") # Methods: 'clearances scaled to the exponent of 0.75'
-    e_wt_vc_nk <- fixed(1); label("Allometric exponent of WT on norketamine V1/fm (unitless)") # Methods: 'volume to 1'
-    e_wt_vp_nk <- fixed(1); label("Allometric exponent of WT on norketamine V2/fm (unitless)") # Methods: 'volume to 1'
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT on ketamine CL and Q (unitless)") # Methods: 'clearances scaled to the exponent of 0.75'
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of WT on ketamine V1 and V2 (unitless)") # Methods: 'volume to 1'
+    cov_wt_cl_nk <- fixed(0.75); label("Allometric exponent of WT on norketamine CL/fm (unitless)") # Methods: 'clearances scaled to the exponent of 0.75'
+    cov_wt_q_norketamine <- fixed(0.75); label("Allometric exponent of WT on norketamine Q/fm (unitless)") # Methods: 'clearances scaled to the exponent of 0.75'
+    cov_wt_vc_nk <- fixed(1); label("Allometric exponent of WT on norketamine V1/fm (unitless)") # Methods: 'volume to 1'
+    cov_wt_vp_nk <- fixed(1); label("Allometric exponent of WT on norketamine V2/fm (unitless)") # Methods: 'volume to 1'
 
     # IIV: Table 2 BSV %CV = sqrt(omega2) x 100, confirmed by the supplementary
     # $OMEGA values (e.g. sqrt(0.0341) = 0.185).
@@ -92,22 +92,22 @@ Abuhelwa_2022_ketamine <- function() {
   model({
     # Individual parameters with allometric scaling to 70 kg (supplementary $PK).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
-    cl_nk <- exp(lcl_nk + etalcl_nk) * (WT / 70)^e_wt_cl_nk
-    vc_nk <- exp(lvc_nk + etalvc_nk) * (WT / 70)^e_wt_vc_nk
-    q_nk <- exp(lq_nk) * (WT / 70)^e_wt_q_nk
-    vp_nk <- exp(lvp_nk) * (WT / 70)^e_wt_vp_nk
+    cl_nk <- exp(lcl_nk + etalcl_nk) * (WT / 70)^cov_wt_cl_nk
+    vc_nk <- exp(lvc_nk + etalvc_nk) * (WT / 70)^cov_wt_vc_nk
+    q_norketamine <- exp(lq_norketamine) * (WT / 70)^cov_wt_q_norketamine
+    vp_nk <- exp(lvp_nk) * (WT / 70)^cov_wt_vp_nk
 
     kel <- cl / vc
     k12 <- q / vc
     k21 <- q / vp
     kel_nk <- cl_nk / vc_nk
-    k12_nk <- q_nk / vc_nk
-    k21_nk <- q_nk / vp_nk
+    k12_nk <- q_norketamine / vc_nk
+    k21_nk <- q_norketamine / vp_nk
 
     # i.v. doses go to central; s.c. and i.m. doses go to depot (the NONMEM
     # code keeps separate s.c. and i.m. depots but gives them the same KA and

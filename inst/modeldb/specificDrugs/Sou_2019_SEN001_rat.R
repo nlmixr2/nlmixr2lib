@@ -54,6 +54,8 @@ Sou_2019_SEN001_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitf_recovered_bal")
+
   ini({
     lq_lung <- log(0.0175); label("Bidirectional lung-plasma clearance CLLP (L/h)") # Table 5: CLLP = 0.0175 L/h (RSE 7%)
     lv_lung <- fixed(log(0.002)); label("Central lung volume VL (L)") # Table 5: VL = 0.002 L, no RSE; Methods: fixed to the 2 g rat lung
@@ -61,7 +63,7 @@ Sou_2019_SEN001_rat <- function() {
     lvc <- log(0.0855); label("Central plasma volume VC (L)") # Table 5: VC = 0.0855 L (RSE 31%)
     lq_lung_lung_deep <- log(0.00596); label("Lung to deep-lung intercompartmental clearance QL (L/h)") # Table 5: QL = 0.00596 L/h (RSE 37%)
     lv_lung_deep <- log(0.0582); label("Deep lung volume VLP (L)") # Table 5: VLP = 0.0582 L (RSE 19%)
-    logitfbal <- log(0.980 / (1 - 0.980)); label("Fraction of the central-lung amount recovered in BAL, FBAL; logit scale (unitless)") # Table 5: FBAL = 0.980 (RSE 0.3%)
+    logitf_recovered_bal <- log(0.980 / (1 - 0.980)); label("Fraction of the central-lung amount recovered in BAL, FBAL; logit scale (unitless)") # Table 5: FBAL = 0.980 (RSE 0.3%)
     lv_bal <- fixed(log(0.008)); label("Volume of lavage fluid used to collect BAL, VBAL (L)") # Equation 5; value not printed -- back-solved from Figure 3 (BAL/lung median ratio), see vignette
 
     propSd <- 0.459; label("Proportional residual error, plasma (fraction)") # Table 5: PROPPL = 45.9% (RSE 12%)
@@ -76,7 +78,7 @@ Sou_2019_SEN001_rat <- function() {
     vc <- exp(lvc)
     q_lung_lung_deep <- exp(lq_lung_lung_deep)
     v_lung_deep <- exp(lv_lung_deep)
-    fbal <- expit(logitfbal)
+    f_recovered_bal <- expit(logitf_recovered_bal)
     v_bal <- exp(lv_bal)
 
     # Equations 1, 2 and 4; dose is given into `lung`.
@@ -90,9 +92,9 @@ Sou_2019_SEN001_rat <- function() {
     # Total central-lung concentration before lavage (the quantity of Figure 4)
     Clung <- lung / v_lung
     # Lung homogenate collected after lavage holds the amount BAL did not recover
-    Clung_postbal <- (1 - fbal) * lung / v_lung
+    Clung_postbal <- (1 - f_recovered_bal) * lung / v_lung
     # Equation 5
-    Cbal <- fbal / v_bal * lung
+    Cbal <- f_recovered_bal / v_bal * lung
 
     Cc ~ prop(propSd)
     Clung_postbal ~ prop(propSd_Clung_postbal)

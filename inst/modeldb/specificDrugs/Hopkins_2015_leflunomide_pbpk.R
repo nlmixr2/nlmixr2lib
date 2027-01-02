@@ -68,7 +68,7 @@ Hopkins_2015_leflunomide_pbpk <- function() {
     ),
     portal_teriflunomide = list(analyte = "teriflunomide", units = "mg", specimen = "whole blood", verified = TRUE),
     lung_teriflunomide = list(analyte = "teriflunomide", units = "mg", specimen = "whole blood", verified = TRUE),
-    bound_liver_teriflunomide = list(
+    liver_teriflunomide_bound = list(
       analyte = "teriflunomide (protein-bound)",
       units = "mg",
       specimen = "tissue",
@@ -129,7 +129,7 @@ Hopkins_2015_leflunomide_pbpk <- function() {
     lclint_teriflunomide <- log(176); label("Teriflunomide intrinsic clearance from unbound liver (CLINT) per 70 kg FFM at ALT 26 U/L (L/day)") # Table 1 CLINT (theta3) covariate model = 176 (SE 20.5%); Eq. 6
     lcl_bile_teriflunomide <- log(1870); label("Teriflunomide clearance from unbound liver into bile (QBILE) per 70 kg FFM (L/day)") # Table 1 QBILE (theta4) covariate model = 1870 (SE 35.5%)
     lvc_teriflunomide <- log(7.95); label("Teriflunomide body-compartment volume (VBODY) per 70 kg FFM (L)") # Table 1 VBODY (theta5) covariate model = 7.95 (SE 11.4%)
-    e_alt_clint_teriflunomide <- -0.669; label("Power exponent of ALT/26 on teriflunomide intrinsic clearance (unitless)") # Table 1 COVALT (theta6) = -0.669 (SE 27.7%); Eq. 6
+    cov_alt_clint_teriflunomide <- -0.669; label("Power exponent of ALT/26 on teriflunomide intrinsic clearance (unitless)") # Table 1 COVALT (theta6) = -0.669 (SE 27.7%); Eq. 6
 
     # ---- Between-subject variability (Table 1 covariate model) ----
     # The table reports sqrt(OMEGA): an SD on the logit scale for FU and a
@@ -141,7 +141,7 @@ Hopkins_2015_leflunomide_pbpk <- function() {
 
     # ---- Residual error (Table 1 covariate model; proportional, %CV = 100 * sqrt(SIGMA)) ----
     propSd_teriflunomide <- 0.297; label("Proportional residual error, total teriflunomide (fraction)") # Table 1 'Total teriflunomide proportional error (sigma1; %CV)' = 29.7
-    propSd_Cu_teriflunomide <- 0.392; label("Proportional residual error, free teriflunomide (fraction)") # Table 1 'Free teriflunomide proportional error (sigma2; %CV)' = 39.2
+    propSd_Cc_teriflunomide_unbound <- 0.392; label("Proportional residual error, free teriflunomide (fraction)") # Table 1 'Free teriflunomide proportional error (sigma2; %CV)' = 39.2
   })
 
   model({
@@ -176,7 +176,7 @@ Hopkins_2015_leflunomide_pbpk <- function() {
     ka_teriflunomide <- exp(lka_teriflunomide)
     logitfu_ind <- logitfu_teriflunomide + etalogitfu_teriflunomide
     fu <- expit(logitfu_ind)
-    clint <- exp(lclint_teriflunomide + etalclint_teriflunomide) * fsize_flow * (ALT / 26)^e_alt_clint_teriflunomide
+    clint <- exp(lclint_teriflunomide + etalclint_teriflunomide) * fsize_flow * (ALT / 26)^cov_alt_clint_teriflunomide
     cl_bile <- exp(lcl_bile_teriflunomide) * fsize_flow
     vc_teriflunomide <- exp(lvc_teriflunomide + etalvc_teriflunomide) * fsize_vol
     # Liver binding equilibrium (Eqs. 1-2): kon * CPROT is the pseudo-first-order
@@ -203,15 +203,15 @@ Hopkins_2015_leflunomide_pbpk <- function() {
       qhp / vport * portal_teriflunomide
     d/dt(lung_teriflunomide) <- kdeg * lung + kdeg * central +
       cl_teriflunomide_form / vliv * liver +
-      qh / vliv * (bound_liver_teriflunomide + liver_teriflunomide) +
+      qh / vliv * (liver_teriflunomide_bound + liver_teriflunomide) +
       qbody / vc_teriflunomide * central_teriflunomide -
       qco / vlung * lung_teriflunomide
-    d/dt(bound_liver_teriflunomide) <- (1 - fu) * (qhp / vport * portal_teriflunomide + qha / vlung * lung_teriflunomide) +
+    d/dt(liver_teriflunomide_bound) <- (1 - fu) * (qhp / vport * portal_teriflunomide + qha / vlung * lung_teriflunomide) +
       kon * cprot * liver_teriflunomide -
-      koff * bound_liver_teriflunomide -
-      qh / vliv * bound_liver_teriflunomide
+      koff * liver_teriflunomide_bound -
+      qh / vliv * liver_teriflunomide_bound
     d/dt(liver_teriflunomide) <- fu * (qhp / vport * portal_teriflunomide + qha / vlung * lung_teriflunomide) +
-      koff * bound_liver_teriflunomide -
+      koff * liver_teriflunomide_bound -
       kon * cprot * liver_teriflunomide -
       (qh + cl_bile + clint) / vliv * liver_teriflunomide
     d/dt(central_teriflunomide) <- qbody / vlung * lung_teriflunomide - qbody / vc_teriflunomide * central_teriflunomide
@@ -221,9 +221,9 @@ Hopkins_2015_leflunomide_pbpk <- function() {
 
     # Total and unbound plasma teriflunomide (control stream $ERROR CVEN2, CVENU2)
     Cc_teriflunomide <- central_teriflunomide / vc_teriflunomide
-    Cu_teriflunomide <- fu * Cc_teriflunomide
+    Cc_teriflunomide_unbound <- fu * Cc_teriflunomide
 
     Cc_teriflunomide ~ prop(propSd_teriflunomide)
-    Cu_teriflunomide ~ prop(propSd_Cu_teriflunomide)
+    Cc_teriflunomide_unbound ~ prop(propSd_Cc_teriflunomide_unbound)
   })
 }

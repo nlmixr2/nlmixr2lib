@@ -81,8 +81,8 @@ The same structured metadata are available via `ui_mouse$population` and
 | `lq` (`CLD`, mL/h/kg) | `log(0.845)` (SE 0.166) | `log(0.279)` (SE 0.0534) | Tables 1 and 2 |
 | `lvp` (`V2`, mL/kg) | `log(44.1)` (SE 5.31) | `log(55.8)` (SE 7.34) | Tables 1 and 2 (printed as L/kg; unit typo for mL/kg, see Deviations) |
 | `lkin` (`Kin`, nM/h) | `log(62.4)` (SE 4.67) | `log(0.511)` (SE 0.120) | Tables 1 and 2 |
-| `lkfl` (`kFL`, 1/h) | `log(0.198)` (SE 0.0150) | `log(0.0472)` (SE 0.0362) | Tables 1 and 2 |
-| `kcl` (`kCL`, 1/h) | `0.357` (SE 0.0314; 0 in NC) | `0.164` (SE 0.0532) | Tables 1 and 2 |
+| `lkel_pcsk9_full_length` (`kFL`, 1/h) | `log(0.198)` (SE 0.0150) | `log(0.0472)` (SE 0.0362) | Tables 1 and 2 |
+| `k_cleavage_pcsk9` (`kCL`, 1/h) | `0.357` (SE 0.0314; 0 in NC) | `0.164` (SE 0.0532) | Tables 1 and 2 |
 | `f_clc` (`kCLC / kCL`, unitless) | `fixed(1)` (0 for AMG/IgG) | `fixed(1)` | Tables 1 and 2, Methods (`kCLC = kCL` for LY) |
 | `lkint` (`kAbFL`, 1/h) | `log(0.0447)` (SE 0.00424) | `log(0.0432)` (SE 0.00696) | Tables 1 and 2 |
 | `kabnf` (`kAbNF`, 1/h, derived) | `CLAb / V1 = 0.00165` | `CLAb / V1 = 0.00399` | Tables 1 and 2, footnote b |
@@ -139,7 +139,7 @@ ss_mouse_wt <- as.data.frame(
   rxode2::rxSolve(ui_mouse, ev_ss_mouse, rtol = 1e-10, atol = 1e-12)
 )
 ss_mouse_nc <- as.data.frame(
-  rxode2::rxSolve(ui_mouse |> ini(kcl = 0), ev_ss_mouse, rtol = 1e-10, atol = 1e-12)
+  rxode2::rxSolve(ui_mouse |> ini(k_cleavage_pcsk9 = 0), ev_ss_mouse, rtol = 1e-10, atol = 1e-12)
 )
 
 ev_ss_cyno <- data.frame(
@@ -165,13 +165,13 @@ ldl0_c <- 2.64 / (0.0872 * (1 - 0.390 * fl0_c / (0.0510 + fl0_c)))
 
 stopifnot(
   max(abs(ss_mouse_wt$pcsk9_fl - fl0_m_wt)) < 1e-6,
-  max(abs(ss_mouse_wt$total_pcsk9 - tot0_m_wt)) < 1e-6,
+  max(abs(ss_mouse_wt$pcsk9_total - tot0_m_wt)) < 1e-6,
   max(abs(ss_mouse_nc$pcsk9_fl - fl0_m_nc)) < 1e-6,
   max(abs(ss_mouse_nc$pcsk9_n218)) < 1e-10,
   max(abs(ss_cyno$pcsk9_fl - fl0_c)) < 1e-6,
   max(abs(ss_cyno$pcsk9_nf - nf0_c)) < 1e-6,
   max(abs(ss_cyno$pcsk9_n218 - n218_0_c)) < 1e-6,
-  max(abs(ss_cyno$total_pcsk9 - tot0_c)) < 1e-6,
+  max(abs(ss_cyno$pcsk9_total - tot0_c)) < 1e-6,
   max(abs(ss_cyno$ldl - ldl0_c)) < 1e-5
 )
 
@@ -206,7 +206,7 @@ ss_tbl |>
 
 All six mouse study arms (10 mg/kg IV of control IgG, LY3015014, or AMG in WT
 or non-cleavable human-PCSK9 mice) are simulated from
-`Hansen_2017_LY3015014_mouse` by overriding `kcl`, `f_clc`, `lkd_fl`, and
+`Hansen_2017_LY3015014_mouse` by overriding `k_cleavage_pcsk9`, `f_clc`, `lkd_fl`, and
 `lkd_nf` per Table 1.
 
 ```{r mouse-sim}
@@ -225,15 +225,15 @@ mouse_specs <- list(
   list(panel = "A: IgG (WT-PCSK9)", antibody = "IgG", genotype = "WT-PCSK9",
        mod = ui_mouse |> ini(f_clc = 0, lkd_fl = log(1e5), lkd_nf = log(1e5))),
   list(panel = "B: IgG (NC-PCSK9)", antibody = "IgG", genotype = "NC-PCSK9",
-       mod = ui_mouse |> ini(kcl = 0, f_clc = 0, lkd_fl = log(1e5), lkd_nf = log(1e5))),
+       mod = ui_mouse |> ini(k_cleavage_pcsk9 = 0, f_clc = 0, lkd_fl = log(1e5), lkd_nf = log(1e5))),
   list(panel = "C: LY (WT-PCSK9)", antibody = "LY", genotype = "WT-PCSK9",
        mod = ui_mouse),
   list(panel = "D: LY (NC-PCSK9)", antibody = "LY", genotype = "NC-PCSK9",
-       mod = ui_mouse |> ini(kcl = 0)),
+       mod = ui_mouse |> ini(k_cleavage_pcsk9 = 0)),
   list(panel = "E: AMG (WT-PCSK9)", antibody = "AMG", genotype = "WT-PCSK9",
        mod = ui_mouse |> ini(f_clc = 0, lkd_fl = log(0.310), lkd_nf = log(1e5))),
   list(panel = "F: AMG (NC-PCSK9)", antibody = "AMG", genotype = "NC-PCSK9",
-       mod = ui_mouse |> ini(kcl = 0, f_clc = 0, lkd_fl = log(0.310), lkd_nf = log(1e5)))
+       mod = ui_mouse |> ini(k_cleavage_pcsk9 = 0, f_clc = 0, lkd_fl = log(0.310), lkd_nf = log(1e5)))
 )
 
 sim_mouse <- dplyr::bind_rows(lapply(mouse_specs, function(sp) {
@@ -247,13 +247,13 @@ sim_mouse <- dplyr::bind_rows(lapply(mouse_specs, function(sp) {
 }))
 
 # Quantitative verification against Figures 2 and 3
-ly_wt_192 <- sim_mouse$free_fl_pcsk9[sim_mouse$antibody == "LY" &
+ly_wt_192 <- sim_mouse$fl_pcsk9_unbound[sim_mouse$antibody == "LY" &
   sim_mouse$genotype == "WT-PCSK9" & sim_mouse$time == 192]
-amg_wt_48 <- sim_mouse$free_fl_pcsk9[sim_mouse$antibody == "AMG" &
+amg_wt_48 <- sim_mouse$fl_pcsk9_unbound[sim_mouse$antibody == "AMG" &
   sim_mouse$genotype == "WT-PCSK9" & sim_mouse$time == 48]
-ly_nc_24_tot <- sim_mouse$total_pcsk9[sim_mouse$antibody == "LY" &
+ly_nc_24_tot <- sim_mouse$pcsk9_total[sim_mouse$antibody == "LY" &
   sim_mouse$genotype == "NC-PCSK9" & sim_mouse$time == 24]
-amg_wt_24_tot <- sim_mouse$total_pcsk9[sim_mouse$antibody == "AMG" &
+amg_wt_24_tot <- sim_mouse$pcsk9_total[sim_mouse$antibody == "AMG" &
   sim_mouse$genotype == "WT-PCSK9" & sim_mouse$time == 24]
 stopifnot(
   length(ly_wt_192) == 1L, ly_wt_192 < 5,
@@ -267,9 +267,9 @@ stopifnot(
 # Replicates Figure 2 of Hansen 2017: total serum IgG and total PCSK9 (FL + N218)
 # after a single 10 mg/kg IV dose across 6 mouse arms.
 sim_mouse_long <- sim_mouse |>
-  dplyr::select(time, panel, Cc, total_pcsk9) |>
+  dplyr::select(time, panel, Cc, pcsk9_total) |>
   tidyr::pivot_longer(
-    cols = c(Cc, total_pcsk9),
+    cols = c(Cc, pcsk9_total),
     names_to = "analyte",
     values_to = "conc_nM"
   ) |>
@@ -277,7 +277,7 @@ sim_mouse_long <- sim_mouse |>
     analyte = dplyr::recode(
       analyte,
       Cc = "Total antibody binding sites",
-      total_pcsk9 = "Total PCSK9 (FL + N218)"
+      pcsk9_total = "Total PCSK9 (FL + N218)"
     ),
     panel = factor(panel, levels = vapply(mouse_specs, `[[`, character(1), "panel"))
   ) |>
@@ -307,7 +307,7 @@ sim_mouse |>
     genotype = factor(genotype, levels = c("WT-PCSK9", "NC-PCSK9")),
     antibody = factor(antibody, levels = c("IgG", "LY", "AMG"))
   ) |>
-  ggplot(aes(x = time, y = free_fl_pcsk9, linetype = antibody, color = antibody)) +
+  ggplot(aes(x = time, y = fl_pcsk9_unbound, linetype = antibody, color = antibody)) +
   geom_line(linewidth = 0.8) +
   facet_wrap(~genotype, scales = "free_y") +
   scale_x_continuous(breaks = c(0, 100, 200, 300), limits = c(0, 336)) +
@@ -470,7 +470,7 @@ fig5_df <- dplyr::bind_rows(
     dplyr::mutate(panel = "Panel B: LY vs proteolysis-blocking Ab (5 mg/kg IV)")
 )
 
-ggplot(fig5_df, aes(x = day, y = total_pcsk9, color = treatment, linetype = treatment)) +
+ggplot(fig5_df, aes(x = day, y = pcsk9_total, color = treatment, linetype = treatment)) +
   geom_line(linewidth = 0.85) +
   facet_wrap(~panel, scales = "free_y") +
   labs(
@@ -545,14 +545,14 @@ sim_7a <- dplyr::bind_rows(
   dplyr::mutate(day = time / 24)
 
 # Verify Figure 7A key result: removing TMDD worsens free FL PCSK9 suppression at day 14
-fl_d14_tmdd <- sim_7a$free_fl_pcsk9[sim_7a$scenario == "No CLC, Yes TMDD" & sim_7a$day == 14]
-fl_d14_notmdd <- sim_7a$free_fl_pcsk9[sim_7a$scenario == "No CLC, No TMDD" & sim_7a$day == 14]
+fl_d14_tmdd <- sim_7a$fl_pcsk9_unbound[sim_7a$scenario == "No CLC, Yes TMDD" & sim_7a$day == 14]
+fl_d14_notmdd <- sim_7a$fl_pcsk9_unbound[sim_7a$scenario == "No CLC, No TMDD" & sim_7a$day == 14]
 stopifnot(length(fl_d14_tmdd) == 1L, length(fl_d14_notmdd) == 1L, fl_d14_notmdd > 3 * fl_d14_tmdd)
 
 sim_7a |>
-  dplyr::select(day, scenario, Cc, pcsk9_fl, free_fl_pcsk9) |>
+  dplyr::select(day, scenario, Cc, pcsk9_fl, fl_pcsk9_unbound) |>
   tidyr::pivot_longer(
-    cols = c(Cc, pcsk9_fl, free_fl_pcsk9),
+    cols = c(Cc, pcsk9_fl, fl_pcsk9_unbound),
     names_to = "species",
     values_to = "conc_nM"
   ) |>
@@ -561,7 +561,7 @@ sim_7a |>
       species,
       Cc = "Total antibody",
       pcsk9_fl = "Total FL PCSK9",
-      free_fl_pcsk9 = "Free FL PCSK9"
+      fl_pcsk9_unbound = "Free FL PCSK9"
     )
   ) |>
   dplyr::filter(conc_nM >= 0.001) |>
@@ -590,14 +590,14 @@ sim_8 <- dplyr::bind_rows(
   dplyr::mutate(day = time / 24)
 
 # Verify Figure 8 key result: day-28 free FL PCSK9 differs by < 15%
-fl_d28_ly <- sim_8$free_fl_pcsk9[sim_8$scenario == "LY (KD,NF = 2 nM)" & sim_8$day == 28]
-fl_d28_nonf <- sim_8$free_fl_pcsk9[sim_8$scenario == "Poor NF binding (KD,NF = 1 mM)" & sim_8$day == 28]
+fl_d28_ly <- sim_8$fl_pcsk9_unbound[sim_8$scenario == "LY (KD,NF = 2 nM)" & sim_8$day == 28]
+fl_d28_nonf <- sim_8$fl_pcsk9_unbound[sim_8$scenario == "Poor NF binding (KD,NF = 1 mM)" & sim_8$day == 28]
 stopifnot(abs(fl_d28_ly - fl_d28_nonf) / fl_d28_ly < 0.15)
 
 sim_8 |>
-  dplyr::select(day, scenario, Cc, pcsk9_nf, free_fl_pcsk9) |>
+  dplyr::select(day, scenario, Cc, pcsk9_nf, fl_pcsk9_unbound) |>
   tidyr::pivot_longer(
-    cols = c(Cc, pcsk9_nf, free_fl_pcsk9),
+    cols = c(Cc, pcsk9_nf, fl_pcsk9_unbound),
     names_to = "species",
     values_to = "conc_nM"
   ) |>
@@ -606,7 +606,7 @@ sim_8 |>
       species,
       Cc = "Total antibody",
       pcsk9_nf = "Total PCSK9 NF",
-      free_fl_pcsk9 = "Free FL PCSK9"
+      fl_pcsk9_unbound = "Free FL PCSK9"
     )
   ) |>
   dplyr::filter(conc_nM >= 0.001) |>
@@ -656,7 +656,7 @@ run_wk7_grid <- function(f_clc_val, label_mech) {
       sub <- out[out$id == i & out$time >= 6 * 168, ]
       # Trapezoidal AUC of free FL PCSK9 over the 7th weekly interval (168 h)
       dt <- diff(sub$time)
-      auc_fl <- sum(0.5 * (sub$free_fl_pcsk9[-1] + sub$free_fl_pcsk9[-nrow(sub)]) * dt)
+      auc_fl <- sum(0.5 * (sub$fl_pcsk9_unbound[-1] + sub$fl_pcsk9_unbound[-nrow(sub)]) * dt)
       pct_lower <- 100 * (1 - auc_fl / max_auc_fl)
       rows[[idx]] <- data.frame(
         mechanism = label_mech,

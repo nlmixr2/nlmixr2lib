@@ -24,6 +24,7 @@ example_models:
 - Vongjarudech_2025_bedaquiline_hr.R
 - Solans_2023_TB_tscc.R
 - Tanneau_2020_bedaquiline.R
+- DeVos_2025_TB_mbl.R
 notes: 'Reference: used in power form `(TTP_MGIT_BASE / ref)^exponent`. Reference
   value observed: 6.8 days (Svensson 2017 Table 1 cohort median, n = 191). Specific
   scope because the cohort-median reference value (6.8 days) is tied to the Svensson

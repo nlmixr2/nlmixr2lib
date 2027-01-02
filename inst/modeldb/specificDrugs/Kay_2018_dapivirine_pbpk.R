@@ -161,6 +161,25 @@ Kay_2018_dapivirine_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "k_depot_lumen_ring",
+    "k_ring_decay",
+    "k_depot_lumen_film",
+    "k_lumen_epi_ring",
+    "k_lumen_epi_film",
+    "k_epi_lumen",
+    "k_epi_stroma",
+    "k_epi_stroma_active",
+    "k_stroma_epi",
+    "k_stroma_blood",
+    "k_stroma_blood_active",
+    "k_blood_stroma",
+    "kion_lumen",
+    "kion_epithelium",
+    "kion_stroma",
+    "kunion"
+  )
+
   ini({
     # ---- Compartment volumes (Table 1) -------------------------------------
     v_lumen <- fixed(0.0005); label("Volume of the vaginal luminal fluid (L)") # Table 1, Vlumen = 0.0005 (CV 71 percent)

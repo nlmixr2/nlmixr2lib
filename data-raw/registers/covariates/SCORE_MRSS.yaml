@@ -19,7 +19,7 @@ notes: 'Reference: continuous; the founding model uses it linearly and uncentred
   is recorded in the per-model `notes`, as for `SCORE_EASI`. When the model''s output
   is the mRSS itself, the column must carry the time-fixed baseline value on every
   record, not the evolving score. Distinct from the OUTPUT-side canonicals `mrss`
-  (absolute score) and `mrsscfb` (change from baseline) in `inst/references/compartment-names.md`.
+  (absolute score) and `mrsscfb` (change from baseline) in `data-raw/registers/compartments/`.
   In an MBMA the column carries an arm-mean baseline; record that grain per model.'
 gloss: canonical for modified Rodnan skin score
 section: Disease severity scores

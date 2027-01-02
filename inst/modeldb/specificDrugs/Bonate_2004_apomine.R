@@ -20,7 +20,7 @@ Bonate_2004_apomine <- function() {
     "(1 + theta_food * FED), where the F1max anchor is structurally fixed",
     "at 1 (Table 3). Cancer patients have lower baseline CL/F and lower",
     "central volume than healthy males (encoded via the DIS_CANCER",
-    "indicator with log-additive effects e_cancer_cl and e_cancer_vc",
+    "indicator with log-additive effects cov_cancer_cl and cov_cancer_vc",
     "back-derived from Table 3); intercompartmental clearance and",
     "peripheral volume are common to both populations. Central volume",
     "scales proportionally with body weight at a fixed allometric",
@@ -82,8 +82,8 @@ Bonate_2004_apomine <- function() {
         "the two distinct typical CL/F and Vc values reported in Table 3.",
         "Healthy males (reference): CL0 = 40.7 mL/h, Vc = 12.3 L; cancer",
         "patients: CL0 = 10.2 mL/h, Vc = 7.11 L. Encoded as log-additive",
-        "shifts e_cancer_cl = log(10.2 / 40.7) = -1.384 and",
-        "e_cancer_vc = log(7.11 / 12.3) = -0.548. The auto-induction",
+        "shifts cov_cancer_cl = log(10.2 / 40.7) = -1.384 and",
+        "cov_cancer_vc = log(7.11 / 12.3) = -0.548. The auto-induction",
         "parameters (CLmax, cl_t50, n) and distribution parameters (Q, Vp)",
         "are common to both populations per Table 3 (asterisked footnote",
         "'common variability for both cancer patients and healthy males')."
@@ -218,8 +218,8 @@ Bonate_2004_apomine <- function() {
 
     # Cancer-vs-healthy disease effects on CL0 and Vc (log-additive
     # shifts back-derived from Table 3 paired values).
-    e_cancer_cl <- log(10.2 / 40.7) ; label("Log-shift in CL0/F for cancer patients vs healthy males (unitless)")               # Bonate 2004 Table 3: CL0 cancer = 10.2 mL/h vs healthy 40.7 mL/h
-    e_cancer_vc <- log(7.11 / 12.3) ; label("Log-shift in Vc/F for cancer patients vs healthy males (unitless)")                # Bonate 2004 Table 3: TVV2 cancer = 7.11 L vs healthy 12.3 L
+    cov_cancer_cl <- log(10.2 / 40.7) ; label("Log-shift in CL0/F for cancer patients vs healthy males (unitless)")               # Bonate 2004 Table 3: CL0 cancer = 10.2 mL/h vs healthy 40.7 mL/h
+    cov_cancer_vc <- log(7.11 / 12.3) ; label("Log-shift in Vc/F for cancer patients vs healthy males (unitless)")                # Bonate 2004 Table 3: TVV2 cancer = 7.11 L vs healthy 12.3 L
 
     # -------------------------------------------------------------------
     # Auto-induction model (sigmoid Emax in elapsed time, common between
@@ -236,16 +236,16 @@ Bonate_2004_apomine <- function() {
     # -------------------------------------------------------------------
     lq           <- log(0.198) ; label("Inter-compartmental clearance Q/F (L/h)")                                               # Bonate 2004 Table 3: Q = 198 mL/h (SE 40.9; variance too small to estimate)
     lvp          <- log(1.83)  ; label("Apparent peripheral volume of distribution Vp/F; typical-Vp subgroup (L)")              # Bonate 2004 Table 3: V3 = 1.83 L (SE 0.679; BSV 141%)
-    e_wt_vc      <- fixed(1.0) ; label("Allometric exponent of WT on Vc/F (unitless)")                              # Bonate 2004 Table 3: Power term = 1.00 Fixed
-    e_high_vp_vp <- log(23.5)  ; label("Log multiplier on Vp/F for the high-Vp subgroup; Study 2 healthy-male MD (unitless)")             # Bonate 2004 Table 3: Peripheral compartment multiplier for study 2 = 23.5 (SE 7.42)
+    cov_wt_vc      <- fixed(1.0) ; label("Allometric exponent of WT on Vc/F (unitless)")                              # Bonate 2004 Table 3: Power term = 1.00 Fixed
+    cov_high_vp_vp <- log(23.5)  ; label("Log multiplier on Vp/F for the high-Vp subgroup; Study 2 healthy-male MD (unitless)")             # Bonate 2004 Table 3: Peripheral compartment multiplier for study 2 = 23.5 (SE 7.42)
 
     # -------------------------------------------------------------------
     # Absorption mixture (Group 1 = lagged dominant 97%; Group 2 = no
     # lag rare 3%; BSV common between groups per Table 3 footnote *)
     # -------------------------------------------------------------------
-    lka1  <- log(1.77)  ; label("Absorption rate constant ka for Group 1 (1/h)")                             # Bonate 2004 Table 3: ka Group 1 = 1.77 /h (SE 0.431; BSV 145%)
+    lka_lagged  <- log(1.77)  ; label("Absorption rate constant ka for Group 1 (1/h)")                             # Bonate 2004 Table 3: ka Group 1 = 1.77 /h (SE 0.431; BSV 145%)
     ltlag <- log(0.821) ; label("Absorption lag time for Group 1; Group 2 lag is fixed at 0 (h)")                               # Bonate 2004 Table 3: Lag time Group 1 = 0.821 h (SE 0.0386); Lag time Group 2 = 0 fixed
-    lka2  <- log(0.361) ; label("Absorption rate constant ka for Group 2; no-lag absorption (1/h)")                             # Bonate 2004 Table 3: ka Group 2 = 0.361 /h (SE 0.0362; BSV 145%)
+    lka_nolagged  <- log(0.361) ; label("Absorption rate constant ka for Group 2; no-lag absorption (1/h)")                             # Bonate 2004 Table 3: ka Group 2 = 0.361 /h (SE 0.0362; BSV 145%)
     # Mixing logit P1 = -3.47 -> P(Group 1) = 1/(1 + exp(P1)) = 0.970;
     # encoded structurally via the MIX_LAGGED_ABS binary covariate, not
     # as an ini() parameter (the typical-value library does not estimate
@@ -257,7 +257,7 @@ Bonate_2004_apomine <- function() {
     #    = D50 / (Dose + D50) * (1 + theta_food * FED)            (F1max = 1)
     # -------------------------------------------------------------------
     lfdepot_dose50     <- log(128) ; label("Dose for 50% reduction in F1 (mg)")                                                           # Bonate 2004 Table 3: D50 = 128 mg (SE 39.4)
-    e_food_f <- -0.360   ; label("Food effect on F1; linear shift on the dose-saturable F1 expression (unitless)")                        # Bonate 2004 Table 3: Food effect on F1 (theta_food) = -0.360 (SE 0.119)
+    cov_food_f <- -0.360   ; label("Food effect on F1; linear shift on the dose-saturable F1 expression (unitless)")                        # Bonate 2004 Table 3: Food effect on F1 (theta_food) = -0.360 (SE 0.119)
 
     # -------------------------------------------------------------------
     # Inter-individual variability (omega^2 = log(CV^2 + 1) on the log
@@ -288,23 +288,23 @@ Bonate_2004_apomine <- function() {
     #    ~1.4% of CLmax for the typical cl_t50 = 46.4 h and n = 6.40, so
     #    the time-dependent CL has only a minor effect on single-dose
     #    simulations.
-    cl0   <- exp(lcl + e_cancer_cl * DIS_CANCER + etalcl)
+    cl0   <- exp(lcl + cov_cancer_cl * DIS_CANCER + etalcl)
     cl_t50   <- exp(lcl_t50 + etalcl_t50)
     cl    <- cl0 + cl_time_max * time^cl_time_hill / (cl_t50^cl_time_hill + time^cl_time_hill)
 
     # 2. Distribution parameters. Vc carries the cancer effect plus an
     #    allometric WT/(75 kg) scaling at fixed exponent 1.0; Vp carries
     #    the high-Vp subgroup multiplier; Q is common.
-    vc <- exp(lvc + e_cancer_vc * DIS_CANCER + etalvc) * (WT / 75)^e_wt_vc
-    vp <- exp(lvp + e_high_vp_vp * MIX_HIGH_VP + etalvp)
+    vc <- exp(lvc + cov_cancer_vc * DIS_CANCER + etalvc) * (WT / 75)^cov_wt_vc
+    vp <- exp(lvp + cov_high_vp_vp * MIX_HIGH_VP + etalvp)
     q  <- exp(lq)
 
     # 3. Absorption mixture: indicator-gated ka and lag-time. Shared
     #    etalka scales whichever group's ka is active for the subject;
     #    Group 2 lag time is structurally 0 (Table 3 fixed).
-    ka1  <- exp(lka1 + etalka)
-    ka2  <- exp(lka2 + etalka)
-    ka   <- ka1 * MIX_LAGGED_ABS + ka2 * (1 - MIX_LAGGED_ABS)
+    ka_lagged  <- exp(lka_lagged + etalka)
+    ka_nolagged  <- exp(lka_nolagged + etalka)
+    ka   <- ka_lagged * MIX_LAGGED_ABS + ka_nolagged * (1 - MIX_LAGGED_ABS)
     tlag <- exp(ltlag) * MIX_LAGGED_ABS
 
     # 4. Micro-constants for the two-compartment disposition.
@@ -317,11 +317,11 @@ Bonate_2004_apomine <- function() {
     d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
-    # 6. Bioavailability: F = D50/(Dose + D50) * (1 + e_food_f * FED).
+    # 6. Bioavailability: F = D50/(Dose + D50) * (1 + cov_food_f * FED).
     #    podo(depot) returns the most recent dose amount entering the
     #    depot compartment (in the units$dosing = mg declared above).
     fdepot_dose50      <- exp(lfdepot_dose50)
-    f(depot) <- fdepot_dose50 / (podo(depot) + fdepot_dose50) * (1 + e_food_f * FED)
+    f(depot) <- fdepot_dose50 / (podo(depot) + fdepot_dose50) * (1 + cov_food_f * FED)
 
     # 7. Absorption lag time on the depot compartment.
     alag(depot) <- tlag

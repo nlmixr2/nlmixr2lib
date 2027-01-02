@@ -131,8 +131,8 @@ Dumond_2017_ritonavir <- function() {
     # distribution (Vu/F) was significant for RTV, but not for ATV or
     # EFV.'
     # ==================================================================
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CLu/F (unitless)") # Methods 'Population pharmacokinetic modeling'; control stream MU_1 = THETA(1) + 0.75*LOG(WT/70)
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vu/F (unitless)") # Methods 'Population pharmacokinetic modeling'; control stream MU_2 = THETA(2) + LOG(WT/70)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CLu/F (unitless)") # Methods 'Population pharmacokinetic modeling'; control stream MU_1 = THETA(1) + 0.75*LOG(WT/70)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vu/F (unitless)") # Methods 'Population pharmacokinetic modeling'; control stream MU_2 = THETA(2) + LOG(WT/70)
 
     # ==================================================================
     # Covariate effect of BMI on the fraction unbound. Table 2 row
@@ -148,7 +148,7 @@ Dumond_2017_ritonavir <- function() {
     # stored here is log(1.52) = 0.419 (the control stream's initial
     # estimate for THETA(6) was 0.4).
     # ==================================================================
-    e_bmi_fu <- log(1.52); label("Log fold-change in fu for body mass index below 30 kg/m^2 relative to 30 kg/m^2 or above (unitless)") # Table 2 RTV row 'Influence of BMI < 30 on fu' = 1.52 (RSE 1%); bootstrap 1.51 (1.22-2.00)
+    cov_bmi_fu <- log(1.52); label("Log fold-change in fu for body mass index below 30 kg/m^2 relative to 30 kg/m^2 or above (unitless)") # Table 2 RTV row 'Influence of BMI < 30 on fu' = 1.52 (RSE 1%); bootstrap 1.51 (1.22-2.00)
 
     # ==================================================================
     # Inter-individual variability - Dumond 2017 Table 2, first
@@ -198,7 +198,7 @@ Dumond_2017_ritonavir <- function() {
     # streams are encoded as independent here.
     # ==================================================================
     propSd <- 0.414; label("Proportional residual error on total plasma ritonavir Cc (fraction)") # Table 2 RTV residual error, Total = 41.4% CV (RSE 20%); bootstrap 45.5 (35.3-56.0)
-    propSd_Cu <- 0.344; label("Proportional residual error on unbound plasma ritonavir Cu (fraction)") # Table 2 RTV residual error, Unbound = 34.4% CV (RSE 33%); bootstrap 36.7 (28.7-45.7)
+    propSd_Cc_unbound <- 0.344; label("Proportional residual error on unbound plasma ritonavir Cu (fraction)") # Table 2 RTV residual error, Unbound = 34.4% CV (RSE 33%); bootstrap 36.7 (28.7-45.7)
   })
 
   model({
@@ -222,10 +222,10 @@ Dumond_2017_ritonavir <- function() {
     #   MU_3 = THETA(3)            ; KA = EXP(MU_3 + ETA(3))
     #   MU_4 = THETA(4) + BMIC*THETA(6) ; FU = EXP(MU_4 + ETA(4))
     #   MU_5 = THETA(5)            ; ALAG1 = EXP(MU_5 + ETA(5))
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
-    fu <- exp(lfu + e_bmi_fu * bmi_lt30 + etalfu)
+    fu <- exp(lfu + cov_bmi_fu * bmi_lt30 + etalfu)
     tlag <- exp(ltlag + etaltlag)
 
     # ---- Concentrations --------------------------------------------
@@ -234,15 +234,15 @@ Dumond_2017_ritonavir <- function() {
     # unbound volume gives the unbound concentration and dividing that
     # by fu gives the total concentration. Equivalently
     # Cc = central / (vc * fu) = central / (V/F).
-    Cu <- central / vc
-    Cc <- Cu / fu
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound / fu
 
     # ---- ODE system -------------------------------------------------
     # Control stream $DES:
     #   DADT(1) = -KA*A(1)
     #   DADT(2) =  KA*A(1) - CL/V*A(2)
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl * Cu
+    d/dt(central) <- ka * depot - cl * Cc_unbound
 
     # ---- Absorption lag ---------------------------------------------
     # Control stream ALAG1 targets compartment 1 = COMP(DEPOT).
@@ -250,6 +250,6 @@ Dumond_2017_ritonavir <- function() {
 
     # ---- Residual error ---------------------------------------------
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

@@ -104,8 +104,8 @@ Hoch_2014_etirinotecanPegol_h460_mouse <- function() {
     # a slow remainder) does. The slow release rate and the SN-38 elimination
     # rate cannot be separated from the curve (the fit runs to equality), so
     # both carry the same value.
-    lka_fast <- log(4.60); label("Fast-route release of SN-38 into tumor after etirinotecan pegol (1/day)") # back-solved from Figure 3d (maintainer-estimated)
-    lka_slow <- log(0.120); label("Slow-route release of SN-38 into tumor after etirinotecan pegol (1/day)") # back-solved from Figure 3d (maintainer-estimated); set equal to the elimination rate constant
+    lkrel_sn38_fast <- log(4.60); label("Fast-route release of SN-38 into tumor after etirinotecan pegol (1/day)") # back-solved from Figure 3d (maintainer-estimated)
+    lkrel_sn38_slow <- log(0.120); label("Slow-route release of SN-38 into tumor after etirinotecan pegol (1/day)") # back-solved from Figure 3d (maintainer-estimated); set equal to the elimination rate constant
     logitfrel <- log(0.0893 / (1 - 0.0893)); label("Logit of the fast-release dose fraction (unitless)") # back-solved from Figure 3d: fraction 0.0893 (maintainer-estimated)
     lkel_sn38 <- log(0.120); label("Elimination rate constant of tumor SN-38 after etirinotecan pegol (1/day)") # back-solved from Figure 3d (maintainer-estimated)
     lv_tumor_sn38 <- log(32.5); label("Apparent dose-to-tumor-concentration ratio for SN-38 after etirinotecan pegol ((mg/kg)/(ug/g))") # back-solved from Figure 3d (maintainer-estimated)
@@ -130,8 +130,8 @@ Hoch_2014_etirinotecanPegol_h460_mouse <- function() {
     tsmax <- exp(ltsmax)
     ec50 <- exp(lec50)
 
-    ka_fast <- exp(lka_fast)
-    ka_slow <- exp(lka_slow)
+    krel_sn38_fast <- exp(lkrel_sn38_fast)
+    krel_sn38_slow <- exp(lkrel_sn38_slow)
     frel <- expit(logitfrel)
     kel_sn38 <- exp(lkel_sn38)
     v_tumor_sn38 <- exp(lv_tumor_sn38)
@@ -143,9 +143,9 @@ Hoch_2014_etirinotecanPegol_h460_mouse <- function() {
     # amount, one into depot and one into depot2; f() splits it between the
     # fast and the slow route. Irinotecan is dosed into tumor_sn38_irinotecan.
     # All doses are in mg/kg irinotecan equivalents.
-    d/dt(depot) <- -ka_fast * depot
-    d/dt(depot2) <- -ka_slow * depot2
-    d/dt(tumor_sn38) <- ka_fast * depot + ka_slow * depot2 - kel_sn38 * tumor_sn38
+    d/dt(depot) <- -krel_sn38_fast * depot
+    d/dt(depot2) <- -krel_sn38_slow * depot2
+    d/dt(tumor_sn38) <- krel_sn38_fast * depot + krel_sn38_slow * depot2 - kel_sn38 * tumor_sn38
     d/dt(tumor_sn38_irinotecan) <- -kel_sn38_irinotecan * tumor_sn38_irinotecan
     f(depot) <- frel
     f(depot2) <- 1 - frel

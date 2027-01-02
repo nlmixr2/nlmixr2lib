@@ -50,8 +50,8 @@ Lisowski_2026_PB28_inhibition <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lvbot",
-    "lvtop"
+    "lviral_load_min",
+    "lviral_load_max"
   )
 
   population <- list(
@@ -77,9 +77,9 @@ Lisowski_2026_PB28_inhibition <- function() {
     # vbot/vtop are the lower (high PB28) and upper (untreated) viral-load
     # plateaus Vmin/Vmax.
     # -------------------------------------------------------------------
-    lvbot <- log(6.68e3)
+    lviral_load_min <- log(6.68e3)
     label("Lower viral-load plateau Vmin, at high PB28 (PFUe/mL)") # Table 3 Vmin = 6.68e3; 95% CI [2.13, 11.61]e3
-    lvtop <- log(6.61e5)
+    lviral_load_max <- log(6.61e5)
     label("Upper viral-load plateau Vmax, untreated (PFUe/mL)") # Table 3 Vmax = 6.61e5; 95% CI [4.51, 9.88]e5
     lic50 <- log(0.151)
     label("PB28 half-inhibition concentration IC50 (uM)") # Table 3 IC50 = 0.151; 95% CI [0.073, 0.299]
@@ -88,8 +88,8 @@ Lisowski_2026_PB28_inhibition <- function() {
   })
 
   model({
-    vbot <- exp(lvbot)
-    vtop <- exp(lvtop)
+    viral_load_min <- exp(lviral_load_min)
+    viral_load_max <- exp(lviral_load_max)
     ic50 <- exp(lic50)
 
     # Static applied PB28 concentration (0 for the untreated control).
@@ -101,7 +101,7 @@ Lisowski_2026_PB28_inhibition <- function() {
     # the untreated control C = 0 returns the upper plateau Vmax without an
     # undefined log10(0).
     ratio <- (pb28 / ic50)^hill
-    viral_load <- vbot + (vtop - vbot) / (1 + ratio)
+    viral_load <- viral_load_min + (viral_load_max - viral_load_min) / (1 + ratio)
     log10_viral_load <- log10(viral_load)
   })
 }

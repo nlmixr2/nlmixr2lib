@@ -91,17 +91,17 @@ Bartels_2021_indacaterol <- function() {
     # Table 5 reports Fr, the fraction absorbed by the zero-order route. The
     # canonical logitffo is the complementary first-order fraction, so
     # logitffo = logit(1 - Fr) = -logit(Fr); see the eta line below.
-    logitffo <- qlogis(1 - 0.33); label("Logit of the fraction of the dose absorbed by the first-order route, 1 - Fr (unitless)") # Table 5 IND 'Fraction absorbed via zero-order absorption, Fr' 0.33 (RSE 15%)
+    logitf_first_order <- qlogis(1 - 0.33); label("Logit of the fraction of the dose absorbed by the first-order route, 1 - Fr (unitless)") # Table 5 IND 'Fraction absorbed via zero-order absorption, Fr' 0.33 (RSE 15%)
 
     # Covariate effects: Table 5 IND column. Continuous covariates are power
     # functions of WT / 75 kg (Sect. 2.4 Eq. 1); categorical ones are
     # exp(theta * indicator) (Sect. 2.4 Eq. 2).
-    e_wt_cl <- 0.28; label("Power exponent of (WT/75) on CL/F (unitless)") # Table 5 IND 'Body weight on CL/F' 0.28 (RSE 46%)
-    e_wt_vc <- 0.43; label("Power exponent of (WT/75) on Vc/F (unitless)") # Table 5 IND 'Body weight on Vc/F' 0.43 (RSE 29%)
-    e_wt_q <- fixed(0.75); label("Power exponent of (WT/75) on Q/F (unitless)") # Table 5 IND 'Body weight on Q/F' 0.75 (fixed)
-    e_wt_vp <- fixed(1); label("Power exponent of (WT/75) on Vp/F (unitless)") # Table 5 IND 'Body weight on Vp/F' 1 (fixed)
-    e_race_japanese_vc <- -0.29; label("Log-scale effect of Japanese ethnicity on Vc/F (unitless)") # Table 5 IND 'Japanese ethnicity on Vc/F' -0.29 (RSE 32%)
-    e_study_iridium_vc <- 0.25; label("Log-scale effect of the IRIDIUM study on Vc/F (unitless)") # Table 5 IND 'Study effect on Vc/F in IRIDIUM' 0.25 (RSE 21%)
+    cov_wt_cl <- 0.28; label("Power exponent of (WT/75) on CL/F (unitless)") # Table 5 IND 'Body weight on CL/F' 0.28 (RSE 46%)
+    cov_wt_vc <- 0.43; label("Power exponent of (WT/75) on Vc/F (unitless)") # Table 5 IND 'Body weight on Vc/F' 0.43 (RSE 29%)
+    cov_wt_q <- fixed(0.75); label("Power exponent of (WT/75) on Q/F (unitless)") # Table 5 IND 'Body weight on Q/F' 0.75 (fixed)
+    cov_wt_vp <- fixed(1); label("Power exponent of (WT/75) on Vp/F (unitless)") # Table 5 IND 'Body weight on Vp/F' 1 (fixed)
+    cov_race_japanese_vc <- -0.29; label("Log-scale effect of Japanese ethnicity on Vc/F (unitless)") # Table 5 IND 'Japanese ethnicity on Vc/F' -0.29 (RSE 32%)
+    cov_study_iridium_vc <- 0.25; label("Log-scale effect of the IRIDIUM study on Vc/F (unitless)") # Table 5 IND 'Study effect on Vc/F in IRIDIUM' 0.25 (RSE 21%)
 
     # Between-subject variability: Table 5 reports SDs of the random effects.
     # Variances are SD^2; the CL/F-Vc/F covariance is r * SD_CL * SD_Vc
@@ -112,7 +112,7 @@ Bartels_2021_indacaterol <- function() {
     # BSV on Fr, taken as normal on the logit scale (see vignette). Because
     # logit(1 - Fr) = -logit(Fr) and the eta is symmetric, the variance on
     # logitffo equals the variance on logit(Fr).
-    etalogitffo ~ 1.44 # Table 5 IND 'BSV on Fr' SD 1.2
+    etalogitf_first_order ~ 1.44 # Table 5 IND 'BSV on Fr' SD 1.2
 
     # Residual error: Table 5 lists only the proportional component for the
     # final IND model (the base-model additive term, Online Resource 4, was
@@ -123,13 +123,13 @@ Bartels_2021_indacaterol <- function() {
   model({
     # Individual parameters (Sect. 2.4 Eqs. 1-2; multiplicative exponential BSV,
     # Sect. 2.3).
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl
-    vc <- exp(lvc + etalvc + e_race_japanese_vc * RACE_JAPANESE + e_study_iridium_vc * STUDY_IRIDIUM) * (WT / 75)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 75)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl
+    vc <- exp(lvc + etalvc + cov_race_japanese_vc * RACE_JAPANESE + cov_study_iridium_vc * STUDY_IRIDIUM) * (WT / 75)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 75)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
     ka <- exp(lka)
     d1 <- exp(ld1)
-    ffo <- expit(logitffo + etalogitffo)
+    f_first_order <- expit(logitf_first_order + etalogitf_first_order)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -145,9 +145,9 @@ Bartels_2021_indacaterol <- function() {
     # with the same amt: one on cmt = "central" with rate = -2 (the zero-order
     # fraction Fr = 1 - ffo, infused over d1) and one on cmt = "depot" (the
     # first-order fraction ffo, which starts once the zero-order input ends).
-    f(central) <- 1 - ffo
+    f(central) <- 1 - f_first_order
     dur(central) <- d1
-    f(depot) <- ffo
+    f(depot) <- f_first_order
     alag(depot) <- d1
 
     Cc <- 1000 * central / vc

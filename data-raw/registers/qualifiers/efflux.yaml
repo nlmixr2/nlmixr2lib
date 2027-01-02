@@ -1,0 +1,10 @@
+names:
+- efflux
+type_qualifier: process
+role: Transport out of a cell or tissue, usually carrier-mediated (`lcl_<tissue>_efflux`).
+example_models:
+- Aulin_2022_ciprofloxacin_pbpk.R
+- Ballesta_2011_irinotecan_invitro_qsp.R
+- Carter_2020_pitavastatin_eltrombopag_pbpk.R
+gloss: process word
+section: Processes

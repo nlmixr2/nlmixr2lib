@@ -1,0 +1,594 @@
+---
+title: "Baclofen in rats (Kim 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Baclofen in rats (Kim 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kim_2014_baclofen_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kim_2014_baclofen_rat"))$description`
+* Article: [Evid Based Complement Alternat Med 2014;2014:402126](https://doi.org/10.1155/2014/402126)
+
+# Population
+
+The study evaluated the pharmacokinetic interaction between oral baclofen and
+two traditional herbal medicines used for spasticity in 15 healthy male
+Sprague-Dawley rats (8-9 weeks old, body weight 280-300 g; Methods Section 2.3
+and Table 1). Rats were assigned to three oral pretreatment arms administered
+once daily for 7 consecutive days: distilled water control (DW, n = 6),
+Oyaksungisan extract granule (OY, 500 mg/head/day, n = 4), or *Achyranthes
+bidentata* radix water extract (AB, 130 mg/head/day, n = 5). Ten minutes after
+the 7th daily pretreatment dose (following a 12 h fast), each rat received a
+single oral gavage dose of baclofen 1 mg/kg (1000 ug/kg as a 0.5 mg/mL aqueous
+solution). Jugular venous blood (400 uL) was collected at 5, 15, and 30 min and
+1, 2, 4, 8, 12, and 24 h post-dose, and cumulative urine was collected over
+24 h. Plasma and urine baclofen concentrations were measured by LC/MS/MS
+(linear range 0.25-500 ng/mL in plasma and 2-5000 ng/mL in urine; Methods
+Section 2.4). All plasma and urinary data were fitted simultaneously in S-ADAPT
+(version 1.57, MC-PEM algorithm) via SADAPT-TRAN (Methods Section 2.6).
+
+The same population metadata are available programmatically via
+`rxode2::rxode(readModelDb("Kim_2014_baclofen_rat"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Kim_2014_baclofen_rat.R`. The
+table below collects all structural equations, parameters, and variability
+terms in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(depot) = -ka * depot` | ODE | Methods Section 2.6, Eq. (1), Figure 3 |
+| `d/dt(central) = ka * depot - (k12 + kel_renal + kel_nonrenal) * central + k21 * peripheral1` | ODE | Methods Section 2.6, Eq. (2), Figure 3 |
+| `d/dt(peripheral1) = k12 * central - k21 * peripheral1` | ODE | Methods Section 2.6, Eq. (3), Figure 3 |
+| `d/dt(urine) = kel_renal * central` | ODE | Methods Section 2.6, Eq. (4), Figure 3 |
+| `f(depot) = fdepot` (arm-specific `BOLUSF`) | Bioavailability | Methods Section 2.6 (S-ADAPT `BOLUSF`) |
+| `lk12` (`K12`) | `log(0.803)` (0.803 1/h, RSE 12.3%) | Table 2, row `K12` |
+| `lk21` (`K21`) | `log(0.965)` (0.965 1/h, RSE 6.2%) | Table 2, row `K21` |
+| `lkel_nonrenal` (`Kel`) | `log(0.839)` (0.839 1/h, RSE 11.2%) | Table 2, row `Kel` |
+| `lkel_renal` (`Kel,urine`) | `log(0.190)` (0.190 1/h, RSE 12.3%) | Table 2, row `Kel,urine` |
+| `lvc` (`Vc`) | `log(0.448)` (0.448 L/kg, RSE 0.9%) | Table 2, row `Vc` |
+| `lfdepot` (`F_control`) | `log(0.867)` (86.7%, RSE 13.9%) | Table 2, row `F_control` |
+| `lfdepot_oyaksungisan` (`F_OY`) | `log(0.788)` (78.8%, RSE 14.4%) | Table 2, row `F_OY` |
+| `lfdepot_achyranthes` (`F_AB`) | `log(0.895)` (89.5%, RSE 2%) | Table 2, row `F_AB` |
+| `lka` (`Ka,control`) | `log(1.28)` (1.28 1/h, RSE 23.1%) | Table 2, row `Ka,control` |
+| `lka_oyaksungisan` (`Ka,OY`) | `log(0.523)` (0.523 1/h, RSE 14.0%) | Table 2, row `Ka,OY` |
+| `lka_achyranthes` (`Ka,AB`) | `log(1.74)` (1.74 1/h, RSE 7.6%) | Table 2, row `Ka,AB` |
+| `etalk12` | `log(1 + 0.102^2)` (10.2% CV, RSE 349%) | Table 2, row `K12` BSV |
+| `etalk21` | `log(1 + 0.045^2)` (4.5% CV, RSE 340%) | Table 2, row `K21` BSV |
+| `etalkel_nonrenal` | `log(1 + 0.185^2)` (18.5% CV, RSE 42%) | Table 2, row `Kel` BSV |
+| `etalkel_renal` | `log(1 + 0.066^2)` (6.6% CV, RSE 418%) | Table 2, row `Kel,urine` BSV |
+| `etalvc` | `log(1 + 0.013^2)` (1.3% CV, RSE 699%) | Table 2, row `Vc` BSV |
+| `etalfdepot` | `log(1 + 0.072^2)` (7.2% CV, RSE 342%) | Table 2, row `F_control` BSV |
+| `etalfdepot_oyaksungisan` | `log(1 + 0.038^2)` (3.8% CV, RSE 690%) | Table 2, row `F_OY` BSV |
+| `etalfdepot_achyranthes` | `log(1 + 0.011^2)` (1.1% CV, RSE 350%) | Table 2, row `F_AB` BSV |
+| `etalka` | `log(1 + 0.558^2)` (55.8% CV, RSE 95%) | Table 2, row `Ka,control` BSV |
+| `etalka_oyaksungisan` | `log(1 + 0.161^2)` (16.1% CV, RSE 135%) | Table 2, row `Ka,OY` BSV |
+| `etalka_achyranthes` | `log(1 + 0.122^2)` (12.2% CV, RSE 317%) | Table 2, row `Ka,AB` BSV |
+| `propSd`, `addSd`, `propSd_Aurine`, `addSd_Aurine` | `fixed(0)` (form stated; magnitudes not published) | Methods Section 2.6; not tabulated in Table 2 |
+
+# Virtual cohort
+
+Individual rat plasma and urine observations are not published in tabular form.
+To replicate the published visual predictive checks (Figure 4) and mean profiles
+(Figure 1), we simulate 150 virtual rats per pretreatment arm (450 total,
+within the 200/arm cap) receiving a single oral baclofen dose of 1 mg/kg
+(1000 ug/kg into `depot`). Each arm carries its canonical pretreatment
+indicator (`CONMED_OYAKSUNGISAN`, `CONMED_ACHYRANTHES`) and a disjoint subject
+ID range.
+
+```{r cohort}
+set.seed(2014)
+
+n_per_arm <- 150L
+study_times <- c(0, 5 / 60, 0.25, 0.5, 1, 2, 4, 8, 12, 24)
+vpc_times <- sort(unique(c(
+  study_times,
+  seq(0, 2, by = 0.1),
+  seq(2, 24, by = 0.5)
+)))
+
+make_cohort <- function(n, treatment, oy, ab, obs_times, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    treatment = treatment,
+    CONMED_OYAKSUNGISAN = oy,
+    CONMED_ACHYRANTHES = ab
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = 1000,
+      evid = 1L,
+      cmt = "depot",
+      dvid = NA_integer_
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      dvid = 1L
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_vpc <- dplyr::bind_rows(
+  make_cohort(n_per_arm, "Control (DW)", 0L, 0L, vpc_times, id_offset = 0L),
+  make_cohort(
+    n_per_arm,
+    "Oyaksungisan (OY)",
+    1L,
+    0L,
+    vpc_times,
+    id_offset = n_per_arm
+  ),
+  make_cohort(
+    n_per_arm,
+    "Achyranthes bidentata (AB)",
+    0L,
+    1L,
+    vpc_times,
+    id_offset = 2L * n_per_arm
+  )
+)
+
+stopifnot(!anyDuplicated(events_vpc[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+We run both a stochastic population simulation (for Figures 1 and 4 and PKNCA
+validation) and a deterministic typical-value simulation using `zeroRe()` to
+verify closed-form pharmacokinetic identities directly against Table 2.
+
+```{r simulate}
+mod <- readModelDb("Kim_2014_baclofen_rat")
+
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = events_vpc,
+  keep = c("treatment")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c(
+        "Control (DW)",
+        "Oyaksungisan (OY)",
+        "Achyranthes bidentata (AB)"
+      )
+    )
+  )
+
+stopifnot(
+  !anyNA(sim_vpc$Cc),
+  !anyNA(sim_vpc$Aurine),
+  all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc)),
+  all(sim_vpc$Aurine >= -1e-6 * max(sim_vpc$Aurine))
+)
+
+# Typical-value verification against closed-form two-compartment identities
+mod_typical <- mod |> rxode2::zeroRe()
+events_typical <- dplyr::bind_rows(
+  make_cohort(1L, "Control (DW)", 0L, 0L, vpc_times, id_offset = 0L),
+  make_cohort(1L, "Oyaksungisan (OY)", 1L, 0L, vpc_times, id_offset = 1L),
+  make_cohort(
+    1L,
+    "Achyranthes bidentata (AB)",
+    0L,
+    1L,
+    vpc_times,
+    id_offset = 2L
+  )
+)
+
+sim_typical <- rxode2::rxSolve(
+  mod_typical,
+  events = events_typical,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_typical$Cc), !anyNA(sim_typical$Aurine))
+
+# Deterministic mass-balance and disposition checks (Table 2 exact values)
+f_vec <- c(
+  "Control (DW)" = 0.867,
+  "Oyaksungisan (OY)" = 0.788,
+  "Achyranthes bidentata (AB)" = 0.895
+)
+ka_vec <- c(
+  "Control (DW)" = 1.28,
+  "Oyaksungisan (OY)" = 0.523,
+  "Achyranthes bidentata (AB)" = 1.74
+)
+
+# Exact 24 h cumulative urinary excretion: Dose * F * kel_renal / (kel_renal + kel_nonrenal)
+ur_expected <- 1000 * f_vec * (0.190 / (0.839 + 0.190))
+ur_sim <- sim_typical |>
+  dplyr::filter(time == 24) |>
+  dplyr::summarise(Aurine24 = mean(Aurine), .by = treatment)
+
+for (arm in names(ur_expected)) {
+  val <- ur_sim$Aurine24[ur_sim$treatment == arm]
+  stopifnot(length(val) == 1L, abs(val / ur_expected[[arm]] - 1) < 0.005)
+}
+
+# Verify OY absorption delay reported in Discussion: absorption t1/2 1.33 h vs 0.54 h
+t_half_abs_ctrl <- log(2) / ka_vec[["Control (DW)"]]
+t_half_abs_oy <- log(2) / ka_vec[["Oyaksungisan (OY)"]]
+stopifnot(
+  abs(t_half_abs_ctrl - 0.54) < 0.01,
+  abs(t_half_abs_oy - 1.33) < 0.01
+)
+
+# Verify typical Cmax is lower and Tmax later for OY than for Control or AB
+typ_pk <- sim_typical |>
+  dplyr::summarise(
+    Cmax = max(Cc),
+    Tmax = time[which.max(Cc)],
+    .by = treatment
+  )
+stopifnot(
+  typ_pk$Cmax[typ_pk$treatment == "Oyaksungisan (OY)"] <
+    typ_pk$Cmax[typ_pk$treatment == "Control (DW)"],
+  typ_pk$Tmax[typ_pk$treatment == "Oyaksungisan (OY)"] >
+    typ_pk$Tmax[typ_pk$treatment == "Control (DW)"]
+)
+```
+
+# Replicate published figures
+
+## Figure 1: Mean plasma baclofen concentration-time profiles
+
+Figure 1 of Kim et al. (2014) compares mean (+/- SD) plasma baclofen
+concentrations over 24 h across the three pretreatment groups at the protocol
+blood sampling times.
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+fig1_df <- sim_vpc |>
+  dplyr::filter(time %in% study_times) |>
+  dplyr::summarise(
+    mean_Cc = mean(Cc),
+    sd_Cc = sd(Cc),
+    .by = c(treatment, time)
+  )
+
+ggplot2::ggplot(
+  fig1_df,
+  ggplot2::aes(x = time, y = mean_Cc, color = treatment, shape = treatment)
+) +
+  ggplot2::geom_errorbar(
+    ggplot2::aes(ymin = pmax(0, mean_Cc - sd_Cc), ymax = mean_Cc + sd_Cc),
+    width = 0.35,
+    alpha = 0.7
+  ) +
+  ggplot2::geom_line(linewidth = 0.7) +
+  ggplot2::geom_point(size = 2) +
+  ggplot2::coord_cartesian(xlim = c(0, 24), ylim = c(0, 1000)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Plasma baclofen concentration (ng/mL)",
+    color = "Pretreatment",
+    shape = "Pretreatment",
+    title = "Figure 1 -- Mean (+/- SD) plasma baclofen profiles by pretreatment",
+    caption = "Replicates Figure 1 of Kim et al. (2014) after 1 mg/kg oral baclofen."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 4: Visual predictive checks (plasma concentration and urinary excretion)
+
+Figure 4 of Kim et al. (2014) displays the 10th, 25th, 50th, 75th, and 90th
+percentile population predictions for both plasma baclofen concentration
+(ng/mL) and cumulative urinary excretion (0-24 h) across the (a) Control (DW),
+(b) Oyaksungisan (OY), and (c) *Achyranthes bidentata* (AB) pretreatment
+groups.
+
+```{r figure-4-plasma, fig.width = 8.5, fig.height = 3.8}
+vpc_plasma <- sim_vpc |>
+  dplyr::summarise(
+    q10 = stats::quantile(Cc, 0.10),
+    q25 = stats::quantile(Cc, 0.25),
+    q50 = stats::quantile(Cc, 0.50),
+    q75 = stats::quantile(Cc, 0.75),
+    q90 = stats::quantile(Cc, 0.90),
+    .by = c(treatment, time)
+  )
+
+ggplot2::ggplot(vpc_plasma, ggplot2::aes(x = time)) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = q10, ymax = q90),
+    fill = "grey80",
+    alpha = 0.6
+  ) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = q25, ymax = q75),
+    fill = "grey60",
+    alpha = 0.6
+  ) +
+  ggplot2::geom_line(ggplot2::aes(y = q50), linewidth = 0.9, color = "black") +
+  ggplot2::geom_line(ggplot2::aes(y = q10), linewidth = 0.4, color = "grey30") +
+  ggplot2::geom_line(ggplot2::aes(y = q90), linewidth = 0.4, color = "grey30") +
+  ggplot2::facet_wrap(~treatment, nrow = 1) +
+  ggplot2::coord_cartesian(xlim = c(0, 24), ylim = c(0, 1200)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Plasma baclofen concentration (ng/mL)",
+    title = "Figure 4 (top) -- Plasma concentration VPC (10th, 25th, 50th, 75th, 90th percentiles)",
+    caption = "Replicates plasma panels of Figure 4(a)-(c) of Kim et al. (2014)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-4-urine, fig.width = 8.5, fig.height = 3.8}
+vpc_urine <- sim_vpc |>
+  dplyr::summarise(
+    q10 = stats::quantile(Aurine, 0.10),
+    q25 = stats::quantile(Aurine, 0.25),
+    q50 = stats::quantile(Aurine, 0.50),
+    q75 = stats::quantile(Aurine, 0.75),
+    q90 = stats::quantile(Aurine, 0.90),
+    .by = c(treatment, time)
+  )
+
+ggplot2::ggplot(vpc_urine, ggplot2::aes(x = time)) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = q10, ymax = q90),
+    fill = "grey80",
+    alpha = 0.6
+  ) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = q25, ymax = q75),
+    fill = "grey60",
+    alpha = 0.6
+  ) +
+  ggplot2::geom_line(ggplot2::aes(y = q50), linewidth = 0.9, color = "black") +
+  ggplot2::geom_line(ggplot2::aes(y = q10), linewidth = 0.4, color = "grey30") +
+  ggplot2::geom_line(ggplot2::aes(y = q90), linewidth = 0.4, color = "grey30") +
+  ggplot2::facet_wrap(~treatment, nrow = 1) +
+  ggplot2::coord_cartesian(xlim = c(0, 24), ylim = c(0, 250)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Urinary excreted baclofen (ug/kg; matches Fig. 4 ug scale)",
+    title = "Figure 4 (bottom) -- Cumulative urinary excretion VPC (10th-90th percentiles)",
+    caption = "Replicates urinary panels of Figure 4(a)-(c) of Kim et al. (2014). See Assumptions and deviations for unit scaling."
+  ) +
+  ggplot2::theme_bw()
+```
+
+The simulated 24 h cumulative urinary excretion percentiles closely match the
+published Figure 4 VPC plateaus (~160 ug for Control, ~146 ug for OY, and
+~165 ug for AB; see Assumptions and deviations regarding the authors' unit
+scaling between weight-normalized dosing and absolute urinary amounts):
+
+```{r urine-summary-table}
+vpc_urine |>
+  dplyr::filter(time == 24) |>
+  dplyr::select(treatment, q10, q25, q50, q75, q90) |>
+  dplyr::mutate(dplyr::across(q10:q90, ~ round(.x, 1))) |>
+  dplyr::rename(
+    "Pretreatment" = treatment,
+    "10th pct" = q10,
+    "25th pct" = q25,
+    "50th pct" = q50,
+    "75th pct" = q75,
+    "90th pct" = q90
+  ) |>
+  knitr::kable(
+    caption = "Simulated 24 h cumulative urinary excretion percentiles (Aurine at 1000 ug/kg dose), reproducing Figure 4(a)-(c) of Kim et al. (2014)."
+  )
+```
+
+# PKNCA validation
+
+Noncompartmental parameters (`Cmax`, `Tmax`, `AUClast`, `AUC0-inf`, and
+terminal `t1/2`) are computed with `PKNCA` on the exact protocol blood sampling
+schedule (`0, 5/60, 0.25, 0.5, 1, 2, 4, 8, 12, 24 h`) across all 150 virtual
+rats per arm.
+
+```{r pknca}
+sim_study <- sim_vpc |>
+  dplyr::filter(time %in% study_times)
+
+stopifnot(
+  !anyNA(sim_study$Cc),
+  all(sim_study$Cc >= -1e-6 * max(sim_study$Cc))
+)
+
+sim_nca <- sim_study |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_df <- events_vpc |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c(
+        "Control (DW)",
+        "Oyaksungisan (OY)",
+        "Achyranthes bidentata (AB)"
+      )
+    )
+  )
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "ug/kg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Table 1 of Kim et al. (2014) reports mean (+/- SD) WinNonlin NCA parameters for
+Control (n = 6), OY (n = 4), and AB extract (n = 5) after 1 mg/kg oral
+baclofen.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+  "Control (DW)", 744.00, 0.67, 2042.33, 2051.75, 4.10,
+  "Oyaksungisan (OY)", 441.50, 1.25, 1899.00, 1905.79, 3.42,
+  "Achyranthes bidentata (AB)", 831.80, 0.45, 2144.54, 2152.10, 3.64
+) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c(
+        "Control (DW)",
+        "Oyaksungisan (OY)",
+        "Achyranthes bidentata (AB)"
+      )
+    )
+  )
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    tmax = "h",
+    auclast = "ng*h/mL",
+    aucinf.obs = "ng*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (Kim 2014 Table 1). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Simulated `AUClast` and `AUC0-inf` agree with Table 1 within 15% across all
+three pretreatment arms, and `Cmax` agrees within 17% for Control and AB.
+Three starred rows reflect expected structural or sampling properties of the
+published two-compartment population PK fit rather than transcription errors:
+
+1. **Terminal half-life (`t1/2`, -48% to -59%)**: The exact terminal eigenvalue
+   of the authors' Table 2 two-compartment disposition parameters
+   (`K12 = 0.803 1/h`, `K21 = 0.965 1/h`, `Kel = 0.839 1/h`,
+   `Kel,urine = 0.190 1/h`) is `beta = 0.417 1/h`, which corresponds to an
+   analytic terminal half-life of `log(2) / 0.417 = 1.66 h`. Our PKNCA
+   simulations reproduce this exact model half-life (~1.66-1.78 h). By
+   contrast, WinNonlin NCA on the raw observed rat profiles (Table 1) yielded
+   3.42-4.10 h because low-level near-LLOQ concentrations at 12-24 h (plasma
+   LLOQ 0.25 ng/mL) exhibited a shallower tail than the two-compartment
+   population model predicts.
+2. **Control `Tmax` discretization (`1.0 h` median vs `0.67 h` mean)**: On the
+   discrete protocol blood sampling schedule (`0.5, 1, 2 h`), the Control arm's
+   continuous peak lies near `0.75 h` (`Cc(0.5 h) = 590 ng/mL` vs
+   `Cc(1.0 h) = 606 ng/mL`), so the simulated cohort median `Tmax` snaps to the
+   `1.0 h` sampling time, whereas Table 1 reports the arithmetic mean of `n = 6`
+   rats (`0.67 +/- 0.26 h`, corresponding to four rats peaking at `0.5 h` and
+   two at `1.0 h`). On a dense time grid, typical-value `Tmax` is `0.75 h` for
+   Control, `1.30 h` for OY, and `0.65 h` for AB, reproducing the delayed
+   absorption in OY.
+3. **Oyaksungisan `Cmax` (~ -22% to -25% vs Table 1 arithmetic mean)**: The
+   published population model's own 50th-percentile VPC curve in Figure 4(b)
+   peaks at approximately 350 ng/mL (matching our simulated typical/median
+   ~335-346 ng/mL), whereas the arithmetic mean `Cmax` of the four observed OY
+   rats in Table 1 is 441.50 ng/mL (observed peak points ~380-505 ng/mL in
+   Figure 4(b)). Thus, the packaged model faithfully reproduces the authors'
+   published population PK fit.
+
+# Assumptions and deviations
+
+- **Residual unexplained variability (RUV) magnitudes not published**: Methods
+  Section 2.6 states that a combined additive and proportional residual error
+  model was used for baclofen concentrations, but Table 2 does not report
+  numeric residual error estimates for plasma or urine. Following library
+  conventions, `addSd`, `propSd`, `addSd_Aurine`, and `propSd_Aurine` are
+  preserved structurally and set to `fixed(0)` rather than invented.
+- **Weight-normalized dosing versus per-rat urinary amount scaling**: The
+  authors normalized dose (`1 mg/kg = 1000 ug/kg`) and central volume
+  (`Vc = 0.448 L/kg`) by body weight so that `central / Vc` yields plasma
+  concentrations directly in `ug/L = ng/mL`. In Figure 4, however, cumulative
+  urinary excretion is plotted in absolute `ug` per rat (~160 ug at 24 h for
+  280-300 g rats, corresponding to Table 1's `Fe,urine = 61-62%` of the
+  ~280-300 ug actual per-rat dose). Because those unscaled `ug` urine
+  observations were fitted alongside the `1000 ug/kg` weight-normalized dose,
+  the published `Kel,urine = 0.190 1/h` accounts for
+  `0.190 / (0.839 + 0.190) = 18.5%` of total elimination, yielding 24 h
+  cumulative `Aurine` values of `160.1`, `145.5`, and `165.3` (matching Figure
+  4(a)-(c)'s 50th percentile plateaus of ~160, ~146, and ~165 ug directly)
+  while total elimination `Kel + Kel,urine = 1.029 1/h` matches systemic
+  plasma clearance. All Table 2 parameters are implemented verbatim without
+  rescaling.
+- **Log-normal BSV on bioavailability (`F`)**: Methods Section 2.6 specifies
+  log-normal between-subject variability for every parameter. At the published
+  bioavailability estimates (78.8%-89.5%) and small BSV CVs (1.1%-7.2%),
+  simulated individual `fdepot` values remain well-behaved (rarely exceeding
+  1.0 in the extreme upper tail of the Control arm); no artificial upper clamp
+  was added beyond the authors' specification.
+- **Covariate encoding**: The three mutually exclusive pretreatment arms are
+  represented by two canonical binary concomitant-herbal indicators,
+  `CONMED_OYAKSUNGISAN` and `CONMED_ACHYRANTHES` (both 0 = distilled water
+  control), matching the authors' arm-specific `F` and `Ka` parameterization
+  and arm-specific BSV variances in Table 2.
+- **Supplementary material and errata**: The paper's supplementary PDF
+  (`doi:10.1155/2014/402126`) contains only HPLC analytical conditions,
+  standard constituent contents of OY and AB extract, and fingerprint
+  chromatograms (no PK model code or additional parameter tables). No erratum
+  or correction notice was recorded in the PMC article metadata (checked
+  2026-12-30).

@@ -18,8 +18,28 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
-    "leps_ab",
-    "lkcleave"
+    "lkcleave",
+    "lkonab",
+    "lkendoher2",
+    "lkrecher2",
+    "lkdegher2",
+    "lkonpl",
+    "lkinpl",
+    "lkoutpl",
+    "lrpcher2",
+    "ltpercell",
+    "lmwadc",
+    "lvcentral",
+    "lvperipheral",
+    "ltdist12_ab",
+    "lpdist12_ab",
+    "ltdist12_pl",
+    "lpdist12_pl",
+    "lpermeability_vascular_antibody",
+    "ldiffusivity_antibody",
+    "lpermeability_vascular_payload",
+    "ldiffusivity_payload",
+    "ltdouble"
   )
 
   compartmentData <- list(
@@ -92,7 +112,7 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
 
     # HER2 binding (association rate + KD)
     lkonab <- fixed(log(1e-4 * 3600)); label("HER2 binding association rate k_on_Ab (1/nM/h)")  # Table S2b: 1e-4 /nM/s = 0.36 /nM/h
-    lkdab  <- log(0.3); label("HER2:ADC equilibrium binding constant K_D_Ab (nM)")     # Table S2b: 0.3 nM (carried from in vitro)
+    lkd_her2_antibody  <- log(0.3); label("HER2:ADC equilibrium binding constant K_D_Ab (nM)")     # Table S2b: 0.3 nM (carried from in vitro)
 
     # HER2 receptor kinetics (from in vitro fit, carried to mouse per Table S2b header)
     lkendoher2 <- log(4.27e-5 * 3600); label("HER2 endocytosis rate constant (1/h)")  # Table S2a: 4.27e-5 /s (via S2b carry-over)
@@ -104,7 +124,7 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
 
     # Payload target binding (DM1:tubulin)
     lkonpl <- fixed(log(1e-3 * 3600)); label("Payload:target association (1/nM/h)")  # Table S2b: 1e-3 /nM/s
-    lkdpl  <- log(930); label("Payload:target K_D_PL (nM)")                             # Table S2b: 930 nM (DM1:tubulin)
+    lkd_payload_target  <- log(930); label("Payload:target K_D_PL (nM)")                             # Table S2b: 930 nM (DM1:tubulin)
 
     # Payload cellular flux (T-DM1)
     lkinpl  <- log(5.95e-5 * 3600); label("Payload influx k_in_PL (1/h)")           # Table S2b: 5.95e-5 /s (T-DM1)
@@ -120,8 +140,8 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
 
     # Molecular weights (g/mol)
     lmwadc <- fixed(log(148781)); label("Molecular weight of ADC; T-DM1 (g/mol)")       # Table S2b: 148781 (T-DM1)
-    lmwab  <- fixed(log(145167)); label("Molecular weight of naked antibody (g/mol)")   # Table S2b: 145167
-    lmwpl  <- fixed(log(1100));   label("Molecular weight of payload; DM1 (g/mol)")     # Table S2b: 1100 (Lys-MCC-DM1)
+    lmw_antibody  <- fixed(log(145167)); label("Molecular weight of naked antibody (g/mol)")   # Table S2b: 145167
+    lmw_payload  <- fixed(log(1100));   label("Molecular weight of payload; DM1 (g/mol)")     # Table S2b: 1100 (Lys-MCC-DM1)
 
     # Mouse physiological volumes and body weight
     lvcentral    <- fixed(log(1e-3));  label("Central compartment volume V_c (L)")     # Table S2b: 1e-3 L
@@ -140,30 +160,30 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     lpdist12_pl <- log(83.02); label("Payload partition coefficient P_dist12,PL (unitless)")                    # Table S2b: 83.02
 
     # Krogh cylinder / vascular tumor transport parameters
-    lpab <- log(50.34);  label("Vascular permeability of Ab/ADC P_Ab (um/day)")        # Table S2b: 50.34
-    ldab <- log(1.74e5); label("Diffusivity of Ab/ADC D_Ab (um^2/day)")                 # Table S2b: 1.74e5
-    lppl <- log(924);    label("Vascular permeability of payload P_PL (um/day)")        # Table S2b: 924
-    ldpl <- log(1.1e7);  label("Diffusivity of payload D_PL (um^2/day)")                # Table S2b: 1.1e7
+    lpermeability_vascular_antibody <- log(50.34);  label("Vascular permeability of Ab/ADC P_Ab (um/day)")        # Table S2b: 50.34
+    ldiffusivity_antibody <- log(1.74e5); label("Diffusivity of Ab/ADC D_Ab (um^2/day)")                 # Table S2b: 1.74e5
+    lpermeability_vascular_payload <- log(924);    label("Vascular permeability of payload P_PL (um/day)")        # Table S2b: 924
+    ldiffusivity_payload <- log(1.1e7);  label("Diffusivity of payload D_PL (um^2/day)")                # Table S2b: 1.1e7
 
     lr_capillary   <- fixed(log(8));    label("Capillary radius R_cap (um)")                  # Table S2b: 8 um
     lr_krogh <- fixed(log(75));   label("Krogh cylinder radius R_Krogh (um)")           # Table S2b: 75 um
-    leps_ab <- fixed(log(0.24)); label("Tumor void fraction for Ab/ADC epsilon_Ab (fraction)")    # Table S2b: 0.24
-    leps_pl <- fixed(log(0.44)); label("Tumor void fraction for payload epsilon_PL (fraction)")   # Table S2b: 0.44
+    lf_volume_available_tumor_ab <- fixed(log(0.24)); label("Tumor void fraction for Ab/ADC epsilon_Ab (fraction)")    # Table S2b: 0.24
+    lf_volume_available_tumor_pl <- fixed(log(0.44)); label("Tumor void fraction for payload epsilon_PL (fraction)")   # Table S2b: 0.44
 
     # -------------------------------------------------------------------
     # PD parameters (N87 T-DM1 default, Table S2c)
     # -------------------------------------------------------------------
-    lpsi <- fixed(log(20)); label("Growth-phase-switch parameter psi (unitless)")                 # Table S2c: 20
+    lpow_growth_switch <- fixed(log(20)); label("Growth-phase-switch parameter psi (unitless)")                 # Table S2c: 20
     lv_tumor_max <- fixed(log(5e-3)); label("Maximum tumor volume V_tumor_max (L)")     # Table S2c: 5e-3 L (assumed)
     lv_tumor_initial <- log(2e-4); label("Initial tumor volume V_tumor_i (L)")                # 200 mm^3 typical mouse xenograft start (2e-4 L = 200 mm^3)
 
     lkkill_max <- log(0.31 / 24); label("Maximum tumor kill rate kkill_max; N87+T-DM1 (1/h)")  # Table S2c N87+T-DM1: 0.31 /day = 0.01292 /h
-    ltau      <- log(0.25 * 24); label("Kill transduction delay tau; N87+T-DM1 (h)")           # Table S2c: 0.25 day = 6 hour
+    lmtt_damaged      <- log(0.25 * 24); label("Kill transduction delay tau; N87+T-DM1 (h)")           # Table S2c: 0.25 day = 6 hour
     lkc50     <- log(485); label("Kill half-max concentration kc50; N87+T-DM1 (nM)")               # Table S2c: 485 nM
     lhill    <- fixed(log(1)); label("Hill coefficient n_Hill - N87+T-DM1 (unitless)")                        # Table S2c: 1
 
     ltdouble <- log(12.37 * 24); label("Exponential tumor doubling time t_double; N87 (h)")   # Table S2c: 12.37 day = 296.88 hour
-    lklin    <- log(189.56 / 24); label("Linear tumor growth rate k_lin; N87 (mm^3/h)")        # Table S2c: 189.56 mm^3/day = 7.898 mm^3/h
+    lkgrow_linear    <- log(189.56 / 24); label("Linear tumor growth rate k_lin; N87 (mm^3/h)")        # Table S2c: 189.56 mm^3/day = 7.898 mm^3/h
 
     # -------------------------------------------------------------------
     # Residual error (placeholder - paper reports deterministic fits)
@@ -178,15 +198,15 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     kdec       <- exp(lkdec)
     DAR        <- exp(lmdar)
     konab      <- exp(lkonab)
-    kdab       <- exp(lkdab)
-    koffab     <- konab * kdab                       # k_off,Ab = k_on,Ab * K_D,Ab (Table S2a inferred)
+    kd_her2_antibody       <- exp(lkd_her2_antibody)
+    koffab     <- konab * kd_her2_antibody                       # k_off,Ab = k_on,Ab * K_D,Ab (Table S2a inferred)
     kendoher2  <- exp(lkendoher2)
     krecher2   <- exp(lkrecher2)
     kdegher2   <- exp(lkdegher2)
     kcleave    <- exp(lkcleave)
     konpl      <- exp(lkonpl)
-    kdpl       <- exp(lkdpl)
-    koffpl     <- konpl * kdpl
+    kd_payload_target       <- exp(lkd_payload_target)
+    koffpl     <- konpl * kd_payload_target
     kinpl      <- exp(lkinpl)
     koutpl     <- exp(lkoutpl)
     Pcpl       <- exp(lkp_tumor_pl)
@@ -194,8 +214,8 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     RPCher2    <- exp(lrpcher2)
     Tpercell   <- exp(ltpercell)
     MWadc      <- exp(lmwadc)
-    MWab       <- exp(lmwab)
-    MWpl       <- exp(lmwpl)
+    MWab       <- exp(lmw_antibody)
+    MWpl       <- exp(lmw_payload)
     Vcentral   <- exp(lvcentral)
     Vperi      <- exp(lvperipheral)
     BW         <- exp(lbw)
@@ -205,25 +225,25 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     Pdist12_ab <- exp(lpdist12_ab)
     tdist12_pl <- exp(ltdist12_pl)
     Pdist12_pl <- exp(lpdist12_pl)
-    Pab        <- exp(lpab)     # um/day
-    Dab        <- exp(ldab)     # um^2/day
-    Ppl        <- exp(lppl)
-    Dpl        <- exp(ldpl)
+    Pab        <- exp(lpermeability_vascular_antibody)     # um/day
+    Dab        <- exp(ldiffusivity_antibody)     # um^2/day
+    Ppl        <- exp(lpermeability_vascular_payload)
+    Dpl        <- exp(ldiffusivity_payload)
     Rcap       <- exp(lr_capillary)
     Rkrogh     <- exp(lr_krogh)
-    eps_ab     <- exp(leps_ab)
-    eps_pl     <- exp(leps_pl)
+    f_volume_available_tumor_ab     <- exp(lf_volume_available_tumor_ab)
+    f_volume_available_tumor_pl     <- exp(lf_volume_available_tumor_pl)
 
-    psi        <- exp(lpsi)
+    pow_growth_switch        <- exp(lpow_growth_switch)
     Vtumor_max <- exp(lv_tumor_max)
     Vtumor_i   <- exp(lv_tumor_initial)
 
     kkill_max <- exp(lkkill_max)
-    tau_kill <- exp(ltau)
+    tau_kill <- exp(lmtt_damaged)
     kc50     <- exp(lkc50)
     nHill    <- exp(lhill)
     tdouble  <- exp(ltdouble)
-    klin_h   <- exp(lklin)      # mm^3/h
+    klin_h   <- exp(lkgrow_linear)      # mm^3/h
 
     # -------------------------------------------------------------------
     # 2. Derived / inferred quantities (Table S2 inferred parameters)
@@ -256,10 +276,10 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     Ntot <- n1 + n2 + n3 + n4
     # Guard against Ntot=0 during warmup
     Ntot_safe <- Ntot + 1e-12
-    Vtumor <- (Ntot_safe * Vcell) / (1 - eps_pl)
-    Vext_tumor_ab <- eps_ab * Vtumor    # Volume accessible to Ab/ADC
-    Vext_tumor_pl <- eps_pl * Vtumor    # Volume accessible to payload
-    Vint_tumor    <- (1 - eps_pl) * Vtumor  # Intracellular tumor volume
+    Vtumor <- (Ntot_safe * Vcell) / (1 - f_volume_available_tumor_pl)
+    Vext_tumor_ab <- f_volume_available_tumor_ab * Vtumor    # Volume accessible to Ab/ADC
+    Vext_tumor_pl <- f_volume_available_tumor_pl * Vtumor    # Volume accessible to payload
+    Vint_tumor    <- (1 - f_volume_available_tumor_pl) * Vtumor  # Intracellular tumor volume
 
     # Krogh cylinder / surface-exchange tumor uptake rate constants
     # k_13,X = (2*P_X*Rcap/Rkrogh^2 + 6*D_X*Rcap/Vtumor^(2/3)) * Vtumor/Vcentral
@@ -273,9 +293,9 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     krogh_pl <- 2 * Ppl_h * Rcap / (Rkrogh^2) + 6 * Dpl_h * Rcap / (Vtumor_mm3^(2/3) * 1000)
 
     k13_ab <- krogh_ab * Vtumor / Vcentral
-    k31_ab <- krogh_ab / eps_ab
+    k31_ab <- krogh_ab / f_volume_available_tumor_ab
     k13_pl <- krogh_pl * Vtumor / Vcentral
-    k31_pl <- krogh_pl / eps_pl
+    k31_pl <- krogh_pl / f_volume_available_tumor_pl
 
     # -------------------------------------------------------------------
     # 3. Reactions and rate laws (Table S3c; aggregated tumor-interior form)
@@ -363,14 +383,14 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     kkill <- kkill_max * Cpl_intra^nHill / (kc50^nHill + Cpl_intra^nHill)
 
     # Simeoni-style growth rate: exp for small tumors, transitioning to linear
-    Nmax <- (1 - eps_pl) * Vtumor_max / Vcell
+    Nmax <- (1 - f_volume_available_tumor_pl) * Vtumor_max / Vcell
     # w = exp(1/psi) * log(2 * Ntot * Vcell / (tdouble * (1-eps_pl) * klin_h * 1e6)) style
     # Use the paper's inferred k_growth formulation
     growth_num <- (log(2) / tdouble) * (1 - Ntot_safe / Nmax)
-    growth_denom_arg <- log(2) * Ntot_safe * Vcell / (tdouble * (1 - eps_pl) * klin_h * 1e-6)
+    growth_denom_arg <- log(2) * Ntot_safe * Vcell / (tdouble * (1 - f_volume_available_tumor_pl) * klin_h * 1e-6)
     # Ensure positive base for the psi-th root
-    growth_denom_pos <- 1 + max(growth_denom_arg, 0)^psi
-    k_growth <- growth_num / (growth_denom_pos^(1/psi))
+    growth_denom_pos <- 1 + max(growth_denom_arg, 0)^pow_growth_switch
+    k_growth <- growth_num / (growth_denom_pos^(1/pow_growth_switch))
 
     # Cell death outflow fraction (for aggregate species leaving tumor when N4 -> death)
     death_frac <- (n4 / Ntot_safe) / tau_kill
@@ -440,7 +460,7 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     # 6. Initial conditions
     # -------------------------------------------------------------------
     # Initial tumor cells and steady-state HER2
-    N_i <- (1 - eps_pl) * Vtumor_i / Vcell
+    N_i <- (1 - f_volume_available_tumor_pl) * Vtumor_i / Vcell
     n1(0) <- N_i
     n2(0) <- 0
     n3(0) <- 0

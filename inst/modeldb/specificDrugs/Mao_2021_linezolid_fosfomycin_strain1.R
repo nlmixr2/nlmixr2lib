@@ -14,7 +14,7 @@ Mao_2021_linezolid_fosfomycin_strain1 <- function() {
   # concentration in mg/L.
   dosing <- c("central", "lzd")
 
-  paper_specific_parameters <- c("inter")
+  paper_specific_parameters <- c("inter", "lfadapt_lzd", "lkadapt_lzd", "lfadapt_fof", "lkadapt_fof")
 
   compartmentData <- list(
     central = list(analyte = "fosfomycin", units = "mg", specimen = "plasma", verified = TRUE),
@@ -136,10 +136,10 @@ Mao_2021_linezolid_fosfomycin_strain1 <- function() {
     # control stream the paper cites for Equation 5; it reduces to the single
     # drug's effect in monotherapy. The paper prints the SAME drug in each
     # bracket, which would multiply a monotherapy effect by 2^int.
-    e_tot <- e_lzd + e_fof
+    e_total <- e_lzd + e_fof
     ekill <- 0
-    if (e_tot > 0) {
-      ekill <- e_lzd * (1 + e_fof / e_tot)^inter + e_fof * (1 + e_lzd / e_tot)^inter
+    if (e_total > 0) {
+      ekill <- e_lzd * (1 + e_fof / e_total)^inter + e_fof * (1 + e_lzd / e_total)^inter
     }
 
     # ---- 6. Bacterial count (Equations 1-2) --------------------------------

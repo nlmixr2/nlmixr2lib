@@ -230,8 +230,8 @@ efficacy processes of Table 3 and (ii) reducing the naive-lymphocyte counts
 baseline; critical uses 0.8 with naive counts at 70%. The efficacy processes map
 to these rate parameters:
 
-- CD4+ / CD8+ / B-cell proliferation: `p_CD4_lnl`, `p_CD8_lnl`, `p_CD8_lnua`,
-  `p_B_lnl`, `p_B_lnua`
+- CD4+ / CD8+ / B-cell proliferation: `kgrow_CD4_lnl`, `kgrow_CD8_lnl`, `kgrow_CD8_lnua`,
+  `kgrow_B_lnl`, `kgrow_B_lnua`
 - CD8+ differentiation into CTL: `a_cd8_ctl_lnl`, `a_cd8_ctl_lnua`
 - Dendritic-cell maturation / migration: `m_idc_ln_lnl`, `m_idc_ln_lnua`
 - Virion neutralization by antibody: `e_V_IgA_l`, `e_V_IgG_l`, `e_V_IgM_l`,
@@ -241,7 +241,7 @@ to these rate parameters:
 
 ```{r severity}
 eff_params <- c(
-  "p_CD4_lnl", "p_CD8_lnl", "p_CD8_lnua", "p_B_lnl", "p_B_lnua",
+  "kgrow_CD4_lnl", "kgrow_CD8_lnl", "kgrow_CD8_lnua", "kgrow_B_lnl", "kgrow_B_lnua",
   "a_cd8_ctl_lnl", "a_cd8_ctl_lnua", "m_idc_ln_lnl", "m_idc_ln_lnua",
   "e_V_IgA_l", "e_V_IgG_l", "e_V_IgM_l", "e_V_Ig_ua",
   "e_EPi_CTL_l", "e_EPi_CTL_ua", "a_mr_ma_l"

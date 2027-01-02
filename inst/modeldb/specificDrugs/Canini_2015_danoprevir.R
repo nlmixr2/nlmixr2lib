@@ -93,7 +93,7 @@ Canini_2015_danoprevir <- function() {
     lvc   <- log(2100)
     label("Effective central-compartment volume V1/F1 (L)")    # Canini 2015 Table 2: V1  = 2100 L (IIV 90% CV, se 11); V1 redefined as V1/F1 per Methods (F1 not identifiable)
 
-    lke   <- log(1.02)
+    lkel   <- log(1.02)
     label("First-order central-compartment elimination rate ke (1/h)")  # Canini 2015 Table 2: ke  = 1.02 /h (IIV 30.3% CV, se 6.8)
 
     lk12  <- log(0.25)
@@ -110,7 +110,7 @@ Canini_2015_danoprevir <- function() {
     lkel_virus    <- log(5.28)
     label("Virion clearance rate constant c; converted to 1/h in model() (1/day)")  # Canini 2015 Table 2: c = 5.28 /day (IIV 38.4% CV, se 5.8)
 
-    ld    <- log(0.18)
+    lkdeath_infected    <- log(0.18)
     label("Infected-cell loss rate constant d; converted to 1/h in model() (1/day)")  # Canini 2015 Table 2: d = 0.18 /day (IIV 55.9% CV, se 13)
 
     lrbase <- log(5.4e5)
@@ -135,7 +135,7 @@ Canini_2015_danoprevir <- function() {
     lhill <- fixed(log(1))
     label("Hill exponent for the Emax effectiveness function; in Canini 2015 after AICc/BIC selection (unitless)")  # Canini 2015 Results, PK/VK model: 'Fitting the PK/VK model for h=1 (AICc=6097), h=2 (AICc=6123) and h=3 (AICc=6154), showed that h=1 provided the best model'.
 
-    lp    <- fixed(log(1))
+    lprod_virus    <- fixed(log(1))
     label("Virion production rate p; per infected cell per unit time; 1 as a Neumann-family scaling because Canini 2015 does not identify p separately (virions/cell/h)")
 
     # =========================================================================
@@ -145,11 +145,11 @@ Canini_2015_danoprevir <- function() {
     etaltlag ~ log(1 + 0.635^2)  # Canini 2015 Table 2: Tlag IIV = 63.5%  CV -> log(1 + 0.635^2) = 0.339
     etald1   ~ log(1 + 1.22^2)   # Canini 2015 Table 2: Tk0  IIV = 122%   CV -> log(1 + 1.22^2)  = 0.912
     etalvc   ~ log(1 + 0.90^2)   # Canini 2015 Table 2: V1   IIV = 90%    CV -> log(1 + 0.90^2)  = 0.593
-    etalke   ~ log(1 + 0.303^2)  # Canini 2015 Table 2: ke   IIV = 30.3%  CV -> log(1 + 0.303^2) = 0.0878
+    etalkel   ~ log(1 + 0.303^2)  # Canini 2015 Table 2: ke   IIV = 30.3%  CV -> log(1 + 0.303^2) = 0.0878
     etalk12  ~ log(1 + 0.794^2)  # Canini 2015 Table 2: k12  IIV = 79.4%  CV -> log(1 + 0.794^2) = 0.489
     etalk21  ~ log(1 + 0.892^2)  # Canini 2015 Table 2: k21  IIV = 89.2%  CV -> log(1 + 0.892^2) = 0.585
     etalkel_virus    ~ log(1 + 0.384^2)  # Canini 2015 Table 2: c    IIV = 38.4%  CV -> log(1 + 0.384^2) = 0.138
-    etald    ~ log(1 + 0.559^2)  # Canini 2015 Table 2: d    IIV = 55.9%  CV -> log(1 + 0.559^2) = 0.272
+    etalkdeath_infected    ~ log(1 + 0.559^2)  # Canini 2015 Table 2: d    IIV = 55.9%  CV -> log(1 + 0.559^2) = 0.272
     etalrbase ~ log(1 + 1.18^2)  # Canini 2015 Table 2: V0   IIV = 118%   CV -> log(1 + 1.18^2)  = 0.872
     etalec50 ~ log(1 + 1.52^2)   # Canini 2015 Table 2: EC50 IIV = 152%   CV -> log(1 + 1.52^2)  = 1.197
 
@@ -177,7 +177,7 @@ Canini_2015_danoprevir <- function() {
     tlag <- exp(ltlag + etaltlag)
     d1   <- exp(ld1   + etald1)
     vc   <- exp(lvc   + etalvc)
-    ke   <- exp(lke   + etalke)
+    kel   <- exp(lkel   + etalkel)
     k12i <- exp(lk12  + etalk12)
     k21i <- exp(lk21  + etalk21)
 
@@ -188,11 +188,11 @@ Canini_2015_danoprevir <- function() {
     # neutral with respect to the time axis.
     # =========================================================================
     c_indiv    <- exp(lkel_virus + etalkel_virus) / 24
-    d_indiv    <- exp(ld + etald) / 24
+    d_indiv    <- exp(lkdeath_infected + etalkdeath_infected) / 24
     v0_indiv   <- exp(lrbase + etalrbase)
     ec50_indiv <- exp(lec50 + etalec50)
     hill_indiv <- exp(lhill)
-    p_indiv    <- exp(lp)
+    p_indiv    <- exp(lprod_virus)
 
     # =========================================================================
     # 3. PK ODE system: two-compartment disposition with zero-order absorption
@@ -205,7 +205,7 @@ Canini_2015_danoprevir <- function() {
     # so rxode2 uses dur(central) = d1 to compute the constant zero-order
     # infusion rate D / d1 over duration d1 after the lag.
     # =========================================================================
-    d/dt(central)     <- -ke * central - k12i * central + k21i * peripheral1
+    d/dt(central)     <- -kel * central - k12i * central + k21i * peripheral1
     d/dt(peripheral1) <-  k12i * central - k21i * peripheral1
 
     alag(central) <- tlag

@@ -25,5 +25,10 @@ notes: 'Distinct from `fu` (fraction unbound in *plasma*, a protein-binding prop
   / `HEPFUNC_REL`, which are per-subject organ-function multipliers -- `fe` sets how
   much of the clearance each of those multipliers governs, while the covariates set
   how far that arm departs from normal. Pairs naturally with both.'
+former_names:
+- name: fr
+  now: fe
+  models: 1
+  step: one-meaning
 gloss: canonical fraction of drug excreted unchanged in urine
 section: Paper-named mechanistic parameters

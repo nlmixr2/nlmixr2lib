@@ -89,6 +89,8 @@ Choi_2011_remifentanil <- function() {
     notes = "Choi 2011 reused the blood-concentration and raw-EEG data from Noh 2006 Anesthesiology 104:921-32 [Choi 2011 ref 2]. The PK was not re-estimated in Choi 2011; per-subject individual PK estimates from the upstream Kang 2007 BJCP 64:3-13 popPK fit [Choi 2011 ref 3] were used as input data columns IV1, IK10, IK12, IK13, IK21, IK31 in the NONMEM data files (Choi 2011 Appendix 3 control streams). EEG was recorded on parietal montage P4 (right-handed cohort); TLMC and ApEn were derived from 10 s epochs and each normalised to per-subject baseline (Choi 2011 Methods 'Electroencephalographic analysis'), so the PD effect is dimensionless with baseline E0 = 1 by construction. The total observation window was up to 240 min after discontinuation of the infusion."
   )
 
+  paper_specific_parameters <- c("lk10_int")
+
   ini({
     # ====================================================================
     # PK PARAMETERS (FIXED FROM KANG 2007 BJCP TABLE 2 'Estimate' column).
@@ -109,12 +111,12 @@ Choi_2011_remifentanil <- function() {
     # Kang 2007 Table 2: theta2 = 0.3 1/min; intercept of additive form
     # k10 = theta2 - theta9 * (AGE / 100) + theta10 * BSA
 
-    e_age_k10 <- fixed(-0.0939)
+    cov_age_k10 <- fixed(-0.0939)
     label("Additive AGE-on-k10 coefficient; 1/min per unit of AGE / 100 (1/min)")
     # Kang 2007 Table 2: theta9 = 0.0939 with negative sign in additive form
     # k10 = theta2 - theta9 * (AGE / 100) + theta10 * BSA
 
-    e_bsa_k10 <- fixed(0.0491)
+    cov_bsa_k10 <- fixed(0.0491)
     label("Additive BSA-on-k10 coefficient (1/min/m^2)")
     # Kang 2007 Table 2: theta10 = 0.0491 1/min per m^2 of BSA
 
@@ -149,7 +151,7 @@ Choi_2011_remifentanil <- function() {
     label("Effect-compartment half-maximal concentration CE50 (ng/mL)")
     # Choi 2011 Table 4 effect-tolerance col: CE50 = 6.02 ng/mL, RSE 43.7%, IIV %CV 102
 
-    lct50 <- log(1.96)
+    lec50_tolerance <- log(1.96)
     label("Tolerance-compartment half-maximal concentration CT50 (ng/mL)")
     # Choi 2011 Table 4 effect-tolerance col: CT50 = 1.96 ng/mL, RSE 30.6%, IIV %CV 136
 
@@ -166,7 +168,7 @@ Choi_2011_remifentanil <- function() {
     # (Choi 2011 Results 'Pharmacodynamic modelling' confirms 'equilibration half-life
     # for the delay of effect ... in a typical person was 1.1 min').
 
-    lkt0 <- log(0.0033)
+    lke0_tolerance <- log(0.0033)
     label("Tolerance-compartment equilibration rate kt0 (1/min)")
     # Choi 2011 Table 4 effect-tolerance col: kt0 = 0.0033 1/min, RSE 45.2%, IIV %CV 133;
     # corresponding tolerance-development half-life log(2)/kt0 = 210 min = 3.5 h
@@ -179,10 +181,10 @@ Choi_2011_remifentanil <- function() {
     # (Choi 2011 Table 4 footnote and Methods 'Pharmacodynamic modelling').
     etalemax ~ log(1 + 0.273^2)   # Choi 2011 Table 4: Emax IIV %CV 27.3
     etalec50 ~ log(1 + 1.02^2)    # Choi 2011 Table 4: CE50 IIV %CV 102
-    etalct50 ~ log(1 + 1.36^2)    # Choi 2011 Table 4: CT50 IIV %CV 136
+    etalec50_tolerance ~ log(1 + 1.36^2)    # Choi 2011 Table 4: CT50 IIV %CV 136
     etalhill ~ log(1 + 0.740^2)   # Choi 2011 Table 4: gamma IIV %CV 74.0
     etalke0  ~ log(1 + 1.19^2)    # Choi 2011 Table 4: ke0  IIV %CV 119
-    etalkt0  ~ log(1 + 1.33^2)    # Choi 2011 Table 4: kt0  IIV %CV 133
+    etalke0_tolerance  ~ log(1 + 1.33^2)    # Choi 2011 Table 4: kt0  IIV %CV 133
 
     # Residual error (additive on baseline-normalised TLMC scale).
     addSd <- sqrt(0.002)
@@ -201,10 +203,10 @@ Choi_2011_remifentanil <- function() {
 
     # Kang 2007 Table 2 additive form for the elimination rate constant:
     #   k10 = theta2 - theta9 * (AGE / 100) + theta10 * BSA
-    # The covariate effects e_age_k10 / e_bsa_k10 are applied additively
+    # The covariate effects cov_age_k10 / cov_bsa_k10 are applied additively
     # (NOT in exp(...) form) because Kang 2007's published formulation is
     # additive on the linear k10 scale.
-    k10 <- exp(lk10_int) + e_age_k10 * (AGE / 100) + e_bsa_k10 * BSA
+    k10 <- exp(lk10_int) + cov_age_k10 * (AGE / 100) + cov_bsa_k10 * BSA
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     k13 <- exp(lk13)
@@ -223,10 +225,10 @@ Choi_2011_remifentanil <- function() {
     # -------------------------------------------------------------------
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50 + etalec50)
-    ct50 <- exp(lct50 + etalct50)
+    ec50_tolerance <- exp(lec50_tolerance + etalec50_tolerance)
     hill <- exp(lhill + etalhill)
     ke0  <- exp(lke0  + etalke0)
-    kt0  <- exp(lkt0  + etalkt0)
+    ke0_tolerance  <- exp(lke0_tolerance  + etalke0_tolerance)
 
     # -------------------------------------------------------------------
     # ODE system. The 3-cmt IV remifentanil PK is in rate-constant form
@@ -244,7 +246,7 @@ Choi_2011_remifentanil <- function() {
 
     Cc <- central / vc
     d/dt(effect)    <- ke0 * (Cc - effect)
-    d/dt(tolerance) <- kt0 * (Cc - tolerance)
+    d/dt(tolerance) <- ke0_tolerance * (Cc - tolerance)
 
     # -------------------------------------------------------------------
     # Observation (Choi 2011 Methods / Figure 4 caption / Appendix 3
@@ -264,7 +266,7 @@ Choi_2011_remifentanil <- function() {
     ct_gam <- tolerance_pos^hill
     tlmc <- 1 -
       emax * ce_gam / (ce_gam + ec50^hill) +
-      emax * ct_gam / (ct_gam + ct50^hill)
+      emax * ct_gam / (ct_gam + ec50_tolerance^hill)
 
     tlmc ~ add(addSd)
   })

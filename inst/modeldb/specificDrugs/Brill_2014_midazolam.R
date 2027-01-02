@@ -127,21 +127,21 @@ Brill_2014_midazolam <- function() {
     lcl     <- log(0.359);   label("Clearance (L/min)")                                              # Brill 2014 Table 2 (CL = 0.359 L/min, final)
 
     # Oral bioavailability for the non-obese reference cohort (THETA(2)).
-    # The OBES-conditional shift is captured separately as e_obes_fdepot
+    # The OBES-conditional shift is captured separately as cov_obes_fdepot
     # (= THETA(10)) and combined inside model() as fdepot * Z_F^OBES.
     lfdepot <- log(0.284);   label("Oral bioavailability in non-obese healthy volunteers (unitless)") # Brill 2014 Table 2 (F healthy volunteers = 0.284, final)
 
     # Central volume Vc for the median (127 kg) subject (THETA(3)). The
-    # additive WT-slope coefficient is captured separately as e_wt_vc
-    # (= THETA(8)) and combined inside model() as vc * (1 + e_wt_vc * (WT - 127)).
+    # additive WT-slope coefficient is captured separately as cov_wt_vc
+    # (= THETA(8)) and combined inside model() as vc * (1 + cov_wt_vc * (WT - 127)).
     lvc     <- log(44.1);    label("Central volume of distribution at WT = 127 kg (L)")              # Brill 2014 Table 2 (V_central,127kg = 44.1 L, final)
 
     # Inter-compartmental clearance to peripheral1 (THETA(4)).
     lq      <- log(1.33);    label("Inter-compartmental clearance to peripheral1 (L/min)")           # Brill 2014 Table 2 (Q = 1.33 L/min, final)
 
     # Peripheral volume Vp for the median (127 kg) subject (THETA(5)). The
-    # power WT-exponent is captured separately as e_wt_vp (= THETA(9)) and
-    # combined inside model() as vp * (WT/127)^e_wt_vp. Peripheral2 volume
+    # power WT-exponent is captured separately as cov_wt_vp (= THETA(9)) and
+    # combined inside model() as vp * (WT/127)^cov_wt_vp. Peripheral2 volume
     # was constrained equal to peripheral1 (V4 = V3 in the .docx ESM 4
     # control stream); a single lvp parameter serves both.
     lvp     <- log(139);     label("Peripheral volume of distribution at WT = 127 kg; shared by peripheral1 and peripheral2 (L)") # Brill 2014 Table 2 (V_peripheral,127kg = 139 L, final)
@@ -158,10 +158,10 @@ Brill_2014_midazolam <- function() {
     # Covariate effects (paper-named THETA(8)-THETA(11)). Linear-deviation
     # coefficient on Vc, power exponent on Vp, multiplicative shift on F
     # and Ka for the morbidly obese (OBES = 1) cohort.
-    e_wt_vc      <- 0.0105;             label("Linear-deviation coefficient of WT on central volume per kg (1/kg)")             # Brill 2014 Table 2 (Z = 0.0105, final)
-    e_wt_vp      <- 3.06;               label("Power exponent of (WT / 127) on peripheral volume (unitless)")                   # Brill 2014 Table 2 (W = 3.06, final)
-    e_obes_fdepot <- log(0.603 / 0.284); label("Log-additive ADULT OBES (BMI > 40) effect on oral bioavailability (unitless)")  # Brill 2014 Table 2 (F morbid 0.603 / F HV 0.284 = THETA(10) = 2.124)
-    e_obes_ka    <- log(0.057 / 0.13);  label("Log-additive ADULT OBES (BMI > 40) effect on transit-rate constant (unitless)")  # Brill 2014 Table 2 (Ka morbid 0.057 / Ka HV 0.130 = THETA(11) = 0.4385)
+    cov_wt_vc      <- 0.0105;             label("Linear-deviation coefficient of WT on central volume per kg (1/kg)")             # Brill 2014 Table 2 (Z = 0.0105, final)
+    cov_wt_vp      <- 3.06;               label("Power exponent of (WT / 127) on peripheral volume (unitless)")                   # Brill 2014 Table 2 (W = 3.06, final)
+    cov_obes_fdepot <- log(0.603 / 0.284); label("Log-additive ADULT OBES (BMI > 40) effect on oral bioavailability (unitless)")  # Brill 2014 Table 2 (F morbid 0.603 / F HV 0.284 = THETA(10) = 2.124)
+    cov_obes_ka    <- log(0.057 / 0.13);  label("Log-additive ADULT OBES (BMI > 40) effect on transit-rate constant (unitless)")  # Brill 2014 Table 2 (Ka morbid 0.057 / Ka HV 0.130 = THETA(11) = 0.4385)
 
     # IIV (final model). Brill 2014 Table 2 reports the IIVs as CV%.
     # Conversion to omega^2 on the log-eta scale: omega^2 = log(CV^2 + 1).
@@ -209,15 +209,15 @@ Brill_2014_midazolam <- function() {
     #   TVV3 = THETA(5) * (TBW / 127)^THETA(9);          V3 = TVV3 * exp(ETA(6))
     #   TVKA = THETA(6) * THETA(11)^OBES;    KA = TVKA * exp(ETA(4))
     # Translated to nlmixr2 log-additive form, the OBES effects on F and Ka
-    # become e_obes_fdepot = log(THETA(10)) and e_obes_ka = log(THETA(11))
+    # become cov_obes_fdepot = log(THETA(10)) and cov_obes_ka = log(THETA(11))
     # added inside the log expression.
     cl     <- exp(lcl + etalcl)
-    fdepot <- exp(lfdepot + etalfdepot + e_obes_fdepot * is_obes)
-    vc     <- exp(lvc + etalvc) * (1 + e_wt_vc * (WT - 127))
+    fdepot <- exp(lfdepot + etalfdepot + cov_obes_fdepot * is_obes)
+    vc     <- exp(lvc + etalvc) * (1 + cov_wt_vc * (WT - 127))
     q      <- exp(lq  + etalq)
-    vp     <- exp(lvp + etalvp) * (WT / 127)^e_wt_vp
+    vp     <- exp(lvp + etalvp) * (WT / 127)^cov_wt_vp
     q2     <- exp(lq2)
-    ka     <- exp(lka + etalka + e_obes_ka * is_obes)
+    ka     <- exp(lka + etalka + cov_obes_ka * is_obes)
     ktr    <- ka                                       # Brill 2014 Methods 2.5 / .docx ESM 4 `KTR = KA`
 
     # Peripheral2 shares its volume with peripheral1 (.docx ESM 4 `V4 = V3`

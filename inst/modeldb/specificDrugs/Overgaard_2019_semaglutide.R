@@ -72,10 +72,10 @@ Overgaard_2019_semaglutide <- function() {
 
     # Covariate-effect parameters per Overgaard 2019 Table 4, Methods page 653 (covariate model
     # specification), and page 654 (covariate functional forms).
-    e_wt_cl_q  <- 1.01;      label("Power exponent of body weight on CL and Q; shared (unitless)")           # Overgaard 2019 Table 4 (BW on CL/Q = 1.01)
-    e_wt_vc_vp <- 0.923;     label("Power exponent of body weight on Vc and Vp; shared (unitless)")          # Overgaard 2019 Table 4 (BW on Vc/Vp = 0.923)
-    e_diab_cl  <- 1.12;      label("T2D-vs-healthy multiplier on CL; 1.12^DIS_DIAB (unitless)")              # Overgaard 2019 Table 4 (T2D on CL = 1.12)
-    e_diab_ka  <- 0.544;     label("T2D-vs-healthy multiplier on ka; 0.544^DIS_DIAB (unitless)")             # Overgaard 2019 Table 4 (T2D on ka = 0.544)
+    cov_wt_cl_q  <- 1.01;      label("Power exponent of body weight on CL and Q; shared (unitless)")           # Overgaard 2019 Table 4 (BW on CL/Q = 1.01)
+    cov_wt_vc_vp <- 0.923;     label("Power exponent of body weight on Vc and Vp; shared (unitless)")          # Overgaard 2019 Table 4 (BW on Vc/Vp = 0.923)
+    cov_diab_cl  <- 1.12;      label("T2D-vs-healthy multiplier on CL; 1.12^DIS_DIAB (unitless)")              # Overgaard 2019 Table 4 (T2D on CL = 1.12)
+    cov_diab_ka  <- 0.544;     label("T2D-vs-healthy multiplier on ka; 0.544^DIS_DIAB (unitless)")             # Overgaard 2019 Table 4 (T2D on ka = 0.544)
 
     # IIV from Overgaard 2019 Table 4 (CV%): omega^2 = log(1 + CV^2). Single eta on absorption (ka).
     # Correlated block on (CL, Vc) with shared etas: eta_CL also drives Q, eta_V also drives Vp
@@ -91,8 +91,8 @@ Overgaard_2019_semaglutide <- function() {
 
     # Residual error: additive on log-transformed observations (Overgaard 2019 Methods page 652
     # "An additive residual error model on log-transformed concentration values was assessed to
-    # adequately describe the data"); maps to proportional in nlmixr2 linear space.
-    propSd <- 0.103; label("Proportional residual error (fraction)")                              # Overgaard 2019 Table 4 (residual error = 0.103, additive on log scale)
+    # adequately describe the data").
+    expSd <- 0.103; label("Residual SD on the log scale (unitless)")                              # Overgaard 2019 Table 4 (residual error = 0.103, additive on log scale)
   })
 
   model({
@@ -106,11 +106,11 @@ Overgaard_2019_semaglutide <- function() {
     # injection site, drug product strength) lie within the 80-125% equivalence interval and are
     # excluded from this model; see vignette Assumptions and deviations for the omitted
     # injection-site (thigh) and drug-product-strength (1, 3, 10 mg/mL) terms.
-    cl <- exp(lcl + etalcl) * (WT / 85)^e_wt_cl_q  * e_diab_cl^DIS_DIAB
-    q  <- exp(lq  + etalcl) * (WT / 85)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 85)^e_wt_vc_vp
-    vp <- exp(lvp + etalvc) * (WT / 85)^e_wt_vc_vp
-    ka <- exp(lka + etalka) * e_diab_ka^DIS_DIAB
+    cl <- exp(lcl + etalcl) * (WT / 85)^cov_wt_cl_q  * cov_diab_cl^DIS_DIAB
+    q  <- exp(lq  + etalcl) * (WT / 85)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 85)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvc) * (WT / 85)^cov_wt_vc_vp
+    ka <- exp(lka + etalka) * cov_diab_ka^DIS_DIAB
 
     # Micro-constants for the two-compartment ODE system
     kel <- cl / vc
@@ -132,7 +132,7 @@ Overgaard_2019_semaglutide <- function() {
     # mg-scale doses convert via 1 mg = 1000 / 4113.6 = 0.2431 umol = 243.1 nmol.
     Cc <- central / vc
 
-    # Additive on log scale ~ proportional in linear space
-    Cc ~ prop(propSd)
+    # Additive residual on log-transformed concentrations
+    Cc ~ lnorm(expSd)
   })
 }

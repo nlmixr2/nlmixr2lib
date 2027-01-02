@@ -76,11 +76,11 @@ below collects them in one place for review.
 | `lvc` (V1) | 17,300 mL per 70 kg | Equation 2 (p.S260); Table 1 (RSE 4.94%, CI 15,600-19,000) |
 | `lq` (Q) | 80.1 mL/min per 70 kg | Equation 3 (p.S260); Table 1 (RSE 7.12%, CI 68.9-91.3) |
 | `lvp` (V2) | 11,400 mL per 70 kg | Equation 4 (p.S260); Table 1 (RSE 4.31%, CI 10,400-12,400) |
-| `e_wt_cl_q` | 0.75 (fixed) | Equations 1 and 3; Supporting Information, "Adult Population PK Model" and "Scaling Adult Population PK Model to Children" |
-| `e_wt_vc_vp` | 1 (fixed) | Equations 2 and 4; Supporting Information (same sections) |
-| `e_plt_cl` | 0.468 | Equation 1; Table 1 "PLT on CL" (RSE 14.6%, CI 0.335-0.601) |
-| `e_sto2_cl` | -0.29 | Equation 1; Table 1 "NIRS on CL" (RSE 15.7%, CI -0.379 to -0.201) |
-| `e_il8_cl` | -0.0873 | Equation 1. Table 1 prints -0.0887 (RSE 25.9%, CI -0.134 to -0.0436) |
+| `cov_wt_cl_q` | 0.75 (fixed) | Equations 1 and 3; Supporting Information, "Adult Population PK Model" and "Scaling Adult Population PK Model to Children" |
+| `cov_wt_vc_vp` | 1 (fixed) | Equations 2 and 4; Supporting Information (same sections) |
+| `cov_plt_cl` | 0.468 | Equation 1; Table 1 "PLT on CL" (RSE 14.6%, CI 0.335-0.601) |
+| `cov_sto2_cl` | -0.29 | Equation 1; Table 1 "NIRS on CL" (RSE 15.7%, CI -0.379 to -0.201) |
+| `cov_il8_cl` | -0.0873 | Equation 1. Table 1 prints -0.0887 (RSE 25.9%, CI -0.134 to -0.0436) |
 | `etalcl` | 0.106 (variance) | Table 1 IIV on CL (RSE 14.7%, CI 0.0754-0.137, shrinkage 2.7%); Equation 1 `e^0.106` |
 | `etalvc` | 0.0688 (variance) | Table 1 IIV on V1 (RSE 31.3%, CI 0.0267-0.111, shrinkage 13.4%); Equation 2 `e^0.0688` |
 | `etalq` | 0.879 (variance) | Table 1 IIV on Q (RSE 29.5%, CI 0.371-1.39, shrinkage 14.7%); Equation 3 `e^0.879` |

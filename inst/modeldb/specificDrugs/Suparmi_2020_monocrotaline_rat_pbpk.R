@@ -35,7 +35,7 @@ Suparmi_2020_monocrotaline_rat_pbpk <- function() {
   )
   vignette <- "Suparmi_2020_monocrotaline"
 
-  paper_specific_parameters <- c("mpsi")
+  paper_specific_parameters <- c("microsomal_protein_per_g_intestine")
   units <- list(
     time = "h",
     dosing = "umol",
@@ -155,7 +155,7 @@ Suparmi_2020_monocrotaline_rat_pbpk <- function() {
     # All values are literature/in vitro inputs held constant in the PBK model.
     # =========================================================================
     qc_per_kg <- fixed(15) ; label("Cardiac output allometric coefficient (L/h/kg^0.74)") # Table 1 QC; Supplement 1 QC = 15*BW^0.74
-    e_wt_qc <- fixed(0.74) ; label("Allometric exponent on cardiac output (unitless)") # Table 1 QC units L/h/kg^0.74; Supplement 1 BW^0.74
+    cov_wt_qc <- fixed(0.74) ; label("Allometric exponent on cardiac output (unitless)") # Table 1 QC units L/h/kg^0.74; Supplement 1 BW^0.74
 
     # Tissue volume fractions of body weight (Brown et al. 1997).
     # Richly and slowly perfused tissue fractions are derived in model() via
@@ -197,12 +197,12 @@ Suparmi_2020_monocrotaline_rat_pbpk <- function() {
     vmax_liver_c <- fixed(0.06) ; label("Unscaled liver microsomal Vmax for monocrotaline depletion (nmol/min/mg)") # Table 2 Liver Vmax; Supplement 1 VmaxLM1c = 0.06
     km_liver <- fixed(9.22) ; label("Liver microsomal Km for monocrotaline depletion (umol/L)") # Supplement 1 KmLM1 = 9.22 (Table 2 rounds to 9.2)
 
-    mpsi <- fixed(20.6) ; label("Rat small-intestine microsomal protein yield (mg/g)") # Methods, Table 2 footnote a, Supplement 1 MPSi = 20.6
+    microsomal_protein_per_g_intestine <- fixed(20.6) ; label("Rat small-intestine microsomal protein yield (mg/g)") # Methods, Table 2 footnote a, Supplement 1 MPSi = 20.6
     vmax_intestine_c <- fixed(0.02) ; label("Unscaled small-intestine microsomal Vmax for monocrotaline depletion (nmol/min/mg)") # Table 2 Intestine Vmax; Supplement 1 VmaxSiM2c = 0.02
     km_intestine <- fixed(13.39) ; label("Small-intestine microsomal Km for monocrotaline depletion (umol/L)") # Supplement 1 KmSiM2 = 13.39 (Table 2 rounds to 13.4)
 
     mw <- fixed(325.36) ; label("Monocrotaline molecular weight (g/mol)") # Supplement 1 MW = 325.36
-    fub <- fixed(0.53) ; label("Fraction unbound of monocrotaline in rat serum (unitless)") # Results p. 3288 (RED assay, 0.53 +/- 0.12); Eq. 3
+    fu_serum <- fixed(0.53) ; label("Fraction unbound of monocrotaline in rat serum (unitless)") # Results p. 3288 (RED assay, 0.53 +/- 0.12); Eq. 3
 
     # Deterministic in vitro-in silico PBK model: no IIV (eta) and no residual
     # error are reported in Suparmi et al. (2020).
@@ -223,7 +223,7 @@ Suparmi_2020_monocrotaline_rat_pbpk <- function() {
     v_slowly_perfused <- fv_slowly_perfused * WT
     v_blood <- fvol_blood * WT
 
-    qc <- qc_per_kg * WT^e_wt_qc
+    qc <- qc_per_kg * WT^cov_wt_qc
     fq_intestine <- fq_rapidly_perfused_total * fvol_intestine / fvol_rapidly_perfused_total
     fq_liver <- fq_splanchnic_total - fq_intestine
     fq_rapidly_perfused <- fq_rapidly_perfused_total - fq_liver - fq_intestine
@@ -251,7 +251,7 @@ Suparmi_2020_monocrotaline_rat_pbpk <- function() {
     liver_g_per_kg <- fvol_liver * 1000
     intestine_g_per_kg <- fvol_intestine * 1000
     vmax_liver <- vmax_liver_c / 1000 * 60 * mppgl * liver_g_per_kg * WT
-    vmax_intestine <- vmax_intestine_c / 1000 * 60 * mpsi * intestine_g_per_kg * WT
+    vmax_intestine <- vmax_intestine_c / 1000 * 60 * microsomal_protein_per_g_intestine * intestine_g_per_kg * WT
 
     # -------------------------------------------------------------------------
     # 3. Tissue and venous-effluent blood concentrations (umol/L = uM)
@@ -307,9 +307,9 @@ Suparmi_2020_monocrotaline_rat_pbpk <- function() {
     Cc_ngmL <- c_blood * mw
     Cliver <- c_liver
     Cliver_venous <- cv_liver
-    Cu_blood <- c_blood * fub
-    Cu_liver <- c_liver * fub
-    Cu_liver_venous <- cv_liver * fub
+    c_blood_unbound <- c_blood * fu_serum
+    c_liver_unbound <- c_liver * fu_serum
+    c_liver_venous_unbound <- cv_liver * fu_serum
     Amass <- depot + a_gut + a_liver + a_slowly_perfused +
       a_rapidly_perfused + a_fat + a_blood + a_metabolized
   })

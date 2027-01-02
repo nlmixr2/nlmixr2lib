@@ -1,0 +1,17 @@
+names:
+- infectious
+role: Actively infectious (symptomatic-case) population pool in a compartmental SIR-type
+  epidemic model, fed from `susceptible` at rate `kin * susceptible` and cleared first-order
+  into the removed/immune pool at rate `kout * infectious`. Its single-output observation
+  alias is `Cinfectious`.
+source_aliases:
+- alias: B
+  note: '`B` (SIP CPS, symptomatic influenza population cases per sentinel) -- used
+    in `Otani_2022_influenza.R` (Figure 1, Table 1, Supplementary Material 1).'
+  from: bullet
+example_models: Otani_2022_influenza.R
+notes: Ratified by the maintainers 2026-12-07. Distinct from `infected`, which denotes
+  productively infected host cells in within-host target-cell-limited viral-dynamics
+  models.
+gloss: canonical epidemic infectious population pool
+section: Epidemic population (SIR) states

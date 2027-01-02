@@ -117,9 +117,9 @@ Lin_2026_ciprofol <- function() {
     # (S2B 'Older vs middle-aged at Ce=1.10': -1.164) and the slope shift per
     # 0.05 ug/mL is 21.7703 * 0.05 = 1.089 (S2B 'Age cohort x Ce': 1.089).
     probite0 <- -7.3461; label("Probit of the probability of no cardiovascular response to intubation at CEFFECT = 0, ages 45-64 (unitless)") # Figure 3 legend, middle-aged cohort intercept -7.3461; Table S6A model 1 alpha = -7.3461
-    e_ceffect_probit <- 7.4108; label("Probit slope per 1 ug/mL of pump-predicted ciprofol effect-site target concentration, ages 45-64 (mL/ug)") # Figure 3 legend, middle-aged cohort slope 7.4108; Table S6A model 1 beta = 7.4107
-    e_age_ge65_probite0 <- -25.1115; label("Shift in the probit intercept for ages 65-79 versus 45-64 (unitless)") # Figure 3 legend: -32.4576 - (-7.3461); Table S6A model 7 alpha = -32.4576
-    e_age_ge65_ceffect_probit <- 21.7703; label("Shift in the probit slope for ages 65-79 versus 45-64 (mL/ug)") # Figure 3 legend: 29.1811 - 7.4108; Table S6A model 7 beta = 29.1811
+    cov_ceffect_probit <- 7.4108; label("Probit slope per 1 ug/mL of pump-predicted ciprofol effect-site target concentration, ages 45-64 (mL/ug)") # Figure 3 legend, middle-aged cohort slope 7.4108; Table S6A model 1 beta = 7.4107
+    cov_age_ge65_probite0 <- -25.1115; label("Shift in the probit intercept for ages 65-79 versus 45-64 (unitless)") # Figure 3 legend: -32.4576 - (-7.3461); Table S6A model 7 alpha = -32.4576
+    cov_age_ge65_ceffect_probit <- 21.7703; label("Shift in the probit slope for ages 65-79 versus 45-64 (mL/ug)") # Figure 3 legend: 29.1811 - 7.4108; Table S6A model 7 beta = 29.1811
 
     # The source fitted a Bernoulli likelihood with no random effects. This
     # additive SD only gives rxode2 an error model to attach to the
@@ -130,8 +130,8 @@ Lin_2026_ciprofol <- function() {
   model({
     # Probit linear predictor on the uncentred pump-predicted effect-site
     # target (ug/mL), with the older-cohort intercept and slope shifts.
-    probit_no_cvresp_intubation <- probite0 + e_age_ge65_probite0 * AGE_GE65 +
-      (e_ceffect_probit + e_age_ge65_ceffect_probit * AGE_GE65) * CEFFECT
+    probit_no_cvresp_intubation <- probite0 + cov_age_ge65_probite0 * AGE_GE65 +
+      (cov_ceffect_probit + cov_age_ge65_ceffect_probit * AGE_GE65) * CEFFECT
 
     # Phi(x): the standard normal cumulative distribution function.
     prob_no_cvresp_intubation <- pnorm(probit_no_cvresp_intubation)

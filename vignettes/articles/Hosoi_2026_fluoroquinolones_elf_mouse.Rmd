@@ -43,8 +43,8 @@ and ELF data were fitted separately and each has its own Imax fit:
 | Lascufloxacin (LSFX) | `Hosoi_2026_lascufloxacin_plasma_mouse` | `Hosoi_2026_lascufloxacin_elf_mouse` |
 
 Each model carries the PK, the MIC of the study strain, a 24 h AUC accumulator
-(`fauc_0_24` of free plasma drug, or `auc_elf_0_24` of total ELF drug), the
-index (`fauc_mic` or `auc_mic`) and the Imax output `dlog10cfu`, the change in
+(`auc_0_24_unbound` of free plasma drug, or `auc_elf_0_24` of total ELF drug), the
+index (`aucmic_unbound` or `auc_mic`) and the Imax output `dlog10cfu`, the change in
 lung burden in log10 CFU/lung over the 24 h treatment window.
 
 # Population
@@ -120,10 +120,10 @@ solve_model <- function(drug, matrix, doses, times) {
     }
   )
   conc <- if (matrix == "plasma") s$Cc else s$Celf
-  index <- if (matrix == "plasma") s$fauc_mic else s$auc_mic
+  index <- if (matrix == "plasma") s$aucmic_unbound else s$auc_mic
   data.frame(
     drug = drug, matrix = matrix, id = s$id, dose = doses[s$id], time = s$time,
-    conc = conc, free = if (matrix == "plasma") s$Cu else s$Celf,
+    conc = conc, free = if (matrix == "plasma") s$Cc_unbound else s$Celf,
     index = index, dlog10cfu = s$dlog10cfu
   )
 }
@@ -470,7 +470,7 @@ packaged model.
   the index of a late dose was AUC0-24 or AUC0-inf; for these short half-lives
   (0.8-3.7 h) the difference is small.
 - **Free plasma, total ELF.** The plasma models predict total concentrations
-  (`Cc`), and `Cu = fu * Cc` drives `fauc_0_24`, as the paper's index is
+  (`Cc`), and `Cu = fu * Cc` drives `auc_0_24_unbound`, as the paper's index is
   fAUC/MIC. The ELF index is AUC/MIC of the urea-corrected ELF concentration
   with no unbound-fraction correction, as in the paper.
 - **Separate plasma and ELF models.** The ELF data were fitted on their own

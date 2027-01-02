@@ -151,6 +151,8 @@ Wegler_2021_rosuvastatin_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ratio_oatp1b1_activity_variant_wild_type")
+
   ini({
     # Oral absorption (Table S2)
     lka <- fixed(log(0.244))
@@ -183,16 +185,16 @@ Wegler_2021_rosuvastatin_pbpk <- function() {
     label("NTCP Km in HEK293 cells (uM)") # Figure 3e Km 192; Table S3
 
     # Transporter protein concentration in the transfected cells (E_cell, Eq. 3)
-    e_cell_oatp1b1 <- fixed(1.3)
+    cov_cell_oatp1b1 <- fixed(1.3)
     label("OATP1B1 protein concentration in the transfected cells, per mg cell protein (pmol/mg)") # Figure 3e 1.3
-    e_cell_oatp1b3 <- fixed(1.1)
+    cov_cell_oatp1b3 <- fixed(1.1)
     label("OATP1B3 protein concentration in the transfected cells, per mg cell protein (pmol/mg)") # Figure 3e 1.1
-    e_cell_oatp2b1 <- fixed(6.2)
+    cov_cell_oatp2b1 <- fixed(6.2)
     label("OATP2B1 protein concentration in the transfected cells, per mg cell protein (pmol/mg)") # Figure 3e 6.2
-    e_cell_ntcp <- fixed(0.9)
+    cov_cell_ntcp <- fixed(0.9)
     label("NTCP protein concentration in the transfected cells, per mg cell protein (pmol/mg)") # Figure 3e 0.9
 
-    ra_oatp1b1_mt <- fixed(0.1)
+    ratio_oatp1b1_activity_variant_wild_type <- fixed(0.1)
     label("OATP1B1 activity of the c.521C variant relative to wild type (unitless)") # Results: 521C uptake 10% of 521T (Ho 2006), applied in model 3
 
     # Passive diffusion and hepatic clearances (Table S2)
@@ -226,11 +228,11 @@ Wegler_2021_rosuvastatin_pbpk <- function() {
     # Transporter-mediated uptake clearance, uL/min/g liver (Eqs. 2-3)
     carrier_521c <- SNP_SLCO1B1_RS4149056_HET + SNP_SLCO1B1_RS4149056_HOM
     act_oatp1b1 <- 1
-    if (carrier_521c > 0) act_oatp1b1 <- ra_oatp1b1_mt
-    cl_up_oatp1b1 <- exp(lvmax_oatp1b1) / exp(lkm_oatp1b1) * act_oatp1b1 * LIVER_OATP1B1_ABUNDANCE / e_cell_oatp1b1
-    cl_up_oatp1b3 <- exp(lvmax_oatp1b3) / exp(lkm_oatp1b3) * LIVER_OATP1B3_ABUNDANCE / e_cell_oatp1b3
-    cl_up_oatp2b1 <- exp(lvmax_oatp2b1) / exp(lkm_oatp2b1) * LIVER_OATP2B1_ABUNDANCE / e_cell_oatp2b1
-    cl_up_ntcp <- exp(lvmax_ntcp) / exp(lkm_ntcp) * LIVER_NTCP_ABUNDANCE / e_cell_ntcp
+    if (carrier_521c > 0) act_oatp1b1 <- ratio_oatp1b1_activity_variant_wild_type
+    cl_up_oatp1b1 <- exp(lvmax_oatp1b1) / exp(lkm_oatp1b1) * act_oatp1b1 * LIVER_OATP1B1_ABUNDANCE / cov_cell_oatp1b1
+    cl_up_oatp1b3 <- exp(lvmax_oatp1b3) / exp(lkm_oatp1b3) * LIVER_OATP1B3_ABUNDANCE / cov_cell_oatp1b3
+    cl_up_oatp2b1 <- exp(lvmax_oatp2b1) / exp(lkm_oatp2b1) * LIVER_OATP2B1_ABUNDANCE / cov_cell_oatp2b1
+    cl_up_ntcp <- exp(lvmax_ntcp) / exp(lkm_ntcp) * LIVER_NTCP_ABUNDANCE / cov_cell_ntcp
     cl_uptake_g <- (cl_up_oatp1b1 + cl_up_oatp1b3 + cl_up_oatp2b1 + cl_up_ntcp) * homppgl
 
     # Whole-liver clearances, L/h

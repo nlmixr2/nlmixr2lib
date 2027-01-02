@@ -284,21 +284,21 @@ Bhagunde_2019_imipenem <- function() {
     # constants are confirmed against the final-model control stream
     # (Supplementary Material S2): (CRCL/109) and (WT/76).
     # =========================================================================
-    e_crcl_cl <- 0.46
+    cov_crcl_cl <- 0.46
     label("Power exponent of (CRCL / 109) on CL (unitless)") # Table 4, imipenem 'Covariates on CL / CrCL (power)': 0.46 (RSE 8.1%); 95% CI 0.39-0.53; bootstrap 0.46, 95% CI 0.38-0.53
-    e_wt_cl <- 0.33
+    cov_wt_cl <- 0.33
     label("Power exponent of (WT / 76) on CL (unitless)") # Table 4, imipenem 'Covariates on CL / WT (power)': 0.33 (RSE 30.5%); 95% CI 0.13-0.53; bootstrap 0.34, 95% CI 0.13-0.55
-    e_wt_vc <- 0.74
+    cov_wt_vc <- 0.74
     label("Power exponent of (WT / 76) on V1 (unitless)") # Table 4, imipenem 'Covariates on V1 WT (power)': 0.74 (RSE 19.1%); 95% CI 0.46-1.01; bootstrap 0.76, 95% CI 0.42-1.07
 
     # The 'Healthy' row is the linear proportional shift applied to V1 when
-    # DIS_HEALTHY = 1, i.e. V1_healthy = V1_patient * (1 + e_healthy_vc).
+    # DIS_HEALTHY = 1, i.e. V1_healthy = V1_patient * (1 + cov_healthy_vc).
     # The printed 95% CI reads '-0.34 to 0.23' in the Table 4 body; the upper
     # bound is a lost minus sign. RSE 9.5% on an estimate of -0.29 gives a
     # standard error of 0.0276 and a Wald interval of -0.34 to -0.24, and a
     # CI spanning zero would contradict the parameter's retention through
     # backward deletion at P < 0.001 (dMVOF -56.10).
-    e_healthy_vc <- -0.29
+    cov_healthy_vc <- -0.29
     label("Linear proportional effect of healthy-volunteer status on V1 (unitless)") # Table 4, imipenem 'Healthy' row: -0.29 (RSE 9.5%); 95% CI -0.34 to -0.23; bootstrap -0.28, 95% CI -0.34 to -0.23
 
     # =========================================================================
@@ -362,8 +362,8 @@ Bhagunde_2019_imipenem <- function() {
     #    WT in kg. DIS_HEALTHY is 1 for a healthy volunteer and 0 for a
     #    patient, so the typical values above are patient values.
     # -----------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (CRCL / 109)^e_crcl_cl * (WT / 76)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 76)^e_wt_vc * (1 + e_healthy_vc * DIS_HEALTHY)
+    cl <- exp(lcl + etalcl) * (CRCL / 109)^cov_crcl_cl * (WT / 76)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 76)^cov_wt_vc * (1 + cov_healthy_vc * DIS_HEALTHY)
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
 

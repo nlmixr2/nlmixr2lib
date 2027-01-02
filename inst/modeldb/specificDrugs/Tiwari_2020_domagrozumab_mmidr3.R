@@ -20,7 +20,7 @@ Tiwari_2020_domagrozumab_mmidr3 <- function() {
     depot = list(analyte = "domagrozumab", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "domagrozumab", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "domagrozumab", units = "mg", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "myostatin (total: free + domagrozumab-bound)",
       units = "nmol/L",
       specimen = "serum",
@@ -115,11 +115,11 @@ Tiwari_2020_domagrozumab_mmidr3 <- function() {
     # solver-noise negative value is NaN.
     cpos <- max(Cc_nM, 0)
     stim <- smax * cpos^hill / (sc50^hill + cpos^hill)
-    d/dt(total_target) <- ksyn * (1 + stim) - kdeg * total_target
-    total_target(0) <- rbase
+    d/dt(target_total) <- ksyn * (1 + stim) - kdeg * target_total
+    target_total(0) <- rbase
 
     Cc <- Cc_nM
-    Myo <- total_target
+    Myo <- target_total
     Cc ~ lnorm(expSd)
     Myo ~ prop(propSd_Myo)
   })

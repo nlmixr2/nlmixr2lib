@@ -68,6 +68,8 @@ Bartelink_2022_erlotinib_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("fperf_tumor")
+
   ini({
     # All parameters are fixed: the paper predicts tissue distribution
     # bottom-up from literature inputs and estimates nothing (Methods 4.4).

@@ -34,7 +34,7 @@ antibiotic treatment failure and post-treatment chronic relapse:
    bactericidal antibiotic model (Supplementary Text S3, Eqs. S1--S12; main
    text Figures 2--5 and Supplementary Figures S1--S5, S7--S13). Also supports
    antimicrobial peptide (AMP) pharmacodynamics via parameter override
-   (`psi_min = -50`, `hill = 5`; Supplementary Figure S13).
+   (`kgrow_net_min = -50`, `hill = 5`; Supplementary Figure S13).
 2. **`Witzany_2022_antibiotic_bacteriostatic_qsp`** -- 12-bacterial-state
    bacteriostatic antibiotic model in which drug exposure arrests replication
    (and growth-coupled mutation) while host immune clearance (`k_immune = 0.1
@@ -103,22 +103,22 @@ The table below summarizes all parameters and equations alongside their units.
 | `mic_s` | `MIC` | `1` | `unitless` (`xMIC`) | Both | Table S2 (`MIC = 1`); `main.R` line 34 |
 | `mic_r` | `MICR` | `10` | `unitless` (`xMIC`) | Both | Table S2 (`MICR = 10`); `main.R` line 186 |
 | `lbmax` (`bmax`) | `K` | `log(1e12)` (`1e12`) | `CFU` | Both | Table S2 (`K = 10^12 CFU`); `main.R` line 35 |
-| `b0` | `B0` | `1e9` | `CFU` | Both | Main text p. 3 (`1 x 10^9 CFU`); `main.R` line 42 |
-| `psi_max` | `psi_max` | `1` | `1/h` | Both | Table S2 (`1 h^-1`); `main.R` line 37 |
-| `psi_min` | `psi_min` | `-5` / `-0.01` (`-50` AMP) | `1/h` | Bactericidal / Bacteriostatic | Table S2; `main.R` lines 36, 714 |
+| `rbase_bacteria_wildtype` | `B0` | `1e9` | `CFU` | Both | Main text p. 3 (`1 x 10^9 CFU`); `main.R` line 42 |
+| `kgrow_net_max` | `kgrow_net_max` | `1` | `1/h` | Both | Table S2 (`1 h^-1`); `main.R` line 37 |
+| `kgrow_net_min` | `kgrow_net_min` | `-5` / `-0.01` (`-50` AMP) | `1/h` | Bactericidal / Bacteriostatic | Table S2; `main.R` lines 36, 714 |
 | `hill` | `kappa` | `1.5` (`5` AMP) | `unitless` | Both | Table S2; `main.R` line 38 |
 | `c_res` | `cR` | `0.1` | `fraction` | Both | Table S2 (`0.1`); `main.R` line 39 |
 | `c_mut` | `cM` | `0.02869152` | `fraction` | Both | `main.R` line 40 (Table S2 rounded `0.029`; Text S2) |
 | `kdeath` | `d` | `0.01` | `1/h` | Both | Table S2 (`0.01 h^-1`); `main.R` line 41 |
 | `k_immune` | `beta` | `0.1` | `1/h` | Bacteriostatic | Table S2 (`0.1 h^-1`); Text S4; `main.R` line 45 |
-| `mu_res` | `muR` | `1e-6` | `unitless` | Both | Table S2 (`10^-6`); `main.R` line 48 |
-| `mu_hp` | `muP` | `1e-5` | `unitless` | Both | Table S2 (`10 * muR`); `main.R` line 52 |
-| `mu_hm` | `muM` | `1e-5` | `unitless` | Both | Table S2 (`10 * muR`); `main.R` line 51 |
+| `f_mutation_res` | `muR` | `1e-6` | `unitless` | Both | Table S2 (`10^-6`); `main.R` line 48 |
+| `f_mutation_hp` | `muP` | `1e-5` | `unitless` | Both | Table S2 (`10 * muR`); `main.R` line 52 |
+| `f_mutation_hm` | `muM` | `1e-5` | `unitless` | Both | Table S2 (`10 * muR`); `main.R` line 51 |
 | `h_mut` | `h_mu` | `230` | `unitless` | Both | Table S2 (`230`); `main.R` line 50 |
 | `k_growing_persister` | `sF` | `1.2e-6` | `1/h` | Both | Table S2 (`1.2 x 10^-6 h^-1`); `main.R` line 57 |
 | `k_persister_growing` | `sB` | `0.1` | `1/h` | Both | Table S2 (`0.1 h^-1`); `main.R` line 58 |
-| `h_f` | `hF` | `833.3333` | `unitless` | Both | `main.R` line 59 (Table S2 rounded `833.3`) |
-| `h_b` | `hB` | `1e-3` | `unitless` | Both | Table S2 (`10^-3`); `main.R` line 60 |
+| `sf_k_growing_persister_high_persister` | `hF` | `833.3333` | `unitless` | Both | `main.R` line 59 (Table S2 rounded `833.3`) |
+| `sf_k_persister_growing_high_persister` | `hB` | `1e-3` | `unitless` | Both | Table S2 (`10^-3`); `main.R` line 60 |
 | `d/dt(central)` | Eq. 2.1 | `-kel * central` | `xMIC/h` | Both | Main text Eq. 2.1, p. 4 |
 | `e_n`, `e_r`, `e_m`, `e_mr` | Eq. 2.3 | Hill PD functions | `1/h` | Both | Main text Eqs. 2.2--2.3, p. 4; Text S4, S6 |
 | `d/dt(bact_*)` (12 states) | Eqs. S1--S12 | Growth, mutation, kill/clearance, switching | `CFU/h` | Both | Supplementary Text S3 Eqs. S1--S12; Text S4; `main.R` |
@@ -131,10 +131,10 @@ Every term on the right-hand side of the ODE system has consistent dimensions:
   `xMIC/h`, matching `d/dt(central)`.
 * **Dimensionless ratios**: `cc_pos / mic_s` and `cc_pos / mic_r` are
   `xMIC / xMIC = unitless`; raising to `hill` (`unitless`) is dimensionless;
-  `psi_min / psi_max_x` is `(1/h) / (1/h) = unitless`; `cap_frac = cfu_total /
+  `kgrow_net_min / psi_max_x` is `(1/h) / (1/h) = unitless`; `cap_frac = cfu_total /
   bmax` is `CFU / CFU = unitless`; mutation fractions `mu_*` and costs `c_*`
   are dimensionless.
-* **Pharmacodynamic rate `e_x`**: `(psi_max_x - psi_min)` (`1/h`) multiplied by
+* **Pharmacodynamic rate `e_x`**: `(psi_max_x - kgrow_net_min)` (`1/h`) multiplied by
   a dimensionless ratio yields `1/h`.
 * **Bacterial compartments `bact_*`**: every coefficient multiplying a state
   (`CFU`) -- replication `psi_max_x`, natural death `kdeath`, kill `e_x`,
@@ -253,7 +253,7 @@ ev_zero <- rxode2::et(amt = 0, cmt = "central", time = 0) |>
 
 s_low <- rxode2::rxSolve(ui_cid, events = ev_zero, rtol = 1e-10, atol = 1e-12) |>
   as.data.frame()
-ui_cid_high <- ui_cid |> rxode2::ini(b0 = 2e12)
+ui_cid_high <- ui_cid |> rxode2::ini(rbase_bacteria_wildtype = 2e12)
 s_high <- rxode2::rxSolve(ui_cid_high, events = ev_zero, rtol = 1e-10, atol = 1e-12) |>
   as.data.frame()
 
@@ -354,9 +354,9 @@ make_daily_ev <- function(amax, n_days = 8L, by = 1) {
 ev_10 <- make_daily_ev(10, n_days = 8L, by = 1)
 
 submodels <- list(
-  "a) N" = ui_cid |> rxode2::ini(mu_hp = 0, mu_hm = 0),
-  "b) N + P" = ui_cid |> rxode2::ini(mu_hm = 0),
-  "c) N + M" = ui_cid |> rxode2::ini(mu_hp = 0),
+  "a) N" = ui_cid |> rxode2::ini(f_mutation_hp = 0, f_mutation_hm = 0),
+  "b) N + P" = ui_cid |> rxode2::ini(f_mutation_hm = 0),
+  "c) N + M" = ui_cid |> rxode2::ini(f_mutation_hp = 0),
   "d) N + P + M + U" = ui_cid
 )
 
@@ -434,14 +434,14 @@ the period-averaged net growth rate.
 
 ```{r figure-4, fig.height = 5}
 # Closed-form period-averaged net growth rate (Supplementary Text S6)
-avg_psi <- function(amax, psi_max_g, mic_g, psi_min = -5, kappa = 1.5,
+avg_psi <- function(amax, psi_max_g, mic_g, kgrow_net_min = -5, kappa = 1.5,
                     k = 0.1, tau = 24, d = 0.01) {
   if (amax <= 0) return(psi_max_g - d)
   term1 <- (psi_max_g - d) * tau
   c_peak <- (amax / mic_g)^kappa
   c_trough <- (amax * exp(-k * tau) / mic_g)^kappa
-  num <- log(psi_max_g * c_peak - psi_min) - log(psi_max_g * c_trough - psi_min)
-  (term1 + (psi_min - psi_max_g) / (k * kappa) * num) / tau
+  num <- log(psi_max_g * c_peak - kgrow_net_min) - log(psi_max_g * c_trough - kgrow_net_min)
+  (term1 + (kgrow_net_min - psi_max_g) / (k * kappa) * num) / tau
 }
 
 # Dominant eigenvalue of growing/persister pair (Supplementary Text S5)
@@ -616,15 +616,15 @@ alternative antimicrobial mechanisms:
 
 1. **Bacteriostatic antibiotics** (`Witzany_2022_antibiotic_bacteriostatic_qsp`,
    Supplementary Text S4 and Figure S6): antibiotic arrests growth and
-   growth-coupled mutation (`psi_min = -0.01 1/h`) while immune clearance
+   growth-coupled mutation (`kgrow_net_min = -0.01 1/h`) while immune clearance
    (`k_immune = 0.1 1/h`) removes non-persister cells over 12 days (`tmax = 288 h`).
 2. **Antimicrobial peptides (AMPs)** (Supplementary Table S2 and Figure S13):
-   same bactericidal ODEs with faster maximal killing (`psi_min = -50 1/h`) and
+   same bactericidal ODEs with faster maximal killing (`kgrow_net_min = -50 1/h`) and
    a steeper Hill slope (`hill = 5`), narrowing the resistance window and
    reducing high-persister emergence ~100-fold.
 
 ```{r figure-s6-s13}
-ui_amp <- ui_cid |> rxode2::ini(psi_min = -50, hill = 5)
+ui_amp <- ui_cid |> rxode2::ini(kgrow_net_min = -50, hill = 5)
 
 concs_cmp <- c(1, 2, 5, 10, 15, 20, 25, 30, 40)
 
@@ -720,30 +720,30 @@ stopifnot(
   replacement (`evid = 5`, `amt = Amax`) reproduces the script's non-accumulating
   profile. Both produce the same concentration regimes and high-persister
   crossover near `2.5 x MICR`.
-* **Parameter precision (`c_mut` and `h_f`)**: Supplementary Table S2 prints
+* **Parameter precision (`c_mut` and `sf_k_growing_persister_high_persister`)**: Supplementary Table S2 prints
   rounded values (`cM = 0.029`, `hF = 833.3`), whereas the authors' R script
   uses `c_M = 0.02869152` (exact mean of the two *P. aeruginosa* mutator strains
   in Text S2) and `h_F = 833.3333` (`1e-3 / 1.2e-6`). The packaged models use
   the higher-precision values from the authors' code.
 * **Initial persister equilibrium (`calculate_y()`)**: In
   `mutator_persister_evolution_main.R`, `calculate_y()` omits the factor `1/2`
-  in `lambda_plus = psi_max - k_growing_persister - k_persister_growing + sqrt(...)`, yielding `Np(0) ~= 571.4
+  in `lambda_plus = kgrow_net_max - k_growing_persister - k_persister_growing + sqrt(...)`, yielding `Np(0) ~= 571.4
   CFU` (rounded up to `572 CFU`) instead of `1091 CFU` from the exact dominant
   eigenvalue of the Balaban two-state matrix. Main text p. 5 reports the
   resulting value ("approximately `5 x 10^2 CFU`"). The packaged models follow
   the authors' published `calculate_y()` formula so initial conditions reproduce
   the published simulations.
 * **Denominator parentheses in `eM` in the authors' R script**: In
-  `mutator_persister_evolution_main.R`, `eM` writes `psimin / psimax * (1 - c_M)`
-  without parentheses around `psimax * (1 - c_M)` (and omits `- d` in the
+  `mutator_persister_evolution_main.R`, `eM` writes `kgrow_net_min / kgrow_net_max * (1 - c_M)`
+  without parentheses around `kgrow_net_max * (1 - c_M)` (and omits `- d` in the
   bacteriostatic denominator), unlike `eR` and `eM_R` in the same script and
   unlike Main Text Eq. (2.3) and Supplementary Text S6. The packaged models use
-  the mathematically consistent denominator `psi_min / (psi_max * (1 - c_mut))`
-  (and `psi_min / (psi_max * (1 - c_mut) - kdeath)` in the bacteriostatic model)
+  the mathematically consistent denominator `kgrow_net_min / (kgrow_net_max * (1 - c_mut))`
+  (and `kgrow_net_min / (kgrow_net_max * (1 - c_mut) - kdeath)` in the bacteriostatic model)
   so that `psi(A = MIC) = 0` holds identically for all genotypes as stated on
   main text p. 4.
 * **Typographical `+` in Supplementary Eq. S12**: Supplementary Text S3 Eq. S12
-  prints `psi_max + (1 - c_R)(1 - c_M)` in place of `psi_max * (1 - c_R)(1 -
+  prints `kgrow_net_max + (1 - c_R)(1 - c_M)` in place of `psi_max * (1 - c_R)(1 -
   c_M)`. The packaged models follow the multiplicative form in Main Text p. 3
   and `mutator_persister_evolution_main.R`.
 * **Non-negative concentration guard**: Both models compute `cc_pos <- max(Cc,

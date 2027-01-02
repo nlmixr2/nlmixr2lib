@@ -1,0 +1,10 @@
+names:
+- loss
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: loss.'
+example_models:
+- Almquist_2022_anifrolumab.R
+- Angeli_2016_iron_hepcidin.R
+- Benzine_2017_elbasvir_sofosbuvir_compound23_h77d_qsp.R
+gloss: process word
+section: Processes

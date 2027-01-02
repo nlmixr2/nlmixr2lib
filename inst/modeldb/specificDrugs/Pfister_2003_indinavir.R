@@ -43,7 +43,7 @@ Pfister_2003_indinavir <- function() {
     lclint <- log(123); label("Intrinsic hepatic clearance CLint, equal to CL/F (L/h)") # Table 2, IDV 'CL/F (liters/h)' 123 (17% SE); CL/F = CLint when Fgut = 1 (Methods p. 132)
     lvc <- log(101); label("Volume of distribution V (L)") # Table 2, IDV 'V/F (liters)' 101 (24% SE), read as the estimated V of the well-stirred model (see vignette Errata)
     ltlag <- log(0.54); label("Absorption lag time (h)") # Table 2, IDV 'tlag (h)' 0.54 (no SE printed)
-    fq <- fixed(50); label("Hepatic plasma flow Q (L/h)") # Methods p. 132: 'Q was equal to 50 liters/h'
+    q_liver <- fixed(50); label("Hepatic plasma flow Q (L/h)") # Methods p. 132: 'Q was equal to 50 liters/h'
     egut <- fixed(0); label("Gut-wall extraction ratio, 1 - Fgut (fraction)") # Methods p. 132: 'Fgut was arbitrarily fixed to unity'
 
     etalka ~ 1.123 # Table 2, IDV 'CVKa (%)' 144: log(1 + 1.44^2)
@@ -61,8 +61,8 @@ Pfister_2003_indinavir <- function() {
     tlag <- exp(ltlag)
 
     # Well-stirred liver (Methods p. 132)
-    cl <- fq * clint / (fq + clint)
-    fhep <- fq / (fq + clint)
+    cl <- q_liver * clint / (q_liver + clint)
+    fhep <- q_liver / (q_liver + clint)
     fgut <- 1 - egut
     kel <- cl / vc
 

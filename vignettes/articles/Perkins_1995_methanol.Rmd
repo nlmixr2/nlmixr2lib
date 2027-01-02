@@ -29,7 +29,7 @@ primate blood and urine methanol concentrations collected from the literature
 after intravenous (IV), oral (PO) and inhalation administration. Methanol is
 eliminated by a single saturable (Michaelis-Menten) metabolic pathway
 (alcohol dehydrogenase). During inhalation, systemic uptake is the product of
-the fraction of inhaled methanol absorbed (`phi`), minute ventilation and the
+the fraction of inhaled methanol absorbed (`f_absorption_lung`), minute ventilation and the
 inhaled vapour concentration.
 
 Two model files come from this paper:
@@ -47,7 +47,7 @@ data rather than from a single prospective trial. Michaelis-Menten constants
 (`Vmax` 115 mg/L/h, `Km` 460 mg/L) were taken as common across primates, since
 `Km` reflects alcohol-dehydrogenase binding. Absorption and ventilation values
 come from controlled human chamber studies: minute ventilation 10.5 L/min for
-70-kg non-exercising volunteers, with the fraction absorbed `phi` falling
+70-kg non-exercising volunteers, with the fraction absorbed `f_absorption_lung` falling
 between 0.64 and 0.80 at rest (and to about 0.50 during exercise). The
 mid-dose inhalation subjects weighed 57 and 78.5 kg. Background blood methanol
 is about 1.0 mg/L from endogenous and dietary sources. The `population`
@@ -66,7 +66,7 @@ entry in `inst/modeldb/specificDrugs/Perkins_1995_methanol.R` (and
 | `km` (methanol)      | 460 mg/L | Results (average of 278, 544, 640 primate estimates) |
 | `vd` (methanol)      | 0.84 L/kg | Results (Leaf & Zatman reanalysis, Eq 3 fit) |
 | `ka` (oral)          | 2.15 /h | Results (Leaf & Zatman reanalysis, Eq 3 fit) |
-| `phi`                | 0.64-0.80 (0.75 default) | Table 2 / Discussion |
+| `f_absorption_lung`                | 0.64-0.80 (0.75 default) | Table 2 / Discussion |
 | `vvent`              | 10.5 L/min | Methods (refs 21, 22) |
 | `bl_meoh`            | 1 mg/L | Methods (ref 8) |
 | ppm -> mg/L air      | 32.04 / 24.45 / 1000 | ideal-gas molar volume at 25 C; methanol MW 32.04 |
@@ -135,14 +135,14 @@ ggplot(sim_iv, aes(time, Cc)) +
 
 Four to eight-hour exposures at 77, 156.5 and 229 ppm were fitted with a single
 absorption fraction `phi = 0.645` (Sedivec et al., ref 22). The model was
-tuned so this `phi` reproduced the 8-hour blood methanol of the 156.5 ppm arm.
+tuned so this `f_absorption_lung` reproduced the 8-hour blood methanol of the 156.5 ppm arm.
 
 ```{r figure-2}
 # Replicates Figure 2 of Perkins 1995: Eq 1 with phi = 0.645.
 ppm_low <- c(77, 156.5, 229)
 ev_day <- obs_events(24)
 fig2 <- lapply(ppm_low, function(p) {
-  s <- rxode2::rxSolve(mod, events = ev_day, params = c(cinh = p, phi = 0.645))
+  s <- rxode2::rxSolve(mod, events = ev_day, params = c(conc_inhaled_methanol = p, f_absorption_lung = 0.645))
   data.frame(time = s$time, Cc = s$Cc, ppm = factor(p))
 }) |>
   dplyr::bind_rows()
@@ -190,7 +190,7 @@ tab3_human <- c(4, 7.5, 11.5, 19, 38.5, 129, 249)
 
 ev8 <- obs_events(8)
 model8 <- vapply(ppm_vec, function(p) {
-  s <- rxode2::rxSolve(mod, events = ev8, params = c(cinh = p, phi = 0.75))
+  s <- rxode2::rxSolve(mod, events = ev8, params = c(conc_inhaled_methanol = p, f_absorption_lung = 0.75))
   s$Cc[which.min(abs(s$time - 8))]
 }, numeric(1))
 
@@ -291,8 +291,8 @@ ev_etoh <- dplyr::bind_rows(
 ev_etoh$WT <- 70
 
 fig5 <- lapply(ppm_etoh, function(p) {
-  with_e <- rxode2::rxSolve(mod_etoh, events = ev_etoh, params = c(cinh = p))
-  without_e <- rxode2::rxSolve(mod, events = obs_events(24), params = c(cinh = p, phi = 0.75))
+  with_e <- rxode2::rxSolve(mod_etoh, events = ev_etoh, params = c(conc_inhaled_methanol = p))
+  without_e <- rxode2::rxSolve(mod, events = obs_events(24), params = c(conc_inhaled_methanol = p, f_absorption_lung = 0.75))
   i1 <- which.min(abs(with_e$time - 8))
   i0 <- which.min(abs(without_e$time - 8))
   data.frame(
@@ -344,12 +344,12 @@ stopifnot(
   with a looser tolerance than the lower exposures.
 - **Minute ventilation is not weight-scaled** in the human model. The paper
   used a measured absolute value (10.5 L/min) for 70-kg volunteers and absorbed
-  body-size differences into `phi` (the 57-kg and 78.5-kg mid-dose subjects
-  differed in `phi`, not ventilation). The companion model therefore scales
+  body-size differences into `f_absorption_lung` (the 57-kg and 78.5-kg mid-dose subjects
+  differed in `f_absorption_lung`, not ventilation). The companion model therefore scales
   only the volume of distribution with `WT`.
 - **Exercise.** Fractional absorption falls to about 0.50 during exercise
   (ventilation ~77% above resting; Table 2). This is reproduced by overriding
-  `phi` and `vvent`, not by a built-in exercise term.
+  `f_absorption_lung` and `vvent`, not by a built-in exercise term.
 - **Rodent comparison not packaged.** Table 3's mouse and rat columns use the
   rodent toxicokinetic model of Ward et al. (ref 10), a separate publication;
   only the human model is packaged here.

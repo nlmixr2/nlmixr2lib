@@ -10,7 +10,7 @@ Chang_2011_PF04455242_rat <- function() {
   )
   vignette <- "Chang_2011_PF04455242_prolactin"
   paper_specific_compartments <- c("depot_spiradoline", "central_spiradoline")
-  paper_specific_parameters <- c("lki")
+  paper_specific_parameters <- c("lki_kor")
 
   units <- list(time = "h", dosing = "mg/kg", concentration = "ng/mL")
   dosing <- c("depot", "depot_spiradoline")
@@ -109,7 +109,7 @@ Chang_2011_PF04455242_rat <- function() {
     lrbase <- log(1.34); label("Baseline plasma prolactin (ng/mL)")                                       # Table II
     lemax  <- log(39.7); label("Maximal spiradoline-induced prolactin elevation above baseline (ng/mL)")  # Table II
     lec50  <- log(34.3); label("Spiradoline concentration giving half-maximal prolactin elevation (ng/mL)")  # Table II
-    lki    <- log(414);  label("PF-04455242 in vivo Ki at rat KOR (ng/mL)")                               # Table II
+    lki_kor    <- log(414);  label("PF-04455242 in vivo Ki at rat KOR (ng/mL)")                               # Table II
     lhill  <- log(4.15); label("Hill coefficient (paper gamma) on the spiradoline stimulation (unitless)") # Table II
 
     etalrbase ~ log(1 + 0.391^2)  # Table II, omega-BL = 39.1%CV
@@ -141,7 +141,7 @@ Chang_2011_PF04455242_rat <- function() {
     rbase <- exp(lrbase + etalrbase)
     emax  <- exp(lemax)
     ec50  <- exp(lec50)
-    ki    <- exp(lki)
+    ki_kor    <- exp(lki_kor)
     hill  <- exp(lhill)
 
     # ------------------------------------------------------------------
@@ -174,7 +174,7 @@ Chang_2011_PF04455242_rat <- function() {
     Cc    <- central / vc * 1000
     Cspir <- central_spiradoline / vc_sp * 1000
 
-    ec50_apparent <- ec50 * (1 + Cc / ki)
+    ec50_apparent <- ec50 * (1 + Cc / ki_kor)
     stim          <- emax * Cspir^hill / (ec50_apparent^hill + Cspir^hill)
     PRL           <- rbase + stim
 

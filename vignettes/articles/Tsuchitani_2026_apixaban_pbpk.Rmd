@@ -465,7 +465,7 @@ ko_events <- bind_rows(
   arrange(id, time, desc(evid))
 
 sim_w   <- solve_quiet(mod, ko_events)
-sim_wo  <- solve_quiet(mod, ko_events, params = c(lk_bile = log(1e-30)))
+sim_wo  <- solve_quiet(mod, ko_events, params = c(lktr_bile = log(1e-30)))
 
 summarise_ko <- function(s, label) {
   s |>

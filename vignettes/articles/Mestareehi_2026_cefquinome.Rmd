@@ -85,7 +85,7 @@ metadata, e.g. `readModelDb("Mestareehi_2026_cefquinome_NI")()$population`.
 | `hill` (h)           | 1.2 / 0.6 / 1.54     | Table 2 |
 | `lpopmax` (Nmax)       | 1.66e7 / 1.8e8 / 2.15e7 CFU/mL | Table 2 |
 | `lkdelay` (gamma)    | ND / 1.2 / 2.308 1/h | Table 2 |
-| `linoc` (N0)         | 5e5 / 5e7 / 1e5 CFU/mL | Section 2.7 |
+| `linoculum` (N0)         | 5e5 / 5e7 / 1e5 CFU/mL | Section 2.7 |
 | `d/dt(bact)` equation | n/a                 | Section 2.8 |
 
 # Pharmacokinetics: replicate Figure 1 and Table 1
@@ -322,7 +322,7 @@ kill |>
 - **Onset delay only for HI and MS.** The empirical delay factor
   (1 - exp(-gamma*t)) uses the Table 2 gamma. It was not determined for the NI
   condition (Table 2: gamma = ND), so the NI model has no delay term.
-- **Initial inoculum from Methods.** `linoc` uses the Section 2.7 target
+- **Initial inoculum from Methods.** `linoculum` uses the Section 2.7 target
   densities (NI ~5e5, HI ~5e7, MS ~1e5 CFU/mL). The published Figure 3 panels
   appear to start slightly above these nominal values, but the carrying-capacity
   plateaus (Nmax) match the Figure 3 control curves.

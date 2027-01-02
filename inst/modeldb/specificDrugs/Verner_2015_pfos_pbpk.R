@@ -68,7 +68,16 @@ Verner_2015_pfos_pbpk <- function() {
   paper_specific_parameters <- c(
     "half_life_yr",
     "shift_mammary_growth",
-    "tm_per_kg"
+    "tm_per_kg",
+    "htc_fet",
+    "wt_fet_ref",
+    "ktrans1_per_kg",
+    "ktrans2_per_kg",
+    "ktrans3_per_kg",
+    "ktrans4_per_kg",
+    "cvinit",
+    "dose_interval",
+    "ln2_recip"
   )
 
   compartmentData <- list(
@@ -552,8 +561,8 @@ Verner_2015_pfos_pbpk <- function() {
     #    total plasma concentration divides the free concentration by the
     #    free fraction.
     # =====================================================================
-    c_plasma_free <- plasma / v_plasma
-    ca            <- c_plasma_free / fu
+    c_plasma_unbound <- plasma / v_plasma
+    ca            <- c_plasma_unbound / fu
     c_fat         <- fat / v_fat
     cv_fat        <- c_fat / kp_fat
     c_mammary     <- mammary / v_mammary
@@ -572,8 +581,8 @@ Verner_2015_pfos_pbpk <- function() {
     c_placenta    <- placenta / v_pla
     cv_placenta   <- c_placenta / kp_placenta
 
-    c_plasma_fet_free <- plasma_fet / (v_plasma_fet + 1e-7)
-    ca_fet            <- c_plasma_fet_free / fu_fet
+    c_plasma_fet_unbound <- plasma_fet / (v_plasma_fet + 1e-7)
+    ca_fet            <- c_plasma_fet_unbound / fu_fet
     c_rest_fet        <- rest_fet / (v_rest_fet + 1e-33)
     cv_rest_fet       <- c_rest_fet / kp_rest_fet
     c_amniotic        <- amniotic / (v_amn + 1e-7)
@@ -671,7 +680,7 @@ Verner_2015_pfos_pbpk <- function() {
     Vdist       <- vd                 # acslX Vol_dist, used by Eq. 2
     Intake      <- intake             # acslX IVHOURLYDOSE (mg/h), Eq. 2
     Htcmat      <- htc                # acslX computes Htc from DHtc(WK) but uses only HtcINIT
-    Aplasma_tot <- ca * v_plasma      # acslX APlastot, TOTAL amount in maternal plasma
+    Aplasma_total <- ca * v_plasma      # acslX APlastot, TOTAL amount in maternal plasma
 
     # acslX BALANCE_DOSE: (cumulative intake + initial body burden) minus
     # everything currently in the system. Should hold at zero to solver

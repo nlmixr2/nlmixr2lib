@@ -59,10 +59,12 @@ Walker_2023_efzofitimod_fvcpp <- function() {
     notes = "Efficacy-evaluable population of Walker 2023 Table 1 (11 placebo, 21 efzofitimod); demographics and baseline disease characteristics in Tables 3 and 4."
   )
 
+  paper_specific_parameters <- c("fvcpp_int")
+
   ini({
     fvcpp_int <- -17.15; label("Intercept of the Week-24 ppFVC regression; % predicted (%)") # Supplementary Equation A.2 '-17.15'
-    e_cav_fvcpp <- 0.0005061; label("Slope of Week-24 ppFVC per unit time-averaged AUC (%/(ng/mL))") # Supplementary Equation A.2 '0.0005061 x AUC'
-    e_fvc_pctpred_fvcpp <- 1.182; label("Slope of Week-24 ppFVC per unit baseline ppFVC (unitless)") # Supplementary Equation A.2 '1.182 x baseline ppFVC'
+    cov_cav_fvcpp <- 0.0005061; label("Slope of Week-24 ppFVC per unit time-averaged AUC (%/(ng/mL))") # Supplementary Equation A.2 '0.0005061 x AUC'
+    cov_fvc_pctpred_fvcpp <- 1.182; label("Slope of Week-24 ppFVC per unit baseline ppFVC (unitless)") # Supplementary Equation A.2 '1.182 x baseline ppFVC'
 
     # The source does not report the residual standard error of the
     # regression. The tiny fixed additive SD exists only so rxode2 has an
@@ -75,7 +77,7 @@ Walker_2023_efzofitimod_fvcpp <- function() {
     # the mean baseline of 78.1 and zero exposure it gives 75.2, a 3.7%
     # fall, consistent with the Figure 5 placebo intercept; read literally
     # as a percent change it would give +75%, off the Figure 5 scale.
-    fvcpp <- fvcpp_int + e_cav_fvcpp * CAV + e_fvc_pctpred_fvcpp * FVC_PCTPRED
+    fvcpp <- fvcpp_int + cov_cav_fvcpp * CAV + cov_fvc_pctpred_fvcpp * FVC_PCTPRED
     fvcpp ~ add(addSd_fvcpp)
   })
 }

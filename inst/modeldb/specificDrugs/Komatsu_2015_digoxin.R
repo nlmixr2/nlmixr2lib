@@ -46,7 +46,7 @@ Komatsu_2015_digoxin <- function() {
       reference_category = NULL,
       notes = paste0(
         "NOT centred and NOT normalized -- CRCL enters the ADDITIVE linear ",
-        "clearance term `exp(lcl) + e_crcl_cl * CRCL` directly, so ",
+        "clearance term `exp(lcl) + cov_crcl_cl * CRCL` directly, so ",
         "`exp(lcl)` = 1.21 L/h is the clearance intercept extrapolated to ",
         "CRCL = 0 (anuria) rather than a cohort typical value. Cohort mean ",
         "56.17 +/- 33.76 mL/min (Komatsu 2015 Table 1); the paper's dosing ",
@@ -174,10 +174,10 @@ Komatsu_2015_digoxin <- function() {
     lcl <- log(1.21)
     label("Apparent oral clearance intercept of the additive linear CL/F ~ CRCL model, at CRCL = 0 and with amiodarone present (L/h)")  # Komatsu 2015 Table 4 theta 1 = 1.21 +/- 0.21; same value in the Results final-model equation and Table 3
 
-    e_crcl_cl <- 0.0532
+    cov_crcl_cl <- 0.0532
     label("CRCL slope on CL/F (L/h/(mL/min))")  # Komatsu 2015 Table 4 theta 2 = 0.0532 +/- 0.0068; same value in the Results final-model equation and Table 3
 
-    e_amio_cl <- 0.787
+    cov_amio_cl <- 0.787
     label("Fractional increase in CL/F when amiodarone is ABSENT, relative to the amiodarone-present reference (unitless)")  # Komatsu 2015 Table 4 theta 3 = 0.787 +/- 0.187; applied to the paper's AMD indicator, which is 1 when amiodarone is absent
 
     # Between-subject variability. Exponential IIV on CL/F (Komatsu 2015
@@ -212,7 +212,7 @@ Komatsu_2015_digoxin <- function() {
     # Additive linear in raw Cockcroft-Gault CLcr (mL/min), multiplied by the
     # amiodarone-absence factor, with exponential between-subject variability
     # per Methods (Pi = TV(Pi) * exp(eta_i)).
-    cl <- (exp(lcl) + e_crcl_cl * CRCL) * (1 + e_amio_cl * amd) * exp(etalcl)
+    cl <- (exp(lcl) + cov_crcl_cl * CRCL) * (1 + cov_amio_cl * amd) * exp(etalcl)
 
     # Steady-state trough concentration, Komatsu 2015 Methods
     # (Pharmacokinetics model): Css_ij = D_ij / (CL_ij * tau_ij). D/tau is

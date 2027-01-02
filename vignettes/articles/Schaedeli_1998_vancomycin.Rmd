@@ -72,7 +72,7 @@ table collects them.
 | `lk12` | `log(0.872)` 1/h | Table III, expanded model |
 | `lk21` | `log(0.162)` 1/h | Table III, expanded model |
 | `lcl` (b) | `log(0.135)` L/h | Table III: 2.25 mL/min = 0.135 L/h |
-| `e_crcl_cl` (c) | `0.585` | Table III: `2.25 + 0.585 * CLCR` if CLCR >= 2 |
+| `cov_crcl_cl` (c) | `0.585` | Table III: `2.25 + 0.585 * CLCR` if CLCR >= 2 |
 | `lcl_hemodialysis` (d) | `log(0.02016)` L/h per mL/min | Table III: `0.336 * CLD_BUN`; 0.336 * 60 / 1000 |
 | `etalvc` | `log(1 + 0.22^2)` | Table III: 22% CV |
 | `etalcl` | `log(1 + 0.90^2)` | Table III: CL_R 90% CV (CLCR < 2) |

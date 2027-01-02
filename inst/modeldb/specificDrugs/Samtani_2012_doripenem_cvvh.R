@@ -75,18 +75,18 @@ Samtani_2012_doripenem_cvvh <- function() {
     lvp <- log(15.8); label("Peripheral volume of distribution V2 (L)") # Supplementary Table 1, CVVH: V2 mean 15.8 (SD 5.5) L
 
     # CVVH clearance = QCRRT x Sc; Sc fixed from Cirillo 2011.
-    sc_crrt <- fixed(0.67); label("Doripenem sieving coefficient across the CVVH membrane (unitless)") # Supplementary Table 1, CVVH: Sc mean 0.67 (SD 0.1); footnote 'QCRRT and Sc are fixed parameters based on Cirillo et al. (2011)'
+    sieving_crrt <- fixed(0.67); label("Doripenem sieving coefficient across the CVVH membrane (unitless)") # Supplementary Table 1, CVVH: Sc mean 0.67 (SD 0.1); footnote 'QCRRT and Sc are fixed parameters based on Cirillo et al. (2011)'
 
     # Residual renal clearance (simulations only): Nandy 2010 total-clearance
     # relationship CL = 13.6 x (CrCL/98)^0.659 (Introduction) less the 3.7 L/h
     # healthy-subject non-renal clearance of Cirillo [5] (Section 2.5), which
     # gives the stated 2.5 L/h at CrCL = 30 mL/min.
     lcl_crcl98 <- fixed(log(13.6)); label("Nandy 2010 typical total doripenem clearance at CrCL = 98 mL/min (L/h)") # Introduction: CL = 13.6 x (CrCL/98)^0.659 [6]
-    e_crcl_cl <- fixed(0.659); label("Nandy 2010 power exponent of CrCL/98 on total clearance (unitless)") # Introduction: CL = 13.6 x (CrCL/98)^0.659 [6]
+    cov_crcl_cl <- fixed(0.659); label("Nandy 2010 power exponent of CrCL/98 on total clearance (unitless)") # Introduction: CL = 13.6 x (CrCL/98)^0.659 [6]
     cl_nonrenal_healthy <- fixed(3.7); label("Healthy-subject non-renal clearance subtracted to give renal clearance (L/h)") # Section 2.5 and Results 3.2.1: CLNR of 3.7 L/h in healthy subjects (Cirillo [5])
 
     # Acute kidney injury scenario: non-renal clearance doubled.
-    e_dis_arf_cl_nonrenal <- fixed(2); label("Multiplier on non-renal clearance for acute kidney injury (unitless)") # Section 2.5: 'CLNR for doripenem that was twice the value'; Section 2.6 (1): doubled to 7.4 L/h for CVVH
+    cov_dis_arf_cl_nonrenal <- fixed(2); label("Multiplier on non-renal clearance for acute kidney injury (unitless)") # Section 2.5: 'CLNR for doripenem that was twice the value'; Section 2.6 (1): doubled to 7.4 L/h for CVVH
 
     # Plasma protein binding of 8.5% (Section 2.2.2), applied to obtain the
     # free concentration used for the fT > MIC target.
@@ -101,13 +101,13 @@ Samtani_2012_doripenem_cvvh <- function() {
 
     # Residual error: 'additive error model with log-transformed data'
     # (Section 2.4); magnitude not reported and 'found to be insignificant'.
-    propSd <- fixed(0); label("Proportional (log-additive) residual SD; not reported (fraction)") # Section 2.4 (form); Sections 2.5 and 2.6 (8): residual variability not introduced in simulations
+    expSd <- fixed(0); label("Residual SD on the log scale, not reported (unitless)") # Section 2.4 (form); Sections 2.5 and 2.6 (8): residual variability not introduced in simulations
   })
 
   model({
-    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * e_dis_arf_cl_nonrenal^DIS_ARF
-    cl_renal <- max(0, exp(lcl_crcl98) * (CRCL / 98)^e_crcl_cl - cl_nonrenal_healthy)
-    cl_crrt <- sc_crrt * RRT_CRRT_EFFLUENT_FLOW / 1000
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * cov_dis_arf_cl_nonrenal^DIS_ARF
+    cl_renal <- max(0, exp(lcl_crcl98) * (CRCL / 98)^cov_crcl_cl - cl_nonrenal_healthy)
+    cl_crrt <- sieving_crrt * RRT_CRRT_EFFLUENT_FLOW / 1000
     cl <- cl_nonrenal + cl_renal + cl_crrt
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
@@ -123,7 +123,7 @@ Samtani_2012_doripenem_cvvh <- function() {
     # Total plasma doripenem (mg / L).
     Cc <- central / vc
     # Unbound plasma doripenem, the concentration compared with the MIC.
-    Cu <- fu * Cc
-    Cc ~ prop(propSd)
+    Cc_unbound <- fu * Cc
+    Cc ~ lnorm(expSd)
   })
 }

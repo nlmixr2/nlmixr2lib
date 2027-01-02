@@ -78,19 +78,19 @@ model from `WT`, `HT` and `SEXF` with the Janmahasatian equation.
 | `CL = theta_CLnon-renal + CLCR*theta_CLrenal` | -- | Results Equation 4 |
 | Allometric scaling to FFM 58.2 kg, exponents 0.75 / 1 | fixed | Methods, Pharmacokinetic analysis |
 | `lcl_nonrenal` | 16.7 L/h | Table 2, urinary CLCR (final model) |
-| `e_crcl_cl` | 0.32 L/h per mL/min | Table 2, urinary CLCR (final model) |
+| `cov_crcl_cl` | 0.32 L/h per mL/min | Table 2, urinary CLCR (final model) |
 | `lvc` (V1) | 64.3 L | Table 2, final model |
 | `lq` (Q) | 29.7 L/h | Table 2, final model |
 | `lvp` (V2) | 33.2 L | Table 2, final model |
 | `lkd_pb` (Kd) | 20.3 mg/L | Table 2, final model |
 | `lbmax_pb` (theta_Bmax) | 72.8 mg/L | Table 2, final model |
-| `e_alb_bmax_pb` (theta_albumin) | 3.47 mg/L per g/L | Table 2, final model |
+| `cov_alb_bmax_pb` (theta_albumin) | 3.47 mg/L per g/L | Table 2, final model |
 | `etalcl` | 64.4% -> `log(1 + 0.644^2)` | Table 2, IIV CL |
 | `etalvc` | 153% -> `log(1 + 1.53^2)` | Table 2, IIV V1 |
 | `etalbmax_pb` | 25.5% -> `log(1 + 0.255^2)` | Table 2, IIV Bmax |
 | `etaiov_lcl_1`, `etaiov_lcl_2` | 29.0% -> `log(1 + 0.29^2)` | Table 2, IOV CL |
 | `propSd` (total) | 0.205 | Table 2, residual error total |
-| `propSd_Cu` (unbound) | 0.217 | Table 2, residual error unbound |
+| `propSd_Cc_unbound` (unbound) | 0.217 | Table 2, residual error unbound |
 
 # Binding isotherm (Figures 1 and 2)
 
@@ -102,10 +102,10 @@ bmax_mgL <- function(alb) 72.8 + 3.47 * alb
 kd_mgL <- 20.3
 fu_closed <- function(cu, alb) cu / (cu + bmax_mgL(alb) * cu / (kd_mgL + cu))
 
-iso <- tidyr::expand_grid(ALB = c(8, 18, 30), Cu = c(0.2, seq(1, 110, by = 1))) |>
-  dplyr::mutate(fu = 100 * fu_closed(Cu, ALB))
+iso <- tidyr::expand_grid(ALB = c(8, 18, 30), Cc_unbound = c(0.2, seq(1, 110, by = 1))) |>
+  dplyr::mutate(fu = 100 * fu_closed(Cc_unbound, ALB))
 
-ggplot(iso, aes(Cu, fu, colour = factor(ALB))) +
+ggplot(iso, aes(Cc_unbound, fu, colour = factor(ALB))) +
   geom_line() +
   labs(x = "Unbound flucloxacillin (mg/L)", y = "Unbound fraction (%)",
        colour = "Albumin (g/L)",
@@ -113,10 +113,10 @@ ggplot(iso, aes(Cu, fu, colour = factor(ALB))) +
 ```
 
 ```{r fig2}
-iso_alb <- tidyr::expand_grid(Cu = c(1, 10, 50), ALB = seq(8, 30, by = 0.5)) |>
-  dplyr::mutate(fu = 100 * fu_closed(Cu, ALB))
+iso_alb <- tidyr::expand_grid(Cc_unbound = c(1, 10, 50), ALB = seq(8, 30, by = 0.5)) |>
+  dplyr::mutate(fu = 100 * fu_closed(Cc_unbound, ALB))
 
-ggplot(iso_alb, aes(ALB, fu, colour = factor(Cu))) +
+ggplot(iso_alb, aes(ALB, fu, colour = factor(Cc_unbound))) +
   geom_line() +
   labs(x = "Serum albumin (g/L)", y = "Unbound fraction (%)",
        colour = "Unbound (mg/L)",
@@ -129,20 +129,20 @@ the typical isotherm spans the unbound fractions below. The observed range was
 both ends.
 
 ```{r binding-range}
-iso_range <- tidyr::expand_grid(ALB = c(30, 8), Cu = c(0.2, 110)) |>
-  dplyr::mutate(fu = round(100 * fu_closed(Cu, ALB), 1))
-knitr::kable(dplyr::rename(iso_range, "Albumin (g/L)" = ALB, "Unbound (mg/L)" = Cu,
+iso_range <- tidyr::expand_grid(ALB = c(30, 8), Cc_unbound = c(0.2, 110)) |>
+  dplyr::mutate(fu = round(100 * fu_closed(Cc_unbound, ALB), 1))
+knitr::kable(dplyr::rename(iso_range, "Albumin (g/L)" = ALB, "Unbound (mg/L)" = Cc_unbound,
                            "Unbound fraction (%)" = fu))
 
 stopifnot(
   # Deterministic. The unbound fraction rises with concentration (Figure 1)
   # and falls with albumin (Figure 2).
   all(tapply(iso$fu, iso$ALB, function(x) all(diff(x) > 0))),
-  all(tapply(iso_alb$fu, iso_alb$Cu, function(x) all(diff(x) < 0)))
+  all(tapply(iso_alb$fu, iso_alb$Cc_unbound, function(x) all(diff(x) < 0)))
 )
 ```
 
-The model's own `Cc` must reproduce the closed-form isotherm at its own `Cu`.
+The model's own `Cc` must reproduce the closed-form isotherm at its own `Cc_unbound`.
 
 ```{r binding-model-gate}
 ev_iso <- rxode2::et(amt = 2000, dur = 0.5, cmt = "central", ii = 4, until = 48) |>
@@ -153,7 +153,7 @@ ev_iso <- rxode2::et(amt = 2000, dur = 0.5, cmt = "central", ii = 4, until = 48)
                 dvid = ifelse(evid == 0, 1L, NA_integer_))
 
 sim_iso <- rxode2::rxSolve(mod_typical, ev_iso, returnType = "data.frame") |>
-  dplyr::mutate(Cc_closed = Cu + bmax_mgL(18) * Cu / (kd_mgL + Cu))
+  dplyr::mutate(Cc_closed = Cc_unbound + bmax_mgL(18) * Cc_unbound / (kd_mgL + Cc_unbound))
 
 # Solve against its own closed form: pure numerical error.
 stopifnot(max(abs(sim_iso$Cc - sim_iso$Cc_closed) / sim_iso$Cc_closed, na.rm = TRUE) < 1e-8)
@@ -255,12 +255,12 @@ ev_study <- dplyr::bind_rows(lapply(split(cohort, cohort$id), make_events))
 
 sim_study <- rxode2::rxSolve(mod, ev_study, sigma = NA, keep = c("treatment", "ALB", "CRCL"),
                              returnType = "data.frame")
-stopifnot(!anyNA(sim_study$Cu), !anyNA(sim_study$Cc))
+stopifnot(!anyNA(sim_study$Cc_unbound), !anyNA(sim_study$Cc))
 ```
 
 ```{r study-plot, fig.height = 6}
 sim_study |>
-  dplyr::select(id, time, treatment, Total = Cc, Unbound = Cu) |>
+  dplyr::select(id, time, treatment, Total = Cc, Unbound = Cc_unbound) |>
   tidyr::pivot_longer(c(Total, Unbound), names_to = "analyte", values_to = "conc") |>
   dplyr::group_by(treatment, analyte, time) |>
   dplyr::summarise(p05 = quantile(conc, 0.05), p50 = median(conc), p95 = quantile(conc, 0.95),
@@ -286,7 +286,7 @@ observed median of 18.9% (range 7.0-71.7%):
 ```{r fu-check}
 # The unbound fraction is undefined at t = 0 (no drug yet), so drop that row.
 fu_sim <- sim_study[sim_study$time > 0, ] |>
-  dplyr::mutate(fu = 100 * Cu / Cc)
+  dplyr::mutate(fu = 100 * Cc_unbound / Cc)
 
 fu_tab <- fu_sim |>
   dplyr::group_by(treatment) |>
@@ -340,13 +340,13 @@ sim_nca <- rxode2::rxSolve(mod_typical, ev_nca, omega = NA, sigma = NA, keep = "
                           returnType = "data.frame")
 
 conc_df <- sim_nca |>
-  dplyr::filter(!is.na(Cu)) |>
-  dplyr::select(id, time, Cu, treatment)
+  dplyr::filter(!is.na(Cc_unbound)) |>
+  dplyr::select(id, time, Cc_unbound, treatment)
 dose_df <- ev_nca |>
   dplyr::filter(evid == 1) |>
   dplyr::select(id, time, amt, treatment)
 
-conc_obj <- PKNCA::PKNCAconc(conc_df, Cu ~ time | treatment + id)
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc_unbound ~ time | treatment + id)
 dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
 intervals <- data.frame(start = 68, end = 72, auclast = TRUE, cmax = TRUE, cmin = TRUE)
 nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
@@ -452,12 +452,12 @@ ev_fig5 <- dplyr::bind_rows(
 
 sim_fig5 <- rxode2::rxSolve(mod, ev_fig5, sigma = NA, keep = c("category", "dose_g"),
                             returnType = "data.frame")
-stopifnot(!anyNA(sim_fig5$Cu))
+stopifnot(!anyNA(sim_fig5$Cc_unbound))
 
 fig5_sim <- sim_fig5 |>
   dplyr::group_by(category, dose_g) |>
-  dplyr::summarise(p05 = quantile(Cu, 0.05), p25 = quantile(Cu, 0.25), p50 = median(Cu),
-                   p75 = quantile(Cu, 0.75), p95 = quantile(Cu, 0.95), .groups = "drop") |>
+  dplyr::summarise(p05 = quantile(Cc_unbound, 0.05), p25 = quantile(Cc_unbound, 0.25), p50 = median(Cc_unbound),
+                   p75 = quantile(Cc_unbound, 0.75), p95 = quantile(Cc_unbound, 0.95), .groups = "drop") |>
   dplyr::mutate(category = factor(category, levels = categories$category))
 
 ggplot(fig5_sim, aes(x = factor(dose_g), fill = factor(dose_g))) +

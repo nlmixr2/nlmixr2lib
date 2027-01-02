@@ -161,8 +161,8 @@ Aruldhas_2019_rifampicin <- function() {
     # allometric scaling on all clearances and volumes parameters with an
     # exponent of 0.75 and 1, respectively' (Methods); estimating the
     # exponent did not improve the fit (Results).
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on CL/F (unitless)") # Methods, 'Population pharmacokinetic modelling': exponent 0.75
-    e_wt_vc <- fixed(1) ; label("Allometric exponent of body weight on V/F (unitless)") # Methods, 'Population pharmacokinetic modelling': exponent 1
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on CL/F (unitless)") # Methods, 'Population pharmacokinetic modelling': exponent 0.75
+    cov_wt_vc <- fixed(1) ; label("Allometric exponent of body weight on V/F (unitless)") # Methods, 'Population pharmacokinetic modelling': exponent 1
 
     # Between-subject variability. Table 4 reports '%CV for BSV'; converted
     # with omega^2 = log(1 + CV^2), the exact log-normal relation. No BSV was
@@ -182,8 +182,8 @@ Aruldhas_2019_rifampicin <- function() {
   })
   model({
     # Allometric size scaling centred at the 19.4-kg typical child.
-    cl <- exp(lcl) * (WT / 19.4)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 19.4)^e_wt_vc
+    cl <- exp(lcl) * (WT / 19.4)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 19.4)^cov_wt_vc
     mtt <- exp(lmtt + etalmtt)
 
     # Nine transit compartments; ka = ktr, so MTT covers 10 transfers.

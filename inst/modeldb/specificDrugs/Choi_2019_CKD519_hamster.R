@@ -62,8 +62,8 @@ Choi_2019_CKD519_hamster <- function() {
     lvc <- log(0.00472); label("Central volume Vc (L)") # Table 3 hamster: Vc = 0.00472 L (RSE 9.43%)
     lq <- log(0.00617); label("Intercompartmental clearance Q (L/h)") # Table 3 hamster: Q = 0.00617 L/h (RSE 10.3%)
     lvp <- log(0.0924); label("Peripheral volume Vp (L)") # Table 3 hamster: Vp = 0.0924 L (RSE 9.78%)
-    lra <- log(1 / 4.20); label("Weibull absorption rate-scaling parameter, 1/alpha (1/h)") # Table 3 hamster: alpha = 4.20 h (RSE 4.14%); ra = 1/alpha
-    lgam1 <- log(2.62); label("Weibull absorption shape parameter beta (unitless)") # Table 3 hamster: beta = 2.62 (RSE 4.47%)
+    lrate_weibull <- log(1 / 4.20); label("Weibull absorption rate-scaling parameter, 1/alpha (1/h)") # Table 3 hamster: alpha = 4.20 h (RSE 4.14%); ra = 1/alpha
+    lshape_weibull <- log(2.62); label("Weibull absorption shape parameter beta (unitless)") # Table 3 hamster: beta = 2.62 (RSE 4.47%)
     lfdepot_max <- log(0.129); label("Maximum oral bioavailability Fmax (fraction)") # Table 3 hamster: Fmax = 0.129 (RSE 11.3%)
     lfdepot_dose50 <- log(12.8); label("Dose at which bioavailability is half of Fmax, F50 (mg/kg)") # Table 3 hamster: F50 = 12.8 (RSE 16.7%)
 
@@ -75,8 +75,8 @@ Choi_2019_CKD519_hamster <- function() {
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)
-    ra <- exp(lra)
-    gam1 <- exp(lgam1)
+    rate_weibull <- exp(lrate_weibull)
+    shape_weibull <- exp(lshape_weibull)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -87,7 +87,7 @@ Choi_2019_CKD519_hamster <- function() {
     # since the oral dose; WB is 0 before the first oral dose.
     tOral <- tad(depot)
     wb <- 0
-    if (tOral > 0) wb <- gam1 * ra * (ra * tOral)^(gam1 - 1)
+    if (tOral > 0) wb <- shape_weibull * rate_weibull * (rate_weibull * tOral)^(shape_weibull - 1)
 
     d/dt(depot) <- -wb * depot
     d/dt(central) <- wb * depot - kel * central - k12 * central + k21 * peripheral1

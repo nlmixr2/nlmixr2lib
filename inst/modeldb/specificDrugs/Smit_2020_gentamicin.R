@@ -179,9 +179,9 @@ Smit_2020_gentamicin <- function() {
     lvp <- log(13.4); label("Peripheral volume of distribution (L)") # Table 2: V2 = 13.4 L (RSE 7.6%)
 
     # Covariate effects (Smit 2020 Table 2, Methods, and Results)
-    e_crcl_cl <- fixed(1); label("Power exponent of (CRCL/74) on CL (unitless)") # Table 2 & Methods: linear relationship of CL with de-indexed CKD-EPI (exponent 1)
-    e_dis_critill_cl <- 0.751; label("Multiplicative factor on CL for ICU admission (unitless)") # Table 2: F_IC = 0.751 (RSE 5.7%)
-    e_wt_vc <- fixed(1); label("Power exponent of (WT/70) on Vc (unitless)") # Table 2 & Results: exponent on TBW/70 set to 1 (estimated 0.91, OFV +0.45)
+    cov_crcl_cl <- fixed(1); label("Power exponent of (CRCL/74) on CL (unitless)") # Table 2 & Methods: linear relationship of CL with de-indexed CKD-EPI (exponent 1)
+    cov_dis_critill_cl <- 0.751; label("Multiplicative factor on CL for ICU admission (unitless)") # Table 2: F_IC = 0.751 (RSE 5.7%)
+    cov_wt_vc <- fixed(1); label("Power exponent of (WT/70) on Vc (unitless)") # Table 2 & Results: exponent on TBW/70 set to 1 (estimated 0.91, OFV +0.45)
 
     # Inter-individual variability (Table 2 footnotes b and c:
     # CV% = sqrt(exp(omega^2) - 1), so omega^2 = log(1 + CV^2);
@@ -198,8 +198,8 @@ Smit_2020_gentamicin <- function() {
 
   model({
     # Individual PK parameters (Smit 2020 Table 2)
-    cl <- exp(lcl + etalcl) * (CRCL / 74)^e_crcl_cl * e_dis_critill_cl^DIS_CRITILL
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 74)^cov_crcl_cl * cov_dis_critill_cl^DIS_CRITILL
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
 

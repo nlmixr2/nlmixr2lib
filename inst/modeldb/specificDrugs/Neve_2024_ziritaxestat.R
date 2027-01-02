@@ -107,7 +107,7 @@ Neve_2024_ziritaxestat <- function() {
     label("Intercept B0 of the predicted baseline mRSS, B0 + B1 * SCORE_MRSS, in mRSS points (unitless)")
     # Table S2 row 'B0 (theta1)' = -1.69 (57.2%).
 
-    e_score_mrss_rbase <- 1.09
+    cov_score_mrss_rbase <- 1.09
     label("Slope B1 of the predicted baseline mRSS on the observed baseline mRSS (unitless)")
     # Table S2 row 'B1 (theta2)' = 1.09 (3.4%).
 
@@ -115,7 +115,7 @@ Neve_2024_ziritaxestat <- function() {
     label("Maximum fractional decrease of mRSS from the predicted baseline without ziritaxestat, Pmax (fraction)")
     # Table S2 row 'Pmax (theta3)' = 0.422 (12.8%).
 
-    lkp <- log(0.0334)
+    lkplacebo <- log(0.0334)
     label("Log rate constant of the exponential approach to the maximum effect, Kp; half-maximal effect at log(2)/Kp = 20.8 weeks (1/week)")
     # Table S2 row 'Kp (theta4)' = 0.0334 (9.1%), footnote: 'Estimated on the
     # log scale but reported on actual time scale (weeks-1)'. The printed
@@ -125,7 +125,7 @@ Neve_2024_ziritaxestat <- function() {
     label("Fractional enhancement of the maximum placebo effect by ziritaxestat, Dmax: the plateau decrease is Pmax * (1 + Dmax) (fraction)")
     # Table S2 row 'Dmax (theta5)' = 0.45 (43.5%).
 
-    etalkp ~ log(1 + 0.857^2)
+    etalkplacebo ~ log(1 + 0.857^2)
     # Table S2 row 'IIV Kp (omega3)' = 85.7% (RSE 40%, shrinkage 14.5%);
     # Results: 'IIV on Kp was assumed to be lognormally distributed'. The paper
     # does not define its CV, so the exact lognormal CV is assumed.
@@ -140,15 +140,15 @@ Neve_2024_ziritaxestat <- function() {
   })
 
   model({
-    kp <- exp(lkp + etalkp)
+    kplacebo <- exp(lkplacebo + etalkplacebo)
 
     # Predicted baseline informed by the observed baseline (Supplementary
     # Material 'Equations for models').
-    base <- rbase + e_score_mrss_rbase * SCORE_MRSS
+    base <- rbase + cov_score_mrss_rbase * SCORE_MRSS
 
     # Monoexponential decline toward the plateau; the drug effect is binary
     # and symptomatic (multiplies the placebo time course).
-    feff <- pmax_placebo * (1 - exp(-kp * time)) * (1 + edrug_ziritaxestat * TRT_ZIRITAXESTAT)
+    feff <- pmax_placebo * (1 - exp(-kplacebo * time)) * (1 + edrug_ziritaxestat * TRT_ZIRITAXESTAT)
 
     mrss <- base * (1 - feff)
     mrss ~ add(addSd)

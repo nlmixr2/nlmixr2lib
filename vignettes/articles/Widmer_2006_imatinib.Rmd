@@ -99,10 +99,10 @@ primary models.
 | Demographic | `lcl` (`CL/F`) | `log(14.3)` (14.3 L/h, SE 7.1%) | Table 2, p. 103 (Appendix I final row: 12.8 L/h) |
 | Demographic | `lvc` (`Vd/F`) | `log(347)` (347 L, SE 17.9%) | Table 2, p. 103 (Appendix I final row: 258 L) |
 | Demographic | `lka` (`ka`) | `log(0.61)` (0.61 1/h, SE 30.0%) | Table 2, p. 103 (Appendix I final row: 0.437 1/h) |
-| Demographic | `e_wt_cl` (`theta_1`) | `12.7` L/h per `(WT - 70)/70` | Eq. 3 (p. 100), Appendix I final row (p. 107) |
-| Demographic | `e_sexf_cl` (`theta_2`) | `0.8` L/h (`q = 1 - SEXF`) | Eq. 3 (p. 100), Appendix I final row (p. 107) |
-| Demographic | `e_age_cl` (`theta_3`) | `-2.1` L/h per `(AGE - 50)/50` | Eq. 3 (p. 100), Appendix I final row (p. 107) |
-| Demographic | `e_tumtp_gist_cl` (`theta_4`) | `-1.0` L/h (`p = TUMTP_GIST`) | Eq. 3 (p. 100), Appendix I final row (p. 107) |
+| Demographic | `cov_wt_cl` (`theta_1`) | `12.7` L/h per `(WT - 70)/70` | Eq. 3 (p. 100), Appendix I final row (p. 107) |
+| Demographic | `cov_sexf_cl` (`theta_2`) | `0.8` L/h (`q = 1 - SEXF`) | Eq. 3 (p. 100), Appendix I final row (p. 107) |
+| Demographic | `cov_age_cl` (`theta_3`) | `-2.1` L/h per `(AGE - 50)/50` | Eq. 3 (p. 100), Appendix I final row (p. 107) |
+| Demographic | `cov_tumtp_gist_cl` (`theta_4`) | `-1.0` L/h (`p = TUMTP_GIST`) | Eq. 3 (p. 100), Appendix I final row (p. 107) |
 | Demographic | `etalcl`, `etalvc` | `0.12186` (36% CV), `0.33426` (63% CV) | Table 2 (p. 103), Eq. 14 (`log(CV^2 + 1)`) |
 | Demographic | `propSd` (`sigma`) | `0.31` (31% CV, SE 20.3%) | Table 2 (p. 103), Eq. 15 (p. 101) |
 | AGP & AGP-renal | `lcl` (`CLu/F`) | `log(1310)` (1310 L/h, SE 13.1%) | Table 2, p. 103 (Appendix IV `n = 51` BW+diag: 1180 L/h) |
@@ -110,13 +110,13 @@ primary models.
 | AGP & AGP-renal | `lka` (`ka`) | `log(0.61)` (0.61 1/h, SE 18.9%) | Table 2, p. 103 |
 | AGP & AGP-renal | `lkd` (`Kd`) | `log(0.0897)` (0.0897 mg/L; Table 2: 0.090, SE 14.3%) | Results p. 105 (`8.97e-2 mg/L`), Table 2 p. 103 |
 | AGP & AGP-renal | `l_agp` (`L`) | `11.7` mg/L per g/L AGP | Methods pp. 100-101 (`1000 * 493.6 / 42000`), 2010 Erratum PMC2911563 |
-| AGP & AGP-renal | `e_wt_cl` (`theta_1`) | `1000` L/h per `(WT - 70)/70` | Appendix IV `n = 51` BW row (p. 109) |
-| AGP & AGP-renal | `e_tumtp_gist_cl` (`theta_2`) | `-120` L/h (`p = TUMTP_GIST`) | Appendix IV `n = 51` BW+diagnosis row (p. 109) |
+| AGP & AGP-renal | `cov_wt_cl` (`theta_1`) | `1000` L/h per `(WT - 70)/70` | Appendix IV `n = 51` BW row (p. 109) |
+| AGP & AGP-renal | `cov_tumtp_gist_cl` (`theta_2`) | `-120` L/h (`p = TUMTP_GIST`) | Appendix IV `n = 51` BW+diagnosis row (p. 109) |
 | AGP & AGP-renal | `etalcl`, `etalvc` | `0.028490` (17% CV), `0.36158` (66% CV) | Table 2 (p. 103), Eq. 14 (`log(CV^2 + 1)`) |
 | AGP & AGP-renal | `propSd` (`sigma`) | `0.23` (23% CV, SE 20.3%) | Table 2 (p. 103), Eq. 15 (p. 101) |
 | AGP & AGP-renal | `d/dt(central)` & `Cu` | `ka*depot - CLu*Cu`, Eq. 11 in mg/L | Eqs. 1, 10, 11 (p. 100), Appendix II (p. 108), 2010 Erratum PMC2911563 |
-| AGP-renal only | `e_crcl_cl` (`theta_3`) | `336` L/h per `(CRCL - 75)/75` | Eq. 5 (p. 101), Results p. 105, Appendix IV `n = 47` (`Delta OF = -5.7`) |
-| AGP-renal only | `e_crcl_vc` (`theta_4`) | `168` L per `(CRCL - 75)/75` | Eq. 5 (p. 101), Results p. 105, Appendix IV `n = 47` (`Delta OF = -7.0`) |
+| AGP-renal only | `cov_crcl_cl` (`theta_3`) | `336` L/h per `(CRCL - 75)/75` | Eq. 5 (p. 101), Results p. 105, Appendix IV `n = 47` (`Delta OF = -5.7`) |
+| AGP-renal only | `cov_crcl_vc` (`theta_4`) | `168` L per `(CRCL - 75)/75` | Eq. 5 (p. 101), Results p. 105, Appendix IV `n = 47` (`Delta OF = -7.0`) |
 
 # Reference-covariate equivalence
 
@@ -171,7 +171,7 @@ s_renal_ref <- rxode2::rxSolve(
 )
 
 max_diff_renal <- max(abs(s_agp_ref$Cc - s_renal_ref$Cc))
-max_diff_renal_u <- max(abs(s_agp_ref$CcUnbound - s_renal_ref$CcUnbound))
+max_diff_renal_u <- max(abs(s_agp_ref$Cc_unbound - s_renal_ref$Cc_unbound))
 stopifnot(max_diff_renal < 1e-6, max_diff_renal_u < 1e-8)
 
 strata_demo <- tidyr::crossing(SEXF = c(0, 1), TUMTP_GIST = c(0, 1)) |>
@@ -277,7 +277,7 @@ sim_agp_vpc <- rxode2::rxSolve(
 stopifnot(
   all(sim_demo_vpc$Cc >= -1e-6 * max(sim_demo_vpc$Cc, na.rm = TRUE), na.rm = TRUE),
   all(sim_agp_vpc$Cc >= -1e-6 * max(sim_agp_vpc$Cc, na.rm = TRUE), na.rm = TRUE),
-  all(sim_agp_vpc$CcUnbound >= -1e-6 * max(sim_agp_vpc$CcUnbound, na.rm = TRUE), na.rm = TRUE)
+  all(sim_agp_vpc$Cc_unbound >= -1e-6 * max(sim_agp_vpc$Cc_unbound, na.rm = TRUE), na.rm = TRUE)
 )
 ```
 
@@ -311,13 +311,13 @@ fig1_demo <- sim_demo_vpc |>
 
 fig1_agp <- sim_agp_vpc |>
   dplyr::mutate(
-    conc_obs = pmax(CcUnbound * (1 + rnorm(dplyr::n(), 0, 0.23)), 0.1),
+    conc_obs = pmax(Cc_unbound * (1 + rnorm(dplyr::n(), 0, 0.23)), 0.1),
     panel = "AGP model: Unbound imatinib (ng/mL)"
   ) |>
   dplyr::group_by(regimen, panel, time_rel) |>
   dplyr::summarise(
     p05 = quantile(conc_obs, 0.05),
-    p50 = median(CcUnbound),
+    p50 = median(Cc_unbound),
     p95 = quantile(conc_obs, 0.95),
     .groups = "drop"
   )
@@ -389,7 +389,7 @@ sim_agp_sens <- lapply(agp_levels, function(aag) {
   dplyr::bind_rows()
 
 agp_plot_df <- sim_agp_sens |>
-  dplyr::select(time_rel, AAG_label, `Total imatinib (ng/mL)` = Cc, `Unbound imatinib (ng/mL)` = CcUnbound) |>
+  dplyr::select(time_rel, AAG_label, `Total imatinib (ng/mL)` = Cc, `Unbound imatinib (ng/mL)` = Cc_unbound) |>
   tidyr::pivot_longer(
     c(`Total imatinib (ng/mL)`, `Unbound imatinib (ng/mL)`),
     names_to = "Analyte", values_to = "conc"
@@ -412,8 +412,8 @@ agp_summary <- sim_agp_sens |>
   dplyr::summarise(
     ctot_trough = round(tail(Cc, 1), 0),
     ctot_peak = round(max(Cc), 0),
-    cu_trough = round(tail(CcUnbound, 1), 1),
-    cu_peak = round(max(CcUnbound), 1),
+    cu_trough = round(tail(Cc_unbound, 1), 1),
+    cu_peak = round(max(Cc_unbound), 1),
     fu_min_pct = round(100 * min(fu), 2),
     fu_max_pct = round(100 * max(fu), 2),
     .groups = "drop"
@@ -465,7 +465,7 @@ sim_renal_sens <- lapply(crcl_levels, function(cr) {
 renal_plot_df <- sim_renal_sens |>
   dplyr::select(time_rel, CRCL_label, CRCL_val,
                 `Total imatinib (ng/mL)` = Cc,
-                `Unbound imatinib (ng/mL)` = CcUnbound) |>
+                `Unbound imatinib (ng/mL)` = Cc_unbound) |>
   tidyr::pivot_longer(
     c(`Total imatinib (ng/mL)`, `Unbound imatinib (ng/mL)`),
     names_to = "Analyte", values_to = "conc"
@@ -491,8 +491,8 @@ renal_tbl <- sim_renal_sens |>
     vd = round(vc[1], 1),
     ctot_cmax = round(max(Cc), 0),
     ctot_ctrough = round(tail(Cc, 1), 0),
-    cu_cmax = round(max(CcUnbound), 2),
-    cu_ctrough = round(tail(CcUnbound, 1), 2),
+    cu_cmax = round(max(Cc_unbound), 2),
+    cu_ctrough = round(tail(Cc_unbound, 1), 2),
     .groups = "drop"
   )
 
@@ -585,10 +585,10 @@ agp_ss_df <- dplyr::bind_rows(
       id = 10L + match(CRCL_val, c(30, 75, 150))
     )
 ) |>
-  dplyr::filter(!is.na(CcUnbound))
+  dplyr::filter(!is.na(Cc_unbound))
 
 conc_agp_u <- PKNCA::PKNCAconc(
-  agp_ss_df |> dplyr::select(id, treatment, time = time_rel, Cc = CcUnbound),
+  agp_ss_df |> dplyr::select(id, treatment, time = time_rel, Cc = Cc_unbound),
   Cc ~ time | treatment + id,
   concu = "ng/mL", timeu = "h"
 )
@@ -719,7 +719,7 @@ stopifnot(abs(hl_sim - 17.0) / 17.0 < 0.02)
    `mg/L` for Equation 11 (and corrected Figure 4's upper-left label from
    `L*AGP_b` to `L*AGP_u`). Both `Widmer_2006_imatinib.R` and
    `Widmer_2006_imatinib_agp_renal.R` evaluate Equation 11 in `mg/L` per the
-   erratum and convert `Cc` and `CcUnbound` to `ng/mL` (`ug/L`) on output.
+   erratum and convert `Cc` and `Cc_unbound` to `ng/mL` (`ug/L`) on output.
 2. **Creatinine clearance (`CRCL`) split across `Widmer_2006_imatinib.R` and
    `Widmer_2006_imatinib_agp_renal.R`**: Widmer 2006 reports statistically
    significant linear effects of Cockcroft-Gault `CLCRT` (Equation 5, centered

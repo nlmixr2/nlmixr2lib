@@ -116,8 +116,8 @@ Chen_2024_remimazolam <- function() {
     # with theta1 "set to" 0.75 for CL and 1 for volume -- i.e. imposed
     # rather than estimated, hence fixed() and no RSE in Table 3.
     # -----------------------------------------------------------------
-    e_wt_cl_q   <- fixed(0.75); label("Allometric exponent on body weight for all clearance terms (unitless)")  # Chen 2024 Equation (5): exponent set to 0.75 for CL
-    e_wt_vc_vp  <- fixed(1);    label("Allometric exponent on body weight for all volume terms (unitless)")     # Chen 2024 Equation (5): exponent set to 1 for volume
+    cov_wt_cl_q   <- fixed(0.75); label("Allometric exponent on body weight for all clearance terms (unitless)")  # Chen 2024 Equation (5): exponent set to 0.75 for CL
+    cov_wt_vc_vp  <- fixed(1);    label("Allometric exponent on body weight for all volume terms (unitless)")     # Chen 2024 Equation (5): exponent set to 1 for volume
 
     # -----------------------------------------------------------------
     # Pharmacodynamics -- inhibitory sigmoid Imax on BIS driven by an
@@ -174,8 +174,8 @@ Chen_2024_remimazolam <- function() {
     mgL_to_ngmL <- 1000
 
     # Allometric multipliers, Chen 2024 Equation (5).
-    wt_cl <- (WT / ref_wt)^e_wt_cl_q
-    wt_v  <- (WT / ref_wt)^e_wt_vc_vp
+    wt_cl <- (WT / ref_wt)^cov_wt_cl_q
+    wt_v  <- (WT / ref_wt)^cov_wt_vc_vp
 
     # Remimazolam (parent) individual parameters.
     cl  <- exp(lcl  + etalcl)  * wt_cl

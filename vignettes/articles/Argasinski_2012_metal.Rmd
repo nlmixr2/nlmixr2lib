@@ -71,7 +71,7 @@ choices stated there.
 | `ddeath3` (`d3`) | 0.2 | Methods ("d3 = 0.2") |
 | `ddeath4` (`d4`) | 0.9 | Methods ("d4 = 0.9") |
 | `ddeath5` (`d5`) | 1 | Methods ("d5 = 1"; the top class is certain to die, which drives turnover) |
-| `dc` (`delta_C`) | 1 / 9 / 34 | Figs. 1 / 2 / 3 (low / moderate / high toxicity) |
+| `rate_intake_toxic_particles` (`delta_C`) | 1 / 9 / 34 | Figs. 1 / 2 / 3 (low / moderate / high toxicity) |
 | `d/dt(nclass1)` | n/a | Methods, simplified `N1` equation |
 | `d/dt(nclass2..4)` | n/a | Methods, simplified `Ni` equation |
 | `d/dt(nclass5)` | n/a | Methods, simplified `Nl` equation (`d5 = 1`) |
@@ -100,9 +100,9 @@ mod
 # the gut per time unit) is the only input that changes between the paper's
 # three figures; override it per run. The model is deterministic, so a single
 # solve is the whole prediction -- no cohort, no random effects.
-run_scenario <- function(dc, tmax = 100, by = 0.25) {
+run_scenario <- function(rate_intake_toxic_particles, tmax = 100, by = 0.25) {
   ev <- rxode2::et(seq(0, tmax, by = by))
-  rxode2::rxSolve(mod, params = c(dc = dc), events = ev, returnType = "data.frame")
+  rxode2::rxSolve(mod, params = c(rate_intake_toxic_particles = rate_intake_toxic_particles), events = ev, returnType = "data.frame")
 }
 ```
 
@@ -114,7 +114,7 @@ stays at 0 indefinitely. This confirms the initial condition
 `nclass1(0) = brate/ddeath1` and the sign of every turnover term.
 
 ```{r steady-state}
-ss <- run_scenario(dc = 0, tmax = 200)
+ss <- run_scenario(rate_intake_toxic_particles = 0, tmax = 200)
 ss_end <- ss[nrow(ss), ]
 stopifnot(
   abs(ss_end$Cint) < 1e-6,
@@ -272,19 +272,19 @@ stopifnot(
   model uses `sum_i N_i*(i - 1)`, which reproduces the published Figs. 1-4; the
   `N_1` form does not.
 - **Dimensionless time.** The model has no physical time unit; `units$time` is
-  the generic placeholder `time_unit`. The exposure `dc`, the birth rate and the
+  the generic placeholder `time_unit`. The exposure `rate_intake_toxic_particles`, the birth rate and the
   death probabilities are all per this arbitrary step.
 - **Exposure as a parameter, not a dose.** No drug is administered. Metal
-  exposure enters through the constant `dc` parameter (toxic particles presented
+  exposure enters through the constant `rate_intake_toxic_particles` parameter (toxic particles presented
   to the gut per time unit), so the model has no dosing compartment and every
   state starts at its uncontaminated steady state. The three figures correspond
   to `dc = 1`, `9` and `34`; the model defaults to the validated high-toxicity
   value `dc = 34`.
 - **`dc / N <= 1` validity.** The per-cell absorption term `dc / N` is a
   probability, so the model is only biologically sensible while `dc / N <= 1`.
-  For the three published scenarios this holds throughout (`N` falls toward `dc`
+  For the three published scenarios this holds throughout (`N` falls toward `rate_intake_toxic_particles`
   only in the high-toxicity case, where it approaches but does not cross 1). A
-  user choosing a much larger `dc` leaves the regime the authors validated.
+  user choosing a much larger `rate_intake_toxic_particles` leaves the regime the authors validated.
 - **Nickel comparison is qualitative.** Figure 3's lower panel overlays measured
   nickel concentrations in *Pterostichus oblongopunctatus* (Bednarska et al.
   2011); the TKCD curve was generated with the assumed parameters, not fitted to

@@ -15,6 +15,7 @@ source_aliases:
 example_models:
 - Liu_2026_sunitinib_multistate.R
 - Krishnan_2021_docetaxel_multistate.R
+- Zheng_2018_durvalumab_dropout.R
 notes: 'Reference: the argument of a hazard function, e.g. the log-logistic `scale
   * shape * (scale * T_PROGRESSION)^(shape - 1) / (1 + (scale * T_PROGRESSION)^shape)`.
   Member of the `T_<event>` family and, like `T_MPROTEIN_NADIR`, a STATIC per-subject
@@ -23,6 +24,9 @@ notes: 'Reference: the argument of a hazard function, e.g. the log-logistic `sca
   and death states. Population survival from baseline must integrate over the time-to-progression
   distribution (the founding vignette simulates individual histories from the model''s
   hazards to do so). Distinct from `PFS_EVENT` (a binary event indicator) and from
-  time-to-event outputs, which are predicted rather than supplied.'
+  time-to-event outputs, which are predicted rather than supplied.
+  In `Zheng_2018_durvalumab_dropout.R` the progression is the one predicted by the
+  upstream tumor model (`PROGRESSION_SLD` switching to 1), and the time since it
+  enters the hazard as `(t - T_PROGRESSION) * PROGRESSION_SLD`.'
 gloss: canonical for per-subject time of disease progression after the first dose
 section: Oncology

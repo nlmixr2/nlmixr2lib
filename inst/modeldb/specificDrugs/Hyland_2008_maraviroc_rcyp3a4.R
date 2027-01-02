@@ -64,6 +64,8 @@ Hyland_2008_maraviroc_rcyp3a4 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("cyp3a4_content")
+
   ini({
     # --- Michaelis-Menten characterisation of UK-408,027 formation ---
     # Estimated by Grafit (version 4) from four determinations across 1-1000 uM.
@@ -82,11 +84,11 @@ Hyland_2008_maraviroc_rcyp3a4 <- function() {
     label("Intersystem extrapolation factor for CYP3A4 (unitless)") # Results, 'CLint estimates from HLM and rCYP'; value from Proctor 2004, reference 13
     cyp3a4_content <- fixed(120)
     label("CYP3A4 content of the human liver microsome batch; per mg protein (pmol/mg)") # Results, 'CLint estimates from HLM and rCYP'
-    fumic <- fixed(0.86)
+    fu_microsomes <- fixed(0.86)
     label("Fraction of maraviroc unbound in the recombinant CYP3A4 incubation at 0.63 mg/mL protein (unitless)") # Results, 'CLint estimates from HLM and rCYP'; Table 1 'fu (mic)'
 
     # --- Assay design ---
-    cyp_inc <- fixed(10)
+    conc_cyp_incubation <- fixed(10)
     label("CYP3A4 concentration of the kinetic incubation (pmol/mL)") # Results, 'Kinetics of maraviroc N-dealkylation by rCYP3A4'
 
     # --- Residual error ---
@@ -106,7 +108,7 @@ Hyland_2008_maraviroc_rcyp3a4 <- function() {
     #    'CLint estimates from HLM and rCYP').
     clint_isef <- clint * isef
     clint_mg <- clint_isef * cyp3a4_content
-    clint_u_mg <- clint_mg / fumic
+    clint_unbound_mg <- clint_mg / fu_microsomes
 
     # 2. Published formation velocity. This is the quantity plotted against
     #    maraviroc concentration in Figure 4 and its Eadie-Hofstee inset, in
@@ -130,8 +132,8 @@ Hyland_2008_maraviroc_rcyp3a4 <- function() {
     #    uL/(mL*min); both need the factor 1/1000 to reach uM/min and 1/min
     #    respectively.
     rate_uk408027 <- vmax_cyp3a4 * maraviroc / (km_cyp3a4 + maraviroc) *
-      cyp_inc / 1000
-    rate_other <- clint_other * maraviroc * cyp_inc / 1000
+      conc_cyp_incubation / 1000
+    rate_other <- clint_other * maraviroc * conc_cyp_incubation / 1000
 
     d/dt(maraviroc) <- -(rate_uk408027 + rate_other)
     d/dt(uk408027) <- rate_uk408027

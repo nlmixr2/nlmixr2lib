@@ -153,7 +153,7 @@ An_2025_rosuvastatin_ezetimibe <- function() {
     # ke,E (gallbladder -> gastrointestinal compartment, gated by the meal
     # switch GBE). ke,E was FIXED as the reciprocal of the 0.75 h bile-release
     # duration rather than estimated -- Table 2 prints "Fix" in its RSE cell.
-    lkbm_ezetimibe  <- log(0.013);      label("Total ezetimibe central-to-gallbladder biliary transfer rate constant kb,E (1/h)")  # An 2025 Table 2: kb,E = 0.013 1/h, RSE 5.3%
+    lk_central_gallbladder_ezetimibe  <- log(0.013);      label("Total ezetimibe central-to-gallbladder biliary transfer rate constant kb,E (1/h)")  # An 2025 Table 2: kb,E = 0.013 1/h, RSE 5.3%
     lkehc_ezetimibe <- fixed(log(1.33)); label("Total ezetimibe gallbladder release rate constant ke,E (1/h)")                     # An 2025 Table 2: ke,E = 1.33 1/h, "Fix"; Results text "fixed as the inverse of duration, 1.33 h-1 = (0.75 h)-1"
 
     # Meal gate. An 2025 defines GBE = 1 for 0.75 h after each of three meals
@@ -165,7 +165,7 @@ An_2025_rosuvastatin_ezetimibe <- function() {
     tmeal1 <- fixed(4);    label("Time after dose of the first meal triggering gallbladder emptying (h)")   # An 2025 Methods: "A standard meal was provided at 4, 10, and 24 h after the final dose"
     tmeal2 <- fixed(10);   label("Time after dose of the second meal triggering gallbladder emptying (h)")  # An 2025 Methods: meals at 4, 10 and 24 h after the final dose
     tmeal3 <- fixed(24);   label("Time after dose of the third meal triggering gallbladder emptying (h)")   # An 2025 Methods: meals at 4, 10 and 24 h after the final dose
-    dge    <- fixed(0.75); label("Duration of each gallbladder-emptying window (h)")                        # An 2025 Results: "the duration of bile release in each EHC cycle was set to 0.75 h"
+    dur_gallbladder_emptying    <- fixed(0.75); label("Duration of each gallbladder-emptying window (h)")                        # An 2025 Results: "the duration of bile release in each EHC cycle was set to 0.75 h"
 
     # =====================================================================
     # LDL-C indirect response (An 2025 Equation 1 and Table 2, "PD Model for
@@ -233,7 +233,7 @@ An_2025_rosuvastatin_ezetimibe <- function() {
     # An 2025 Table 2: omega Vc,E = 43.62 CV% (RSE 18.4%); log(1 + 0.4362^2)
     etalvc_ezetimibe ~ 0.1741805
     # An 2025 Table 2: omega kb,E = 11.93 CV% (RSE 34.0%); log(1 + 0.1193^2)
-    etalkbm_ezetimibe ~ 0.0141322
+    etalk_central_gallbladder_ezetimibe ~ 0.0141322
 
     # An 2025 Table 2: omega baseline LDL = 26.8 CV% (RSE 10.8%); log(1 + 0.268^2)
     etalrbase ~ 0.0693619
@@ -273,7 +273,7 @@ An_2025_rosuvastatin_ezetimibe <- function() {
     vc_ezetimibe   <- exp(lvc_ezetimibe + etalvc_ezetimibe)
     q_ezetimibe    <- exp(lq_ezetimibe + etalq_ezetimibe)
     vp_ezetimibe   <- exp(lvp_ezetimibe + etalvp_ezetimibe)
-    kbm_ezetimibe  <- exp(lkbm_ezetimibe + etalkbm_ezetimibe)
+    k_central_gallbladder_ezetimibe  <- exp(lk_central_gallbladder_ezetimibe + etalk_central_gallbladder_ezetimibe)
     kehc_ezetimibe <- exp(lkehc_ezetimibe)
 
     # 3. Individual PD parameters. kout is derived, not estimated: An 2025
@@ -297,9 +297,9 @@ An_2025_rosuvastatin_ezetimibe <- function() {
     #    exactly the protocol. For a single-dose event table tad() equals t
     #    and the gate reduces to the paper's literal {4, 10, 24} h indicator.
     tafterdose <- tad()
-    gbe <- (tafterdose >= tmeal1) * (tafterdose < tmeal1 + dge) +
-           (tafterdose >= tmeal2) * (tafterdose < tmeal2 + dge) +
-           (tafterdose >= tmeal3) * (tafterdose < tmeal3 + dge)
+    gbe <- (tafterdose >= tmeal1) * (tafterdose < tmeal1 + dur_gallbladder_emptying) +
+           (tafterdose >= tmeal2) * (tafterdose < tmeal2 + dur_gallbladder_emptying) +
+           (tafterdose >= tmeal3) * (tafterdose < tmeal3 + dur_gallbladder_emptying)
 
     # 5. Rosuvastatin PK: first-order absorption into a two-compartment
     #    disposition (An 2025 Figure 2, left half).
@@ -323,11 +323,11 @@ An_2025_rosuvastatin_ezetimibe <- function() {
     d/dt(central_ezetimibe)     <-  ka_ezetimibe * depot_ezetimibe -
                                      (cl_ezetimibe / vc_ezetimibe) * central_ezetimibe -
                                      (q_ezetimibe / vc_ezetimibe) * central_ezetimibe -
-                                     kbm_ezetimibe * central_ezetimibe +
+                                     k_central_gallbladder_ezetimibe * central_ezetimibe +
                                      (q_ezetimibe / vp_ezetimibe) * peripheral1_ezetimibe
     d/dt(peripheral1_ezetimibe) <-  (q_ezetimibe / vc_ezetimibe) * central_ezetimibe -
                                      (q_ezetimibe / vp_ezetimibe) * peripheral1_ezetimibe
-    d/dt(gallbladder_ezetimibe) <-  kbm_ezetimibe * central_ezetimibe -
+    d/dt(gallbladder_ezetimibe) <-  k_central_gallbladder_ezetimibe * central_ezetimibe -
                                      gbe * kehc_ezetimibe * gallbladder_ezetimibe
 
     # 7. Plasma concentrations. Amounts are in mg and volumes in L, so the

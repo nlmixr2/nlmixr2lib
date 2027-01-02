@@ -99,12 +99,12 @@ Yoo_2025_benzylpenicillin <- function() {
     # Allometric exponents fixed a priori (Methods: 'Allometric scaling based
     # on body size was applied a priori, with exponents of 0.75 for Q and 1
     # for volume parameters').
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc (unitless)") # Methods 'Population pharmacokinetic analysis'
-    e_wt_vp <- fixed(1); label("Allometric exponent of body weight on Vp (unitless)") # Methods 'Population pharmacokinetic analysis'
-    e_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)") # Methods 'Population pharmacokinetic analysis'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc (unitless)") # Methods 'Population pharmacokinetic analysis'
+    cov_wt_vp <- fixed(1); label("Allometric exponent of body weight on Vp (unitless)") # Methods 'Population pharmacokinetic analysis'
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)") # Methods 'Population pharmacokinetic analysis'
 
-    e_regimen_continf_vc <- 1.96; label("Ratio of Vc during low-dose continuous infusion to Vc during the bolus (unitless)") # Table 4 Ratio,Vc = 1.96 (RSE 4%); Vc,Linf = Vc x Ratio,Vc
-    e_dose_low_cl <- 12.1; label("Additive increase in CL during infusion at the 3 ng/mL target Css (L/h)") # Table 4 Difference,CL,Css3 = 12.1 L/h (RSE 19%); CL_Css3 = CL + Difference
+    cov_regimen_continf_vc <- 1.96; label("Ratio of Vc during low-dose continuous infusion to Vc during the bolus (unitless)") # Table 4 Ratio,Vc = 1.96 (RSE 4%); Vc,Linf = Vc x Ratio,Vc
+    cov_dose_low_cl <- 12.1; label("Additive increase in CL during infusion at the 3 ng/mL target Css (L/h)") # Table 4 Difference,CL,Css3 = 12.1 L/h (RSE 19%); CL_Css3 = CL + Difference
 
     # IIV. Table 4 footnote: 'inter-individual variability and residual
     # error are presented as 100% x variability estimate'; read as the SD of
@@ -113,23 +113,22 @@ Yoo_2025_benzylpenicillin <- function() {
     etalcl ~ 0.144^2 # Table 4 IIV CL = 14.4% [shrinkage 6%]
     etalvc ~ 0.169^2 # Table 4 IIV VC = 16.9% [shrinkage 22%]
     etalvp ~ 0.137^2 # Table 4 IIV Vp = 13.7% [shrinkage 15%]
-    etae_dose_low_cl ~ 0.429^2 # Table 4 IIV Difference,CL,Css3 = 42.9% [shrinkage 69%]
+    etacov_dose_low_cl ~ 0.429^2 # Table 4 IIV Difference,CL,Css3 = 42.9% [shrinkage 69%]
 
-    # Log-transformed data with an additive error model (Methods; Results)
-    # is proportional error on the linear scale; Table 4 labels the row
-    # 'Proportional error (%)'.
-    propSd <- 0.165; label("Proportional residual error (fraction)") # Table 4 proportional error = 16.5% [shrinkage 10%] (RSE 1%)
+    # Log-transformed data with an additive error model (Methods; Results);
+    # Table 4 labels the row 'Proportional error (%)'.
+    expSd <- 0.165; label("Residual SD on the log scale (unitless)") # Table 4 proportional error = 16.5% [shrinkage 10%] (RSE 1%)
   })
   model({
     # Absolute-mL/min eGFRcys through the origin, reference 60 mL/min.
     cl_base <- exp(lcl + etalcl) * (CRCL / 60)
     # Step increase in clearance on the 3 ng/mL infusion records only;
     # log-normal IIV on the size of the step.
-    cl_step <- e_dose_low_cl * exp(etae_dose_low_cl)
+    cl_step <- cov_dose_low_cl * exp(etacov_dose_low_cl)
     cl <- cl_base + cl_step * DOSE_LOW
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * e_regimen_continf_vc^REGIMEN_CONTINF
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * cov_regimen_continf_vc^REGIMEN_CONTINF
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc
@@ -139,6 +138,6 @@ Yoo_2025_benzylpenicillin <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

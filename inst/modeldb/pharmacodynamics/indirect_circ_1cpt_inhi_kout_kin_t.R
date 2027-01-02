@@ -7,8 +7,6 @@ indirect_circ_1cpt_inhi_kout_kin_t <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lrm")
-
   compartmentData <- list(
     depot = list(analyte = "drug", units = NA_character_, specimen = "administration site", verified = FALSE),
     central = list(analyte = "drug", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -19,8 +17,8 @@ indirect_circ_1cpt_inhi_kout_kin_t <- function() {
     lka  <- 0.45 ; label("Absorption rate; Ka (1/time_unit)")
     lvc  <- 3.45 ; label("Central volume of distribution; Vc (vol_unit)")
     lkel <- 0.534; label("elimination rate (1/day)")
-    lrm  <- 0.62; label ("Mean Baseline for drug response (mesor); Rm (not stated)")
-    lra  <- log(0.46); label ("Amplitude of drug response; Ra (not stated)")
+    lrbase_mesor  <- 0.62; label ("Mean Baseline for drug response (mesor); Rm (not stated)")
+    lamp  <- log(0.46); label ("Amplitude of drug response; Ra (not stated)")
     ltacro  <- 0.62; label ("peak time (Acrophase); Tz (time_unit)")
     lic50 <- 0.67; label("Drug concentration producing 50% of maximum inhibition at effect site; ic50 (conc_unit/vol_unit)")
     limax <- log(0.8); label("Maximum inhibitory factor attributed to drug; imax (unitless)")
@@ -32,15 +30,15 @@ indirect_circ_1cpt_inhi_kout_kin_t <- function() {
     vc  <- exp(lvc)
     ka  <- exp(lka)
     kel <- exp(lkel)
-    rm <- exp(lrm)
-    ra <- exp(lra)
+    rbase_mesor <- exp(lrbase_mesor)
+    amp <- exp(lamp)
     tacro <- exp(ltacro)
     imax <- exp(limax)
     ic50 <- exp(lic50)
     kout <- exp(lkout)
     fdepot   <- exp(lfdepot)
     
-    kin_t <- kout*rm+kout*ra*cos(0.2616*(t-tacro))-0.2616*ra*sin(0.2616*(t-tacro))
+    kin_t <- kout*rbase_mesor+kout*amp*cos(0.2616*(t-tacro))-0.2616*amp*sin(0.2616*(t-tacro))
     Cc <-  central/vc
     
     
@@ -49,7 +47,7 @@ indirect_circ_1cpt_inhi_kout_kin_t <- function() {
     d/dt(central)    <- ka*depot -kel*central
     # Baseline at t = 0, where rxode2 starts when record times are positive. A negative
     # first time, or rxSetIni0(FALSE), starts at the first record, off the baseline phase.
-    effect(0) <- rm + ra*cos(0.2616*(0 - tacro))
+    effect(0) <- rbase_mesor + amp*cos(0.2616*(0 - tacro))
     d/dt(effect) <- kin_t - kout*(1-imax*Cc/(Cc + ic50))*effect
     
     Cc ~ prop(propSd)

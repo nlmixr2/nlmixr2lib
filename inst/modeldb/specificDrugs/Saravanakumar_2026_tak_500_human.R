@@ -70,7 +70,7 @@ Saravanakumar_2026_tak_500_human <- function() {
     # the conjugated-payload error is assumed equal to the antibody error.
     propSd <- fixed(0.16); label("Proportional residual error, conjugated payload (fraction)") # Table S5 PK 'Proportional error (%)' 16, applied to conjugated payload by assumption
     propSd_tab <- fixed(0.16); label("Proportional residual error, total antibody (fraction)") # Table S5 PK 'Proportional error (%)' 16
-    propSd_freeCCR2 <- fixed(0.23); label("Proportional residual error, unbound CCR2 (fraction)") # Table S5 RO 'Proportional error (%)' 23
+    propSd_CCR2_unbound <- fixed(0.23); label("Proportional residual error, unbound CCR2 (fraction)") # Table S5 RO 'Proportional error (%)' 23
   })
 
   model({
@@ -97,11 +97,11 @@ Saravanakumar_2026_tak_500_human <- function() {
     Cc <- mdar * central / vc
 
     # Equation 22 driven by total antibody; RO (%) as plotted in Figure 4B.
-    freeCCR2 <- rbase_target * (1 - imax * Cc_tab / (ic50 + Cc_tab))
-    RO <- 100 * (1 - freeCCR2 / rbase_target)
+    CCR2_unbound <- rbase_target * (1 - imax * Cc_tab / (ic50 + Cc_tab))
+    RO <- 100 * (1 - CCR2_unbound / rbase_target)
 
     Cc ~ prop(propSd)
     Cc_tab ~ prop(propSd_tab)
-    freeCCR2 ~ prop(propSd_freeCCR2)
+    CCR2_unbound ~ prop(propSd_CCR2_unbound)
   })
 }

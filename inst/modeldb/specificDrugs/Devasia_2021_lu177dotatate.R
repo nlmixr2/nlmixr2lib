@@ -71,6 +71,8 @@ Devasia_2021_lu177dotatate <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ltiainv_kidney", "lkuptake_kidney")
+
   ini({
     # Supplemental Table 2 ('Parameter values used to generate virtual
     # patient time-activity curves') prints the fixed effects on the natural
@@ -78,11 +80,11 @@ Devasia_2021_lu177dotatate <- function() {
     # sigma_ka / sigma_ke / sigma_c. Eq. 3: ka_i = exp(b1 + b1i),
     # ke_i = exp(b2 + b2i), c_i = exp(b3 + b3i), so the ini() values are
     # log(fixed effect) and the eta variances are sigma^2.
-    lka <- log(0.667); label("First-order kidney uptake rate constant (1/h)") # Supplemental Table 2: ka_fixed = 0.667 h-1 (Eq. 3 'ka (uptake/absorption rate)')
+    lkuptake_kidney <- log(0.667); label("First-order kidney uptake rate constant (1/h)") # Supplemental Table 2: ka_fixed = 0.667 h-1 (Eq. 3 'ka (uptake/absorption rate)')
     lkel <- log(0.012); label("Effective kidney clearance rate constant, biological plus physical decay (1/h)") # Supplemental Table 2: ke_fixed = 0.012 h-1 (Eq. 3 'ke (elimination/clearance rate)'; Teff = ln2/ke)
     ltiainv_kidney <- log(0.01062); label("Inverse of the normalized kidney time-integrated activity, c = 1/TIA (1/h)") # Supplemental Table 2 prints c_fixed = 1.062 '(MBq-1 h-1)'; read as 0.01062 h-1 (printed value scaled x100): Supplemental Table 1 individual fits on the same normalized data give c = 0.004-0.018 h-1 (geometric mean 0.0102), and A(4 h) = 1.02 at 0.01062 vs 0.0102 at 1.062
 
-    etalka ~ 0.56731 # Supplemental Table 2: sigma_ka = 0.7532 -> variance 0.7532^2
+    etalkuptake_kidney ~ 0.56731 # Supplemental Table 2: sigma_ka = 0.7532 -> variance 0.7532^2
     etalkel ~ 0.08597 # Supplemental Table 2: sigma_ke = 0.2932 -> variance 0.2932^2
     etaltiainv_kidney ~ 0.12524 # Supplemental Table 2: sigma_c = 0.3539 -> variance 0.3539^2
 
@@ -90,15 +92,15 @@ Devasia_2021_lu177dotatate <- function() {
     propSd <- fixed(0.05); label("Proportional measurement error of the virtual-patient generator (fraction)") # Methods, 'Generating Virtual Patient Kidney Time-Activity': 'Measurement error variance after normalization was set to 5% on average at each time point'
   })
   model({
-    ka <- exp(lka + etalka)
+    kuptake_kidney <- exp(lkuptake_kidney + etalkuptake_kidney)
     kel <- exp(lkel + etalkel)
     tiainv_kidney <- exp(ltiainv_kidney + etaltiainv_kidney)
 
     # Eq. 3: A(t) = ke*ka / (c*(ka - ke)) * (exp(-ke*t) - exp(-ka*t)).
     # A unit impulse into depot with f(depot) = ke/c reproduces it exactly,
     # and the integral of A over 0..Inf is 1/c, the paper's TIA.
-    d/dt(depot) <- -ka * depot
-    d/dt(kidney) <- ka * depot - kel * kidney
+    d/dt(depot) <- -kuptake_kidney * depot
+    d/dt(kidney) <- kuptake_kidney * depot - kel * kidney
     f(depot) <- kel / tiainv_kidney
 
     kidney ~ add(addSd) + prop(propSd)

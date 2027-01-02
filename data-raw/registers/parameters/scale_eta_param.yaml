@@ -1,0 +1,23 @@
+kind: pattern
+pattern:
+- scale_eta<param>
+type: paper-named-param
+role: >-
+  Estimated factor that applies one parameter's random effect to a second
+  parameter in place of a random effect of its own, as
+  `vc <- exp(lvc + scale_etalvc * etalcl)`. Unitless and on the natural scale.
+  Named for the parameter that RECEIVES the shared random effect, in the form
+  that parameter has in `ini()` (`scale_etalvc`, `scale_etalvp`); the random
+  effect being shared is the one written beside it in `model()`.
+example_models:
+- Swartling_2022_cefotaxime.R
+- Kloos_2021_pegasparaginase.R
+- Kim_2024_meropenem.R
+notes: >-
+  Papers print it as a "share", "scale" or "fractional increase" on the
+  inter-individual variability of the receiving parameter. A value of 1 gives
+  the two parameters the same random effect. The receiving parameter has no
+  `eta` of its own for the shared part, so a simulation that draws one would
+  double-count the variability.
+gloss: scaling of a shared random effect
+section: Paper-named mechanistic parameters

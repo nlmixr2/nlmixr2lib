@@ -47,7 +47,7 @@ Verner_2013_pcb153_pregnancy <- function() {
     "age_delivery",
     "birthweight",
     "cord_plasma_lipids",
-    "dose",
+    "dose_pcb153_daily",
     "gestational_age",
 
     "half_life_yr",
@@ -131,7 +131,7 @@ Verner_2013_pcb153_pregnancy <- function() {
     # Daily oral intake per kg body weight. The acslX script back-calculates
     # this per individual (DOSE = target_level * 0.01 / level_at_0.01) because
     # the system is linear in dose; the default is the script's starting dose.
-    dose <- fixed(0.01) ; label("Daily oral intake; per kg body weight (ug/kg/day)") # acslX DOSE (back-solved per individual)
+    dose_pcb153_daily <- fixed(0.01) ; label("Daily oral intake; per kg body weight (ug/kg/day)") # acslX DOSE (back-solved per individual)
 
     # --- Individual maternal physiology (acslX CONSTANT block) ------------
     age_delivery <- fixed(25) ; label("Age of mother at delivery (year)")                 # acslX AGE_DELIVERY = 25.00
@@ -142,7 +142,7 @@ Verner_2013_pcb153_pregnancy <- function() {
     mult_plasma_lipids <- fixed(1) ; label("Multiplier for maternal plasma lipids (unitless)") # acslX MULTIPLIER_PLASMA_LIPIDS = 1.0
 
     # --- Individual fetal physiology (acslX CONSTANT block) ---------------
-    SEXF <- fixed(1) ; label("Infant sex; 1 = female, 0 = male (unitless)")               # acslX SEX = 0 (female); encoded as SEXF (1 = female)
+    sexf_infant <- fixed(1) ; label("Infant sex; 1 = female, 0 = male (unitless)")               # acslX SEX = 0 (female); encoded as SEXF (1 = female)
     birthweight <- fixed(3.4) ; label("Birth weight (kg)")                                # acslX BIRTHWEIGHT = 3.4
     mult_fetal_lipids <- fixed(1) ; label("Multiplier for fetal body lipids (unitless)")  # acslX MULTIPLIER_FETAL_LIPIDS = 1.0
     cord_plasma_lipids <- fixed(1.83) ; label("Lipid concentration in cord plasma (g/L)") # Table 1 / acslX CORD_PLASMA_LIPIDS = 1.83 (Denkins et al. 2000)
@@ -251,7 +251,7 @@ Verner_2013_pcb153_pregnancy <- function() {
     fw_ga <- fw_ga + (3.28 - 2.02) * min(1, max(0, (gestational_age - 0.639) / (0.768 - 0.639)))
 
     fetal_weight <- preg * (birthweight / (fw_ga + 1e-8)) * fw_tab
-    fetal_fat_frac <- SEXF * 0.15 + (1 - SEXF) * 0.14
+    fetal_fat_frac <- sexf_infant * 0.15 + (1 - sexf_infant) * 0.14
     fetal_lipids <- mult_fetal_lipids * (preg * fetal_weight * fetal_fat_frac + 0.001)
 
     # =====================================================================
@@ -264,7 +264,7 @@ Verner_2013_pcb153_pregnancy <- function() {
     #    recovered by partitioning `body` by lipid mass.
     # =====================================================================
     kel <- log(2) / (half_life_yr * 8760)          # elimination rate (1/h)
-    rao <- bw * dose / 24                            # intake rate (ug/h)
+    rao <- bw * dose_pcb153_daily / 24                            # intake rate (ug/h)
 
     v_total <- maternal_lipids + fetal_lipids        # combined lipid pool (kg)
     c_lipid <- body / v_total                        # common lipid concentration (ug/kg lipid)

@@ -30,7 +30,7 @@ Hyland_2008_maraviroc_hlm <- function() {
   # in the incubation is a state named after the species itself. `uk408027`
   # is the secondary-amine N-dealkylation product the paper calls UK-408,027;
   # it is not a registered metabolite suffix, so the parent + metabolite
-  # `<canonical>_<metab>` scheme in compartment-names.md does not apply.
+  # `<canonical>_<metab>` scheme in data-raw/registers/compartments/ does not apply.
   paper_specific_compartments <- c("maraviroc", "uk408027")
 
   compartmentData <- list(
@@ -66,6 +66,8 @@ Hyland_2008_maraviroc_hlm <- function() {
     )
   )
 
+  paper_specific_parameters <- c("c_impurity", "cyp_total")
+
   ini({
     # --- Michaelis-Menten characterisation of UK-408,027 formation ---
     # Estimated by Grafit (version 4) from seven determinations across 1-1000 uM.
@@ -91,7 +93,7 @@ Hyland_2008_maraviroc_hlm <- function() {
     # --- Measured properties of the microsomal batch and of the incubation ---
     cyp_total <- fixed(330)
     label("Total CYP content of the human liver microsome pool; per mg protein (pmol/mg)") # Results, 'CLint estimates from HLM and rCYP'
-    fumic <- fixed(0.72)
+    fu_microsomes <- fixed(0.72)
     label("Fraction of maraviroc unbound in human liver microsomes, measured at 1.5 mg/mL protein (unitless)") # Results, 'CLint estimates from HLM and rCYP'
     prot_inc <- fixed(0.1)
     label("Microsomal protein concentration of the kinetic incubation (mg/mL)") # Results, 'Kinetics of maraviroc N-dealkylation in human liver microsomes'
@@ -108,14 +110,14 @@ Hyland_2008_maraviroc_hlm <- function() {
   model({
     # 1. Assay-design constants and unit bridges.
     #    Total CYP concentration of the kinetic incubation, in pmol CYP/mL.
-    cyp_inc <- prot_inc * cyp_total
+    conc_cyp_incubation <- prot_inc * cyp_total
 
     #    The paper's intrinsic-clearance arithmetic, reproduced so the derived
     #    values are visible to a downstream user: 0.106 * 330 = 35.0 uL/min/mg
     #    microsomal protein, and 35.0 / 0.72 = 48.6 uL/min/mg on an unbound
     #    basis (Results, 'CLint estimates from HLM and rCYP').
     clint_mg <- clint * cyp_total
-    clint_u_mg <- clint_mg / fumic
+    clint_unbound_mg <- clint_mg / fu_microsomes
 
     # 2. Published formation velocity. This is the quantity plotted against
     #    maraviroc concentration in Figure 2 and its Eadie-Hofstee inset, in
@@ -137,8 +139,8 @@ Hyland_2008_maraviroc_hlm <- function() {
     #    uL/(mL*min); both need the factor 1/1000 to reach uM/min and 1/min
     #    respectively.
     rate_uk408027 <- vmax_cyp3a4 * maraviroc / (km_cyp3a4 + maraviroc) *
-      cyp_inc / 1000
-    rate_other <- clint_other * maraviroc * cyp_inc / 1000
+      conc_cyp_incubation / 1000
+    rate_other <- clint_other * maraviroc * conc_cyp_incubation / 1000
 
     d/dt(maraviroc) <- -(rate_uk408027 + rate_other)
     d/dt(uk408027) <- rate_uk408027

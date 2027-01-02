@@ -43,6 +43,8 @@ Tran_2026_pioglitazone_ast_mbma <- function() {
     notes = "AST model: seven of the eight trials reported AST (all but Aithal 2008; Tran 2026 Table S2); the arm-mean time courses are shown in Tran 2026 Figure S2. External validation used 27 MASLD patients from Jeonbuk National University Hospital on 15 or 30 mg/day (59 AST values over up to 24 months; Tran 2026 Methods 2.3, Figure 5), where 40-50% of the observations fell inside the prediction interval."
   )
 
+  paper_specific_parameters <- c("lwamp_ast")
+
   ini({
     # Tran 2026 Methods 2.2.2 and Table 2 note (Weibull model):
     #   Effect = Baseline + A * exp(-lambda * time^gamma) + eps / sqrt(N)

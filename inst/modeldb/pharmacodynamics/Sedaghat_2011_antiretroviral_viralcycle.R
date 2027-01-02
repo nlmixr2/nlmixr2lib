@@ -31,7 +31,7 @@ Sedaghat_2011_antiretroviral_viralcycle <- function() {
     sep = " "
   )
   vignette <- "Sedaghat_2011_antiretroviral_viralcycle"
-  paper_specific_parameters <- c("delta_inhib", "delta_pre", "kHIV", "lkdrug")
+  paper_specific_parameters <- c("k_xpre_xpost", "lk_inhibition")
   units <- list(time = "day", dosing = "umol/L", concentration = "umol/L")
 
   # xpre / xpost / xinhib are the three infected-cell stages of the viral
@@ -95,36 +95,36 @@ Sedaghat_2011_antiretroviral_viralcycle <- function() {
 
   ini({
     # Default parameterisation: abacavir (nRTI), Supplemental Table 1, ABC row.
-    lkdrug <- fixed(log(212.82))
+    lk_inhibition <- fixed(log(212.82))
     # Dimension is 1/(day*(umol/L)^m), m-dependent, so the paper gives no
     # explicit unit for kdrug.
     label("Drug-intrinsic action rate kdrug on the log scale (not stated)") # Additional File 1, Supplemental Table 1, ABC row, kdrug column = 212.82
     hill <- fixed(0.95)
     label("Hill coefficient m of the concentration-response (unitless)") # Additional File 1, Supplemental Table 1, ABC row, 'm-value' column = 0.95
-    kHIV <- fixed(8.32)
+    k_xpre_xpost <- fixed(8.32)
     label("Rate of transition from drug-susceptible to committed stage (1/day)") # Supplemental Table 1, ABC row, 'kHIV' column = 8.32 (nRTI class)
-    delta_pre <- fixed(0.3466)
+    kdeath_xpre <- fixed(0.3466)
     label("Decay rate of the drug-susceptible stage xpre (1/day)") # Supplemental Table 1, ABC row, 'delta_pre' column = 0.3466 (2-day half-life)
-    delta_inhib <- fixed(0.3466)
+    kdeath_xinhib <- fixed(0.3466)
     label("Decay rate of the drug-inhibited stage xinhib (1/day)") # Additional File 3: delta_I set equal to delta_pre per cell type (activated CD4+ T = 0.3466)
     koff <- fixed(0)
     label("Inhibition-reversal (dissociation) rate k-I (1/day)") # Main text: neglected under tight binding (delta_I >> k-I); fixed to 0
   })
 
   model({
-    kdrug <- exp(lkdrug)
+    k_inhibition <- exp(lk_inhibition)
 
     # kI = kdrug * [c]^m (Methods, law of mass action); [c] is the applied
     # drug concentration carried in `central` and held constant over the
     # short assay.
-    kI <- kdrug * central^hill
+    kI <- k_inhibition * central^hill
 
     # Eqs 2-4: three infected-cell stages. `central` holds the applied
     # concentration and does not change over the assay.
     d/dt(central) <- 0
-    d/dt(xpre) <- koff * xinhib - (kI + delta_pre + kHIV) * xpre # Eq 2
-    d/dt(xpost) <- kHIV * xpre # Eq 3
-    d/dt(xinhib) <- kI * xpre - (koff + delta_inhib) * xinhib # Eq 4
+    d/dt(xpre) <- koff * xinhib - (kI + kdeath_xpre + k_xpre_xpost) * xpre # Eq 2
+    d/dt(xpost) <- k_xpre_xpost * xpre # Eq 3
+    d/dt(xinhib) <- kI * xpre - (koff + kdeath_xinhib) * xinhib # Eq 4
 
     # One newly-infected cell enters the susceptible stage at t=0; the
     # normalisation cancels in funaffected, so this is a convenient unit
@@ -134,12 +134,12 @@ Sedaghat_2011_antiretroviral_viralcycle <- function() {
     # funaffected = xpost(inf)|drug / xpost(inf)|no drug. With the unit
     # initial condition the drug-free steady state is kHIV/(delta_pre+kHIV),
     # so dividing xpost by it gives Eq 5 at steady state (read at large t).
-    funaffected <- xpost * (delta_pre + kHIV) / kHIV
+    f_unaffected <- xpost * (kdeath_xpre + k_xpre_xpost) / k_xpre_xpost
     # Instantaneous inhibitory potential: log10-fold drop in viral
     # replication (Shen 2008; Results).
-    iip <- -log10(funaffected)
+    iip <- -log10(f_unaffected)
     # Closed-form IC50 (Eq 6); with koff = 0 this reduces to
     # ((delta_pre+kHIV)/kdrug)^(1/m) and reproduces Supplemental Table 1.
-    ic50 <- ((delta_pre + kHIV) * (koff + delta_inhib) / (delta_inhib * kdrug))^(1 / hill)
+    ic50 <- ((kdeath_xpre + k_xpre_xpost) * (koff + kdeath_xinhib) / (kdeath_xinhib * k_inhibition))^(1 / hill)
   })
 }

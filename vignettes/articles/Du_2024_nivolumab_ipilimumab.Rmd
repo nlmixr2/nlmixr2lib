@@ -83,22 +83,22 @@ PDL15M + PSM + SEXM + RACEM + LIBLDHR + strata(TRTP)`.
 ```{r source-trace, echo = FALSE}
 tibble::tribble(
   ~`Parameter / equation`, ~Value, ~`Source location`,
-  "e_cav_nivo_haz (CAV_NIVOLUMAB, ug/mL)", "-0.0004655", "Table 1, 'Nivolumab daily C avg'",
-  "e_cav_ipi_haz (CAV_IPILIMUMAB, ug/mL)", "0.007693", "Table 1, 'Ipilimumab daily C avg'",
-  "e_cav_nivo_ipi_haz (CAV_NIVOLUMAB x CAV_IPILIMUMAB)", "-0.000549", "Table 1, 'C avg nivolumab:C avg ipilimumab'",
-  "e_age_haz (per year, centred at 60)", "0.00414", "Table 1, 'Age'; centring from Figure 1 caption",
-  "e_wt_haz (per kg, centred at 75)", "0.006033", "Table 1, 'Body weight'; centring from Figure 1 caption",
-  "e_line_2l_haz (1 - LINE_1L)", "-0.2079", "Table 1, 'Line of therapy [>=2L:1L]'",
-  "e_tumtp_mel_adjuvant_haz", "-0.2972", "Table 1, 'Treatment setting [adjMEL:MEL]'",
-  "e_tumtp_other_haz", "0.3119", "Table 1, 'Treatment setting [others:MEL]'",
-  "e_pdl1_pos_haz", "-0.02175", "Table 1, 'PD-L1 status [>=5%:<5%]'",
-  "e_pdl1_missing_haz", "-0.1229", "Table 1, 'PD-L1 status [missing:<5%]'",
-  "e_ecog_ge1_haz", "0.0877", "Table 1, 'Performance status [>=1:0]'",
-  "e_sexf_haz", "0.3423", "Table 1, 'Sex [female:male]'",
-  "e_race_asian_haz", "0.2104", "Table 1, 'Race [Asian:white]'",
-  "e_race_black_haz", "-0.3134", "Table 1, 'Race [Black/African American:White]'",
-  "e_race_other_haz", "-0.3504", "Table 1, 'Race [others/unknown:White]'",
-  "e_log_ldhr_haz (natural log of LDH/ULN)", "-0.0209", "Table 1, 'Log LDH (xULN)'; natural log pinned by Figure 1",
+  "cov_cav_nivo_haz (CAV_NIVOLUMAB, ug/mL)", "-0.0004655", "Table 1, 'Nivolumab daily C avg'",
+  "cov_cav_ipi_haz (CAV_IPILIMUMAB, ug/mL)", "0.007693", "Table 1, 'Ipilimumab daily C avg'",
+  "cov_cav_nivo_ipi_haz (CAV_NIVOLUMAB x CAV_IPILIMUMAB)", "-0.000549", "Table 1, 'C avg nivolumab:C avg ipilimumab'",
+  "cov_age_haz (per year, centred at 60)", "0.00414", "Table 1, 'Age'; centring from Figure 1 caption",
+  "cov_wt_haz (per kg, centred at 75)", "0.006033", "Table 1, 'Body weight'; centring from Figure 1 caption",
+  "cov_line_2l_haz (1 - LINE_1L)", "-0.2079", "Table 1, 'Line of therapy [>=2L:1L]'",
+  "cov_tumtp_mel_adjuvant_haz", "-0.2972", "Table 1, 'Treatment setting [adjMEL:MEL]'",
+  "cov_tumtp_other_haz", "0.3119", "Table 1, 'Treatment setting [others:MEL]'",
+  "cov_pdl1_pos_haz", "-0.02175", "Table 1, 'PD-L1 status [>=5%:<5%]'",
+  "cov_pdl1_missing_haz", "-0.1229", "Table 1, 'PD-L1 status [missing:<5%]'",
+  "cov_ecog_ge1_haz", "0.0877", "Table 1, 'Performance status [>=1:0]'",
+  "cov_sexf_haz", "0.3423", "Table 1, 'Sex [female:male]'",
+  "cov_race_asian_haz", "0.2104", "Table 1, 'Race [Asian:white]'",
+  "cov_race_black_haz", "-0.3134", "Table 1, 'Race [Black/African American:White]'",
+  "cov_race_other_haz", "-0.3504", "Table 1, 'Race [others/unknown:White]'",
+  "cov_log_ldhr_haz (natural log of LDH/ULN)", "-0.0209", "Table 1, 'Log LDH (xULN)'; natural log pinned by Figure 1",
   "Linear predictor and hr = exp(lhr)", "-", "Methods equation lambda(t) = lambda_i0(t) exp(beta' X); Table S3 linear-with-interaction row",
   "Baseline hazards (three strata)", "not encoded", "Semiparametric; strata(TRTP) in Tables S4/S5"
 ) |>
@@ -160,22 +160,22 @@ so they are held to 0.1% instead.
 theta <- imae$theta
 tab1 <- tibble::tribble(
   ~param, ~estimate, ~se, ~hr, ~lo, ~hi,
-  "e_cav_nivo_haz", "-0.0004655", 0.0009231, "0.9995", "0.9977", "1.001",
-  "e_cav_ipi_haz", "0.007693", 0.003228, "1.008", "1.001", "1.014",
-  "e_age_haz", "0.00414", 0.001987, "1.004", "1", "1.008",
-  "e_wt_haz", "0.006033", 0.00156, "1.006", "1.003", "1.009",
-  "e_line_2l_haz", "-0.2079", 0.09439, "0.8123", "0.6751", "0.9774",
-  "e_tumtp_mel_adjuvant_haz", "-0.2972", 0.0889, "0.7429", "0.6241", "0.8843",
-  "e_tumtp_other_haz", "0.3119", 0.207, "1.366", "0.9105", "2.05",
-  "e_pdl1_pos_haz", "-0.02175", 0.06456, "0.9785", "0.8622", "1.11",
-  "e_pdl1_missing_haz", "-0.1229", 0.08553, "0.8844", "0.7479", "1.046",
-  "e_ecog_ge1_haz", "0.0877", 0.06695, "1.092", "0.9574", "1.245",
-  "e_sexf_haz", "0.3423", 0.05882, "1.408", "1.255", "1.58",
-  "e_race_asian_haz", "0.2104", 0.2139, "1.234", "0.8115", "1.877",
-  "e_race_black_haz", "-0.3134", 0.4529, "0.7309", "0.3008", "1.776",
-  "e_race_other_haz", "-0.3504", 0.2276, "0.7044", "0.4509", "1.101",
-  "e_log_ldhr_haz", "-0.0209", 0.04906, "0.9793", "0.8895", "1.078",
-  "e_cav_nivo_ipi_haz", "-0.000549", 0.000159, "0.9995", "0.9991", "0.9998"
+  "cov_cav_nivo_haz", "-0.0004655", 0.0009231, "0.9995", "0.9977", "1.001",
+  "cov_cav_ipi_haz", "0.007693", 0.003228, "1.008", "1.001", "1.014",
+  "cov_age_haz", "0.00414", 0.001987, "1.004", "1", "1.008",
+  "cov_wt_haz", "0.006033", 0.00156, "1.006", "1.003", "1.009",
+  "cov_line_2l_haz", "-0.2079", 0.09439, "0.8123", "0.6751", "0.9774",
+  "cov_tumtp_mel_adjuvant_haz", "-0.2972", 0.0889, "0.7429", "0.6241", "0.8843",
+  "cov_tumtp_other_haz", "0.3119", 0.207, "1.366", "0.9105", "2.05",
+  "cov_pdl1_pos_haz", "-0.02175", 0.06456, "0.9785", "0.8622", "1.11",
+  "cov_pdl1_missing_haz", "-0.1229", 0.08553, "0.8844", "0.7479", "1.046",
+  "cov_ecog_ge1_haz", "0.0877", 0.06695, "1.092", "0.9574", "1.245",
+  "cov_sexf_haz", "0.3423", 0.05882, "1.408", "1.255", "1.58",
+  "cov_race_asian_haz", "0.2104", 0.2139, "1.234", "0.8115", "1.877",
+  "cov_race_black_haz", "-0.3134", 0.4529, "0.7309", "0.3008", "1.776",
+  "cov_race_other_haz", "-0.3504", 0.2276, "0.7044", "0.4509", "1.101",
+  "cov_log_ldhr_haz", "-0.0209", 0.04906, "0.9793", "0.8895", "1.078",
+  "cov_cav_nivo_ipi_haz", "-0.000549", 0.000159, "0.9995", "0.9991", "0.9998"
 ) |>
   mutate(
     est_printed = estimate,
@@ -262,7 +262,7 @@ printed 0.978 (the P05 row cannot tell the two apart: 1.005 also rounds to
 1.01).
 
 ```{r ldh-log-base}
-ldh_log10 <- exp(imae$theta[["e_log_ldhr_haz"]] * log10(c(0.57, 2.94)))
+ldh_log10 <- exp(imae$theta[["cov_log_ldhr_haz"]] * log10(c(0.57, 2.94)))
 stopifnot(abs(ldh_log10[2] - 0.978) > half_unit("0.978"))
 round(ldh_log10, 3)
 ```

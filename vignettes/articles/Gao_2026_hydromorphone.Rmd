@@ -74,7 +74,7 @@ Every value below comes from Gao 2026 Table 2 ("Final model estimates").
 | Mode-specific typical values, shared IIV | -- | Methods; Table 2 footnote (`CLVVi = exp(CLTVV + eta_i)`, `CLVAi = exp(CLTVA + eta_i)`) |
 | `lcl_vv`, `lcl_va` | 0.955, 0.657 L/min | Table 2 CLVV, CLVA |
 | `lvc_vv`, `lvc_va` | 23.6, 16.3 L | Table 2 V1VV, V1VA |
-| `lq_vv`, `lq_va` (paper Q2) | 0.112, 0.075 L/min | Table 2 Q2VV, Q2VA |
+| `lq_ecmo_vv`, `lq_ecmo_va` (paper Q2) | 0.112, 0.075 L/min | Table 2 Q2VV, Q2VA |
 | `lvp_vv`, `lvp_va` (paper V2) | 112, 72.8 L | Table 2 V2VV, V2VA |
 | `lq2_vv`, `lq2_va` (paper Q3) | 1.48, 0.538 L/min | Table 2 Q3VV, Q3VA |
 | `lvp2_vv`, `lvp2_va` (paper V3) | 87, 43 L | Table 2 V3VV, V3VA |

@@ -87,7 +87,7 @@ Kane_2021_fosfomycin <- function() {
       reference_category = NULL,
       notes = paste(
         "Multiplies the logit of the CSF:plasma ratio by",
-        "(1 + e_csftpro_logitppc * (CSF_TPRO - 0.94)), centred on the cohort",
+        "(1 + cov_csftpro_logitppc * (CSF_TPRO - 0.94)), centred on the cohort",
         "median 0.94 g/L (Methods Eqs 7-9; control stream PROTEIN). Higher",
         "CSF protein raises CSF penetration. Measured in 12 of the 15",
         "neonates with a CSF sample (Results); the paper does not say how the",
@@ -195,16 +195,16 @@ Kane_2021_fosfomycin <- function() {
     label("Steady-state CSF:plasma concentration ratio UPTK at CSF protein 0.94 g/L, held on the logit scale (fraction)")
     # Supplementary control stream $THETA 0.320868 (10. TVUP), UPTK1 = DLOG(TVUP/(1-TVUP)); Table 2 'theta UPTK' = 0.321
 
-    e_csftpro_logitkp_csf <- -0.952217
+    cov_csftpro_logitkp_csf <- -0.952217
     label("Fractional change in logit(UPTK) per g/L of CSF protein above 0.94 g/L (L/g)")
     # Supplementary control stream $THETA -0.952217 (11. protein covariate); Table 2 'theta PR' = -0.952
 
     # Allometric exponents, fixed a priori
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent of body weight on CL, Q1 and Q2 (unitless)")
     # Methods Eq. 1; control stream WTCL = (WT / 70000)**0.75 applied to CL, Q1 and Q2
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent of body weight on V2, V3 and V4 (unitless)")
     # Methods Eq. 2; control stream WTV = WT / 70000 applied to V2, V3 and V4
 
@@ -256,12 +256,12 @@ Kane_2021_fosfomycin <- function() {
     f_pna <- 1 + cl_pna_famp * exp(-cl_pna_kdes * pna_days)
 
     # 2. Individual parameters (control stream $PK)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q * f_pma * f_pna
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
-    q_csf <- exp(lq_csf) * (WT / 70)^e_wt_cl_q
-    v_csf <- exp(lv_csf) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q * f_pma * f_pna
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
+    q_csf <- exp(lq_csf) * (WT / 70)^cov_wt_cl_q
+    v_csf <- exp(lv_csf) * (WT / 70)^cov_wt_vc_vp
     ka <- exp(lka)
 
     # Oral bioavailability, logit-normal (BIO1, BIO2, F1)
@@ -270,7 +270,7 @@ Kane_2021_fosfomycin <- function() {
 
     # CSF:plasma ratio with the CSF-protein effect multiplying the logit
     # (Methods Eqs 7-9; control stream UPTK1, UPTK2, UPTK)
-    logitppc_i <- logitkp_csf * (1 + e_csftpro_logitkp_csf * (CSF_TPRO - 0.94))
+    logitppc_i <- logitkp_csf * (1 + cov_csftpro_logitkp_csf * (CSF_TPRO - 0.94))
     kp_csf <- expit(logitppc_i)
 
     # 3. Micro-constants (Figure S5 legend)

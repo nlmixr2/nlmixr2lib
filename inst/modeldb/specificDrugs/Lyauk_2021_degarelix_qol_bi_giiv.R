@@ -28,7 +28,7 @@ Lyauk_2021_degarelix_qol_bi_giiv <- function() {
 
   paper_specific_etas <- c("etapmax", "etaRUV")
 
-  paper_specific_parameters <- c("lthalfrec")
+  paper_specific_parameters <- c("lthalf_placebo")
 
   population <- list(
     species = "human",
@@ -49,7 +49,7 @@ Lyauk_2021_degarelix_qol_bi_giiv <- function() {
     label("Baseline QoL score on the latent probit scale; z-score (unitless)") # Table II QoL-C 'Baseline' = 0.393 (RSE 67.70%)
     pmax <- -0.368
     label("Maximal placebo effect on the latent probit scale; z-score (unitless)") # Table II QoL-C 'Asymptote' = -0.368 (RSE 54.90%)
-    lthalfrec <- log(13.5)
+    lthalf_placebo <- log(13.5)
     label("Half-life to reach the maximal placebo effect, Tprog (day)") # Table II QoL-C 'Progression half-life' = 13.5 (RSE 9.60%)
     slope_placebo <- fixed(0)
     label("Typical linear drift of the latent value; z-score per day (1/day)") # Supplement 3.1 code 'SLPREL=ETA(3)': drift carries no THETA
@@ -59,7 +59,7 @@ Lyauk_2021_degarelix_qol_bi_giiv <- function() {
     # Table II reports IIV as 100 x SD (sqrt(omega)), as Table I does.
     etaprobitrbase ~ 0.119716 # Table II QoL-C IIV 'Baseline' = 34.6% -> 0.346^2
     etapmax + etaslope_placebo ~ c(0.112225, -0.00019363, 0.000004) # Table II QoL-C IIV 'Asymptote' = 33.5%, 'Drift' = 0.2% (0.002^2), 'Asymptote-Drift correlation' = -28.9% (-0.289 * 0.335 * 0.002)
-    etalthalfrec ~ 0.04 # Table II QoL-C IIV 'Progression half-life' = 20% -> 0.2^2
+    etalthalf_placebo ~ 0.04 # Table II QoL-C IIV 'Progression half-life' = 20% -> 0.2^2
     etaRUV ~ 0.859329 # Table II QoL-C IIV 'Standard deviation BI (g())' = 92.7% -> 0.927^2
   })
 
@@ -67,11 +67,11 @@ Lyauk_2021_degarelix_qol_bi_giiv <- function() {
     # Individual parameters, as in the Supplement 3.1 BI code
     rbase_i <- probitrbase + etaprobitrbase
     pmax_i <- pmax + etapmax
-    thalfrec <- exp(lthalfrec + etalthalfrec)
+    thalf_placebo <- exp(lthalf_placebo + etalthalf_placebo)
     drift <- slope_placebo + etaslope_placebo
 
     # Latent value; time in days since the dose
-    ipssqolprobit <- rbase_i + pmax_i * (1 - exp(-log(2) / thalfrec * t)) + drift * t
+    ipssqolprobit <- rbase_i + pmax_i * (1 - exp(-log(2) / thalf_placebo * t)) + drift * t
 
     # The 7 QoL categories 0-6 have probit cut-offs qnorm((1:6) / 7), so the
     # integer score is floor(7 * pnorm(ipssqolprobit + g * eps)). ipssqol is

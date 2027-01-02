@@ -251,8 +251,8 @@ stopifnot(max(pk$conc_ee) > 0, max(pk$conc_dng) > 0)
   h3*Lut3`. The code form is used; the table's stage labels are a mislabelling.
 - **The minimum progesterone level `p0` is zero.** Equation 15 is printed as
   `P4 = p0 + p1*Lut3 + p2*Lut4`, but `p0` is tabulated in neither Gavina 2026
-  nor Gavina 2023 (both list the estradiol minimum `e0` and the inhibin minimum
-  `h0`), and the authors' code omits the term entirely. It is therefore set to
+  nor Gavina 2023 (both list the estradiol minimum `rbase_e2` and the inhibin minimum
+  `rbase_inhibin`), and the authors' code omits the term entirely. It is therefore set to
   `p0 = 0`; the normal-cycle reproduction above confirms this gives a
   physiological follicular-phase progesterone nadir.
 - **Internal units are ng/mL for estradiol and progesterone.** The paper's

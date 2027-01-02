@@ -41,16 +41,16 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lvc` | log(3.65) = 1.295 | Table 5, V1 = 3.65 L |
 | `lvp` | log(2.48) = 0.908 | Table 5, V2 = 2.48 L |
 | `lq` | log(0.0532) = -2.934 | Table 5, Q = 0.0532 L/hr |
-| `e_alb_cl` | -1.81 | Table 5, ALB on CL = -1.81 (power exponent) |
-| `e_ast_cl` | 0.282 | Table 5, AST on CL = 0.282 (power exponent) |
-| `e_hepimp` | 1.14 | Table 5, HI on CL = 1.14 (multiplicative factor) |
-| `e_sexf` | 0.768 | Table 5, SEX on CL = 0.768 (multiplicative factor for female) |
-| `e_bsa_vc` | 0.884 | Table 5, BSA on V1 = 0.884 (power exponent) |
-| `e_alb_vp` | -1.47 | Table 5, ALB on V2 = -1.47 (power exponent) |
+| `cov_alb_cl` | -1.81 | Table 5, ALB on CL = -1.81 (power exponent) |
+| `cov_ast_cl` | 0.282 | Table 5, AST on CL = 0.282 (power exponent) |
+| `cov_hepimp` | 1.14 | Table 5, HI on CL = 1.14 (multiplicative factor) |
+| `cov_sexf` | 0.768 | Table 5, SEX on CL = 0.768 (multiplicative factor for female) |
+| `cov_bsa_vc` | 0.884 | Table 5, BSA on V1 = 0.884 (power exponent) |
+| `cov_alb_vp` | -1.47 | Table 5, ALB on V2 = -1.47 (power exponent) |
 | `etalcl` | 0.227 (omega²) | Table 5, CL IIV SD = 50.5%; omega² = log(1 + 0.505²) = 0.227 |
 | `etalvc` | 0.0412 (omega²) | Table 5, V1 IIV SD = 20.5%; omega² = log(1 + 0.205²) = 0.0412 |
 | `etalvp` | 0.424 (omega²) | Table 5, V2 IIV SD = 72.7%; omega² = log(1 + 0.727²) = 0.424 |
-| `propSd` | 0.261 | Table 5, Residual error = 0.261 (log-additive, equivalent to 26.1% proportional CV on back-transform) |
+| `expSd` | 0.261 | Table 5, Residual error = 0.261 (log-additive) |
 | ALB reference | 4.0 g/dL | Table 6, Reference row |
 | AST reference | 24 U/L | Table 6, Reference row |
 | BSA reference | 1.82 m² | Table 6, Reference row |
@@ -308,7 +308,7 @@ cat(sprintf("Mean Cmin,ss (weeks 12-24, typical subject): %.1f µg/mL\n", cmin_s
 
 3. **Time-varying covariates:** ALB and AST were tested as time-varying in the source analysis (page 59, Methods: "Time-varying descriptors used last observation carried forward"). For simplicity, this vignette uses baseline-only values. A sensitivity analysis with time-varying ALB/AST would require longitudinal laboratory data not provided in the publication.
 
-4. **Hepatic impairment classification:** The paper combined mild and moderate hepatic impairment (83 patients: 80 mild + 3 moderate) versus normal (361 patients) because the moderate subgroup was too small for separate analysis. The `HEPIMP` covariate in this model is binary (mild/moderate vs. normal). The NCI ODWG hepatic impairment classification (Ramalingam et al., J Clin Oncol 2010) was used as documented in the canonical covariate register (`inst/references/covariate-columns.md`).
+4. **Hepatic impairment classification:** The paper combined mild and moderate hepatic impairment (83 patients: 80 mild + 3 moderate) versus normal (361 patients) because the moderate subgroup was too small for separate analysis. The `HEPIMP` covariate in this model is binary (mild/moderate vs. normal). The NCI ODWG hepatic impairment classification (Ramalingam et al., J Clin Oncol 2010) was used as documented in the canonical covariate register (`data-raw/registers/covariates/`).
 
 5. **BSA computation method:** The paper does not specify which formula (DuBois, Mosteller, Haycock) was used to compute BSA from height and weight. The virtual cohort samples BSA directly from the reported distribution rather than deriving it from height/weight.
 

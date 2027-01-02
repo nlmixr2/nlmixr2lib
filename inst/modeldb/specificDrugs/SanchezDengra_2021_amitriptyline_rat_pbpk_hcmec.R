@@ -37,9 +37,9 @@ SanchezDengra_2021_amitriptyline_rat_pbpk_hcmec <- function() {
   paper_specific_parameters <- c(
     "s_bbb",
     "s_bcsfb",
-    "sc1",
-    "sc2",
-    "sc3"
+    "sf_ps_in",
+    "sf_ps_out",
+    "sf_fu_brain"
   )
 
   compartmentData <- list(
@@ -80,9 +80,9 @@ SanchezDengra_2021_amitriptyline_rat_pbpk_hcmec <- function() {
 
     # ---- Scaling factors for the hCMEC/D3 cell line, fitted (Table 3) ----
     # All three were initialised at 1 (Results, paragraph after Figure 2).
-    sc1 <- 132.89; label("Scaling factor SC1 on the in vitro influx permeability (unitless)") # Table 3 Amitriptyline row, hCMEC cell line, SC1 = 132.89
-    sc2 <- 606.69; label("Scaling factor SC2 on the in vitro efflux permeability (unitless)") # Table 3 Amitriptyline row, hCMEC cell line, SC2 = 606.69
-    sc3 <- 0.01; label("Scaling factor SC3 on the in vitro unbound fraction in brain (unitless)") # Table 3 Amitriptyline row, hCMEC cell line, SC3 = 0.01 (printed to two decimals; the rounding shifts total brain, not unbound brain, see vignette)
+    sf_ps_in <- 132.89; label("Scaling factor SC1 on the in vitro influx permeability (unitless)") # Table 3 Amitriptyline row, hCMEC cell line, SC1 = 132.89
+    sf_ps_out <- 606.69; label("Scaling factor SC2 on the in vitro efflux permeability (unitless)") # Table 3 Amitriptyline row, hCMEC cell line, SC2 = 606.69
+    sf_fu_brain <- 0.01; label("Scaling factor SC3 on the in vitro unbound fraction in brain (unitless)") # Table 3 Amitriptyline row, hCMEC cell line, SC3 = 0.01 (printed to two decimals; the rounding shifts total brain, not unbound brain, see vignette)
 
     # ---- hCMEC/D3 in vitro inputs, held fixed in the fit (Table 2) ----
     papp_ab <- fixed(124.24); label("In vitro apparent permeability apical-to-basolateral, Papp A-B (1e-6 cm/s)") # Table 2 Amitriptyline row, hCMEC cell line: Papp A-B = 124.24 x 10^-6 cm/s (footnote b, previously published in ref 12)
@@ -110,28 +110,28 @@ SanchezDengra_2021_amitriptyline_rat_pbpk_hcmec <- function() {
 
     # Barrier permeability-surface-area products (mL/s), Equations 10-13.
     # Papp is carried in units of 1e-6 cm/s (Table 2 header).
-    ps_bbb_in <- sc1 * papp_ab * 1e-6 * s_bbb
-    ps_bcsfb_in <- sc1 * papp_ab * 1e-6 * s_bcsfb
-    ps_bbb_out <- sc2 * papp_ba * 1e-6 * s_bbb
-    ps_bcsfb_out <- sc2 * papp_ba * 1e-6 * s_bcsfb
+    ps_bbb_in <- sf_ps_in * papp_ab * 1e-6 * s_bbb
+    ps_bcsfb_in <- sf_ps_in * papp_ab * 1e-6 * s_bcsfb
+    ps_bbb_out <- sf_ps_out * papp_ba * 1e-6 * s_bbb
+    ps_bcsfb_out <- sf_ps_out * papp_ba * 1e-6 * s_bcsfb
 
     # Concentrations (ng/mL). Figure 1 and Equation 14: unbound plasma is
     # fu,plasma * Cp, unbound brain is SC3 * fu,brain * Cb, and all CSF drug
     # is unbound.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cbrain <- brain / vbrain
-    Cu_brain <- sc3 * fu_brain * Cbrain
+    Cbrain_unbound <- sf_fu_brain * fu_brain * Cbrain
     Ccsf <- csf / v_csf
 
     # Equations 4-8 written for amounts (state = volume x concentration).
     d/dt(depot) <- -ka * depot
     # Equation 8 (extravascular; Equation 4 with the absorption input ka * A)
-    d/dt(central) <- ka * depot - ps_bbb_in * Cu + ps_bbb_out * Cu_brain -
-      ps_bcsfb_in * Cu + ps_bcsfb_out * Ccsf + q_csf_plasma * Ccsf - kel * central
+    d/dt(central) <- ka * depot - ps_bbb_in * Cc_unbound + ps_bbb_out * Cbrain_unbound -
+      ps_bcsfb_in * Cc_unbound + ps_bcsfb_out * Ccsf + q_csf_plasma * Ccsf - kel * central
     # Equation 5
-    d/dt(brain) <- ps_bbb_in * Cu - ps_bbb_out * Cu_brain - q_brain_interstitial_csf * Cu_brain
+    d/dt(brain) <- ps_bbb_in * Cc_unbound - ps_bbb_out * Cbrain_unbound - q_brain_interstitial_csf * Cbrain_unbound
     # Equation 6
-    d/dt(csf) <- ps_bcsfb_in * Cu - ps_bcsfb_out * Ccsf - q_csf_plasma * Ccsf + q_brain_interstitial_csf * Cu_brain
+    d/dt(csf) <- ps_bcsfb_in * Cc_unbound - ps_bcsfb_out * Ccsf - q_csf_plasma * Ccsf + q_brain_interstitial_csf * Cbrain_unbound
   })
 }

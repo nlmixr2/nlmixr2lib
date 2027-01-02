@@ -52,7 +52,22 @@ Koller_2021_indocyanineGreen_pbpk <- function() {
     "hepatic_vein",
     "bile"
   )
-  paper_specific_parameters <- c("covbw")
+  paper_specific_parameters <- c(
+    "covbw",
+    "f_cardiac_output",
+    "f_bloodflow",
+    "mr_icg",
+    "ti_icg",
+    "icgim_vmax",
+    "icgim_km",
+    "icgim_ki_bil",
+    "bil_ext",
+    "f_oatp1b3",
+    "icgli2ca_vmax",
+    "icgli2ca_km",
+    "icgli2bi_k",
+    "resection_rate"
+  )
 
   covariateData <- list(
     WT = list(
@@ -158,7 +173,7 @@ Koller_2021_indocyanineGreen_pbpk <- function() {
     fvasc_organ           <- fixed(0.02);              label("Blood-vessel fraction of organ volume (unitless)")  # Table 2 Fblood = 0.02
 
     fvol_gut <- fixed(0.0297);  label("Gastrointestinal tract fractional tissue volume (L/kg)")  # SBML FVgi = 0.0297; Table 2 prints 0.0171 - see vignette Errata
-    fvbi <- fixed(0.00071); label("Bile fractional volume (L/kg)")                           # Table 2 FVbi = 0.00071
+    fvol_bile <- fixed(0.00071); label("Bile fractional volume (L/kg)")                           # Table 2 FVbi = 0.00071
     fvol_liver <- fixed(0.021);   label("Liver fractional tissue volume (L/kg)")                   # Table 2 FVli = 0.021
     fvol_lung <- fixed(0.0076);  label("Lung fractional tissue volume (L/kg)")                    # SBML FVlu = 0.0076; Table 2 prints 0.0297 - see vignette Errata
     fvol_venous <- fixed(0.0587);  label("Venous blood fractional volume (L/kg)")                   # Table 2 FVve = 0.0587
@@ -197,10 +212,10 @@ Koller_2021_indocyanineGreen_pbpk <- function() {
     f_tissue_loss <- f_cirrhosis
 
     # ================= Organ volumes (L) =================================
-    fvre <- 1 - (fvbi + fvol_gut + fvol_liver + fvol_lung + fvol_venous + fvol_arterial + fvol_portal_vein + fvol_hepatic_vein)
+    fvre <- 1 - (fvol_bile + fvol_gut + fvol_liver + fvol_lung + fvol_venous + fvol_arterial + fvol_portal_vein + fvol_hepatic_vein)
 
     vgi <- WT * fvol_gut
-    vbi <- WT * fvbi
+    vbi <- WT * fvol_bile
     # Partial hepatectomy removes a fraction of the liver volume (Section 3.1.5).
     vli <- WT * fvol_liver * (1 - resection_rate)
     vlu <- WT * fvol_lung

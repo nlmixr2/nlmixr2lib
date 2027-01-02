@@ -74,6 +74,8 @@ Guk_2017_bodyWeight <- function() {
     )
   )
 
+  paper_specific_parameters <- c("llogismax_male", "llogismax_female")
+
   ini({
     # Eq. (2): BW = WMAX * PMA^gamma / (PMA50^gamma + PMA^gamma)
     #               * 1 / (exp(-alpha * PMA) + beta / alpha)

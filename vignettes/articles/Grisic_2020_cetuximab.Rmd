@@ -89,7 +89,7 @@ model (`Grisic_2020_cetuximab`):
 | `etalcl`, `etalvc`, `etalvp`, `etalvmax` | 0.361^2, 0.262^2, 0.613^2, 0.488^2 | Table 2, eta CV% rows |
 | `etacl_time_max` | 0.515^2 | Table 2, row "eta Tmax" (the IIV of Imax) |
 | `addSd` | 4.85 mg/L | Table 2, additive RUV |
-| `propSd` | 0.235 | Table 2, proportional RUV 23.5% |
+| `expSd` | 0.235 | Table 2, proportional RUV 23.5% |
 | ODEs | -- | Equation 5; supplement NONMEM `$DES` |
 | Error model | -- | supplement NONMEM `$ERROR` (log-transform-both-sides) |
 
@@ -494,9 +494,8 @@ stopifnot(
   multiplied by 168. Time-varying clearance uses the time since the first
   cetuximab dose, so event tables must start at the first dose.
 * **Residual error.** The model was fitted with log-transform-both-sides and a
-  log-scale SD of `sqrt(add^2/F^2 + prop^2)` (supplement `$ERROR`). It is
-  encoded as the linear-scale combined error with the two components summed in
-  quadrature (`combined2()`), its first-order equivalent.
+  log-scale SD of `sqrt(add^2/F^2 + prop^2)` (supplement `$ERROR`), encoded
+  as `lnorm(expSd) + pow(addSd, powExp)` with `powExp` fixed at -1.
 * **Zero-order elimination (LCL + 0.EL).** Equation 6 removes a constant
   `k0` = 0.0472 mg/h from the central compartment, with no term that slows it
   as the amount approaches zero. The packaged model follows the equation as

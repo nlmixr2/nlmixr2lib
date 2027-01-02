@@ -24,13 +24,12 @@ Girard_2012_pimasertib <- function() {
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
-    "b02",
-    "b11",
-    "b12",
-    "b21",
-    "b22",
-    "emax0",
-    "llambda"
+    "dlogit_grade_ge2_prev0",
+    "intercept_logit_ge1_prev_grade1_2",
+    "diff_logit_ge2_prev_grade1_2",
+    "intercept_logit_ge1_prev_grade3plus",
+    "diff_logit_ge2_prev_grade3plus",
+    "logit_grade_ge1_prev0"
   )
 
   compartmentData <- list(
@@ -97,6 +96,8 @@ Girard_2012_pimasertib <- function() {
     notes = "n_subjects = 199 and n_observations = 3655 (DVID == 2 ocular-AE-grade rows after IGNORE(DVID.EQ.3)) read from Output_real_Pimasertib_AeDropout.lst run header; the listing reports ESTIMATION-EVALUATION (MAXEVALS=0) on the original-data fit, so the THETA / OMEGA values in the .lst FINAL PARAMETER ESTIMATE block equal the .mod $THETA / $OMEGA initials and are the publication's reported final estimates. Demographic detail (age, weight, sex split, race) is not derivable from the DDMORE bundle; the linked PAGE 21 (2012) abstract (URL www.page-meeting.org/?abstract=2458) is a conference abstract not available as a downloadable PDF and could not be cross-checked."
   )
 
+  paper_specific_compartments <- c("aescore")
+
   ini({
     # All values are taken from Output_real_Pimasertib_AeDropout.lst FINAL PARAMETER
     # ESTIMATE block (THETA TH 1..18; OMEGA ETA1 / ETA2). The .lst reports an
@@ -108,29 +109,29 @@ Girard_2012_pimasertib <- function() {
     # Cumulative-logit thresholds for P(AE >= 1) (Markov-conditioned on the
     # previous score grouping FPS0/FPS1/FPS2 = (PREV == 0) / (PREV in {1,2}) /
     # (PREV >= 3)).
-    b01 <- -6.12
+    logit_grade_ge1_prev0 <- -6.12
     label("Logit intercept for P(ocular AE >= grade 1) given PREV_AE_SCORE = 0 (unitless)")
     # .lst TH 1 = -6.12E+00 (B01).
 
-    b11 <- 1.67
+    intercept_logit_ge1_prev_grade1_2 <- 1.67
     label("Increment to logit intercept for P(AE >= 1) given PREV_AE_SCORE in {1,2} (unitless)")
     # .lst TH 2 = 1.67E+00 (B11).
 
-    b21 <- 1.59
+    intercept_logit_ge1_prev_grade3plus <- 1.59
     label("Increment to logit intercept for P(AE >= 1) given PREV_AE_SCORE >= 3 (unitless)")
     # .lst TH 3 = 1.59E+00 (B21).
 
     # Cumulative-logit increment from logit(P(AE >= 1)) to logit(P(AE >= 2))
     # (also Markov-conditioned). Negative values keep PC2 < PC1 (monotone CDF).
-    b02 <- -3.20
+    dlogit_grade_ge2_prev0 <- -3.20
     label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE = 0 (unitless)")
     # .lst TH 4 = -3.20E+00 (B02).
 
-    b12 <- -7.65
+    diff_logit_ge2_prev_grade1_2 <- -7.65
     label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE in {1,2} (unitless)")
     # .lst TH 5 = -7.65E+00 (B12).
 
-    b22 <- -0.214
+    diff_logit_ge2_prev_grade3plus <- -0.214
     label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE >= 3 (unitless)")
     # .lst TH 6 = -2.14E-01 (B22).
 
@@ -138,11 +139,11 @@ Girard_2012_pimasertib <- function() {
     label("Log of K-PD elimination rate constant for the exposure proxy (1/week)")
     # .lst TH 7 = 2.33E+00 (TVK).
 
-    emax0 <- 4.04
+    emax_pdv0 <- 4.04
     label("Maximum sigmoidal Emax effect on AE-score logit given PREV_AE_SCORE = 0 (unitless)")
     # .lst TH 8 = 4.04E+00 (EMAX0).
 
-    emax1 <- -0.483
+    emax_nopdv0 <- -0.483
     label("Maximum sigmoidal Emax effect on AE-score logit given PREV_AE_SCORE >= 1 (unitless)")
     # .lst TH 9 = -4.83E-01 (EMAX1).
 
@@ -160,27 +161,27 @@ Girard_2012_pimasertib <- function() {
     # but THETA(12) is fixed at 0 (.lst TH12 = 0 FIX), so the CL_IND term collapses to 1
     # and ED50 reduces to exp(led50).
 
-    e_hypert_logit <- 0.539
+    cov_hypert_logit <- 0.539
     label("Additive shift on the AE-score cumulative logit when DIS_HYPERT = 1 (unitless)")
     # .lst TH13 = 5.39E-01 (Cov11_MHHY). Source: ALL2 += COV11 * TCOV11 with COV11 = MHHY.
 
-    e_regi_bid_logit <- -0.399
+    cov_regi_bid_logit <- -0.399
     label("Additive shift on the AE-score cumulative logit when REGI_BID = 1 (unitless)")
     # .lst TH14 = -3.99E-01 (Cov13_BID). Source: ALL2 += COV13 * TCOV13 with COV13 = BID.
 
-    e_cmax_m1_logit <- 0.000902
+    cov_cmax_m1_logit <- 0.000902
     label("Additive shift on the AE-score cumulative logit per ng/mL of CMAX_M1 (1/(ng/mL))")
     # .lst TH15 = 9.02E-04 (COV17_CMAXM1). Source: ALL1 = (COV17 - MED17) * TCOV17 with COV17 = CMAXM1, MED17 = 0.
 
-    llambda <- -3.32
+    lhaz_base <- -3.32
     label("Log of Weibull baseline-hazard scale parameter; 1/week^alpha at TIME = 1 (not stated)")
     # .lst TH16 = -3.32E+00 (LNLAMBDA). Source: LAMBDA = EXP(THETA(16)).
 
-    lalpha <- 0.232
+    lhaz_shape <- 0.232
     label("Log of Weibull baseline-hazard shape parameter (unitless)")
     # .lst TH17 = 2.32E-01 (LNALPHA). Source: ALPHA = EXP(THETA(17)).
 
-    e_dose_haz <- 0.00416
+    cov_dose_haz <- 0.00416
     label("Linear coefficient on DOSE in the dropout hazard log-rate (1/mg)")
     # .lst TH18 = 4.16E-03 (BETA1). Source: HAZARD = LAMBDA * ALPHA * TIME^(ALPHA-1) * EXP(BETA1 * DOSE).
 
@@ -203,13 +204,13 @@ Girard_2012_pimasertib <- function() {
     fps2 <- (PREV_AE_SCORE >= 2.5)
 
     # 2. Per-stratum cumulative-logit intercepts for AE >= 1 and AE >= 2.
-    a1 <- fps0 * b01 + fps1 * b11 + fps2 * b21
-    a2 <- a1 + (fps0 * b02 + fps1 * b12 + fps2 * b22)
+    a1 <- fps0 * logit_grade_ge1_prev0 + fps1 * intercept_logit_ge1_prev_grade1_2 + fps2 * intercept_logit_ge1_prev_grade3plus
+    a2 <- a1 + (fps0 * dlogit_grade_ge2_prev0 + fps1 * diff_logit_ge2_prev_grade1_2 + fps2 * diff_logit_ge2_prev_grade3plus)
 
     # 3. Per-stratum Emax (the source comments out the IF(PREVSCOR.GE.3) branch
     #    that would have selected emax2; we follow the executable convention
     #    and pick emax0 for FPS0 and emax1 for FPS1+FPS2).
-    emax_iv <- fps0 * emax0 + (1 - fps0) * emax1
+    emax_iv <- fps0 * emax_pdv0 + (1 - fps0) * emax_nopdv0
 
     # 4. K-PD exposure compartment: dosed with AMT = AUC, decays at rate kel.
     kel <- exp(lkel)
@@ -222,7 +223,7 @@ Girard_2012_pimasertib <- function() {
 
     # 6. Continuous-covariate logit shift (centred at 0 ng/mL for CMAX_M1 per
     #    source MED17 = 0).
-    cov_logit <- e_hypert_logit * DIS_HYPERT + e_regi_bid_logit * REGI_BID + e_cmax_m1_logit * CMAX_M1
+    cov_logit <- cov_hypert_logit * DIS_HYPERT + cov_regi_bid_logit * REGI_BID + cov_cmax_m1_logit * CMAX_M1
 
     # 7. Cumulative-logit linear predictors (with shared eta on both thresholds).
     aa1 <- a1 + etalogit + eff + cov_logit
@@ -241,9 +242,9 @@ Girard_2012_pimasertib <- function() {
     # 9. Weibull dropout sub-model (state cumhaz integrates the instantaneous
     #    hazard; the source DVID == 4 / DVID == 5 likelihood expressions
     #    Y = exp(-cumhaz)*hazard / Y = exp(-cumhaz) consume cumhaz).
-    lambda <- exp(llambda)
-    alpha  <- exp(lalpha)
-    hazard <- lambda * alpha * (time + 1e-12)^(alpha - 1) * exp(e_dose_haz * DOSE)
+    haz_base <- exp(lhaz_base)
+    haz_shape  <- exp(lhaz_shape)
+    hazard <- haz_base * haz_shape * (time + 1e-12)^(haz_shape - 1) * exp(cov_dose_haz * DOSE)
     d/dt(cumhaz) <- hazard
     survival <- exp(-cumhaz)
 

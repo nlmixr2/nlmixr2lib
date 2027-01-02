@@ -73,18 +73,18 @@ Kim_2023_levonorgestrel_firstOrderRelease <- function() {
     # their ratio, the paper's (1 - f), so the dose-driven model reproduces
     # Q(t) = Qmax * (1 - exp(-k1 * t)) for a 150 mg implant.
     lfdepot <- log(67.86 / 150); label("Releasable fraction of the loaded dose, Qmax / Dose (fraction)") # Table 2, First-order: Qmax = 67.86 mg (95% CI 49.28-86.44), Dose = 150 mg fixed; text: 45.3% of original LNG load
-    lka <- log(0.0009); label("First-order release rate constant k1 (1/day)") # Table 2, First-order: k1 = 0.0009 /day (95% CI 0.00051-0.0014)
+    lkrel <- log(0.0009); label("First-order release rate constant k1 (1/day)") # Table 2, First-order: k1 = 0.0009 /day (95% CI 0.00051-0.0014)
   })
 
   model({
     fdepot <- exp(lfdepot)
-    ka <- exp(lka)
+    krel <- exp(lkrel)
 
-    d/dt(depot) <- -ka * depot
-    d/dt(released) <- ka * depot
+    d/dt(depot) <- -krel * depot
+    d/dt(released) <- krel * depot
     f(depot) <- fdepot
 
     # Release rate in mg/day, the quantity of Figure 2 columns 2 and 4.
-    releaseRate <- ka * depot
+    releaseRate <- krel * depot
   })
 }

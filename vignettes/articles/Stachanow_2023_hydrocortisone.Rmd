@@ -87,8 +87,8 @@ collected here.
 | `ltmax_abs` (Vmax) | 21388 nmol/h | Stachanow 2022 Table 1 |
 | `lkt_abs` (Km) | 4810 nmol (fixed) | Stachanow 2022 Table 1 |
 | `lfdepot` (F) | 1 (fixed) | Stachanow 2022 Table 1 |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Stachanow 2022 Methods; supplement `$PK` |
-| `lkcbg` (Kd for CBG) | 9.71 nmol/L (fixed) | Stachanow 2022 Table 1 |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Stachanow 2022 Methods; supplement `$PK` |
+| `lkd_cbg` (Kd for CBG) | 9.71 nmol/L (fixed) | Stachanow 2022 Table 1 |
 | `nsalb` (NSAlb) | 4.15 (fixed) | Stachanow 2022 Table 1 |
 | `lbs_cbg` (binding sites per CBG) | 1 (fixed) | Stachanow 2022 supplement `$THETA` 6 |
 | `bmax` | `TRANSCORTIN * 1000 / 52` nmol/L | Stachanow 2022 supplement `$PK` (`CBGmol = CBG2*1000/52`) |
@@ -324,14 +324,14 @@ fractions.
 
 ```{r binding-check}
 th <- mod$theta
-kd <- exp(th[["lkcbg"]])
+kd <- exp(th[["lkd_cbg"]])
 ns <- th[["nsalb"]]
 bmax <- 22.4 * 1000 / 52
 chk_bind <- sim_typ |>
   filter(dose_group == "4 mg", time > 0) |>
   mutate(
     vc = 10.6 * 15 / 70,
-    cu = central_u / vc,
+    cu = central_unbound / vc,
     resid = (cu * (1 + ns) + bmax * cu / (kd + cu)) / Cc - 1
   )
 stopifnot(max(abs(chk_bind$resid)) < 1e-6)

@@ -176,7 +176,7 @@ run_infection <- function(params = c(), base = burn_in(params), inoculum = 1e6,
   }
   s <- solve_robust(
     ev,
-    params = c(params, hat1 = base[["AT1"]], hat2 = base[["AT2"]]),
+    params = c(params, rbase_at1 = base[["AT1"]], rbase_at2 = base[["AT2"]]),
     inits = base
   )
   s$day <- s$time / day - pre
@@ -208,7 +208,7 @@ The parameter changes are those of `run_unit_test_script.m`.
 ```{r unit-tests}
 ini_est <- setNames(mod$iniDf$est, mod$iniDf$name)
 p_u2 <- c(
-  a_ifnb_i = 0, a_ifnb_dc = 0, k_v = 0, k_i = 0, k_dat = 0,
+  a_ifnb_i = 0, a_ifnb_dc = 0, emax_activation_virus = 0, emax_activation_infected = 0, k_dat = 0,
   k_n_ifng = 0, k_n_tnfa = 0, k_n_gmcsf = 0, k_n_il17c = 0,
   a_il6_i = 0, a_tnf_i = 0
 )
@@ -408,8 +408,8 @@ the nominal curve also reaches 1e2 near day 50.
 
 # Sensitivity of the innate response (Figure 6)
 
-`run_parameter_sweep.m` scales the strength (`k_v`, `k_I`) and the
-half-saturation constants (`km_v`, `km_I`) of innate activation by virus and
+`run_parameter_sweep.m` scales the strength (`emax_activation_virus`, `k_I`) and the
+half-saturation constants (`ec50_activation_virus`, `km_I`) of innate activation by virus and
 infected cells over a 9 x 9 grid, starting every run from the nominal
 burned-in state. Sensitivity is the inverse of the `km` multiplier.
 
@@ -420,8 +420,8 @@ grid <- expand.grid(km_mult = km_samples, k_mult = k_samples)
 sweep <- lapply(seq_len(nrow(grid)), function(i) {
   g <- grid[i, ]
   p <- c(
-    k_v = ini_est[["k_v"]] * g$k_mult, k_i = ini_est[["k_i"]] * g$k_mult,
-    km_v = ini_est[["km_v"]] * g$km_mult, km_i = ini_est[["km_i"]] * g$km_mult
+    emax_activation_virus = ini_est[["emax_activation_virus"]] * g$k_mult, emax_activation_infected = ini_est[["emax_activation_infected"]] * g$k_mult,
+    ec50_activation_virus = ini_est[["ec50_activation_virus"]] * g$km_mult, ec50_activation_infected = ini_est[["ec50_activation_infected"]] * g$km_mult
   )
   s <- run_infection(p, base = base_u1, days = 150, pre = 0)
   i_pk <- which.max(s$V)
@@ -496,8 +496,8 @@ alveolar damage despite faster viral clearance).
 # Virtual population (Figure 7)
 
 `run_VP.m` draws a Latin hypercube over 14 parameters and the inoculum:
-`A_V`, `k_int`, `b_V`, `k_v_innate` and `f_int` uniformly between 0.5 and 1.5
-times nominal; `k_v`, `k_I`, `k_dAT`, `km_v`, `km_I`, `km_dat`, `k_kill`,
+`A_V`, `kinfect`, `b_V`, `k_v_innate` and `f_int` uniformly between 0.5 and 1.5
+times nominal; `emax_activation_virus`, `k_I`, `k_dAT`, `ec50_activation_virus`, `km_I`, `km_dat`, `k_kill`,
 `km_kill` and `k_damage_cyt` log-uniformly between 0.1 and 10 times nominal;
 and the inoculum log-uniformly between 1e5 and 1e7 RNA molecules/mL. Each
 virtual patient is burned in for 500 days with its own parameters
@@ -508,8 +508,8 @@ are simulated here.
 set.seed(20201221)
 n_vp <- 200
 lhs <- sapply(1:15, function(j) (sample(n_vp) - runif(n_vp)) / n_vp)
-lin_par <- c("a_v", "k_int", "b_v", "k_v_innate", "f_int")
-log_par <- c("k_v", "k_i", "k_dat", "km_v", "km_i", "km_dat", "k_kill", "km_kill", "k_damage_cyt")
+lin_par <- c("prod_virus", "kinfect", "kel_virus", "k_v_innate", "f_int")
+log_par <- c("emax_activation_virus", "emax_activation_infected", "k_dat", "ec50_activation_virus", "ec50_activation_infected", "km_dat", "k_kill", "km_kill", "k_damage_cyt")
 mult <- cbind(lhs[, 1:5] + 0.5, 10^(lhs[, 6:15] * 2 - 1))
 colnames(mult) <- c(lin_par, log_par, "inoculum")
 
@@ -609,7 +609,7 @@ and is not a reproduction of the authors' exact sample.
    `b_ROS`, `k_Ab_V`, `tau_Ab`, `a_Ab`, `b_Ab` and `Blood`. 212 workbook
    parameters remain (the paper counts 206).
 3. **Viral-clearance event.** The MATLAB solver stops when `V` falls through
-   100 RNA molecules/mL and restarts with infection (`k_int`) and shedding
+   100 RNA molecules/mL and restarts with infection (`kinfect`) and shedding
    (`A_V`) set to zero and with the alveolar regeneration references reset to
    the AT1 and AT2 counts at that moment (the restart reuses the current state
    as `IC`). rxode2 has no terminal events, so the model encodes this with
@@ -673,8 +673,8 @@ and is not a reproduction of the authors' exact sample.
    `r solver_log$fallbacks` times in this rendering. Tolerances of 1e-10
    can fail just after viral clearance.
 10. **Sensitivity sweep.** The Methods name `k_dAT` and `km_dat` among the
-    explored constants, but `run_parameter_sweep.m` scales only `k_v`, `k_I`,
-    `km_v` and `km_I`; the code was followed. The IL-6 heat map is the
+    explored constants, but `run_parameter_sweep.m` scales only `emax_activation_virus`, `k_I`,
+    `ec50_activation_virus` and `km_I`; the code was followed. The IL-6 heat map is the
     alveolar IL-6 concentration (the code converts the lung state to pg/mL),
     although the caption calls it circulating IL-6.
 11. **Virtual population.** 200 rather than 1000 virtual patients, drawn with

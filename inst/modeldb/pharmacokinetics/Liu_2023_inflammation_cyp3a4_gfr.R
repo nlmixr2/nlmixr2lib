@@ -64,7 +64,7 @@ Liu_2023_inflammation_cyp3a4_gfr <- function() {
     )
   )
 
-  paper_specific_parameters <- c("dn")
+  paper_specific_parameters <- c("dispersion_number_liver", "fcl_h")
 
   compartmentData <- list(
     depot = list(
@@ -100,7 +100,7 @@ Liu_2023_inflammation_cyp3a4_gfr <- function() {
     imax <- 0.7326; label("Maximal fractional inhibition of CYP3A4 activity by IL-6 (fraction)") # Table 2: Imax 73.26 (SE 0.30) percent; supplementary R code Imax <- 73.26 used as Imax/100
     ic50 <- 43.65; label("IL-6 concentration giving half-maximal CYP3A4 inhibition (pg/mL)") # Table 2: IC50 43.65 (SE 1.11) pg/mL
     hill <- 0.59; label("Hill coefficient of the IL-6 effect on CYP3A4 activity (unitless)") # Table 2: gamma 0.59 (SE 0.01)
-    e_il6_gfr <- 0.01556; label("Increase in BSA-normalised GFR per unit IL-6 ((mL/min/1.73 m^2)/(pg/mL))") # supplementary R code slope_dGFR <- 0.01556; Table 2 prints alpha 0.016 (SE 0.001) to 2 significant figures
+    cov_il6_gfr <- 0.01556; label("Increase in BSA-normalised GFR per unit IL-6 ((mL/min/1.73 m^2)/(pg/mL))") # supplementary R code slope_dGFR <- 0.01556; Table 2 prints alpha 0.016 (SE 0.001) to 2 significant figures
 
     # ------------------------------------------------------------------
     # System-specific physiology (Table 1), all literature values.
@@ -109,7 +109,7 @@ Liu_2023_inflammation_cyp3a4_gfr <- function() {
     fq_liver <- fixed(0.25); label("Hepatic blood flow as a fraction of cardiac output (fraction)") # Methods: QH nearly 25 percent of Qco; supplementary R code Qh <- 0.25 * Qco; Table 1: QH 1375 mL/min
     gfr <- fixed(113); label("GFR without inflammation (mL/min/1.73 m^2)") # Table 1: GFRbase 113 mL/min/1.73 m2 (iohexol-derived)
     bpr <- fixed(1); label("Blood-to-plasma concentration ratio (unitless)") # Table 1: BP 1
-    dn <- fixed(0.27); label("Axial dispersion number of the hepatic dispersion model (unitless)") # Table 1 and Methods: DN 0.27 for microsomal data
+    dispersion_number_liver <- fixed(0.27); label("Axial dispersion number of the hepatic dispersion model (unitless)") # Table 1 and Methods: DN 0.27 for microsomal data
 
     # ------------------------------------------------------------------
     # Drug-specific properties of the hypothetical drug. The paper varies
@@ -147,18 +147,18 @@ Liu_2023_inflammation_cyp3a4_gfr <- function() {
     clint_il6 <- clint0 * (fm_cyp3a4 * cyp3a4_act + 1 - fm_cyp3a4)
 
     rn <- fu / bpr * clint_il6 / qh
-    a_dn <- sqrt(1 + 4 * dn * rn)
-    eh <- 1 - 4 * a_dn / ((1 + a_dn)^2 * exp((a_dn - 1) / (2 * dn)) - (1 - a_dn)^2 * exp(-(a_dn + 1) / (2 * dn)))
+    a_dn <- sqrt(1 + 4 * dispersion_number_liver * rn)
+    eh <- 1 - 4 * a_dn / ((1 + a_dn)^2 * exp((a_dn - 1) / (2 * dispersion_number_liver)) - (1 - a_dn)^2 * exp(-(a_dn + 1) / (2 * dispersion_number_liver)))
     cl_hep <- qh * eh * bpr
 
     rn0 <- fu / bpr * clint0 / qh
-    a_dn0 <- sqrt(1 + 4 * dn * rn0)
-    eh0 <- 1 - 4 * a_dn0 / ((1 + a_dn0)^2 * exp((a_dn0 - 1) / (2 * dn)) - (1 - a_dn0)^2 * exp(-(a_dn0 + 1) / (2 * dn)))
+    a_dn0 <- sqrt(1 + 4 * dispersion_number_liver * rn0)
+    eh0 <- 1 - 4 * a_dn0 / ((1 + a_dn0)^2 * exp((a_dn0 - 1) / (2 * dispersion_number_liver)) - (1 - a_dn0)^2 * exp(-(a_dn0 + 1) / (2 * dispersion_number_liver)))
     cl_hep0 <- qh * eh0 * bpr
 
     # Renal plasma clearance of unbound drug by glomerular filtration
     # (Eqs. 2 and 8), GFR de-normalised from 1.73 m^2 to the actual BSA.
-    gfr_il6 <- (gfr + e_il6_gfr * IL6) * BSA / 1.73
+    gfr_il6 <- (gfr + cov_il6_gfr * IL6) * BSA / 1.73
     cl_renal <- fu * gfr_il6
     cl_renal0 <- fu * gfr * BSA / 1.73
 

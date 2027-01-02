@@ -77,7 +77,7 @@ and 8 ug/kg INJ.
 | `lq2` | 8.2 mL/kg/h | Table 1 tvCl3 |
 | `lvp` | 861.3 mL/kg | Table 1 tvV2 |
 | `lvp2` | 111.1 mL/kg | Table 1 tvV3 |
-| `lfurine` | 25.8 | Table 1 tvRss |
+| `lratio_urine_central` | 25.8 | Table 1 tvRss |
 | `lka_im` | 50 1/h, fixed | Table 1 tvKabsIM (fixed); Methods |
 | `lka_intranasal` | 97.3 1/h | Table 1 tvKabsINJ |
 | `logitfdepot_im` | qlogis(0.811) = 1.457 | Table 1 tvfIM = 1.5 and F_IM = 81.1% |
@@ -104,7 +104,7 @@ K <- with(as.list(p), matrix(c(
 half_lives <- sort(log(2) / -eigen(K)$values)
 vss <- unname(p["vc"] + p["vp"] + p["vp2"])
 epc <- function(dose_ug_kg) 1000 * dose_ug_kg / (unname(p["cl"]) * 24)
-rss <- exp(unname(th["lfurine"]))
+rss <- exp(unname(th["lratio_urine_central"]))
 
 secondary <- data.frame(
   parameter = c(
@@ -258,7 +258,7 @@ horse_params <- data.frame(
   lq2 = th[["lq2"]] + eta[, "etalq2"],
   lvp = th[["lvp"]] + eta[, "etalvp"],
   lvp2 = th[["lvp2"]] + eta[, "etalvp2"],
-  lfurine = th[["lfurine"]] + eta[, "etalfurine"],
+  lratio_urine_central = th[["lratio_urine_central"]] + eta[, "etalratio_urine_central"],
   logitfdepot_im = th[["logitfdepot_im"]] * exp(eta[, "etalogitfdepot_im"]),
   logitfdepot_intranasal = th[["logitfdepot_intranasal"]] * exp(eta[, "etalogitfdepot_intranasal"]),
   lka_intranasal = th[["lka_intranasal"]] + eta[, "etalka_intranasal"]
@@ -344,7 +344,7 @@ eta_diag <- matrix(rnorm(n_per_arm * ncol(omega), sd = 1), n_per_arm) %*%
   diag(sqrt(diag(omega)))
 colnames(eta_diag) <- colnames(omega)
 params_diag <- horse_params
-for (nm in c("lvc", "lcl", "lq", "lq2", "lvp", "lvp2", "lfurine")) {
+for (nm in c("lvc", "lcl", "lq", "lq2", "lvp", "lvp2", "lratio_urine_central")) {
   params_diag[[nm]] <- th[[nm]] + eta_diag[, paste0("eta", nm)]
 }
 dt_diag <- as.data.frame(rxode2::rxSolve(

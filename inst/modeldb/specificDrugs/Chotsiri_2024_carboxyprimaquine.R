@@ -48,11 +48,11 @@ Chotsiri_2024_carboxyprimaquine <- function() {
       type = "categorical",
       notes = "Screened, not retained. 16 A- and 12 wild-type (Table 1). Documentation only: not in the covariate register because no shipped model uses it."
     ),
-    G6PD_DEF = list(
+    DIS_G6PD_DEFICIENCY = list(
       description = "G6PD-deficient phenotype by semi-quantitative test (0-6.5 U/g haemoglobin)",
       units = "(binary)",
       type = "categorical",
-      notes = "Screened, not retained. 17 deficient and 10 normal (Table 1). Documentation only: not in the covariate register because no shipped model uses it."
+      notes = "Screened, not retained. 17 deficient and 10 normal (Table 1). Kept in covariatesDataExcluded because this model does not use it; the canonical DIS_G6PD_DEFICIENCY covariate was registered with, and is shipped by, vanBeek_2021_primaquine.R."
     ),
     CYP2D6_PM = list(
       description = "CYP2D6 poor-metabolizer phenotype",
@@ -111,8 +111,8 @@ Chotsiri_2024_carboxyprimaquine <- function() {
     cfcap <- 0.691; label("Capillary:venous plasma conversion factor CF (unitless)")                    # Table 2 'CF (%) 69.1 (3.83% RSE)'
 
     # Allometric exponents, fixed a priori (not estimated).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")   # Methods: "a fixed allometric function on all clearance (n = 0.75) ... parameters, centralized to 62.5 kg"
-    e_wt_vc <- fixed(1);    label("Allometric exponent on Vc/F (unitless)")   # Methods: "... and volume (n = 1.00) parameters, centralized to 62.5 kg"
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")   # Methods: "a fixed allometric function on all clearance (n = 0.75) ... parameters, centralized to 62.5 kg"
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on Vc/F (unitless)")   # Methods: "... and volume (n = 1.00) parameters, centralized to 62.5 kg"
 
     # ------------------------------------------------------------------
     # Inter-individual variability, inverted from Table 2's %CV column
@@ -137,8 +137,8 @@ Chotsiri_2024_carboxyprimaquine <- function() {
   model({
     # Methods Eq. 2: theta_i = theta_TV * exp(eta_i,theta) * (BW_i/62.5)^n
     mtt <- exp(lmtt + etalmtt)
-    cl  <- exp(lcl)             * (WT / 62.5)^e_wt_cl
-    vc  <- exp(lvc  + etalvc)   * (WT / 62.5)^e_wt_vc
+    cl  <- exp(lcl)             * (WT / 62.5)^cov_wt_cl
+    vc  <- exp(lvc  + etalvc)   * (WT / 62.5)^cov_wt_vc
 
     # Results: "the absorption of CPQ was best described by a 2 transit
     # compartment model". The chain depot -> transit1 -> transit2 ->

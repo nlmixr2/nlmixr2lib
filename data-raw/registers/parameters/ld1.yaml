@@ -8,7 +8,7 @@ role: Duration of the zero-order input rate into the depot (or central) compartm
 source_aliases:
 - alias: D1
   note: '`D1` -- common NONMEM / paper notation (Aouri 2017, Goggin 2004, Heathman
-    2024, Gupta 2016).'
+    2024, Gupta 2016, FDA 2007 terbinafine).'
   from: bullet
 - alias: lduration
   note: '`lduration` -- Gupta 2016 paper notation; an equivalent log-transformed entry.'
@@ -17,5 +17,35 @@ example_models:
 - Aouri_2017_rilpivirine.R
 - Goggin_2004_emfilermin.R
 - Heathman_2024_efavirenz.R
+- FDA_2007_terbinafine.R
+former_names:
+- name: ld
+  now: ld1
+  models: 1
+  step: one-meaning
+- name: lt0
+  now: ld1
+  models: 1
+  step: one-meaning
+- name: ltau
+  now: ld1
+  models: 1
+  step: one-meaning
+- name: ltrel
+  now: ld1
+  models: 1
+  step: grandfathered-list
+- name: ldur
+  now: ld1
+  models: 2
+  step: short-names
+- name: ltk0
+  now: ld1
+  models: 3
+  step: short-names
+- name: ltk0
+  now: ld1
+  models: 2
+  step: incoming-models
 gloss: canonical log-transformed zero-order absorption duration
 section: Log-transformed structural PK parameters

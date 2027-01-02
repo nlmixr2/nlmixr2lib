@@ -29,5 +29,18 @@ notes: 'Deliberately distinct from `kdecay` (a generic first-order decay of a pa
   to the conjugate''s effective clearance is `kdec * vc`. **Further example:** `Rathi_2021_belantamab.R`
   (0.059 /day; here the deconjugated ADC feeds an explicit naked-antibody state, `central_dar0`,
   and total antibody is ADC plus naked antibody).'
+former_names:
+- name: kdc
+  now: kdec
+  models: 1
+  step: short-names
+- name: lkhi
+  now: lkdec_dar3_to_dar7
+  models: 1
+  step: short-names
+- name: lka
+  now: lkdec
+  models: 2
+  step: not-absorption
 gloss: canonical ADC deconjugation rate
 section: Paper-named mechanistic parameters

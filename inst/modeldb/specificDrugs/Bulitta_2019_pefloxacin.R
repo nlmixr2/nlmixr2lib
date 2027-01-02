@@ -93,6 +93,8 @@ Bulitta_2019_pefloxacin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("fcyf_clr", "fcyf_clnr", "ffm_std")
+
   ini({
     # ========================================================================
     # Reference subject: HEALTHY VOLUNTEER with FFM = FFM_STD = 53 kg.
@@ -120,9 +122,9 @@ Bulitta_2019_pefloxacin <- function() {
     lka_cf <- log(2.100446)
     label("Oral absorption rate constant, patients with CF (1/h)") # Table 3, row 'Absorption half-life', CF: T_abs = 19.8 min -> ka = log(2)/(19.8/60) = 2.1004 /h
 
-    lkr <- log(1.999463)
+    lk_gut_lumen_central <- log(1.999463)
     label("Reabsorption rate constant from the gut lumen, healthy volunteers (1/h)") # Table 3, row 'Reabsorption half-life from intestine', healthy: T_reabs = 20.8 min -> kr = log(2)/(20.8/60) = 1.9995 /h
-    lkr_cf <- log(0.6359148)
+    lk_gut_lumen_central_cf <- log(0.6359148)
     label("Reabsorption rate constant from the gut lumen, patients with CF (1/h)") # Table 3, row 'Reabsorption half-life from intestine', CF: T_reabs = 65.4 min -> kr = log(2)/(65.4/60) = 0.6359 /h
 
     # ---- Disposition (Bulitta 2019 Table 3, healthy volunteers at FFM 53 kg)
@@ -168,11 +170,11 @@ Bulitta_2019_pefloxacin <- function() {
     label("CF / healthy ratio on both volumes of distribution (unitless)") # Table 4, 'FFM allometric' row, F_CYF,VSS = 0.916 (SE 14.7%); Table S1 bootstrap median 0.931 (95% CI 0.739-1.15)
 
     # ---- Allometric scaling by fat-free mass (Bulitta 2019 eqs. 9 and 10) --
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent on every clearance term (unitless)") # Methods 'Body size and composition': 'We fixed the allometric exponent to 1.0 for all volumes and to 0.75 for all clearances'; Figure S3 line 75
-    e_ffm_vc <- fixed(1.00)
+    cov_ffm_vc <- fixed(1.00)
     label("Allometric exponent on the central volume (unitless)") # Methods 'Body size and composition'; Figure S3 line 76
-    e_ffm_vp <- fixed(1.00)
+    cov_ffm_vp <- fixed(1.00)
     label("Allometric exponent on the peripheral volume (unitless)") # Methods 'Body size and composition'; Figure S3 line 76
     ffm_std <- fixed(53)
     label("Reference fat-free mass FFM_STD (kg)") # Methods 'Body size and composition': 'a standard fat-free mass FFMSTD of 53 kg'; Figure S3 lines 75-76 divide by 53
@@ -198,8 +200,8 @@ Bulitta_2019_pefloxacin <- function() {
     etaltlag ~ 0.00506944 # Table 3, 'Absorption lag-time' BSV 0.0712 -> 0.0712^2 (same in both groups)
     etalka ~ 0.966289 # Table 3, 'Absorption half-life' healthy BSV 0.983 -> 0.983^2
     etalka_cf ~ 1.21 # Table 3, 'Absorption half-life' CF BSV 1.10 -> 1.10^2
-    etalkr ~ 0.646416 # Table 3, 'Reabsorption half-life from intestine' healthy BSV 0.804 -> 0.804^2
-    etalkr_cf ~ 0.111556 # Table 3, 'Reabsorption half-life from intestine' CF BSV 0.334 -> 0.334^2
+    etalk_gut_lumen_central ~ 0.646416 # Table 3, 'Reabsorption half-life from intestine' healthy BSV 0.804 -> 0.804^2
+    etalk_gut_lumen_central_cf ~ 0.111556 # Table 3, 'Reabsorption half-life from intestine' CF BSV 0.334 -> 0.334^2
     etalvc ~ 0.189225 # Table 3, 'Volume of distribution for central compartment' BSV 0.435 -> 0.435^2 (shared)
     etalvp ~ 0.017161 # Table 3, 'Volume of distribution for peripheral compartment' BSV 0.131 -> 0.131^2 (shared)
     etalcl_nonrenal ~ 0.056644 # Table 3, 'Non-renal clearance' BSV 0.238 -> 0.238^2 (shared)
@@ -227,9 +229,9 @@ Bulitta_2019_pefloxacin <- function() {
 
   model({
     # ---- Allometric size factors (Bulitta 2019 eqs. 9-10; Figure S3 75-76) --
-    size_cl <- (FFM / ffm_std)^e_ffm_cl
-    size_vc <- (FFM / ffm_std)^e_ffm_vc
-    size_vp <- (FFM / ffm_std)^e_ffm_vp
+    size_cl <- (FFM / ffm_std)^cov_ffm_cl
+    size_vc <- (FFM / ffm_std)^cov_ffm_vc
+    size_vp <- (FFM / ffm_std)^cov_ffm_vp
 
     # ---- Group-selected parameters -----------------------------------------
     # Figure S3 lines 35-61 branch on GRP: the CF branch uses its own THETA
@@ -240,8 +242,8 @@ Bulitta_2019_pefloxacin <- function() {
       (lfdepot_cf + etalfdepot_cf) * DIS_CF)
     ka <- exp((lka + etalka) * (1 - DIS_CF) +
       (lka_cf + etalka_cf) * DIS_CF)
-    kr <- exp((lkr + etalkr) * (1 - DIS_CF) +
-      (lkr_cf + etalkr_cf) * DIS_CF)
+    k_gut_lumen_central <- exp((lk_gut_lumen_central + etalk_gut_lumen_central) * (1 - DIS_CF) +
+      (lk_gut_lumen_central_cf + etalk_gut_lumen_central_cf) * DIS_CF)
     tlag <- exp(ltlag + etaltlag)
 
     # ---- Individual disposition parameters (Figure S3 lines 79-84) ---------
@@ -277,9 +279,9 @@ Bulitta_2019_pefloxacin <- function() {
     d/dt(central) <- ka * depot -
       (cl_renal + cl_nonrenal + cl_exs) * Cc -
       q * (Cc - Cp) +
-      kr * gut_lumen
+      k_gut_lumen_central * gut_lumen
     d/dt(peripheral1) <- q * (Cc - Cp)
-    d/dt(gut_lumen) <- cl_exs * Cc - kr * gut_lumen
+    d/dt(gut_lumen) <- cl_exs * Cc - k_gut_lumen_central * gut_lumen
     d/dt(urine) <- cl_renal * Cc
     d/dt(urine_norflox) <- fm_norflox * cl_nonrenal * Cc
     d/dt(urine_noxpeflox) <- fm_noxpeflox * cl_nonrenal * Cc

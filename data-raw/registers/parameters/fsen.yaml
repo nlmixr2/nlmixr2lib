@@ -22,5 +22,10 @@ notes: Encoded on the log scale (`lfsen = log(0.991)`) for consistency with the 
   time-invariant physicochemical / binding property), `fr` (Bergstrand-Karlsson mixed-model
   fraction of MAT in transit delay), and `fm` (fraction metabolised through a specific
   pathway).
+former_names:
+- name: logitf
+  now: logitfsen
+  models: 2
+  step: one-meaning
 gloss: canonical bare drug-sensitive fraction
 section: Paper-named mechanistic parameters

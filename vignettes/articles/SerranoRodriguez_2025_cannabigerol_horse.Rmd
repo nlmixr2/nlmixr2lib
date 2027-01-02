@@ -56,8 +56,8 @@ effects, residual errors, and equations in one place for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `logitfdepot` (`F`) | `log(0.28 / (1 - 0.28))` (`F = 0.28`) | Table 1 & Supp Table 1 (`F = 0.28`, 95% CI 0.22-0.34); logit-normal distribution (Methods below Eq. 6) |
-| `lra` (`ka`, micellar ref) | `log(0.99)` (`0.99 1/h`) | Table 1 & Supp Table 1 (`ka = 0.99 1/h`, 95% CI 0.65-1.53) |
-| `lgam1` (`beta`, micellar ref) | `log(1.59)` (`1.59`) | Table 1 & Supp Table 1 (`beta = 1.59`, 95% CI 1.24-2.03) |
+| `lrate_weibull` (`ka`, micellar ref) | `log(0.99)` (`0.99 1/h`) | Table 1 & Supp Table 1 (`ka = 0.99 1/h`, 95% CI 0.65-1.53) |
+| `lshape_weibull` (`beta`, micellar ref) | `log(1.59)` (`1.59`) | Table 1 & Supp Table 1 (`beta = 1.59`, 95% CI 1.24-2.03) |
 | `lcl` (`Cl`) | `log(1.67)` (`1.67 L/h/kg`) | Table 1 & Supp Table 1 (`Cl = 1.67 L/h/kg`, 95% CI 1.36-2.05) |
 | `lvc` (`Vc`) | `log(32.15)` (`32.15 L/kg`) | Table 1 & Supp Table 1 (`Vc = 32.15 L/kg`, 95% CI 17.54-58.93) |
 | `lq` (`Q`) | `log(154.5)` (`154.5 L/h/kg`) | Table 1 & Supp Table 1 (`Q = 154.5 L/h/kg`, 95% CI 73-326.99) |
@@ -65,19 +65,19 @@ effects, residual errors, and equations in one place for review.
 | `fm` (`Fm`) | `fixed(0.75)` | Methods below Eq. 6, Table 1 & Supp Table 1 (`Fm = 0.75`, fixed) |
 | `lcl_gluc` (`Clm`) | `log(0.016)` (`0.016 L/h/kg`) | Table 1 & Supp Table 1 (`Clm = 0.016 L/h/kg`, 95% CI 0.013-0.021) |
 | `lvc_gluc` (`Vm`) | `log(0.0047)` (`0.0047 L/kg`) | Table 1 & Supp Table 1 (`Vm = 0.0047 L/kg`, 95% CI 0.003-0.0075) |
-| `e_form_cbg_oil_ra` | `-1.18` | Supp Table 1 (`Covka_formulation = -1.18`, 95% CI -1.65 to -0.71); Eq. 7; gives oil `ra = 0.304 1/h` (Table 1 rounds to `0.31`) |
-| `e_form_cbg_oil_gam1` | `-0.82` | Supp Table 1 (`Covgamma_formulation = -0.82`, 95% CI -1.06 to -0.58; `Covbeta_formulation` in Table 1 footnote); Eq. 7; gives oil `gam1 = 0.700` |
+| `cov_form_cbg_oil_rate_weibull` | `-1.18` | Supp Table 1 (`Covka_formulation = -1.18`, 95% CI -1.65 to -0.71); Eq. 7; gives oil `ra = 0.304 1/h` (Table 1 rounds to `0.31`) |
+| `cov_form_cbg_oil_shape_weibull` | `-0.82` | Supp Table 1 (`Covgamma_formulation = -0.82`, 95% CI -1.06 to -0.58; `Covbeta_formulation` in Table 1 footnote); Eq. 7; gives oil `gam1 = 0.700` |
 | `etalogitfdepot` | `0.13247` (SD `0.3640`) | Table 1 & Supp Table 1 (`IIV_F = 25.52%` CV); logit-normal variance at `F = 0.28` |
-| `etalra` | `0.19682` (`log(0.4664^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_ka = 46.64%` CV) |
-| `etalgam1` | `0.06546` (`log(0.2601^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_beta = 26.01%` CV) |
+| `etalrate_weibull` | `0.19682` (`log(0.4664^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_ka = 46.64%` CV) |
+| `etalshape_weibull` | `0.06546` (`log(0.2601^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_beta = 26.01%` CV) |
 | `etalcl` | `0.07522` (`log(0.2795^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_Cl = 27.95%` CV) |
 | `etalvc` | `0.36840` (`log(0.6674^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_Vc = 66.74%` CV) |
 | `etalvp` | `0.04404` (`log(0.2122^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_Vp = 21.22%` CV) |
 | `etalvc_gluc` | `0.25238` (`log(0.5358^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_Vm = 53.58%` CV) |
 | `etalcl_gluc` | `0.09883` (`log(0.3223^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_Clm = 32.23%` CV) |
 | `etaiov_logitfdepot` (`| OCC`) | `0.03787` (SD `0.1946`) | Table 1 & Supp Table 1 (`IOV_F = 13.93%` CV); logit-normal variance at `F = 0.28` |
-| `etaiov_lra` (`| OCC`) | `0.13481` (`log(0.3799^2 + 1)`) | Table 1 & Supp Table 1 (`IOV_ka = 37.99%` CV) |
-| `etaiov_lgam1` (`| OCC`) | `0.01625` (`log(0.128^2 + 1)`) | Table 1 & Supp Table 1 (`IOV_beta = 12.8%` CV) |
+| `etaiov_lrate_weibull` (`| OCC`) | `0.13481` (`log(0.3799^2 + 1)`) | Table 1 & Supp Table 1 (`IOV_ka = 37.99%` CV) |
+| `etaiov_lshape_weibull` (`| OCC`) | `0.01625` (`log(0.128^2 + 1)`) | Table 1 & Supp Table 1 (`IOV_beta = 12.8%` CV) |
 | `propSd` (`b1`) | `0.29` | Methods below Eq. 7, Table 1 & Supp Table 1 (`b1 = 0.29`, proportional error for CBG) |
 | `propSd_gluc` (`b2`) | `0.41` | Methods below Eq. 7, Table 1 & Supp Table 1 (`b2 = 0.41`, proportional error for CBG-G) |
 | `ka_weib` (`k_aW`) | `ra * gam1 * (ra * max(time, 1e-6))^(gam1 - 1)` | Eq. 5 & Supplement 1 MLXTRAN (`kaw = ka*beta*((max(t,0)*ka)^(beta-1))`) |
@@ -231,7 +231,7 @@ sim_sd_raw <- rxode2::rxSolve(
 # Confirm rxode2 drew distinct IOV values for every (subject, OCC) pair
 nlmixr2lib:::assertDrawsPerLevel(
   sim_sd_raw,
-  eta = c("etaiov_logitfdepot", "etaiov_lra", "etaiov_lgam1"),
+  eta = c("etaiov_logitfdepot", "etaiov_lrate_weibull", "etaiov_lshape_weibull"),
   by = "OCC"
 )
 
@@ -254,7 +254,7 @@ sim_md_raw <- rxode2::rxSolve(
 )
 nlmixr2lib:::assertDrawsPerLevel(
   sim_md_raw,
-  eta = c("etaiov_logitfdepot", "etaiov_lra", "etaiov_lgam1"),
+  eta = c("etaiov_logitfdepot", "etaiov_lrate_weibull", "etaiov_lshape_weibull"),
   by = "OCC"
 )
 
@@ -759,8 +759,8 @@ stopifnot(length(tmax_mic) == 1L, length(tmax_oil) == 1L, tmax_mic < tmax_oil)
   For the rate-scaling parameter, `0.99 * exp(-1.18) = 0.3042 1/h` (Table 1
   prints the rounded value `0.31 1/h`). Both covariate shifts are encoded at
   the exact Supplementary Table 1 estimates (`-1.18` and `-0.82`).
-- **Inter-occasion variability (`| OCC`).** IOV on `logitfdepot`, `lra`, and
-  `lgam1` is encoded with nlmixr2's native nested syntax (`~ var | OCC`).
+- **Inter-occasion variability (`| OCC`).** IOV on `logitfdepot`, `lrate_weibull`, and
+  `lshape_weibull` is encoded with nlmixr2's native nested syntax (`~ var | OCC`).
   Because `rxode2` draws per-subject-per-occasion random effects only when at
   least one subject carries two or more `OCC` levels, each virtual horse in
   this vignette carries a trailing `evid = 2` record at `OCC = 2`, verified via

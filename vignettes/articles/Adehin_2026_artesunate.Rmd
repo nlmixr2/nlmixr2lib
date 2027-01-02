@@ -72,7 +72,7 @@ estimated them in 50 adults with uncomplicated malaria in southern Myanmar.
 | DHA central volume `lvc_dihydroart` | 71.5 L, BSV 0.0225 fixed | Table 2 'VCentral (DHA)' |
 | DHA Q `lq_dihydroart` | 4.1 L/h, BSV 0.0225 fixed | Table 2 'QDHA' |
 | DHA peripheral volume `lvp_dihydroart` | 13.3 L, BSV 0.679 | Table 2 'VPeripheral (DHA)' |
-| Allometry `e_wt_cl`, `e_wt_vc` | 0.75, 1.0 fixed, 70 kg | Methods; supplement NONMEM `MEDIAN_WT = 70` |
+| Allometry `cov_wt_cl`, `cov_wt_vc` | 0.75, 1.0 fixed, 70 kg | Methods; supplement NONMEM `MEDIAN_WT = 70` |
 | DHA maturation `cl_pna_famp_dihydroart`, `lcl_pna_kdes_dihydroart` | 1/3.1 - 1, 0.082 per month, fixed | Methods (after Jamsen 2011); supplement NONMEM `LTVCLM` |
 | Residual error `expSd`, `expSd_dihydroart` | 1.4, 0.6 (log scale SD) | Table 2; Methods 'additive error model in the log-domain' |
 | Complete ARS-to-DHA conversion | all ARS clearance forms DHA | Methods; supplement NONMEM `K24 = CL/V` |

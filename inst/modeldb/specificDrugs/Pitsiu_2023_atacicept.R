@@ -75,7 +75,7 @@ Pitsiu_2023_atacicept <- function() {
         "Atacicept's second soluble target. Screened in the covariate search alongside BLyS but",
         "NOT retained. Median 2011 pg/mL, range 0.00-5699 (Table S1); note the unit is pg/mL,",
         "unlike BLyS in ng/mL. DOCUMENTATION-ONLY KEY: `SAPRIL` is deliberately NOT registered in",
-        "inst/references/covariate-columns.md, because registering a canonical no model uses is",
+        "data-raw/registers/covariates/, because registering a canonical no model uses is",
         "what a prior register audit had to undo. A future extraction that RETAINS an APRIL effect",
         "should ratify the name at that point."
       )
@@ -125,7 +125,7 @@ Pitsiu_2023_atacicept <- function() {
     # Unlike the three drug states, this state holds a CONCENTRATION, not an
     # amount: the control stream sets A_0(4)=RMAX with RMAX in ng/mL and
     # KSYN = RMAX*KDEG, and $DES divides no volume into it.
-    total_target = list(
+    target_total = list(
       analyte = "BLyS + APRIL (total target: unbound plus atacicept-bound)",
       units = "ng/mL",
       specimen = "serum",
@@ -174,9 +174,9 @@ Pitsiu_2023_atacicept <- function() {
     # --- Covariate effects ---
     # Allometric exponents held constant during estimation ("0.75 fixed" /
     # "1.00 fixed" in Table 1, with no CI and no RSE reported).
-    e_wt_cl       <- fixed(0.75); label("Allometric exponent on (WT/70) for CL/F (unitless)")   # Table 1 "Weight on CL" 0.75 fixed
-    e_wt_vc       <- fixed(1.00); label("Allometric exponent on (WT/70) for Vc/F (unitless)")   # Table 1 "Weight on Vc" 1.00 fixed
-    e_sblys_rbase_target <- 0.176;       label("Power exponent on (SBLYS/2.56) for Rmax (unitless)")   # Table 1 "BLyS on Rmax" 0.176 (95% CI 0.120-0.232, RSE 16.2%)
+    cov_wt_cl       <- fixed(0.75); label("Allometric exponent on (WT/70) for CL/F (unitless)")   # Table 1 "Weight on CL" 0.75 fixed
+    cov_wt_vc       <- fixed(1.00); label("Allometric exponent on (WT/70) for Vc/F (unitless)")   # Table 1 "Weight on Vc" 1.00 fixed
+    cov_sblys_rbase_target <- 0.176;       label("Power exponent on (SBLYS/2.56) for Rmax (unitless)")   # Table 1 "BLyS on Rmax" 0.176 (95% CI 0.120-0.232, RSE 16.2%)
 
     # --- IIV: diagonal Omega, exponential on each parameter ---
     # Table 1 reports the VARIANCES omega^2 directly; the CV% column is
@@ -207,15 +207,15 @@ Pitsiu_2023_atacicept <- function() {
     sblysb <- SBLYS * (SBLYS > 0) + 0.78 * (SBLYS <= 0)
 
     # ---- 2. Individual parameters ---------------------------------------
-    cl    <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc    <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl    <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc    <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q     <- exp(lq)                                    # no IIV on Q in the final model
     vp    <- exp(lvp + etalvp)
     ka    <- exp(lka + etalka)
     kss   <- exp(lkss)
     kint  <- exp(lkint)
     kdeg  <- exp(lkdeg)
-    rbase_target <- exp(lrbase_target + etalrbase_target) * (sblysb / 2.56)^e_sblys_rbase_target
+    rbase_target <- exp(lrbase_target + etalrbase_target) * (sblysb / 2.56)^cov_sblys_rbase_target
 
     # ---- 3. Micro-constants ---------------------------------------------
     kel <- cl / vc
@@ -231,30 +231,29 @@ Pitsiu_2023_atacicept <- function() {
     # `total_target` carries TOTAL target concentration Rtot. The unbound drug
     # concentration C is the positive root of the QSS binding quadratic:
     #   C = 0.5 * [(Ctot - Rtot - Kss) + sqrt((Ctot - Rtot - Kss)^2 + 4*Kss*Ctot)]
-    ctot  <- central / vc
-    rtot  <- total_target
-    cfree <- 0.5 * ((ctot - rtot - kss) +
-                      sqrt((ctot - rtot - kss)^2 + 4 * kss * ctot))
+    Cc_total  <- central / vc
+    Cc_unbound <- 0.5 * ((Cc_total - target_total - kss) +
+                      sqrt((Cc_total - target_total - kss)^2 + 4 * kss * Cc_total))
 
     # ---- 5. ODE system ($DES; identical to Figure S1) --------------------
     # Distribution and nonspecific elimination act on UNBOUND drug (hence the
     # cfree * vc products); the target-mediated term removes complex at Kint.
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <- ka * depot -
-                           (kel + k12) * cfree * vc -
-                           kint * cfree * vc * rtot / (kss + cfree) +
+                           (kel + k12) * Cc_unbound * vc -
+                           kint * Cc_unbound * vc * target_total / (kss + Cc_unbound) +
                            k21 * peripheral1
-    d/dt(peripheral1) <- k12 * cfree * vc - k21 * peripheral1
-    d/dt(total_target) <- ksyn - kdeg * rtot -
-                            (kint - kdeg) * rtot * cfree / (kss + cfree)
+    d/dt(peripheral1) <- k12 * Cc_unbound * vc - k21 * peripheral1
+    d/dt(target_total) <- ksyn - kdeg * target_total -
+                            (kint - kdeg) * target_total * Cc_unbound / (kss + Cc_unbound)
 
     # Target starts at its drug-free baseline (A_0(4) = RMAX in $PK).
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
 
     # ---- 6. Observation and error ---------------------------------------
     # The assay measures TOTAL atacicept after an acid-dissociation step, so
     # the observation is Ctot, not the unbound concentration (IPRED=A(2)/V2).
-    Cc <- ctot
+    Cc <- Cc_total
 
     # $ERROR selects one of the two proportional SDs on the SLE flag.
     propSd <- propSd_non_sle * (1 - DIS_SLE) + propSd_sle * DIS_SLE

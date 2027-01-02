@@ -86,15 +86,15 @@ Table 2 (final-model column) and the equations printed in Results
 | `lvc` (V1 at ECMO-OFF)                                | log(2.74)         | Table 2 row "Central volume of distribution, V1"; final model |
 | `lvp` (V2)                                            | log(16.7)         | Table 2 row "Peripheral volume of distribution, V2"; final model |
 | `lq`  (Q)                                             | log(9.43)         | Table 2 row "Intercompartmental clearance, Q"; final model |
-| `theta_screatcl` (multiplier in SCr exponent on CL)   | 0.487             | Table 2 row "theta_SCr/1.6 on CL"; final model |
-| `theta_ecmocl`   (multiplier in ECMO exponent on CL)  | 1.41              | Table 2 row "theta_ECMO on CL";   final model |
-| `theta_ecmovc`   (multiplier in ECMO exponent on V1)  | 4.22              | Table 2 row "theta_ECMO on V1";   final model |
+| `cov_creat_cl` (multiplier in SCr exponent on CL)   | 0.487             | Table 2 row "theta_SCr/1.6 on CL"; final model |
+| `cov_ecmo_status_cl`   (multiplier in ECMO exponent on CL)  | 1.41              | Table 2 row "theta_ECMO on CL";   final model |
+| `cov_ecmo_status_vc`   (multiplier in ECMO exponent on V1)  | 4.22              | Table 2 row "theta_ECMO on V1";   final model |
 | `etalcl ~ 0.11618`                                    | log(0.351^2 + 1)  | Table 2 row "Interindividual variability (omega) Clearance" final model = 35.1% CV |
 | `etalvc ~ 0.13092`                                    | log(0.374^2 + 1)  | Table 2 row "Interindividual variability (omega) Central volume of distribution" final model = 37.4% CV |
 | `etalvp ~ 0.20345`                                    | log(0.475^2 + 1)  | Table 2 row "Interindividual variability (omega) Peripheral volume of distribution" final model = 47.5% CV |
 | `propSd <- 0.217`                                     | 0.217             | Table 2 row "Proportional residual variability (sigma)" final model = 21.7% CV |
-| `cl <- exp(lcl + etalcl) * theta_screatcl^(CREAT/1.6) * theta_ecmocl^ECMO_STATUS` | n/a | Results, Population PK analysis: "CL = 5.71 * 0.487^(SCr in mg/dl/1.6) * 1.41^ECMO" |
-| `vc <- exp(lvc + etalvc) * theta_ecmovc^ECMO_STATUS`  | n/a               | Results, Population PK analysis: "V1 = 2.74 * 4.22^ECMO" |
+| `cl <- exp(lcl + etalcl) * cov_creat_cl^(CREAT/1.6) * cov_ecmo_status_cl^ECMO_STATUS` | n/a | Results, Population PK analysis: "CL = 5.71 * 0.487^(SCr in mg/dl/1.6) * 1.41^ECMO" |
+| `vc <- exp(lvc + etalvc) * cov_ecmo_status_vc^ECMO_STATUS`  | n/a               | Results, Population PK analysis: "V1 = 2.74 * 4.22^ECMO" |
 | `d/dt(central) ... d/dt(peripheral1)`                 | n/a               | Results, Population PK analysis: "best explained by the two-compartment model (Advan 3)" |
 | `Cc ~ prop(propSd)`                                   | n/a               | Methods, Base model development: "Proportional ... residual error models in linear DV were tested for residual variability"; Results: "best described by a proportional residual error model" |
 

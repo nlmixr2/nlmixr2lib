@@ -24,7 +24,7 @@ library(ggplot2)
 * Article: <https://doi.org/10.3389/fphar.2020.00340> (open access)
 
 The model describes three measured analytes after oral mycophenolate mofetil
-(MMF): unbound mycophenolic acid (uMPA, output `Cunbound`), total MPA (tMPA,
+(MMF): unbound mycophenolic acid (uMPA, output `Cc_unbound`), total MPA (tMPA,
 output `Cc`) and total 7-O-mycophenolic acid glucuronide (tMPAG, output
 `Cc_mpag`). All disposition parameters refer to UNBOUND concentrations; the
 totals are reconstructed algebraically, `tMPA = uMPA * (1 + kB)` (Eq 1) and
@@ -56,21 +56,21 @@ The same information is available programmatically via
 | `lcl` (CLuMPA/F) | 851 L/h | Table 2 |
 | `lvc` (VCuMPA/F) | 718 L | Table 2 |
 | `lq` (QuMPA/F at 70 kg) | 857 L/h | Table 2, footnote c |
-| `e_wt_q` | 2.11 | Table 2, footnote c |
+| `cov_wt_q` | 2.11 | Table 2, footnote c |
 | `lvp` (VPuMPA/F) | 34,300 L (fixed) | Results; Table 3 |
 | `fm` (MPA to MPAG) | 0.87 (fixed) | Methods assumption 2; Figure 1 (k24 87%, k20 13%) |
 | `lkns` (kB at ALB 40 g/L) | 53.4 | Table 2, footnote d; Eq 1 |
-| `e_alb_kns` | 1 (fixed) | Results; footnote d |
+| `cov_alb_kns` | 1 (fixed) | Results; footnote d |
 | `lcl_mpag` (CLuMPAG/F at GFR 80 mL/min) | 5.71 L/h | Table 2, footnote e |
-| `e_crcl_cl_mpag` | 0.865 | Table 2, footnote e |
+| `cov_crcl_cl_mpag` | 0.865 | Table 2, footnote e |
 | `lvc_mpag` (VCuMPAG/F) | 29.9 L | Table 2 |
 | `fu_mpag` | 0.18 (fixed) | Methods |
-| `lehcp` (%EHC / 100) | 0.0553 | Table 2; Eq 4 `%EHC = kGG / (kGG + ke0) * 100` |
+| `lf_ehc` (%EHC / 100) | 0.0553 | Table 2; Eq 4 `%EHC = kGG / (kGG + ke0) * 100` |
 | `lkehc` (kGB) | 3.708 1/h (fixed) | Methods; Figure 1 |
-| `dge` (DGB) | 0.5 h (fixed) | Methods; Figure 1 |
+| `dur_gallbladder_emptying` (DGB) | 0.5 h (fixed) | Methods; Figure 1 |
 | `tmeal1`, `tmeal2` | 4, 10 h after dose (fixed) | Methods, 'Study Design and Patients' (study 1) |
 | BSV (omega^2 = (CV/100)^2) | CL 51.0%, Q 45.5%, VC 80.0%, ka 46.5%, Tlag 107.7%, kB 10% (fixed), CLuMPAG 31.8%, VCuMPAG 48.4% (r = 0.574), %EHC 61.6% | Table 2; Results (kB variance 0.01) |
-| `expSd`, `expSd_Cunbound`, `expSd_mpag` | 0.459, 0.470, 0.220 | Table 2 (exponential RUV) |
+| `expSd`, `expSd_Cc_unbound`, `expSd_mpag` | 0.459, 0.470, 0.220 | Table 2 (exponential RUV) |
 | `fu = 1 / (1 + kB)` | derived | Eq 2 |
 | MW MMF / MPA / MPAG | 433.498 / 320.339 / 496.462 g/mol | Methods, 'Software and Model Selection Criteria' |
 
@@ -177,7 +177,7 @@ ss <- dplyr::bind_rows(lapply(seq_len(nrow(grid)), function(i) {
   s <- solve_typical(grid$ALB[i], grid$CRCL[i])
   data.frame(
     ALB = grid$ALB[i], CRCL = grid$CRCL[i],
-    auc_u = trap(s$time, s$Cunbound), auc_t = trap(s$time, s$Cc),
+    auc_u = trap(s$time, s$Cc_unbound), auc_t = trap(s$time, s$Cc),
     auc_g = trap(s$time, s$Cc_mpag)
   )
 }))
@@ -395,7 +395,7 @@ typical value alone would look about 13% low.
 * **MPAG endpoint.** The paper fitted uMPAG, derived as 0.18 times the measured
   tMPAG. The model reports tMPAG (`Cc_mpag`) with the uMPAG residual SD; a
   multiplicative constant does not change a log-scale residual. The unbound
-  MPAG concentration is available as `Cunbound_mpag`.
+  MPAG concentration is available as `Cc_mpag_unbound`.
 * **GFR 15 mL/min tMPAG ratio.** The Results text quotes a 3.67-fold (95% CI
   3.13-4.30) increase in tMPAG AUC0-12h from GFR 90 to 15 mL/min. Figure 5
   and the Table 2 exponent (0.865, reference 80 mL/min) both give about 4.6-4.7.

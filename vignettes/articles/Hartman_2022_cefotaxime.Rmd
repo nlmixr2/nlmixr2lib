@@ -66,8 +66,8 @@ final NONMEM control stream in the supplement confirms the structure
 | `lvc` (V1 at 10.95 kg) | log(2.62) L | Table 2, V1pop |
 | `lvp` (V2) | log(1.55) L | Table 2, V2pop |
 | `lq` (Q) | log(1.15) L/h | Table 2, Qpop |
-| `e_wt_cl` | 1.11 | Table 2, Theta1 |
-| `e_wt_vc` | 1.18 | Table 2, Theta2 |
+| `cov_wt_cl` | 1.11 | Table 2, Theta1 |
+| `cov_wt_vc` | 1.18 | Table 2, Theta2 |
 | `etalcl` variance | 0.359 | Table 2, IIV CL; 65.7% CV in Results |
 | `etalcl`-`etalvc` covariance | 0.305 | Table 2, 'Block matrix' |
 | `etalvc` variance | 0.581 | Table 2, IIV V1; 88.8% CV in Results |

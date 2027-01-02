@@ -82,7 +82,7 @@ collected here.
 | Density closed form `G(t)` | -- | Methods, second density-model equation (checked below) |
 | Prevalence ODEs `dE/dt = -f E`, `dI/dt = f E - r I` | -- | Methods, first prevalence-model equation |
 | Prevalence closed form `I(t)` | -- | Methods, second prevalence-model equation (checked below) |
-| `lmst` (both density models) | log(11) day, fixed | Table 2 `1/rho` = 1/11; Methods (best fit within 4-12 days) |
+| `lmtt_sequestration` (both density models) | log(11) day, fixed | Table 2 `1/rho` = 1/11; Methods (best fit within 4-12 days) |
 | Kenya `lmct_nonact` | log(6.53) day | Figure 2 caption 6.53 (4.84-8.80); Results 6.5 |
 | Kenya `lmct_act` | log(5.04) day | Figure 2 caption 5.04 (4.20-6.06); Results 5.0 |
 | Kenya `lg3_nonact` | log(1.45) /uL | Table 2 G3 non-ACT 1.45 (0.44-4.74) |
@@ -100,7 +100,7 @@ collected here.
 | Kenya `lmdur_act` | log(13.4) day | Table 3 13.4 (10.2-17.5); Figure 4 caption |
 | Tanzania `lmdur_act` | log(28.6) day | Table 3 28.6 (17.0-48.0); Figure 5 caption |
 | Tanzania `lmdur_actpq` | log(6.3) day | Table 3 6.3 (4.7-8.5); Figure 5 caption |
-| `etalg3`, `expSd`, `etalogitgam` | 0, fixed | Methods name these random effects; their variances are not reported |
+| `etalg3`, `expSd`, `etalogitp_gametocytepos` | 0, fixed | Methods name these random effects; their variances are not reported |
 
 Units of every ODE term:
 
@@ -518,7 +518,7 @@ probability of carriage) take its place.
 * **Unreported variances.** The density models' patient random effect on
   overall log density (`etalg3`, applied to both pools) and residual SD on
   log density (`expSd`), and the prevalence models' logit-scale patient
-  random effect (`etalogitgam`), are named in the Methods but their variances
+  random effect (`etalogitp_gametocytepos`), are named in the Methods but their variances
   are not reported; all three are `fixed(0)`. Simulations are typical-value.
 * **Censoring.** Densities below 0.02 gametocytes/uL were treated as
   left-censored in the fit. Censoring lives in the data (for example a

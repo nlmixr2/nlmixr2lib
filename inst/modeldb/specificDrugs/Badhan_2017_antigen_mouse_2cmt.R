@@ -29,18 +29,18 @@ Badhan_2017_antigen_mouse_2cmt <- function() {
   )
 
   ini({
-    lk10 <- log(0.34); label("log central elimination rate constant k10 (day^-1)")  # Table 2 (Antigen): k10 = 0.34 day^-1
+    lkel <- log(0.34); label("log central elimination rate constant k10 (day^-1)")  # Table 2 (Antigen): k10 = 0.34 day^-1
     lk12 <- log(22.26); label("log central-to-peripheral transfer rate constant k12 (day^-1)")  # Table 2 (Antigen): k12 = 22.26 day^-1
     lk21 <- log(77.58); label("log peripheral-to-central transfer rate constant k21 (day^-1)")  # Table 2 (Antigen): k21 = 77.58 day^-1
   })
 
   model({
-    k10 <- exp(lk10)
+    kel <- exp(lkel)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     # Equations 2-3: dC1/dt = -(k10+k12)*C1 + k21*C2; dC2/dt = k12*C1 - k21*C2.
     # Apparent volume 1; Cc is the central (site-of-injection) amount.
-    d/dt(central) <- -(k10 + k12) * central + k21 * peripheral1
+    d/dt(central) <- -(kel + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     Cc <- central
   })

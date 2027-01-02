@@ -1,0 +1,811 @@
+---
+title: "Ruxolitinib (FDA 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ruxolitinib (FDA 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+The U.S. FDA Clinical Pharmacology and Biopharmaceutics Review for Jakafi
+(ruxolitinib phosphate, INCB018424; NDA 202192 ORIG-1, decision date
+2011-11-16, Section 4.3.2 Pharmacometrics Review) presents four fully
+specified pharmacometric models for oral ruxolitinib in adults with
+myelofibrosis:
+
+* **Sponsor final population PK model** (`FDA_2011_ruxolitinib_sponsor`):
+  fitted by the sponsor (Incyte Corporation, Report `dmb-11-04-1`, Table 16)
+  and summarised in Section 3.3.2 Table 7 (PM Review p. 15, PDF p. 531).
+* **FDA reviewer independent population PK model**
+  (`FDA_2011_ruxolitinib_reviewer`): independently refitted by the FDA
+  pharmacometrics reviewer on log-transformed concentrations with CL-Vc
+  correlation and summarised in Section 4.3.4 Table 12 (PM Review p. 22,
+  PDF p. 538).
+* **Sponsor spleen volume exposure-response PK/PD model**
+  (`FDA_2011_ruxolitinib_spleen`): indirect-response model fitted by the
+  sponsor (Report `dmb-11-05-1`, Table 30), summarised in Section 3.1.2
+  Table 3 (PM Review p. 9, PDF p. 525), and used by the FDA reviewer for
+  subgroup simulations (Figure 7, PM Review p. 19).
+* **Sponsor platelet count exposure-response PK/PD model**
+  (`FDA_2011_ruxolitinib_platelets`): per-protocol indirect-response model
+  (Model A) fitted by the sponsor (Report `dmb-11-05-1`, Table 43),
+  summarised in Section 3.2.2 Table 5 (PM Review pp. 12-13, PDF pp. 528-529),
+  and used by the FDA reviewer for dosing-regimen safety simulations
+  (Figures 3, 4 and 5, PM Review pp. 5, 7 and 18).
+
+```{r model-meta}
+mod_sponsor <- rxode2::rxode(readModelDb("FDA_2011_ruxolitinib_sponsor"))
+mod_reviewer <- rxode2::rxode(readModelDb("FDA_2011_ruxolitinib_reviewer"))
+mod_spleen <- rxode2::rxode(readModelDb("FDA_2011_ruxolitinib_spleen"))
+mod_platelets <- rxode2::rxode(readModelDb("FDA_2011_ruxolitinib_platelets"))
+```
+
+* Regulatory review:
+  [FDA NDA 202192 ORIG-1 Clinical Pharmacology and Biopharmaceutics Review (2011-11-16)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2024/202192Orig1s000.pdf)
+* Related publication for the sponsor population PK model: Chen X et al.
+  (2013), *J Clin Pharmacol*, `doi:10.1002/jcph.102`.
+* Related model in `nlmixr2lib`: `Tachet_2026_ruxolitinib` is a separate
+  one-compartment model fitted to routine-care Swiss patients across
+  graft-versus-host disease and myeloproliferative neoplasms (2026) and is
+  distinct from the NDA 202192 myelofibrosis registration analyses here.
+* Two additional analyses in the FDA review are not packaged because required
+  terms are not printed in the review: the sponsor MFSAF Total Symptom Score
+  indirect-response model (Section 3.1.2 Table 4; covariate equation and
+  baseline reference score for the `-0.460` power term on `Eplc` are not
+  printed) and the FDA reviewer multivariate logistic regression for >=35%
+  spleen volume reduction (Tables 1 and 9; no intercept is printed).
+
+# Population
+
+The NDA 202192 pharmacometric analyses pooled data from three clinical trials
+in adults with primary myelofibrosis (PMF), post-polycythemia vera
+myelofibrosis (PPV-MF), or post-essential thrombocythemia myelofibrosis
+(PET-MF) (PM Review Section 3.3.1 Table 6, p. 14; Clinical Pharmacology
+Section 2.2.5.2; Statistical Review Tables 2, 3, 7 and 8):
+
+* **Study INCB 18424-251 (Phase 1/2, N = 154)**: open-label dose-escalation
+  study evaluating 10-50 mg orally twice daily (BID) and 25-200 mg once daily
+  (QD) for up to 33 28-day cycles. Mean (SD) age 63.9 (8.9) years; ~95%
+  Caucasian.
+* **Study INCB 18424-351 (Phase 3, N = 309)**: randomized (1:1), double-blind,
+  placebo-controlled 24-week pivotal trial (155 ruxolitinib, 154 placebo)
+  starting at 15 mg BID (baseline platelet count 100-200 x 10^9/L) or 20 mg
+  BID (>200 x 10^9/L), titrated up to 25 mg BID. Median age 68 years (range
+  40-91), 54% male overall (49.0% female in the ruxolitinib arm), 89.0% White
+  (ruxolitinib arm), median baseline spleen volume 2595 cm^3 (range 478-8881),
+  median baseline platelet count 251 x 10^9/L, 73-80% JAK2 V617F positive.
+* **Study INCB 18424-352 (Phase 3, N = 219)**: randomized (2:1), open-label
+  48-week supportive trial comparing ruxolitinib (N = 146) to best available
+  therapy (N = 73) under the same platelet-based starting dose paradigm.
+  Median age 66 years (range 35-85), 43% female, median baseline spleen volume
+  2381 cm^3 (range 451-7765), median baseline platelet count 236 x 10^9/L,
+  66-74% JAK2 V617F positive.
+
+The pooled population PK model-building dataset (`pk_all.xpt`, Table 8)
+comprised **N = 272** ruxolitinib-treated patients from Studies 251 and 351
+(152 males and 120 females, 44.1% female; PM Review Figures 10, 11, 13 and
+14), with body weight median 72.9 kg (range 45-150 kg; male median ~80 kg,
+female median ~62 kg in Figure 11), while Study 352 served as the external PK
+validation dataset (Section 2.2.1). The sponsor's exposure-response PD models
+for spleen volume and platelet count pooled data across Studies 251, 351 and
+352 (Sections 3.1.1 and 3.2.1).
+
+The same population metadata can be accessed programmatically via
+`rxode2::rxode(readModelDb("FDA_2011_ruxolitinib_sponsor"))$population`.
+
+# Source trace
+
+Every `ini()` line in the four model files carries an inline comment citing its
+source table and page. The tables below collect all structural equations and
+parameter estimates in one place.
+
+## Sponsor population PK (`FDA_2011_ruxolitinib_sponsor`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| 2-compartment oral disposition with lag time | `depot -> central <-> peripheral1` | PM Review Section 3.3.3 (p. 15, PDF p. 531) |
+| Concentration unit conversion (`mg/L -> nmol/L`) | `MW = 306.37 g/mol` (free base) | Clin Pharm Review Section 2.1 (PDF line 14033) |
+| `lka` (`ka`) | `log(4.12)` (1/h; %SEM 14.3) | Table 7 (PM Review p. 15, PDF p. 531) |
+| `ltlag` (`ALAG1`) | `log(0.0545)` (h; %SEM 5.96) | Table 7 (PM Review p. 15, PDF p. 531) |
+| `lcl_male` (`CL/F` males) | `log(22.1)` (L/h; %SEM 3.40) | Table 7 (PM Review p. 15, PDF p. 531) |
+| `lcl_female` (`CL/F` females) | `log(17.7)` (L/h; %SEM 3.50) | Table 7 (PM Review p. 15, PDF p. 531) |
+| `lvc` (`Vc/F` at 72.9 kg) | `log(58.6)` (L; %SEM 2.80) | Table 7 (PM Review p. 15, PDF p. 531) |
+| `cov_wt_vc` (linear WT scaling on `Vc/F`) | `fixed(1)` (`58.6 * WTKG / 72.9`) | Table 7 footnote g (PM Review p. 15, PDF p. 531) |
+| `lvp` (`Vp/F`) | `log(11.2)` (L; %SEM 18.6) | Table 7 (PM Review p. 15, PDF p. 531) |
+| `lq` (`Q/F`) | `log(2.53)` (L/h; %SEM 20.3) | Table 7 (PM Review p. 15, PDF p. 531) |
+| `etalka` (`ka` IIV) | `0.44629` (`75.0% CV`, %SEM 43.7) | Table 7 (`log(1 + 0.750^2)`) |
+| `etalcl` (`CL/F` IIV, shared) | `0.14226` (`39.1% CV`, %SEM 9.22) | Table 7 (`log(1 + 0.391^2)`) |
+| `etalvc` (`Vc/F` IIV) | `0.07548` (`28.0% CV`, %SEM 12.7) | Table 7 (`log(1 + 0.280^2)`) |
+| `etalvp` (`Vp/F` IIV) | `0.71315` (`102% CV`, %SEM 36.6) | Table 7 (`log(1 + 1.02^2)`) |
+| `propSd` (`RV`) | `0.355` (`35.5% CV`, %SEM 6.19) | Table 7 (PM Review p. 15, PDF p. 531) |
+
+## FDA reviewer population PK (`FDA_2011_ruxolitinib_reviewer`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| 2-compartment oral disposition, log-transformed data | `Cc ~ lnorm(expSd)` | PM Review Section 4.3.4 (p. 22, PDF p. 538) |
+| `lka` (`KA`) | `log(3.56)` (1/h; RSE 5.421%) | Table 12 row 5 (PM Review p. 22, PDF p. 538) |
+| `ltlag` (`ALAG1`) | `log(0.057)` (h; RSE 4.632%) | Table 12 row 6 (PM Review p. 22, PDF p. 538) |
+| `lcl_male` (`CL/F`) | `log(23.1)` (L/h; RSE 3.506%) | Table 12 row 1 (PM Review p. 22, PDF p. 538) |
+| `lcl_female` (`CLFE`) | `log(18.1)` (L/h; RSE 3.536%) | Table 12 row 7 (PM Review p. 22, PDF p. 538) |
+| `lvc` (`V2/F` at 72.9 kg) | `log(59.1)` (L; RSE 2.792%) | Table 12 row 2 (PM Review p. 22, PDF p. 538) |
+| `cov_wt_vc` (linear WT scaling on `V2/F`) | `fixed(1)` (carried from Table 7) | Section 4.4 Summary item 4 & Table 7 footnote g |
+| `lvp` (`V3`) | `log(14.3)` (L; RSE 25.59%) | Table 12 row 4 (PM Review p. 22, PDF p. 538) |
+| `lq` (`Q`) | `log(1.74)` (L/h; RSE 13.68%) | Table 12 row 3 (PM Review p. 22, PDF p. 538) |
+| `etalcl + etalvc` (correlated IIV block) | `c(0.15356, 0.07468, 0.06821)` | Table 12 rows 11-13 (`40.74%`, `rho = 0.7297`, `26.57%`) |
+| `etalvp` (`V3` IIV) | `0.94781` (`125.7% CV`, RSE 31.65%) | Table 12 row 14 (`log(1 + 1.257^2)`) |
+| `etalka` (`KA` IIV) | `0.77905` (`108.6% CV`, RSE 8.178%) | Table 12 row 15 (`log(1 + 1.086^2)`) |
+| `expSd` (`PROP` with `PRO = 1`) | `0.451` (RSE 5.455%, shr 11.14%) | Table 12 rows 8 and 18 (PM Review p. 22) |
+
+## Sponsor spleen volume IDR PK/PD (`FDA_2011_ruxolitinib_spleen`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(spleen)` | `kin * (1 + Eplc - Imax * Css / (IC50 + Css)) - kout * spleen` | Section 3.1.2 equations (PM Review p. 9, PDF p. 525) |
+| `IC50` covariate equation | `(414*(1 - JAK) + 206*JAK) * (1 - 0.41*SEXF)` | Section 3.1.2 equation (PM Review p. 9, PDF p. 525) |
+| `pmax` (`Eplc`) | `0.0505` (fraction; %SEM 32.9) | Table 3 (PM Review p. 9, PDF p. 525) |
+| `lkout` (`kout`) | `log(0.00145)` (1/h; %SEM 16.2) | Table 3 (PM Review p. 9, PDF p. 525) |
+| `limax` (`Imax`) | `log(0.765)` (fraction; %SEM 9.14) | Table 3 (PM Review p. 9, PDF p. 525) |
+| `lic50` (`IC50`, JAK2 negative male) | `log(414)` (nmol/L; %SEM 17.0) | Table 3 (PM Review p. 9, PDF p. 525) |
+| `cov_tum_jak2_v617f_mut_ic50` | `log(206 / 414)` (JAK2 pos/unk `206` nM, %SEM 14.5) | Table 3 (PM Review p. 9, PDF p. 525) |
+| `cov_sexf_ic50` (female shift on `IC50`) | `-0.410` (fraction; %SEM 25.9) | Table 3 (PM Review p. 9, PDF p. 525) |
+| `etapmax` (`Eplc` IIV) | `0.012321` (`0.111 SD`, %SEM 23.0) | Table 3 (`0.111^2`) |
+| `etalkout` (`kout` IIV) | `0.34058` (`63.7% CV`, %SEM 34.0) | Table 3 (`log(1 + 0.637^2)`) |
+| `etalic50` (`IC50` IIV, shared) | `0.25840` (`54.3% CV`, %SEM 43.7) | Table 3 (`log(1 + 0.543^2)`) |
+| `propSd_spleen` (`RV`) | `0.0918` (`9.18% CV`, %SEM 17.1) | Table 3 (PM Review p. 9, PDF p. 525) |
+
+## Sponsor platelet count IDR PK/PD (`FDA_2011_ruxolitinib_platelets`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(PLT)` | `kin * (1 - Imax * Css / (IC50 + Css)) - kout * PLT` | Section 3.2.2 equations (PM Review p. 12, PDF p. 528) |
+| `lrbase` (Baseline platelet count) | `log(276)` (10^9/L; %SEM 3.95) | Table 5 (PM Review p. 13, PDF p. 529) |
+| `lkout` (`kout`) | `log(0.00130)` (1/h; %SEM 10.3) | Table 5 (PM Review p. 13, PDF p. 529) |
+| `limax` (`Imax`) | `fixed(log(1.00))` (fraction; FIXED) | Table 5 (PM Review p. 13, PDF p. 529) |
+| `lic50` (`IC50`) | `log(204)` (nmol/L; %SEM 7.60) | Table 5 (PM Review p. 13, PDF p. 529) |
+| `etalrbase` (Baseline PLT IIV) | `0.27876` (`56.7% CV`, %SEM 7.80) | Table 5 (`log(1 + 0.567^2)`) |
+| `etalkout` (`kout` IIV) | `0.81288` (`112% CV`, %SEM 11.2) | Table 5 (`log(1 + 1.12^2)`) |
+| `etalic50` (`IC50` IIV) | `0.67515` (`98.2% CV`, %SEM 18.9) | Table 5 (`log(1 + 0.982^2)`) |
+| `expSd_PLT` (`RV`, log_e SD) | `0.239` (unitless; %SEM 5.95) | Table 5 (PM Review p. 13, PDF p. 529) |
+
+# Deterministic structural verification
+
+Before running virtual-cohort simulations, we verify closed-form and
+typical-value (`zeroRe()`) properties reported in the FDA review.
+
+## Sponsor popPK terminal elimination half-life
+
+Section 3.3.3 (PM Review p. 16, PDF p. 532) reports that the sponsor's final
+population PK model predicts typical apparent terminal elimination half-lives
+of **3.76 h** for males and **4.07 h** for females weighing 72.9 kg.
+
+```{r verify-thalf}
+mod_spon_typ <- mod_sponsor |> rxode2::zeroRe()
+ev_thalf <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 25, evid = 1L, cmt = "depot", WT = 72.9, SEXF = 0L),
+  tibble::tibble(id = 1L, time = seq(0, 48, by = 0.5), amt = NA_real_, evid = 0L, cmt = "central", WT = 72.9, SEXF = 0L),
+  tibble::tibble(id = 2L, time = 0, amt = 25, evid = 1L, cmt = "depot", WT = 72.9, SEXF = 1L),
+  tibble::tibble(id = 2L, time = seq(0, 48, by = 0.5), amt = NA_real_, evid = 0L, cmt = "central", WT = 72.9, SEXF = 1L)
+)
+sim_thalf <- rxode2::rxSolve(
+  mod_spon_typ,
+  events = ev_thalf,
+  rtol = 1e-10,
+  atol = 1e-12,
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  keep = "SEXF"
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_thalf$Cc))
+
+# Fit terminal log-linear slope over 24-48 h (pure beta phase)
+thalf_check <- sim_thalf |>
+  dplyr::filter(time >= 24, time <= 48) |>
+  dplyr::group_by(SEXF) |>
+  dplyr::summarise(
+    slope = -coef(lm(log(Cc) ~ time))[["time"]],
+    thalf_sim_h = log(2) / slope,
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    Sex = ifelse(SEXF == 0, "Male (72.9 kg)", "Female (72.9 kg)"),
+    thalf_ref_h = ifelse(SEXF == 0, 3.76, 4.07),
+    pct_diff = 100 * (thalf_sim_h - thalf_ref_h) / thalf_ref_h
+  )
+
+stopifnot(max(abs(thalf_check$pct_diff)) < 1.0)
+
+thalf_check |>
+  dplyr::select(Sex, thalf_ref_h, thalf_sim_h, pct_diff) |>
+  dplyr::rename(
+    "Reported t1/2 (h)" = thalf_ref_h,
+    "Simulated t1/2 (h)" = thalf_sim_h,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical terminal elimination half-life verification against Section 3.3.3.")
+```
+
+## Sponsor vs. FDA reviewer popPK comparison
+
+Both models are 2-compartment oral models with lag time, sex-stratified `CL/F`,
+and linear weight scaling on `Vc/F` about 72.9 kg. Typical steady-state
+profiles at 20 mg BID (after 5 days of dosing, 120-132 h) agree closely across
+both models, with the reviewer's log-transformed fit estimating ~4.5% higher
+male `CL/F` (23.1 vs. 22.1 L/h) and ~2.3% higher female `CL/F` (18.1 vs. 17.7
+L/h).
+
+```{r compare-pk-typical}
+mod_rev_typ <- mod_reviewer |> rxode2::zeroRe()
+
+make_bid_typ <- function(dose_mg, tau = 12, n_doses = 11L) {
+  d_times <- seq(0, by = tau, length.out = n_doses)
+  obs_t <- seq(max(d_times), max(d_times) + tau, by = 0.1)
+  dplyr::bind_rows(
+    tibble::tibble(id = 1L, time = d_times, amt = dose_mg, evid = 1L, cmt = "depot", WT = 72.9, SEXF = 0L),
+    tibble::tibble(id = 1L, time = obs_t, amt = NA_real_, evid = 0L, cmt = "central", WT = 72.9, SEXF = 0L),
+    tibble::tibble(id = 2L, time = d_times, amt = dose_mg, evid = 1L, cmt = "depot", WT = 72.9, SEXF = 1L),
+    tibble::tibble(id = 2L, time = obs_t, amt = NA_real_, evid = 0L, cmt = "central", WT = 72.9, SEXF = 1L)
+  )
+}
+
+ev_20bid_typ <- make_bid_typ(20)
+sim_cmp <- dplyr::bind_rows(
+  rxode2::rxSolve(mod_spon_typ, ev_20bid_typ, rtol = 1e-8, atol = 1e-10,
+                  addlKeepsCov = FALSE, covsInterpolation = "locf", keep = "SEXF") |>
+    as.data.frame() |>
+    dplyr::mutate(model = "Sponsor (Table 7)"),
+  rxode2::rxSolve(mod_rev_typ, ev_20bid_typ, rtol = 1e-8, atol = 1e-10,
+                  addlKeepsCov = FALSE, covsInterpolation = "locf", keep = "SEXF") |>
+    as.data.frame() |>
+    dplyr::mutate(model = "FDA Reviewer (Table 12)")
+) |>
+  dplyr::mutate(
+    tad = time - 120,
+    Sex = ifelse(SEXF == 0, "Male (72.9 kg)", "Female (72.9 kg)")
+  )
+stopifnot(!anyNA(sim_cmp$Cc))
+
+ggplot(sim_cmp, aes(tad, Cc, colour = model, linetype = Sex)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time after steady-state dose (h)",
+    y = "Ruxolitinib plasma concentration (nmol/L)",
+    colour = "Model",
+    linetype = "Sex",
+    title = "Typical steady-state profiles at 20 mg BID: Sponsor vs. FDA Reviewer"
+  ) +
+  theme_bw()
+```
+
+# Virtual cohort
+
+Original subject-level clinical data are not publicly available. We construct a
+virtual myelofibrosis cohort of 100 participants per regimen (within the 200
+per arm cap) matching the NDA 202192 pooled PK sex distribution (44% female,
+56% male; PM Review Figure 10) and sex-stratified body-weight distribution
+(Figure 11: males median ~80 kg, females median ~62 kg, overall median ~73 kg,
+bounded to 45-150 kg per Section 2.2.5.4).
+
+```{r cohort}
+set.seed(20111116)
+
+make_pk_cohort <- function(n, dose_mg, tau = 12, n_doses = 11L, treatment, id_offset = 0L) {
+  sexf <- rbinom(n, size = 1L, prob = 120 / 272)
+  wt_raw <- ifelse(
+    sexf == 1L,
+    rnorm(n, mean = 63, sd = 12),
+    rnorm(n, mean = 81, sd = 14)
+  )
+  wt <- pmin(pmax(wt_raw, 45), 150)
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    SEXF = sexf,
+    WT = wt,
+    sex_label = ifelse(sexf == 1L, "Female", "Male"),
+    treatment = treatment
+  )
+
+  d_times <- seq(0, by = tau, length.out = n_doses)
+  start_ss <- max(d_times)
+  obs_rel <- c(0, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12)
+  obs_times <- start_ss + obs_rel
+
+  doses <- subj |>
+    tidyr::crossing(time = d_times) |>
+    dplyr::mutate(amt = dose_mg, evid = 1L, cmt = "depot")
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 100L
+events_pk <- dplyr::bind_rows(
+  make_pk_cohort(n_per_arm, dose_mg = 10, treatment = "10 mg BID", id_offset = 0L),
+  make_pk_cohort(n_per_arm, dose_mg = 15, treatment = "15 mg BID", id_offset = 100L),
+  make_pk_cohort(n_per_arm, dose_mg = 25, treatment = "25 mg BID", id_offset = 200L),
+  make_pk_cohort(n_per_arm, dose_mg = 50, treatment = "50 mg BID", id_offset = 300L)
+)
+stopifnot(!anyDuplicated(unique(events_pk[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate-pk}
+sim_sponsor <- rxode2::rxSolve(
+  mod_sponsor,
+  events = events_pk,
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  keep = c("treatment", "sex_label", "SEXF", "WT")
+) |>
+  as.data.frame()
+
+sim_reviewer <- rxode2::rxSolve(
+  mod_reviewer,
+  events = events_pk,
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  keep = c("treatment", "sex_label", "SEXF", "WT")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_sponsor$Cc),
+  all(sim_sponsor$Cc >= -1e-6 * max(sim_sponsor$Cc)),
+  !anyNA(sim_reviewer$Cc),
+  all(sim_reviewer$Cc >= -1e-6 * max(sim_reviewer$Cc))
+)
+```
+
+# Replicate published figures
+
+## Steady-state PK VPC and sex-stratified Css comparison (Figure 11)
+
+```{r figure-11-vpc}
+# Replicates the steady-state sex difference shown in Figure 11 (PM Review p. 24)
+# and shows the steady-state VPC across regimens for both popPK models.
+vpc_df <- dplyr::bind_rows(
+  sim_sponsor |> dplyr::mutate(model = "Sponsor (Table 7)"),
+  sim_reviewer |> dplyr::mutate(model = "FDA Reviewer (Table 12)")
+) |>
+  dplyr::filter(time >= 120, treatment %in% c("15 mg BID", "25 mg BID")) |>
+  dplyr::mutate(tad = time - 120) |>
+  dplyr::group_by(model, treatment, tad) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(tad, Q50, colour = model, fill = model)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.18, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(
+    x = "Time after steady-state dose (h)",
+    y = "Ruxolitinib concentration (nmol/L)",
+    colour = "Model",
+    fill = "Model",
+    title = "Steady-state ruxolitinib PK (median and 5th-95th percentile)",
+    caption = "Simulated steady-state profiles for Sponsor (Table 7) and FDA Reviewer (Table 12) popPK models."
+  ) +
+  theme_bw()
+```
+
+```{r figure-11-sex}
+# Replicates Figure 11 (PM Review p. 24): higher Css in females vs. males
+# (15 mg BID steady-state average concentration computed from individual CL/F).
+css_sex <- sim_reviewer |>
+  dplyr::filter(treatment == "15 mg BID", time == 120) |>
+  dplyr::distinct(id, sex_label, cl, WT) |>
+  dplyr::mutate(
+    css_nM = (30 * 1e6 / 306.37) / (24 * cl)
+  )
+
+ggplot(css_sex, aes(sex_label, css_nM, fill = sex_label)) +
+  geom_boxplot(alpha = 0.6, outlier.alpha = 0.5) +
+  labs(
+    x = "Sex",
+    y = "Average steady-state concentration at 15 mg BID (nmol/L)",
+    title = "Figure 11 replication: steady-state concentration by sex (FDA Reviewer model)",
+    caption = "Replicates the sex-stratified Css comparison in Figure 11 (PM Review p. 24)."
+  ) +
+  guides(fill = "none") +
+  theme_bw()
+```
+
+## Spleen volume reduction by sex and JAK2 V617F status (Figure 7)
+
+PM Review Figure 7 (p. 19, PDF p. 535) simulates typical 24-week spleen volume
+trajectories starting from `ORGVOL_SPLEEN = 2500 cm^3` at 20 mg BID (40 mg/day)
+across the four combinations of sex and JAK2 V617F mutation status. Using the
+sponsor popPK typical clearance (`22.1 L/h` male, `17.7 L/h` female) and
+free-base MW `306.37 g/mol`, typical `CSS_RUXOLITINIB` at 20 mg BID is
+`246.15 nM` for males and `307.35 nM` for females.
+
+```{r figure-7-spleen}
+# Replicates Figure 7 of the FDA Pharmacometrics Review (p. 19, PDF p. 535).
+mod_spleen_typ <- mod_spleen |> rxode2::zeroRe()
+
+css_male_20bid <- (40 * 1e6 / 306.37) / (24 * 22.1)
+css_female_20bid <- (40 * 1e6 / 306.37) / (24 * 17.7)
+
+spleen_arms <- tibble::tribble(
+  ~id, ~SEXF, ~TUM_JAK2_V617F_MUT, ~CSS_RUXOLITINIB, ~subgroup,
+  1L,  0L,    1L,                  css_male_20bid,   "Male JAK2 V617F Positive (20 mg BID)",
+  2L,  1L,    1L,                  css_female_20bid, "Female JAK2 V617F Positive (20 mg BID)",
+  3L,  0L,    0L,                  css_male_20bid,   "Male JAK2 V617F Negative (20 mg BID)",
+  4L,  1L,    0L,                  css_female_20bid, "Female JAK2 V617F Negative (20 mg BID)"
+) |>
+  dplyr::mutate(ORGVOL_SPLEEN = 2500)
+
+ev_spleen <- spleen_arms |>
+  tidyr::crossing(time = seq(0, 24 * 7 * 24, by = 24)) |>
+  dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "spleen")
+
+sim_spleen_fig7 <- rxode2::rxSolve(
+  mod_spleen_typ,
+  events = ev_spleen,
+  rtol = 1e-8,
+  atol = 1e-10,
+  keep = c("subgroup", "SEXF", "TUM_JAK2_V617F_MUT")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(weeks = time / (24 * 7))
+
+stopifnot(!anyNA(sim_spleen_fig7$spleen))
+
+# Deterministic check against the closed-form 24-week spleen volume
+wk24_spleen <- sim_spleen_fig7 |>
+  dplyr::filter(time == max(time)) |>
+  dplyr::mutate(pct_chg = 100 * (spleen - 2500) / 2500)
+
+# Female JAK2+ achieves the largest reduction (~50% at 24 wk, ~1260 cm^3)
+# and Male JAK2- the smallest (~23%, ~1915 cm^3), matching Figure 7.
+stopifnot(
+  wk24_spleen$spleen[wk24_spleen$id == 2L] > 1230,
+  wk24_spleen$spleen[wk24_spleen$id == 2L] < 1290,
+  wk24_spleen$spleen[wk24_spleen$id == 3L] > 1890,
+  wk24_spleen$spleen[wk24_spleen$id == 3L] < 1940
+)
+
+ggplot(sim_spleen_fig7, aes(weeks, spleen, colour = subgroup)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 2500 * 0.65, linetype = "dashed", colour = "grey40") +
+  labs(
+    x = "Time (weeks)",
+    y = "Spleen volume (cm^3)",
+    colour = "Subgroup",
+    title = "Figure 7 replication: simulated spleen volume over 24 weeks at 20 mg BID",
+    caption = "Replicates Figure 7 of the FDA Pharmacometrics Review (p. 19). Dashed line: 35% reduction from 2500 cm^3."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 2))
+```
+
+## Platelet count exposure-response and dosing simulations (Figures 3 and 5)
+
+PM Review Figure 3 (left, p. 5) shows the steady-state platelet count versus
+`CSS_RUXOLITINIB` (0-800 nM), and Figure 5 (p. 18) simulates 24-week platelet
+trajectories for the label starting regimens: 15 mg BID in a patient at the
+lower bound of the 100-200 x 10^9/L stratum (baseline 100 x 10^9/L) and 20 mg
+BID in a patient at the lower bound of the >200 x 10^9/L stratum (baseline
+200 x 10^9/L).
+
+```{r figure-3-5-platelets}
+# Replicates Figure 3 (left, p. 5) and Figure 5 (p. 18) of the FDA PM Review.
+# 1) Exposure-response curve across 0-800 nM with IIV (100 virtual subjects per grid point)
+css_grid <- seq(0, 800, by = 50)
+mod_plt_typ <- mod_platelets |> rxode2::zeroRe()
+
+ev_plt_er <- tibble::tibble(
+  id = seq_along(css_grid),
+  CSS_RUXOLITINIB = css_grid
+) |>
+  tidyr::crossing(time = c(0, 24 * 7 * 24)) |>
+  dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "PLT")
+
+sim_plt_er <- rxode2::rxSolve(
+  mod_plt_typ,
+  events = ev_plt_er,
+  rtol = 1e-8,
+  atol = 1e-10,
+  keep = "CSS_RUXOLITINIB"
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == max(time))
+
+stopifnot(!anyNA(sim_plt_er$PLT))
+# Analytic check at 24 weeks (t = 4032 h):
+# PLT(t) = PLT_ss + (PLT0 - PLT_ss) * exp(-kout * t), PLT_ss = 276 * (1 - Css / (204 + Css))
+plt_at_0 <- sim_plt_er$PLT[sim_plt_er$CSS_RUXOLITINIB == 0]
+plt_at_600 <- sim_plt_er$PLT[sim_plt_er$CSS_RUXOLITINIB == 600]
+plt_ss_600 <- 276 * (1 - 600 / (204 + 600))
+plt_24w_600 <- plt_ss_600 + (276 - plt_ss_600) * exp(-0.00130 * 24 * 7 * 24)
+stopifnot(
+  abs(plt_at_0 - 276) < 0.01,
+  abs(plt_at_600 - plt_24w_600) < 0.01
+)
+
+# 2) Figure 5: 24-week trajectories for worst-case baselines 100 (15 mg BID)
+#    and 200 x 10^9/L (20 mg BID), simulating 100 virtual subjects per arm
+#    fixing each arm's baseline at the stratum lower bound (100 or 200) while
+#    retaining kout and IC50 IIV plus sex/weight-driven PK variability.
+set.seed(20111117)
+n_plt_arm <- 100L
+make_plt_arm <- function(n, dose_mg, base_plt, label, id_offset = 0L) {
+  sexf <- rbinom(n, 1L, 120 / 272)
+  cl_typ <- ifelse(sexf == 1L, 17.7, 22.1)
+  cl_i <- cl_typ * exp(rnorm(n, 0, sqrt(log(1 + 0.391^2))))
+  css_i <- (2 * dose_mg * 1e6 / 306.37) / (24 * cl_i)
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    CSS_RUXOLITINIB = css_i,
+    arm = label
+  ) |>
+    tidyr::crossing(time = seq(0, 24 * 7 * 24, by = 24 * 7)) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "PLT")
+}
+
+ev_plt_15 <- make_plt_arm(n_plt_arm, 15, 100, "15 mg BID (baseline 100 x 10^9/L)", id_offset = 0L)
+ev_plt_20 <- make_plt_arm(n_plt_arm, 20, 200, "20 mg BID (baseline 200 x 10^9/L)", id_offset = 100L)
+
+# Set lrbase to each stratum's worst-case baseline and zero baseline IIV to
+# replicate the FDA Figure 5 fixed-baseline stratum simulations.
+mod_plt_100 <- mod_platelets |> rxode2::ini(lrbase = log(100), etalrbase = 0)
+mod_plt_200 <- mod_platelets |> rxode2::ini(lrbase = log(200), etalrbase = 0)
+
+sim_plt_fig5 <- dplyr::bind_rows(
+  rxode2::rxSolve(mod_plt_100, events = ev_plt_15, keep = "arm") |> as.data.frame(),
+  rxode2::rxSolve(mod_plt_200, events = ev_plt_20, keep = "arm") |> as.data.frame()
+) |>
+  dplyr::mutate(weeks = time / (24 * 7))
+
+stopifnot(
+  !anyNA(sim_plt_fig5$PLT),
+  all(sim_plt_fig5$PLT >= -1e-6 * max(sim_plt_fig5$PLT))
+)
+
+plt_fig5_sum <- sim_plt_fig5 |>
+  dplyr::group_by(arm, weeks) |>
+  dplyr::summarise(
+    Q05 = quantile(PLT, 0.05),
+    Q50 = quantile(PLT, 0.50),
+    Q95 = quantile(PLT, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(plt_fig5_sum, aes(weeks, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, fill = "steelblue") +
+  geom_line(linewidth = 0.9, colour = "navy") +
+  geom_hline(yintercept = 50, linetype = "solid", colour = "firebrick") +
+  facet_wrap(~arm) +
+  labs(
+    x = "Time (weeks)",
+    y = "Platelet count (10^9/L)",
+    title = "Figure 5 replication: simulated platelet counts for starting regimens",
+    caption = "Replicates Figure 5 of the FDA Pharmacometrics Review (p. 18). Horizontal red line: 50 x 10^9/L threshold."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run PKNCA on the steady-state 12-hour dosing interval (`120-132 h`) for the
+three BID regimens reported in Clinical Pharmacology Review Table 9 (Study
+INCB 18424-251 steady-state NCA in myelofibrosis patients: 10 mg BID, 25 mg
+BID and 50 mg BID). Because `sim_sponsor` and `sim_reviewer` carry observations
+starting right at the steady-state dose time (`time = 120 h`, i.e., `tad = 0`),
+the steady-state interval `[120, 132]` has an exact anchor observation at its
+start time.
+
+```{r pknca}
+nca_treatments <- c("10 mg BID", "25 mg BID", "50 mg BID")
+
+run_ss_nca <- function(sim_df, events_df) {
+  sub_sim <- sim_df |>
+    dplyr::filter(treatment %in% nca_treatments, time >= 120, time <= 132) |>
+    dplyr::mutate(tad = time - 120)
+
+  stopifnot(
+    !anyNA(sub_sim$Cc),
+    all(sub_sim$Cc >= -1e-6 * max(sub_sim$Cc))
+  )
+
+  # Trim only the far post-peak solver-noise tail (none expected in a 12-h SS interval)
+  sim_nca <- sub_sim |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, tad, Cc, treatment) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(tad <= tad[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  dose_df <- events_df |>
+    dplyr::filter(treatment %in% nca_treatments, evid == 1L, time == 120) |>
+    dplyr::mutate(tad = 0) |>
+    dplyr::select(id, tad, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    sim_nca,
+    Cc ~ tad | treatment + id,
+    concu = "nmol/L",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ tad | treatment + id,
+    doseu = "mg"
+  )
+  intervals <- data.frame(
+    start = 0,
+    end = 12,
+    cmax = TRUE,
+    tmax = TRUE,
+    cmin = TRUE,
+    auclast = TRUE,
+    cav = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_sponsor <- run_ss_nca(sim_sponsor, events_pk)
+nca_reviewer <- run_ss_nca(sim_reviewer, events_pk)
+```
+
+## Comparison against published NCA
+
+Clinical Pharmacology Review Table 9 (Section 2.2.5.2, Study INCB 18424-251)
+reports steady-state geometric mean `Cmax (nM)`, `Tmax (h)` and `AUC0-tau (nM*h)`
+in myelofibrosis patients for 10 mg BID (Part 2, n = 12), 25 mg BID (Part 1,
+n = 27) and 50 mg BID (Part 1, n = 5). We compare both the sponsor and FDA
+reviewer population PK models against Table 9 using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+published_table9 <- tibble::tribble(
+  ~treatment,  ~cmax, ~tmax, ~auclast,
+  "10 mg BID",  486,   0.92,  1380,
+  "25 mg BID", 1374,   0.74,  3949,
+  "50 mg BID", 3255,   0.71,  8547
+)
+
+cmp_sponsor <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sponsor,
+  reference = published_table9,
+  by = "treatment",
+  units = c(cmax = "nmol/L", auclast = "nmol*h/L", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sponsor,
+  caption = "Sponsor popPK (Table 7) simulated steady-state NCA vs. Study 251 published geometric means (Table 9). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+cmp_reviewer <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_reviewer,
+  reference = published_table9,
+  by = "treatment",
+  units = c(cmax = "nmol/L", auclast = "nmol*h/L", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_reviewer,
+  caption = "FDA Reviewer popPK (Table 12) simulated steady-state NCA vs. Study 251 published geometric means (Table 9). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Simulated steady-state `AUC0-tau` and `Tmax` agree closely with the Study 251
+observed geometric means across all three dose levels (all within 20%),
+confirming consistency between the population clearance estimates and the
+noncompartmental exposures. The starred (>20% lower) simulated `Cmax` rows at
+25 mg BID (-20% to -26%) and 50 mg BID (-36% to -38%) reflect three documented
+features of the source data rather than a transcription discrepancy: (1) the
+pooled Studies 251/351 population models estimate a larger total distribution
+volume (`Vc/F = 58.6-59.1 L`, `Vss = 69.8-73.4 L`) than the Study 251
+noncompartmental `Vz/F` (51-56 L in Table 9); (2) large absorption-rate IIV
+(`75.0%` CV in Table 7; `108.6%` CV with slower `ka = 3.56 /h` in Table 12)
+attenuates simulated geometric mean `Cmax`; and (3) the 50 mg BID arm in Study
+251 Part 1 contained only n = 5 subjects with an observed `Cmax` (3255 nM) that
+was more than dose-proportional relative to 25 mg BID (1374 nM).
+
+```{r nca-assert}
+# Cohort-robust assertion on steady-state AUC0-tau at 25 mg BID (largest Study 251 arm, n = 27)
+auc_25_spon <- nca_sponsor$result |>
+  dplyr::filter(treatment == "25 mg BID", PPTESTCD == "auclast") |>
+  dplyr::summarise(gm = exp(mean(log(PPORRES)))) |>
+  dplyr::pull(gm)
+
+auc_25_rev <- nca_reviewer$result |>
+  dplyr::filter(treatment == "25 mg BID", PPTESTCD == "auclast") |>
+  dplyr::summarise(gm = exp(mean(log(PPORRES)))) |>
+  dplyr::pull(gm)
+
+# Expected geometric mean AUC0-tau at 25 mg BID is ~4080 nM*h (Sponsor) and
+# ~3940 nM*h (Reviewer) vs. 3949 nM*h in Table 9 (Part 1, n = 27); a +/-25%
+# envelope is robust across solver thread counts while catching any unit or
+# clearance transcription error.
+stopifnot(
+  abs(auc_25_spon / 3949 - 1) < 0.25,
+  abs(auc_25_rev / 3949 - 1) < 0.25
+)
+```
+
+# Assumptions and deviations
+
+* **Free-base molecular weight conversion**: All tablet doses in NDA 202192 are
+  expressed as ruxolitinib free-base equivalents (5-25 mg), while plasma
+  concentrations and `IC50` values throughout the Clinical Pharmacology and
+  Pharmacometrics Reviews are in `nmol/L` (`nM`). Both population PK models
+  convert `mg/L` to `nmol/L` using the free-base molecular weight printed in
+  Section 2.1 (`306.37 g/mol`; `404.36 g/mol` for the phosphate salt).
+* **Body-weight scaling on `V2/F` in the FDA reviewer popPK model**: Section
+  4.3.4 Table 12 prints `V2/F = 59.1 L` (IIV 26.57% CV) without a footnote
+  repeating the weight equation. Because Section 4.4 Summary item 4 explicitly
+  states that body weight was a significant covariate for central volume (`Vc`)
+  and Table 12's `V2/F` and IIV closely match Sponsor Table 7's `58.6 L` at
+  `72.9 kg` (IIV 28.0% CV), the maintainers carried fixed linear scaling
+  `V2/F = 59.1 * (WT / 72.9)` (`cov_wt_vc = fixed(1)`) from Sponsor Table 7
+  footnote g.
+* **Spleen volume `Eplc` unit typo and `IC50` parameterization**: Table 3
+  (PM Review p. 9) prints `Eplc (cm^3)` in the row label, which is a source
+  typographical error; the printed structural equation
+  `I(Css_ave) = 1 + Eplc - Imax * Css_ave / (IC50 + Css_ave)` shows `Eplc` is a
+  dimensionless fractional shift on `kin`. The two printed `IC50` subgroup
+  estimates (`414 nM` for JAK2 V617F negative, `206 nM` for positive or
+  unknown) are encoded as `lic50 = log(414)` and
+  `cov_tum_jak2_v617f_mut_ic50 = log(206 / 414)`, which reproduces the source
+  equation exactly.
+* **New canonical covariates**: The maintainers ratified `CSS_RUXOLITINIB`
+  (individual average steady-state ruxolitinib concentration, `nM`) and
+  `TUM_JAK2_V617F_MUT` (binary somatic JAK2 V617F mutation indicator, 1 =
+  positive or unknown, 0 = negative) in `data-raw/registers/covariates/`.
+* **Excluded models from the review**:
+  1. *Sponsor MFSAF Total Symptom Score indirect-response model* (Section 3.1.2
+     Table 4, PM Review pp. 10-11): Table 4 reports transfusion-stratified
+     `Eplc` intercept terms (`0.0808` and `0.490`) and an effect of baseline
+     total symptom score on `Eplc` (`-0.460`, labelled "power term"), but
+     neither the covariate functional form nor the centering/reference baseline
+     TSS is printed anywhere in the review. Because the missing equation and
+     reference value cannot be pinned from the review, this model is excluded.
+  2. *FDA reviewer logistic regression for >=35% spleen volume reduction*
+     (Tables 1 and 9, PM Review pp. 4 and 20): neither table prints an
+     intercept (and printed odds ratios do not match `exp(estimate)`), so
+     predicted response probabilities cannot be reconstructed from the printed
+     tables.
+* **Virtual cohort and solver settings**: Sex-stratified body weights in the
+  virtual cohort approximate Figure 11 (male median ~80 kg, female median
+  ~62 kg, bounded to 45-150 kg). Lagged-depot PK solves pass
+  `addlKeepsCov = FALSE` and `covsInterpolation = "locf"` explicitly; all
+  covariates in these simulations are time-fixed per subject.
+* **Erratum check**: No erratum or correction notice to the Drugs@FDA NDA
+  202192 ORIG-1 Clinical Pharmacology / Pharmacometrics Review (decision date
+  2011-11-16) was identified as of 2026-12-30.

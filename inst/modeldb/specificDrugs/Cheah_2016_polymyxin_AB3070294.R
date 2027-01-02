@@ -19,7 +19,13 @@ Cheah_2016_polymyxin_AB3070294 <- function() {
   paper_specific_parameters <- c(
     "kill_max",
     "mgt_r",
-    "mgt_s"
+    "mgt_s",
+    "k_susceptible_dormant",
+    "k_dormant_susceptible",
+    "killc50",
+    "k_adapt",
+    "g_inhib_max",
+    "c_cations"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -85,9 +91,9 @@ Cheah_2016_polymyxin_AB3070294 <- function() {
     log10_cfu0_r <- -0.503
     label("log10 initial constitutively-resistant inoculum; CFU_R,0 (log10 CFU/mL)")  # Cheah 2016 Table 1, AB307-0294
 
-    k_sd <- 0.0367
+    k_susceptible_dormant <- 0.0367
     label("Transition rate constant from susceptible into dormant state; k_SD (1/h)")  # Cheah 2016 Table 1, AB307-0294
-    k_ds <- 0.0332
+    k_dormant_susceptible <- 0.0332
     label("Transition rate constant from dormant back into susceptible state; k_DS (1/h)")  # Cheah 2016 Table 1, AB307-0294
 
     # ===============================================================
@@ -121,7 +127,7 @@ Cheah_2016_polymyxin_AB3070294 <- function() {
     # ===============================================================
     smax <- fixed(300)
     label("Maximal fold reduction in effective polymyxin via adaptive resistance; S_max; per Cheah 2016 (unitless)")  # Cheah 2016 Table 1 (fixed) + Results paragraph 3
-    sc50 <- fixed(36.5)
+    sc50_adaptation <- fixed(36.5)
     label("Adaptive-resistance half-saturation polymyxin concentration; SC50;, inherited from Bulitta 2015 (mg/L)")  # Bulitta JB et al. 2015 AAC 59:2315-2327, Table 1 PAO1-RH (fixed-from-class proxy approved by the maintainers; not in Cheah 2016)
     k_adapt <- 14.2
     label("Adaptation rate constant for R_adaptive turnover; k_adapt (1/h)")  # Cheah 2016 Table 1, AB307-0294
@@ -170,9 +176,9 @@ Cheah_2016_polymyxin_AB3070294 <- function() {
     denom_baseline  <- (kd_cations) + (c_cations)
     denom_drug      <- kd_ratio * c_polymyxin_um
     denom_total     <- (denom_baseline) + (denom_drug)
-    f_bound_cations <- c_cations / denom_total
+    f_cations_bound <- c_cations / denom_total
 
-    not_occ          <- 1 - f_bound_cations
+    not_occ          <- 1 - f_cations_bound
     # max(x, 0): past washout, integration noise can take Cc slightly
     # negative, which carries these bases below zero, where the non-integer
     # Hill power is NaN.
@@ -187,7 +193,7 @@ Cheah_2016_polymyxin_AB3070294 <- function() {
     killc50_hk <- killc50 ^ hill_killing
     kill       <- kill_max * c_eff_hk / ((killc50_hk) + (c_eff_hk))
 
-    stim   <- smax * Cc / ((sc50) + (Cc))
+    stim   <- smax * Cc / ((sc50_adaptation) + (Cc))
     f_cost <- g_inhib_max * r_adapt / smax
 
     cfu_total <- bact_s + bact_r
@@ -195,14 +201,14 @@ Cheah_2016_polymyxin_AB3070294 <- function() {
     d/dt(bact_s) <- bact_s * (
         kg_s * (1 - cfu_total / cfumax) * (1 - f_cost) -
         kill -
-        k_sd -
+        k_susceptible_dormant -
         kel_ivm
-      ) + k_ds * bact_d
+      ) + k_dormant_susceptible * bact_d
     d/dt(bact_r) <- bact_r * (
         kg_r * (1 - cfu_total / cfumax) -
         kel_ivm
       )
-    d/dt(bact_d) <- k_sd * bact_s - ((k_ds) + (kel_ivm)) * bact_d
+    d/dt(bact_d) <- k_susceptible_dormant * bact_s - ((k_dormant_susceptible) + (kel_ivm)) * bact_d
     d/dt(r_adapt) <- k_adapt * (stim - r_adapt)
     d/dt(central) <- -kel_ivm * central
 

@@ -31,7 +31,7 @@ Penney_2025_tce_tmdd_qsp <- function() {
   # Free circulating CD3 is carried as a dynamic turnover state here (Eq 2),
   # unlike its siblings Betts 2019 / Poels 2025 which derive CD3 algebraically
   # from a T-cell density. `target_cd3_central` is registered as a new canonical
-  # in inst/references/compartment-names.md with this extraction as the founding
+  # in data-raw/registers/compartments/ with this extraction as the founding
   # example. It joins the existing free-target family beside `target_bonemarrow`,
   # which keeps the free receptor pool typographically distinct from the
   # drug-bound `drug_cd3_central` dimer (Poels 2025) it binds to. The TAA arm
@@ -70,6 +70,8 @@ Penney_2025_tce_tmdd_qsp <- function() {
       "Information Tables S1 (cynomolgus monkey) and S2 (human)."
     )
   )
+
+  paper_specific_parameters <- c("tcell_blood")
 
   ini({
     # ---- Generic linear (intrinsic) disposition -------------------------------
@@ -184,7 +186,7 @@ Penney_2025_tce_tmdd_qsp <- function() {
     # Cc is the free drug the paper's half-life is computed on (its D_Free);
     # CcTotal is the total-analyte assay equivalent in the central compartment.
     Cc <- central
-    CcTotal <- central + drug_cd3_central + complex
+    Cc_total <- central + drug_cd3_central + complex
 
     Cc ~ prop(propSd)
   })

@@ -21,6 +21,7 @@ example_models:
 - Ouerdani_2025_ibrutinib.R
 - Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp.R
 - He_2021_schisandrinA_cyp3a.R
+- Daryaee_2017_CC292_rat.R
 notes: Distinct from `kirrev`, which is a SECOND-order constant (1 / (concentration
   * time)) for a one-step irreversible loss entering as `kirrev * Cc * state`; `kinact`
   acts on the complex alone and has units of 1/time. Distinct from `kdeg` (turnover
@@ -31,5 +32,34 @@ notes: Distinct from `kirrev`, which is a SECOND-order constant (1 / (concentrat
   a drug-target complex). Use `kirrev` when the paper writes the drug-dependent loss
   as a mass-action product with the concentration and no saturation; a saturable drug
   effect is an Emax term instead.
+former_names:
+- name: ki10
+  now: kinact_lox5_hpete5
+  models: 1
+  step: numbered-series
+- name: ki17
+  now: kinact_lox12_hpete15
+  models: 1
+  step: numbered-series
+- name: ki4
+  now: kinact_txas_hpete15
+  models: 1
+  step: numbered-series
+- name: ki5
+  now: kinact_txas_pgh2
+  models: 1
+  step: numbered-series
+- name: ki6
+  now: kinact_lox5_hpete15
+  models: 1
+  step: numbered-series
+- name: ki9
+  now: kinact_lox5_lta4
+  models: 1
+  step: numbered-series
+- name: k_mg
+  now: kinact_plasmin_macroglobulin
+  models: 1
+  step: short-names
 gloss: canonical first-order covalent inactivation rate constant
 section: Paper-named mechanistic parameters

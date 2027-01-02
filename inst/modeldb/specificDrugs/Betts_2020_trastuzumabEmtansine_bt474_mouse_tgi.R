@@ -93,11 +93,11 @@ Betts_2020_trastuzumabEmtansine_bt474_mouse_tgi <- function() {
     ltumor_lin_growth <- log(77.4); label("Linear tumor growth rate kg (mm^3/day)") # Table 3, BT474 CLX: kg = 77.4 mm3/day (CV 20%)
     # Vmax came from the unperturbed-growth fit and was then held fixed (Methods).
     ltsmax <- fixed(log(5280)); label("Maximum tumor volume Vmax (mm^3)") # Table 3, BT474 CLX: Vmax = 5280 mm3 (CV 23% in the growth-only fit)
-    ltau <- log(2.4); label("Transduction time tau (day)") # Table 3, BT474 CLX: tau = 2.4 day (CV 7%)
+    lmtt_damaged_cells <- log(2.4); label("Transduction time tau (day)") # Table 3, BT474 CLX: tau = 2.4 day (CV 7%)
     lkkill <- log(1.38); label("Maximum kill rate kk,max (1/day)") # Table 3, BT474 CLX: kk,max = 1.38 1/day (CV 91%)
     lkc50 <- log(311); label("ADC plasma concentration at half-maximal kill rate kc50 (ug/mL)") # Table 3, BT474 CLX: kc50 = 311 ug/mL (CV 110%)
     lhill <- log(1.01); label("Hill coefficient n of the kill-rate function (unitless)") # Table 3, BT474 CLX: n = 1.01 (CV 4%)
-    psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table 3, BT474 CLX: psi = 20 (-); Methods: fixed to 20 in all cases
+    pow_growth_switch <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table 3, BT474 CLX: psi = 20 (-); Methods: fixed to 20 in all cases
 
     # Monolix omega is the SD of the log-normal random effect; the variance is
     # its square. Both were fixed from the unperturbed-growth fit (Methods).
@@ -111,7 +111,7 @@ Betts_2020_trastuzumabEmtansine_bt474_mouse_tgi <- function() {
     tumorExpGrowth <- exp(ltumor_exp_growth + etaltumor_exp_growth)
     tumorLinGrowth <- exp(ltumor_lin_growth + etaltumor_lin_growth)
     tsmax <- exp(ltsmax)
-    tau <- exp(ltau)
+    mtt_damaged_cells <- exp(lmtt_damaged_cells)
     kmax <- exp(lkkill)
     kc50 <- exp(lkc50)
     hill <- exp(lhill)
@@ -125,11 +125,11 @@ Betts_2020_trastuzumabEmtansine_bt474_mouse_tgi <- function() {
     # Equations 2-5. As printed, the logistic limit and the exponential-to-
     # linear switch both use the total volume TV.
     growth <- tumorExpGrowth * (1 - tumor_vol / tsmax) * cycling_cells /
-      (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^psi)^(1 / psi)
+      (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^pow_growth_switch)^(1 / pow_growth_switch)
     d/dt(cycling_cells) <- growth - kkill * cycling_cells
-    d/dt(damaged_cells1) <- kkill * cycling_cells - damaged_cells1 / tau
-    d/dt(damaged_cells2) <- (damaged_cells1 - damaged_cells2) / tau
-    d/dt(damaged_cells3) <- (damaged_cells2 - damaged_cells3) / tau
+    d/dt(damaged_cells1) <- kkill * cycling_cells - damaged_cells1 / mtt_damaged_cells
+    d/dt(damaged_cells2) <- (damaged_cells1 - damaged_cells2) / mtt_damaged_cells
+    d/dt(damaged_cells3) <- (damaged_cells2 - damaged_cells3) / mtt_damaged_cells
 
     # Initial conditions: V1(0) = v0, V2(0) = V3(0) = V4(0) = 0.
     cycling_cells(0) <- TUM_VOL

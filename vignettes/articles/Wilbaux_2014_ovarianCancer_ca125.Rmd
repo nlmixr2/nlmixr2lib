@@ -351,8 +351,8 @@ post-treatment decline rather than a single rate-constant inversion.
 - **Box-Cox residual for CA-125.** The paper fits CA-125 on the Box-Cox
   scale with lambda = -0.16 (estimated outside NONMEM with R's
   `car::powerTransform`). The model encodes this as
-  `ca125 ~ add(addSd_ca125) + boxCox(lambda_ca125)` with
-  `lambda_ca125` fixed at -0.16. Simulations from the model in the
+  `ca125 ~ add(addSd_ca125) + boxCox(boxcox_resid_ca125)` with
+  `boxcox_resid_ca125` fixed at -0.16. Simulations from the model in the
   vignette show medians on the linear scale; predictive percentiles
   inherit the Box-Cox tail behaviour automatically.
 - **Below-LOQ tumour residual.** The paper handles tumour sizes below

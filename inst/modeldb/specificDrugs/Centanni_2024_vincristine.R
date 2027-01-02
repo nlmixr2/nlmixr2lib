@@ -150,6 +150,8 @@ Centanni_2024_vincristine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("tinf_mult", "b1_occ_vipn")
+
   ini({
     # PK, Table 2 (allometric scaling to 70 kg, Table 2 footnote a)
     lcl <- log(45.2); label("Clearance at 70 kg (L/h)") # Table 2 CL = 45.2 L/h (RSE 21%)
@@ -158,8 +160,8 @@ Centanni_2024_vincristine <- function() {
     lvp <- log(576); label("Peripheral volume at 70 kg (L)") # Table 2 Vp = 576 L (RSE 20%)
     ltlag <- log(0.058); label("Lag time of an infusion, bag to bloodstream (h)") # Table 2 LAGT = 0.058 h (RSE 18%)
     tinf_mult <- 1.30; label("Multiplier on the documented infusion duration (unitless)") # Table 2 INFT = 1.30 (RSE 4%)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL and Q (unitless)") # Methods 'Pharmacokinetic Model': exponent 0.75 for CL
-    e_wt_vc <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Methods 'Pharmacokinetic Model': exponent 1 for distribution parameters
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL and Q (unitless)") # Methods 'Pharmacokinetic Model': exponent 0.75 for CL
+    cov_wt_vc <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Methods 'Pharmacokinetic Model': exponent 1 for distribution parameters
 
     # IIV, Table 2; CV% = sqrt(exp(omega^2) - 1) (footnote b), so omega^2 = log(1 + CV^2)
     etalcl ~ 0.4617 # Table 2 'IIV CL' = 76.6% -> log(1 + 0.766^2)
@@ -190,10 +192,10 @@ Centanni_2024_vincristine <- function() {
     inf <- 0
     if (TINF > 0) inf <- 1
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
     tlag <- exp(ltlag + etaltlag)
 
     kel <- cl / vc

@@ -1,0 +1,372 @@
+---
+title: "Interferon alfa-2b and interferon gamma co-formulation CIGB-128-A (Garcia-Garcia 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Interferon alfa-2b and interferon gamma co-formulation CIGB-128-A (Garcia-Garcia 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("GarciaGarcia_2016_interferonAlfa2b"))$reference`
+* Article: <https://doi.org/10.1186/s40360-016-0103-8> (open access)
+
+Nine healthy men received a single intramuscular injection of CIGB-128-A, a
+lyophilised co-formulation of recombinant interferon alfa-2b and interferon
+gamma. The authors fitted the serum profile of each interferon separately in
+Monolix, selecting the same one-compartment model with sequential zero- then
+first-order absorption ("Model V") for both. They then linked each interferon,
+in turn, to four indirect-response models for serum neopterin,
+beta2-microglobulin, 2'-5' oligoadenylate synthetase isoform 1 (OAS1) and body
+temperature. Because both interferons were given together, each PD fit
+attributes the whole of a marker's response to one interferon. The package
+therefore carries two models, one per interferon, each with its PK and the four
+PD endpoints:
+
+* `GarciaGarcia_2016_interferonAlfa2b`: `r rxode2::rxode(readModelDb("GarciaGarcia_2016_interferonAlfa2b"))$description`
+* `GarciaGarcia_2016_interferonGamma`: the same structure with the interferon gamma estimates.
+
+The two models are alternative descriptions of the same markers and are not
+meant to be summed.
+
+# Population
+
+Nine healthy White-predominant (66.7%) Cuban men aged 23-39 years (mean 28),
+weighing 52-98 kg (mean 71) and 162-175 cm tall, enrolled at the National
+Center for Toxicology, Havana (Results, first paragraph; trial RPCEC00000118).
+Each received 24.5 x 10^6 IU of CIGB-128-A (21 x 10^6 IU interferon alfa-2b
+and 3.5 x 10^6 IU interferon gamma) into the gluteus, with oral antipyretic
+cover. Interferons were sampled pre-dose and up to 48 h; the three serum
+markers up to 192 h. The same information is in
+`readModelDb("GarciaGarcia_2016_interferonAlfa2b")()$population`.
+
+# Source trace
+
+Every value below is the arithmetic mean of the nine subjects' individual
+estimates (Tables 3 and 6, "Mean" columns). The paper reports no population
+(typical) estimates, no between-subject variances and no residual-error
+parameters.
+
+| Quantity | Alfa-2b | Gamma | Source |
+|---|---|---|---|
+| Structure: one compartment, sequential zero- then first-order absorption, one bioavailability value | | | Table 1 Model V; Table 2 (lowest AIC for both); Figure 1 |
+| `ld1` Tk0 (h) | 5.71 | 2.66 | Table 3 |
+| `lka` ka (1/h) | 0.15 | 0.42 | Table 3 |
+| `logitf_zero_order` F, fraction absorbed zero-order | 0.22 | 0.15 | Table 3; logit-normal per Methods 'Data analysis' |
+| `lvc` V (L) | 38.4 | 118 | Table 3 |
+| `lkel` k (1/h) | 0.21 | 0.09 | Table 3 |
+| Indirect response, stimulation of kin | | | Methods equation (c) |
+| Delay of Tk0 on neopterin and beta2-microglobulin drive | | | Methods 'Data analysis' last paragraph; Results, Figures 5-6 text |
+| Initial response level S0 for OAS1 and temperature | | | Methods 'Data analysis' last paragraph; Table 6 |
+| Neopterin Smax / SC50 (pg/mL) / kin / kout | 25.8 / 15.5 / 0.027 / 0.022 | 16.7 / 19.5 / 0.03 / 0.0247 | Table 6 |
+| Beta2-microglobulin Smax / SC50 / kin / kout | 1.03 / 0.31 / 0.141 / 0.070 | 4.5 / 76.4 / 0.04 / 0.0194 | Table 6 |
+| OAS1 S0 (ng/mL) / Smax / SC50 / kin / kout | 33.9 / 25.8 / 419 / 1990 / 28.20 | 762 / 104 / 730 / 237 / 17.7 | Table 6 |
+| Temperature S0 (degC) / Smax / SC50 / kin / kout | 35.9 / 9.7 / 252 / 0.864 / 1.0155 | 36.2 / 7.2 / 374 / 0.851 / 1.021 | Table 6 |
+| IIV (all etas) and residual SDs | `fixed(0)` | `fixed(0)` | not reported |
+
+# Doses in mass units
+
+The paper gives the doses only in international units, while concentrations
+and SC50 values are in pg/mL and V in L. The specific activities used to turn
+IU into mass are not printed. The model doses are therefore in ug of protein,
+and this article uses the mass that makes the typical-value AUC equal the
+mean model-predicted AUC of Table 4. Under Model V the whole dose is absorbed
+(fractions F and 1 - F), so AUC = Dose / (V k):
+
+```{r doses}
+pk <- tibble::tribble(
+  ~ifn,         ~V,   ~k,   ~auc_pred,
+  "alfa-2b",    38.4, 0.21, 1970,  # Table 3 V, k; Table 4 predicted AUC (pg*h/mL)
+  "gamma",      118,  0.09, 4557
+) |>
+  mutate(dose_ug = auc_pred * V * k / 1000)
+knitr::kable(pk, digits = c(0, 1, 2, 0, 2))
+dose_alfa <- pk$dose_ug[pk$ifn == "alfa-2b"]
+dose_gamma <- pk$dose_ug[pk$ifn == "gamma"]
+```
+
+The interferon gamma mass is about three times the alfa-2b mass, which agrees
+in direction with the Results statement that "IFN gamma concentrations were
+higher, in agreement with the administered mass".
+
+# Typical-value simulation
+
+With no IIV reported, each model is solved once at its typical values.
+
+```{r simulate}
+obs_t <- sort(unique(c(seq(0, 48, by = 0.25), seq(49, 192, by = 1))))
+make_events <- function(dose) {
+  rbind(
+    data.frame(id = 1L, time = 0, evid = 1L, amt = dose, cmt = "depot", dvid = NA_integer_),
+    data.frame(id = 1L, time = obs_t, evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+  )
+}
+solve_one <- function(name, dose) {
+  mod <- readModelDb(name)
+  out <- rxode2::rxSolve(mod, make_events(dose), useLinCmt = FALSE, returnType = "data.frame")
+  out$ifn <- name
+  out
+}
+sim <- bind_rows(
+  solve_one("GarciaGarcia_2016_interferonAlfa2b", dose_alfa),
+  solve_one("GarciaGarcia_2016_interferonGamma", dose_gamma)
+) |>
+  mutate(ifn = ifelse(grepl("Alfa2b", ifn), "alfa-2b", "gamma"))
+stopifnot(
+  !anyNA(sim$Cc), !anyNA(sim$neopterin), !anyNA(sim$b2m),
+  !anyNA(sim$oas), !anyNA(sim$body_temperature),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+```
+
+## Serum interferon (Figures 2c and 3c)
+
+```{r fig-pk}
+ggplot(filter(sim, time <= 48), aes(time, Cc, colour = ifn)) +
+  geom_line() +
+  labs(x = "Time after injection (h)", y = "Serum interferon (pg/mL)", colour = "Interferon",
+       title = "Typical-value interferon profiles",
+       caption = "Compare with the theoretical medians of Figures 2c and 3c of Garcia-Garcia 2016.")
+```
+
+The alfa-2b profile shows the feature that identifies Model V: a slow,
+near-linear rise while the zero-order fraction is delivered, then a steeper
+rise once the first-order fraction starts at Tk0 = 5.71 h, as in Figure 2c.
+
+## Biomarkers and temperature (Figures 5 and 6)
+
+```{r fig-pd, fig.height = 6}
+sim |>
+  select(time, ifn, neopterin, b2m, oas, body_temperature) |>
+  pivot_longer(-c(time, ifn), names_to = "marker") |>
+  mutate(marker = recode(marker,
+    neopterin = "Neopterin (ng/mL)", b2m = "Beta2-microglobulin (ug/mL)",
+    oas = "2'-5' OAS1 (ng/mL)", body_temperature = "Body temperature (degC)"
+  )) |>
+  filter(marker != "Body temperature (degC)" | time <= 48) |>
+  ggplot(aes(time, value, colour = ifn)) +
+  geom_line() +
+  facet_wrap(~marker, scales = "free_y") +
+  labs(x = "Time after injection (h)", y = NULL, colour = "PD fit driven by",
+       caption = "Compare with Figures 5a-d (alfa-2b) and 6a-d (gamma) of Garcia-Garcia 2016.")
+```
+
+# Checks
+
+## Structure
+
+These compare the solve with closed forms built from the same parameters, so
+the tolerances are numerical.
+
+```{r checks-structure}
+at <- function(ifn_, t) sim[sim$ifn == ifn_ & abs(sim$time - t) < 1e-9, ][1, ]
+struct <- tibble::tribble(
+  ~ifn,      ~d1, ~F,   ~kin_neo, ~kout_neo, ~kin_b2m, ~kout_b2m, ~s0_oas, ~s0_temp,
+  "alfa-2b", 5.71, 0.22, 0.027,    0.022,     0.141,    0.070,     33.9,    35.9,
+  "gamma",   2.66, 0.15, 0.03,     0.0247,    0.04,     0.0194,    762,     36.2
+)
+for (i in seq_len(nrow(struct))) {
+  s <- struct[i, ]
+  dose <- if (s$ifn == "alfa-2b") dose_alfa else dose_gamma
+  s0 <- at(s$ifn, 0)
+  # The first-order fraction (1 - F) is still entirely in the depot at Tk0.
+  tk_row <- sim[sim$ifn == s$ifn & sim$time <= s$d1, ]
+  tk_row <- tk_row[nrow(tk_row), ]
+  depot_expected <- (1 - s$F) * dose + s$F * dose * (s$d1 - tk_row$time) / s$d1
+  stopifnot(
+    abs(tk_row$depot / depot_expected - 1) < 1e-6,
+    # Turnover baselines are kin / kout; OAS1 and temperature start at S0.
+    abs(s0$neopterin / (s$kin_neo / s$kout_neo) - 1) < 1e-9,
+    abs(s0$b2m / (s$kin_b2m / s$kout_b2m) - 1) < 1e-9,
+    abs(s0$oas - s$s0_oas) < 1e-9,
+    abs(s0$body_temperature - s$s0_temp) < 1e-9,
+    # Neopterin and beta2-microglobulin do not move before Tk0.
+    all(abs(tk_row$neopterin - s0$neopterin) < 1e-9)
+  )
+}
+```
+
+## Non-compartmental analysis
+
+```{r nca}
+conc <- sim |>
+  filter(time <= 48) |>
+  select(ifn, time, Cc) |>
+  mutate(id = 1L)
+dose_df <- tibble::tibble(ifn = c("alfa-2b", "gamma"), id = 1L, time = 0,
+                          amt = c(dose_alfa, dose_gamma))
+o_conc <- PKNCAconc(conc, Cc ~ time | ifn + id)
+o_dose <- PKNCAdose(dose_df, amt ~ time | ifn + id)
+o_data <- PKNCAdata(o_conc, o_dose,
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE)
+)
+nca <- as.data.frame(pk.nca(o_data))
+nca_wide <- nca |>
+  select(ifn, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_wide |>
+  select(ifn, cmax, tmax, aucinf.obs, half.life) |>
+  rename("Interferon" = ifn, "Cmax (pg/mL)" = cmax, "Tmax (h)" = tmax,
+         "AUC0-inf (pg*h/mL)" = aucinf.obs, "t1/2 (h)" = half.life) |>
+  knitr::kable(digits = 1)
+```
+
+Table 4 reports the mean predicted AUC from the individual fits; the
+typical-value AUC equals it because the dose was chosen that way, so this row
+tests mass balance (that F + (1 - F) of the dose reaches plasma), not the
+parameter values.
+
+```{r nca-compare}
+auc_cmp <- tibble::tibble(
+  ifn = c("alfa-2b", "gamma"),
+  reference = c(1970, 4557)
+) |>
+  left_join(select(nca_wide, ifn, simulated = aucinf.obs), by = "ifn") |>
+  mutate(pct_diff = 100 * (simulated - reference) / reference)
+knitr::kable(rename(auc_cmp, "Interferon" = ifn, "Table 4 predicted AUC" = reference,
+                    "Simulated AUC0-inf" = simulated, "% difference" = pct_diff), digits = 1)
+stopifnot(all(abs(auc_cmp$pct_diff) < 1))
+```
+
+## Against the reported results
+
+The paper states, in the Results and Figures 2-6, several features of the
+mean profiles. The typical-value solve is set against them below.
+
+```{r against-text}
+alfa <- filter(sim, ifn == "alfa-2b")
+gam <- filter(sim, ifn == "gamma")
+tmax_a <- alfa$time[which.max(alfa$Cc)]
+tmax_g <- gam$time[which.max(gam$Cc)]
+fold <- function(d, var, t) d[[var]][abs(d$time - t) < 1e-9][1] / d[[var]][d$time == 0][1]
+oas_peak_t <- alfa$time[which.max(alfa$oas)]
+temp_peak_t <- alfa$time[which.max(alfa$body_temperature)]
+res <- tibble::tribble(
+  ~Feature, ~Paper, ~Simulated,
+  "Alfa-2b Cmax (pg/mL)", "most subjects near or above 100", sprintf("%.0f", max(alfa$Cc)),
+  "Gamma Cmax (pg/mL)", "most subjects near or above 200", sprintf("%.0f", max(gam$Cc)),
+  "Tmax alfa-2b minus Tmax gamma (h)", "3-4", sprintf("%.1f", tmax_a - tmax_g),
+  "Neopterin fold-change at 48 h (alfa-2b fit)", "about 9", sprintf("%.1f", fold(alfa, "neopterin", 48)),
+  "Neopterin fold-change at 48 h (gamma fit)", "about 9", sprintf("%.1f", fold(gam, "neopterin", 48)),
+  "Beta2-microglobulin fold-change at 24 / 48 h (alfa-2b fit)", "about 2",
+    sprintf("%.2f / %.2f", fold(alfa, "b2m", 24), fold(alfa, "b2m", 48)),
+  "Beta2-microglobulin fold-change at 24 / 48 h (gamma fit)", "about 2",
+    sprintf("%.2f / %.2f", fold(gam, "b2m", 24), fold(gam, "b2m", 48)),
+  "OAS1 time of maximum (h, alfa-2b fit)", "6-12", sprintf("%.1f", oas_peak_t),
+  "OAS1 peak / baseline (alfa-2b fit)", "about 18", sprintf("%.1f", max(alfa$oas) / alfa$oas[1]),
+  "OAS1 at 96 h / baseline (alfa-2b fit)", "about 4", sprintf("%.1f", fold(alfa, "oas", 96)),
+  "OAS1 at 0 / 96 h, ng/mL (gamma fit)", "median below 500 throughout, near 100 late (Figure 6c)",
+    sprintf("%.0f / %.0f", gam$oas[1], gam$oas[gam$time == 96]),
+  "Temperature time of maximum (h, alfa-2b fit)", "7-10", sprintf("%.1f", temp_peak_t),
+  "Temperature maximum / 96 h, degC (alfa-2b fit)", "median about 37.9 / 35.9 (Figure 5d)",
+    sprintf("%.1f / %.2f", max(alfa$body_temperature), alfa$body_temperature[alfa$time == 96]),
+  "Temperature maximum / 96 h, degC (gamma fit)", "median about 38.0 / 36.1 (Figure 6d)",
+    sprintf("%.1f / %.2f", max(gam$body_temperature), gam$body_temperature[gam$time == 96])
+)
+knitr::kable(res)
+stopifnot(
+  max(alfa$Cc) > 90, max(alfa$Cc) < 160,
+  tmax_a > tmax_g,
+  fold(alfa, "neopterin", 48) > 6, fold(alfa, "neopterin", 48) < 12,
+  fold(alfa, "b2m", 48) > 1.6, fold(alfa, "b2m", 48) < 2.4,
+  oas_peak_t >= 6, oas_peak_t <= 12
+)
+```
+
+The alfa-2b profile, the neopterin and beta2-microglobulin responses, and the
+OAS1 response of the alfa-2b fit agree with the paper. The interferon gamma
+peak is higher than the paper's theoretical median (see Assumptions and
+deviations), and the OAS1 response of the gamma fit and the late temperature
+of both fits do not agree; see Errata.
+
+# Assumptions and deviations
+
+* **Typical values are means of individual estimates.** Tables 3 and 6 give
+  only the arithmetic mean and 95% CI of the nine subjects' individual
+  estimates. No population estimate, median, between-subject variance or
+  residual-error parameter is reported. The means are used as typical values;
+  the etas (log-normal on every parameter, logit-normal on F, per the Methods)
+  and the residual SDs (a combined error model for the PK) are kept in the
+  model as `fixed(0)`. For a log-normal parameter the mean of the individual
+  values exceeds the median, so the typical-value interferon peak (118 pg/mL
+  for alfa-2b) is lower than the theoretical median of Figure 2c (about
+  135-140 pg/mL). For interferon gamma the typical-value peak (266 pg/mL at
+  7 h) is above the theoretical median of Figure 3c (about 180 pg/mL at 7 h,
+  read by the maintainers) and near its empirical median (about 250 pg/mL);
+  the gamma parameters vary widely between subjects (V 95% CI 21-214 L,
+  Table 3), so the mean-parameter profile and the median profile differ more
+  than for alfa-2b.
+* **Model V absorption.** The paper prints no PK equation. Table 1 calls
+  Model V "consecutive zero order and first order absorption. One
+  bioavailability value" (Model VII has one value per component). It is
+  encoded as the sequential split used for interferon alfa-2b by Chatelut
+  1999 (`Chatelut_1999_interferon_alfa_2b`): a fraction F of the dose enters
+  plasma at a constant rate over Tk0 and the remaining 1 - F is absorbed
+  first-order from Tk0 on. Figure 1 draws an "IM site -> lymph -> plasma"
+  chain instead. With that chain, Figure 2c's change in slope at Tk0 does not
+  appear; with the sequential split, it does.
+* **Clearance.** Table 3's Cl is computed by the paper's equation (b),
+  Cl = Dose F / AUC, with F the zero-order fraction. It is not a model
+  parameter; the model's clearance is V k (8.1 L/h for alfa-2b, 10.6 L/h for
+  gamma at the mean values).
+* **Doses.** The specific activities are not printed, so the article doses
+  15.9 ug of alfa-2b and 48.4 ug of gamma, the masses for which the
+  typical-value AUC equals Table 4's mean predicted AUC. These imply
+  1.3 x 10^9 IU/mg for alfa-2b and 7.2 x 10^7 IU/mg for gamma; they are a
+  device for this article, not values from the paper.
+* **Delay on neopterin and beta2-microglobulin.** The Methods say only that
+  "a delay equivalent to the duration of zero order absorption (Tk0) was
+  introduced". It is encoded as a drive that is zero until Tk0 and equal to
+  the serum concentration afterwards. The marker time constants (1/kout of
+  14-51 h) are long beside Tk0, so a shift of the concentration by Tk0 would
+  give nearly the same profiles.
+* **Initial response level S0.** The Methods say that "initial response level
+  was added to the model" for OAS1 and temperature without giving the
+  equation. It is encoded as observed = S0 + R with R(0) = 0. Reading S0 as
+  R(0) instead would let temperature fall from 35.9 degC towards
+  kin/kout = 0.85 degC.
+* **Units of kin.** Table 6 prints every kin in h^-1; by equation (c) it is
+  the marker's unit per hour (ng/mL/h, ug/mL/h, degC/h), as labelled in the
+  model.
+
+# Errata
+
+* **Interferon gamma OAS1 S0.** Table 6 gives S0 = 762 ng/mL (95% CI
+  721-803) for the gamma fit, against 33.9 ng/mL for the alfa-2b fit in the
+  same subjects. With it, the gamma model starts at 762 ng/mL and settles near
+  775 ng/mL, while the theoretical median of Figure 6c stays below about
+  500 ng/mL throughout and settles near 100 ng/mL.
+  The value is transcribed as printed; the gamma-fit OAS1 output should not
+  be used for absolute levels.
+* **Late temperature.** With observed = S0 + R, temperature settles at
+  S0 + kin/kout, which is 36.75 degC (alfa-2b) and 37.03 degC (gamma). The
+  theoretical medians of Figures 5d and 6d (read by the maintainers) instead
+  return to about S0 (35.9 and 36.1 degC) and peak near 37.9-38.0 degC; the
+  typical-value peak here is higher, close to the 39.0 degC that the Safety
+  section reports in eight of nine subjects. Reading the response as
+  observed = S0 + R - kin/kout, with R starting at kin/kout, would return
+  temperature to S0, but applied to OAS1 the same reading would remove the
+  persistent rise to about four times baseline that the Results describe from
+  96 h on, which the S0 + R reading reproduces (3.1-fold). The S0 + R reading
+  is kept for both endpoints; the late temperature level of these models is
+  0.8-0.9 degC too high.
+* **Interferon gamma beta2-microglobulin kin.** Table 6 prints mean 0.04 with
+  95% CI 0.033-0.038, so the mean is outside its interval (every other row of
+  Tables 3 and 6 has its mean at the CI midpoint). The printed mean is used;
+  with it the baseline kin/kout = 2.06 ug/mL agrees with the alfa-2b fit
+  (2.01 ug/mL) in the same subjects, while the CI midpoint 0.0355 would give
+  1.83 ug/mL.
+* No erratum or correction to the article was found (PubMed and the journal
+  page, checked 2026-12-30).

@@ -80,7 +80,7 @@ equation images). The table collects the provenance in one place.
 | Equation / parameter group | Source location |
 |----------------------------|-----------------|
 | Drug PK: `CL`, `Vcentral`, `MW` | Table 1 (per drug) |
-| T cell activation: `EC50,act`, `nH`, `kact`, `kprolif`, `kexhaust`, `kdiff`, `Tact,max` | Table 1 (per drug) |
+| T cell activation: `EC50,act`, `nH`, `kact`, `kprolif`, `kexhaust`, `k_tcell_activated_tcell_producing`, `Tact,max` | Table 1 (per drug) |
 | Locked cytokine network (17 parameters) | Table S9 |
 | Fixed structural constants (`kdeath,*`, `kturn`, `Trest,ss`, `phi_T`) and cytokine baselines | Table S10 |
 | T cell activation Hill function (Eq. S3) | Supplement S1.4.2 |
@@ -277,12 +277,12 @@ guidance that severe CRS also needs corticosteroids.
 # scale IL-6 degradation after `tint`. `tint` is supplied per solve.
 toci <- tgn |>
   rxode2::model(
-    jfeedback <- kfb * max(il6 - bl_il6, 0) * (il6 / (kmfb + il6)) * fmac * (t < tint)
+    jfeedback <- ksyn_il6_feedback * max(il6 - bl_il6, 0) * (il6 / (km_il6_feedback + il6)) * fmac * (t < tint)
   ) |>
   rxode2::model(
     d / dt(il6) <- kdegil6 * (1 - 0.7 * (t >= tint)) * bl_il6 +
       kprodil6mac * dmac * macpool_eff * fil10 +
-      phiT * kprodil6mac * tcell_producing * fil10 +
+      f_il6_prod_tcell * kprodil6mac * tcell_producing * fil10 +
       jfeedback - kdegil6 * (1 - 0.7 * (t >= tint)) * il6
   )
 

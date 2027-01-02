@@ -119,8 +119,8 @@ Mulubwa_2020_vancomycin <- function() {
 
     # Allometric exponents held constant (Methods 'Pharmacokinetic Analysis';
     # Results: estimating them did not improve precision).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/1.48) on CL (unitless)") # Methods; Eq. 2 exponent 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/1.48) on V (unitless)") # Methods; Eq. 3 exponent 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/1.48) on CL (unitless)") # Methods; Eq. 2 exponent 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/1.48) on V (unitless)") # Methods; Eq. 3 exponent 1
 
     # Between-subject variability (Table 2, as %CV; footnote b defines
     # CV = sqrt(exp(SD^2) - 1), so omega^2 = log(CV^2 + 1)).
@@ -132,8 +132,8 @@ Mulubwa_2020_vancomycin <- function() {
   })
   model({
     # Individual parameters (Eqs. 2-3)
-    cl <- exp(lcl + etalcl) * (WT / 1.48)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 1.48)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 1.48)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 1.48)^cov_wt_vc
 
     kel <- cl / vc
 

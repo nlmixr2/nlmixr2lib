@@ -115,6 +115,24 @@ An_2012_mitoxantrone_human_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lt_dna_lung",
+    "lt_dna_heart",
+    "lt_dna_spleen",
+    "lt_dna_liver",
+    "lt_dna_kidney",
+    "lt_dna_brain",
+    "lt_dna_rem",
+    "lt_macro_lung",
+    "lt_macro_heart",
+    "lt_macro_spleen",
+    "lt_macro_liver",
+    "lt_macro_kidney",
+    "lt_macro_rem",
+    "lk_dna",
+    "lk_macro"
+  )
+
   ini({
     # All parameters in the human-scaled model are FIXED. Either inherited
     # from the An and Morris 2012 mouse fit (K_DNA, K_macro, per-organ
@@ -189,7 +207,7 @@ An_2012_mitoxantrone_human_pbpk <- function() {
     v_liver   <- 1.69
     v_kidney  <- 0.28
     v_brain   <- 1.45
-    v_rem_tot <- 62.0      # remainder (muscle + fat + bone + skin lumped)
+    v_rem_total <- 62.0      # remainder (muscle + fat + bone + skin lumped)
 
     # ISF / intracellular split for the remainder. Table III gives only
     # the total volume V_other = 62 L; the An and Morris 2012 paper
@@ -198,8 +216,8 @@ An_2012_mitoxantrone_human_pbpk <- function() {
     # 8.26 / 25.03 = 0.330, V_int / V_total = 16.77 / 25.03 = 0.670),
     # which matches standard human ECF / ICF physiology (ECF ~ 14 L,
     # ICF ~ 28 L per 70-kg subject; ratio ~ 1/2 -> 33% extracellular).
-    v_isf_rem <- v_rem_tot * (8.26 / 25.03)    # = 20.46 L
-    v_int_rem <- v_rem_tot * (16.77 / 25.03)   # = 41.54 L
+    v_isf_rem <- v_rem_total * (8.26 / 25.03)    # = 20.46 L
+    v_int_rem <- v_rem_total * (16.77 / 25.03)   # = 41.54 L
 
     # Organ blood flow rates -- Table III lists Q in L/min; convert to
     # L/h by multiplying by 60.

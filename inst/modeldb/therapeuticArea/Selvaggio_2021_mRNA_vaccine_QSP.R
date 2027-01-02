@@ -123,6 +123,67 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     notes = "Innate-cell kinetics fitted to Liang 2017 macaque data (see Selvaggio 2021 supplement Figure S1 - migration from injection site to lymph node, model fit vs experimental cell counts). Adaptive immune response parameters (T/B cells, antibody kinetics) carried unvaried from Chen 2014 human therapeutic-protein immunogenicity model. Selvaggio 2021 states the model was developed as a QSP framework to support mRNA vaccine development; it is a mean-field deterministic mechanistic model without population-level IIV or residual error."
   )
 
+  paper_specific_parameters <- c(
+    "k_deg_lnp",
+    "k_dt_mdc",
+    "k_rc_mdc",
+    "k_up_mdc",
+    "k_exp_mdc",
+    "k_is2ln_mdc_lnp",
+    "k_is2ln_mdc_ag",
+    "k_ln2bl_mdc_ag",
+    "k_is2bl_mdc",
+    "k_dt_pdc",
+    "k_rc_pdc",
+    "k_up_pdc",
+    "k_exp_pdc",
+    "k_is2ln_pdc_lnp",
+    "k_is2ln_pdc_ag",
+    "k_ln2bl_pdc_ag",
+    "k_is2bl_pdc",
+    "number_mhc_per_dc",
+    "k_antigen_mhc_transport",
+    "k_dt_mc",
+    "k_rc_mc",
+    "k_up_mc",
+    "k_exp_mc",
+    "k_is2ln_mc_lnp",
+    "k_is2ln_mc_ag",
+    "k_ln2bl_mc_ag",
+    "k_is2bl_mc",
+    "k_dt_np",
+    "k_rc_np",
+    "k_up_np",
+    "k_exp_np",
+    "k_is2ln_np_lnp",
+    "k_is2ln_np_ag",
+    "k_ln2bl_np_ag",
+    "k_is2bl_np",
+    "k_dt_nt",
+    "k_dt_at",
+    "k_dt_mt",
+    "k_dt_ft",
+    "k_act_nt",
+    "k_act_mt",
+    "k_prol_at",
+    "f_differentiation_tcell_memory",
+    "kr_bcr",
+    "k_prol_anb",
+    "k_prol_amb",
+    "k_dt_ab_b",
+    "k_dt_mb",
+    "k_dt_lp",
+    "k_dt_sp",
+    "f_differentiation_bcell_memory",
+    "f_differentiation_plasma_short_lived",
+    "k_act_nb",
+    "k_act_mb",
+    "k_prod_ab",
+    "k_deg_ab",
+    "n_bcr_per_bcell",
+    "kassociation_mean"
+  )
+
   ini({
     # NOTE ON PARAMETER STYLE. Every value is fixed at the paper's reported
     # estimate (Selvaggio 2021 Table S1; adaptive-immune values inherited
@@ -140,7 +201,7 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # ==========================================================================
     # Myeloid dendritic cells (mDC) - Table S1
     # ==========================================================================
-    mdc0        <- fixed(4.2881e3); label("Initial number of mature mDC at IS; #cells (unitless)")                    # Table S1, ref [2]
+    rbase_mdc_injection_site        <- fixed(4.2881e3); label("Initial number of mature mDC at IS; #cells (unitless)")                    # Table S1, ref [2]
     k_dt_mdc    <- fixed(0.02310);  label("Death rate of mature mDC (1/day)")                               # Table S1, ref [1]
     k_rc_mdc    <- fixed(3.4865e-12); label("Recruitment rate of mDC as function of LNP; 1/(day*#LNP) (1/(day*particle))")    # Table S1, fitted
     k_up_mdc    <- fixed(3.0466e-17); label("mDC LNP uptake rate; 1/(day*#LNP) (1/(day*particle))")                           # Table S1, fitted
@@ -168,13 +229,13 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # ==========================================================================
     # DC MHC and antigen-transport constants - Table S1
     # ==========================================================================
-    mhc0     <- fixed(95.1e3);      label("Number of MHC molecules per mature DC; #molecules (molecules)")             # Table S1, ref [1]
+    number_mhc_per_dc     <- fixed(95.1e3);      label("Number of MHC molecules per mature DC; #molecules (molecules)")             # Table S1, ref [1]
     k_antigen_mhc_transport     <- fixed(28.8);        label("Antigen+MHC transport rate cytoplasm to membrane (1/day)")       # Table S1, ref [1]
 
     # ==========================================================================
     # Monocytes (MC) - Table S1
     # ==========================================================================
-    mc0         <- fixed(297.9);    label("Initial number of monocytes at IS; #cells (unitless)")                     # Table S1, ref [2]
+    rbase_monocyte_injection_site         <- fixed(297.9);    label("Initial number of monocytes at IS; #cells (unitless)")                     # Table S1, ref [2]
     k_dt_mc     <- fixed(0.6931);   label("Death rate of monocytes (1/day)")                                # Table S1, ref [1]
     k_rc_mc     <- fixed(3.6350e-11); label("Recruitment rate of MC as function of LNP; 1/(day*#LNP) (1/(day*particle))")     # Table S1, fitted
     k_up_mc     <- fixed(2.9225e-17); label("MC LNP uptake rate; 1/(day*#LNP) (1/(day*particle))")                            # Table S1, fitted
@@ -200,7 +261,7 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # ==========================================================================
     # T cells - Table S1
     # ==========================================================================
-    nt0        <- fixed(1.445e3);   label("Initial number of naive T cells in LN; #cells (unitless)")                 # Table S1, ref [1]
+    rbase_tcell_naive        <- fixed(1.445e3);   label("Initial number of naive T cells in LN; #cells (unitless)")                 # Table S1, ref [1]
     k_dt_nt    <- fixed(0.0029);    label("Death rate of naive T cells (1/day)")                            # Table S1, ref [1]
     k_dt_at    <- fixed(0.18);      label("Death rate of active T cells (1/day)")                           # Table S1, ref [1]
     k_dt_mt    <- fixed(2.7937e-4); label("Death rate of memory T cells (1/day)")                           # Table S1, ref [1]
@@ -208,7 +269,7 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     k_act_nt   <- fixed(1.5);       label("Maximum activation rate of naive T cells (1/day)")               # Table S1, ref [1]
     k_act_mt   <- fixed(1.5);       label("Maximum activation rate of memory T cells (1/day)")              # Table S1, ref [1]
     k_prol_at  <- fixed(0.5793);    label("Maximum proliferation rate of active T cells (1/day)")           # Table S1, ref [1]
-    f1_t       <- fixed(0.5);       label("Differentiation fraction, active T to memory T (unitless)")      # Table S1, ref [1]
+    f_differentiation_tcell_memory       <- fixed(0.5);       label("Differentiation fraction, active T to memory T (unitless)")      # Table S1, ref [1]
 
     # ==========================================================================
     # B cells (single-subgroup mean-affinity extraction) - Table S1
@@ -221,20 +282,20 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # competition equation Ag = Ag_f * [1 + 2 * sum(K_a_i * Ab_i / (1 +
     # K_a_i * Ag_f)) + sum(K_a_i * BCR_i / (1 + K_a_i * Ag_f))], which is
     # not natively expressible in rxode2). See vignette Assumptions.
-    nb0        <- fixed(5200);      label("Initial number of naive B cells; single subgroup, #cells (unitless)")      # Table S1, ref [1]; per-subgroup value used for the single-subgroup extraction
-    brn        <- fixed(75e3);      label("Number of BCR per B cell; #molecules/cell (molecules/cell)")                     # Table S1, ref [1]
-    ka_mean    <- fixed(0.010005);  label("Geometric-mean association rate constant across 17 Chen 2014 B-cell subclones (1/pM)")  # sqrt(3.91e-1 * 2.56e-4) = 0.010005; Table S1 Ka_j range 3.91e-1 to 2.56e-4
+    rbase_bcell_naive        <- fixed(5200);      label("Initial number of naive B cells; single subgroup, #cells (unitless)")      # Table S1, ref [1]; per-subgroup value used for the single-subgroup extraction
+    n_bcr_per_bcell        <- fixed(75e3);      label("Number of BCR per B cell; #molecules/cell (molecules/cell)")                     # Table S1, ref [1]
+    kassociation_mean    <- fixed(0.010005);  label("Geometric-mean association rate constant across 17 Chen 2014 B-cell subclones (1/pM)")  # sqrt(3.91e-1 * 2.56e-4) = 0.010005; Table S1 Ka_j range 3.91e-1 to 2.56e-4
     kr_bcr     <- fixed(1);         label("Occupied BCR number at 50% naive-B activation (unitless)")       # Table S1 K_R, ref [1]
-    cc_n       <- fixed(10);        label("Carrying capacity for FT to activate a naive B target (unitless)")  # Table S1 CC_N, ref [1]
-    cc_m       <- fixed(100);       label("Carrying capacity for FT to activate a memory B target (unitless)") # Table S1 CC_M, ref [1]
+    popmax_bcell_naive_per_tcell_functional       <- fixed(10);        label("Carrying capacity for FT to activate a naive B target (unitless)")  # Table S1 CC_N, ref [1]
+    popmax_bcell_memory_per_tcell_functional       <- fixed(100);       label("Carrying capacity for FT to activate a memory B target (unitless)") # Table S1 CC_M, ref [1]
     k_prol_anb <- fixed(0.3333);    label("Max proliferation rate, ANB from naive B (1/day)")               # Table S1, ref [1]
     k_prol_amb <- fixed(0.7273);    label("Max proliferation rate, AMB from memory B (1/day)")              # Table S1, ref [1]
     k_dt_ab_b  <- fixed(0.2518);    label("Death rate of active B cells (1/day)")                           # Table S1, ref [1]
     k_dt_mb    <- fixed(7.8278e-5); label("Death rate of memory B cells (1/day)")                           # Table S1, ref [1]
     k_dt_lp    <- fixed(0.0050);    label("Death rate of long-lived plasma cells (1/day)")                  # Table S1, ref [1]
     k_dt_sp    <- fixed(0.2310);    label("Death rate of short-lived plasma cells (1/day)")                 # Table S1, ref [1]
-    g1_b       <- fixed(0.5);       label("Fraction of activated B cells differentiating to memory B (unitless)")     # Table S1, ref [1]
-    g2_b       <- fixed(0.4);       label("Fraction of activated B cells differentiating to short-lived plasma (unitless)")  # Table S1, ref [1]
+    f_differentiation_bcell_memory       <- fixed(0.5);       label("Fraction of activated B cells differentiating to memory B (unitless)")     # Table S1, ref [1]
+    f_differentiation_plasma_short_lived       <- fixed(0.4);       label("Fraction of activated B cells differentiating to short-lived plasma (unitless)")  # Table S1, ref [1]
     k_act_nb   <- fixed(3);         label("Max activation rate of naive B cells (1/day)")                    # Table S1, ref [1]
     k_act_mb   <- fixed(3);         label("Max activation rate of memory B cells (1/day)")                   # Table S1, ref [1]
 
@@ -270,7 +331,7 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     n_avog <- 6.022e23  # Avogadro constant, #molecules/mol (Table S1)
 
     k_deg_lnp_v       <- k_deg_lnp
-    mdc0_v            <- mdc0
+    mdc0_v            <- rbase_mdc_injection_site
     k_dt_mdc_v        <- k_dt_mdc
     k_rc_mdc_v        <- k_rc_mdc
     k_up_mdc_v        <- k_up_mdc
@@ -289,10 +350,10 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     k_ln2bl_pdc_ag_v  <- k_ln2bl_pdc_ag
     k_is2bl_pdc_v     <- k_is2bl_pdc
 
-    mhc0_v            <- mhc0
+    mhc0_v            <- number_mhc_per_dc
     k_tr_v            <- k_antigen_mhc_transport
 
-    mc0_v             <- mc0
+    mc0_v             <- rbase_monocyte_injection_site
     k_dt_mc_v         <- k_dt_mc
     k_rc_mc_v         <- k_rc_mc
     k_up_mc_v         <- k_up_mc
@@ -311,7 +372,7 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     k_ln2bl_np_ag_v   <- k_ln2bl_np_ag
     k_is2bl_np_v      <- k_is2bl_np
 
-    nt0_v             <- nt0
+    nt0_v             <- rbase_tcell_naive
     k_dt_nt_v         <- k_dt_nt
     k_dt_at_v         <- k_dt_at
     k_dt_mt_v         <- k_dt_mt
@@ -319,22 +380,22 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     k_act_nt_v        <- k_act_nt
     k_act_mt_v        <- k_act_mt
     k_prol_at_v       <- k_prol_at
-    f1_t_v            <- f1_t
+    f1_t_v            <- f_differentiation_tcell_memory
 
-    nb0_v             <- nb0
-    brn_v             <- brn
-    ka_mean_v         <- ka_mean
+    nb0_v             <- rbase_bcell_naive
+    brn_v             <- n_bcr_per_bcell
+    kassociation_mean_v         <- kassociation_mean
     kr_bcr_v          <- kr_bcr
-    cc_n_v            <- cc_n
-    cc_m_v            <- cc_m
+    cc_n_v            <- popmax_bcell_naive_per_tcell_functional
+    cc_m_v            <- popmax_bcell_memory_per_tcell_functional
     k_prol_anb_v      <- k_prol_anb
     k_prol_amb_v      <- k_prol_amb
     k_dt_ab_b_v       <- k_dt_ab_b
     k_dt_mb_v         <- k_dt_mb
     k_dt_lp_v         <- k_dt_lp
     k_dt_sp_v         <- k_dt_sp
-    g1_b_v            <- g1_b
-    g2_b_v            <- g2_b
+    g1_b_v            <- f_differentiation_bcell_memory
+    g2_b_v            <- f_differentiation_plasma_short_lived
     k_act_nb_v        <- k_act_nb
     k_act_mb_v        <- k_act_mb
 
@@ -468,16 +529,16 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # Assumptions.
     # ==========================================================================
     ab_conc  <- ab / (v_ln_v * n_avog) * 1e12
-    bcr_tot  <- brn_v * (nb + anb + amb + mb)
-    bcr_conc <- bcr_tot / (v_ln_v * n_avog) * 1e12
+    bcr_total  <- brn_v * (nb + anb + amb + mb)
+    bcr_conc <- bcr_total / (v_ln_v * n_avog) * 1e12
 
-    denom_agf <- 1 + 2 * ka_mean_v * ab_conc + ka_mean_v * bcr_conc
+    denom_agf <- 1 + 2 * kassociation_mean_v * ab_conc + kassociation_mean_v * bcr_conc
     ag_f <- ag / denom_agf
 
     # ==========================================================================
     # 9. Receptor occupancy and B-cell activation functions
     # ==========================================================================
-    ro  <- ka_mean_v * ag_f / (1 + ka_mean_v * ag_f)
+    ro  <- kassociation_mean_v * ag_f / (1 + kassociation_mean_v * ag_f)
     r   <- ro * brn_v
     f_b <- r / (r + kr_bcr_v)
     g_b <- (1 - ro) * f_b

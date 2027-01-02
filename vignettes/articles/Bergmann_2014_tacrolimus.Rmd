@@ -61,11 +61,11 @@ The table below collects the entries in one place.
 | `lvc` (V1/F at PredCmax,free 155.5 nmol/L) | 113.0 L | Table 2, Final Model column, V1/F (theta_V1/F) row |
 | `lq` (Q/F) | 67.9 L/h | Table 2, Final Model column, Q/F row |
 | `lvp` (V2/F) | 1060 L | Table 2, Final Model column, V2/F row |
-| `e_cyp3a5_expr_cl` (theta_CYP3A5) | 1.60 | Table 2, Final Model column, theta_CYP3A5 row |
-| `e_hct_cl` (theta_HEM) | -1.01 | Table 2, Final Model column, theta_HEM row |
-| `e_pod_cl` (theta_POD) | -0.0021 | Table 2, Final Model column, theta_POD row (-0.21% per day) |
-| `e_wt_cl` (allometric exponent) | 0.75 (fixed) | Table 2 footnote covariate equation; Methods (allometric scaling) |
-| `e_pred_cmax_free_vc` (theta_PRED) | -0.0028 | Table 2, Final Model column, theta_PRED row (-0.28% per nmol/L) |
+| `cov_cyp3a5_expr_cl` (theta_CYP3A5) | 1.60 | Table 2, Final Model column, theta_CYP3A5 row |
+| `cov_hct_cl` (theta_HEM) | -1.01 | Table 2, Final Model column, theta_HEM row |
+| `cov_pod_cl` (theta_POD) | -0.0021 | Table 2, Final Model column, theta_POD row (-0.21% per day) |
+| `cov_wt_cl` (allometric exponent) | 0.75 (fixed) | Table 2 footnote covariate equation; Methods (allometric scaling) |
+| `cov_pred_cmax_unbound_vc` (theta_PRED) | -0.0028 | Table 2, Final Model column, theta_PRED row (-0.28% per nmol/L) |
 | IIV CL/F (omega^2 = log(0.295^2 + 1) = 0.0834) | 29.5% CV | Table 2, Final Model column, IIV_CL/F row |
 | IIV V1/F (omega^2 = 0.1981) | 46.8% CV | Table 2, Final Model column, IIV_V1/F row |
 | IIV V2/F (omega^2 = 0.5874) | 89.4% CV | Table 2, Final Model column, IIV_V2/F row |
@@ -99,7 +99,7 @@ make_cohort <- function(n, cyp3a5_expr, label, id_offset = 0L) {
     HCT         = pmin(pmax(rnorm(n, 0.33, 0.06), 0.20), 0.50), # HCT median 0.33, range 0.25-0.40
     POD         = 5,                                            # day 5 posttransplant (paper's primary scenario)
     CYP3A5_EXPR = cyp3a5_expr,
-    PRED_CMAX_FREE = pmax(rnorm(n, 162, 70), 30),               # median 162 nmol/L, 10-90 pct 85-260
+    PRED_CMAX_UNBOUND = pmax(rnorm(n, 162, 70), 30),               # median 162 nmol/L, 10-90 pct 85-260
     cohort      = label
   )
 }
@@ -126,14 +126,14 @@ build_events <- function(demo, dose_mg, sim_hours = 120) {
     mutate(amt = dose_mg, evid = 1L, cmt = "depot",
            ii = 12, addl = 9L, time = 0) |>
     select(id, time, amt, evid, cmt, ii, addl, cohort,
-           WT, HCT, POD, CYP3A5_EXPR, PRED_CMAX_FREE)
+           WT, HCT, POD, CYP3A5_EXPR, PRED_CMAX_UNBOUND)
 
   # Observation grid: every 30 min for 24 h to characterise the early
   # profile, plus dense day-5 trough sampling.
   obs_times <- sort(unique(c(seq(0, 24, by = 0.5),
                              seq(96, sim_hours, by = 0.5))))
   obs <- demo |>
-    select(id, cohort, WT, HCT, POD, CYP3A5_EXPR, PRED_CMAX_FREE) |>
+    select(id, cohort, WT, HCT, POD, CYP3A5_EXPR, PRED_CMAX_UNBOUND) |>
     tidyr::crossing(time = obs_times) |>
     mutate(amt = NA_real_, evid = 0L, cmt = NA_character_,
            ii = NA_real_, addl = NA_integer_)
@@ -149,7 +149,7 @@ events_per_kg  <- demo |>
                     do(build_events(tibble(id = .$id, cohort = .$cohort,
                                            WT = .$WT, HCT = .$HCT, POD = .$POD,
                                            CYP3A5_EXPR = .$CYP3A5_EXPR,
-                                           PRED_CMAX_FREE = .$PRED_CMAX_FREE),
+                                           PRED_CMAX_UNBOUND = .$PRED_CMAX_UNBOUND),
                                     dose_mg = .$dose_mg_round)) |>
                     ungroup()
 ```
@@ -222,9 +222,9 @@ simulate_trough_fraction <- function(dose_specifier, demo, dose_mode = c("fixed"
   doses <- demo_d |>
     mutate(evid = 1L, cmt = "depot", ii = 12, addl = 9L, time = 0) |>
     select(id, time, amt, evid, cmt, ii, addl, cohort,
-           WT, HCT, POD, CYP3A5_EXPR, PRED_CMAX_FREE)
+           WT, HCT, POD, CYP3A5_EXPR, PRED_CMAX_UNBOUND)
   obs <- demo_d |>
-    select(id, cohort, WT, HCT, POD, CYP3A5_EXPR, PRED_CMAX_FREE) |>
+    select(id, cohort, WT, HCT, POD, CYP3A5_EXPR, PRED_CMAX_UNBOUND) |>
     mutate(time = 108, amt = NA_real_, evid = 0L,
            cmt = NA_character_, ii = NA_real_, addl = NA_integer_)
   ev <- bind_rows(doses, obs) |> arrange(id, time, desc(evid))

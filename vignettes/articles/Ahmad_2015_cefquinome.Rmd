@@ -70,10 +70,10 @@ str(ui_pkpd$population)
 | `lk21` (K21) | 0.69 1/h | Table 1 |
 | `lkgrow` (knet) | 0.6915 1/h | Results, "In vitro and ex-vivo antimicrobial activity" |
 | `lbmax` (Bmax) | 10^9.25 CFU/mL | same paragraph, "(10E9.25)" |
-| `lkmax` (Emax) | 1.67 1/h | same paragraph |
+| `lemax_kill` (Emax) | 1.67 1/h | same paragraph |
 | `lec50` (EC50) | 0.06 ug/mL | same paragraph |
 | `lhill` (gamma) | 0.70 | same paragraph |
-| `linoc` | 10^6 CFU/mL, fixed | Materials and methods, ex vivo killing curves; Figures 4-5 start at 6 |
+| `linoculum` | 10^6 CFU/mL, fixed | Materials and methods, ex vivo killing curves; Figures 4-5 start at 6 |
 | Bacterial ODE | `dB/dt = knet (1 - B/Bmax) B - Emax C^g/(EC50^g + C^g) B` | Materials and methods, first time-kill equation |
 | `e0` | +2.93 log10 CFU/mL | Table 5, 'E0' |
 | `emax` | -5.33 log10 CFU/mL | Table 5, 'EMAX' |
@@ -218,7 +218,7 @@ from the figure.
 
 ```{r exvivo}
 mod_tube <- mod_pkpd |>
-  rxode2::ini(lkel = log(0.15), lk12 = log(1e-9), linoc = log(10^6.33))
+  rxode2::ini(lkel = log(0.15), lk12 = log(1e-9), linoculum = log(10^6.33))
 
 tubes <- data.frame(
   sample = c("Control", "T=0.25 h", "T=0.5 h", "T=1 h", "T=2 h", "T=4 h", "T=6 h", "T=8 h", "T=12 h"),
@@ -466,7 +466,7 @@ the text. The packaged models do not depend on these doses.
   tubes is part of the ex vivo experiment, not of the animal. It is therefore
   not in the packaged model; the vignette applies it by overriding the PK
   parameters for the Figure 3 replication only.
-* **Inoculum.** `linoc` is fixed at the paper's nominal 10^6 CFU/mL, the
+* **Inoculum.** `linoculum` is fixed at the paper's nominal 10^6 CFU/mL, the
   starting value of Figures 4 and 5; Figure 3 starts at about 10^6.33 CFU/mL,
   which the replication above uses.
 * **Figures 4 and 5 are not reproduced.** See "Dosing simulations" above. The

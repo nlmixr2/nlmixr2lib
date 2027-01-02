@@ -1,0 +1,19 @@
+names:
+- blood_loss
+role: Cumulative-loss sink for drug removed from the circulation with shed blood
+  (surgical hemorrhage) and blood sampling. Tracks the cumulative amount lost, fed
+  by a blood-loss elimination arm out of the central compartment (`kel_bleed * central`).
+  Structural analogue of `urine` and `dialysate` on the blood-loss route, a terminal
+  cumulative state that is not returned to the circulation.
+source_aliases:
+- alias: second elimination compartment
+  note: '`second elimination compartment` -- Zdolsek 2022 Methods ''Kinetic model''
+    and Fig. 1, the compartment for albumin lost by hemorrhage and blood sampling
+    (rate constant kbleed).'
+  from: bullet
+example_models: Zdolsek_2022_albumin.R
+notes: Distinct from a hemorrhage covariate (`SURG_MAJOR_HEMORRHAGE`) and from a blood-volume
+  state; this entry is only the cumulative lost-amount state. Ratified by the maintainers
+  2026-12-29.
+gloss: canonical cumulative blood-loss sink compartment
+section: Urinary excretion

@@ -128,11 +128,11 @@ Jiang_2024_daraxonrasib_human <- function() {
     Cc <- central / vc * 1e6 / mw
 
     bpr <- bpr0 - imax_bpr * Cc / (ic50_bpr + Cc)
-    Cu <- fu * Cc / bpr
+    Cc_unbound <- fu * Cc / bpr
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
-    d/dt(tumor_tissue) <- kin_tumor * Cu - kout_tumor * tumor_tissue
+    d/dt(tumor_tissue) <- kin_tumor * Cc_unbound - kout_tumor * tumor_tissue
     d/dt(dusp6) <- kin * (1 - imax * tumor_tissue / (tumor_tissue + ic50)) - kout * dusp6
     dusp6(0) <- rbase
 

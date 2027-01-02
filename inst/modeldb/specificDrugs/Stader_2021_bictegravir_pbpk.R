@@ -150,7 +150,7 @@ Stader_2021_bictegravir_pbpk <- function() {
     "etaw_lnode",
     "etaw_blood",
     "etaco",
-    "etaltot",
+    "etal_total",
     "etagfr",
     "etamppgl",
     "etamppgl_redraw",
@@ -258,6 +258,8 @@ Stader_2021_bictegravir_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("jin_all", "jin_liver")
+
   ini({
     # ---------------------------------------------------------------------
     # Drug parameters. Values are the deposited bictegravir drug file
@@ -314,7 +316,7 @@ Stader_2021_bictegravir_pbpk <- function() {
     etaw_lnode ~ fixed(0.04) # WLN_CV = 20 (PBPK_Population_Tissue.m)
     etaw_blood ~ fixed(0.010816) # WBL_CV = 10.4 (PBPK_Population_Tissue.m)
     etaco ~ fixed(0.044521) # CO_CV = 21.1 (PBPK_Population_Tissue.m)
-    etaltot ~ fixed(0.09) # LT_CV = 30 (PBPK_Population_Tissue.m)
+    etal_total ~ fixed(0.09) # LT_CV = 30 (PBPK_Population_Tissue.m)
     etagfr ~ fixed(0.021609) # GFR_CV = 14.7 (PBPK_Population_Tissue.m)
     etamppgl ~ fixed(0.2116) # MPPGL_CV = 46 (PBPK_Population_Liver.m; 46 for every drug but ritonavir)
     etamppgl_redraw ~ fixed(0.002116) # Gen_LIPar redraw normrnd(Mean, (CV/1000)*Mean) = 4.6% (PBPK_Population_Liver.m)
@@ -656,26 +658,26 @@ Stader_2021_bictegravir_pbpk <- function() {
     # 8. Lymph flows in L/h (PBPK_Population_Tissue.m, 'lymph flows'; Gill
     # et al. 2016); the remaining tissue takes the unlisted fraction.
     # ====================================================================
-    ltot <- 0.00386 * WT * (1 + etaltot) # LT_Mean
-    if (ltot < 0) {
-      ltot <- 0.00386 * WT
+    l_total <- 0.00386 * WT * (1 + etal_total) # LT_Mean
+    if (l_total < 0) {
+      l_total <- 0.00386 * WT
     }
-    l_lung <- 0.03 * ltot
-    l_adipose <- 0.128 * ltot
-    l_bone <- 0 * ltot
-    l_brain <- 0.0105 * ltot
-    l_gonads <- 0.013 * ltot
-    l_heart <- 0.01 * ltot
-    l_kidney <- 0.085 * ltot
-    l_muscle <- 0.16 * ltot
-    l_skin <- 0.073 * ltot
-    l_thymus <- 0.011 * ltot
-    l_gut <- 0.12 * ltot
-    l_spleen <- 0 * ltot
-    l_pancreas <- 0.003 * ltot
-    l_liver <- 0.33 * ltot
+    l_lung <- 0.03 * l_total
+    l_adipose <- 0.128 * l_total
+    l_bone <- 0 * l_total
+    l_brain <- 0.0105 * l_total
+    l_gonads <- 0.013 * l_total
+    l_heart <- 0.01 * l_total
+    l_kidney <- 0.085 * l_total
+    l_muscle <- 0.16 * l_total
+    l_skin <- 0.073 * l_total
+    l_thymus <- 0.011 * l_total
+    l_gut <- 0.12 * l_total
+    l_spleen <- 0 * l_total
+    l_pancreas <- 0.003 * l_total
+    l_liver <- 0.33 * l_total
     l_other <- (1 - (0.03 + 0.128 + 0 + 0.0105 + 0.013 + 0.01 + 0.085 + 0.16 + 0.073 +
-      0.011 + 0.12 + 0 + 0.003 + 0.33)) * ltot
+      0.011 + 0.12 + 0 + 0.003 + 0.33)) * l_total
 
     # Plasma flow Porg = Qorg*(1 - HCT), QL = Qorg - Lorg, PL = Porg - Lorg
     # (PBPK_ODE_solution.m, 'Blood flows').
@@ -800,7 +802,7 @@ Stader_2021_bictegravir_pbpk <- function() {
     # 11. Protein binding and partitioning (Drug/PBPK_Drug_distribution.m).
     # Monoprotic acid: KRio = 1 + 10^(pH - pKa). Albumin binder.
     # ====================================================================
-    fup <- 1 / (1 + (((1 / fu) - 1) / 45.6) * hsa)
+    fu_plasma <- 1 / (1 + (((1 / fu) - 1) / 45.6) * hsa)
     krio_plasma <- 1 + 10^(7.4 - pka)
     krio_lung <- 1 + 10^(6.6 - pka)
     krio_710 <- 1 + 10^(7.1 - pka) # adipose, brain, heart
@@ -808,7 +810,7 @@ Stader_2021_bictegravir_pbpk <- function() {
     krio_kidney <- 1 + 10^(7.22 - pka)
     krio_liver <- 1 + 10^(7.23 - pka)
     lipid_plasma <- (logp * 0.35 + (0.3 * logp + 0.7) * 0.225) / krio_plasma
-    kapr <- ((1 / fup) - 1 - lipid_plasma) / hsa
+    kapr <- ((1 / fu_plasma) - 1 - lipid_plasma) / hsa
 
     kpu_lung <- abs(krio_lung * 0.463 / krio_plasma + 0.348 + (logp * 0.003 + (0.3 * logp + 0.7) * 0.009) / krio_plasma + kapr * 0.212 * hsa)
     kpu_adipose <- abs(krio_710 * 0.039 / krio_plasma + 0.141 + (logp * 0.79 + (0.3 * logp + 0.7) * 0.002) / krio_plasma + kapr * 0.021 * hsa)
@@ -828,58 +830,58 @@ Stader_2021_bictegravir_pbpk <- function() {
     kpu_other <- abs(krio_700 * fi_other / krio_plasma + fe_other + (logp * fnl_other + (0.3 * logp + 0.7) * fnp_other) / krio_plasma + kapr * kphsa_other * hsa)
 
     # Unbound fraction in interstitial water, fuint = 1/((KpHSA/FraEW)*(1/fup - 1) + 1).
-    fuint_lung <- 1 / ((0.212 / 0.348) * ((1 / fup) - 1) + 1)
-    fuint_adipose <- 1 / ((0.021 / 0.141) * ((1 / fup) - 1) + 1)
-    fuint_bone <- 1 / ((0.1 / 0.098) * ((1 / fup) - 1) + 1)
-    fuint_brain <- 1 / ((0.048 / 0.092) * ((1 / fup) - 1) + 1)
-    fuint_gonads <- 1 / ((0.048 / 0.239) * ((1 / fup) - 1) + 1)
-    fuint_heart <- 1 / ((0.157 / 0.313) * ((1 / fup) - 1) + 1)
-    fuint_kidney <- 1 / ((0.13 / 0.283) * ((1 / fup) - 1) + 1)
-    fuint_muscle <- 1 / ((0.025 / 0.091) * ((1 / fup) - 1) + 1)
-    fuint_skin <- 1 / ((0.277 / 0.623) * ((1 / fup) - 1) + 1)
-    fuint_thymus <- 1 / ((0.075 / 0.150) * ((1 / fup) - 1) + 1)
-    fuint_spleen <- 1 / ((0.097 / 0.208) * ((1 / fup) - 1) + 1)
-    fuint_pancreas <- 1 / ((0.06 / 0.12) * ((1 / fup) - 1) + 1)
-    fuint_liver <- 1 / ((0.086 / 0.165) * ((1 / fup) - 1) + 1)
-    fuint_lnode <- 1 / ((0.097 / 0.208) * ((1 / fup) - 1) + 1)
-    fuint_other <- 1 / ((kphsa_other / fe_other) * ((1 / fup) - 1) + 1)
+    fu_lung_interstitial <- 1 / ((0.212 / 0.348) * ((1 / fu_plasma) - 1) + 1)
+    fu_adipose_interstitial <- 1 / ((0.021 / 0.141) * ((1 / fu_plasma) - 1) + 1)
+    fu_bone_interstitial <- 1 / ((0.1 / 0.098) * ((1 / fu_plasma) - 1) + 1)
+    fu_brain_interstitial <- 1 / ((0.048 / 0.092) * ((1 / fu_plasma) - 1) + 1)
+    fu_gonads_interstitial <- 1 / ((0.048 / 0.239) * ((1 / fu_plasma) - 1) + 1)
+    fu_heart_interstitial <- 1 / ((0.157 / 0.313) * ((1 / fu_plasma) - 1) + 1)
+    fu_kidney_interstitial <- 1 / ((0.13 / 0.283) * ((1 / fu_plasma) - 1) + 1)
+    fu_muscle_interstitial <- 1 / ((0.025 / 0.091) * ((1 / fu_plasma) - 1) + 1)
+    fu_skin_interstitial <- 1 / ((0.277 / 0.623) * ((1 / fu_plasma) - 1) + 1)
+    fu_thymus_interstitial <- 1 / ((0.075 / 0.150) * ((1 / fu_plasma) - 1) + 1)
+    fu_spleen_interstitial <- 1 / ((0.097 / 0.208) * ((1 / fu_plasma) - 1) + 1)
+    fu_pancreas_interstitial <- 1 / ((0.06 / 0.12) * ((1 / fu_plasma) - 1) + 1)
+    fu_liver_interstitial <- 1 / ((0.086 / 0.165) * ((1 / fu_plasma) - 1) + 1)
+    fu_lymph_node_interstitial <- 1 / ((0.097 / 0.208) * ((1 / fu_plasma) - 1) + 1)
+    fu_other_interstitial <- 1 / ((kphsa_other / fe_other) * ((1 / fu_plasma) - 1) + 1)
 
     # Unbound fraction in intracellular water,
     # fucel = 1/(1 + (logP*FraNL + (0.3*logP + 0.7)*FraNP)/KRio_plasma + KpHSA*HSA).
-    fucel_lung <- 1 / (1 + (logp * 0.003 + (0.3 * logp + 0.7) * 0.009) / krio_plasma + 0.212 * hsa)
-    fucel_adipose <- 1 / (1 + (logp * 0.79 + (0.3 * logp + 0.7) * 0.002) / krio_plasma + 0.021 * hsa)
-    fucel_bone <- 1 / (1 + (logp * 0.074 + (0.3 * logp + 0.7) * 0.0011) / krio_plasma + 0.1 * hsa)
-    fucel_brain <- 1 / (1 + (logp * 0.051 + (0.3 * logp + 0.7) * 0.0565) / krio_plasma + 0.048 * hsa)
-    fucel_gonads <- 1 / (1 + (logp * 0.007 + (0.3 * logp + 0.7) * 0.0077) / krio_plasma + 0.048 * hsa)
-    fucel_heart <- 1 / (1 + (logp * 0.015 + (0.3 * logp + 0.7) * 0.0166) / krio_plasma + 0.157 * hsa)
-    fucel_kidney <- 1 / (1 + (logp * 0.0207 + (0.3 * logp + 0.7) * 0.0162) / krio_plasma + 0.13 * hsa)
-    fucel_muscle <- 1 / (1 + (logp * 0.0238 + (0.3 * logp + 0.7) * 0.0072) / krio_plasma + 0.025 * hsa)
-    fucel_skin <- 1 / (1 + (logp * 0.0248 + (0.3 * logp + 0.7) * 0.0111) / krio_plasma + 0.277 * hsa)
-    fucel_thymus <- 1 / (1 + (logp * 0.017 + (0.3 * logp + 0.7) * 0.0092) / krio_plasma + 0.075 * hsa)
-    fucel_gut <- 1 / (1 + (logp * 0.0487 + (0.3 * logp + 0.7) * 0.0163) / krio_plasma + 0.158 * hsa)
-    fucel_spleen <- 1 / (1 + (logp * 0.0201 + (0.3 * logp + 0.7) * 0.0198) / krio_plasma + 0.097 * hsa)
-    fucel_pancreas <- 1 / (1 + (logp * 0.041 + (0.3 * logp + 0.7) * 0.0093) / krio_plasma + 0.06 * hsa)
-    fucel_liver <- 1 / (1 + (logp * 0.0348 + (0.3 * logp + 0.7) * 0.0252) / krio_plasma + 0.086 * hsa)
-    fucel_lnode <- 1 / (1 + (logp * 0.0201 + (0.3 * logp + 0.7) * 0.0198) / krio_plasma + 0.097 * hsa)
-    fucel_other <- 1 / (1 + (logp * fnl_other + (0.3 * logp + 0.7) * fnp_other) / krio_plasma + kphsa_other * hsa)
+    fu_lung_intracellular <- 1 / (1 + (logp * 0.003 + (0.3 * logp + 0.7) * 0.009) / krio_plasma + 0.212 * hsa)
+    fu_adipose_intracellular <- 1 / (1 + (logp * 0.79 + (0.3 * logp + 0.7) * 0.002) / krio_plasma + 0.021 * hsa)
+    fu_bone_intracellular <- 1 / (1 + (logp * 0.074 + (0.3 * logp + 0.7) * 0.0011) / krio_plasma + 0.1 * hsa)
+    fu_brain_intracellular <- 1 / (1 + (logp * 0.051 + (0.3 * logp + 0.7) * 0.0565) / krio_plasma + 0.048 * hsa)
+    fu_gonads_intracellular <- 1 / (1 + (logp * 0.007 + (0.3 * logp + 0.7) * 0.0077) / krio_plasma + 0.048 * hsa)
+    fu_heart_intracellular <- 1 / (1 + (logp * 0.015 + (0.3 * logp + 0.7) * 0.0166) / krio_plasma + 0.157 * hsa)
+    fu_kidney_intracellular <- 1 / (1 + (logp * 0.0207 + (0.3 * logp + 0.7) * 0.0162) / krio_plasma + 0.13 * hsa)
+    fu_muscle_intracellular <- 1 / (1 + (logp * 0.0238 + (0.3 * logp + 0.7) * 0.0072) / krio_plasma + 0.025 * hsa)
+    fu_skin_intracellular <- 1 / (1 + (logp * 0.0248 + (0.3 * logp + 0.7) * 0.0111) / krio_plasma + 0.277 * hsa)
+    fu_thymus_intracellular <- 1 / (1 + (logp * 0.017 + (0.3 * logp + 0.7) * 0.0092) / krio_plasma + 0.075 * hsa)
+    fu_gut_intracellular <- 1 / (1 + (logp * 0.0487 + (0.3 * logp + 0.7) * 0.0163) / krio_plasma + 0.158 * hsa)
+    fu_spleen_intracellular <- 1 / (1 + (logp * 0.0201 + (0.3 * logp + 0.7) * 0.0198) / krio_plasma + 0.097 * hsa)
+    fu_pancreas_intracellular <- 1 / (1 + (logp * 0.041 + (0.3 * logp + 0.7) * 0.0093) / krio_plasma + 0.06 * hsa)
+    fu_liver_intracellular <- 1 / (1 + (logp * 0.0348 + (0.3 * logp + 0.7) * 0.0252) / krio_plasma + 0.086 * hsa)
+    fu_lymph_node_intracellular <- 1 / (1 + (logp * 0.0201 + (0.3 * logp + 0.7) * 0.0198) / krio_plasma + 0.097 * hsa)
+    fu_other_intracellular <- 1 / (1 + (logp * fnl_other + (0.3 * logp + 0.7) * fnp_other) / krio_plasma + kphsa_other * hsa)
 
     # Membrane clearance CLin = CLout = ((Qorg - Lorg)/Kpu)/fup (L/h).
-    clin_lung <- (ql_lung / kpu_lung) / fup
-    clin_adipose <- (ql_adipose / kpu_adipose) / fup
-    clin_bone <- (ql_bone / kpu_bone) / fup
-    clin_brain <- (ql_brain / kpu_brain) / fup
-    clin_gonads <- (ql_gonads / kpu_gonads) / fup
-    clin_heart <- (ql_heart / kpu_heart) / fup
-    clin_kidney <- (ql_kidney / kpu_kidney) / fup
-    clin_muscle <- (ql_muscle / kpu_muscle) / fup
-    clin_skin <- (ql_skin / kpu_skin) / fup
-    clin_thymus <- (ql_thymus / kpu_thymus) / fup
-    clin_gut <- (ql_gut / kpu_gut) / fup
-    clin_spleen <- (ql_spleen / kpu_spleen) / fup
-    clin_pancreas <- (ql_pancreas / kpu_pancreas) / fup
-    clin_liver <- (ql_liver / kpu_liver) / fup
-    clin_lnode <- (q_lnode / kpu_lnode) / fup
-    clin_other <- (ql_other / kpu_other) / fup
+    clin_lung <- (ql_lung / kpu_lung) / fu_plasma
+    clin_adipose <- (ql_adipose / kpu_adipose) / fu_plasma
+    clin_bone <- (ql_bone / kpu_bone) / fu_plasma
+    clin_brain <- (ql_brain / kpu_brain) / fu_plasma
+    clin_gonads <- (ql_gonads / kpu_gonads) / fu_plasma
+    clin_heart <- (ql_heart / kpu_heart) / fu_plasma
+    clin_kidney <- (ql_kidney / kpu_kidney) / fu_plasma
+    clin_muscle <- (ql_muscle / kpu_muscle) / fu_plasma
+    clin_skin <- (ql_skin / kpu_skin) / fu_plasma
+    clin_thymus <- (ql_thymus / kpu_thymus) / fu_plasma
+    clin_gut <- (ql_gut / kpu_gut) / fu_plasma
+    clin_spleen <- (ql_spleen / kpu_spleen) / fu_plasma
+    clin_pancreas <- (ql_pancreas / kpu_pancreas) / fu_plasma
+    clin_liver <- (ql_liver / kpu_liver) / fu_plasma
+    clin_lnode <- (q_lnode / kpu_lnode) / fu_plasma
+    clin_other <- (ql_other / kpu_other) / fu_plasma
 
     # Influx scalar Jtis = JinScalarAll*JinScalar (liver 2, others 1), and
     # vascular-to-interstitial scalar Fint = FinScalarAll*FinScalar with
@@ -906,7 +908,7 @@ Stader_2021_bictegravir_pbpk <- function() {
     # Renal clearance on the kidney vascular (blood) concentration, scaled
     # by GFR relative to 130 (men) or 120 (women) mL/min and by fup/fu.
     cl_renal <- exp(lcl_renal)
-    cl_r <- cl_renal * (gfr / (130 - 10 * SEXF)) * (fup / fu)
+    cl_r <- cl_renal * (gfr / (130 - 10 * SEXF)) * (fu_plasma / fu)
 
     # ====================================================================
     # 13. Concentrations (mg/L). Vascular states hold blood concentrations
@@ -973,69 +975,69 @@ Stader_2021_bictegravir_pbpk <- function() {
     # ====================================================================
     d/dt(lung_vas) <- q_lung * c_venous - ql_lung * cv_lung - p_lung * cv_lung / bpr + (p_lung - l_lung) * ce_lung
     d/dt(lung_ew) <- p_lung * cv_lung / bpr - (p_lung - l_lung) * ce_lung - l_lung * ce_lung -
-      clin_lung * jin_all * ce_lung * fuint_lung + clin_lung * ci_lung * fucel_lung
-    d/dt(lung_iw) <- clin_lung * jin_all * ce_lung * fuint_lung - clin_lung * ci_lung * fucel_lung
+      clin_lung * jin_all * ce_lung * fu_lung_interstitial + clin_lung * ci_lung * fu_lung_intracellular
+    d/dt(lung_iw) <- clin_lung * jin_all * ce_lung * fu_lung_interstitial - clin_lung * ci_lung * fu_lung_intracellular
 
     d/dt(adipose_vas) <- q_adipose * c_arterial - ql_adipose * cv_adipose - p_adipose * cv_adipose / bpr + (p_adipose - l_adipose) * ce_adipose
     d/dt(adipose_ew) <- p_adipose * cv_adipose / bpr - (p_adipose - l_adipose) * ce_adipose - l_adipose * ce_adipose -
-      clin_adipose * jin_all * ce_adipose * fuint_adipose + clin_adipose * ci_adipose * fucel_adipose
-    d/dt(adipose_iw) <- clin_adipose * jin_all * ce_adipose * fuint_adipose - clin_adipose * ci_adipose * fucel_adipose
+      clin_adipose * jin_all * ce_adipose * fu_adipose_interstitial + clin_adipose * ci_adipose * fu_adipose_intracellular
+    d/dt(adipose_iw) <- clin_adipose * jin_all * ce_adipose * fu_adipose_interstitial - clin_adipose * ci_adipose * fu_adipose_intracellular
 
     d/dt(bone_vas) <- q_bone * c_arterial - ql_bone * cv_bone - p_bone * cv_bone / bpr + (p_bone - l_bone) * ce_bone
     d/dt(bone_ew) <- p_bone * cv_bone / bpr - (p_bone - l_bone) * ce_bone - l_bone * ce_bone -
-      clin_bone * jin_all * ce_bone * fuint_bone + clin_bone * ci_bone * fucel_bone
-    d/dt(bone_iw) <- clin_bone * jin_all * ce_bone * fuint_bone - clin_bone * ci_bone * fucel_bone
+      clin_bone * jin_all * ce_bone * fu_bone_interstitial + clin_bone * ci_bone * fu_bone_intracellular
+    d/dt(bone_iw) <- clin_bone * jin_all * ce_bone * fu_bone_interstitial - clin_bone * ci_bone * fu_bone_intracellular
 
     d/dt(brain_vas) <- q_brain * c_arterial - ql_brain * cv_brain - p_brain * cv_brain / bpr + (p_brain - l_brain) * ce_brain
     d/dt(brain_ew) <- p_brain * cv_brain / bpr - (p_brain - l_brain) * ce_brain - l_brain * ce_brain -
-      clin_brain * jin_all * ce_brain * fuint_brain + clin_brain * ci_brain * fucel_brain
-    d/dt(brain_iw) <- clin_brain * jin_all * ce_brain * fuint_brain - clin_brain * ci_brain * fucel_brain
+      clin_brain * jin_all * ce_brain * fu_brain_interstitial + clin_brain * ci_brain * fu_brain_intracellular
+    d/dt(brain_iw) <- clin_brain * jin_all * ce_brain * fu_brain_interstitial - clin_brain * ci_brain * fu_brain_intracellular
 
     d/dt(gonads_vas) <- q_gonads * c_arterial - ql_gonads * cv_gonads - p_gonads * cv_gonads / bpr + (p_gonads - l_gonads) * ce_gonads
     d/dt(gonads_ew) <- p_gonads * cv_gonads / bpr - (p_gonads - l_gonads) * ce_gonads - l_gonads * ce_gonads -
-      clin_gonads * jin_all * ce_gonads * fuint_gonads + clin_gonads * ci_gonads * fucel_gonads
-    d/dt(gonads_iw) <- clin_gonads * jin_all * ce_gonads * fuint_gonads - clin_gonads * ci_gonads * fucel_gonads
+      clin_gonads * jin_all * ce_gonads * fu_gonads_interstitial + clin_gonads * ci_gonads * fu_gonads_intracellular
+    d/dt(gonads_iw) <- clin_gonads * jin_all * ce_gonads * fu_gonads_interstitial - clin_gonads * ci_gonads * fu_gonads_intracellular
 
     d/dt(heart_vas) <- q_heart * c_arterial - ql_heart * cv_heart - p_heart * cv_heart / bpr + (p_heart - l_heart) * ce_heart
     d/dt(heart_ew) <- p_heart * cv_heart / bpr - (p_heart - l_heart) * ce_heart - l_heart * ce_heart -
-      clin_heart * jin_all * ce_heart * fuint_heart + clin_heart * ci_heart * fucel_heart
-    d/dt(heart_iw) <- clin_heart * jin_all * ce_heart * fuint_heart - clin_heart * ci_heart * fucel_heart
+      clin_heart * jin_all * ce_heart * fu_heart_interstitial + clin_heart * ci_heart * fu_heart_intracellular
+    d/dt(heart_iw) <- clin_heart * jin_all * ce_heart * fu_heart_interstitial - clin_heart * ci_heart * fu_heart_intracellular
 
     d/dt(kidney_vas) <- q_kidney * c_arterial - ql_kidney * cv_kidney - p_kidney * cv_kidney / bpr + (p_kidney - l_kidney) * ce_kidney - cl_r * cv_kidney
     d/dt(kidney_ew) <- p_kidney * cv_kidney / bpr - (p_kidney - l_kidney) * ce_kidney - l_kidney * ce_kidney -
-      clin_kidney * jin_all * ce_kidney * fuint_kidney + clin_kidney * ci_kidney * fucel_kidney
-    d/dt(kidney_iw) <- clin_kidney * jin_all * ce_kidney * fuint_kidney - clin_kidney * ci_kidney * fucel_kidney
+      clin_kidney * jin_all * ce_kidney * fu_kidney_interstitial + clin_kidney * ci_kidney * fu_kidney_intracellular
+    d/dt(kidney_iw) <- clin_kidney * jin_all * ce_kidney * fu_kidney_interstitial - clin_kidney * ci_kidney * fu_kidney_intracellular
 
     d/dt(muscle_vas) <- q_muscle * c_arterial - ql_muscle * cv_muscle - p_muscle * cv_muscle / bpr + (p_muscle - l_muscle) * ce_muscle
     d/dt(muscle_ew) <- p_muscle * cv_muscle / bpr - (p_muscle - l_muscle) * ce_muscle - l_muscle * ce_muscle -
-      clin_muscle * jin_all * ce_muscle * fuint_muscle + clin_muscle * ci_muscle * fucel_muscle
-    d/dt(muscle_iw) <- clin_muscle * jin_all * ce_muscle * fuint_muscle - clin_muscle * ci_muscle * fucel_muscle
+      clin_muscle * jin_all * ce_muscle * fu_muscle_interstitial + clin_muscle * ci_muscle * fu_muscle_intracellular
+    d/dt(muscle_iw) <- clin_muscle * jin_all * ce_muscle * fu_muscle_interstitial - clin_muscle * ci_muscle * fu_muscle_intracellular
 
     d/dt(skin_vas) <- q_skin * c_arterial - ql_skin * cv_skin - p_skin * cv_skin / bpr + (p_skin - l_skin) * ce_skin
     d/dt(skin_ew) <- p_skin * cv_skin / bpr - (p_skin - l_skin) * ce_skin - l_skin * ce_skin -
-      clin_skin * jin_all * ce_skin * fuint_skin + clin_skin * ci_skin * fucel_skin
-    d/dt(skin_iw) <- clin_skin * jin_all * ce_skin * fuint_skin - clin_skin * ci_skin * fucel_skin
+      clin_skin * jin_all * ce_skin * fu_skin_interstitial + clin_skin * ci_skin * fu_skin_intracellular
+    d/dt(skin_iw) <- clin_skin * jin_all * ce_skin * fu_skin_interstitial - clin_skin * ci_skin * fu_skin_intracellular
 
     d/dt(thymus_vas) <- q_thymus * c_arterial - ql_thymus * cv_thymus - p_thymus * cv_thymus / bpr + (p_thymus - l_thymus) * ce_thymus
     d/dt(thymus_ew) <- p_thymus * cv_thymus / bpr - (p_thymus - l_thymus) * ce_thymus - l_thymus * ce_thymus -
-      clin_thymus * jin_all * ce_thymus * fuint_thymus + clin_thymus * ci_thymus * fucel_thymus
-    d/dt(thymus_iw) <- clin_thymus * jin_all * ce_thymus * fuint_thymus - clin_thymus * ci_thymus * fucel_thymus
+      clin_thymus * jin_all * ce_thymus * fu_thymus_interstitial + clin_thymus * ci_thymus * fu_thymus_intracellular
+    d/dt(thymus_iw) <- clin_thymus * jin_all * ce_thymus * fu_thymus_interstitial - clin_thymus * ci_thymus * fu_thymus_intracellular
 
     # Gut tissue: vascular and interstitial only; the enterocytes of the four
     # CAT segments release drug into the gut interstitium (GUPermScalar = 1).
     d/dt(gut_vas) <- q_gut * c_arterial - ql_gut * cv_gut - p_gut * cv_gut / bpr + (p_gut - l_gut) * ce_gut
     d/dt(gut_ew) <- p_gut * cv_gut / bpr - (p_gut - l_gut) * ce_gut - l_gut * ce_gut +
-      clin_gut * fucel_gut * (cent_duodenum + cent_jejunum + cent_ileum + cent_colon)
+      clin_gut * fu_gut_intracellular * (cent_duodenum + cent_jejunum + cent_ileum + cent_colon)
 
     d/dt(spleen_vas) <- q_spleen * c_arterial - ql_spleen * cv_spleen - p_spleen * cv_spleen / bpr + (p_spleen - l_spleen) * ce_spleen
     d/dt(spleen_ew) <- p_spleen * cv_spleen / bpr - (p_spleen - l_spleen) * ce_spleen - l_spleen * ce_spleen -
-      clin_spleen * jin_all * ce_spleen * fuint_spleen + clin_spleen * ci_spleen * fucel_spleen
-    d/dt(spleen_iw) <- clin_spleen * jin_all * ce_spleen * fuint_spleen - clin_spleen * ci_spleen * fucel_spleen
+      clin_spleen * jin_all * ce_spleen * fu_spleen_interstitial + clin_spleen * ci_spleen * fu_spleen_intracellular
+    d/dt(spleen_iw) <- clin_spleen * jin_all * ce_spleen * fu_spleen_interstitial - clin_spleen * ci_spleen * fu_spleen_intracellular
 
     d/dt(pancreas_vas) <- q_pancreas * c_arterial - ql_pancreas * cv_pancreas - p_pancreas * fint_pancreas * cv_pancreas / bpr + (p_pancreas - l_pancreas) * ce_pancreas
     d/dt(pancreas_ew) <- p_pancreas * fint_pancreas * cv_pancreas / bpr - (p_pancreas - l_pancreas) * ce_pancreas - l_pancreas * ce_pancreas -
-      clin_pancreas * jin_all * ce_pancreas * fuint_pancreas + clin_pancreas * ci_pancreas * fucel_pancreas
-    d/dt(pancreas_iw) <- clin_pancreas * jin_all * ce_pancreas * fuint_pancreas - clin_pancreas * ci_pancreas * fucel_pancreas
+      clin_pancreas * jin_all * ce_pancreas * fu_pancreas_interstitial + clin_pancreas * ci_pancreas * fu_pancreas_intracellular
+    d/dt(pancreas_iw) <- clin_pancreas * jin_all * ce_pancreas * fu_pancreas_interstitial - clin_pancreas * ci_pancreas * fu_pancreas_intracellular
 
     # Liver: portal outflow of gut, spleen and pancreas plus hepatic-artery
     # and bypass flow; metabolism on the unbound intracellular concentration
@@ -1044,31 +1046,31 @@ Stader_2021_bictegravir_pbpk <- function() {
     d/dt(liver_vas) <- ql_gut * cv_gut + ql_spleen * cv_spleen + ql_pancreas * cv_pancreas + (q_ha + q_by) * c_arterial -
       ql_liver * cv_liver - p_liver * cv_liver / bpr + (p_liver - l_liver) * ce_liver
     d/dt(liver_ew) <- p_liver * cv_liver / bpr - (p_liver - l_liver) * ce_liver - l_liver * ce_liver -
-      clin_liver * jtis_liver * ce_liver * fuint_liver + clin_liver * ci_liver * fucel_liver
-    d/dt(liver_iw) <- clin_liver * jtis_liver * ce_liver * fuint_liver - clin_liver * ci_liver * fucel_liver -
-      clint_liver * ci_liver * fucel_liver
+      clin_liver * jtis_liver * ce_liver * fu_liver_interstitial + clin_liver * ci_liver * fu_liver_intracellular
+    d/dt(liver_iw) <- clin_liver * jtis_liver * ce_liver * fu_liver_interstitial - clin_liver * ci_liver * fu_liver_intracellular -
+      clint_liver * ci_liver * fu_liver_intracellular
 
     # Lymph node: collects every tissue's interstitial lymph and returns it
     # through its vascular space to venous blood.
-    d/dt(lnode_vas) <- q_lnode * c_arterial - q_lnode * cv_lnode + ltot * ce_lnode - ltot * cv_lnode
+    d/dt(lnode_vas) <- q_lnode * c_arterial - q_lnode * cv_lnode + l_total * ce_lnode - l_total * cv_lnode
     d/dt(lnode_ew) <- l_lung * ce_lung + l_adipose * ce_adipose + l_bone * ce_bone + l_brain * ce_brain +
       l_gonads * ce_gonads + l_heart * ce_heart + l_kidney * ce_kidney + l_muscle * ce_muscle +
       l_skin * ce_skin + l_thymus * ce_thymus + l_gut * ce_gut + l_spleen * ce_spleen +
-      l_pancreas * ce_pancreas + l_liver * ce_liver + l_other * ce_other - ltot * ce_lnode -
-      clin_lnode * jin_all * ce_lnode * fuint_lnode + clin_lnode * ci_lnode * fucel_lnode
-    d/dt(lnode_iw) <- clin_lnode * jin_all * ce_lnode * fuint_lnode - clin_lnode * ci_lnode * fucel_lnode
+      l_pancreas * ce_pancreas + l_liver * ce_liver + l_other * ce_other - l_total * ce_lnode -
+      clin_lnode * jin_all * ce_lnode * fu_lymph_node_interstitial + clin_lnode * ci_lnode * fu_lymph_node_intracellular
+    d/dt(lnode_iw) <- clin_lnode * jin_all * ce_lnode * fu_lymph_node_interstitial - clin_lnode * ci_lnode * fu_lymph_node_intracellular
 
     d/dt(other_vas) <- q_other * c_arterial - ql_other * cv_other - p_other * cv_other / bpr + (p_other - l_other) * ce_other
     d/dt(other_ew) <- p_other * cv_other / bpr - (p_other - l_other) * ce_other - l_other * ce_other -
-      clin_other * jin_all * ce_other * fuint_other + clin_other * ci_other * fucel_other
-    d/dt(other_iw) <- clin_other * jin_all * ce_other * fuint_other - clin_other * ci_other * fucel_other
+      clin_other * jin_all * ce_other * fu_other_interstitial + clin_other * ci_other * fu_other_intracellular
+    d/dt(other_iw) <- clin_other * jin_all * ce_other * fu_other_interstitial - clin_other * ci_other * fu_other_intracellular
 
     # Venous and arterial blood pools.
     d/dt(venous) <- ql_adipose * cv_adipose + ql_bone * cv_bone + ql_brain * cv_brain +
       ql_gonads * cv_gonads + ql_heart * cv_heart + ql_kidney * cv_kidney +
       ql_muscle * cv_muscle + ql_skin * cv_skin + ql_thymus * cv_thymus +
       ql_liver * cv_liver + q_lnode * cv_lnode + ql_other * cv_other +
-      ltot * cv_lnode - q_lung * c_venous
+      l_total * cv_lnode - q_lung * c_venous
     d/dt(arterial) <- ql_lung * cv_lung - (q_adipose + q_bone + q_brain + q_gonads + q_heart +
       q_kidney + q_muscle + q_skin + q_thymus + q_gut + q_spleen + q_pancreas +
       q_ha + q_by + q_lnode + q_other) * c_arterial
@@ -1085,13 +1087,13 @@ Stader_2021_bictegravir_pbpk <- function() {
     d/dt(jejunum_uptake) <- clab_jejunum * jejunum / vflu_jejunum - kperup * jejunum_uptake
     d/dt(ileum_uptake) <- clab_ileum * ileum / vflu_ileum - kperup * ileum_uptake
     d/dt(colon_uptake) <- clab_colon * colon / vflu_colon - kperup * colon_uptake
-    d/dt(duodenum_enterocyte) <- kperup * duodenum_uptake - clin_gut * cent_duodenum * fucel_gut -
-      clmet_duodenum * cent_duodenum * fucel_gut
-    d/dt(jejunum_enterocyte) <- kperup * jejunum_uptake - clin_gut * cent_jejunum * fucel_gut -
-      clmet_jejunum * cent_jejunum * fucel_gut
-    d/dt(ileum_enterocyte) <- kperup * ileum_uptake - clin_gut * cent_ileum * fucel_gut -
-      clmet_ileum * cent_ileum * fucel_gut
-    d/dt(colon_enterocyte) <- kperup * colon_uptake - clin_gut * cent_colon * fucel_gut
+    d/dt(duodenum_enterocyte) <- kperup * duodenum_uptake - clin_gut * cent_duodenum * fu_gut_intracellular -
+      clmet_duodenum * cent_duodenum * fu_gut_intracellular
+    d/dt(jejunum_enterocyte) <- kperup * jejunum_uptake - clin_gut * cent_jejunum * fu_gut_intracellular -
+      clmet_jejunum * cent_jejunum * fu_gut_intracellular
+    d/dt(ileum_enterocyte) <- kperup * ileum_uptake - clin_gut * cent_ileum * fu_gut_intracellular -
+      clmet_ileum * cent_ileum * fu_gut_intracellular
+    d/dt(colon_enterocyte) <- kperup * colon_uptake - clin_gut * cent_colon * fu_gut_intracellular
     d/dt(a_feces) <- colon / t_colon
 
     # Reported plasma concentration (ng/mL): PBPK_ExtractConcentration.m

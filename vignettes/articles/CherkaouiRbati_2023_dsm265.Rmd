@@ -65,7 +65,7 @@ files (supplement, Step 1-5 projects). The table below collects the key origins.
 | `ld1` (Tk,0)         | 2.85 h | Table 2 |
 | `ltlag` (Tlag,1)     | 0.147 h | Table 2 |
 | `lfrel` (F)          | 1 (fixed) | Table 2 |
-| `e_dose_frel`        | -0.102 | Table 2 (beta_F,Dose; transform log(dose/400)) |
+| `cov_dose_frel`        | -0.102 | Table 2 (beta_F,Dose; transform log(dose/400)) |
 | `lkgrow_liver` (GR_L) | 0.0716 1/h (fixed) | Table 3 |
 | `lkgrow_blood` (GR_B) | 0.0624 1/h (fixed) | Table 3 / Table S2 |
 | `lemax_liver`/`lemax_blood` (Emax) | 0.205 1/h (fixed) | Table 3 / Table S1 |
@@ -73,11 +73,11 @@ files (supplement, Step 1-5 projects). The table below collects the key origins.
 | `lec50_blood` (EC50,B) | 1.25 ug/mL (fixed) | Table 3 / Table S1 |
 | `lhill_liver`/`lhill_blood` (h) | 10 (fixed) | Table 3 / Table S1 |
 | `lkin` (k_in)        | 0.0771 1/h (fixed) | Table 3 / Table S1 |
-| `lklb` (k_LB)        | 6 1/h (fixed) | Table 3 |
-| `lt50` (T50)         | 144 h (fixed) | Table 3 |
-| `lsigtliver` (sigma_LB) | 0.1 h (fixed) | Table 3 |
-| `lfinc` (F_inc)      | 0.00119 (fixed) | Table 3 / Table S3 |
-| `lrhogr` / `lrhoec50` (correlation scalings) | 1 (fixed) | Table 3 (rho = 1) |
+| `lk_liver_blood` (k_LB)        | 6 1/h (fixed) | Table 3 |
+| `lt50_release_liver` (T50)         | 144 h (fixed) | Table 3 |
+| `lwidth_release_liver` (sigma_LB) | 0.1 h (fixed) | Table 3 |
+| `lf_invasion_sporozoite` (F_inc)      | 0.00119 (fixed) | Table 3 / Table S3 |
+| `lscale_kgrow` / `lscale_ec50` (correlation scalings) | 1 (fixed) | Table 3 (rho = 1) |
 | `propSd`             | 0.179 | Table 2 (proportional error) |
 | `addSd`              | 2.66 ln(p/mL) | Table 3 (additive error) |
 | `d/dt(parasite_liver)`, `d/dt(parasite_blood)` | n/a | Equations 1.1, 1.2 |
@@ -239,7 +239,7 @@ one_events <- dplyr::bind_rows(one_dose, one_spz, one_obs) |>
 
 one_mod <- mod |> rxode2::ini(
   etalcl = 0, etalvc = 0, etalvp = 0, etald1 = 0, etaltlag = 0,
-  etalfrel = 0, etalfinc = 0, etalrhogr = 0, etalrhoec50 = 0
+  etalfrel = 0, etalf_invasion_sporozoite = 0, etalscale_kgrow = 0, etalscale_ec50 = 0
 )
 one_sim <- rxode2::rxSolve(one_mod, events = one_events) |>
   as.data.frame()

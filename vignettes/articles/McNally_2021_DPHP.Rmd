@@ -68,7 +68,7 @@ the calibrated posterior medians of Table 4.
 | Fractions metabolised `FracMetabMOH`, `FracMetabcx` | Table 4 (posterior median) |
 | Bile/gut/urinary elimination rates `K1_DPHP_LIVER`, `K1_MPHP_LIVER`, `K1_DPHP_GUT`, `K1_MPHP_GUT`, `K1_MOH`, `K1_cx` | Table 4 (posterior median) |
 | Dose split `FracDOSEHep`, `FracDOSELymph`; absorption/gastric rates | Table 3 / MCSim defaults |
-| Enterohepatic bile-transit delay `tau` = 8 h | MCSim Dynamics (`CalcDelay(..., 8)`) |
+| Enterohepatic bile-transit delay `tlag_bile` = 8 h | MCSim Dynamics (`CalcDelay(..., 8)`) |
 | Additive residual SDs (`addSd`, `addSd_Cc_mphp`, `addSd_Rurine_ohmphp`, `addSd_Rurine_cxmphp`) | Table 4 (sigma_DPHP, sigma_MPHP, sigma_OH, sigma_cx) |
 
 # Virtual cohort
@@ -338,7 +338,7 @@ stopifnot(all(nca_wide$cmax > 0.02 & nca_wide$cmax < 1))
   (Figure 9) and by order-of-magnitude agreement of all four outputs.
 - **Tabulated but unused delay terms.** Table 3 lists `Lymphlag` and `Gutlag`
   (each 3.01 h), but the deposited MCSim code does not use them in its dynamics;
-  only the 8 h liver-to-gut bile-transit delay (`tau`) is active in the
+  only the 8 h liver-to-gut bile-transit delay (`tlag_bile`) is active in the
   enterohepatic recirculation. The maintainers follow the deposited code, which
   is what was fitted. One consequence is that the pronounced absorption lag of
   the published per-volunteer blood DPHP curves (which also used calibrated local

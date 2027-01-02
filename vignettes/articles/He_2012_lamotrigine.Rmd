@@ -77,15 +77,15 @@ equation (page 1419-1420) and Methods (page 1418).
 | `lka` (Ka)                   | fixed(log(1.0)) -> 1.0 1/h     | Methods page 1418: "the bioavailability (F) and absorption rate (Ka) were fixed at 1.0 and 1.0 1/h, respectively" |
 | `lcl` (CL/F at 27.87 kg)     | log(1.01) -> 1.01 L/h          | Table 3 final model: theta1 = 1.01 (RSE 4.48%) |
 | `lvc` (V/F at 27.87 kg)      | fixed(log(16.7)) -> 16.7 L     | Table 3 final model: theta6 = 16.7 (RSE "-"); Results page 1420: "16.7 was calculated by solving 45 = theta6 * (75/27.87)" |
-| `e_wt_cl`                    | 0.635                          | Table 3 final model: theta2 = 0.635 (RSE 7.91%) |
-| `e_wt_vc`                    | fixed(1.0)                     | Results page 1420: "It was intended to be a fixed allometric covariate model such as Vd(L) = 16.7 * (WT/27.87)" |
-| `e_conmed_vpa_cl`            | -0.753                         | Table 3 final model: theta3 = -0.753 (RSE 6.28%) |
-| `e_conmed_cbz_cl`            | +0.868                         | Table 3 final model: theta4 = +0.868 (RSE 5.76%) |
-| `e_conmed_pb_cl`             | +0.633                         | Table 3 final model: theta5 = +0.633 (RSE 13.1%) |
+| `cov_wt_cl`                    | 0.635                          | Table 3 final model: theta2 = 0.635 (RSE 7.91%) |
+| `cov_wt_vc`                    | fixed(1.0)                     | Results page 1420: "It was intended to be a fixed allometric covariate model such as Vd(L) = 16.7 * (WT/27.87)" |
+| `cov_conmed_vpa_cl`            | -0.753                         | Table 3 final model: theta3 = -0.753 (RSE 6.28%) |
+| `cov_conmed_cbz_cl`            | +0.868                         | Table 3 final model: theta4 = +0.868 (RSE 5.76%) |
+| `cov_conmed_pb_cl`             | +0.633                         | Table 3 final model: theta5 = +0.633 (RSE 13.1%) |
 | `etalcl` (variance)          | 0.067                          | Table 3 final model: omega^2 = 0.067 (RSE 25.0%); CV = 25.8% headline in Results paragraph 3 |
 | `propSd` (proportional)      | sqrt(0.045) = 0.2121           | Table 3 final model: sigma^2 = 0.045 (RSE 37.6%) |
-| Allometric model             | `(WT/27.87)^e_wt_cl` on CL/F   | Results paragraph 2 final regression equation |
-| Linear V allometry           | `(WT/27.87)^e_wt_vc` on V/F    | Results page 1420 Vd formula |
+| Allometric model             | `(WT/27.87)^cov_wt_cl` on CL/F   | Results paragraph 2 final regression equation |
+| Linear V allometry           | `(WT/27.87)^cov_wt_vc` on V/F    | Results page 1420 Vd formula |
 | AED effect on CL/F           | `exp(theta * indicator)` product across VPA / CBZ / PB | Results paragraph 2 final regression equation |
 | ODE `d/dt(depot)`            | `-ka * depot`                  | NONMEM ADVAN2 / TRANS2 (Methods page 1418) |
 | ODE `d/dt(central)`          | `ka * depot - kel * central`   | NONMEM ADVAN2 / TRANS2 (Methods page 1418) |
@@ -414,11 +414,11 @@ knitr::kable(
   of 45 L at 75 kg via the formula
   `16.7 = theta6 * (75/27.87)`. The packaged model encodes this with
   `lvc <- fixed(log(16.7))` and a linear allometric exponent
-  `e_wt_vc <- fixed(1.0)`.
+  `cov_wt_vc <- fixed(1.0)`.
 - **Allometric exponents.** The CL allometric exponent on TBW
-  (`e_wt_cl = 0.635`) was estimated, not held at the conventional
+  (`cov_wt_cl = 0.635`) was estimated, not held at the conventional
   Anderson-Holford 0.75 value. The Vd allometric exponent
-  (`e_wt_vc = 1.0`) was held fixed at the conventional linear value.
+  (`cov_wt_vc = 1.0`) was held fixed at the conventional linear value.
 - **Reference weight.** The model uses the mean total body weight of
   the PPK model group (27.87 kg, He 2012 Table 1) as the normalising
   weight for both CL and Vd. This is the same reference used in the

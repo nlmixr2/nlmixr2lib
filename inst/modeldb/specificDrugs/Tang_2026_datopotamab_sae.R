@@ -115,14 +115,14 @@ Tang_2026_datopotamab_sae <- function() {
     # check is in the ALB covariateData note.
     # ==================================================================
     logit_ref <- 1.361896; label("Logit of the event probability at zero DXd exposure and zero albumin for a White patient with lung cancer (unitless)") # Tang 2026 Table S4, Serious AE (Intercept): 1.361896 [0.155; 2.57]
-    e_cav_logit <- 1.382566; label("Log-odds of a serious TEAE per 1 ng/mL increase in DXd Cavg (unitless)") # Tang 2026 Table S4, Serious AE DXd Cavg: 1.382566 [0.974; 1.79]
+    cov_cav_logit <- 1.382566; label("Log-odds of a serious TEAE per 1 ng/mL increase in DXd Cavg (unitless)") # Tang 2026 Table S4, Serious AE DXd Cavg: 1.382566 [0.974; 1.79]
     alb_ref <- fixed(39); label("Median baseline albumin used to normalise ALB (g/L)") # Tang 2026 Results: 'relative to the median albumin level (39 g/L)'
-    e_alb_logit <- -2.94387; label("Log-odds shift per unit of median-normalised baseline albumin (unitless)") # Tang 2026 Table S4, Serious AE Baseline albumin: -2.94387 [-4.11; -1.78]
-    e_tumtp_breast_logit <- -0.86092; label("Log-odds shift for breast cancer vs lung cancer (unitless)") # Tang 2026 Table S4, Serious AE Breast Cancer: -0.86092 [-1.21; -0.516]
-    e_race_black_logit <- -0.2853; label("Log-odds shift for Black vs White race (unitless)") # Tang 2026 Table S4, Serious AE Race - Black: -0.2853 [-1.33; 0.757]
-    e_race_asian_logit <- -0.85655; label("Log-odds shift for Asian vs White race (unitless)") # Tang 2026 Table S4, Serious AE Race - Asian: -0.85655 [-1.19; -0.521]
-    e_race_other_logit <- -0.59128; label("Log-odds shift for multiple or other race vs White (unitless)") # Tang 2026 Table S4, Serious AE Race - Multiple or Other: -0.59128 [-1.16; -0.0191]
-    e_race_missing_logit <- 0.039894; label("Log-odds shift for unknown or unreported race vs White (unitless)") # Tang 2026 Table S4, Serious AE Race - Unknown or Unreported: 0.039894 [-0.777; 0.857]
+    cov_alb_logit <- -2.94387; label("Log-odds shift per unit of median-normalised baseline albumin (unitless)") # Tang 2026 Table S4, Serious AE Baseline albumin: -2.94387 [-4.11; -1.78]
+    cov_tumtp_breast_logit <- -0.86092; label("Log-odds shift for breast cancer vs lung cancer (unitless)") # Tang 2026 Table S4, Serious AE Breast Cancer: -0.86092 [-1.21; -0.516]
+    cov_race_black_logit <- -0.2853; label("Log-odds shift for Black vs White race (unitless)") # Tang 2026 Table S4, Serious AE Race - Black: -0.2853 [-1.33; 0.757]
+    cov_race_asian_logit <- -0.85655; label("Log-odds shift for Asian vs White race (unitless)") # Tang 2026 Table S4, Serious AE Race - Asian: -0.85655 [-1.19; -0.521]
+    cov_race_other_logit <- -0.59128; label("Log-odds shift for multiple or other race vs White (unitless)") # Tang 2026 Table S4, Serious AE Race - Multiple or Other: -0.59128 [-1.16; -0.0191]
+    cov_race_missing_logit <- 0.039894; label("Log-odds shift for unknown or unreported race vs White (unitless)") # Tang 2026 Table S4, Serious AE Race - Unknown or Unreported: 0.039894 [-0.777; 0.857]
 
     addSd_prob_sae <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
@@ -134,13 +134,13 @@ Tang_2026_datopotamab_sae <- function() {
     # 1.361896 - 2.94387 = -1.582. The RACE_* indicators are mutually
     # exclusive; all zero selects White.
     logit_sae <- logit_ref +
-      e_cav_logit * CAV +
-      e_alb_logit * ALB / alb_ref +
-      e_tumtp_breast_logit * TUMTP_BREAST +
-      e_race_black_logit * RACE_BLACK +
-      e_race_asian_logit * RACE_ASIAN +
-      e_race_other_logit * RACE_OTHER +
-      e_race_missing_logit * RACE_MISSING
+      cov_cav_logit * CAV +
+      cov_alb_logit * ALB / alb_ref +
+      cov_tumtp_breast_logit * TUMTP_BREAST +
+      cov_race_black_logit * RACE_BLACK +
+      cov_race_asian_logit * RACE_ASIAN +
+      cov_race_other_logit * RACE_OTHER +
+      cov_race_missing_logit * RACE_MISSING
 
     prob_sae <- expit(logit_sae)
 

@@ -5,5 +5,15 @@ role: Chronological age at half-maximal maturation of clearance.
 example_models:
 - Cleary_2023_risdiplam.R
 - SchaedeliStark_2024_balovaptan.R
+- FDA_2014_levetiracetam.R
+former_names:
+- name: tm50_cl
+  now: age50_cl
+  models: 4
+  step: one-meaning
+- name: ag50_cl
+  now: age50_cl
+  models: 3
+  step: grandfathered-list
 gloss: canonical chronological age at half-maximal maturation of clearance
 section: Paper-named mechanistic parameters

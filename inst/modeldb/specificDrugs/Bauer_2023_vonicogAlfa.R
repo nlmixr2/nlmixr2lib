@@ -232,11 +232,11 @@ Bauer_2023_vonicogAlfa <- function() {
     # with a 75 kg reference. Shared exponents: one value on CL and Q,
     # one value on Vc and Vp.
     # -----------------------------------------------------------------
-    e_wt_cl_q  <- fixed(0.750); label("Allometric exponent of (WT/75) on CL and Q (unitless)")  # Bauer 2023 Table 4: WT effect on CL and Q = 0.750 (FIX)
-    e_wt_vc_vp <- fixed(1.00) ; label("Allometric exponent of (WT/75) on Vc and Vp (unitless)") # Bauer 2023 Table 4: WT effect on Vc and Vp = 1.00 (FIX)
+    cov_wt_cl_q  <- fixed(0.750); label("Allometric exponent of (WT/75) on CL and Q (unitless)")  # Bauer 2023 Table 4: WT effect on CL and Q = 0.750 (FIX)
+    cov_wt_vc_vp <- fixed(1.00) ; label("Allometric exponent of (WT/75) on Vc and Vp (unitless)") # Bauer 2023 Table 4: WT effect on Vc and Vp = 1.00 (FIX)
 
     # Hematocrit on Vc, estimated in the rVWF model.
-    e_hct_vc <- -0.334; label("Power exponent of (HCT/40) on Vc (unitless)")                    # Bauer 2023 Table 4: Hematocrit effect on Vc = -0.334, RSE 37.5 %
+    cov_hct_vc <- -0.334; label("Power exponent of (HCT/40) on Vc (unitless)")                    # Bauer 2023 Table 4: Hematocrit effect on Vc = -0.334, RSE 37.5 %
 
     # -----------------------------------------------------------------
     # FVIII:C indirect-response PD model (Bauer 2023 Table 4, rVWF
@@ -249,7 +249,7 @@ Bauer_2023_vonicogAlfa <- function() {
     limax  <- log(0.998); label("Maximum fractional inhibition of kout by VWF:RCo, Imax (unitless)") # Bauer 2023 Table 4: Imax = 0.998
     lec50  <- log(0.0658); label("VWF:RCo activity giving 50 % inhibition of kout, IC50 (IU/dL)")    # Bauer 2023 Table 4: IC50 = 0.0658 IU/dL
 
-    e_hct_rbase <- -0.571; label("Power exponent of (HCT/39) on baseline FVIII:C (unitless)")        # Bauer 2023 Table 4: Hematocrit effect on baseline FVIII = -0.571
+    cov_hct_rbase <- -0.571; label("Power exponent of (HCT/39) on baseline FVIII:C (unitless)")        # Bauer 2023 Table 4: Hematocrit effect on baseline FVIII = -0.571
 
     # -----------------------------------------------------------------
     # IIV -- exponential (log-normal multiplicative), P_i = TVP * exp(eta)
@@ -286,8 +286,8 @@ Bauer_2023_vonicogAlfa <- function() {
     hctRef    <- 40  # %, reference for the Vc covariate model
     hctRefBl  <- 39  # %, reference for the baseline FVIII:C covariate model
 
-    wtCl <- (WT / wtRef)^e_wt_cl_q
-    wtV  <- (WT / wtRef)^e_wt_vc_vp
+    wtCl <- (WT / wtRef)^cov_wt_cl_q
+    wtV  <- (WT / wtRef)^cov_wt_vc_vp
 
     # -----------------------------------------------------------------
     # 2. Individual VWF:RCo disposition parameters. IIV is supported on
@@ -297,7 +297,7 @@ Bauer_2023_vonicogAlfa <- function() {
     # -----------------------------------------------------------------
     cl <- exp(lcl + etalcl) * wtCl
     q  <- exp(lq)           * wtCl
-    vc <- exp(lvc + etalvc) * wtV * (HCT / hctRef)^e_hct_vc
+    vc <- exp(lvc + etalvc) * wtV * (HCT / hctRef)^cov_hct_vc
     vp <- exp(lvp)          * wtV
 
     # -----------------------------------------------------------------
@@ -328,7 +328,7 @@ Bauer_2023_vonicogAlfa <- function() {
     #    and kin follows from the steady-state condition
     #    kin = FVIII0 * kout.
     # -----------------------------------------------------------------
-    rbase <- exp(lrbase + etalrbase) * (HCT / hctRefBl)^e_hct_rbase
+    rbase <- exp(lrbase + etalrbase) * (HCT / hctRefBl)^cov_hct_rbase
     kout  <- exp(lkout)
     imax  <- exp(limax)
     ec50  <- exp(lec50 + etalec50)

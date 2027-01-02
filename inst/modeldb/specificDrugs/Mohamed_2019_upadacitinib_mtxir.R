@@ -31,14 +31,16 @@ Mohamed_2019_upadacitinib_mtxir <- function() {
   )
 
   paper_specific_parameters <- c(
-    "llambda01",
-    "llambda0d",
-    "llambda10",
-    "llambda12",
-    "llambda1d",
-    "llambda21",
-    "llambda23",
-    "llambda32"
+    "lk_noresp_acr20",
+    "lk_noresp_dropout",
+    "lk_acr20_noresp",
+    "lk_acr20_acr50",
+    "lk_acr20_dropout",
+    "lk_acr50_acr20",
+    "lk_acr50_acr70",
+    "lk_acr70_acr50",
+    "lk_acr50_dropout",
+    "lk_acr70_dropout"
   )
 
   compartmentData <- list(
@@ -148,33 +150,33 @@ Mohamed_2019_upadacitinib_mtxir <- function() {
     lvp <- log(64.3); label("Apparent peripheral volume Vp/F (L)") # Klunder 2017 Table 3: Vp/F = 64.3 L
     lq <- log(3.23); label("Apparent intercompartmental clearance Q/F (L/h)") # Klunder 2017 Table 3: Q/F = 3.23 L/h
     ltlag <- log(0.48); label("Absorption lag time (h)") # Klunder 2017 Table 3: ALAG1 = 0.48 h
-    e_sexf_cl <- log(0.86); label("Log ratio of CL/F, female vs male (unitless)") # Klunder 2017 Table 3: theta2 = 0.86
-    e_crcl_cl <- 0.32; label("Power exponent of CrCL on CL/F (unitless)") # Klunder 2017 Table 3: theta3 = 0.32
-    e_sexf_vc <- log(0.75); label("Log ratio of Vc/F, female vs male (unitless)") # Klunder 2017 Table 3: theta4 = 0.75
-    e_wt_vc <- 0.50; label("Power exponent of body weight on Vc/F (unitless)") # Klunder 2017 Table 3: theta5 = 0.50
+    cov_sexf_cl <- log(0.86); label("Log ratio of CL/F, female vs male (unitless)") # Klunder 2017 Table 3: theta2 = 0.86
+    cov_crcl_cl <- 0.32; label("Power exponent of CrCL on CL/F (unitless)") # Klunder 2017 Table 3: theta3 = 0.32
+    cov_sexf_vc <- log(0.75); label("Log ratio of Vc/F, female vs male (unitless)") # Klunder 2017 Table 3: theta4 = 0.75
+    cov_wt_vc <- 0.50; label("Power exponent of body weight on Vc/F (unitless)") # Klunder 2017 Table 3: theta5 = 0.50
 
     # ---- Markov transition rates (Mohamed 2019 Table S2, 1/day) --------------
     # The paper's K01 ... K3D. Named lambdaXY here because k12 is the PK
     # micro-constant; model() converts from 1/day to 1/h.
-    llambda01 <- log(0.0132); label("Rate no response -> ACR20, male, placebo (1/day)") # Table S2: K01 = 0.0132 1/day
-    llambda10 <- log(0.0550); label("Rate ACR20 -> no response, anti-CCP negative, DAS28-CRP 5.66 (1/day)") # Table S2: K10 = 0.0550 1/day
-    llambda12 <- log(0.0204); label("Rate ACR20 -> ACR50, placebo (1/day)") # Table S2: K12 = 0.0204 1/day
-    llambda21 <- log(0.0407); label("Rate ACR50 -> ACR20 (1/day)") # Table S2: K21 = 0.0407 1/day
-    llambda23 <- log(0.0234); label("Rate ACR50 -> ACR70, placebo (1/day)") # Table S2: K23 = 0.0234 1/day
-    llambda32 <- log(0.0240); label("Rate ACR70 -> ACR50 (1/day)") # Table S2: K32 = 0.0240 1/day
-    llambda0d <- log(0.00120); label("Rate no response -> dropout (1/day)") # Table S2: K0D = 0.00120 1/day
-    llambda1d <- log(0.000891); label("Rate ACR20 -> dropout (1/day)") # Table S2: K1D = 0.000891 1/day
-    llambda2d <- log(0.000617); label("Rate ACR50 -> dropout (1/day)") # Table S2: K2D = 0.000617 1/day
-    llambda3d <- log(0.000468); label("Rate ACR70 -> dropout (1/day)") # Table S2: K3D = 0.000468 1/day
+    lk_noresp_acr20 <- log(0.0132); label("Rate no response -> ACR20, male, placebo (1/day)") # Table S2: K01 = 0.0132 1/day
+    lk_acr20_noresp <- log(0.0550); label("Rate ACR20 -> no response, anti-CCP negative, DAS28-CRP 5.66 (1/day)") # Table S2: K10 = 0.0550 1/day
+    lk_acr20_acr50 <- log(0.0204); label("Rate ACR20 -> ACR50, placebo (1/day)") # Table S2: K12 = 0.0204 1/day
+    lk_acr50_acr20 <- log(0.0407); label("Rate ACR50 -> ACR20 (1/day)") # Table S2: K21 = 0.0407 1/day
+    lk_acr50_acr70 <- log(0.0234); label("Rate ACR50 -> ACR70, placebo (1/day)") # Table S2: K23 = 0.0234 1/day
+    lk_acr70_acr50 <- log(0.0240); label("Rate ACR70 -> ACR50 (1/day)") # Table S2: K32 = 0.0240 1/day
+    lk_noresp_dropout <- log(0.00120); label("Rate no response -> dropout (1/day)") # Table S2: K0D = 0.00120 1/day
+    lk_acr20_dropout <- log(0.000891); label("Rate ACR20 -> dropout (1/day)") # Table S2: K1D = 0.000891 1/day
+    lk_acr50_dropout <- log(0.000617); label("Rate ACR50 -> dropout (1/day)") # Table S2: K2D = 0.000617 1/day
+    lk_acr70_dropout <- log(0.000468); label("Rate ACR70 -> dropout (1/day)") # Table S2: K3D = 0.000468 1/day
 
     # ---- Drug effect on the upward transitions (Methods equation) -----------
     lemax <- log(1.19); label("Maximum fractional increase of K01, K12 and K23 (unitless)") # Table S2: Emax = 1.19
     lec50 <- log(2.97); label("Upadacitinib plasma concentration giving half of Emax (ng/mL)") # Table S2: EC50 = 2.97 ng/mL
 
     # ---- Placebo-rate covariate effects (Table S2) ---------------------------
-    e_das28_lambda10 <- -2.26; label("Power exponent of baseline DAS28-CRP on K10 (unitless)") # Table S2: 'Exponent for the Effect of Baseline DAS28-CRP on K10' = -2.26
-    e_sexf_lambda01 <- 1.7; label("Ratio of K01 in females relative to males (unitless)") # Table S2: 'Ratio of K01 in females relative to males' = 1.7
-    e_anticcp_lambda10 <- 0.394; label("Ratio of K10 in anti-CCP positive relative to negative (unitless)") # Table S2: 'Ratio of K10 in anti-CCP positive relative to negative status subject' = 0.394
+    cov_das28_k_acr20_noresp <- -2.26; label("Power exponent of baseline DAS28-CRP on K10 (unitless)") # Table S2: 'Exponent for the Effect of Baseline DAS28-CRP on K10' = -2.26
+    cov_sexf_k_noresp_acr20 <- 1.7; label("Ratio of K01 in females relative to males (unitless)") # Table S2: 'Ratio of K01 in females relative to males' = 1.7
+    cov_anticcp_k_acr20_noresp <- 0.394; label("Ratio of K10 in anti-CCP positive relative to negative (unitless)") # Table S2: 'Ratio of K10 in anti-CCP positive relative to negative status subject' = 0.394
 
     # ---- Between-subject variability: PK driver only -------------------------
     # Klunder 2017 Table 3 RA-cohort %ISV, variance = (%ISV/100)^2. The Markov
@@ -193,8 +195,8 @@ Mohamed_2019_upadacitinib_mtxir <- function() {
   model({
     # ---- PK driver (Klunder 2017) -------------------------------------------
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl + e_sexf_cl * SEXF + e_crcl_cl * log(CRCL / 107))
-    vc <- exp(lvc + etalvc + e_sexf_vc * SEXF + e_wt_vc * log(WT / 74))
+    cl <- exp(lcl + etalcl + cov_sexf_cl * SEXF + cov_crcl_cl * log(CRCL / 107))
+    vc <- exp(lvc + etalvc + cov_sexf_vc * SEXF + cov_wt_vc * log(WT / 74))
     vp <- exp(lvp)
     q <- exp(lq)
     kel <- cl / vc
@@ -213,28 +215,28 @@ Mohamed_2019_upadacitinib_mtxir <- function() {
     # Placebo covariates (Table S2): sex on K01, DAS28-CRP and anti-CCP on K10.
     drug <- 1 + exp(lemax) * Cc / (exp(lec50) + Cc)
 
-    lambda01 <- exp(llambda01) / 24 * e_sexf_lambda01^SEXF * drug
-    lambda10 <- exp(llambda10) / 24 * (SCORE_DAS28CRP / 5.66)^e_das28_lambda10 *
-      e_anticcp_lambda10^ANTICCP_POS
-    lambda12 <- exp(llambda12) / 24 * drug
-    lambda21 <- exp(llambda21) / 24
-    lambda23 <- exp(llambda23) / 24 * drug
-    lambda32 <- exp(llambda32) / 24
-    lambda0d <- exp(llambda0d) / 24
-    lambda1d <- exp(llambda1d) / 24
-    lambda2d <- exp(llambda2d) / 24
-    lambda3d <- exp(llambda3d) / 24
+    k_noresp_acr20 <- exp(lk_noresp_acr20) / 24 * cov_sexf_k_noresp_acr20^SEXF * drug
+    k_acr20_noresp <- exp(lk_acr20_noresp) / 24 * (SCORE_DAS28CRP / 5.66)^cov_das28_k_acr20_noresp *
+      cov_anticcp_k_acr20_noresp^ANTICCP_POS
+    k_acr20_acr50 <- exp(lk_acr20_acr50) / 24 * drug
+    k_acr50_acr20 <- exp(lk_acr50_acr20) / 24
+    k_acr50_acr70 <- exp(lk_acr50_acr70) / 24 * drug
+    k_acr70_acr50 <- exp(lk_acr70_acr50) / 24
+    k_noresp_dropout <- exp(lk_noresp_dropout) / 24
+    k_acr20_dropout <- exp(lk_acr20_dropout) / 24
+    k_acr50_dropout <- exp(lk_acr50_dropout) / 24
+    k_acr70_dropout <- exp(lk_acr70_dropout) / 24
 
     # ---- State-occupancy probabilities (Figure 1) --------------------------
     # Everyone starts as a non-responder; dropout is absorbing.
-    d/dt(s_noresp) <- -(lambda01 + lambda0d) * s_noresp + lambda10 * s_acr20
-    d/dt(s_acr20) <- lambda01 * s_noresp - (lambda10 + lambda12 + lambda1d) * s_acr20 +
-      lambda21 * s_acr50
-    d/dt(s_acr50) <- lambda12 * s_acr20 - (lambda21 + lambda23 + lambda2d) * s_acr50 +
-      lambda32 * s_acr70
-    d/dt(s_acr70) <- lambda23 * s_acr50 - (lambda32 + lambda3d) * s_acr70
-    d/dt(s_dropout) <- lambda0d * s_noresp + lambda1d * s_acr20 + lambda2d * s_acr50 +
-      lambda3d * s_acr70
+    d/dt(s_noresp) <- -(k_noresp_acr20 + k_noresp_dropout) * s_noresp + k_acr20_noresp * s_acr20
+    d/dt(s_acr20) <- k_noresp_acr20 * s_noresp - (k_acr20_noresp + k_acr20_acr50 + k_acr20_dropout) * s_acr20 +
+      k_acr50_acr20 * s_acr50
+    d/dt(s_acr50) <- k_acr20_acr50 * s_acr20 - (k_acr50_acr20 + k_acr50_acr70 + k_acr50_dropout) * s_acr50 +
+      k_acr70_acr50 * s_acr70
+    d/dt(s_acr70) <- k_acr50_acr70 * s_acr50 - (k_acr70_acr50 + k_acr70_dropout) * s_acr70
+    d/dt(s_dropout) <- k_noresp_dropout * s_noresp + k_acr20_dropout * s_acr20 + k_acr50_dropout * s_acr50 +
+      k_acr70_dropout * s_acr70
     s_noresp(0) <- 1
 
     # Responder probabilities with dropouts counted as non-responders (NRI):

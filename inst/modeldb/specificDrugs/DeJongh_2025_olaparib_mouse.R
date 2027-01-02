@@ -145,6 +145,8 @@ DeJongh_2025_olaparib_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lcmd50")
+
   ini({
     # ------------------------------------------------------------------
     # Structural PK -- DeJongh 2025 Table 2, cross-checked against the

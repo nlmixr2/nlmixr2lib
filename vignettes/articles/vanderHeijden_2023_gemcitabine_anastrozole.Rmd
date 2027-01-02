@@ -1,0 +1,821 @@
+---
+title: "Gemcitabine and anastrozole microdose extrapolation (van der Heijden 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gemcitabine and anastrozole microdose extrapolation (van der Heijden 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+PKNCA::PKNCA.options(progress = FALSE)
+```
+
+# Model and source
+
+van der Heijden et al. (2023) evaluated a naive pooled data (NPD) modeling
+approach to extrapolate Phase 0 microdose pharmacokinetics to therapeutic
+dosing regimens for two drugs studied in separate clinical cohorts:
+
+* **Gemcitabine + 2',2'-difluorodeoxyuridine (dFdU)** (intravenous):
+  `vanderHeijden_2023_gemcitabine`
+  * Citation: `r rxode2::rxode(readModelDb("vanderHeijden_2023_gemcitabine"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("vanderHeijden_2023_gemcitabine"))$description`
+* **Anastrozole** (oral):
+  `vanderHeijden_2023_anastrozole`
+  * Description: `r rxode2::rxode(readModelDb("vanderHeijden_2023_anastrozole"))$description`
+* Article: [Clin Transl Sci. 2023;16(2):258-268](https://doi.org/10.1111/cts.13446)
+* Open-access full text and supplements: [PMC9926085](https://pmc.ncbi.nlm.nih.gov/articles/PMC9926085/)
+
+Because the paper fitted two independent NPD models to two separate drugs and
+subject populations, the library packages them as two self-contained model
+files (`vanderHeijden_2023_gemcitabine` and `vanderHeijden_2023_anastrozole`)
+documented together in this article.
+
+# Population
+
+Baseline demographics are summarized in Supplemental Table S1 and Methods
+("Study design, subjects, and data") of van der Heijden et al. (2023):
+
+* **Gemcitabine Phase 0 microdose study (NTR6183)**: Conducted at the Antoni
+  van Leeuwenhoek Hospital (The Netherlands) in adult patients (>18 years)
+  with solid tumors and an indication for standard-of-care gemcitabine. Ten
+  patients were enrolled; 1 patient was excluded due to a 1 mg dosing error
+  (instead of 100 ug), leaving **9 patients** (5 male, 4 female; median age
+  66 years, range 48-73 years) contributing 99 gemcitabine plasma
+  concentrations. One additional patient was excluded from the dFdU fit due to
+  CWRES outside +/-4, leaving **8 patients** contributing 88 dFdU plasma
+  concentrations (7 observations, 7.1%, below the limit of detection).
+  Patients received a 100 ug microdose and a 1250 mg/m^2 therapeutic dose
+  within a 24-h interval, each as a 30-min intravenous infusion, with blood
+  sampling at 0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 4, and 8 h.
+* **Anastrozole microdose study (model development)**: Digitized via Plot
+  Digitizer v2.6.8 from a published study in **6 healthy Japanese men** (mean
+  age 30.2 +/- 8.3 years) receiving a single 1.98 ug oral dose of anastrozole
+  co-administered with cetrozole and TDM-322, contributing 66 plasma
+  concentrations over 0-72 h (LC-MS/MS LLOQ 0.2 pg/mL).
+* **Anastrozole clinical dose-finding study (therapeutic comparator)**:
+  Digitized mean (+/- SD) plasma concentrations from **6 postmenopausal women
+  with advanced breast cancer** (mean age 64.2 +/- 6.0 years) receiving a
+  single 1 mg oral dose of anastrozole, sampled over 0-100 h (gas
+  chromatography).
+
+The same metadata are available programmatically via
+`readModelDb("vanderHeijden_2023_gemcitabine")()$population` and
+`readModelDb("vanderHeijden_2023_anastrozole")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/vanderHeijden_2023_gemcitabine.R` and
+`inst/modeldb/specificDrugs/vanderHeijden_2023_anastrozole.R`. The table below
+collects all parameters and structural equations from van der Heijden et al.
+(2023).
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| Gemcitabine + dFdU | `lvc` (`Vc,dFdC`) | `log(32.4)` L (95% CI 26.3-39.5) | Table 1, Fixed effects |
+| Gemcitabine + dFdU | `lvp` (`Vp,dFdC`) | `log(128)` L (95% CI 67.7-218) | Table 1, Fixed effects |
+| Gemcitabine + dFdU | `lq` (`QdFdC`) | `log(0.294)` L/min (95% CI 0.202-0.422) | Table 1, Fixed effects |
+| Gemcitabine + dFdU | `lcl` (`Cltrans`) | `log(2.87)` L/min (95% CI 2.42-3.38) | Table 1, Fixed effects; Methods (full conversion to dFdU) |
+| Gemcitabine + dFdU | `lvc_dfdu` (`Vc,dFdU`) | `log(38.1)` L (95% CI 33.7-43.3) | Table 1, Fixed effects |
+| Gemcitabine + dFdU | `lcl_dfdu` (`CldFdU`) | `log(0.0307)` L/min (95% CI 0.0113-0.0499) | Table 1, Fixed effects |
+| Gemcitabine + dFdU | `propSd` | `0.569` (95% CI 0.481-0.715) | Table 1 (SD, verified vs Fig 1b CWRES) |
+| Gemcitabine + dFdU | `addSd` | `fixed(0.00125)` ug/L | Table 1 footnote a (fixed SD, verified vs Fig S1 inset) |
+| Gemcitabine + dFdU | `propSd_dfdu` | `0.461` (95% CI 0.394-0.573) | Table 1 (SD, verified vs Fig 2b CWRES) |
+| Gemcitabine + dFdU | `addSd_dfdu` | `fixed(0.25)` ug/L | Table 1 footnote a (fixed SD = half of 0.5 ug/L LLOQ; Fig 2b CWRES) |
+| Gemcitabine + dFdU | `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(central_dfdu)` | 2-cmt parent -> 1-cmt metabolite | Methods & Results ("Gemcitabine and dFdU model") |
+| Gemcitabine + dFdU | `Cc`, `Cc_dfdu` error equations | Combined additive + proportional | Equations 1-2, Methods |
+| Anastrozole | `lvc` (`Vc`) | `log(4.52)` L (95% CI 0.43-9.62) | Table 2, Fixed effects |
+| Anastrozole | `lvp` (`Vp`) | `log(79.5)` L (95% CI 71.6-87.1) | Table 2, Fixed effects |
+| Anastrozole | `lcl` (`Cl`) | `log(1.57)` L/h (95% CI 1.44-1.72) | Table 2, Fixed effects |
+| Anastrozole | `lq` (`Q`) | `log(139)` L/h (95% CI 109-177) | Table 2, Fixed effects |
+| Anastrozole | `lfcentral` (`F`) | `fixed(log(1))` | Table 2 footnote a (fixed) |
+| Anastrozole | `ld1` (`D2`) | `fixed(log(1))` h | Table 2 footnote a (fixed; zero-order into central) |
+| Anastrozole | `propSd` | `0.2069` (`sqrt(0.0428)`) | Table 2 (`sigma^2 = 0.0428`, 95% CI 0.0309-0.0633; Fig 3b CWRES) |
+| Anastrozole | `d/dt(central)`, `d/dt(peripheral1)`, `dur(central)` | 2-cmt with zero-order input into central | Methods & Results ("Anastrozole model", ADVAN4 TRANS4) |
+| Anastrozole | `Cc` error equation | Proportional (`sigma^2_add = 0` omitted) | Equation 1, Table 2 & Results |
+
+# Virtual cohort
+
+Original individual patient observations are not publicly available. Both
+models are naive pooled data (NPD) models without covariates or
+between-subject variability: every virtual participant in a dosing arm shares
+the same structural concentration-time trajectory (`Cc`, `Cc_dfdu`), while
+simulated observations (`sim`) draw independently from the residual-error
+model. For VPC replication we simulate `n = 200` virtual replicates per
+microdose arm; for deterministic extrapolation (Figure 4) and PKNCA we solve
+a dense time grid on one typical participant per dosing regimen.
+
+Because individual body surface areas (BSAs) were not tabulated in
+Supplemental Table S1, therapeutic gemcitabine dosing (`1250 mg/m^2`) is
+evaluated for a typical adult BSA of `1.8 m^2` (`2250 mg = 2.25e6 ug` over a
+30-min IV infusion).
+
+```{r cohort}
+set.seed(202302)
+
+# Sampling grids (min for gemcitabine/dFdU; h for anastrozole)
+gem_obs_vpc <- c(0, 15, 30, 45, 60, 75, 90, 105, 120, 240, 480)
+gem_obs_dense <- sort(unique(c(
+  seq(0, 60, by = 2),
+  seq(65, 180, by = 5),
+  seq(200, 600, by = 20),
+  seq(660, 4320, by = 60)
+)))
+
+ana_obs_vpc <- c(0, 0.5, 1, 2, 4, 6, 10, 24, 48, 72)
+ana_obs_dense <- sort(unique(c(
+  seq(0, 4, by = 0.25),
+  seq(5, 24, by = 1),
+  seq(28, 100, by = 4),
+  seq(108, 240, by = 12)
+)))
+
+make_gem_cohort <- function(n, amt_ug, obs_times, treatment_label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = amt_ug,
+    dur = 30,
+    evid = 1L,
+    cmt = "central",
+    dvid = NA_integer_,
+    treatment = treatment_label
+  )
+  obs_parent <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      dur = 0,
+      evid = 0L,
+      cmt = "central",
+      dvid = 1L,
+      treatment = treatment_label
+    )
+  obs_metab <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      dur = 0,
+      evid = 0L,
+      cmt = "central_dfdu",
+      dvid = 2L,
+      treatment = treatment_label
+    )
+  dplyr::bind_rows(doses, obs_parent, obs_metab) |>
+    dplyr::arrange(id, time, dplyr::desc(evid), dvid)
+}
+
+make_ana_cohort <- function(n, amt_ug, obs_times, treatment_label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = amt_ug,
+    rate = -2,
+    evid = 1L,
+    cmt = "central",
+    treatment = treatment_label
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      rate = 0,
+      evid = 0L,
+      cmt = "central",
+      treatment = treatment_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Deterministic dense event tables (microdose + therapeutic)
+ev_gem_det <- dplyr::bind_rows(
+  make_gem_cohort(1L, 100, gem_obs_dense, "100 ug microdose", id_offset = 0L),
+  make_gem_cohort(1L, 2.25e6, gem_obs_dense, "1250 mg/m2 therapeutic", id_offset = 1L)
+)
+stopifnot(!anyDuplicated(ev_gem_det[, c("id", "time", "evid", "dvid")]))
+
+ev_ana_det <- dplyr::bind_rows(
+  make_ana_cohort(1L, 1.98, ana_obs_dense, "1.98 ug microdose", id_offset = 0L),
+  make_ana_cohort(1L, 1000, ana_obs_dense, "1 mg therapeutic", id_offset = 1L)
+)
+stopifnot(!anyDuplicated(ev_ana_det[, c("id", "time", "evid")]))
+
+# Stochastic microdose VPC cohorts (n = 200 replicates per drug, residual error only)
+n_vpc <- 200L
+ev_gem_vpc <- make_gem_cohort(n_vpc, 100, gem_obs_vpc, "100 ug microdose", id_offset = 0L)
+ev_ana_vpc <- make_ana_cohort(n_vpc, 1.98, ana_obs_vpc, "1.98 ug microdose", id_offset = 0L)
+```
+
+# Simulation
+
+```{r simulate}
+mod_gem <- readModelDb("vanderHeijden_2023_gemcitabine")
+mod_ana <- readModelDb("vanderHeijden_2023_anastrozole")
+
+# Tight ODE tolerances for deterministic structural profiles & PKNCA
+sim_gem_det <- rxode2::rxSolve(
+  mod_gem,
+  events = ev_gem_det,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_ana_det <- rxode2::rxSolve(
+  mod_ana,
+  events = ev_ana_det,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_gem_det$Cc),
+  !anyNA(sim_gem_det$Cc_dfdu),
+  all(sim_gem_det$Cc >= -1e-6 * max(sim_gem_det$Cc)),
+  all(sim_gem_det$Cc_dfdu >= -1e-6 * max(sim_gem_det$Cc_dfdu)),
+  !anyNA(sim_ana_det$Cc),
+  all(sim_ana_det$Cc >= -1e-6 * max(sim_ana_det$Cc))
+)
+
+# Stochastic residual-error VPC solves (microdose)
+sim_gem_vpc <- rxode2::rxSolve(
+  mod_gem,
+  events = ev_gem_vpc,
+  keep = "treatment"
+) |>
+  as.data.frame()
+
+sim_ana_vpc <- rxode2::rxSolve(
+  mod_ana,
+  events = ev_ana_vpc,
+  keep = "treatment"
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_gem_vpc$sim),
+  !anyNA(sim_ana_vpc$sim)
+)
+```
+
+# Replicate published figures
+
+## Figure 4 -- Extrapolation of microdose models to therapeutic dosing
+
+Figure 4 of van der Heijden et al. (2023) compares the therapeutic plasma
+concentration profile extrapolated from each microdose NPD model (with a
+two-fold acceptance band around the geometric mean for gemcitabine/dFdU and
+the mean for anastrozole) against observed therapeutic concentrations. Because
+both models are linear NPD models without IIV, the model's structural
+concentration-time curve equals the noise-free extrapolated mean/geometric
+mean, and the two-fold band spans `[0.5 * pred, 2 * pred]`.
+
+```{r figure-4a}
+# Replicates Figure 4a of van der Heijden 2023: extrapolated therapeutic
+# gemcitabine (1250 mg/m^2 = 2250 mg for BSA 1.8 m^2, 30-min IV) over 0-10 h.
+gem_fig4a <- sim_gem_det |>
+  dplyr::filter(
+    treatment == "1250 mg/m2 therapeutic",
+    CMT == 4,
+    time >= 2,
+    time <= 600
+  ) |>
+  dplyr::mutate(
+    time_h = time / 60,
+    lo = 0.5 * Cc,
+    hi = 2.0 * Cc
+  )
+
+ggplot(gem_fig4a, aes(time_h, Cc)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey70", alpha = 0.6) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(5, 5e4)) +
+  labs(
+    x = "Time (hours)",
+    y = "Concentration (ug/L)",
+    title = "Figure 4a -- Extrapolated therapeutic gemcitabine (1250 mg/m^2 IV)",
+    caption = "Replicates Figure 4a of van der Heijden 2023 (grey band: two-fold range around prediction)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-4b}
+# Replicates Figure 4b of van der Heijden 2023: extrapolated therapeutic
+# dFdU after 1250 mg/m^2 gemcitabine over 0-10 h.
+gem_fig4b <- sim_gem_det |>
+  dplyr::filter(
+    treatment == "1250 mg/m2 therapeutic",
+    CMT == 5,
+    time >= 2,
+    time <= 600
+  ) |>
+  dplyr::mutate(
+    time_h = time / 60,
+    lo = 0.5 * Cc_dfdu,
+    hi = 2.0 * Cc_dfdu
+  )
+
+ggplot(gem_fig4b, aes(time_h, Cc_dfdu)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey70", alpha = 0.6) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(3e3, 1.2e5)) +
+  labs(
+    x = "Time (hours)",
+    y = "dFdU concentration (ug/L)",
+    title = "Figure 4b -- Extrapolated therapeutic dFdU (1250 mg/m^2 gemcitabine IV)",
+    caption = "Replicates Figure 4b of van der Heijden 2023 (grey band: two-fold range around prediction)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-4c}
+# Replicates Figure 4c of van der Heijden 2023: extrapolated therapeutic
+# anastrozole (1 mg single oral dose) over 0-100 h.
+ana_fig4c <- sim_ana_det |>
+  dplyr::filter(treatment == "1 mg therapeutic", time <= 100) |>
+  dplyr::mutate(
+    lo = 0.5 * Cc,
+    hi = 2.0 * Cc
+  )
+
+clast_96 <- ana_fig4c |>
+  dplyr::filter(time == 96) |>
+  dplyr::pull(Cc)
+stopifnot(length(clast_96) == 1L, abs(clast_96 - 2.0) / 2.0 < 0.02)
+
+ggplot(ana_fig4c, aes(time, Cc)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey70", alpha = 0.6) +
+  geom_line(linewidth = 0.8) +
+  geom_point(
+    data = tibble::tibble(time = 96, Cc = 4.1),
+    aes(time, Cc),
+    shape = 16,
+    size = 2.5
+  ) +
+  coord_cartesian(ylim = c(0, 36)) +
+  labs(
+    x = "Time (hours)",
+    y = "Anastrozole concentration (ug/L)",
+    title = "Figure 4c -- Extrapolated therapeutic anastrozole (1 mg oral)",
+    caption = paste0(
+      "Replicates Figure 4c of van der Heijden 2023. Predicted Clast at 96 h = ",
+      sprintf("%.2f", clast_96),
+      " ug/L (paper extrapolated: 2.0 ug/L; point shows observed mean Clast = 4.1 ug/L)."
+    )
+  ) +
+  theme_bw()
+```
+
+## Supplemental Figures S1-S3 -- Microdose visual predictive checks
+
+Supplemental Figures S1, S2, and S3 of van der Heijden et al. (2023) display
+visual predictive checks of the microdose fits (`100 ug` gemcitabine/dFdU over
+0-8 h and `1.98 ug` anastrozole over 0-72 h), plotted on the `pg/mL` (`= ng/L`,
+i.e. `1000 * ug/L`) scale (the source figures label this axis `pg/L`).
+
+```{r figure-s1}
+# Replicates Supplemental Figure S1 of van der Heijden 2023: gemcitabine
+# microdose VPC (100 ug, 30-min IV), shown in pg/mL (1000 * ug/L).
+gem_vpc_sum <- sim_gem_vpc |>
+  dplyr::filter(CMT == 4, time >= 15) |>
+  dplyr::mutate(time_h = time / 60, sim_pgml = 1000 * sim) |>
+  dplyr::group_by(time_h) |>
+  dplyr::summarise(
+    Q025 = quantile(sim_pgml, 0.025),
+    Q50 = quantile(sim_pgml, 0.50),
+    Q975 = quantile(sim_pgml, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(gem_vpc_sum, aes(time_h, Q50)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), fill = "steelblue", alpha = 0.25) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (hours)",
+    y = "Simulated concentration (pg/mL)",
+    title = "Figure S1 -- Gemcitabine microdose VPC (100 ug IV, n = 200)",
+    caption = "Replicates Supplemental Figure S1 of van der Heijden 2023 (median and 95% prediction interval)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-s2}
+# Replicates Supplemental Figure S2 of van der Heijden 2023: dFdU microdose
+# VPC (100 ug gemcitabine IV), shown in pg/mL (1000 * ug/L).
+dfdu_vpc_sum <- sim_gem_vpc |>
+  dplyr::filter(CMT == 5, time >= 15) |>
+  dplyr::mutate(time_h = time / 60, sim_pgml = 1000 * sim) |>
+  dplyr::group_by(time_h) |>
+  dplyr::summarise(
+    Q025 = quantile(sim_pgml, 0.025),
+    Q50 = quantile(sim_pgml, 0.50),
+    Q975 = quantile(sim_pgml, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(dfdu_vpc_sum, aes(time_h, Q50)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), fill = "steelblue", alpha = 0.25) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (hours)",
+    y = "Simulated dFdU concentration (pg/mL)",
+    title = "Figure S2 -- dFdU microdose VPC (100 ug gemcitabine IV, n = 200)",
+    caption = "Replicates Supplemental Figure S2 of van der Heijden 2023 (median and 95% prediction interval)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-s3}
+# Replicates Supplemental Figure S3 of van der Heijden 2023: anastrozole
+# microdose VPC (1.98 ug oral), shown in pg/mL (1000 * ug/L).
+ana_vpc_sum <- sim_ana_vpc |>
+  dplyr::filter(time >= 0.5) |>
+  dplyr::mutate(sim_pgml = 1000 * sim) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q025 = quantile(sim_pgml, 0.025),
+    Q50 = quantile(sim_pgml, 0.50),
+    Q975 = quantile(sim_pgml, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(ana_vpc_sum, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), fill = "steelblue", alpha = 0.25) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (hours)",
+    y = "Simulated anastrozole concentration (pg/mL)",
+    title = "Figure S3 -- Anastrozole microdose VPC (1.98 ug oral, n = 200)",
+    caption = "Replicates Supplemental Figure S3 of van der Heijden 2023 (median and 95% prediction interval)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We compute noncompartmental PK metrics with `PKNCA` on the deterministic
+structural concentration-time profiles for both dosing levels of each drug
+(gemcitabine, dFdU, and anastrozole), verifying exact mass balance
+(`AUC0-inf = Dose / CL`), terminal half-lives, and the paper's published
+extrapolated anastrozole `C_last` at 96 h.
+
+```{r pknca-gemcitabine}
+# Gemcitabine parent NCA (time in min, dose in ug, conc in ug/L)
+gem_parent_det <- sim_gem_det |>
+  dplyr::filter(CMT == 4) |>
+  dplyr::select(id, time, Cc, treatment)
+
+stopifnot(
+  !anyNA(gem_parent_det$Cc),
+  all(gem_parent_det$Cc >= -1e-6 * max(gem_parent_det$Cc))
+)
+
+gem_parent_nca <- gem_parent_det |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+gem_parent_nca <- dplyr::bind_rows(
+  gem_parent_nca,
+  gem_parent_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+gem_dose_df <- ev_gem_det |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_gem <- PKNCA::PKNCAconc(
+  gem_parent_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "min"
+)
+dose_gem <- PKNCA::PKNCAdose(
+  gem_dose_df,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+int_gem <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_gem <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_gem, dose_gem, intervals = int_gem))
+
+# Verify mass-balance identity AUC0-inf = Dose / CL (CL = 2.87 L/min)
+gem_chk <- as.data.frame(nca_gem$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::left_join(gem_dose_df |> dplyr::select(treatment, amt), by = "treatment") |>
+  dplyr::mutate(
+    expected_auc = amt / 2.87,
+    pct_diff = 100 * (PPORRES - expected_auc) / expected_auc
+  )
+stopifnot(nrow(gem_chk) == 2L, all(abs(gem_chk$pct_diff) < 1))
+
+as.data.frame(nca_gem$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ug/L)" = cmax,
+    "Tmax (min)" = tmax,
+    "AUC0-inf (ug*min/L)" = aucinf.obs,
+    "Half-life (min)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "PKNCA summary for gemcitabine (parent) from vanderHeijden_2023_gemcitabine."
+  )
+```
+
+```{r pknca-dfdu}
+# dFdU metabolite NCA (time in min, parent dose in ug, conc in ug/L)
+dfdu_det <- sim_gem_det |>
+  dplyr::filter(CMT == 5) |>
+  dplyr::select(id, time, Cc = Cc_dfdu, treatment)
+
+stopifnot(
+  !anyNA(dfdu_det$Cc),
+  all(dfdu_det$Cc >= -1e-6 * max(dfdu_det$Cc))
+)
+
+dfdu_nca <- dfdu_det |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+dfdu_nca <- dplyr::bind_rows(
+  dfdu_nca,
+  dfdu_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_dfdu <- PKNCA::PKNCAconc(
+  dfdu_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "min"
+)
+
+nca_dfdu <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_dfdu, dose_gem, intervals = int_gem))
+
+# Verify complete-conversion mass-balance AUC0-inf = Dose / CL_dfdu (0.0307 L/min)
+# and terminal half-life = ln(2) * 38.1 / 0.0307 = 860.2 min
+dfdu_chk <- as.data.frame(nca_dfdu$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::left_join(gem_dose_df |> dplyr::select(treatment, amt), by = "treatment") |>
+  dplyr::mutate(
+    expected_auc = amt / 0.0307,
+    pct_diff = 100 * (PPORRES - expected_auc) / expected_auc
+  )
+dfdu_hl <- as.data.frame(nca_dfdu$result) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::pull(PPORRES)
+expected_dfdu_hl <- log(2) * 38.1 / 0.0307
+# PKNCA starts lambda.z around 720 min (~2.4 parent peripheral half-lives),
+# so parent washout lengthens apparent t1/2 by ~1.7%; over 2400-4320 min the
+# pure terminal slope recovers expected_dfdu_hl within 0.5%.
+dfdu_term_hl <- dfdu_det |>
+  dplyr::filter(time %in% c(2400, 4320)) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    term_hl = -log(2) * diff(time) / diff(log(Cc)),
+    .groups = "drop"
+  ) |>
+  dplyr::pull(term_hl)
+stopifnot(
+  nrow(dfdu_chk) == 2L,
+  all(abs(dfdu_chk$pct_diff) < 1),
+  length(dfdu_hl) == 2L,
+  all(abs(dfdu_hl - expected_dfdu_hl) / expected_dfdu_hl < 0.03),
+  length(dfdu_term_hl) == 2L,
+  all(abs(dfdu_term_hl - expected_dfdu_hl) / expected_dfdu_hl < 0.01)
+)
+
+as.data.frame(nca_dfdu$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ug/L)" = cmax,
+    "Tmax (min)" = tmax,
+    "AUC0-inf (ug*min/L)" = aucinf.obs,
+    "Half-life (min)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "PKNCA summary for dFdU (metabolite) from vanderHeijden_2023_gemcitabine."
+  )
+```
+
+```{r pknca-anastrozole}
+# Anastrozole NCA (time in h, dose in ug, conc in ug/L)
+ana_det <- sim_ana_det |>
+  dplyr::select(id, time, Cc, treatment)
+
+stopifnot(
+  !anyNA(ana_det$Cc),
+  all(ana_det$Cc >= -1e-6 * max(ana_det$Cc))
+)
+
+ana_nca <- ana_det |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+ana_nca <- dplyr::bind_rows(
+  ana_nca,
+  ana_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+ana_dose_df <- ev_ana_det |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ana <- PKNCA::PKNCAconc(
+  ana_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "h"
+)
+dose_ana <- PKNCA::PKNCAdose(
+  ana_dose_df,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+int_ana <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_ana <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ana, dose_ana, intervals = int_ana))
+
+# Verify mass-balance identity AUC0-inf = Dose / CL (CL = 1.57 L/h)
+ana_chk <- as.data.frame(nca_ana$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::left_join(ana_dose_df |> dplyr::select(treatment, amt), by = "treatment") |>
+  dplyr::mutate(
+    expected_auc = amt / 1.57,
+    pct_diff = 100 * (PPORRES - expected_auc) / expected_auc
+  )
+stopifnot(nrow(ana_chk) == 2L, all(abs(ana_chk$pct_diff) < 1))
+
+as.data.frame(nca_ana$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ug/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (ug*h/L)" = aucinf.obs,
+    "Half-life (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "PKNCA summary for anastrozole from vanderHeijden_2023_anastrozole."
+  )
+```
+
+## Comparison against published extrapolated values
+
+van der Heijden et al. (2023) do not tabulate a full NCA summary table
+(referring to the primary microdose publications for NCA metrics), but report
+the extrapolated therapeutic anastrozole `C_last` at 96 h (`2.0 ug/L`, versus
+observed therapeutic mean `4.1 ug/L`; Results, "Extrapolation to therapeutic
+dosing"). Evaluating `PKNCA` over the 0-96 h therapeutic sampling window
+compares the packaged model directly against that published benchmark.
+
+```{r nca-compare}
+ana_96_nca <- ana_nca |>
+  dplyr::filter(treatment == "1 mg therapeutic", time <= 96)
+
+conc_ana_96 <- PKNCA::PKNCAconc(
+  ana_96_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "h"
+)
+dose_ana_96 <- PKNCA::PKNCAdose(
+  ana_dose_df |> dplyr::filter(treatment == "1 mg therapeutic"),
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+int_ana_96 <- data.frame(start = 0, end = 96, clast.obs = TRUE)
+nca_ana_96 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ana_96, dose_ana_96, intervals = int_ana_96))
+
+published_ana <- tibble::tribble(
+  ~treatment,          ~clast.obs,
+  "1 mg therapeutic",  2.0
+)
+
+cmp_ana <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ana_96,
+  reference = published_ana,
+  by = "treatment",
+  units = c(clast.obs = "ug/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_ana,
+  caption = "Simulated vs. published extrapolated anastrozole Clast (96 h) after 1 mg oral dose.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+# Assumptions and deviations
+
+- **Residual-error scale in Table 1 vs. Table 2**: Table 1 labels its residual
+  variability block `sigma^2`, whereas all four values (`0.569`, `0.00125`,
+  `0.461`, `0.25`) are standard deviations (`sigma`) arising from the
+  Laplacian Beal M3 parameterization. This was verified quantitatively against
+  the paper's CWRES plots (Figures 1b and 2b, where `(OBS - PRED) / CWRES`
+  matches `propSd = 0.569` for gemcitabine and
+  `sqrt((0.461 * PRED)^2 + 0.25^2)` for dFdU within ~1%), the microdose VPCs
+  (Supplemental Figures S1 and S2), and the Methods statement that additive
+  errors were fixed to half of LLOQ (`0.25 ug/L = 250 pg/mL`, half of dFdU's
+  `500 pg/mL` LLOQ). By contrast, Table 2's FOCE-I proportional error for
+  anastrozole (`0.0428`) is a variance (`sigma^2`), giving
+  `propSd = sqrt(0.0428) = 0.2069`, verified to four significant figures
+  against Figure 3b CWRES (`SD / PRED = 0.2068`) and Supplemental Figure S3.
+- **Gemcitabine additive error scope and printed value**: In the source NONMEM
+  fit, gemcitabine used proportional-only error above LLOQ (`0.005 ug/L = 5
+  pg/mL`), combined additive plus proportional error between LOD and LLOQ, and
+  Beal's M3 likelihood for observations below LOD (7.1% of samples). The
+  packaged model applies `Cc ~ add(addSd) + prop(propSd)` across all
+  concentrations; above LLOQ, `addSd = 0.00125 ug/L` is negligible relative to
+  `propSd * Cc`. Table 1 prints `0.00125` (one-quarter of the stated `0.005
+  ug/L` LLOQ, consistent with half of a `2.5 pg/mL` LOD); the printed Table 1
+  value is retained verbatim.
+- **Anastrozole zero-order input and omitted additive error**: Table 2 denotes
+  the fixed 1-h zero-order duration as `D2` (dosing into compartment 2, i.e.,
+  central, under NONMEM ADVAN4 TRANS4). In the packaged model this single
+  zero-order input duration uses the canonical parameter `ld1` applied via
+  `dur(central) <- d1`, so oral dose records require `rate = -2`. Additive
+  residual error (`0` fixed in Table 2) was omitted per the Results text.
+- **Molar-mass ratio for gemcitabine to dFdU conversion**: Following the
+  source paper (and `Jiang_2008_gemcitabine`), complete mass transfer from
+  gemcitabine (MW 263.20 g/mol) to dFdU (MW 264.18 g/mol; ratio 1.0037) is
+  encoded directly without a molecular-weight scaling factor.
+- **Y-axis unit labels on microdose figures in the source paper**: Figure 3a-b
+  prints `(ug/L)` and Supplemental Figures S1-S3 print `(pg/L)` on y-axes
+  whose numerical magnitudes correspond to `pg/mL` (`= ng/L`). Therapeutic
+  Figure 4a-c is correctly labeled in `ug/L` (`= ng/mL`). Both packaged models
+  use `dosing = "ug"` and `concentration = "ug/L"` (`= ng/mL`) with no
+  unit-conversion factor.
+- **Typical BSA for therapeutic gemcitabine extrapolation**: Individual BSAs
+  were not reported in Supplemental Table S1; therapeutic gemcitabine
+  (`1250 mg/m^2`) is simulated here for a representative adult BSA of
+  `1.8 m^2` (`2250 mg`), reproducing Figure 4a-b.
+- **No between-subject variability**: Both models faithfully implement the
+  paper's naive pooled data (NPD) design without random-effect `eta` terms;
+  stochastic variability in the microdose VPCs reflects residual error alone.
+- **Erratum status**: No correction or erratum notice was present in the
+  EuropePMC open-access XML record (accessed 2026-10-25).

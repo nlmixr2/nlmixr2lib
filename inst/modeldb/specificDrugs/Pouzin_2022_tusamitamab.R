@@ -31,7 +31,6 @@ Pouzin_2022_tusamitamab <- function() {
     "lkdec4",
     "lkdec5",
     "lkdec6",
-    "lvdm4",
     "lvmedm4"
   )
 
@@ -208,7 +207,7 @@ Pouzin_2022_tusamitamab <- function() {
     # V fixed to 1 L.
     lcldm4    <- log(240);    label("Apparent DM4 clearance CL_DM4; V_DM4 fixed to 1 L (L/day)")                 # Pouzin 2022 Table 4: CL_DM4 = 240 L/day
     lclmedm4  <- log(0.256);  label("Apparent MeDM4 clearance CL_MeDM4; V_MeDM4 fixed to 1 L (L/day)")           # Pouzin 2022 Table 4: CL_MeDM4 = 0.256 L/day
-    lvdm4     <- fixed(log(1));   label("Apparent DM4 volume V_DM4 (L)")                                  # Pouzin 2022 Methods: V_DM4 fixed to 1 L
+    lvc_dm4     <- fixed(log(1));   label("Apparent DM4 volume V_DM4 (L)")                                  # Pouzin 2022 Methods: V_DM4 fixed to 1 L
     lvmedm4   <- fixed(log(1));   label("Apparent MeDM4 volume V_MeDM4 (L)")                              # Pouzin 2022 Methods: V_MeDM4 fixed to 1 L
     lfrmedm4  <- log(0.0107); label("Apparent fraction of DM4 elimination producing MeDM4, FR_MeDM4 (unitless)") # Pouzin 2022 Table 4: FR_MeDM4 = 0.0107
 
@@ -271,7 +270,7 @@ Pouzin_2022_tusamitamab <- function() {
     clnab    <- exp(lclnab   + etalclnab)
     cldm4    <- exp(lcldm4   + etalcldm4)
     clmedm4  <- exp(lclmedm4 + etalclmedm4)
-    vdm4     <- exp(lvdm4)
+    vc_dm4     <- exp(lvc_dm4)
     vmedm4   <- exp(lvmedm4)
     frmedm4  <- exp(lfrmedm4 + etalfrmedm4)
 
@@ -310,7 +309,7 @@ Pouzin_2022_tusamitamab <- function() {
     # ----- Micro-constants (shared distribution kinetics) -----
     keladc   <- cladc   / vc
     kelnab   <- clnab   / vc
-    keldm4   <- cldm4   / vdm4
+    keldm4   <- cldm4   / vc_dm4
     kelmedm4 <- clmedm4 / vmedm4
     k12      <- q / vc
     k21      <- q / vp
@@ -401,7 +400,7 @@ Pouzin_2022_tusamitamab <- function() {
     Cc       <- (dar1_central + dar2_central + dar3_central + dar4_central +
                  dar5_central + dar6_central + dar7_central + dar8_central) / vc  # SAR408701 (DAR>=1) by Gyrolab
     Cc_nab   <- central_nab / vc                                                  # NAB (DAR0) by depletion immunoassay
-    Cc_dm4   <- central_dm4   / vdm4                                              # Free DM4 by LC-MS/MS
+    Cc_dm4   <- central_dm4   / vc_dm4                                              # Free DM4 by LC-MS/MS
     Cc_medm4 <- central_medm4 / vmedm4                                            # Free MeDM4 by LC-MS/MS
 
     # Average DAR: total conjugated DM4 / total antibody (ADC + NAB).

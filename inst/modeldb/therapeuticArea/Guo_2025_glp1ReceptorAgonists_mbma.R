@@ -467,14 +467,14 @@ Guo_2025_glp1ReceptorAgonists_mbma <- function() {
     # ==================================================================
     # Onset of effect.
     # ==================================================================
-    lkel <- log(0.0578)
+    lkonset <- log(0.0578)
     label("Log first-order onset rate constant k for the exponential approach of the effect to Emax. Back-transformed 0.0578 /week, giving a time to half of Emax of ET50 = 0.693/k = 12.0 weeks. A SINGLE shared k is estimated in the final model: Guo 2025 Results 3.2 states that 'owing to the limited number of time points available for some drugs, it was not possible to estimate the k values individually for each drug', and drug-specific k values were instead recovered post hoc by Bayesian feedback combined with single-arm meta-analysis (Supplementary Figure S3, ET50 6.4 weeks for orforglipron to 19.5 weeks for tirzepatide). Those per-drug values are NOT part of the final model and are not implemented here; see the vignette Errata (1/week)")  # Guo 2025 Supplementary Table S6 k = 0.0578 /week (RSE 8.60%; SIR median 0.0572, 95% CI 0.0480 to 0.0666). Name follows the Mercier_2014_tramadol_tapentadol_mbma precedent, which uses lkel for the same approach-to-plateau rate constant.
 
     # ==================================================================
     # Covariate effect: arm-mean age on Emax (Guo 2025 Equation 7).
     # ==================================================================
-    e_age_emax <- -0.0304
-    label("Exponential coefficient of arm-mean age on Emax, centred on the 53.6-year median trial age: Emax = Emax_typical * exp(e_age_emax * (AGE - 53.6)). Negative on a negative Emax means the magnitude of weight loss SHRINKS with increasing age. The paper's own arithmetic check: exp(-0.0304 * 10) = 0.738, the '26.2% decrease in the Emax value' quoted for a 40-to-50-year increase in mean age. (1/year)")  # Guo 2025 Supplementary Table S6 "thetaAge on Emax" = -0.0304 (RSE 23.0%; SIR median -0.0306, 95% CI -0.0428 to -0.0160); Equation 7
+    cov_age_emax <- -0.0304
+    label("Exponential coefficient of arm-mean age on Emax, centred on the 53.6-year median trial age: Emax = Emax_typical * exp(cov_age_emax * (AGE - 53.6)). Negative on a negative Emax means the magnitude of weight loss SHRINKS with increasing age. The paper's own arithmetic check: exp(-0.0304 * 10) = 0.738, the '26.2% decrease in the Emax value' quoted for a 40-to-50-year increase in mean age. (1/year)")  # Guo 2025 Supplementary Table S6 "thetaAge on Emax" = -0.0304 (RSE 23.0%; SIR median -0.0306, 95% CI -0.0428 to -0.0160); Equation 7
 
     # ==================================================================
     # BETWEEN-STUDY (inter-trial-group) variability -- NOT between-subject.
@@ -580,10 +580,10 @@ Guo_2025_glp1ReceptorAgonists_mbma <- function() {
     # Guo 2025 Equation 7 (age) and Supplementary Methods 1 Equations 2-3
     # (etas). Both are multiplicative on Emax, so the order of the two
     # factors does not matter.
-    emax_i <- emax_drug * exp(e_age_emax * (AGE - ref_age_years)) * exp(eta_study_emax)
+    emax_i <- emax_drug * exp(cov_age_emax * (AGE - ref_age_years)) * exp(eta_study_emax)
 
     # ----- Onset rate constant for this trial group -----
-    k_i <- exp(lkel + eta_study_lkel)
+    k_i <- exp(lkonset + eta_study_lkel)
 
     # ----- Arm-mean placebo-adjusted weight change (kg) -----
     # Supplementary Methods 1 Equation 1. The effect is 0 at t = 0 and

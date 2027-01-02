@@ -387,7 +387,7 @@ ggplot(human_iv, aes(time, Cc)) +
   Fig. 4 caption summary; rat 1.03%, the 100 mg/kg value as closest to
   the unsaturated regime; dog 11.2%, the new NOAEL dose) for downstream
   simulation. Users who need an exact-dose simulation should edit
-  `lfdepot` (and for dog, also `lka`, `lka2`, `lktr`) to match the
+  `lfdepot` (and for dog, also `lka`, `lka_transit6`, `lktr`) to match the
   desired dose row in Table 3.
 * **Dog dose-dependent absorption parameters.** Beyond F, the paper
   estimated kA, kA2, and kAT separately for each oral dose. The packaged

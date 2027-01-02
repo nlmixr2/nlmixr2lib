@@ -117,12 +117,12 @@ trace_tbl |>
 Before stochastic simulations, we verify three deterministic properties using
 `rxode2::zeroRe()`:
 
-1. Without drug, `total_target` holds strictly at `R0 = 3.28 nmol/L` and
-   `freeBeta7` holds strictly at `100%` over 200 days.
+1. Without drug, `target_total` holds strictly at `R0 = 3.28 nmol/L` and
+   `beta7_unbound` holds strictly at `100%` over 200 days.
 2. Immediately after a 700 mg (10 mg/kg in a 70 kg adult) IV bolus, free serum
    etrolizumab concentration approaches `Dose / V2` minus the small amount
    bound to baseline beta7 receptors (`R0 * V2`).
-3. At steady state under constant free concentration `Cf`, `freeBeta7` matches
+3. At steady state under constant free concentration `Cf`, `beta7_unbound` matches
    the analytical QSS asymptote
    `100 * Kss / (Kss + (kint / kdeg) * Cf)`.
 
@@ -177,8 +177,8 @@ sim_nodose <- rxode2::rxSolve(
 ) |> as.data.frame()
 
 stopifnot(
-  max(abs(sim_nodose$total_target - 3.28)) < 1e-6,
-  max(abs(sim_nodose$freeBeta7 - 100)) < 1e-6,
+  max(abs(sim_nodose$target_total - 3.28)) < 1e-6,
+  max(abs(sim_nodose$beta7_unbound - 100)) < 1e-6,
   max(abs(sim_nodose$Cc)) < 1e-10
 )
 
@@ -197,7 +197,7 @@ expected_c0 <- 700 / 2.57 - 3.28 * 150000 / 1e6
 stopifnot(
   abs(sim_bolus$Cc[1] / expected_c0 - 1) < 0.02,
   all(sim_bolus$Cc >= -1e-6 * max(sim_bolus$Cc)),
-  sim_bolus$freeBeta7[1] < 1
+  sim_bolus$beta7_unbound[1] < 1
 )
 
 tibble::tibble(
@@ -209,10 +209,10 @@ tibble::tibble(
   ),
   Expected = c("3.28", "100.0", sprintf("%.1f", expected_c0), "< 1.0"),
   Simulated = c(
-    sprintf("%.4f", sim_nodose$total_target[nrow(sim_nodose)]),
-    sprintf("%.4f", sim_nodose$freeBeta7[nrow(sim_nodose)]),
+    sprintf("%.4f", sim_nodose$target_total[nrow(sim_nodose)]),
+    sprintf("%.4f", sim_nodose$beta7_unbound[nrow(sim_nodose)]),
     sprintf("%.1f", sim_bolus$Cc[1]),
-    sprintf("%.3f", sim_bolus$freeBeta7[1])
+    sprintf("%.3f", sim_bolus$beta7_unbound[1])
   )
 ) |>
   knitr::kable(caption = "Deterministic sanity checks on the QSS TMDD ODE system.")
@@ -292,7 +292,7 @@ sim_p1 <- rxode2::rxSolve(
 
 stopifnot(
   all(is.finite(sim_p1$Cc)),
-  all(is.finite(sim_p1$freeBeta7)),
+  all(is.finite(sim_p1$beta7_unbound)),
   all(sim_p1$Cc >= -1e-6 * max(sim_p1$Cc))
 )
 ```
@@ -315,9 +315,9 @@ p1_summ <- sim_p1 |>
     pk_q05 = quantile(Cc, 0.05, na.rm = TRUE),
     pk_q50 = quantile(Cc, 0.50, na.rm = TRUE),
     pk_q95 = quantile(Cc, 0.95, na.rm = TRUE),
-    pd_q05 = quantile(freeBeta7, 0.05, na.rm = TRUE),
-    pd_q50 = quantile(freeBeta7, 0.50, na.rm = TRUE),
-    pd_q95 = quantile(freeBeta7, 0.95, na.rm = TRUE),
+    pd_q05 = quantile(beta7_unbound, 0.05, na.rm = TRUE),
+    pd_q50 = quantile(beta7_unbound, 0.50, na.rm = TRUE),
+    pd_q95 = quantile(beta7_unbound, 0.95, na.rm = TRUE),
     .groups = "drop"
   )
 
@@ -369,10 +369,10 @@ ggplot(p1_summ, aes(x = time, y = pd_q50)) +
 ## Exposure-response relationship and EC90 / EC99 (Figure 6)
 
 Wei et al. (2018) used Monte Carlo simulations to construct the relationship
-between free circulating beta7 receptors (`freeBeta7`, %BL) and matched free
+between free circulating beta7 receptors (`beta7_unbound`, %BL) and matched free
 serum etrolizumab concentrations (`Cc`, ug/mL), reporting median (90% CI)
 values of `EC90 = 1.3 (0.5, 2.9) ug/mL` and `EC99 = 10.1 (5.3, 16.8) ug/mL`.
-Notice the slight rebound of `freeBeta7` just above 100% near `0.03 ug/mL`
+Notice the slight rebound of `beta7_unbound` just above 100% near `0.03 ug/mL`
 during washout, matching Figure 6 of the paper and arising from total receptor
 accumulation while `kint < kdeg`.
 
@@ -400,9 +400,9 @@ er_curve <- er_washout |>
   dplyr::group_by(logc_bin) |>
   dplyr::summarise(
     conc = 10^first(logc_bin),
-    q05 = quantile(freeBeta7, 0.05, na.rm = TRUE),
-    q50 = quantile(freeBeta7, 0.50, na.rm = TRUE),
-    q95 = quantile(freeBeta7, 0.95, na.rm = TRUE),
+    q05 = quantile(beta7_unbound, 0.05, na.rm = TRUE),
+    q50 = quantile(beta7_unbound, 0.50, na.rm = TRUE),
+    q95 = quantile(beta7_unbound, 0.95, na.rm = TRUE),
     n = dplyr::n(),
     .groups = "drop"
   ) |>
@@ -414,17 +414,17 @@ ec_subj <- sim_er |>
   dplyr::group_by(id) |>
   dplyr::summarise(
     ec90 = {
-      idx <- which(freeBeta7 >= 10)[1]
+      idx <- which(beta7_unbound >= 10)[1]
       if (!is.na(idx) && idx > 1L) {
-        approx(freeBeta7[c(idx - 1L, idx)], Cc[c(idx - 1L, idx)], xout = 10)$y
+        approx(beta7_unbound[c(idx - 1L, idx)], Cc[c(idx - 1L, idx)], xout = 10)$y
       } else {
         NA_real_
       }
     },
     ec99 = {
-      idx <- which(freeBeta7 >= 1)[1]
+      idx <- which(beta7_unbound >= 1)[1]
       if (!is.na(idx) && idx > 1L) {
-        approx(freeBeta7[c(idx - 1L, idx)], Cc[c(idx - 1L, idx)], xout = 1)$y
+        approx(beta7_unbound[c(idx - 1L, idx)], Cc[c(idx - 1L, idx)], xout = 1)$y
       } else {
         NA_real_
       }
@@ -543,9 +543,9 @@ p2_summ <- sim_p2 |>
     pk_q05 = quantile(Cc, 0.05, na.rm = TRUE),
     pk_q50 = quantile(Cc, 0.50, na.rm = TRUE),
     pk_q95 = quantile(Cc, 0.95, na.rm = TRUE),
-    pd_q05 = quantile(freeBeta7, 0.05, na.rm = TRUE),
-    pd_q50 = quantile(freeBeta7, 0.50, na.rm = TRUE),
-    pd_q95 = quantile(freeBeta7, 0.95, na.rm = TRUE),
+    pd_q05 = quantile(beta7_unbound, 0.05, na.rm = TRUE),
+    pd_q50 = quantile(beta7_unbound, 0.50, na.rm = TRUE),
+    pd_q95 = quantile(beta7_unbound, 0.95, na.rm = TRUE),
     .groups = "drop"
   )
 

@@ -65,11 +65,13 @@ Sathe_2025b_sacituzumab_cr <- function() {
     notes = "IMMU-132-01 (NCT01631552) mTNBC patients (n = 24) and ASCENT (NCT02574455) SG-arm patients (n = 253) with population-PK exposure estimates and at least one efficacy or safety outcome (Sathe 2025b Results and Table S3). 11 complete responders (4.0%; Table S4). Data cut-offs 1 March 2019 (IMMU-132-01) and 11 March 2020 (ASCENT)."
   )
 
+  paper_specific_parameters <- c("cr_intercept")
+
   ini({
     # Sathe 2025b Supplementary Table S7, CR rows. Fitted by maximum
     # likelihood in R; binomial logit link, no random effects.
     cr_intercept <- -8.89; label("Logit of the probability of complete response at CAVG_SG = 0 (unitless)") # Sathe 2025b Table S7, CR Intercept: -8.89 [-12.3 to -5.45], p < 0.001
-    e_cav_cr <- 0.309; label("Log-odds of complete response per 1 ug/mL increase in CAVG_SG (1/(ug/mL))") # Sathe 2025b Table S7, CR Slope for CAVG_SG (per ug/mL): 0.309 [0.142-0.475], p < 0.001
+    cov_cav_cr <- 0.309; label("Log-odds of complete response per 1 ug/mL increase in CAVG_SG (1/(ug/mL))") # Sathe 2025b Table S7, CR Slope for CAVG_SG (per ug/mL): 0.309 [0.142-0.475], p < 0.001
 
     # The source likelihood is Bernoulli with no residual error; rxode2
     # needs an observation declaration, so the deterministic probability
@@ -79,7 +81,7 @@ Sathe_2025b_sacituzumab_cr <- function() {
   })
 
   model({
-    logit_cr <- cr_intercept + e_cav_cr * CAV
+    logit_cr <- cr_intercept + cov_cav_cr * CAV
     prob_cr_central <- expit(logit_cr)
     prob_cr_central ~ add(addSd_prob_cr_central)
   })

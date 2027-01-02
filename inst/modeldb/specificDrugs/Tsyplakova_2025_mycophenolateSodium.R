@@ -113,8 +113,8 @@ Tsyplakova_2025_mycophenolateSodium <- function() {
     # Covariate effects on apparent clearance. Eq. 1 gives the general continuous
     # form log(Pi) = log(Ppop) + betaC * log(Ci / Cmean) + eta + kappa, so each
     # coefficient is a power exponent on the covariate normalised to Cmean.
-    e_pod_cl          <- 0.16; label("Power exponent on (post-transplant time / 67 months) for CL/F (unitless)")  # Table 2 beta(PTP) = 0.16 (RSE 24.7%); Eq. 8
-    e_dose_mpa_mgd_cl <- 0.77; label("Power exponent on (total daily MPA dose / 1500 mg/day) for CL/F (unitless)")  # Table 2 beta(TDD) = 0.77 (RSE 19.2%); Eq. 8
+    cov_pod_cl          <- 0.16; label("Power exponent on (post-transplant time / 67 months) for CL/F (unitless)")  # Table 2 beta(PTP) = 0.16 (RSE 24.7%); Eq. 8
+    cov_dose_mpa_mgd_cl <- 0.77; label("Power exponent on (total daily MPA dose / 1500 mg/day) for CL/F (unitless)")  # Table 2 beta(TDD) = 0.77 (RSE 19.2%); Eq. 8
 
     # Inter-individual variability. Table 2 reports the "Standard Deviation of the
     # Random Effects", so each omega below is SD^2 on the log scale.
@@ -177,8 +177,8 @@ Tsyplakova_2025_mycophenolateSodium <- function() {
     ka <- exp(lka + etalka + iov_ka)
     vc <- exp(lvc + etalvc + iov_vc)
     cl <- exp(lcl + etalcl + iov_cl) *
-      (podMonth / 67)^e_pod_cl *
-      (DOSE_MPA_MGD / 1500)^e_dose_mpa_mgd_cl
+      (podMonth / 67)^cov_pod_cl *
+      (DOSE_MPA_MGD / 1500)^cov_dose_mpa_mgd_cl
 
     kel <- cl / vc
 

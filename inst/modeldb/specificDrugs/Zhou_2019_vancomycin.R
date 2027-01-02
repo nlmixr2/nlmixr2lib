@@ -16,7 +16,7 @@ Zhou_2019_vancomycin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Zhou 2019 Sect. 3.3: 'CLCR was calculated using the Cockcroft-Gault formula'; no BSA normalization is mentioned anywhere in the paper, so values are raw mL/min (per inst/references/covariate-columns.md, CRCL accepts raw Cockcroft-Gault when the source does not BSA-normalize). Table 1 cohort mean 56.3 mL/min (SD 22.1). The reference value 56.28 mL/min in the Eq. (9) power term is that same cohort MEAN carried to four significant figures (Table 1 prints it rounded to 56.3), not a median -- Sect. 4 describes normally distributed continuous variables as mean +/- SD. The paper stratifies its dosing recommendations at CLCR = 50 mL/min.",
+      notes = "Zhou 2019 Sect. 3.3: 'CLCR was calculated using the Cockcroft-Gault formula'; no BSA normalization is mentioned anywhere in the paper, so values are raw mL/min (per data-raw/registers/covariates/, CRCL accepts raw Cockcroft-Gault when the source does not BSA-normalize). Table 1 cohort mean 56.3 mL/min (SD 22.1). The reference value 56.28 mL/min in the Eq. (9) power term is that same cohort MEAN carried to four significant figures (Table 1 prints it rounded to 56.3), not a median -- Sect. 4 describes normally distributed continuous variables as mean +/- SD. The paper stratifies its dosing recommendations at CLCR = 50 mL/min.",
       source_name = "CLCR"
     )
   )
@@ -112,7 +112,7 @@ Zhou_2019_vancomycin <- function() {
 
     # Covariate effect (Zhou 2019 Eq. 9):
     #   CL (L/h) = 2.45 * (CLCR / 56.28)^0.542
-    e_crcl_cl <- 0.542
+    cov_crcl_cl <- 0.542
     label("Power exponent on (CRCL/56.28) for CL (unitless)") # Zhou 2019 Table 3: theta_3CLCR on CL = 0.542 (RSE 35.1%); bootstrap median 0.538, 95% CI (0.206, 0.878) in Table 4
 
     # Inter-individual variability, exponential per Eqs. (1)-(2):
@@ -142,7 +142,7 @@ Zhou_2019_vancomycin <- function() {
     # Individual PK parameters. CL scales with raw Cockcroft-Gault creatinine
     # clearance as a power function referenced to the cohort mean 56.28 mL/min
     # (Eq. 9); Vd has no retained covariate (Eq. 10).
-    cl <- exp(lcl + etalcl) * (CRCL / 56.28)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 56.28)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

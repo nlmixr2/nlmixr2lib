@@ -73,7 +73,7 @@ below collects the structural elements.
 | DAV132 activated-charcoal delivery and adsorption ODEs | Main text, "Model for the kinetic of DAV132" |
 | Shannon-index indirect response (`dSI/dt = Rin - kout' * SI`, `kout' = kout * (1 + Emax * Cf / (EC50 + Cf))`) | Main text, "Pharmacodynamic model" (eq. 5-6) |
 | Ceftriaxone PK + adsorption estimates | Supplementary Table S1 |
-| Ceftazidime + avibactam PK estimates (correlated `ke`) | Supplementary Table S2 |
+| Ceftazidime + avibactam PK estimates (correlated `kel`) | Supplementary Table S2 |
 | Piperacillin + tazobactam PK estimates | Supplementary Table S3 |
 | Shannon-index PD estimates (`SI0`, `kout`, `Emax`, `EC50`) | Supplementary Table S4 |
 | Derived impact indices for validation | Supplementary Table S5 |

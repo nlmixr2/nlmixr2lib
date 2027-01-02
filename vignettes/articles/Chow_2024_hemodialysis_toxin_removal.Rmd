@@ -1,0 +1,912 @@
+---
+title: "Membrane permeance and uremic toxin removal in hemodialysis (Chow 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Membrane permeance and uremic toxin removal in hemodialysis (Chow 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chow_2024_proteinBoundUremicToxins"))$reference`
+* Article: [Ann Biomed Eng 2024;52(4):1006-1024](https://doi.org/10.1007/s10439-023-03397-6) (open access)
+* Supplement: [Supplementary Material S1-S11](https://doi.org/10.1007/s10439-023-03397-6) (open access, same landing page)
+
+Chow et al. asked what would happen to the removal of protein-bound uremic
+toxins (PBUTs) if dialysis membranes were made much more permeable, as
+graphene-based membranes might allow. They built two coupled pieces:
+
+* a **device model** of a counter-current dialyzer, resolved along the membrane,
+  carrying two PBUTs (indoxyl sulfate, IS, and p-cresyl sulfate, pCS), albumin,
+  and the two albumin-toxin complexes in both the plasma and the dialysate
+  channel, with diffusive and convective transport across the membrane and
+  second-order association / first-order dissociation binding kinetics
+  (Equations 1-8, Supplement S1);
+* a **body model** that feeds the device: three compartments (intracellular,
+  interstitial, plasma) for the PBUTs (Supplement S5), or two compartments
+  (intracellular, extracellular) for urea (Supplement S8).
+
+The authors solved the coupled system by the method of lines, discretising the
+dialyzer channels in space and integrating in time. nlmixr2lib packages the two
+body-plus-device systems as two models, both discretised on a 40-cell grid:
+
+```{r models}
+pbut <- rxode2::rxode(readModelDb("Chow_2024_proteinBoundUremicToxins"))
+urea <- rxode2::rxode(readModelDb("Chow_2024_urea"))
+
+data.frame(
+  model = c("Chow_2024_proteinBoundUremicToxins", "Chow_2024_urea"),
+  solutes = c("indoxyl sulfate + p-cresyl sulfate + albumin", "urea"),
+  body = c("intracellular / interstitial / plasma", "intracellular / extracellular"),
+  states = c(length(pbut$state), length(urea$state))
+) |>
+  dplyr::rename(
+    "Model" = model, "Solutes carried" = solutes,
+    "Body compartments" = body, "ODE states" = states
+  ) |>
+  knitr::kable()
+```
+
+Neither model has inter-individual or residual variability: the paper is a
+device-design study and both models are deterministic simulators assembled from
+literature values.
+
+# Population
+
+There is no fitted cohort. The reference patient is assembled from literature
+values, which the article tabulates in Table 2 and justifies in Supplementary
+Material S3: a dialyzer of 1.87 m^2 membrane area run at 300 mL/min blood flow
+(195 mL/min plasma at 35% hematocrit), 800 mL/min dialysate and 10 mL/min
+ultrafiltration; body-fluid volumes of 28 L intracellular, 12 L interstitial and
+3.5 L plasma; and pre-dialysis free and albumin-bound toxin concentrations taken
+from the European Uremic Toxin (EUTox) database and reconciled against the
+binding constants in Supplement S3b. The urea model (Supplement S8) replaces the
+body side with 26.7 L intracellular and 13.3 L extracellular water.
+
+The same information is available programmatically from each model's
+`population` metadata, for example
+`readModelDb("Chow_2024_proteinBoundUremicToxins")()$population`.
+
+# Source trace
+
+Every `ini()` entry in
+`inst/modeldb/endogenous/Chow_2024_proteinBoundUremicToxins.R` and
+`inst/modeldb/endogenous/Chow_2024_urea.R` carries an in-file comment naming its
+source location. They are collected here.
+
+| Parameter | Value | Source location |
+|---|---|---|
+| `q_blood_circuit` | 300 mL/min | Table 2, `Q_p,in` row ("blood inlet flow of 300 mL min-1 with 35% hematocrit") |
+| `hct` | 0.35 | Table 2, same row |
+| `q_dialysate` | 800 mL/min | Table 2, `Q_d,in` |
+| `q_fluid_removal` | 10 mL/min | Table 2, `Q_uf` |
+| `area_filter` | 1.87 m^2 | Table 2, `A_m` |
+| `v_filter` | 98.2 mL | Table 2, `h_p` = 52.5 um times `A_m` = 1.87 m^2 |
+| `v_dialysate` | 115.0 mL | Table 2, `h_d` = 61.5 um times `A_m` = 1.87 m^2 |
+| `permfilter` (PBUT) | 3e-6 m/s | Table 2, `P_df,i`; selected in Supplement S3c |
+| `permfilter` (urea) | 6e-6 m/s | Supplement S8 (twice the IS permeance, from the diffusivity ratio) |
+| `sieving` | 1 | Table 2, `S_inf` (about 0.99-1 for pCS and IS; 0 for albumin) |
+| `kon_albumin` | 1.67e6 1/(M s) | Table 2, `k_A,B` |
+| `keq_albumin_pcresylsulfate` | 1.00e5 1/M | Table 2, `K_A` |
+| `keq_albumin_indoxylsulfate` | 0.98e5 1/M | Table 2, `K_B` |
+| `mw_pcresylsulfate` | 188.2 g/mol | Supplement S3b (2.6 mg/L = 13.8 umol/L) |
+| `mw_indoxylsulfate` | 213.2 g/mol | Supplement S3b (3.83 mg/L = 18.0 umol/L) |
+| `mw_urea` | 60.06 g/mol | Supplement S8 (1.5 g/L urea = urea nitrogen about 68 mg/dL) |
+| `v_intracellular`, `v_interstitial`, `v_plasma` | 28, 12, 3.5 L | Table 2, `V_ic`, `V_is`, `V_p` |
+| `q_intracellular_interstitial`, `q_interstitial_plasma` | 100, 1135 mL/min | Table 2, `k_ic`, `k_is` |
+| `ksyn_pcresylsulfate`, `ksyn_indoxylsulfate` | 0.02557, 0.02477 mg/min | Table 2, `G_i` |
+| `rbase_pcresylsulfate`, `rbase_indoxylsulfate` | 13.8, 18.0 umol/L | Supplement S3b |
+| `rbase_albumin` | 350.9 umol/L | Supplement S3b (total accessible albumin) |
+| `conc_albumin_dialysate` | 0 umol/L | Supplement S3a (base case); swept in Figure 3 |
+| `v_intracellular`, `v_extracellular` (urea) | 26.7, 13.3 L | Supplement S8 |
+| `q_intracellular_extracellular` (urea) | 600 mL/min | Supplement S8 |
+| `ksyn_urea` | 5 mg/min | Supplement S8 |
+| `rbase_urea` | 1.5 g/L | Supplement S8 |
+
+| Equation | Where it lands in `model()` |
+|---|---|
+| Equation 15 / 21 / 25 (membrane flux, general branch) | `mtp`, `mtd`, `fluxa<k>`, `fluxb<k>` |
+| Equation 26 (binding kinetics) | `rxnpa<k>`, `rxnpb<k>`, `rxnda<k>`, `rxndb<k>` |
+| Equations 6i-7i (channel flows with uniform ultrafiltration) | `qpf<k>`, `qdf<k>` |
+| Equation 28 (plasma channel) | `d/dt(circuit_plasma_*_slab<k>)` |
+| Equation 29 (dialysate channel) | `d/dt(circuit_dialysate_*_slab<k>)` |
+| Equation 9 (device removal ratio) | `drr_indoxylsulfate`, `drr_pcresylsulfate`, `drr_urea` |
+| Equation 10 (net removal) | `d/dt(dialysate_*)` |
+| Equation 31 (free fraction) | `fu_plasma_indoxylsulfate`, `fu_plasma_pcresylsulfate` |
+| Equations 32-33 (binding equilibrium) | `calb`, `cpa0`, `cpb0` initial conditions |
+| Equations 38-41 (body mass balances) | `d/dt(intracellular_*)`, `d/dt(interstitial_*)`, `d/dt(plasma_*)` |
+| Equations 44-45 (ultrafiltration volume loss) | `vpl`, `vis` (PBUT); `vec` (urea) |
+| Equation 48 (interstitial albumin mass conserved) | `cisp` |
+
+## Units
+
+Both models work internally in minutes, litres and umol/L. The printed values
+are carried in the units the paper prints and converted at the top of `model()`,
+so every conversion is visible next to the value it applies to.
+
+| Term | Units | Check |
+|---|---|---|
+| `qpf<k>`, `qdf<k>` | 1/min | (L/min) / L; multiplies a concentration to give umol/L/min |
+| `mtp`, `mtd` | 1/min | (L/min) / L |
+| `kon` | 1/(umol/L)/min | 1/(M s) times 60 s/min divided by 1e6 umol/L per M |
+| `koffa`, `koffb` | 1/min | `kon` / `kassoc`, with `kassoc` in 1/(umol/L) |
+| `koa` | L/min | (m/s) times m^2 times 60 s/min times 1000 L/m^3 |
+| `pem` | unitless | (L/min) / (L/min) |
+| `gena`, `genb`, `gen` | umol/min | (mg/min) / (g/mol) times 1000 |
+| channel states | umol/L | |
+| body states, `dialysate_*` | umol | concentration times volume |
+| `d/dt(plasma_*)` terms | umol/min | (L/min) times (umol/L), or (umol/L/min) times L |
+
+# A helper for a dialysis session
+
+Every simulation below is one 4-hour session on a 2-minute observation grid,
+differing only in which `ini()` values are overridden. Tight solver tolerances
+are used throughout because every quantity checked here is deterministic.
+
+```{r helper}
+molar_mass <- c(
+  indoxylsulfate = 213.2, pcresylsulfate = 188.2, urea = 60.06
+)
+
+session <- function(mod, ..., duration = 240, by = 2) {
+  pars <- c(...)
+  times <- seq(0, duration, by = by)
+  args <- list(
+    object = mod, events = rxode2::et(times),
+    atol = 1e-10, rtol = 1e-8, maxsteps = 1e6
+  )
+  if (length(pars)) args$params <- pars
+  out <- as.data.frame(do.call(rxode2::rxSolve, args))
+  # A solve rxode2 could not complete comes back as NA with only a warning.
+  stopifnot(nrow(out) == length(times), !anyNA(out$time))
+  out
+}
+
+# Fractional net removal (Equation 11) read off the cumulative-removal state,
+# and net removal in grams.
+removal <- function(sim, solute) {
+  cum <- sim[[paste0("dialysate_", solute)]]
+  mass0 <- sim[[paste0("mass_body_", solute)]][1]
+  list(
+    mass0_g = mass0 * molar_mass[[solute]] / 1e6,
+    net_g = cum * molar_mass[[solute]] / 1e6,
+    fraction = cum / mass0
+  )
+}
+
+base_pbut <- session(pbut)
+base_urea <- session(urea)
+```
+
+# Structural checks
+
+## Dimensionless groups of Table 1
+
+Table 1 lists the dimensionless groups that govern the device. They are not
+parameters of the packaged model, but recomputing them from the packaged values
+checks the unit conversions in one place. The channel residence time
+`L / u_p,in` equals `v_filter / q_plasma`, so the Damkohler numbers can be formed
+without the channel length.
+
+```{r table1}
+qp <- 300 * (1 - 0.35) / 1000 # L/min plasma into the dialyzer
+quf <- 10 / 1000
+qd <- 800 / 1000
+vfil <- 98.2 / 1000
+vdia <- 115.0 / 1000
+koa <- 3e-6 * 1.87 * 60000 # L/min
+kon <- 1.67e6 * 60 / 1e6 # 1/(umol/L)/min
+tres <- vfil / qp # L / (L/min) = min, the L/u_p,in time scale
+
+table1 <- tibble::tibble(
+  group = c(
+    "h_p / h_d", "Q_d/p", "Pe_uf^-1", "Pe_df^-1",
+    "Da_Z", "Da_-Z (pCS)", "Da_-Z (IS)"
+  ),
+  packaged = c(
+    vfil / vdia, qd / qp, quf / qp, koa / qp,
+    kon * 350.9 * tres,
+    kon / (1.00e5 / 1e6) * tres,
+    kon / (0.98e5 / 1e6) * tres
+  ),
+  table1 = c(0.853, 4.10, 5.13e-2, 0.574, 1.76e4, 5.02e2, 5.13e2)
+)
+
+table1 |>
+  dplyr::mutate(
+    packaged = signif(packaged, 4),
+    ratio = signif(packaged / table1, 3)
+  ) |>
+  dplyr::rename(
+    "Dimensionless group" = group, "From the packaged model" = packaged,
+    "Table 1" = table1, "Ratio" = ratio
+  ) |>
+  knitr::kable()
+
+# Six of the seven agree to the printed precision.
+six <- table1[table1$group != "Pe_df^-1", ]
+stopifnot(max(abs(six$packaged / six$table1 - 1)) < 0.01)
+# The seventh does not, and the discrepancy is an exact factor of three; see
+# "Assumptions and deviations".
+pedf <- table1$packaged[table1$group == "Pe_df^-1"]
+stopifnot(abs(pedf / table1$table1[table1$group == "Pe_df^-1"] - 3) < 0.01)
+```
+
+## Mass balance
+
+The cumulative-removal state integrates what the dialyzer takes out of the body
+on the plasma side. It must equal the fall in total body toxin plus everything
+generated during the session (Equation 10), and that identity involves no
+parameter the two sides share, so it is a real check on the body equations.
+
+```{r mass-balance}
+gen_umol <- c(
+  pcresylsulfate = 0.02557 / 188.2 * 1000,
+  indoxylsulfate = 0.02477 / 213.2 * 1000
+)
+
+mb <- vapply(names(gen_umol), function(s) {
+  m <- base_pbut[[paste0("mass_body_", s)]]
+  cum <- base_pbut[[paste0("dialysate_", s)]]
+  expected <- m[1] - m + gen_umol[[s]] * base_pbut$time
+  max(abs(cum - expected)) / max(cum)
+}, numeric(1))
+
+print(signif(mb, 3))
+stopifnot(max(mb) < 1e-6)
+
+# Urea, the same identity.
+mu <- base_urea$mass_body_urea
+expected_urea <- mu[1] - mu + 5 / 60.06 * 1000 * base_urea$time
+stopifnot(max(abs(base_urea$dialysate_urea - expected_urea)) /
+  max(base_urea$dialysate_urea) < 1e-6)
+```
+
+## Albumin never leaves
+
+Albumin has a sieving coefficient of 0 and no permeance, so no albumin term
+appears in the membrane transfer at all. Its total mass on the blood side - the
+plasma compartment plus everything in the dialyzer plasma channel, free and
+bound - must therefore be exactly constant, even though the plasma compartment
+alone is not: ultrafiltration concentrates albumin as the plasma travels down
+the channel, so a little of it is permanently in transit.
+
+```{r albumin-conserved}
+slabs <- function(sim, stem) {
+  cols <- sprintf("circuit_plasma_%s_slab%d", stem, 1:40)
+  rowSums(sim[, cols]) * (98.2 / 1000) / 40 # umol/L per cell -> umol
+}
+
+alb_compartment <- base_pbut$plasma_albumin +
+  base_pbut$plasma_albumin_pcresylsulfate +
+  base_pbut$plasma_albumin_indoxylsulfate
+alb_channel <- slabs(base_pbut, "albumin") +
+  slabs(base_pbut, "albumin_pcresylsulfate") +
+  slabs(base_pbut, "albumin_indoxylsulfate")
+alb_total <- alb_compartment + alb_channel
+
+cat(sprintf(
+  "albumin held in the dialyzer rises from %.1f to %.1f umol over the session\n",
+  alb_channel[1], alb_channel[length(alb_channel)]
+))
+cat(sprintf(
+  "total blood-side albumin changes by %.2e relative\n",
+  max(abs(alb_total / alb_total[1] - 1))
+))
+stopifnot(
+  max(abs(alb_total / alb_total[1] - 1)) < 1e-9,
+  alb_channel[length(alb_channel)] > alb_channel[1]
+)
+```
+
+## A closed system holds its baseline
+
+With the membrane impermeable, the ultrafiltration off and generation switched
+off, nothing can change: the body is a closed set of compartments already in
+binding equilibrium at the pre-dialysis concentrations of Supplement S3b. Any
+sign error in a transfer term, any mismatch between the initial conditions and
+the binding constants, and any stray unit factor shows up as drift.
+
+```{r closed-system}
+closed <- session(
+  pbut,
+  permfilter = 0, q_fluid_removal = 0,
+  ksyn_pcresylsulfate = 0, ksyn_indoxylsulfate = 0
+)
+
+drift <- vapply(
+  c(
+    "plasma_indoxylsulfate", "plasma_albumin_indoxylsulfate", "plasma_albumin",
+    "interstitial_indoxylsulfate", "intracellular_indoxylsulfate",
+    "plasma_pcresylsulfate", "plasma_albumin_pcresylsulfate",
+    "interstitial_pcresylsulfate", "intracellular_pcresylsulfate"
+  ),
+  function(s) max(abs(closed[[s]] / closed[[s]][1] - 1)),
+  numeric(1)
+)
+print(signif(drift, 3))
+stopifnot(max(drift) < 1e-9)
+
+# The pre-dialysis bound concentrations the equilibrium produces are the ones
+# Supplement S3b reports (117.0 and 149.1 umol/L).
+bound0 <- c(
+  pCS = closed$plasma_albumin_pcresylsulfate[1] / 3.5,
+  IS = closed$plasma_albumin_indoxylsulfate[1] / 3.5
+)
+print(round(bound0, 1))
+stopifnot(abs(bound0[["pCS"]] - 117.0) < 0.5, abs(bound0[["IS"]] - 149.1) < 0.5)
+```
+
+## Generation alone
+
+Switching the membrane off but leaving generation on must make the system gain
+toxin at exactly the published rate. "System" here means the body states plus
+the cumulative-removal state, because with the membrane shut the latter still
+picks up the small amount of toxin sitting in the dialyzer plasma channel while
+the plasma concentration rises. This is the check that the conversion of a
+generation rate in mg/min into umol/min is right.
+
+```{r generation-only}
+gen_only <- session(pbut, permfilter = 0, q_fluid_removal = 0)
+total <- gen_only$mass_body_indoxylsulfate + gen_only$dialysate_indoxylsulfate
+gained <- total[nrow(gen_only)] - total[1]
+stopifnot(abs(gained / (gen_umol[["indoxylsulfate"]] * 240) - 1) < 1e-8)
+```
+
+## The dialyzer fills in about half a minute
+
+The model starts with the dialyzer plasma channel already holding plasma at the
+pre-dialysis concentration and the dialysate channel empty, so the device
+transient is the time it takes the counter-current profile to establish itself.
+The paper gives that time scale as `L / u_p,in`, about 30 s.
+
+```{r device-transient}
+fine <- session(pbut, duration = 10, by = 0.1)
+drr <- fine$drr_indoxylsulfate
+peak_at <- fine$time[which.max(drr)]
+reach99 <- fine$time[which(drr >= 0.99 * max(drr))[1]]
+cat("L / u_p,in = v_filter / Q_p,in =", round(98.2 / 195 * 60, 1), "s\n")
+cat("device removal ratio reaches 99% of its peak after", reach99 * 60, "s\n")
+cat("and peaks at", peak_at, "min\n")
+cat(
+  "it has then fallen", round(100 * (1 - drr[length(drr)] / max(drr)), 1),
+  "% by 10 min, as the body loses toxin\n"
+)
+stopifnot(reach99 > 0, reach99 <= 1, peak_at <= 1.5)
+```
+
+After the device has filled, the removal ratio drifts slowly downwards for the
+rest of the session: the body is losing toxin, so less arrives at the dialyzer
+inlet. That is the behaviour Figure S9(xii) shows.
+
+# Protein-bound toxin removal over a session (Figure 4a)
+
+```{r figure-4a}
+r_is <- removal(base_pbut, "indoxylsulfate")
+cat(sprintf(
+  "indoxyl sulfate in the body at t = 0: %.3f g (paper: about 0.66 g)\n",
+  r_is$mass0_g
+))
+cat(sprintf(
+  "net removal at 4 h: %.3f g, fractional net removal %.3f (paper: about 0.15 g, 22%%)\n",
+  r_is$net_g[nrow(base_pbut)], r_is$fraction[nrow(base_pbut)]
+))
+
+stopifnot(
+  abs(r_is$mass0_g - 0.66) < 0.01,
+  abs(r_is$fraction[nrow(base_pbut)] - 0.22) < 0.01,
+  abs(r_is$net_g[nrow(base_pbut)] - 0.15) < 0.01
+)
+
+tibble::tibble(
+  time = base_pbut$time,
+  fraction = r_is$fraction,
+  grams = r_is$net_g
+) |>
+  ggplot(aes(time / 60, fraction)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_continuous(
+    name = "Fractional net removal",
+    sec.axis = sec_axis(~ . * r_is$mass0_g, name = "Net removal (g)")
+  ) +
+  labs(
+    x = "Time (h)",
+    title = "Figure 4a - indoxyl sulfate removed over a 4 h session",
+    caption = "Replicates Figure 4a of Chow 2024 (base case)."
+  )
+```
+
+# Removal against permeance (Figure 4b and the abstract)
+
+The abstract's headline is that raising the overall permeance from
+3e-6 to 1e-5 m/s - equivalently, a 3.3-fold increase in membrane area - lifts
+indoxyl sulfate removal from about 22% to about 33% of the body burden, that is
+from about 0.15 to about 0.22 g per session.
+
+```{r figure-4b}
+perms <- c(3e-7, 1e-6, 3e-6, 6e-6, 1e-5, 3e-5, 1e-4)
+sweep_perm <- lapply(perms, function(p) {
+  s <- session(pbut, permfilter = p)
+  r <- removal(s, "indoxylsulfate")
+  tibble::tibble(
+    permeance = p,
+    fraction = r$fraction[nrow(s)],
+    grams = r$net_g[nrow(s)],
+    drr = s$drr_indoxylsulfate[2]
+  )
+}) |>
+  dplyr::bind_rows()
+
+sweep_perm |>
+  dplyr::mutate(
+    permeance = signif(permeance, 2),
+    fraction = round(fraction, 3), grams = round(grams, 3), drr = round(drr, 3)
+  ) |>
+  dplyr::rename(
+    "Permeance (m/s)" = permeance, "Fractional net removal at 4 h" = fraction,
+    "Net removal (g)" = grams, "Device removal ratio" = drr
+  ) |>
+  knitr::kable()
+
+f_base <- sweep_perm$fraction[sweep_perm$permeance == 3e-6]
+f_high <- sweep_perm$fraction[sweep_perm$permeance == 1e-5]
+cat(sprintf(
+  "22%% -> 33%%: packaged %.1f%% -> %.1f%%, a relative increase of %.0f%% (paper: 48%%)\n",
+  100 * f_base, 100 * f_high, 100 * (f_high / f_base - 1)
+))
+
+stopifnot(
+  abs(f_base - 0.22) < 0.01,
+  abs(f_high - 0.33) < 0.01,
+  f_high / f_base - 1 > 0.40, f_high / f_base - 1 < 0.60,
+  # Removal and device removal ratio both rise monotonically with permeance.
+  all(diff(sweep_perm$fraction) > 0),
+  all(diff(sweep_perm$drr) > 0),
+  # Diminishing returns: the device removal ratio saturates well below 1 for a
+  # protein-bound solute even at the extreme permeance of 1e-4 m/s.
+  max(sweep_perm$drr) < 0.9
+)
+
+ggplot(sweep_perm, aes(permeance, fraction)) +
+  geom_line() +
+  geom_point() +
+  scale_x_log10() +
+  labs(
+    x = "Overall permeance (m/s)", y = "Fractional net removal at 4 h",
+    title = "Figure 4b - indoxyl sulfate removal against membrane permeance",
+    caption = "Replicates Figure 4b of Chow 2024."
+  )
+```
+
+# The dialyzer itself (Figure 2a)
+
+Figure 2a is a device-model figure: the device removal ratio as a function of
+the dialysate/plasma flow ratio and of the permeance, at the pre-dialysis inlet
+concentrations. The packaged model reads it off the device two minutes into the
+session, by which time the counter-current profile has settled (above) and the
+body has barely moved.
+
+```{r figure-2a}
+flow_ratios <- c(1, 2, 4.1, 8, 12, 20)
+grid_2a <- tidyr::expand_grid(
+  permeance = c(1e-6, 3e-6, 1e-5, 3e-5),
+  ratio = flow_ratios
+)
+
+drr_grid <- mapply(
+  function(p, rr) {
+    s <- session(pbut, permfilter = p, q_dialysate = rr * 195, duration = 2, by = 2)
+    s$drr_indoxylsulfate[2]
+  },
+  grid_2a$permeance, grid_2a$ratio
+)
+grid_2a$drr <- drr_grid
+
+ggplot(grid_2a, aes(ratio, drr, colour = factor(signif(permeance, 2)))) +
+  geom_line() +
+  geom_point(size = 1) +
+  labs(
+    x = "Dialysate / plasma flow ratio", y = "Device removal ratio (IS)",
+    colour = "Permeance (m/s)",
+    title = "Figure 2a - single-pass removal of indoxyl sulfate",
+    caption = "Replicates the indoxyl sulfate panel of Figure 2a of Chow 2024."
+  )
+
+# Raising the dialysate flow rate helps far less than raising the permeance:
+# across a twentyfold change in flow ratio the device removal ratio at the base
+# permeance moves by less than the step from 3e-6 to 1e-5 m/s at fixed flow.
+by_flow <- grid_2a[grid_2a$permeance == 3e-6, ]
+by_perm <- grid_2a[grid_2a$ratio == 4.1, ]
+flow_span <- max(by_flow$drr) - min(by_flow$drr)
+perm_step <- by_perm$drr[by_perm$permeance == 1e-5] -
+  by_perm$drr[by_perm$permeance == 3e-6]
+stopifnot(
+  all(diff(by_flow$drr) > 0),
+  all(diff(by_perm$drr) > 0),
+  flow_span < perm_step
+)
+```
+
+# Albumin as a dialysate adsorbent (Figure 3)
+
+Figure 3 adds albumin to the dialysate inlet so that it competes for the toxin
+on the far side of the membrane. The paper's conclusion is that this does little
+unless the permeance is already above about 1e-5 m/s.
+
+```{r figure-3}
+adsorbent <- tidyr::expand_grid(
+  permeance = c(3e-6, 1e-5, 3e-5),
+  albumin = c(0, 50, 150, 300, 600)
+)
+adsorbent$drr <- mapply(
+  function(p, a) {
+    s <- session(
+      pbut,
+      permfilter = p, conc_albumin_dialysate = a, duration = 2, by = 2
+    )
+    s$drr_indoxylsulfate[2]
+  },
+  adsorbent$permeance, adsorbent$albumin
+)
+
+ggplot(adsorbent, aes(albumin, drr, colour = factor(signif(permeance, 2)))) +
+  geom_line() +
+  geom_point(size = 1) +
+  labs(
+    x = "Albumin at the dialysate inlet (umol/L)",
+    y = "Device removal ratio (IS)", colour = "Permeance (m/s)",
+    title = "Figure 3 - albumin adsorbent in the dialysate",
+    caption = "Replicates Figure 3 of Chow 2024."
+  )
+
+gain <- adsorbent |>
+  dplyr::group_by(permeance) |>
+  dplyr::summarise(
+    gain = drr[albumin == 600] / drr[albumin == 0] - 1, .groups = "drop"
+  )
+gain |>
+  dplyr::mutate(
+    permeance = signif(permeance, 2), gain = paste0(round(100 * gain), "%")
+  ) |>
+  dplyr::rename(
+    "Permeance (m/s)" = permeance, "Gain from 600 umol/L albumin" = gain
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # The adsorbent always helps, and helps more the more permeable the membrane.
+  all(gain$gain > 0),
+  all(diff(gain$gain) > 0),
+  # At the base permeance the gain is modest; at a permeance above 1e-5 m/s it
+  # is substantial. This is the paper's "no substantial impact unless permeance
+  # is above about 1e-5 m/s".
+  gain$gain[gain$permeance == 3e-6] < 0.2,
+  gain$gain[gain$permeance == 3e-5] > 0.3,
+  # Most of the benefit is already taken at a few hundred umol/L: the dialysate
+  # albumin saturates.
+  all(adsorbent$drr[adsorbent$albumin == 300] /
+    adsorbent$drr[adsorbent$albumin == 600] > 0.97)
+)
+```
+
+# Dialysate flow rate over a session (Figure 5a)
+
+```{r figure-5a}
+flows <- c(400, 600, 800, 1200, 1600)
+sweep_flow <- tidyr::expand_grid(
+  permeance = c(3e-6, 1e-5, 3e-5),
+  qd = flows
+)
+sweep_flow$fraction <- mapply(
+  function(p, q) {
+    s <- session(pbut, permfilter = p, q_dialysate = q)
+    removal(s, "indoxylsulfate")$fraction[nrow(s)]
+  },
+  sweep_flow$permeance, sweep_flow$qd
+)
+
+ggplot(sweep_flow, aes(qd, fraction, colour = factor(signif(permeance, 2)))) +
+  geom_line() +
+  geom_point(size = 1) +
+  labs(
+    x = "Dialysate flow rate (mL/min)",
+    y = "Fractional net removal at 4 h (IS)", colour = "Permeance (m/s)",
+    title = "Figure 5a - dialysate flow rate and indoxyl sulfate removal",
+    caption = "Replicates Figure 5a of Chow 2024."
+  )
+
+# Quadrupling the dialysate flow rate at the base permeance buys less than
+# going from 3e-6 to 1e-5 m/s at the base flow.
+base_row <- sweep_flow$permeance == 3e-6
+flow_gain <- max(sweep_flow$fraction[base_row]) -
+  min(sweep_flow$fraction[base_row])
+perm_gain <- sweep_flow$fraction[sweep_flow$permeance == 1e-5 &
+  sweep_flow$qd == 800] -
+  sweep_flow$fraction[sweep_flow$permeance == 3e-6 & sweep_flow$qd == 800]
+stopifnot(all(diff(sweep_flow$fraction[base_row]) > 0), flow_gain < perm_gain)
+```
+
+# The two protein-bound toxins behave alike (Supplement S6)
+
+```{r supplement-s6}
+r_pcs <- removal(base_pbut, "pcresylsulfate")
+both <- tibble::tibble(
+  solute = c("p-cresyl sulfate", "indoxyl sulfate"),
+  mass0_g = c(r_pcs$mass0_g, r_is$mass0_g),
+  net_g = c(
+    r_pcs$net_g[nrow(base_pbut)], r_is$net_g[nrow(base_pbut)]
+  ),
+  fraction = c(
+    r_pcs$fraction[nrow(base_pbut)], r_is$fraction[nrow(base_pbut)]
+  ),
+  fu0 = c(
+    base_pbut$fu_plasma_pcresylsulfate[1],
+    base_pbut$fu_plasma_indoxylsulfate[1]
+  )
+)
+
+both |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ signif(.x, 4))) |>
+  dplyr::rename(
+    "Solute" = solute, "In the body at t = 0 (g)" = mass0_g,
+    "Removed in 4 h (g)" = net_g, "Fractional net removal" = fraction,
+    "Pre-dialysis free fraction" = fu0
+  ) |>
+  knitr::kable()
+
+# Supplement S6: "pCS and IS give almost identical results since their reaction
+# parameters are very similar".
+stopifnot(abs(both$fraction[1] / both$fraction[2] - 1) < 0.05)
+```
+
+Only free toxin crosses the membrane, and albumin does not, so a session
+depletes the toxin while leaving the binding sites behind. The free fraction
+therefore falls as the session runs, and falls further the more permeable the
+membrane is - which is why the returns from permeance diminish. Figure S8 of
+the article plots the same quantity.
+
+```{r free-fraction}
+fu_profiles <- lapply(c(3e-6, 1e-5, 3e-5), function(p) {
+  s <- session(pbut, permfilter = p)
+  tibble::tibble(
+    time = s$time, permeance = p, fu = s$fu_plasma_indoxylsulfate
+  )
+}) |>
+  dplyr::bind_rows()
+
+ggplot(fu_profiles, aes(time / 60, fu, colour = factor(signif(permeance, 2)))) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Free fraction of indoxyl sulfate in plasma",
+    colour = "Permeance (m/s)",
+    title = "Figure S8 - free fraction over a session",
+    caption = "Replicates the plasma-inlet curves of Figure S8 of Chow 2024."
+  )
+
+end_fu <- tapply(fu_profiles$fu, fu_profiles$permeance, function(x) x[length(x)])
+stopifnot(
+  # Monotonically falling at every permeance ...
+  all(tapply(fu_profiles$fu, fu_profiles$permeance, function(x) {
+    all(diff(x) < 0)
+  })),
+  # ... starting from the same pre-dialysis value ...
+  all(abs(tapply(fu_profiles$fu, fu_profiles$permeance, function(x) x[1]) -
+    base_pbut$fu_plasma_indoxylsulfate[1]) < 1e-12),
+  # ... and ending lower the more permeable the membrane is.
+  all(diff(end_fu) < 0)
+)
+```
+
+# Urea, the unbound benchmark (Supplement S8)
+
+Supplement S8 reports the urea base case in four different metrics at once,
+which makes it the sharpest published check in the paper: fractional net removal
+64%, mass reduction ratio 0.717, concentration reduction ratio 0.654, and a
+membrane-integrated clearance of 186 mL/min.
+
+```{r urea-base}
+n_u <- nrow(base_urea)
+vec0 <- 13.3
+vecT <- 13.3 - 10 / 1000 * 240
+r_urea <- removal(base_urea, "urea")
+
+# Clearance from the membrane mass transport (Supplement S7, Equation 51):
+# the removal rate at 4 h divided by the inlet plasma concentration.
+rate <- diff(tail(base_urea$dialysate_urea, 2)) /
+  diff(tail(base_urea$time, 2))
+k_cl <- rate / base_urea$Cplasma_urea[n_u] * 1000
+
+urea_cmp <- tibble::tibble(
+  metric = c(
+    "Fractional net removal", "Mass reduction ratio MRR",
+    "Reduction ratio RR", "Clearance K_Cl,Mdot (mL/min)",
+    "Urea in the body at t = 0 (g)"
+  ),
+  packaged = c(
+    r_urea$fraction[n_u],
+    1 - base_urea$Cplasma_urea[n_u] * vecT /
+      (base_urea$Cplasma_urea[1] * vec0),
+    1 - base_urea$Cplasma_urea[n_u] / base_urea$Cplasma_urea[1],
+    k_cl,
+    r_urea$mass0_g
+  ),
+  published = c(0.64, 0.717, 0.654, 186, 1.5 * 40)
+)
+
+urea_cmp |>
+  dplyr::mutate(
+    packaged = signif(packaged, 4),
+    difference_pct = round(100 * (packaged / published - 1), 1)
+  ) |>
+  dplyr::rename(
+    "Metric" = metric, "Packaged model" = packaged,
+    "Supplement S8" = published, "Difference (%)" = difference_pct
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  abs(urea_cmp$packaged[1] - 0.64) < 0.01,
+  abs(urea_cmp$packaged[2] - 0.717) < 0.01,
+  abs(urea_cmp$packaged[3] - 0.654) < 0.01,
+  abs(urea_cmp$packaged[4] - 186) < 5,
+  abs(urea_cmp$packaged[5] - 60) < 0.1
+)
+```
+
+Urea is cleared far more completely than the protein-bound toxins at the same
+device settings, and its removal is limited by how fast it reaches the plasma
+rather than by the membrane: the device removal ratio is already near 1.
+
+```{r urea-figure-5b}
+urea_flow <- tidyr::expand_grid(
+  permeance = c(6e-6, 2e-5, 6e-5),
+  qd = flows
+)
+urea_flow$fraction <- mapply(
+  function(p, q) {
+    s <- session(urea, permfilter = p, q_dialysate = q)
+    removal(s, "urea")$fraction[nrow(s)]
+  },
+  urea_flow$permeance, urea_flow$qd
+)
+
+ggplot(urea_flow, aes(qd, fraction, colour = factor(signif(permeance, 2)))) +
+  geom_line() +
+  geom_point(size = 1) +
+  labs(
+    x = "Dialysate flow rate (mL/min)", y = "Fractional net removal at 4 h",
+    colour = "Permeance (m/s)",
+    title = "Figure 5b - dialysate flow rate and urea removal",
+    caption = "Replicates Figure 5b of Chow 2024."
+  )
+
+stopifnot(
+  base_urea$drr_urea[n_u] > 0.9,
+  # Unlike the protein-bound case, raising the dialysate flow rate at the base
+  # permeance still buys appreciable urea removal, because the membrane is no
+  # longer the bottleneck.
+  all(diff(urea_flow$fraction[urea_flow$permeance == 6e-6]) > 0),
+  # ... but the returns from permeance saturate, because the body, not the
+  # device, now limits removal.
+  urea_flow$fraction[urea_flow$permeance == 6e-5 & urea_flow$qd == 800] /
+    urea_flow$fraction[urea_flow$permeance == 6e-6 & urea_flow$qd == 800] < 1.3
+)
+```
+
+# Blood flow, membrane area and session length (Figure 6)
+
+Figure 6 sweeps the three remaining operating knobs. Membrane area and permeance
+enter the model only through their product `K_oA`, which is why the article
+treats a 3.3-fold area increase and a 3.3-fold permeance increase as the same
+intervention; the sweep below therefore varies the permeance and the blood flow
+rate, and reads the session length off the time course.
+
+```{r figure-6}
+grid_6 <- tidyr::expand_grid(
+  permeance = c(3e-6, 1e-5, 3e-5),
+  blood = c(200, 300, 400, 600)
+)
+sim_6 <- Map(
+  function(p, b) session(pbut, permfilter = p, q_blood_circuit = b),
+  grid_6$permeance, grid_6$blood
+)
+grid_6$f4h <- vapply(
+  sim_6, function(s) removal(s, "indoxylsulfate")$fraction[nrow(s)], numeric(1)
+)
+grid_6$f2h <- vapply(
+  sim_6, function(s) removal(s, "indoxylsulfate")$fraction[61], numeric(1)
+)
+
+ggplot(grid_6, aes(blood, f4h, colour = factor(signif(permeance, 2)))) +
+  geom_line() +
+  geom_point(size = 1) +
+  labs(
+    x = "Blood flow rate (mL/min)", y = "Fractional net removal at 4 h (IS)",
+    colour = "Permeance (m/s)",
+    title = "Figure 6a - blood flow rate and indoxyl sulfate removal",
+    caption = "Replicates panel a(i) of Figure 6 of Chow 2024."
+  )
+
+stopifnot(
+  # Removal rises with blood flow and with permeance, and a longer session
+  # always removes more.
+  all(tapply(grid_6$f4h, grid_6$permeance, function(x) all(diff(x) > 0))),
+  all(tapply(grid_6$f4h, grid_6$blood, function(x) all(diff(x) > 0))),
+  all(grid_6$f4h > grid_6$f2h)
+)
+```
+
+# Assumptions and deviations
+
+* **Spatial grid.** The authors solved the device on a 101-cell grid and state
+  that refining it further does not change the result. The packaged models use
+  40 cells so that a parameter sweep stays quick. On a grid-refinement check the
+  maintainers ran over 5, 10, 20, 40, 80 and 101 cells, the 4-hour fractional
+  net removal of indoxyl sulfate was 0.210, 0.214, 0.216, 0.2165, 0.217 and
+  0.2171, so the 40-cell value is within 0.3% of the authors' grid; the urea
+  figure moved from 0.6386 to 0.6400 over the same range. Nothing else in the
+  packaged models depends on the grid, and the channel length cancels out of the
+  discretised equations, so it is not carried as a parameter.
+* **Table 1's `Pe_df^-1`.** Table 1 gives the dimensionless mass transfer
+  coefficient as 0.574 for both toxins. Table 2's dimensional values -
+  `P_df` = 3e-6 m/s, `A_m` = 1.87 m^2 and `Q_p,in` = 195 mL/min - give
+  `P_df A_m / Q_p,in` = 1.72, exactly three times the tabulated value, which is
+  what the table's own expression evaluates to. The packaged models follow the
+  dimensional values, which are the ones that reproduce the article's removal
+  figures; every other entry of Table 1 is reproduced above. The 0.574 entry is
+  consistent with a permeance of 1e-6 m/s rather than 3e-6 m/s.
+* **Device model and compartment model in one file each.** The article presents
+  a device model and a compartment model, but the compartment model contains the
+  device model with the plasma compartment supplying its inlet. Packaging them
+  separately would mean two copies of the same 400 channel equations, so each
+  model file carries the coupled system and the device-only results (Figures 2
+  and 3) are read off the device two minutes into a session, by which time the
+  counter-current profile has settled and the body has barely moved.
+* **Kinetic, not equilibrium, binding throughout.** The article uses the
+  kinetic form for everything except the albumin-adsorbent experiment of
+  Figure 3, where the authors' solver was unstable and they switched to the
+  equilibrium form. Supplement S4 shows the two forms agree to within 1% for
+  every case examined, and the packaged model solves the kinetic form in both
+  settings, so Figure 3 is reproduced here with the kinetic equations.
+* **Interstitial albumin.** Supplement S5 does not print the interstitial
+  albumin concentration. The packaged models set it equal to the plasma value of
+  350.9 umol/L in binding equilibrium, which is what reproduces the article's
+  statement that the body starts with about 0.66 g of indoxyl sulfate
+  (Figure 4a); the closed-system check above shows the compartments are in
+  equilibrium with each other at t = 0.
+* **Where the urea ultrafiltrate comes from.** Supplement S8 says the volume is
+  removed from the intracellular compartment, but the two reduction ratios it
+  prints for the base case fix it the other way: `(1 - MRR) / (1 - RR)` is the
+  ratio of the final to the initial volume of whichever compartment the plasma
+  concentration is measured in, and 0.283 / 0.346 = 0.818 is
+  `(13.3 - 2.4) / 13.3`, the extracellular compartment. The packaged model
+  removes the ultrafiltrate from the extracellular compartment and reproduces
+  all four published metrics.
+* **Molar masses.** The article prints the toxin generation rates in mg/min and
+  the concentrations in umol/L but does not tabulate the molar masses. The
+  packaged models use the values implied by Supplement S3b's own conversions
+  (2.6 mg/L = 13.8 umol/L for p-cresyl sulfate, 3.83 mg/L = 18.0 umol/L for
+  indoxyl sulfate), which match the formula masses of the two compounds.
+* **Non-uniform ultrafiltration.** Supplement S1a derives both a uniform and a
+  linearly decreasing ultrafiltration profile along the channel. The authors
+  simulated the uniform profile (case i) and so do the packaged models.
+* **Boundary-layer resistance.** The packaged permeance is the overall
+  (lumped) permeance of Equation 2, with the membrane resistance assumed
+  dominant, as in the article. Supplement S3 shows this holds for boundary
+  layers up to about 1 um at the permeances examined.
+* **Simulation window.** The volume equations are the article's closed-form
+  solution for a session that runs continuously, so a solve must stay well
+  inside `(V_pl,0 + V_is,0) / Q_uf`, which is 1550 min at the base
+  ultrafiltration rate. The interdialytic period is not modelled.
+* **Correction notices.** No erratum or correction notice for this article was
+  found on the publisher's page or in PubMed as of 2026-12-30.

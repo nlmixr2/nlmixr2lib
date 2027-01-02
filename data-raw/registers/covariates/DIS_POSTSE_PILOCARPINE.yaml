@@ -1,0 +1,25 @@
+names:
+- DIS_POSTSE_PILOCARPINE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = animal underwent pilocarpine-induced status epilepticus (SE) prior
+  to the modelled observation window (48 h post-SE in Mullauer 2012), 0 = naive control
+  animal without SE induction. Time-fixed per animal in the Mullauer 2012 source study;
+  models the post-SE state at a defined post-induction interval rather than acute
+  seizure activity during the observation window.
+reference_category: 0 (naive control; no pilocarpine-induced status epilepticus).
+source_aliases:
+- alias: EffSE
+  note: '`EffSE` / rat group (48-h post SE vs naive control; categorical 0/1) -- used
+    in `Mullauer_2012_verapamil_rat.R`.'
+  from: bullet
+example_models: Mullauer_2012_verapamil_rat.R
+notes: 'Scope: specific. Induction-agent-specific sibling of [[DIS_POSTSE_KAINATE]]
+  following the `DIS_POSTSE_<AGENT>` naming convention (distinct from [[SEIZURE_ACUTE]],
+  which encodes acute seizure activity during the observation window rather than the
+  chronic/post-SE state). Use `DIS_POSTSE_PILOCARPINE` for pilocarpine-induced post-SE
+  cohorts and [[DIS_POSTSE_KAINATE]] for kainic-acid-induced post-SE cohorts.'
+gloss: canonical for the post-status-epilepticus state induced by pilocarpine pre-treatment
+  in rats
+section: Envenomation / venom source

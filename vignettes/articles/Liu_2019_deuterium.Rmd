@@ -62,8 +62,8 @@ from both before the dose and on days 1, 2, 5, 6, 13 and 14.
 | `lkel` (kmm) | -2.2277 (0.108 1/day) | Table S6.1 mean 0.109 1/day with BSV 15.0%, `log(0.109) - 0.15^2/2` |
 | `lcl_milk` (CLmb) | -0.33 (0.719 L/day) | ESM 7, `log(CLmb) ~ N(-0.33, 0.20)` |
 | `lcl_infant` (CLbo at infant weight 5 kg) | -0.16 (0.852 L/day) | Eq. 17 |
-| `e_wt_vc` | 0.62 | Eq. 16; Stan `pow(MWT[i]/70, theta[1])` |
-| `e_wt_infant_cl_infant` | 0.17 | Eq. 17; Stan `pow(BWT[i]/5, theta[2])` |
+| `cov_wt_vc` | 0.62 | Eq. 16; Stan `pow(MWT[i]/70, theta[1])` |
+| `cov_wt_infant_cl_infant` | 0.17 | Eq. 17; Stan `pow(BWT[i]/5, theta[2])` |
 | `etalvc` variance | 0.070^2 | Table S6.1 BSV 7.0%; Eq. 16 SD 0.07 |
 | `etalkel` variance | 0.150^2 | Table S6.1 BSV 15.0% |
 | `etalcl_milk`, `etalcl_infant` variances | 0.201^2, 0.171^2 | Table S6.1 BSV 20.1%, 17.1%; ESM 7 SDs 0.20, 0.17 |
@@ -140,10 +140,10 @@ they should differ slightly.
 
 ```{r closed-form}
 stan_closed_form <- function(time, dose, mwt, wt_infant, bwt, p) {
-  vm <- exp(p[["lvc"]]) * (mwt / 70)^p[["e_wt_vc"]]
+  vm <- exp(p[["lvc"]]) * (mwt / 70)^p[["cov_wt_vc"]]
   kmm <- exp(p[["lkel"]])
   clmb <- exp(p[["lcl_milk"]])
-  clbo <- exp(p[["lcl_infant"]]) * (bwt / 5)^p[["e_wt_infant_cl_infant"]]
+  clbo <- exp(p[["lcl_infant"]]) * (bwt / 5)^p[["cov_wt_infant_cl_infant"]]
   vb <- 1.041 * exp(-0.427 + 0.963 * log(wt_infant))
   data.frame(
     time = time,
@@ -310,10 +310,10 @@ nca_long <- PKNCA::pk.nca(PKNCA::PKNCAdata(
 ))
 res_long <- as.data.frame(nca_long$result)
 
-vm_t <- exp(th[["lvc"]]) * (53.1 / 70)^th[["e_wt_vc"]]
+vm_t <- exp(th[["lvc"]]) * (53.1 / 70)^th[["cov_wt_vc"]]
 kmm_t <- exp(th[["lkel"]])
 clmb_t <- exp(th[["lcl_milk"]])
-clbo_t <- exp(th[["lcl_infant"]]) * (6.05 / 5)^th[["e_wt_infant_cl_infant"]]
+clbo_t <- exp(th[["lcl_infant"]]) * (6.05 / 5)^th[["cov_wt_infant_cl_infant"]]
 expected <- data.frame(
   member = c("Cc", "Cc", "Cinfant", "Cinfant"),
   PPTESTCD = c("aucinf.obs", "half.life", "aucinf.obs", "half.life"),
@@ -407,7 +407,7 @@ rs_typ <- rs_calc(exp(th[["lcl_milk"]]), clbo_t, 5.9, 6.2)
 # Table S6.1 quantities -- with no Monte Carlo involved.
 mean_clmb <- exp(th[["lcl_milk"]] + om("etalcl_milk") / 2)
 mean_clbo5 <- exp(th[["lcl_infant"]] + om("etalcl_infant") / 2)
-f_wt <- function(wt) (wt / 5)^th[["e_wt_infant_cl_infant"]]
+f_wt <- function(wt) (wt / 5)^th[["cov_wt_infant_cl_infant"]]
 rs_expected <- rs_calc(mean_clmb, mean_clbo5 * f_wt(6.05), 5.9, 6.2)
 # The same mass balance at the arithmetic means of the ESM 5 individual
 # posterior means (CLmb 0.7347, CLbo 0.8604 L/day before the weight effect).

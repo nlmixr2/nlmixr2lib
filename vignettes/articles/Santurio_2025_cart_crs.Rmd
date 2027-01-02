@@ -38,7 +38,7 @@ coupled through shared states:
    antigen-positive tumor pool (`TP`). Phenotype transitions are driven by
    antigen recognition through a Michaelis-Menten response `F(TP) = TP/(A+TP)`.
 2. **Antigen-negative relapse** (Eqs 6-7): a second tumor pool (`TN`) that grows
-   logistically with `TP` but is killed only weakly (a fraction `g0` of the
+   logistically with `TP` but is killed only weakly (a fraction `sf_kkill_antigen_negative` of the
    antigen-positive kill rate), accounting for antigen-loss relapse.
 3. **Macrophage-mediated cytokine release** (Eqs 8-11): naive (`Mi`) and
    activated (`Ma`) macrophages and IL-6. Macrophage activation integrates
@@ -113,24 +113,24 @@ and literature sources are in S2 Table.
 ```{r sourcetrace, echo = FALSE}
 st <- tibble::tribble(
   ~Parameter, ~Value, ~Unit, ~Meaning, ~Source,
-  "eta",    "0.0011",   "1/day",        "Injected CAR-T activation rate",       "S3 Table (M44)",
-  "kappa",  "3.9881",   "1/day",        "Expander CAR-T expansion rate",        "S3 Table (M44)",
+  "k_ci_ce",    "0.0011",   "1/day",        "Injected CAR-T activation rate",       "S3 Table (M44)",
+  "kgrow_expander",  "3.9881",   "1/day",        "Expander CAR-T expansion rate",        "S3 Table (M44)",
   "k_memory_formation",    "0.0101",   "1/day",        "Persister (memory) formation rate",    "S3 Table (M44)",
   "muI",    "7.4764",   "1/day",        "Injected CAR-T death/distribution",    "S3 Table (M44)",
   "muE",    "0.3697",   "1/day",        "Expander CAR-T death/exhaustion",      "S3 Table (M44)",
   "muP",    "0.0046",   "1/day",        "Persister CAR-T death",                "S3 Table (M44)",
-  "rho",    "0.0871",   "1/day",        "Tumor growth rate",                    "S3 Table (M44)",
-  "gamma",  "0.6668",   "1/day",        "Antigen-positive tumor kill rate",     "S3 Table (M44)",
+  "kgrow",    "0.0871",   "1/day",        "Tumor growth rate",                    "S3 Table (M44)",
+  "kkill",  "0.6668",   "1/day",        "Antigen-positive tumor kill rate",     "S3 Table (M44)",
   "A",      "2.18e7",   "cells",        "Antigen-binding half-saturation",      "S3 Table (M44)",
   "B",      "6.12e5",   "cells",        "Tumor-kill half-saturation",           "S3 Table (M44)",
-  "g0",     "0.0160",   "unitless",     "Antigen-negative kill reduction",      "S3 Table (M44)",
+  "sf_kkill_antigen_negative",     "0.0160",   "unitless",     "Antigen-negative kill reduction",      "S3 Table (M44)",
   "tsmax",      "4.25e12",  "cells",        "Tumor carrying capacity (fixed)",      "S3 Table footnote",
-  "theta",  "1e-8",     "1/day",        "Persister recruitment rate (fixed)",   "S3 Table footnote",
+  "k_cp_ce",  "1e-8",     "1/day",        "Persister recruitment rate (fixed)",   "S3 Table footnote",
   "sigmaM", "1.04e8",   "cells/day",    "Naive macrophage production",          "S3 Table (M44)",
   "deltaM", "0.6286",   "1/day",        "Macrophage death rate",                "S3 Table (M44)",
   "sigmaI", "29.901",   "ng/L/day",     "Endogenous IL-6 production",           "S3 Table (M44)",
   "deltaI", "5.9801",   "1/day",        "IL-6 natural decay",                   "S3 Table (M44)",
-  "alpha",  "1.621e-6", "ng/L/day/cell","IL-6 release per activated macrophage","S3 Table (M44)",
+  "ksyn_il6_macrophage",  "1.621e-6", "ng/L/day/cell","IL-6 release per activated macrophage","S3 Table (M44)",
   "betaB",  "9.777e-12","1/day/cell",   "Activation: antigen-binding",          "S3 Table (M44)",
   "betaK",  "7.038e-15","1/day/cell",   "Activation: DAMPs release",            "S3 Table (M44)",
   "betaC",  "6.92e-9",  "1/day/cell",   "Activation: CD40-CD40L contact",       "S3 Table (M44, row 'betaM')",
@@ -202,7 +202,7 @@ sim |>
   dplyr::filter(time <= 40) |>
   ggplot(aes(time, Cil6)) +
   geom_line(linewidth = 0.8, colour = "darkorange") +
-  geom_hline(yintercept = exp(th[["lil60"]]), linetype = 2, colour = "grey40") +
+  geom_hline(yintercept = exp(th[["lrbase_il6"]]), linetype = 2, colour = "grey40") +
   labs(x = "Time (days)", y = "IL-6 (ng/L)") +
   theme_bw()
 ```
@@ -256,7 +256,7 @@ the tumor dynamics.
 # effectively zero (no CAR-T); the zero-limit guard then keeps CE at zero so no
 # macrophage activation occurs.
 rest <- rxode2::rxSolve(rxmod, rxode2::et(seq(0, 60, by = 1)),
-                        params = c(lci0 = log(1e-30))) |>
+                        params = c(lrbase_cart_injected = log(1e-30))) |>
   as.data.frame()
 
 sigmaM <- 1.04e8; deltaM <- 0.6286
@@ -287,16 +287,16 @@ the dominant cumulative source of activated macrophages (62% pooled over all
 patients). The split fluxes are recomputed here from the solved trajectory.
 
 ```{r mechanisms}
-g0    <- exp(th[["lg0"]])
-Asat  <- exp(th[["lasat"]]); Bsat <- exp(th[["lbsat"]]); Csat <- exp(th[["lcsat"]])
-betaB <- exp(th[["lbetab"]]); betaK <- exp(th[["lbetak"]]); betaC <- exp(th[["lbetac"]])
+sf_kkill_antigen_negative    <- exp(th[["lsf_kkill_antigen_negative"]])
+Asat  <- exp(th[["lec50_antigen_binding"]]); Bsat <- exp(th[["lec50_kill_effector"]]); Csat <- exp(th[["lec50_cd40_contact"]])
+betaB <- exp(th[["lkact_macrophage_antigen_binding"]]); betaK <- exp(th[["lkact_macrophage_damps"]]); betaC <- exp(th[["lkact_macrophage_cd40_contact"]])
 
 mech <- sim |>
   dplyr::mutate(
     Ftp  = TP / (Asat + TP),
     satB = CE / (Bsat + CE),
     h_antigen = betaB * Ftp * CE,                       # antigen-binding
-    h_damps   = betaK * satB * (TP + g0 * TN),          # DAMPs release
+    h_damps   = betaK * satB * (TP + sf_kkill_antigen_negative * TN),          # DAMPs release
     h_cd40    = betaC * (Ma / (Csat + Ma)) * CE,        # CD40 contact
     # per-mechanism activated-macrophage production flux h_j * Mi
     f_antigen = h_antigen * Mi,
@@ -352,7 +352,7 @@ smaller injected-cell doses reproduces this.
 ```{r dose-effect}
 dose_scan <- function(ci0) {
   s <- rxode2::rxSolve(rxmod, rxode2::et(tgrid),
-                       params = c(lci0 = log(ci0))) |>
+                       params = c(lrbase_cart_injected = log(ci0))) |>
     as.data.frame()
   data.frame(
     dose = ci0,

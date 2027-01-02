@@ -230,29 +230,29 @@ Franzese_2022_avibactam <- function() {
     lq <- log(6.94); label("Avibactam intercompartmental clearance at WT = 70 kg (L/h)") # Table S3: theta4 Q = 6.94 L/h (RSE 18.5%)
 
     lcl_dial <- log(21.1); label("Avibactam clearance in hemodialysis patients at WT = 70 kg (L/h)") # Table S3: theta6 = 21.1 L/h (RSE 9.5%)
-    e_renalimp_esrd_cl <- 0.0674; label("Multiplicative factor on avibactam CL for ESRD off dialysis (unitless)") # Table S3: theta5 = 0.0674 (RSE 23.7%)
+    cov_renalimp_esrd_cl <- 0.0674; label("Multiplicative factor on avibactam CL for ESRD off dialysis (unitless)") # Table S3: theta5 = 0.0674 (RSE 23.7%)
 
     # Renal function (AGE > 2 years, not ESRD), CRCL capped at 150.
-    e_crcl_cl_lt80 <- 0.986; label("Avibactam CRCL power exponent on CL below 80 mL/min/1.73 m^2 (unitless)") # Table S3: theta7 = 0.986 (RSE 6.34%)
-    e_crcl_cl_ge80 <- 0.00344; label("Avibactam CRCL linear slope on CL at or above 80 mL/min/1.73 m^2 (1/(mL/min/1.73 m^2))") # Table S3: theta8 = 0.00344 (RSE 11.6%)
+    cov_crcl_cl_lt80 <- 0.986; label("Avibactam CRCL power exponent on CL below 80 mL/min/1.73 m^2 (unitless)") # Table S3: theta7 = 0.986 (RSE 6.34%)
+    cov_crcl_cl_ge80 <- 0.00344; label("Avibactam CRCL linear slope on CL at or above 80 mL/min/1.73 m^2 (1/(mL/min/1.73 m^2))") # Table S3: theta8 = 0.00344 (RSE 11.6%)
 
     # Renal maturation (AGE <= 2 years), Rhodin 2009 (paper reference 26).
     tmat50 <- fixed(47.7); label("Postmenstrual age at 50 percent renal maturation (week)") # Results 'Avibactam'; control stream TH31 = 47.7
     hill_mat <- fixed(3.4); label("Hill coefficient of renal maturation (unitless)") # Results 'Avibactam'; control stream TH32 = 3.4
 
     # Body size (Results 'Avibactam': 0.67 for CL and Q, 1 for volumes).
-    e_wt_cl <- fixed(0.67); label("Allometric exponent of body weight on avibactam CL (unitless)") # control stream TH30 = 0.67 (CLWT)
-    e_wt_q <- fixed(0.67); label("Allometric exponent of body weight on avibactam Q (unitless)") # control stream TH30 = 0.67 (QWT, shared with CL)
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on avibactam Vc (unitless)") # control stream TH14 = 1 (V1WT)
-    e_wt_vp <- fixed(1); label("Allometric exponent of body weight on avibactam Vp (unitless)") # control stream TH14 = 1 (V2WT, shared with Vc)
+    cov_wt_cl <- fixed(0.67); label("Allometric exponent of body weight on avibactam CL (unitless)") # control stream TH30 = 0.67 (CLWT)
+    cov_wt_q <- fixed(0.67); label("Allometric exponent of body weight on avibactam Q (unitless)") # control stream TH30 = 0.67 (QWT, shared with CL)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on avibactam Vc (unitless)") # control stream TH14 = 1 (V1WT)
+    cov_wt_vp <- fixed(1); label("Allometric exponent of body weight on avibactam Vp (unitless)") # control stream TH14 = 1 (V2WT, shared with Vc)
 
     # Proportional (1 + theta) covariate shifts.
-    e_ciai_ph2_cl <- 0.431; label("Proportional shift in avibactam CL for the adult phase II cIAI study (fraction)") # Table S3: theta10 = 0.431 (RSE 33.4%)
-    e_apache_ii_sev_cl <- -0.192; label("Proportional shift in avibactam CL for elevated APACHE II (fraction)") # Table S3: theta15 = -0.192 (RSE 15.4%)
-    e_ciai_ph2_vc <- 2.17; label("Proportional shift in avibactam Vc for the adult phase II cIAI study (fraction)") # Table S3: theta9 = 2.17 (RSE 24.8%)
-    e_cuti_vc <- 0.412; label("Proportional shift in avibactam Vc for cUTI (fraction)") # Table S3: theta11 = 0.412 (RSE 19.6%)
-    e_ciai_habp_vabp_vc <- 0.214; label("Proportional shift in avibactam Vc for phase III cIAI, HAP/VAP or pediatric cIAI (fraction)") # Table S3: theta12 = 0.214 (RSE 26.8%)
-    e_mech_vent_vc <- 0.267; label("Proportional shift in avibactam Vc for a ventilator on the PK sampling day (fraction)") # Table S3: theta28 = 0.267 (RSE 55.6%)
+    cov_ciai_ph2_cl <- 0.431; label("Proportional shift in avibactam CL for the adult phase II cIAI study (fraction)") # Table S3: theta10 = 0.431 (RSE 33.4%)
+    cov_apache_ii_sev_cl <- -0.192; label("Proportional shift in avibactam CL for elevated APACHE II (fraction)") # Table S3: theta15 = -0.192 (RSE 15.4%)
+    cov_ciai_ph2_vc <- 2.17; label("Proportional shift in avibactam Vc for the adult phase II cIAI study (fraction)") # Table S3: theta9 = 2.17 (RSE 24.8%)
+    cov_cuti_vc <- 0.412; label("Proportional shift in avibactam Vc for cUTI (fraction)") # Table S3: theta11 = 0.412 (RSE 19.6%)
+    cov_ciai_habp_vabp_vc <- 0.214; label("Proportional shift in avibactam Vc for phase III cIAI, HAP/VAP or pediatric cIAI (fraction)") # Table S3: theta12 = 0.214 (RSE 26.8%)
+    cov_mech_vent_vc <- 0.267; label("Proportional shift in avibactam Vc for a ventilator on the PK sampling day (fraction)") # Table S3: theta28 = 0.267 (RSE 55.6%)
 
     # =====================================================================
     # IIV: full 4x4 block in the control-stream ETA order CL, V1 (Vc),
@@ -288,33 +288,33 @@ Franzese_2022_avibactam <- function() {
     older <- (AGE > 2)
     renal_lo <- (crcl_cap < 80) * (1 - RENALIMP_ESRD) * older
     renal_hi <- (crcl_cap >= 80) * (1 - RENALIMP_ESRD) * older
-    renal_cl <- (crcl_cap / 80)^e_crcl_cl_lt80 * renal_lo +
-      (1 + e_crcl_cl_ge80 * (crcl_cap - 80)) * renal_hi +
+    renal_cl <- (crcl_cap / 80)^cov_crcl_cl_lt80 * renal_lo +
+      (1 + cov_crcl_cl_ge80 * (crcl_cap - 80)) * renal_hi +
       (1 - renal_lo - renal_hi)
     fmat <- PAGE^hill_mat / (tmat50^hill_mat + PAGE^hill_mat)
     mat_cl <- fmat * (1 - older) + older
 
     # 2. Typical CL before body size: theta1 x study and ESRD factors off
     #    dialysis, or the dialysis clearance theta6 (control stream CLT1).
-    clt1 <- exp(lcl) * (1 + e_ciai_ph2_cl * STUDY_CIAI_PH2) *
-      (1 + (e_renalimp_esrd_cl - 1) * RENALIMP_ESRD) * (1 - RRT_HEMODIAL_STATUS) +
+    clt1 <- exp(lcl) * (1 + cov_ciai_ph2_cl * STUDY_CIAI_PH2) *
+      (1 + (cov_renalimp_esrd_cl - 1) * RENALIMP_ESRD) * (1 - RRT_HEMODIAL_STATUS) +
       exp(lcl_dial) * RRT_HEMODIAL_STATUS
 
-    cl <- clt1 * renal_cl * mat_cl * (WT / 70)^e_wt_cl *
-      (1 + e_apache_ii_sev_cl * APACHE_II_SEV) * exp(etalcl)
+    cl <- clt1 * renal_cl * mat_cl * (WT / 70)^cov_wt_cl *
+      (1 + cov_apache_ii_sev_cl * APACHE_II_SEV) * exp(etalcl)
 
     # 3. Population effects on Vc. The adult phase II cIAI shift replaces
     #    the cIAI shift (control stream V1POP).
     ciai_other <- DIS_CIAI - STUDY_CIAI_PH2
     pop_vc <- 1 +
-      e_cuti_vc * DIS_CUTI +
-      e_ciai_ph2_vc * STUDY_CIAI_PH2 +
-      e_ciai_habp_vabp_vc * (ciai_other + DIS_HABP + DIS_VABP)
+      cov_cuti_vc * DIS_CUTI +
+      cov_ciai_ph2_vc * STUDY_CIAI_PH2 +
+      cov_ciai_habp_vabp_vc * (ciai_other + DIS_HABP + DIS_VABP)
 
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * pop_vc *
-      (1 + e_mech_vent_vc * MECH_VENT)
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * pop_vc *
+      (1 + cov_mech_vent_vc * MECH_VENT)
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc

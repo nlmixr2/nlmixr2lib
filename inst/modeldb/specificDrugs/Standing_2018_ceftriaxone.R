@@ -114,13 +114,13 @@ Standing_2018_ceftriaxone <- function() {
     lkd_pb <- log(22.8853); label("Binding dissociation constant Kd (mg/L)") # stream THETA(8) TVKD = 22.8853; Table 2 value 22.89 (printed against 'BM'); Discussion 'Kd of 22.9 mg/L'
 
     # Covariate effects
-    e_alb_bmax_pb <- 0.555443; label("Power exponent of albumin (ALB/33.75) on Bmax (unitless)") # stream THETA(9) 'ALB power cov' = 0.555443; Table 2 value 0.56 (printed against 'KD')
-    e_creat_cl <- -0.261234; label("Power exponent of serum creatinine relative to age-expected value on CL (unitless)") # stream THETA(10) 'SECR power cov' = -0.261234; Table 2 -0.26
-    e_dis_edema_wt <- -0.255959; label("Fractional change in the weight used for volume scaling with any oedema (unitless)") # stream THETA(11) 'WT correction for any oedema' = -0.255959; Results '26%'
+    cov_alb_bmax_pb <- 0.555443; label("Power exponent of albumin (ALB/33.75) on Bmax (unitless)") # stream THETA(9) 'ALB power cov' = 0.555443; Table 2 value 0.56 (printed against 'KD')
+    cov_creat_cl <- -0.261234; label("Power exponent of serum creatinine relative to age-expected value on CL (unitless)") # stream THETA(10) 'SECR power cov' = -0.261234; Table 2 -0.26
+    cov_dis_edema_wt <- -0.255959; label("Fractional change in the weight used for volume scaling with any oedema (unitless)") # stream THETA(11) 'WT correction for any oedema' = -0.255959; Results '26%'
 
     # Fixed a priori size and maturation priors (Methods; stream $PK literals)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL, Q2 and Q3 (unitless)") # stream '(WT/70)**0.75'
-    e_wt_vc <- fixed(1); label("Allometric exponent of oedema-corrected WT on V1, V2 and V3 (unitless)") # stream '(WTC/70)'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL, Q2 and Q3 (unitless)") # stream '(WT/70)**0.75'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of oedema-corrected WT on V1, V2 and V3 (unitless)") # stream '(WTC/70)'
     tmat50_cl <- fixed(47.7); label("Postmenstrual age at half-maximal renal maturation of CL (week)") # stream 'PMA**3.4/(PMA**3.4 + 47.7**3.4)'; Rhodin 2009 (paper ref 10)
     h_pma_cl <- fixed(3.4); label("Hill coefficient of renal maturation of CL (unitless)") # stream 'PMA**3.4'
 
@@ -132,12 +132,12 @@ Standing_2018_ceftriaxone <- function() {
     # Residual error (stream $SIGMA variances; Y = IPRED*(1+EPS) + EPS)
     propSd <- 0.19039; label("Proportional residual SD, total ceftriaxone (fraction)") # stream $SIGMA(3) 0.0362471 -> sqrt = 0.1904; Table 2 '19%'
     addSd <- 0.22361; label("Additive residual SD, total ceftriaxone (mg/L)") # stream $SIGMA(4) 0.05 (not FIX) -> sqrt = 0.2236
-    propSd_Cu <- 0.26663; label("Proportional residual SD, unbound ceftriaxone (fraction)") # stream $SIGMA(1) 0.0710923 -> sqrt = 0.2666; Table 2 '27%'; additive $SIGMA(2) is 0 FIX
+    propSd_Cc_unbound <- 0.26663; label("Proportional residual SD, unbound ceftriaxone (fraction)") # stream $SIGMA(1) 0.0710923 -> sqrt = 0.2666; Table 2 '27%'; additive $SIGMA(2) is 0 FIX
   })
 
   model({
     # Oedema-corrected weight for the volume terms (stream $PK)
-    wtc <- WT * (1 + e_dis_edema_wt * DIS_EDEMA)
+    wtc <- WT * (1 + cov_dis_edema_wt * DIS_EDEMA)
 
     # Age-expected mean serum creatinine, umol/L (Ceriotti; stream MSCR)
     creat_exp <- -2.37330 - 12.91367 * log(AGE) + 23.93581 * AGE^0.5
@@ -145,14 +145,14 @@ Standing_2018_ceftriaxone <- function() {
     # Fixed Rhodin renal maturation
     fmat_cl <- PAGE^h_pma_cl / (PAGE^h_pma_cl + tmat50_cl^h_pma_cl)
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fmat_cl * (CREAT / creat_exp)^e_creat_cl
-    vc <- exp(lvc + etalvc) * (wtc / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (wtc / 70)^e_wt_vc
-    q2 <- exp(lq2) * (WT / 70)^e_wt_cl
-    vp2 <- exp(lvp2) * (wtc / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fmat_cl * (CREAT / creat_exp)^cov_creat_cl
+    vc <- exp(lvc + etalvc) * (wtc / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (wtc / 70)^cov_wt_vc
+    q2 <- exp(lq2) * (WT / 70)^cov_wt_cl
+    vp2 <- exp(lvp2) * (wtc / 70)^cov_wt_vc
 
-    bmax_pb <- exp(lbmax_pb + etalbmax_pb) * (ALB / 33.75)^e_alb_bmax_pb
+    bmax_pb <- exp(lbmax_pb + etalbmax_pb) * (ALB / 33.75)^cov_alb_bmax_pb
     kd_pb <- exp(lkd_pb)
 
     kel <- cl / vc
@@ -164,15 +164,15 @@ Standing_2018_ceftriaxone <- function() {
     # Total central concentration and the unbound concentration from
     # instantaneous Michaelis-Menten binding (Methods equations; stream $DES)
     Cc <- central / vc
-    Cu <- 0.5 * ((Cc - bmax_pb - kd_pb) + sqrt((Cc - bmax_pb - kd_pb)^2 + 4 * kd_pb * Cc))
+    Cc_unbound <- 0.5 * ((Cc - bmax_pb - kd_pb) + sqrt((Cc - bmax_pb - kd_pb)^2 + 4 * kd_pb * Cc))
 
     # Only unbound drug leaves the central compartment. The stream writes
     # K*A(1)*FU with FU = CFREE/CTOT; A(1)*FU = Cu*vc avoids 0/0 before a dose.
-    d/dt(central) <- -(kel + k12 + k13) * Cu * vc + k21 * peripheral1 + k31 * peripheral2
-    d/dt(peripheral1) <- k12 * Cu * vc - k21 * peripheral1
-    d/dt(peripheral2) <- k13 * Cu * vc - k31 * peripheral2
+    d/dt(central) <- -(kel + k12 + k13) * Cc_unbound * vc + k21 * peripheral1 + k31 * peripheral2
+    d/dt(peripheral1) <- k12 * Cc_unbound * vc - k21 * peripheral1
+    d/dt(peripheral2) <- k13 * Cc_unbound * vc - k31 * peripheral2
 
     Cc ~ add(addSd) + prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

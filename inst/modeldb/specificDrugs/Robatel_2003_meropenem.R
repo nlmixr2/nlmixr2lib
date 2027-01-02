@@ -123,11 +123,11 @@ Robatel_2003_meropenem <- function() {
     # sensitivity and dose-adaptation predictions.
     q_blood_circuit <- fixed(7.1)
     label("Circuit whole-blood flow QBlood (L/h)") # Abstract / Table I: mean blood flow 7.1 L/h (0.9); QPlasma = QBlood * (1 - Ht)
-    qpfr <- fixed(0.13)
+    q_fluid_removal <- fixed(0.13)
     label("Pure ultrafiltration (patient fluid removal) flow QUF (L/h)") # Methods / Table I: pure ultrafiltration rate mean 0.13 L/h (0.07)
     q_pre_blood_pump <- fixed(0.5)
     label("Predilution replacement fluid flow QPredilution (L/h)") # Methods / Table I: replacement predilution flow mean 0.5 L/h (0.3)
-    qdia <- fixed(1.2)
+    q_dialysate <- fixed(1.2)
     label("Countercurrent dialysate flow QD (L/h)") # Methods / Table I: countercurrent dialysate flow mean 1.2 L/h (0.3)
 
     # No residual-error model was reported for the individual fits; carried as
@@ -153,9 +153,9 @@ Robatel_2003_meropenem <- function() {
     # filter blood; k31 filter blood -> central (outflow corrected for the
     # ultrafiltration leaving to the dialysate side); k34 filter blood ->
     # filtrate-dialysate (sieving-weighted); k40 filtrate-dialysate -> out.
-    qfd <- qdia + qpfr + q_pre_blood_pump
+    qfd <- q_dialysate + q_fluid_removal + q_pre_blood_pump
     k13 <- qplasma / vc
-    k31 <- (qplasma - qpfr) / v_filter
+    k31 <- (qplasma - q_fluid_removal) / v_filter
     k34 <- sieving * qfd / v_filter
     k40 <- qfd / v_dialysate
 

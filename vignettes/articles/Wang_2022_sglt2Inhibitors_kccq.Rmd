@@ -1,0 +1,533 @@
+---
+title: "SGLT-2 inhibitors and KCCQ quality of life in heart failure: MBMA (Wang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SGLT-2 inhibitors and KCCQ quality of life in heart failure: MBMA (Wang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Wang DD, Zhang C, Zhu P, He SM, Chen X. *Quantitative effects of sodium-glucose
+cotransporter-2 inhibitors dapagliflozin and empagliflozin on quality of life in
+heart failure patients.* Front Pharmacol. 2022;13:910858.
+[doi:10.3389/fphar.2022.910858](https://doi.org/10.3389/fphar.2022.910858)
+(PMC9742417, open access).
+
+Wang 2022 is a model-based meta-analysis (MBMA) of the effect of the SGLT-2
+inhibitors dapagliflozin 10 mg/day and empagliflozin 10 mg/day on the Kansas
+City Cardiomyopathy Questionnaire (KCCQ) in adults with heart failure. Arm-level
+KCCQ scores were taken from five randomised placebo-controlled trials. Each
+arm's score was expressed as a percentage change from its baseline
+(Equation 1), the placebo arm's percentage change was subtracted from the drug
+arm's (Equation 2), and the resulting time course was described by an
+Emax-in-time model (Equation 3)
+
+$$S = \frac{E_{max} \cdot t}{ET_{50} + t} + \frac{\varepsilon}{\sqrt{N / 1000}}$$
+
+with between-study random effects on `Emax` and `ET50` and an additive residual
+weighted by arm size `N`. The authors fitted **one model per KCCQ summary
+score** -- the clinical summary score (CSS), the total symptom score (TSS) and
+the overall summary score (OSS) -- so the package carries three model files that
+share this article:
+
+```{r models}
+models <- c(
+  CSS = "Wang_2022_sglt2Inhibitors_kccqcss_mbma",
+  TSS = "Wang_2022_sglt2Inhibitors_kccqtss_mbma",
+  OSS = "Wang_2022_sglt2Inhibitors_kccqoss_mbma"
+)
+outputs <- c(CSS = "kccq_css_pctcfb", TSS = "kccq_tss_pctcfb", OSS = "kccq_oss_pctcfb")
+uis <- lapply(models, function(m) rxode2::rxode(readModelDb(m)))
+scores <- names(models)
+```
+
+Each output is the placebo-corrected percentage change from baseline in the
+score (positive = better health status); time is the duration of treatment in
+weeks. There is no dose event and no drug concentration. Whether the drug was
+dapagliflozin or empagliflozin was tested as a covariate and not retained, so
+each curve applies to both drugs at 10 mg/day.
+
+# Population
+
+The analysis pooled 14,674 adults with heart failure from five publications
+(Wang 2022 Table 1): Nassif 2021 (dapagliflozin, heart failure with preserved
+ejection fraction, United States), Kosiborod 2020 (DAPA-HF, dapagliflozin,
+reduced ejection fraction), Butler 2022a (EMPEROR-Preserved, empagliflozin),
+Butler 2021 (EMPEROR-Reduced, empagliflozin) and Abraham 2021 (EMPERIAL-Reduced
+and EMPERIAL-Preserved, empagliflozin, two drug-placebo pairs). Not every trial
+reported every score, so each model was fitted to a different subset of trials.
+
+```{r population}
+# Wang 2022 Table 1: one row per arm. The score columns mark which KCCQ
+# summary scores each trial reported ('-' in Table 1 = not reported).
+table1 <- tribble(
+  ~study, ~group, ~drug, ~n, ~duration, ~CSS, ~TSS, ~OSS,
+  "Nassif 2021", "drug", "dapagliflozin", 162, "12 weeks", TRUE, FALSE, TRUE,
+  "Nassif 2021", "placebo", "placebo", 162, "12 weeks", TRUE, FALSE, TRUE,
+  "Kosiborod 2020", "drug", "dapagliflozin", 2222, "8 months", TRUE, TRUE, TRUE,
+  "Kosiborod 2020", "placebo", "placebo", 2221, "8 months", TRUE, TRUE, TRUE,
+  "Butler 2022a", "drug", "empagliflozin", 2884, "52 weeks", TRUE, TRUE, TRUE,
+  "Butler 2022a", "placebo", "placebo", 2867, "52 weeks", TRUE, TRUE, TRUE,
+  "Butler 2021", "drug", "empagliflozin", 1776, "12 months", TRUE, FALSE, FALSE,
+  "Butler 2021", "placebo", "placebo", 1753, "12 months", TRUE, FALSE, FALSE,
+  "Abraham 2021 (1)", "drug", "empagliflozin", 156, "12 weeks", FALSE, TRUE, FALSE,
+  "Abraham 2021 (1)", "placebo", "placebo", 156, "12 weeks", FALSE, TRUE, FALSE,
+  "Abraham 2021 (2)", "drug", "empagliflozin", 157, "12 weeks", FALSE, TRUE, FALSE,
+  "Abraham 2021 (2)", "placebo", "placebo", 158, "12 weeks", FALSE, TRUE, FALSE
+)
+knitr::kable(dplyr::rename(table1,
+  "Study" = study, "Arm" = group, "Treatment" = drug, "N" = n,
+  "Duration" = duration
+))
+
+nPerScore <- sapply(scores, function(s) sum(table1$n[table1[[s]]]))
+nPerScore
+stopifnot(
+  # Abstract and Methods: 14,674 patients in total.
+  sum(table1$n) == 14674,
+  # Drug plus placebo arms of the trials behind each score.
+  identical(unname(nPerScore), c(14047, 10821, 10518)),
+  # population$n_subjects of each model file matches Table 1.
+  all(nPerScore == vapply(uis, function(u) u$population$n_subjects, numeric(1)))
+)
+```
+
+The CSS model covers four trials (`r format(nPerScore[["CSS"]], big.mark = ",")`
+patients), the TSS model three publications with four drug-placebo pairs
+(`r format(nPerScore[["TSS"]], big.mark = ",")`), and the OSS model three trials
+(`r format(nPerScore[["OSS"]], big.mark = ",")`). Ages were 66-75 years (arm
+medians or means), and baseline scores ranged from 61.8 to 73.9 points. The
+paper does not report sex, race or body weight.
+
+# Source trace
+
+| Model element | Value(s) | Source |
+|---|---|---|
+| Endpoint: percentage change from baseline | `100 * (S(t) - S(0)) / S(0)` | Equation 1 |
+| Placebo correction | drug-arm change minus placebo-arm change | Equation 2 |
+| Emax-in-time structure | `Emax * t / (ET50 + t)` | Equation 3; Equations 11-13 |
+| Residual weighting | `epsilon / sqrt(N / 1000)` | Equation 3 and text below it |
+| Between-study effects | additive (Equations 4-5) or exponential (Equations 6-7) | Methods, Model building |
+| CSS `emax`, `et50` | 3.74 %, 2.23 weeks | Table 2; Abstract; Equation 11 |
+| CSS `eta_study_emax`, `eta_study_et50` | omega 0.525 (exponential), 1.881 weeks (additive) | Table 2; form and scale settled below |
+| CSS `addSd` | sqrt(0.185) | Table 2 'epsilon'; scale settled below |
+| TSS `emax`, `let50` | 4.43 %, log(4.37 weeks) | Table 2; Abstract; Equation 12 |
+| TSS `eta_study_emax` | omega 0.332 (exponential); no omega on ET50 | Table 2 |
+| TSS `addSd` | sqrt(0.146) | Table 2 'epsilon' |
+| OSS `emax`, `et50` | 4.84 %, 7.15 weeks | Table 2; Abstract; Equation 13 |
+| OSS `eta_study_emax`, `eta_study_et50` | omega 0.483 (exponential), 0.079 weeks (additive) | Table 2 |
+| OSS `addSd` | sqrt(0.020) | Table 2 'epsilon' |
+| Times to 25/50/75/80% of Emax | 0.75/2.23/6.69/8.92 (CSS), 1.46/4.37/13.11/17.48 (TSS), 2.39/7.15/21.45/28.6 (OSS) weeks | Abstract; Results, Prediction; Figure 4 |
+| Arm sizes `N_ARM` | 156-2,884 | Table 1 |
+
+# Typical-value time course
+
+The typical curve is evaluated at `ET50 * p / (1 - p)`, where it should reach the
+fraction `p` of Emax exactly; those durations are the ones the paper prints for
+25, 50, 75 and 80% of Emax.
+
+```{r typical}
+printed <- tribble(
+  ~score, ~p, ~printed_week,
+  "CSS", 0.25, 0.75, "CSS", 0.50, 2.23, "CSS", 0.75, 6.69, "CSS", 0.80, 8.92,
+  "TSS", 0.25, 1.46, "TSS", 0.50, 4.37, "TSS", 0.75, 13.11, "TSS", 0.80, 17.48,
+  "OSS", 0.25, 2.39, "OSS", 0.50, 7.15, "OSS", 0.75, 21.45, "OSS", 0.80, 28.6
+)
+et50Of <- function(u) {
+  th <- u$theta
+  if ("et50" %in% names(th)) th[["et50"]] else exp(th[["let50"]])
+}
+typicalSolve <- function(s, times) {
+  ev <- data.frame(id = 1L, time = times, evid = 0L, amt = 0, N_ARM = 1000)
+  out <- rxode2::rxSolve(rxode2::zeroRe(uis[[s]]), events = ev, returnType = "data.frame")
+  out[[outputs[[s]]]]
+}
+fracChk <- printed |>
+  rowwise() |>
+  mutate(
+    model_week = et50Of(uis[[score]]) * p / (1 - p),
+    fraction = typicalSolve(score, model_week) / uis[[score]]$theta[["emax"]]
+  ) |>
+  ungroup()
+knitr::kable(dplyr::rename(fracChk,
+  "Score" = score, "Fraction of Emax" = p, "Printed (week)" = printed_week,
+  "Model (week)" = model_week, "Simulated fraction" = fraction
+), digits = 3)
+stopifnot(
+  # The simulated typical curve reaches the stated fraction of Emax exactly.
+  max(abs(fracChk$fraction - fracChk$p)) < 1e-10,
+  # Every printed duration is reproduced to its last printed digit (two of the
+  # twelve, 0.75 and 2.39, are rounded up from 0.743 and 2.383).
+  max(abs(fracChk$model_week - fracChk$printed_week)) < 0.01
+)
+```
+
+```{r figure4}
+fig4 <- bind_rows(lapply(scores, function(s) {
+  tm <- seq(0, 52, by = 0.25)
+  tibble(score = s, time = tm, pct = 100 * typicalSolve(s, tm) / uis[[s]]$theta[["emax"]])
+}))
+ggplot(fig4, aes(time, pct, colour = score)) +
+  geom_line(linewidth = 1) +
+  geom_point(
+    data = mutate(fracChk, pct = 100 * p),
+    aes(model_week, pct), inherit.aes = FALSE, size = 2
+  ) +
+  labs(
+    x = "Time (weeks)", y = "Efficacy compared with Emax (%)", colour = NULL,
+    title = "Replicates Figure 4 of Wang 2022",
+    caption = "Points: durations giving 25, 50, 75 and 80% of Emax."
+  ) +
+  coord_cartesian(xlim = c(0, 60), ylim = c(0, 100)) +
+  theme_bw()
+```
+
+# Replicating Figure 3: visual predictive checks
+
+## Simulated study arms
+
+Each simulated `id` is one study arm. 200 arms per score draw their
+between-study random effects in base R (so the draw is the same on every
+machine) and pass them to `rxSolve()` as data columns. The plot shows the 2.5th,
+50th and 97.5th percentiles of the arm-level curve, without residual error, as
+Figure 3 does.
+
+For the CSS model, an arm whose additive ET50 draw is not positive has no
+physical meaning (the curve has a pole at `time = -ET50`). About
+`r round(100 * pnorm(-2.23 / 1.881), 1)`% of arms draw one. The lower edge of
+the published Figure 3A band stays positive from the first week, which it could
+not do if those arms were kept, so they are excluded here as well. They are
+counted and the rate is asserted against its expected value.
+
+```{r vpc}
+set.seed(20221125)
+nArm <- 200
+etaSd <- function(u, eta) {
+  v <- u$omega
+  if (eta %in% rownames(v)) sqrt(v[eta, eta]) else 0
+}
+sims <- bind_rows(lapply(scores, function(s) {
+  u <- uis[[s]]
+  arms <- tibble(
+    id = seq_len(nArm),
+    eta_study_emax = rnorm(nArm, 0, etaSd(u, "eta_study_emax")),
+    eta_study_et50 = rnorm(nArm, 0, etaSd(u, "eta_study_et50"))
+  )
+  if (!"eta_study_et50" %in% rownames(u$omega)) arms$eta_study_et50 <- NULL
+  ev <- tidyr::crossing(arms, time = seq(0, 52, by = 1)) |>
+    mutate(evid = 0L, amt = 0, N_ARM = 1000)
+  out <- rxode2::rxSolve(u, events = ev, omega = NA, returnType = "data.frame")
+  tibble(
+    score = s, id = out$id, time = out$time, value = out[[outputs[[s]]]],
+    et50Arm = if ("et50Arm" %in% names(out)) out$et50Arm else et50Of(u)
+  )
+}))
+stopifnot(!anyNA(sims$value))
+
+badArms <- sims |>
+  filter(et50Arm <= 0) |>
+  distinct(score, id) |>
+  count(score)
+badArms
+nonPositiveRate <- sum(badArms$n[badArms$score == "CSS"]) / nArm
+stopifnot(
+  # Only the CSS model has a large additive ET50 omega.
+  all(badArms$score == "CSS"),
+  # Expected rate pnorm(-2.23 / 1.881) = 11.8%; 200 arms give an SD of 2.3
+  # percentage points, so the band is about +/- 3 SD.
+  nonPositiveRate > 0.05, nonPositiveRate < 0.19
+)
+
+bands <- sims |>
+  filter(et50Arm > 0) |>
+  group_by(score, time) |>
+  summarise(
+    lo = quantile(value, 0.025), med = median(value),
+    hi = quantile(value, 0.975), .groups = "drop"
+  ) |>
+  mutate(score = factor(score, levels = scores))
+
+ggplot(bands, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, fill = "steelblue") +
+  geom_line(aes(y = med), colour = "steelblue", linewidth = 0.9) +
+  facet_wrap(~score, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time (weeks)", y = "Change from baseline (%)",
+    title = "Replicates Figure 3 of Wang 2022 (simulated median and 95% interval)",
+    caption = "200 simulated study arms per score; observed arm data are not reproduced."
+  ) +
+  theme_bw()
+```
+
+The simulated median sits on the typical-value curve up to sampling noise. It is
+asserted at the end of the window, with a tolerance that admits the sampling
+spread of a 200-arm median.
+
+```{r vpc-centre}
+centre <- bands |>
+  filter(time == 52) |>
+  mutate(score = as.character(score)) |>
+  rowwise() |>
+  mutate(typical = typicalSolve(score, 52), rel = med / typical - 1) |>
+  ungroup()
+knitr::kable(dplyr::rename(
+  dplyr::select(centre, score, med, typical, rel),
+  "Score" = score, "Simulated median, week 52 (%)" = med,
+  "Typical value (%)" = typical, "Relative difference" = rel
+), digits = 3)
+stopifnot(max(abs(centre$rel)) < 0.15)
+```
+
+## Form and scale of the printed omegas
+
+Table 2 labels the between-study terms `omega Emax` and `omega ET50` without
+saying whether they are standard deviations or variances, and the Methods offer
+both the additive (Equations 4-5) and the exponential (Equations 6-7) forms
+without naming the final one. Figure 3 settles both questions. Its 2.5th, 50th
+and 97.5th percentile curves were read off the published figure, and the same
+percentiles are computed from a deterministic quantile grid over the two normal
+random effects. Because there is no random draw, the result is the same on every
+machine. Arms with a non-positive ET50 are excluded, as above. Three readings
+are compared:
+
+* **Exponential Emax, additive ET50, omega as SD**, which the models use.
+* **Omega as a variance**: the same forms with SD = sqrt(printed omega).
+* **Exponential ET50**: omega as SD, with ET50 also exponential.
+
+```{r omega-scale}
+# Percentiles read from Wang 2022 Figure 3 (digitised; about +/- 0.1
+# percentage points). Times are where all three curves of a panel could be read.
+fig3 <- tribble(
+  ~score, ~time, ~p, ~fig3,
+  "CSS", 5, 0.025, 0.92, "CSS", 5, 0.5, 2.67, "CSS", 5, 0.975, 6.99,
+  "CSS", 20, 0.025, 1.19, "CSS", 20, 0.5, 3.46, "CSS", 20, 0.975, 8.90,
+  "CSS", 40, 0.025, 1.29, "CSS", 40, 0.5, 3.69, "CSS", 40, 0.975, 9.56,
+  "TSS", 12, 0.025, 1.76, "TSS", 12, 0.5, 3.35, "TSS", 12, 0.975, 6.38,
+  "TSS", 36, 0.025, 2.11, "TSS", 36, 0.5, 4.05, "TSS", 36, 0.975, 7.73,
+  "OSS", 5, 0.025, 0.82, "OSS", 5, 0.5, 2.09, "OSS", 5, 0.975, 5.00,
+  "OSS", 20, 0.025, 1.34, "OSS", 20, 0.5, 3.56, "OSS", 20, 0.975, 8.53,
+  "OSS", 40, 0.025, 1.60, "OSS", 40, 0.5, 4.28, "OSS", 40, 0.975, 10.17
+)
+
+# Equally weighted normal quantile grid: a deterministic stand-in for a large
+# Monte Carlo sample of the two independent normal random effects.
+quantileGridSize <- 600L
+z <- qnorm(ppoints(quantileGridSize))
+bandFor <- function(s, t, p, reading) {
+  u <- uis[[s]]
+  sdE <- etaSd(u, "eta_study_emax")
+  sdT <- etaSd(u, "eta_study_et50")
+  # The models hold omega^2, so etaSd() returns the printed omega. The
+  # variance reading takes the printed value itself as the variance.
+  if (reading == "variance") {
+    sdE <- sqrt(sdE)
+    sdT <- sqrt(sdT)
+  }
+  em <- u$theta[["emax"]] * exp(rep(z, each = length(z)) * sdE)
+  zt <- rep(z, times = length(z))
+  et <- if (reading == "exponential ET50") {
+    et50Of(u) * exp(zt * sdT)
+  } else {
+    et50Of(u) + zt * sdT
+  }
+  keep <- et > 0
+  unname(quantile(em[keep] * t / (et[keep] + t), p))
+}
+scaleChk <- fig3 |>
+  rowwise() |>
+  mutate(
+    model = bandFor(score, time, p, "model"),
+    variance = bandFor(score, time, p, "variance"),
+    expET50 = bandFor(score, time, p, "exponential ET50")
+  ) |>
+  ungroup() |>
+  mutate(
+    relModel = model / fig3 - 1, relVariance = variance / fig3 - 1,
+    relExpET50 = expET50 / fig3 - 1
+  )
+knitr::kable(dplyr::rename(
+  dplyr::select(
+    dplyr::mutate(scaleChk, p = paste0(100 * p, "th")),
+    score, time, p, fig3, model, variance, expET50
+  ),
+  "Score" = score, "Week" = time, "Percentile" = p, "Figure 3 (%)" = fig3,
+  "Model (%)" = model, "Omega as variance (%)" = variance,
+  "Exponential ET50 (%)" = expET50
+), digits = 2)
+
+tails <- filter(scaleChk, p != 0.5)
+stopifnot(
+  # The model reading reproduces every digitised percentile within 11%.
+  max(abs(scaleChk$relModel)) < 0.11,
+  # Read as variances, every 2.5th and 97.5th percentile is off by more than
+  # 30% in all three panels.
+  min(abs(tails$relVariance)) > 0.3,
+  # An exponential ET50 puts the CSS lower band 35-81% too low.
+  max(filter(tails, score == "CSS", p == 0.025)$relExpET50) < -0.3
+)
+```
+
+The TSS panel, with no random effect on ET50, isolates the Emax term. An
+additive Emax effect with an SD of 0.332 would give a band only plus or minus
+0.65 percentage points wide, against the 1.8-6.4% band the figure draws at week
+12. The exponential form with omega as an SD reproduces the band. The CSS
+panel's lower band then settles the ET50 term. An exponential ET50 effect with
+omega 1.881 spreads ET50 over two orders of magnitude, which drags the 2.5th
+percentile down to 0.17% at week 5 and 0.83% at week 40, against 0.92% and 1.29%
+in the figure. The additive form reproduces both.
+
+All three simulated medians run 2-7% below the figure. A common offset of this
+size is what a finite Monte Carlo sample (Figure 3 used n = 1,000) gives when it
+is drawn with one random seed for all three panels. The digitisation error
+(about 0.1 percentage points) is of the same order.
+
+## Scale of the residual error
+
+Table 2's 'epsilon' is the residual of Equation 3, whose variance the text gives
+as `sigma^2 / (N / 1000)`. Figure 3 cannot settle its scale, because the
+between-study spread dwarfs it. The observed arms can. A trial with three
+non-monotone time points cannot be fitted exactly by any Emax curve, and the
+smallest residuals any curve can leave show how large epsilon must be.
+
+```{r residual-scale}
+# Arm-level observations read from Figure 3 (digitised). Series 'f' is the
+# EMPEROR-Preserved TSS (the only TSS trial with a 52-week point; N = 2,884).
+# Series 'd' is one of the two empagliflozin CSS trials with a 52-week point;
+# both of their arm sizes are tried.
+obsSeries <- list(
+  "TSS f, N = 2884" = list(y = c(2.43, 2.07, 2.84), n = 2884, eps = 0.146),
+  "CSS d, N = 1776" = list(y = c(2.75, 1.94, 2.29), n = 1776, eps = 0.185),
+  "CSS d, N = 2884" = list(y = c(2.75, 1.94, 2.29), n = 2884, eps = 0.185)
+)
+obsTimes <- c(12, 32, 52)
+bestEmaxFit <- function(y, n) {
+  obj <- function(par) {
+    sum((y - exp(par[1]) * obsTimes / (exp(par[2]) + obsTimes))^2) * n / 1000
+  }
+  starts <- expand.grid(a = log(c(1, 2, 3, 5)), b = log(c(0.01, 1, 5, 20)))
+  fits <- lapply(seq_len(nrow(starts)), function(i) {
+    optim(c(starts$a[i], starts$b[i]), obj)
+  })
+  best <- fits[[which.min(vapply(fits, `[[`, numeric(1), "value"))]]
+  pred <- exp(best$par[1]) * obsTimes / (exp(best$par[2]) + obsTimes)
+  (y - pred) * sqrt(n / 1000)
+}
+resChk <- bind_rows(lapply(names(obsSeries), function(nm) {
+  o <- obsSeries[[nm]]
+  w <- bestEmaxFit(o$y, o$n)
+  tibble(
+    series = nm,
+    largest_sd = max(abs(w)) / o$eps,
+    largest_variance = max(abs(w)) / sqrt(o$eps)
+  )
+}))
+knitr::kable(dplyr::rename(resChk,
+  "Series" = series,
+  "Largest standardised residual, epsilon as SD" = largest_sd,
+  "Largest standardised residual, epsilon as variance" = largest_variance
+), digits = 2)
+# Largest absolute conditional weighted residual of the fitted models
+# (Figure 1B, 1D and 1F; TSS reaches -2.6).
+cwresMax <- 2.6
+stopifnot(
+  # Even the best-fitting Emax curve leaves residuals of 3-5 SD under the SD
+  # reading, beyond anything the paper's own residual plots show...
+  all(resChk$largest_sd > cwresMax),
+  # ...but inside that range under the variance reading.
+  all(resChk$largest_variance < cwresMax)
+)
+```
+
+The fitted model's individual predictions (Figure 2) are further from these
+points than the best possible curve, so the conclusion only strengthens. The
+models therefore hold `addSd = sqrt(epsilon)`. The omegas of the same table are
+SDs, so Table 2 mixes the two conventions: omegas as SDs, epsilons as
+variances. The residual SD of an arm of `N` participants is
+`addSd * sqrt(1000 / N_ARM)`, computed inside the model from the `N_ARM` column.
+
+```{r residual}
+armSd <- function(s, n) {
+  ev <- data.frame(id = 1L, time = 12, evid = 0L, amt = 0, N_ARM = n)
+  rxode2::rxSolve(uis[[s]], events = ev, omega = NA, returnType = "data.frame")$addSdArm
+}
+stopifnot(
+  isTRUE(all.equal(armSd("CSS", 1000), sqrt(0.185))),
+  isTRUE(all.equal(armSd("TSS", 2884), sqrt(0.146) * sqrt(1000 / 2884))),
+  isTRUE(all.equal(armSd("OSS", 162), sqrt(0.020) * sqrt(1000 / 162)))
+)
+```
+
+# Comparison against published NCA
+
+Not applicable. These are arm-level time-course models of a patient-reported
+outcome. The paper reports no pharmacokinetic quantity. The models are checked
+against the printed Equations 11-13, the durations to 25-80% of Emax, the
+Figure 4 curves and the Figure 3 percentile bands.
+
+# Assumptions and deviations
+
+* **Three files for three fits.** Wang 2022 fitted one model per KCCQ summary
+  score (Table 2), each to a different subset of trials, so each score is its
+  own file. The three are not a joint model and share no parameters.
+* **Sign of Emax.** Equations 11-13 print a leading minus sign
+  (`S = -3.74% x Time / (2.23 + Time)`). The Abstract, Results, Discussion and
+  Table 2 give positive values, and every observed arm and every band in
+  Figure 3 is positive. KCCQ scores rise as health status improves. The models
+  use positive Emax values, and the minus sign is treated as a typographical
+  error.
+* **Random-effect forms.** The Methods list additive and exponential forms
+  without naming the final ones. Figure 3 fixes the Emax effect as exponential
+  in all three models, and the CSS ET50 effect as additive (see "Form and scale
+  of the printed omegas"). The OSS ET50 omega (0.079) is too small for the
+  figure to tell additive from exponential; it is entered additive, as the CSS
+  model requires.
+* **Omega read as an SD.** Every Emax omega is an SD on the log scale, by
+  Figure 3. The CSS ET50 omega's scale is not settled by the figure: the
+  variance reading (SD 1.371 weeks) gives bands within 3% of the SD reading. It
+  is read as an SD like the other omegas in the same column.
+* **Arms with a non-positive ET50 are excluded from simulations.** The CSS
+  additive ET50 effect puts 11.8% of arms at ET50 <= 0. The model expression is
+  left as published. The published Figure 3A lower band is reproduced only when
+  those arms are dropped, which is done here. The upper edge of Figure 3A in the
+  first week (about 2.9%) is not reproduced by any reading (4.5-6.4%). It
+  depends on the few arms with ET50 just above zero, where a 1,000-arm Monte
+  Carlo sample is sparse, and it is not used as a check.
+* **Epsilon read as a variance.** See "Scale of the residual error". The
+  residual is applied as `addSd * sqrt(1000 / N_ARM)` with `N_ARM` the size of
+  the SGLT-2 inhibitor arm. Equation 3 says "sample size in study i", which
+  could also mean both arms together; that would only shrink the weighted
+  residual further, and does not change the scale conclusion.
+* **Time units.** Durations printed in months in Table 1 (8 and 12 months) are
+  plotted at 32 and 52 weeks in Figures 2 and 3, so the paper used 4 weeks per
+  month. The models take time in weeks.
+* **Placebo correction is outside the model.** The endpoint is already the
+  drug-arm change minus the placebo-arm change (Equations 1-2). The placebo
+  arms' own time course was not modelled and cannot be recovered.
+* **Covariates.** Drug identity (dapagliflozin vs empagliflozin) was tested on
+  Emax and ET50 (Equations 8-10) and not retained. With one dose level per drug
+  there is no dose term, and the models must not be used for other doses or
+  other SGLT-2 inhibitors. Drug identity is recorded in `population$notes`
+  rather than as a covariate column, because no estimate was printed.
+* **Table 2 'Simulation' column.** Table 2 also prints a 'Simulation' median
+  and 90% interval for each parameter (for example TSS Emax 4.01, against the
+  4.43 estimate). The paper does not describe how it was generated. The models
+  use the 'Estimate' column, which the Abstract, Results and Equations 11-13
+  repeat.
+* **Figures 1 and 2 not reproduced.** They plot the observed arm-level changes
+  against the individual predictions. The paper does not tabulate those
+  changes; the few points used in "Scale of the residual error" were digitised
+  from Figure 3.
+* **Errata and supplements.** No erratum or correction was found on Crossref or
+  Europe PMC (checked 2026-12-28). The supplement holds the literature-search
+  strategy and the list of included trials only.

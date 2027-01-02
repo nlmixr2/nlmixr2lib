@@ -149,7 +149,7 @@ Luo_2024_oseltamivir_pbpk <- function() {
     kp_gut               <- fixed(1.12);              label("oseltamivir gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney            <- fixed(1.29);              label("oseltamivir kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
     bpr                  <- fixed(1);                 label("oseltamivir blood:plasma concentration ratio Rb (unitless)")  # Table 2: Rb 1 (footnote e, assumed)
-    fu_p                 <- fixed(0.58);              label("oseltamivir fraction unbound in plasma (unitless)")  # Section 3.1.6 bound fraction ~42% -> fu,p 0.58 [ref 36]; Table 2 fu,b 0.58 with Rb 1 via Eq S8
+    fu_plasma                 <- fixed(0.58);              label("oseltamivir fraction unbound in plasma (unitless)")  # Section 3.1.6 bound fraction ~42% -> fu,p 0.58 [ref 36]; Table 2 fu,b 0.58 with Rb 1 via Eq S8
 
     # ================= OSELTAMIVIR CARBOXYLATE (active metabolite) =================
     # Luo 2024 Table 2, oseltamivir carboxylate row.
@@ -159,7 +159,7 @@ Luo_2024_oseltamivir_pbpk <- function() {
     kp_gut_oselc         <- fixed(1.89);              label("oseltamivir carboxylate gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney_oselc      <- fixed(1.91);              label("oseltamivir carboxylate kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
     bpr_oselc            <- fixed(1);                 label("oseltamivir carboxylate blood:plasma concentration ratio Rb (unitless)")  # Table 2: Rb 1 (footnote e, assumed)
-    fu_p_oselc           <- fixed(0.97);              label("oseltamivir carboxylate fraction unbound in plasma (unitless)")  # Section 3.1.6 bound fraction <3% -> fu,p 0.97 [ref 36]; Table 2 fu,b 0.97 with Rb 1 via Eq S8
+    fu_plasma_oselc           <- fixed(0.97);              label("oseltamivir carboxylate fraction unbound in plasma (unitless)")  # Section 3.1.6 bound fraction <3% -> fu,p 0.97 [ref 36]; Table 2 fu,b 0.97 with Rb 1 via Eq S8
 
     # ================= Residual error =================
     # Luo 2024 report no residual-error model: the semi-PBPK model is a
@@ -230,9 +230,9 @@ Luo_2024_oseltamivir_pbpk <- function() {
     #    Eq 6: Peff,CI = Peff,HT * LR ratio
     #    oseltamivir binds mainly to albumin (Section 2.3).
     # ============================================================
-    fu_p_i   <- 1 / (1 + (1 - fu_p) * r_alb / fu_p)
-    fu_b_i   <- fu_p_i / bpr
-    v_sys    <- exp(lvc) * (fu_p_i / fu_p)
+    fu_plasma_i   <- 1 / (1 + (1 - fu_plasma) * r_alb / fu_plasma)
+    fu_blood_i   <- fu_plasma_i / bpr
+    v_sys    <- exp(lvc) * (fu_plasma_i / fu_plasma)
     clint_hepatic <- exp(lclint_hepatic) * f_ces1 * f_liver
     clint_renal <- exp(lclint_renal) * r_gfr
 
@@ -243,9 +243,9 @@ Luo_2024_oseltamivir_pbpk <- function() {
     ka_jej <- ka_duo
     ka_ile <- ka_duo
 
-    fu_p_i_oselc  <- 1 / (1 + (1 - fu_p_oselc) * r_alb / fu_p_oselc)
-    fu_b_i_oselc  <- fu_p_i_oselc / bpr_oselc
-    v_sys_oselc   <- exp(lvc_oselc) * (fu_p_i_oselc / fu_p_oselc)
+    fu_plasma_i_oselc  <- 1 / (1 + (1 - fu_plasma_oselc) * r_alb / fu_plasma_oselc)
+    fu_blood_i_oselc  <- fu_plasma_i_oselc / bpr_oselc
+    v_sys_oselc   <- exp(lvc_oselc) * (fu_plasma_i_oselc / fu_plasma_oselc)
     clint_renal_oselc <- exp(lclint_renal_oselc) * r_gfr
 
     # ============================================================
@@ -280,7 +280,7 @@ Luo_2024_oseltamivir_pbpk <- function() {
 
     # Hepatic CES1 hydrolysis flux (mg/min): Eq S7 loss term for the parent
     # and Eq S13 formation term for the metabolite.
-    hydrolysis <- clint_hepatic * fu_b_i * eff_liver
+    hydrolysis <- clint_hepatic * fu_blood_i * eff_liver
 
     # ============================================================
     # 6. ODE system (Luo 2024 Supplementary Material).
@@ -302,7 +302,7 @@ Luo_2024_oseltamivir_pbpk <- function() {
 
     d/dt(liver) <- q_pv * c_pv + q_ha * c_sys - q_liver * eff_liver - hydrolysis
 
-    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * clint_renal) * eff_kid
+    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_blood_i * clint_renal) * eff_kid
 
     d/dt(central) <- q_liver * eff_liver + q_kid * eff_kid -
                      (q_ha + q_kid) * c_sys - q_gut * c_sys
@@ -319,7 +319,7 @@ Luo_2024_oseltamivir_pbpk <- function() {
                       q_liver * eff_liver_oselc
 
     d/dt(kidney_oselc) <- q_kid * c_sys_oselc -
-                       (q_kid + fu_b_i_oselc * clint_renal_oselc) * eff_kid_oselc
+                       (q_kid + fu_blood_i_oselc * clint_renal_oselc) * eff_kid_oselc
 
     d/dt(central_oselc) <- q_liver * eff_liver_oselc + q_kid * eff_kid_oselc -
                         (q_ha + q_kid) * c_sys_oselc - q_gut * c_sys_oselc

@@ -1,0 +1,17 @@
+names:
+- iss7cfb
+role: Change from baseline in the weekly itch severity score (ISS7, 0-21; the itch
+  component of UAS7) in chronic spontaneous (idiopathic) urticaria. Negative values
+  are improvement. Use it when the model targets the change score; a model written
+  for the paper's "itch improvement" (baseline minus on-treatment score) outputs its
+  negative here.
+source_aliases:
+- alias: Itch Improvement
+  note: '`Itch Improvement` -- FDA review of BLA 103976 supplement 5211, reduction
+    in weekly itch score from baseline at week 12 (sign reversed in the output).'
+  from: bullet
+example_models: FDA_2014_omalizumab_iss7.R
+notes: Follows the `<score>cfb` convention of `das28cfb`. The baseline score used as
+  a covariate is `SCORE_ISS7` in `data-raw/registers/covariates/`.
+gloss: canonical weekly itch severity score change-from-baseline output
+section: Paper-specific PD-endpoint output states

@@ -45,7 +45,7 @@ Burghaus_2014_warfarin_qsp <- function() {
   # (Table 1B). The two warfarin enantiomer states carry EFFECTIVE concentrations
   # in arbitrary units of unknown proportionality to the in vivo warfarin
   # concentration (Table 1B footnote); they are not a dose-driven PK compartment.
-  paper_specific_parameters <- c("bl_ix", "bl_pc", "bl_ps", "s_potency", "warfarin0")
+  paper_specific_parameters <- c("s_potency", "warfarin0")
   units <- list(time = "h", dosing = "mg", concentration = "mol/L")
 
   compartmentData <- list(
@@ -124,7 +124,7 @@ Burghaus_2014_warfarin_qsp <- function() {
     bl_ii <- fixed(1.40e-6); label("Drug-free baseline Factor II (prothrombin) concentration (mol/L)") # Table 1B
     bl_vii <- fixed(1.00e-8); label("Drug-free baseline Factor VII concentration (mol/L)") # Table 1B
     bl_ix <- fixed(9.00e-8); label("Drug-free baseline Factor IX concentration (mol/L)") # Table 1B
-    bl_x <- fixed(1.60e-7); label("Drug-free baseline Factor X concentration (mol/L)") # Table 1B
+    rbase_factor_x <- fixed(1.60e-7); label("Drug-free baseline Factor X concentration (mol/L)") # Table 1B
     bl_pc <- fixed(6.00e-8); label("Drug-free baseline protein C concentration (mol/L)") # Table 1B
     bl_ps <- fixed(1.40e-7); label("Drug-free baseline protein S (free) concentration (mol/L)") # Table 1B
 
@@ -192,7 +192,7 @@ Burghaus_2014_warfarin_qsp <- function() {
     factor_ii(0) <- bl_ii * w_suppress0
     factor_vii(0) <- bl_vii * w_suppress0
     factor_ix(0) <- bl_ix * w_suppress0
-    factor_x(0) <- bl_x * w_suppress0
+    factor_x(0) <- rbase_factor_x * w_suppress0
     protein_c(0) <- bl_pc * w_suppress0
     protein_s(0) <- bl_ps * w_suppress0
 
@@ -210,7 +210,7 @@ Burghaus_2014_warfarin_qsp <- function() {
     d/dt(factor_ii) <- kdeg_ii * (bl_ii * w - factor_ii)
     d/dt(factor_vii) <- kdeg_vii * (bl_vii * w - factor_vii)
     d/dt(factor_ix) <- kdeg_ix * (bl_ix * w - factor_ix)
-    d/dt(factor_x) <- kdeg_x * (bl_x * w - factor_x)
+    d/dt(factor_x) <- kdeg_x * (rbase_factor_x * w - factor_x)
     d/dt(protein_c) <- kdeg_pc * (bl_pc * w - protein_c)
     d/dt(protein_s) <- kdeg_ps * (bl_ps * w - protein_s)
 
@@ -219,7 +219,7 @@ Burghaus_2014_warfarin_qsp <- function() {
     rel_ii <- factor_ii / bl_ii
     rel_vii <- factor_vii / bl_vii
     rel_ix <- factor_ix / bl_ix
-    rel_x <- factor_x / bl_x
+    rel_x <- factor_x / rbase_factor_x
     rel_pc <- protein_c / bl_pc
     rel_ps <- protein_s / bl_ps
   })

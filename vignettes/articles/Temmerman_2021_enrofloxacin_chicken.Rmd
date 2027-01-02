@@ -86,7 +86,7 @@ The same information is available programmatically via
 | `ld1` (IV delay, zero-order IV input duration) | log(0.054) h | Table 1, step 1, tvIV_delay; Results ("zero-order IV infusion") |
 | `logitfdepot` (logit F) | 1.313 | Table 1, step 1, logit(tvF); footnote F = 0.788 |
 | `water_intake` (Drink) | 193.9 mL/kg/24h | Table 1, step 2, tvDrink |
-| `e_dose_water_intake` (dVddose) | -1.849 | Table 1, step 2, dVddose |
+| `cov_dose_water_intake` (dVddose) | -1.849 | Table 1, step 2, dVddose |
 | `etalcl`, `etalvc`, `etalka` block | 0.012; 0.008, 0.048; -0.023, 0.150, 0.694 | Table 2 (variance-covariance matrix) |
 | `etawater_intake` | 1542.23 (additive) | Table 2 footnote, variance of nDrink |
 | `propSd` | 0.096 | Table 1, step 2, tvCMultStdev |

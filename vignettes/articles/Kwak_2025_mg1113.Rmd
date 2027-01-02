@@ -89,7 +89,7 @@ Supplementary Material section 4). Writing `C2` for the free MG1113
 concentration in the central compartment:
 
 * **Absorption (s.c. only).** The depot empties at `k01` into a transit
-  compartment, at `k02` directly into plasma, and is lost at `kloss`. The
+  compartment, at `k02` directly into plasma, and is lost at `k_loss_depot`. The
   transit compartment feeds plasma at `k12`.
 * **Disposition.** Two-compartment distribution with inter-compartmental
   clearance `CLD` between volumes `V2` and `V3`; first-order elimination of free
@@ -130,7 +130,7 @@ entry. Collected here for review:
 | `k_depot_transit1` (k01) | 20.32 /day | Table 1, rank 1 |
 | `k_depot_central` (k02) | 8.859e-8 /day | Table 1, rank 1 |
 | `k_transit1_central` (k12) | 0.4033 /day | Table 1, rank 1 |
-| `kloss` | 3.149e-7 /day | Table 1, rank 1 |
+| `k_loss_depot` | 3.149e-7 /day | Table 1, rank 1 |
 | `lkel` (kel,MG1113) | 0.4543 /day | Table 1, rank 1 |
 | `kdegs` (kdeg,s) | 75.50 /day | Table 1, rank 1 |
 | `kdegm` (kdeg,m) | 1.150 /day | Table 1, rank 1 |
@@ -238,7 +238,7 @@ expo <- c(lq = 0.75, lvc = 1.0, lvp = 1.0,
           k_depot_transit1 = -0.25, k_depot_central = -0.25,
           k_transit1_central = -0.25, lkel = -0.25,
           kdegs = -0.25, kdegm = -0.25, kints = -0.25, kintm = -0.25,
-          kloss = -0.25)
+          k_loss_depot = -0.25)
 # Parameters held on the log scale in ini() must be scaled on the linear scale.
 log_scale <- c("lq", "lvc", "lvp", "lkel")
 
@@ -647,9 +647,9 @@ stopifnot(all(claims$Pass))
   deterministic simulators and cannot be used for individual-level VPCs without
   variability supplied from elsewhere.
 * **Five parameters are non-identifiable.** Approximate profile likelihood
-  (Supplementary Table S1) declares `k02`, `kel,CM`, `kel,CS`, `kloss` and `kon`
+  (Supplementary Table S1) declares `k02`, `kel,CM`, `kel,CS`, `k_loss_depot` and `kon`
   non-identifiable. `kon` had two local minima; the authors used the first, which
-  is what is encoded. `k02` and `kloss` are retained at their minute rank 1
+  is what is encoded. `k02` and `k_loss_depot` are retained at their minute rank 1
   values rather than set to zero, following the authors' explicit choice to
   "maintain a general model applicable to other antibody therapeutics"
   (section 3.1); Supplementary Table S2 shows fixing them to zero changes the

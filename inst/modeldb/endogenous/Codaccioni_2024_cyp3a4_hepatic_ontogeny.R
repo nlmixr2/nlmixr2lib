@@ -117,6 +117,24 @@ Codaccioni_2024_cyp3a4_hepatic_ontogeny <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "salem_birth",
+    "salem_max",
+    "salem_t50",
+    "salem_hill",
+    "salem_agecap",
+    "upreti_birth",
+    "upreti_max",
+    "upreti_t50",
+    "upreti_hill",
+    "upreti_agecap",
+    "upreti_c0",
+    "upreti_c1",
+    "upreti_c2",
+    "upreti_agecap2",
+    "upreti_adult"
+  )
+
   ini({
     # -----------------------------------------------------------------
     # Every coefficient below is a published point estimate read from

@@ -22,5 +22,14 @@ notes: Paired with `lvmax_peripheral1`. Distinct from bare `lkm` (Michaelis-Ment
   elimination from central) and `lkt_abs` (saturable absorption from depot). Because
   `Tm` can lie well above typical peak concentrations when saturation is weak, check
   parameter RSE and bootstrap stability.
+former_names:
+- name: lkmt
+  now: lkm_peripheral1
+  models: 1
+  step: grandfathered-list
+- name: lkmtr
+  now: lkm_peripheral1
+  models: 3
+  step: grandfathered-list
 gloss: canonical half-saturation constant for saturable central-to-peripheral1 distribution
 section: Paper-named mechanistic parameters

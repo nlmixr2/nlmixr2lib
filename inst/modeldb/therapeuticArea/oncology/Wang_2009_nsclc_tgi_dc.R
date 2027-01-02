@@ -37,8 +37,6 @@ Wang_2009_nsclc_tgi_dc <- function() {
 
   covariateData <- list()
 
-  paper_specific_parameters <- c("lkgl")
-
   compartmentData <- list(
     shrink = list(
       analyte = "tumor size, exponentially shrinking component (RECIST sum of longest dimensions)",
@@ -80,13 +78,13 @@ Wang_2009_nsclc_tgi_dc <- function() {
     label("Population median baseline tumor size M_BASE (cm)") # Table 2, row DC: M_BASE = 8.7 cm (SE 0.31)
     lkse <- log(0.052)
     label("Population median exponential tumor shrinkage rate constant M_SR (1/week)") # Table 2, row DC: M_SR = 0.052 1/week (SE 0.01)
-    lkgl <- log(0.16)
+    lkgrow_linear <- log(0.16)
     label("Population median linear tumor progression rate M_PR (cm/week)") # Table 2, row DC: M_PR = 0.16 cm/week (SE 0.02)
 
     # Log-normal inter-patient variability (Eq. 4): omega^2 = log(CV^2 + 1).
     etalrbase ~ log(0.57^2 + 1) # Table 2, row DC: omega_BASE = 57% (SE 0.07) -> omega^2 = log(0.57^2 + 1) = 0.2813
     etalkse ~ log(0.74^2 + 1)   # Table 2, row DC: omega_SR = 74% (SE 0.17) -> omega^2 = log(0.74^2 + 1) = 0.4367
-    etalkgl ~ log(0.74^2 + 1)   # Table 2, row DC: omega_PR = 74% (SE 0.14) -> omega^2 = log(0.74^2 + 1) = 0.4367
+    etalkgrow_linear ~ log(0.74^2 + 1)   # Table 2, row DC: omega_PR = 74% (SE 0.14) -> omega^2 = log(0.74^2 + 1) = 0.4367
 
     # Exponential residual error (Eq. 5): TSO_i(t) = TS_i(t) * exp(eps_i), eps_i ~ N(0, sigma_TS^2).
     expSd <- sqrt(log(0.20^2 + 1))
@@ -97,18 +95,18 @@ Wang_2009_nsclc_tgi_dc <- function() {
     # Individual tumor-size parameters (Eq. 4)
     rbase <- exp(lrbase + etalrbase)
     kse <- exp(lkse + etalkse)
-    kgl <- exp(lkgl + etalkgl)
+    kgrow_linear <- exp(lkgrow_linear + etalkgrow_linear)
 
     # Eq. 3: TS_i(t) = BASE_i * exp(-SR_i * t) + PR_i * t, expressed as two ODE states
     d/dt(shrink) <- -kse * shrink
-    d/dt(growth) <- kgl
+    d/dt(growth) <- kgrow_linear
     shrink(0) <- rbase
     growth(0) <- 0
 
     TS <- shrink + growth
 
     # Derived week-8 tumor response metrics for coupling to Wang_2009_nsclc_os_1l
-    ts_wk8 <- rbase * exp(-kse * 8) + kgl * 8
+    ts_wk8 <- rbase * exp(-kse * 8) + kgrow_linear * 8
     ptr_wk8 <- (rbase - ts_wk8) / rbase
     rcfb8_sld <- -ptr_wk8
 

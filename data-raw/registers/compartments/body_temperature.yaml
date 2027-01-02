@@ -10,7 +10,7 @@ source_aliases:
 example_models: Bienert_2010_bodyTemperature.R
 notes: Holds a temperature, not a drug concentration. Spelled out per the maintainers'
   output-naming rule and kept lowercase so the predicted output stays distinct from
-  the `BODYTEMP` *covariate* column in `covariate-columns.md` (an observed temperature
+  the `BODYTEMP` *covariate* column in `data-raw/registers/covariates/` (an observed temperature
   used as an input) -- the same output/input split as `hr` / `HR`. Not for ambient,
   water or incubation temperatures (e.g. in fish or in-vitro models), which are environmental
   inputs rather than a physiological output. Residual error follows the standard per-output

@@ -113,9 +113,9 @@ Gevertz_2025_vemurafenib_invitro <- function() {
     # alpha, rR, dR), all in 1/h. The same values are hard-coded in the
     # authors' final_fits_subplotting_data_2population.m, where dR is
     # parameterized as e * dS (e = 0.4052, 0.1742, 0.0198).
-    lp_sens_c0p032 <- log(0.0532); label("Sensitive cell growth rate rS at 0.032 uM (1/h)") # Table 1, 0.032 uM
-    lp_sens_c0p32 <- log(0.0722); label("Sensitive cell growth rate rS at 0.32 uM (1/h)") # Table 1, 0.32 uM
-    lp_sens_c3p2 <- log(0.0880); label("Sensitive cell growth rate rS at 3.2 uM (1/h)") # Table 1, 3.2 uM
+    lkgrow_sens_c0p032 <- log(0.0532); label("Sensitive cell growth rate rS at 0.032 uM (1/h)") # Table 1, 0.032 uM
+    lkgrow_sens_c0p32 <- log(0.0722); label("Sensitive cell growth rate rS at 0.32 uM (1/h)") # Table 1, 0.32 uM
+    lkgrow_sens_c3p2 <- log(0.0880); label("Sensitive cell growth rate rS at 3.2 uM (1/h)") # Table 1, 3.2 uM
 
     lkkill_sens_c0p032 <- log(0.1855); label("Drug-induced sensitive cell death rate dS at 0.032 uM (1/h)") # Table 1, 0.032 uM
     lkkill_sens_c0p32 <- log(0.4012); label("Drug-induced sensitive cell death rate dS at 0.32 uM (1/h)") # Table 1, 0.32 uM
@@ -125,9 +125,9 @@ Gevertz_2025_vemurafenib_invitro <- function() {
     lkmut_c0p32 <- log(0.1963); label("Rate of drug-induced resistance alpha at 0.32 uM (1/h)") # Table 1, 0.32 uM
     lkmut_c3p2 <- log(0.1048); label("Rate of drug-induced resistance alpha at 3.2 uM (1/h)") # Table 1, 3.2 uM
 
-    lp_resist_c0p032 <- log(0.0532); label("Resistant cell growth rate rR at 0.032 uM (1/h)") # Table 1, 0.032 uM (at the fitting bound rR <= rS)
-    lp_resist_c0p32 <- log(0.0415); label("Resistant cell growth rate rR at 0.32 uM (1/h)") # Table 1, 0.32 uM
-    lp_resist_c3p2 <- log(0.0070); label("Resistant cell growth rate rR at 3.2 uM (1/h)") # Table 1, 3.2 uM
+    lkgrow_resist_c0p032 <- log(0.0532); label("Resistant cell growth rate rR at 0.032 uM (1/h)") # Table 1, 0.032 uM (at the fitting bound rR <= rS)
+    lkgrow_resist_c0p32 <- log(0.0415); label("Resistant cell growth rate rR at 0.32 uM (1/h)") # Table 1, 0.32 uM
+    lkgrow_resist_c3p2 <- log(0.0070); label("Resistant cell growth rate rR at 3.2 uM (1/h)") # Table 1, 3.2 uM
 
     lkkill_resist_c0p032 <- log(0.0751); label("Drug-induced resistant cell death rate dR at 0.032 uM (1/h)") # Table 1, 0.032 uM
     lkkill_resist_c0p32 <- log(0.0699); label("Drug-induced resistant cell death rate dR at 0.32 uM (1/h)") # Table 1, 0.32 uM
@@ -155,18 +155,18 @@ Gevertz_2025_vemurafenib_invitro <- function() {
     wseg1 <- min(xdec, 1)
     wseg2 <- max(xdec - 1, 0)
 
-    p_sens <- exp(lp_sens_c0p032) +
-      wseg1 * (exp(lp_sens_c0p32) - exp(lp_sens_c0p032)) +
-      wseg2 * (exp(lp_sens_c3p2) - exp(lp_sens_c0p32))
+    p_sens <- exp(lkgrow_sens_c0p032) +
+      wseg1 * (exp(lkgrow_sens_c0p32) - exp(lkgrow_sens_c0p032)) +
+      wseg2 * (exp(lkgrow_sens_c3p2) - exp(lkgrow_sens_c0p32))
     kkill_sens <- exp(lkkill_sens_c0p032) +
       wseg1 * (exp(lkkill_sens_c0p32) - exp(lkkill_sens_c0p032)) +
       wseg2 * (exp(lkkill_sens_c3p2) - exp(lkkill_sens_c0p32))
     kmut <- exp(lkmut_c0p032) +
       wseg1 * (exp(lkmut_c0p32) - exp(lkmut_c0p032)) +
       wseg2 * (exp(lkmut_c3p2) - exp(lkmut_c0p32))
-    p_resist <- exp(lp_resist_c0p032) +
-      wseg1 * (exp(lp_resist_c0p32) - exp(lp_resist_c0p032)) +
-      wseg2 * (exp(lp_resist_c3p2) - exp(lp_resist_c0p32))
+    p_resist <- exp(lkgrow_resist_c0p032) +
+      wseg1 * (exp(lkgrow_resist_c0p32) - exp(lkgrow_resist_c0p032)) +
+      wseg2 * (exp(lkgrow_resist_c3p2) - exp(lkgrow_resist_c0p32))
     kkill_resist <- exp(lkkill_resist_c0p032) +
       wseg1 * (exp(lkkill_resist_c0p32) - exp(lkkill_resist_c0p032)) +
       wseg2 * (exp(lkkill_resist_c3p2) - exp(lkkill_resist_c0p32))

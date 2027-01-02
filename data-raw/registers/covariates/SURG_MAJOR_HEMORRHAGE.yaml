@@ -1,0 +1,30 @@
+names:
+- SURG_MAJOR_HEMORRHAGE
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject was studied during ongoing surgery with major hemorrhage
+  (a large intraoperative blood loss, typically of the order of a litre or more);
+  0 = otherwise (no surgery, surgery with minor blood loss, or a postoperative or
+  non-surgical setting). Time-fixed per study occasion. Distinct from `SURG_SEV_MAJOR`
+  (a per-procedure severity classification that does not depend on how much blood
+  was actually lost, and stays 1 into the postoperative period) and from `INTRAOP`
+  (a time-varying within-surgery window indicator that is 1 for any operation, whatever
+  the blood loss).
+reference_category: 0 (no ongoing surgery with major hemorrhage).
+source_aliases:
+- alias: Grp 4
+  note: '`Grp 4` -- the column of Zdolsek 2022 Additional file 1 that is 1 for the
+    10 patients studied during open radical cystectomy with pelvic lymph node dissection
+    (mean blood loss 1.1 L) and 0 for the other 60 subjects.'
+  from: bullet
+example_models: Zdolsek_2022_albumin.R
+notes: 'General scope because a major-blood-loss indicator recurs in perioperative
+  PK models of plasma proteins, colloids, coagulation factors and any drug lost with
+  shed blood. The threshold for "major" is paper-specific; record the source definition
+  (and the observed blood-loss range) in `covariateData[[SURG_MAJOR_HEMORRHAGE]]$notes`.
+  Zdolsek 2022 applies it as an exponential effect on the albumin capillary-leakage
+  rate constant, kb = tvkb * exp(theta * SURG_MAJOR_HEMORRHAGE). A continuous measured
+  blood loss is a different covariate and is not this one.'
+gloss: canonical ongoing-surgery-with-major-hemorrhage indicator
+section: Surgical history / disease state

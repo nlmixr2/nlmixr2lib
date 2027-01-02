@@ -51,14 +51,14 @@ collects them.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| Structure: depot split (`ffo` first-order, `1 - ffo` transit chain), two-compartment lidocaine, MM elimination, MEGX and GX one-compartment | -- | Figure 3; Table 2 (M202); Section 3.2 |
+| Structure: depot split (`f_first_order` first-order, `1 - ffo` transit chain), two-compartment lidocaine, MM elimination, MEGX and GX one-compartment | -- | Figure 3; Table 2 (M202); Section 3.2 |
 | `ktr = (ntr + 1) / mtt` | -- | Section 2.5.1, Eq. 1 |
 | Saturable flux `vmax * Cc / (km + Cc)`, of which `fm_megx` forms MEGX | -- | Figure 3 |
 | GX formation `fm_gx * cl_megx * Cc_megx` | -- | Figure 3 (`CL_MEGX x Fm2`) |
 | Exponential IIV `P = Ptv * exp(eta)` | -- | Section 2.5.1, Eq. 2 |
 | Proportional residual error on each analyte | -- | Section 2.5.1 |
 | `lka` | log(5.92) 1/h | Table 4, Ka1 |
-| `lffo` | log(0.373) | Table 4, Fr |
+| `lf_first_order` | log(0.373) | Table 4, Fr |
 | `lmtt` | log(0.64) h | Table 4, MTT |
 | `lntr` | log(4.97) | Table 4, Ntr |
 | `lka_depot2` | log(1.67) 1/h | Table 4, Ka2 |
@@ -118,7 +118,7 @@ solve_typical <- function(events, ...) {
 # Typical-value profiles (Figure 4C-E)
 
 Each arm receives a single SC dose into `depot`; `f(depot)` routes the share
-`ffo` to the first-order path, and the transit input carries the remaining
+`f_first_order` to the first-order path, and the transit input carries the remaining
 `1 - ffo` of the same dose into `depot2`. The grid is fine because the
 analytical transit input is evaluated only at solver steps.
 

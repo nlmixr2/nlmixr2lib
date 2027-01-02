@@ -160,6 +160,23 @@ Trujillo_2025_proinsulin_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lk_absorp",
+    "lbasal_gk",
+    "lnormal_glu",
+    "lnormal_ins",
+    "lnormal_ggn",
+    "lk_mins",
+    "lk_mpro",
+    "lbasal_glp",
+    "lnormal_vggn",
+    "lnormal_bggn",
+    "ldefect_bggn",
+    "f_glucagon_regulation_intact",
+    "lk_cpro",
+    "lkexcretion_glucose_urine"
+  )
+
   ini({
     # =====================================================================
     # ALL parameters are FIXED. Trujillo 2025 is a hand-built SimBiology QSP
@@ -247,10 +264,10 @@ Trujillo_2025_proinsulin_qsp <- function() {
     lkm_ot       <- fixed(log(180))    ; label("Other-tissue glucose uptake Km Km_OT (mg/dL)")                         # Table S3 Km_OT
 
     # --- Renal handling ---------------------------------------------------
-    lka_tubglu   <- fixed(log(1.13))   ; label("Glomerular filtration of glucose Ka_TubGlu (dL/min)")                  # Table S3 Ka_TubGlu
-    ltmg         <- fixed(log(180))    ; label("Maximum tubular glucose reabsorption TmG (mg/min)")                    # Table S3 TmG
+    lcl_glucose_filtration   <- fixed(log(1.13))   ; label("Glomerular filtration of glucose Ka_TubGlu (dL/min)")                  # Table S3 Ka_TubGlu
+    lvmax_glucose_reabsorption         <- fixed(log(180))    ; label("Maximum tubular glucose reabsorption TmG (mg/min)")                    # Table S3 TmG
     lkm_ugr      <- fixed(log(100))    ; label("Tubular glucose reabsorption Km Km_UGR (mg)")                          # Table S3 Km_UGR
-    lka_uge      <- fixed(log(0.01))   ; label("Urinary glucose excretion rate constant Ka_UGE (1/min)")               # Table S3 Ka_UGE
+    lkexcretion_glucose_urine      <- fixed(log(0.01))   ; label("Urinary glucose excretion rate constant Ka_UGE (1/min)")               # Table S3 Ka_UGE
 
     # --- Glucose-stimulated insulin and proinsulin secretion --------------
     # Ten rows of Table S3 vary across the virtual patients. SIX of them are
@@ -275,7 +292,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
     lvmax_incr   <- fixed(log(5))      ; label("Maximum incretin amplification of secretion Vmax_Incretin (unitless)") # Table S3 Vmax_Incretin
     lkm_incr     <- fixed(log(23))     ; label("Active GLP-1 Km for incretin amplification Km_Incretin (pmol)")        # Table S3 Km_Incretin
     lbasal_glp   <- fixed(log(1))      ; label("Basal active GLP-1 production Basal_GLP (pmol/min)")                   # Table S3 Basal_GLP
-    lka_aglp     <- fixed(log(0.00025)); label("Intestinal glucose-driven GLP-1 production Ka_aGLP (pmol/min/mg)")     # Table S3 Ka_aGLP
+    lkprod_glp1     <- fixed(log(0.00025)); label("Intestinal glucose-driven GLP-1 production Ka_aGLP (pmol/min/mg)")     # Table S3 Ka_aGLP
     lkd_dpp4     <- fixed(log(0.1))    ; label("Active GLP-1 inactivation by DPP-4 Kd_DPP4 (1/min)")                   # Table S3 Kd_DPP4
     lkd_aglp     <- fixed(log(0.1))    ; label("Active GLP-1 inactivation by other enzymes Kd_aGLP (1/min)")           # Table S3 Kd_aGLP
     lkd_iglp     <- fixed(log(0.05))   ; label("Inactive GLP-1 clearance Kd_iGLP (1/min)")                             # Table S3 Kd_iGLP
@@ -286,7 +303,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
     lkm_ggn      <- fixed(log(0.02))   ; label("Glucose Km for glucagon suppression Km_GGN (dL/mg)")                        # Table S3 Km_GGN
     ldefect_bggn <- fixed(log(4))      ; label("Glucagon dysregulation basal secretion defective_BasalGGN (pmol/min)")      # Table S3 defective_BasalGGN
     lkm_def_bggn <- fixed(log(0.75))   ; label("Km of the glucagon dysregulation term Km_defective_BasalGGN (unitless)")    # Table S3 Km_defective_BasalGGN
-    afx          <- fixed(1)           ; label("Glucagon regulation intactness factor afx; 1 = intact (unitless)")          # Table S3 afx = 1 / 0.8 / 0.9 / 0.8
+    f_glucagon_regulation_intact          <- fixed(1)           ; label("Glucagon regulation intactness factor afx; 1 = intact (unitless)")          # Table S3 afx = 1 / 0.8 / 0.9 / 0.8
 
     # --- Hypothetical proinsulin-to-insulin conversion therapy ------------
     lk_cpro      <- fixed(log(20))     ; label("Proinsulin-to-insulin conversion time constant K_CPro; gated by ON_TREATMENT (min)")  # Table S3 K_CPro; Eq 6; Section 2.6 chose the ~7 pM/min rate this produces
@@ -327,10 +344,10 @@ Trujillo_2025_proinsulin_qsp <- function() {
     km_brain    <- exp(lkm_brain)
     vmax_ot     <- exp(lvmax_ot)
     km_ot       <- exp(lkm_ot)
-    ka_tubglu   <- exp(lka_tubglu)
-    tmg         <- exp(ltmg)
+    cl_glucose_filtration   <- exp(lcl_glucose_filtration)
+    vmax_glucose_reabsorption         <- exp(lvmax_glucose_reabsorption)
     km_ugr      <- exp(lkm_ugr)
-    ka_uge      <- exp(lka_uge)
+    kexcretion_glucose_urine      <- exp(lkexcretion_glucose_urine)
     vmax_gsis   <- exp(lvmax_gsis)
     km_gsis     <- exp(lkm_gsis)
     vmax_gsps   <- exp(lvmax_gsps)
@@ -339,7 +356,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
     vmax_incr   <- exp(lvmax_incr)
     km_incr     <- exp(lkm_incr)
     basal_glp   <- exp(lbasal_glp)
-    ka_aglp     <- exp(lka_aglp)
+    kprod_glp1     <- exp(lkprod_glp1)
     kd_dpp4     <- exp(lkd_dpp4)
     kd_aglp     <- exp(lkd_aglp)
     kd_iglp     <- exp(lkd_iglp)
@@ -389,10 +406,10 @@ Trujillo_2025_proinsulin_qsp <- function() {
     # exponent; proinsulin's Km is ~138-fold higher, giving it the weaker
     # effect noted in Section 2.2.
     # ===================================================================
-    bound_g4  <- insulin_musc^h_mins / (km_ins_g4^h_mins + insulin_musc^h_mins) +
+    g4_bound  <- insulin_musc^h_mins / (km_ins_g4^h_mins + insulin_musc^h_mins) +
       proinsulin_musc^h_mins / (km_pro_g4^h_mins + proinsulin_musc^h_mins)                # Table S2 BoundG4
     glut1     <- vmax_mg1 * conc_glucose / (km_mg1 + conc_glucose)                        # Table S2 GLUT1
-    glut4     <- bound_g4 * vmax_mg4 * conc_glucose / (km_mg4 + conc_glucose)             # Table S2 GLUT4
+    glut4     <- g4_bound * vmax_mg4 * conc_glucose / (km_mg4 + conc_glucose)             # Table S2 GLUT4
     musc_gluc_uptake <- glut1 + glut4                                                     # Table S2 MuscleGlucoseUptake
     ins_equil <- (1 / k_mins) * (eff_plasma_ins - insulin_musc)                           # Table S2 InsulinEquilibrium
     pro_equil <- (1 / k_mpro) * (eff_plasma_pro - proinsulin_musc)                        # Table S2 ProinsulinEqulibrium (spelled without the second "i" in the source)
@@ -402,10 +419,10 @@ Trujillo_2025_proinsulin_qsp <- function() {
     # ===================================================================
     brain_gluc_uptake <- vmax_brain * conc_glucose / (km_brain + conc_glucose)            # Table S2 BrainGlucoseUptake
     other_gluc_uptake <- vmax_ot * conc_glucose / (km_ot + conc_glucose)                  # Table S2 OtherTissueGlucoseUptake
-    filtration    <- ka_tubglu * conc_glucose                                             # Table S2 Filtration
-    reabsorption  <- tmg * tubular_glucose / (km_ugr + tubular_glucose)                   # Table S2 Reabsorption
+    filtration    <- cl_glucose_filtration * conc_glucose                                             # Table S2 Filtration
+    reabsorption  <- vmax_glucose_reabsorption * tubular_glucose / (km_ugr + tubular_glucose)                   # Table S2 Reabsorption
     gluc_pl_to_tub <- filtration - reabsorption                                           # Table S2 GlucosePlasmaToTubular
-    tub_gluc_excr <- ka_uge * tubular_glucose                                             # Table S2 TubularGlucoseExcretion
+    tub_gluc_excr <- kexcretion_glucose_urine * tubular_glucose                                             # Table S2 TubularGlucoseExcretion
 
     # ===================================================================
     # Insulin and proinsulin secretion, distribution and clearance.
@@ -429,13 +446,13 @@ Trujillo_2025_proinsulin_qsp <- function() {
     # ===================================================================
     # GLP-1 and glucagon. Table S2 rules 34-36 and 41-42.
     # ===================================================================
-    intest_glp_prod <- ka_aglp * gut_glucose                                              # Table S2 IntestinalGLPProduction
+    intest_glp_prod <- kprod_glp1 * gut_glucose                                              # Table S2 IntestinalGLPProduction
     glp_inact_dpp4  <- kd_dpp4 * glp1                                                     # Table S2 GLPInactivationByDPP4
     glp_inact_other <- kd_aglp * glp1                                                     # Table S2 GLPInactivationByGLP
     inactive_glp_cl <- kd_iglp * glp1_inactive                                            # Table S2 InactiveGLPClearance
     glucagon_secr   <- normal_bggn +
-      defect_bggn * (1 - afx) / (km_def_bggn + (1 - afx)) +
-      normal_vggn * afx / ((km_ggn^4) * (conc_glucose^4) + 1)                             # Table S2 PlasmaGlucagonSecretion
+      defect_bggn * (1 - f_glucagon_regulation_intact) / (km_def_bggn + (1 - f_glucagon_regulation_intact)) +
+      normal_vggn * f_glucagon_regulation_intact / ((km_ggn^4) * (conc_glucose^4) + 1)                             # Table S2 PlasmaGlucagonSecretion
     glucagon_clear  <- glucagon / 15                                                      # Table S2 PlasmaGlucagonClearance (15 min time constant hardcoded in the source)
 
     # ===================================================================

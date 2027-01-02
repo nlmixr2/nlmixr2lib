@@ -1,0 +1,16 @@
+names:
+- peripheral
+type_qualifier: sub-place
+role: A peripheral disposition space where a name does not say which one. As a state the numbered
+  members `peripheral1`, `peripheral2` are the registered names.
+source_aliases:
+- alias: periph
+  note: '`periph` -- short spelling; write `peripheral`.'
+- alias: perip
+  note: '`perip` -- short spelling; write `peripheral`.'
+example_models:
+- Aguiar_2021_ustekinumab.R
+- Apgar_2018_ALXN1540_human_qsp.R
+- Augustin_2023_warfarin_qsp.R
+gloss: sub-place word
+section: Sub-places

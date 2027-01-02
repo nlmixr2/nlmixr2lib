@@ -82,6 +82,8 @@ Glass_2022_icam1Nanoparticle_modelA_mouse <- function() {
     scope_note = "Deterministic typical-value simulator: no inter-individual variability and no residual-error model. Time in seconds; the paper simulates 0-10000 s."
   )
 
+  paper_specific_parameters <- c("np_diam")
+
   ini({
     # Hand-tuned rate constants (1/s). Section 2.5.3: 'the values of Kdegi,
     # KNSi, Kupi were changed incrementally so the output curve closely

@@ -68,7 +68,7 @@ washed off after 8 h. Covariate effects were not investigated.
 | `lka` | Ka = 0.0934 1/h | Table 3 |
 | `ltlag` | Tlag = 10.6 h (also the zero-order duration) | Table 3; see Assumptions |
 | `lfdepot` | F = 0.00275 | Table 3 |
-| `logitffo` | logit(1 - F1), F1 = 0.312 | Table 3 |
+| `logitf_first_order` | logit(1 - F1), F1 = 0.312 | Table 3 |
 | `etalcl` | CV 98.6% -> omega^2 = log(1 + 0.986^2) = 0.67915 | Table 3 |
 | `etalvc` | CV 50.2% -> 0.22475 | Table 3 |
 | `etalq` | CV 104% -> 0.73314 | Table 3 |
@@ -127,7 +127,7 @@ Q <- exp(th[["lq"]])
 V2 <- exp(th[["lvp"]])
 TLAG <- exp(th[["ltlag"]])
 FD <- exp(th[["lfdepot"]])
-F1 <- 1 - plogis(th[["logitffo"]])
+F1 <- 1 - plogis(th[["logitf_first_order"]])
 
 t_iv <- sort(unique(c(seq(0, 2, by = 0.02), seq(2, 400, by = 0.5))))
 t_derm <- sort(unique(c(seq(0, 30, by = 0.05), seq(30, 1000, by = 1))))

@@ -64,12 +64,12 @@ naming its origin. They are collected here for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL) | 4.45 L/h (RSE 7.3%) | Table 2, "Population" block |
 | `lvc` (Vd) | 88.0 L (RSE 18.3%) | Table 2, "Population" block |
-| `e_crcl_cl` | 0.9 (RSE 15.5%) | Table 2, "Covariate effect", `beta^CL_GFR` |
+| `cov_crcl_cl` | 0.9 (RSE 15.5%) | Table 2, "Covariate effect", `beta^CL_GFR` |
 | eGFR reference `crclRef` | 73.90 mL/min/1.73 m^2 | Table 2 footnote ("GFRmedian") |
 | `etalcl` | SD 0.46 (RSE 11.5%, shrinkage 38.9%) | Table 2, "Interindividual variability (standard deviation)" |
 | `etalvc` | SD 0.57 (RSE 25.6%, shrinkage 82.5%) | Table 2, "Interindividual variability (standard deviation)" |
 | `expSd` | 0.39 (RSE 6.2%) | Table 2, "Error model"; scale corrected, see Errata |
-| `cl <- exp(lcl + etalcl) * (CRCL / 73.90)^e_crcl_cl` | n/a | Table 2, printed equation `CL(i) = CL(pop) * (GFRi/GFRmedian)^(beta^CL_GFR) * exp(eta_CL)` |
+| `cl <- exp(lcl + etalcl) * (CRCL / 73.90)^cov_crcl_cl` | n/a | Table 2, printed equation `CL(i) = CL(pop) * (GFRi/GFRmedian)^(beta^CL_GFR) * exp(eta_CL)` |
 | `d/dt(central)` one-compartment IV | n/a | Results: "CAZ was best described by a one-compartment ... model" |
 | Loading-dose formula | `LD = TC * Vd * exp(kappa * omega_V)` | Methods section 4.4; `TC` = 60 mg/L, `kappa` = 0.84 for 80% of patients |
 | Terminal half-life | median 11.9 h (IQR 8.8-18.4) | Results, paragraph 4 |
@@ -83,7 +83,7 @@ iniv <- function(nm) ui$iniDf$est[ui$iniDf$name == nm]
 cl_pop <- exp(iniv("lcl"))
 vd_pop <- exp(iniv("lvc"))
 om_vd  <- sqrt(iniv("etalvc"))
-beta   <- iniv("e_crcl_cl")
+beta   <- iniv("cov_crcl_cl")
 c(CL = cl_pop, Vd = vd_pop, omega_Vd = om_vd, beta_GFR = beta)
 ```
 

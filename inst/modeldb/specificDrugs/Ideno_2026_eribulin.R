@@ -30,8 +30,6 @@ Ideno_2026_eribulin <- function() {
   # and Cc is scaled by 1000 to the same ng/mL. The effect compartment holds a
   # concentration (DADT(4) = KEO*(C1 - CE)), and the five Friberg states hold
   # neutrophil counts (cells/uL here; 10^3/uL in the source).
-  paper_specific_parameters <- c("lkprol")
-
   compartmentData <- list(
     central = list(analyte = "eribulin", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "eribulin", units = "mg", specimen = "tissue", verified = TRUE),
@@ -113,24 +111,24 @@ Ideno_2026_eribulin <- function() {
     lq2  <- fixed(log(6.60)); label("Intercompartmental clearance Q3 at 68.7 kg (L/h)") # Kawamura 2018 section 2.3: Q3 = 6.60*(WGT/68.7)^0.75
     lvp2 <- fixed(log(121)); label("Peripheral volume V3 at 68.7 kg (L)")             # Kawamura 2018 section 2.3: V3 = 121*(WGT/68.7)
 
-    e_wt_cl    <- fixed(0.75);   label("Allometric exponent of WT on CL, Q2, Q3 (unitless)") # Kawamura 2018 section 2.3: (WGT/68.7)^0.75
-    e_alb_cl   <- fixed(0.946);  label("Power exponent of ALB on CL (unitless)")            # Kawamura 2018 section 2.3: (ALB/4.0)^0.946
-    e_alp_cl   <- fixed(-0.209); label("Power exponent of ALP on CL (unitless)")            # Kawamura 2018 section 2.3: (ALP/132)^(-0.209)
-    e_tbili_cl <- fixed(-0.180); label("Power exponent of BILI on CL (unitless)")           # Kawamura 2018 section 2.3: (BILI/0.5)^(-0.180)
+    cov_wt_cl    <- fixed(0.75);   label("Allometric exponent of WT on CL, Q2, Q3 (unitless)") # Kawamura 2018 section 2.3: (WGT/68.7)^0.75
+    cov_alb_cl   <- fixed(0.946);  label("Power exponent of ALB on CL (unitless)")            # Kawamura 2018 section 2.3: (ALB/4.0)^0.946
+    cov_alp_cl   <- fixed(-0.209); label("Power exponent of ALP on CL (unitless)")            # Kawamura 2018 section 2.3: (ALP/132)^(-0.209)
+    cov_tbili_cl <- fixed(-0.180); label("Power exponent of BILI on CL (unitless)")           # Kawamura 2018 section 2.3: (BILI/0.5)^(-0.180)
 
     # ---- PD: Ideno 2026 Data S3 final estimates ----
     lke0   <- log(0.0203); label("Effect-compartment equilibration rate constant Keo (1/h)")  # Data S3 table: Keo (/h) = 0.0203 (RSE 0.110)
-    lkprol <- log(0.0570); label("Neutrophil proliferation rate constant Kprol = Ktr (1/h)")  # Data S3 table: Kprol (/h) = 0.0570 (RSE 0.0596)
+    lkgrow <- log(0.0570); label("Neutrophil proliferation rate constant Kprol = Ktr (1/h)")  # Data S3 table: Kprol (/h) = 0.0570 (RSE 0.0596)
     lkout  <- log(0.0257); label("Circulating neutrophil elimination rate constant Kout (1/h)") # Data S3 table: Kout (/h) = 0.0257 (RSE 0.0883)
-    lgamma <- log(0.237);  label("Feedback exponent Gamma (unitless)")                       # Data S3 table: Gamma = 0.237 (RSE 0.0364)
+    lpow_feedback <- log(0.237);  label("Feedback exponent Gamma (unitless)")                       # Data S3 table: Gamma = 0.237 (RSE 0.0364)
     lslope <- log(0.0443); label("Linear drug-effect coefficient Slope (mL/ng)")            # Data S3 table: Slope (L/ug) = 0.0443 (RSE 0.0485)
 
     # Data S3 reports Omega values as SDs of an exponential IIV model;
     # nlmixr2 takes the variance, so each value below is SD^2.
     etalke0   ~ 0.732736  # Data S3 table: Omega-Keo SD = 0.856 (shrinkage 0.422); variance 0.856^2
-    etalkprol ~ 0.139876  # Data S3 table: Omega-Kprol SD = 0.374 (shrinkage 0.278); variance 0.374^2
+    etalkgrow ~ 0.139876  # Data S3 table: Omega-Kprol SD = 0.374 (shrinkage 0.278); variance 0.374^2
     etalkout  ~ 0.231361  # Data S3 table: Omega-Kout SD = 0.481 (shrinkage 0.431); variance 0.481^2
-    etalgamma ~ 0.145924  # Data S3 table: Omega-Gamma SD = 0.382 (shrinkage 0.223); variance 0.382^2
+    etalpow_feedback ~ 0.145924  # Data S3 table: Omega-Gamma SD = 0.382 (shrinkage 0.223); variance 0.382^2
     etalslope ~ 0.180625  # Data S3 table: Omega-Slope SD = 0.425 (shrinkage 0.253); variance 0.425^2
 
     propSd <- 0.360; label("Proportional residual error on neutrophil count (fraction)") # Data S3 table: RUV prop = 0.360 (RSE 0.0214)
@@ -143,11 +141,11 @@ Ideno_2026_eribulin <- function() {
     bneu <- NEUT               # cells/uL
 
     # ---- PK (Majid 2014; typical values, no IIV) ----
-    cl  <- exp(lcl) * (WT / 68.7)^e_wt_cl * (alb_gdl / 4.0)^e_alb_cl * (ALP / 132)^e_alp_cl * (tbili_mgdl / 0.5)^e_tbili_cl
+    cl  <- exp(lcl) * (WT / 68.7)^cov_wt_cl * (alb_gdl / 4.0)^cov_alb_cl * (ALP / 132)^cov_alp_cl * (tbili_mgdl / 0.5)^cov_tbili_cl
     vc  <- exp(lvc) * (WT / 68.7)
-    q   <- exp(lq) * (WT / 68.7)^e_wt_cl
+    q   <- exp(lq) * (WT / 68.7)^cov_wt_cl
     vp  <- exp(lvp) * (WT / 68.7)
-    q2  <- exp(lq2) * (WT / 68.7)^e_wt_cl
+    q2  <- exp(lq2) * (WT / 68.7)^cov_wt_cl
     vp2 <- exp(lvp2) * (WT / 68.7)
 
     kel <- cl / vc
@@ -158,11 +156,11 @@ Ideno_2026_eribulin <- function() {
 
     # ---- PD individual parameters ----
     ke0   <- exp(lke0 + etalke0)
-    kprol <- exp(lkprol + etalkprol)
+    kgrow <- exp(lkgrow + etalkgrow)
     kout  <- exp(lkout + etalkout)
-    gamma <- exp(lgamma + etalgamma)
+    pow_feedback <- exp(lpow_feedback + etalpow_feedback)
     slope <- exp(lslope + etalslope)
-    ktr   <- kprol # Data S1 Part 3: KTR = KPROL
+    ktr   <- kgrow # Data S1 Part 3: KTR = KPROL
 
     # Data S1 Part 3: C1 = A(1)/V1 with A(1) in ug, so C1 is in ng/mL.
     Cc <- 1000 * central / vc
@@ -178,7 +176,7 @@ Ideno_2026_eribulin <- function() {
     neu <- circ
     if (neu < 10) neu <- 10
 
-    d/dt(precursor1) <- kprol * precursor1 * (1 - edrug) * (bneu / neu)^gamma - ktr * precursor1
+    d/dt(precursor1) <- kgrow * precursor1 * (1 - edrug) * (bneu / neu)^pow_feedback - ktr * precursor1
     d/dt(precursor2) <- ktr * (precursor1 - precursor2)
     d/dt(precursor3) <- ktr * (precursor2 - precursor3)
     d/dt(precursor4) <- ktr * (precursor3 - precursor4)

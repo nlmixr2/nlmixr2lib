@@ -50,10 +50,7 @@ Zhang_2024_f53b_human_prepregnancy_pbpk <- function() {
     "rest",
     "feces"
   )
-  paper_specific_parameters <- c(
-    "lkefflux",
-    "lkunabs"
-  )
+  paper_specific_parameters <- c("lk_ptc_plasma", "lkunabs", "lk_stomach_liver")
 
   compartmentData <- list(
     stomach = list(analyte = "F-53B", units = "mg", specimen = "administration site", verified = TRUE),
@@ -137,7 +134,7 @@ Zhang_2024_f53b_human_prepregnancy_pbpk <- function() {
 
     lfu <- fixed(log(0.067)); label("Free fraction of F-53B in plasma (unitless)")  # PreGHumanPBPK Free = 0.067; equals the Table S7 human/mouse calibrated value
 
-    lk0     <- fixed(log(0.827));    label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # PreGHumanPBPK K0C = 0.827 (allometric check gives 0.794; value carried from Chou and Lin 2019)
+    lk_stomach_liver     <- fixed(log(0.827));    label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # PreGHumanPBPK K0C = 0.827 (allometric check gives 0.794; value carried from Chou and Lin 2019)
     lka   <- fixed(log(0.356));    label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # PreGHumanPBPK KabsC = 0.356 = 2.430 * 0.146637, allometric check exact
     lkunabs <- fixed(log(7.921e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # PreGHumanPBPK KunabsC = 7.921e-05 = 5.400e-04 * 0.146637, allometric check exact
     lkst     <- fixed(log(3.510));    label("Gastric emptying rate constant GEC (1/h/kg^-0.25)")             # PreGHumanPBPK GEC = 3.510; matches Table S4 human GEC
@@ -158,8 +155,8 @@ Zhang_2024_f53b_human_prepregnancy_pbpk <- function() {
     lkm_apical           <- fixed(log(20.1));   label("Michaelis constant, apical transporters (mg/L)")              # PreGHumanPBPK Km_apical = 20.1; matches Table S7 human
     lrafbaso             <- fixed(log(1));      label("Relative activity factor, basolateral transporters (unitless)")  # PreGHumanPBPK RAFbaso = 1; matches Table S7 human
     lrafapi              <- fixed(log(0.001));  label("Relative activity factor, apical transporters (unitless)")       # PreGHumanPBPK RAFapi = 0.001; matches Table S7 human
-    lkdif                <- fixed(log(1.46e-6)); label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # PreGHumanPBPK Kdif = 1.46e-06 (allometric check gives 7.92e-06)
-    lkefflux             <- fixed(log(0.821));  label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # PreGHumanPBPK KeffluxC = 0.821 = 5.600 * 0.146637, allometric check exact
+    lps_dif_proximal_tubule                <- fixed(log(1.46e-6)); label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # PreGHumanPBPK Kdif = 1.46e-06 (allometric check gives 7.92e-06)
+    lk_ptc_plasma             <- fixed(log(0.821));  label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # PreGHumanPBPK KeffluxC = 0.821 = 5.600 * 0.146637, allometric check exact
 
     # Residual error placeholder: the paper reports no residual-error
     # model for this forward-simulation sub-model. FIXED, carries no
@@ -172,7 +169,7 @@ Zhang_2024_f53b_human_prepregnancy_pbpk <- function() {
     # 0. Back-transforms
     # =====================================================================
     fu      <- exp(lfu)
-    K0C     <- exp(lk0)
+    K0C     <- exp(lk_stomach_liver)
     KabsC   <- exp(lka)
     KunabsC <- exp(lkunabs)
     GEC     <- exp(lkst)
@@ -190,8 +187,8 @@ Zhang_2024_f53b_human_prepregnancy_pbpk <- function() {
     Km_apical <- exp(lkm_apical)
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
-    Kdif      <- exp(lkdif)
-    KeffluxC  <- exp(lkefflux)
+    Kdif      <- exp(lps_dif_proximal_tubule)
+    KeffluxC  <- exp(lk_ptc_plasma)
 
     # =====================================================================
     # 1. Fixed physiology, non-pregnant adult female
@@ -256,8 +253,8 @@ Zhang_2024_f53b_human_prepregnancy_pbpk <- function() {
     # =====================================================================
     # 4. Concentrations
     # =====================================================================
-    CPlas_free <- plasma / VPlas
-    CPlas      <- CPlas_free / fu
+    CPlas_unbound <- plasma / VPlas
+    CPlas      <- CPlas_unbound / fu
     CL         <- liver / VL
     CVL        <- CL / PL
     CKb        <- kidney_blood / VKb

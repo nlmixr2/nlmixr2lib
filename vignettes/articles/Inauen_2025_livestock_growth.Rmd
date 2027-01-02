@@ -125,7 +125,7 @@ Table 1.
 | Unified Richards weight equation | Methods, Growth models (equation 1); Table 2 row 'Richards' |
 | West, Von Bertalanffy, Monomolecular, Gompertz weight equations | Table 2, column 'Weight W(t)' |
 | Growth-rate equations used in the derivative check | Table 2, column 'Growth rate W'(t)' |
-| `lbwmax` (A), `bw0` (W0), `lku` (kU), `dshape` (d) | Table 3, one row per species and curve |
+| `lbwmax` (A), `bw0` (W0), `lkgrow_max_relative` (kU), `dshape` (d) | Table 3, one row per species and curve |
 | `propSd` (sigma), `powExp` (theta) | Table 3 columns sigma and theta; variance function in Methods, Fitting and Additional file 1, 'Pooled model' |
 | Fit RMSE used in the data check | Table 3, column RMSE |
 | Inflection locations | Table 2 column 'Inflection %A'; Results text for the Richards fits |
@@ -141,7 +141,7 @@ parTab <- do.call(rbind, lapply(seq_len(nrow(models)), function(i) {
   data.frame(
     Species = models$stratum[i], Curve = models$curve[i],
     A = signif(exp(th[["lbwmax"]]), 5), W0 = th[["bw0"]],
-    kU_per_1000_day = signif(exp(th[["lku"]]) * 1000, 4),
+    kU_per_1000_day = signif(exp(th[["lkgrow_max_relative"]]) * 1000, 4),
     d = if ("dshape" %in% names(th)) th[["dshape"]] else NA_real_,
     sigma = th[["propSd"]], theta = th[["powExp"]]
   )
@@ -229,13 +229,13 @@ match that printed growth rate evaluated at the model's own `bw`. This checks
 each closed form against an independently printed equation.
 
 ```{r check-derivative}
-growthRate <- function(curve, w, A, ku, d) {
+growthRate <- function(curve, w, A, kgrow_max_relative, d) {
   switch(curve,
-    Richards = ku / ((1 - d) * d^(d / (1 - d))) * (A^(1 - d) * w^d - w),
-    West = 256 / 27 * ku * (A^(1 / 4) * w^(3 / 4) - w),
-    VonBertalanffy = 27 / 4 * ku * (A^(1 / 3) * w^(2 / 3) - w),
-    Monomolecular = ku * (A - w),
-    Gompertz = exp(1) * ku * w * log(A / w)
+    Richards = kgrow_max_relative / ((1 - d) * d^(d / (1 - d))) * (A^(1 - d) * w^d - w),
+    West = 256 / 27 * kgrow_max_relative * (A^(1 / 4) * w^(3 / 4) - w),
+    VonBertalanffy = 27 / 4 * kgrow_max_relative * (A^(1 / 3) * w^(2 / 3) - w),
+    Monomolecular = kgrow_max_relative * (A - w),
+    Gompertz = exp(1) * kgrow_max_relative * w * log(A / w)
   )
 }
 deriv <- sims |>
@@ -351,7 +351,7 @@ roundSweep <- function(name, stratum, kuPrinted) {
   x <- pooled[pooled$stratum == stratum, ]
   mod <- rxode2::zeroRe(readModelDb(name))
   out <- rxode2::rxSolve(mod,
-    params = data.frame(id = seq_along(kus), lku = log(kus)),
+    params = data.frame(id = seq_along(kus), lkgrow_max_relative = log(kus)),
     events = rxode2::et(sort(unique(x$time_days)), id = seq_along(kus)),
     returnType = "data.frame"
   )
@@ -450,7 +450,7 @@ assumptions and deviations.
   which the authors flagged as implausible; the model reproduces it as printed.
   A log-scale `lbw0` would have been the alternative; it cannot hold that value.
 * **Parameter names.** The paper writes the curve parameters `A`, `W0`, `kU`
-  and `d`. They are encoded as `lbwmax` (log of `A`), `bw0`, `lku` (log of `kU`)
+  and `d`. They are encoded as `lbwmax` (log of `A`), `bw0`, `lkgrow_max_relative` (log of `kU`)
   and `dshape`, which the maintainers registered as the library's names for
   these growth-curve concepts; `lbwmax` matches the name `Guk_2017_bodyWeight`
   already uses for a maximum body weight. The library's `lkgrow` was rejected

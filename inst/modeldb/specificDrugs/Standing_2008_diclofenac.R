@@ -15,8 +15,8 @@ Standing_2008_diclofenac <- function() {
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
   paper_specific_parameters <- c(
-    "lmtt1",
-    "lmtt2"
+    "lmtt",
+    "lmtt_depot2"
   )
 
   compartmentData <- list(
@@ -94,8 +94,8 @@ Standing_2008_diclofenac <- function() {
 
     # Arm 1 (fast absorption): transit chain into depot1, then ka1
     # into central. Paper Table 2 row order.
-    lmtt1 <- log(0.68);  label("Arm-1 mean transit time (h)")            # Table 2: MTT1 = 0.68 h (RSE 11.8%)
-    ln1   <- log(1.03);  label("Arm-1 number of transit compartments (unitless)") # Table 2: N1 = 1.03 (RSE 28.6%); estimated as a continuous quantity via the gamma-density analytical input
+    lmtt <- log(0.68);  label("Arm-1 mean transit time (h)")            # Table 2: MTT1 = 0.68 h (RSE 11.8%)
+    lntr   <- log(1.03);  label("Arm-1 number of transit compartments (unitless)") # Table 2: N1 = 1.03 (RSE 28.6%); estimated as a continuous quantity via the gamma-density analytical input
     # F1 = 0.70 = fraction of dose routed via arm 1 (typical fdepot; dosed as
     # fdepot_capped = min(fdepot, 1)).
     # F2 = 1 - F1 = 0.30 is held to the F1 + F2 = 1 constraint per
@@ -104,14 +104,14 @@ Standing_2008_diclofenac <- function() {
     # separately estimated parameter.
     lfdepot <- log(0.70); label("Arm-1 bioavailability fraction (unitless)") # Table 2: F1 = 0.70 (RSE 7.6%); F2 fixed at 1 - F1
     # Paper reports t1/2,A1 = 0.09 h; ka1 = log(2)/t1/2,A1 = 7.70 1/h.
-    lka1  <- log(log(2) / 0.09); label("Arm-1 absorption rate constant ka1 (1/h)")  # Table 2: t1/2A1 = 0.09 h (RSE 50.1%); ka1 = ln(2)/t1/2A1
+    lka  <- log(log(2) / 0.09); label("Arm-1 absorption rate constant ka1 (1/h)")  # Table 2: t1/2A1 = 0.09 h (RSE 50.1%); ka1 = ln(2)/t1/2A1
 
     # Arm 2 (slow absorption): transit chain into depot2, then ka2
     # into central.
-    lmtt2 <- log(1.37);  label("Arm-2 mean transit time (h)")            # Table 2: MTT2 = 1.37 h (RSE 6.97%)
-    ln2   <- log(41.60); label("Arm-2 number of transit compartments (unitless)") # Table 2: N2 = 41.60 (RSE 73.6%)
+    lmtt_depot2 <- log(1.37);  label("Arm-2 mean transit time (h)")            # Table 2: MTT2 = 1.37 h (RSE 6.97%)
+    lntr_depot2   <- log(41.60); label("Arm-2 number of transit compartments (unitless)") # Table 2: N2 = 41.60 (RSE 73.6%)
     # Paper reports t1/2,A2 = 1.06 h; ka2 = log(2)/t1/2,A2 = 0.654 1/h.
-    lka2  <- log(log(2) / 1.06); label("Arm-2 absorption rate constant ka2 (1/h)")  # Table 2: t1/2A2 = 1.06 h (RSE 12.2%); ka2 = ln(2)/t1/2A2
+    lka_depot2  <- log(log(2) / 1.06); label("Arm-2 absorption rate constant ka2 (1/h)")  # Table 2: t1/2A2 = 1.06 h (RSE 12.2%); ka2 = ln(2)/t1/2A2
 
     # Disposition. Per 70 kg standardisation per the allometric size
     # model in Methods (page 848).
@@ -122,20 +122,20 @@ Standing_2008_diclofenac <- function() {
     # (Anderson and Holford size-and-maturity framework; Kleiber 3/4
     # power rule for CL). Reported without uncertainty so encoded as
     # fixed.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Methods page 848: CL = thetaCL * (W/70)^0.75
-    e_wt_vc <- fixed(1.00); label("Allometric exponent on Vc (unitless)") # Methods page 848: V  = thetaV  * (W/70)^1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Methods page 848: CL = thetaCL * (W/70)^0.75
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent on Vc (unitless)") # Methods page 848: V  = thetaV  * (W/70)^1
 
     # Inter-individual variability. Standing 2008 Table 2 reports
     # IIV as CV%; the internal variance is omega^2 = log(1 + CV^2).
     # No $OMEGA BLOCK is mentioned in the paper, so IIVs are
     # independent (diagonal omega).
-    etalmtt1   ~ log(1 + 0.82^2)  # Table 2 IIV(MTT1)   = 82%  CV
-    etaln1     ~ 0.7131   # Table 2 IIV(N1)     = 102% CV; log(1 + 1.02^2) = log(2.0404) = 0.7131
+    etalmtt   ~ log(1 + 0.82^2)  # Table 2 IIV(MTT1)   = 82%  CV
+    etalntr     ~ 0.7131   # Table 2 IIV(N1)     = 102% CV; log(1 + 1.02^2) = log(2.0404) = 0.7131
     etalfdepot ~ 0.0560   # Table 2 IIV(F1)     = 24%  CV; log(1 + 0.24^2) = log(1.0576) = 0.0560
-    etalka1    ~ 0.0917   # Table 2 IIV(t1/2A1) = 31%  CV; equivalent on log(ka1) scale
-    etalmtt2   ~ 0.8624   # Table 2 IIV(MTT2)   = 117% CV; log(1 + 1.17^2) = log(2.3689) = 0.8624
-    etaln2     ~ 1.1509   # Table 2 IIV(N2)     = 147% CV; log(1 + 1.47^2) = log(3.1609) = 1.1509
-    etalka2    ~ 0.2152   # Table 2 IIV(t1/2A2) = 49%  CV; equivalent on log(ka2) scale
+    etalka    ~ 0.0917   # Table 2 IIV(t1/2A1) = 31%  CV; equivalent on log(ka1) scale
+    etalmtt_depot2   ~ 0.8624   # Table 2 IIV(MTT2)   = 117% CV; log(1 + 1.17^2) = log(2.3689) = 0.8624
+    etalntr_depot2     ~ 1.1509   # Table 2 IIV(N2)     = 147% CV; log(1 + 1.47^2) = log(3.1609) = 1.1509
+    etalka_depot2    ~ 0.2152   # Table 2 IIV(t1/2A2) = 49%  CV; equivalent on log(ka2) scale
     etalvc     ~ log(1 + 0.54^2)  # Table 2 IIV(Vd/F)   = 54%  CV
     etalcl     ~ 0.0654   # Table 2 IIV(CL/F)   = 26%  CV; log(1 + 0.26^2) = log(1.0676) = 0.0654
 
@@ -168,25 +168,25 @@ Standing_2008_diclofenac <- function() {
     # Individual structural parameters (back-transformed from the log
     # scale, with allometric weight scaling on CL and V centred at
     # 70 kg per Methods page 848).
-    mtt1   <- exp(lmtt1   + etalmtt1)
-    n1     <- exp(ln1     + etaln1)
+    mtt   <- exp(lmtt   + etalmtt)
+    ntr     <- exp(lntr     + etalntr)
     # Lognormal individual F1 (mu-referenced) and the fraction actually dosed,
     # capped at 1 so that F2 = 1 - F1 stays non-negative: the paper bounds the
     # combined bioavailability at 100% and gives no form for the individual F1.
     fdepot        <- exp(lfdepot + etalfdepot)
     fdepot_capped <- min(fdepot, 1)
-    ka1    <- exp(lka1    + etalka1)
-    mtt2   <- exp(lmtt2   + etalmtt2)
-    n2     <- exp(ln2     + etaln2)
-    ka2    <- exp(lka2    + etalka2)
+    ka    <- exp(lka    + etalka)
+    mtt_depot2   <- exp(lmtt_depot2   + etalmtt_depot2)
+    ntr_depot2     <- exp(lntr_depot2     + etalntr_depot2)
+    ka_depot2    <- exp(lka_depot2    + etalka_depot2)
     # Occasion flags: one BOV eta applies per record. A single-admission
     # simulation passes OCC = 1.
     oc1 <- (OCC == 1)
     oc2 <- (OCC == 2)
     iov_vc <- oc1 * etaiov_vc_1 + oc2 * etaiov_vc_2
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2
-    vc     <- exp(lvc     + etalvc + iov_vc) * (WT / 70)^e_wt_vc
-    cl     <- exp(lcl     + etalcl + iov_cl) * (WT / 70)^e_wt_cl
+    vc     <- exp(lvc     + etalvc + iov_vc) * (WT / 70)^cov_wt_vc
+    cl     <- exp(lcl     + etalcl + iov_cl) * (WT / 70)^cov_wt_cl
 
     kel <- cl / vc
 
@@ -206,9 +206,9 @@ Standing_2008_diclofenac <- function() {
     # Lee_2015_sumatriptan.R for the dual-arm dosing pattern this
     # model inherits). See vignette for the canonical event-table
     # construction.
-    d/dt(depot1)  <- transit(n1, mtt1, fdepot_capped)     - ka1 * depot1
-    d/dt(depot2)  <- transit(n2, mtt2, 1 - fdepot_capped) - ka2 * depot2
-    d/dt(central) <- ka1 * depot1 + ka2 * depot2 - kel * central
+    d/dt(depot1)  <- transit(ntr, mtt, fdepot_capped)     - ka * depot1
+    d/dt(depot2)  <- transit(ntr_depot2, mtt_depot2, 1 - fdepot_capped) - ka_depot2 * depot2
+    d/dt(central) <- ka * depot1 + ka_depot2 * depot2 - kel * central
 
     f(depot1) <- 0  # suppress bolus deposition; transit() carries F1 * AMT
     f(depot2) <- 0  # suppress bolus deposition; transit() carries F2 * AMT

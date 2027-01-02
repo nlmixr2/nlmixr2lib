@@ -102,12 +102,12 @@ simulated "subject" below is an arm defined by its baseline 25(OH)D3.
 | `lka` | log(0.19) h^-1 | Table 1, Ka posterior mean |
 | `lkp_liver` | log(1), fixed | Table 1, Kpl "1 (fixed)" |
 | `lkp_other` | log(0.09) | Table 1, Kprb posterior mean |
-| `lsclh` | log(0.32) L/h | Table 1, SCLH posterior mean |
-| `lmclh` | log(0.21) L/h | Table 1, MCLH posterior mean |
+| `lcl_hepatic_single_dose` | log(0.32) L/h | Table 1, SCLH posterior mean |
+| `lcl_hepatic_repeated_dose` | log(0.21) L/h | Table 1, MCLH posterior mean |
 | `fm_25d3` | 1/3, fixed | Table 1 Fm "0.33 (fixed)"; the supplement ODEs use exactly 1/3 and 3 |
 | `lkp_liver_25d3` | log(1), fixed | Supplement ODEs carry Kp25l; value 1 in `Final_model.R` |
 | `lkp_other_25d3` | log(0.54) | Table 1, Kp25rb posterior mean |
-| `lc50` | log(86.3) nmol/L | Table 1, C50 posterior mean |
+| `lec50_cl` | log(86.3) nmol/L | Table 1, C50 posterior mean |
 | `lhill` | log(5.64) | Table 1, gamma posterior mean |
 | `lclmax` | log(0.033) L/h | Table 1, CLmax posterior mean |
 | Qco, Ql, Qrb | 312, 70.824, 241.176 L/h | Table S6 (models without adipose) |
@@ -325,7 +325,7 @@ when the baseline is higher.
 p <- mod$theta
 s9 <- data.frame(c25 = 1:150) |>
   mutate(rate = exp(p[["lclmax"]]) * c25^exp(p[["lhill"]]) /
-           (exp(p[["lc50"]])^exp(p[["lhill"]]) + c25^exp(p[["lhill"]])) * c25)
+           (exp(p[["lec50_cl"]])^exp(p[["lhill"]]) + c25^exp(p[["lhill"]])) * c25)
 ggplot(s9, aes(c25, rate)) +
   geom_line() +
   labs(x = "Plasma 25(OH)D3 (nmol/L)", y = "25(OH)D3 elimination rate (nmol/h)",
@@ -382,10 +382,10 @@ nca_tab |>
 # steady state the vitamin D3 in blood is removed only by SCLH acting on the
 # liver outflow concentration, which equals the venous concentration at steady
 # state. The dose-attributable AUC therefore satisfies SCLH * AUC = dose.
-sclh <- exp(mod$theta[["lsclh"]])
+cl_hepatic_single_dose <- exp(mod$theta[["lcl_hepatic_single_dose"]])
 auc_chk <- nca_tab |>
   mutate(dose_nmol = ug_to_nmol(c(70, 140, 2500)[match(treatment, paste(c(70, 140, 2500), "ug single dose"))]),
-         ratio = sclh * aucinf.obs / dose_nmol)
+         ratio = cl_hepatic_single_dose * aucinf.obs / dose_nmol)
 knitr::kable(auc_chk |> select(treatment, dose_nmol, ratio), digits = 3)
 stopifnot(all(abs(auc_chk$ratio - 1) < 0.03))
 ```
@@ -420,8 +420,8 @@ choice barely moves 25(OH)D3. It does move the vitamin D3 level itself,
 roughly in proportion to 1/MCLH.
 
 ```{r script-sensitivity}
-alt <- c(lka = log(0.2), lkp_other = log(0.1), lmclh = log(0.2),
-         lkp_other_25d3 = log(0.5220573), lc50 = log(86.22754),
+alt <- c(lka = log(0.2), lkp_other = log(0.1), lcl_hepatic_repeated_dose = log(0.2),
+         lkp_other_25d3 = log(0.5220573), lec50_cl = log(86.22754),
          lhill = log(5.514068), lclmax = log(0.03268347))
 ev <- daily_events(50, 360, 30, obs_days = c(90, 360))
 a <- SOLVE(mod, ev)

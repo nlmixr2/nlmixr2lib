@@ -19,11 +19,7 @@ Hamberg_2007_warfarin_s <- function() {
     "coag_s6",
     "coag_l1"
   )
-  paper_specific_parameters <- c(
-    "llambda",
-    "lmtt1",
-    "lmtt2"
-  )
+  paper_specific_parameters <- c("lpow_inr")
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -122,7 +118,7 @@ Hamberg_2007_warfarin_s <- function() {
     # ============================================================
     # S-warfarin 2-cmt PK -- Hamberg 2007 Table 2 + Appendix
     # ============================================================
-    lcls         <- log(0.314)        ; label("Apparent oral CL_S typical; CYP2C9 *1/*1, age 71 y (L/h)")    # Table 2 (estimated, RSE 3.95%)
+    lcl         <- log(0.314)        ; label("Apparent oral CL_S typical; CYP2C9 *1/*1, age 71 y (L/h)")    # Table 2 (estimated, RSE 3.95%)
     lvc          <- log(13.8)         ; label("Apparent central volume V1 (L)")                              # Table 2 (estimated, RSE 3.64%)
     lq           <- log(0.131)        ; label("Apparent intercompartmental clearance Q (L/h)")               # Table 2 (estimated, RSE 16.3%)
     lvp          <- log(6.59)         ; label("Apparent peripheral volume V2 (L)")                           # Table 2 (estimated, RSE 24.1%)
@@ -131,25 +127,25 @@ Hamberg_2007_warfarin_s <- function() {
     # Age effect: CL_S decreases ~0.91% per year of age above 71; Table 2 reports magnitude only,
     # prose ("CLS was reduced with increasing age, decreasing by approximately 9% per decade")
     # establishes the negative sign.
-    e_age_cls    <- -0.00910          ; label("Age effect on CL_S; ref 71 y (1/year)")   # Table 2 magnitude 0.91 (% change/year), RSE 28.9% (sign from prose: CL decreases with age)
+    cov_age_cl    <- -0.00910          ; label("Age effect on CL_S; ref 71 y (1/year)")   # Table 2 magnitude 0.91 (% change/year), RSE 28.9% (sign from prose: CL decreases with age)
 
     # CYP2C9 diplotype log-multipliers on CL_S, parameterised as fractional CL retention
     # (1 - %reduction) on the log scale so the diplotype indicators add to lcls.
     # Reference diplotype *1/*1 carries no parameter (multiplier = 1).
-    e_cyp2c9_12_lcls <- log(1 - 0.315); label("CYP2C9 *1/*2 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 31.5% reduction, RSE 13.8%)
-    e_cyp2c9_13_lcls <- log(1 - 0.453); label("CYP2C9 *1/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 45.3% reduction, RSE 8.06%)
-    e_cyp2c9_22_lcls <- log(1 - 0.722); label("CYP2C9 *2/*2 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 72.2% reduction, RSE 8.70%)
-    e_cyp2c9_23_lcls <- log(1 - 0.690); label("CYP2C9 *2/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 69.0% reduction, RSE 4.42%)
-    e_cyp2c9_33_lcls <- log(1 - 0.852); label("CYP2C9 *3/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 85.2% reduction, RSE 0.91%)
+    cov_cyp2c9_12_lcl <- log(1 - 0.315); label("CYP2C9 *1/*2 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 31.5% reduction, RSE 13.8%)
+    cov_cyp2c9_13_lcl <- log(1 - 0.453); label("CYP2C9 *1/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 45.3% reduction, RSE 8.06%)
+    cov_cyp2c9_22_lcl <- log(1 - 0.722); label("CYP2C9 *2/*2 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 72.2% reduction, RSE 8.70%)
+    cov_cyp2c9_23_lcl <- log(1 - 0.690); label("CYP2C9 *2/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 69.0% reduction, RSE 4.42%)
+    cov_cyp2c9_33_lcl <- log(1 - 0.852); label("CYP2C9 *3/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 85.2% reduction, RSE 0.91%)
 
     # ============================================================
     # INR PD -- Hamberg 2007 Table 4 + Appendix
     # ============================================================
     lemax        <- fixed(log(1))     ; label("Maximum anticoagulant effect Emax; 1 = 100% inhibition (fraction)")  # Table 4 (fixed; Methods)
     lhill        <- log(0.424)        ; label("Sigmoidicity factor gamma for the inhibitory Emax (unitless)")      # Table 4 (estimated, RSE 12.4%); paper symbol gamma
-    lmtt1        <- log(11.6)         ; label("Mean transit time MTT1; six-compartment 'long' chain (per-compartment) (h)")  # Table 4 (estimated, RSE 4.65%)
-    lmtt2        <- log(120)          ; label("Mean transit time MTT2; single-compartment 'short' chain (h)")              # Table 4 (estimated, RSE 23.0%)
-    llambda      <- log(3.61)         ; label("INR-response exponent lambda; > 1 = supralinear (unitless)")                  # Table 4 (estimated, RSE 9.22%); paper symbol lambda
+    lmtt_long        <- log(11.6)         ; label("Mean transit time MTT1; six-compartment 'long' chain (per-compartment) (h)")  # Table 4 (estimated, RSE 4.65%)
+    lmtt_short        <- log(120)          ; label("Mean transit time MTT2; single-compartment 'short' chain (h)")              # Table 4 (estimated, RSE 23.0%)
+    lpow_inr      <- log(3.61)         ; label("INR-response exponent lambda; > 1 = supralinear (unitless)")                  # Table 4 (estimated, RSE 9.22%); paper symbol lambda
     linrmax      <- fixed(log(20))    ; label("Maximum INR increment above baseline (unitless)")                             # Appendix (fixed at 20; sensitivity confirmed across 15-25)
 
     # Per-VKORC1-diplotype typical EC50 values (mg/L), modelled categorically as Hamberg 2007 reported.
@@ -168,9 +164,9 @@ Hamberg_2007_warfarin_s <- function() {
     #     omega values from Hamberg 2007 Table 4 (MTT1 RSE 55.0%, MTT2 RSE 25.1%, EC50 RSE 19.1%).
     #     Off-diagonal covariances not numerically reported in Table 4; starting values preserve structure.
     # ============================================================
-    etalcls + etalvc ~ c(0.0917, 0.025, 0.0664)
+    etalcl + etalvc ~ c(0.0917, 0.025, 0.0664)
     etalvp   ~ 0.6845
-    etalmtt1 + etalmtt2 + etalec50 ~ c(0.0197, 0.025, 0.7253, 0.020, 0.050, 0.1551)
+    etalmtt_long + etalmtt_short + etalec50 ~ c(0.0197, 0.025, 0.7253, 0.020, 0.050, 0.1551)
 
     # ============================================================
     # Residual error
@@ -181,8 +177,8 @@ Hamberg_2007_warfarin_s <- function() {
     # residual magnitudes per observation. See vignette Errata for the deviation note.
     # PD: single log-additive residual on INR.
     # ============================================================
-    propSd     <- 0.301              ; label("S-warfarin proportional residual SD; Hamberg 2007 steady-state value 0.301; single-dose was 0.0908 (fraction)")    # Table 2 (estimated, RSE 9.93%)
-    propSd_INR <- 0.0325             ; label("INR proportional residual SD (fraction)")                              # Table 4 (estimated, RSE 11.2%)
+    expSd     <- 0.301              ; label("Residual SD on the log scale, S-warfarin, steady-state value; single-dose was 0.0908 (unitless)")    # Table 2 (estimated, RSE 9.93%)
+    expSd_INR <- 0.0325             ; label("Residual SD on the log scale, INR (unitless)")                              # Table 4 (estimated, RSE 11.2%)
   })
 
   model({
@@ -194,11 +190,11 @@ Hamberg_2007_warfarin_s <- function() {
     is_cyp2c9_23 <- (CYP2C9_S1_COUNT == 0) * (CYP2C9_S2_COUNT == 1) * (CYP2C9_S3_COUNT == 1)
     is_cyp2c9_33 <- (CYP2C9_S3_COUNT == 2)
 
-    cyp2c9_lfactor <- e_cyp2c9_12_lcls * is_cyp2c9_12 +
-                      e_cyp2c9_13_lcls * is_cyp2c9_13 +
-                      e_cyp2c9_22_lcls * is_cyp2c9_22 +
-                      e_cyp2c9_23_lcls * is_cyp2c9_23 +
-                      e_cyp2c9_33_lcls * is_cyp2c9_33
+    cyp2c9_lfactor <- cov_cyp2c9_12_lcl * is_cyp2c9_12 +
+                      cov_cyp2c9_13_lcl * is_cyp2c9_13 +
+                      cov_cyp2c9_22_lcl * is_cyp2c9_22 +
+                      cov_cyp2c9_23_lcl * is_cyp2c9_23 +
+                      cov_cyp2c9_33_lcl * is_cyp2c9_33
 
     # ---- VKORC1 diplotype EC50 selection ----
     is_vkorc1_gg <- (VKORC1_1639G_COUNT == 2)
@@ -210,7 +206,7 @@ Hamberg_2007_warfarin_s <- function() {
                      lec50_aa * is_vkorc1_aa
 
     # ---- Individual structural parameters ----
-    cls   <- exp(lcls + cyp2c9_lfactor + etalcls) * (1 + e_age_cls * (AGE - 71))
+    cl   <- exp(lcl + cyp2c9_lfactor + etalcl) * (1 + cov_age_cl * (AGE - 71))
     vc    <- exp(lvc  + etalvc)
     vp    <- exp(lvp  + etalvp)
     q     <- exp(lq)
@@ -218,14 +214,14 @@ Hamberg_2007_warfarin_s <- function() {
 
     emax  <- exp(lemax)
     hill  <- exp(lhill)
-    mtt1  <- exp(lmtt1 + etalmtt1)
-    mtt2  <- exp(lmtt2 + etalmtt2)
-    lambda  <- exp(llambda)
+    mtt_long  <- exp(lmtt_long + etalmtt_long)
+    mtt_short  <- exp(lmtt_short + etalmtt_short)
+    pow_inr  <- exp(lpow_inr)
     inrmax  <- exp(linrmax)
     ec50  <- exp(ec50_geno_log + etalec50)
 
     # ---- Micro-constants ----
-    kel <- cls / vc
+    kel <- cl / vc
     k12 <- q   / vc
     k21 <- q   / vp
 
@@ -245,7 +241,7 @@ Hamberg_2007_warfarin_s <- function() {
     # "Long" chain: 6 compartments, MTT1 = 11.6 h per compartment (paper formula ktr1 = 1/MTT1);
     # represents factor VII-like fast coagulation factors. Naming follows the registry convention
     # of "_s" for the short per-compartment MTT chain.
-    ktr1 <- 1 / mtt1
+    ktr1 <- 1 / mtt_long
     d/dt(coag_s1) <- ktr1 * (1 - inhibition - coag_s1)
     d/dt(coag_s2) <- ktr1 * (coag_s1 - coag_s2)
     d/dt(coag_s3) <- ktr1 * (coag_s2 - coag_s3)
@@ -255,7 +251,7 @@ Hamberg_2007_warfarin_s <- function() {
 
     # "Short" chain: 1 compartment, MTT2 = 120 h (paper formula ktr2 = 1/MTT2);
     # represents factor II-like slow coagulation factors. Naming "_l" for the long-MTT chain.
-    ktr2 <- 1 / mtt2
+    ktr2 <- 1 / mtt_short
     d/dt(coag_l1) <- ktr2 * (1 - inhibition - coag_l1)
 
     # Baseline (no-drug) chain endpoints are 1 (unit synthesis at steady state); set all chain
@@ -278,10 +274,10 @@ Hamberg_2007_warfarin_s <- function() {
     # the non-integer power lambda is NaN.
     anticoag_frac <- 1 - coag_s6 * coag_l1
     anticoag_frac_pos <- max(anticoag_frac, 0)
-    INR <- INR_BASE + inrmax * anticoag_frac_pos^lambda
+    INR <- INR_BASE + inrmax * anticoag_frac_pos^pow_inr
 
     # ---- Residual error ----
-    Cc  ~ prop(propSd)
-    INR ~ prop(propSd_INR)
+    Cc  ~ lnorm(expSd)
+    INR ~ lnorm(expSd_INR)
   })
 }

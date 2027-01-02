@@ -103,9 +103,16 @@ Rao_2023_covid19_qsp <- function() {
     "vpeaked"
   )
   paper_specific_parameters <- c(
-    "b_n",
-    "k_i",
-    "k_v"
+    "k_pdc_pdc1",
+    "pb_m1",
+    "a_il1b_dc",
+    "flag_viral_infection",
+    "t_vpeak_arm",
+    "imaxbnab",
+    "nhillab",
+    "k_prod_igx",
+    "sf_kdeath_dc_lung",
+    "prod_virus"
   )
 
   units <- list(
@@ -374,12 +381,12 @@ Rao_2023_covid19_qsp <- function() {
     # =====================================================================
 
     # ---- Viral & alveolar cell dynamics (Suppl. Eq. 1-6) ----------------
-    a_v           <- 0.8         ; label("Viral shedding by infected cells (virions/mL/cell/h)")                  # PAR A_V
-    k_int         <- 4.725e-12   ; label("Viral endocytosis by AT2 cells (mL/virion/h)")                          # PAR k_int
+    prod_virus           <- 0.8         ; label("Viral shedding by infected cells (virions/mL/cell/h)")                  # PAR A_V
+    kinfect         <- 4.725e-12   ; label("Viral endocytosis by AT2 cells (mL/virion/h)")                          # PAR k_int
     km_int_ifnb   <- 180         ; label("IC50 for antiviral effect of type I IFN on infection (pmol)")           # PAR km_int_IFNb
-    b_v           <- 0.08325     ; label("Endogenous viral clearance rate (1/h)")                                 # PAR b_V
-    mu_at2        <- 2.674167e-4 ; label("Basal regeneration rate of AT2 cells (1/h)")                            # PAR mu_AT2
-    mu_at1        <- 0           ; label("Regeneration rate of AT1 cells; 0 = AT1 sourced only from AT2 (1/h)")   # PAR mu_AT1
+    kel_virus           <- 0.08325     ; label("Endogenous viral clearance rate (1/h)")                                 # PAR b_V
+    kgrow_at2        <- 2.674167e-4 ; label("Basal regeneration rate of AT2 cells (1/h)")                            # PAR mu_AT2
+    kgrow_at1        <- 0           ; label("Regeneration rate of AT1 cells; 0 = AT1 sourced only from AT2 (1/h)")   # PAR mu_AT1
     k_ros_at2     <- 3.2e-7      ; label("Neutrophil-ROS induced damage rate of alveolar cells (1/h)")             # PAR k_ROS_AT2
     km_ros_at2    <- 5e10        ; label("EC50 (neutrophil count) for ROS-induced alveolar damage (cells)")        # PAR km_ROS_AT2
     k_at1_at2     <- 1.069667e-4 ; label("Basal differentiation rate of AT2 to AT1 cells (1/h)")                   # PAR k_AT1_AT2
@@ -388,12 +395,12 @@ Rao_2023_covid19_qsp <- function() {
     k_diff_at1    <- 30          ; label("Amplification of AT2->AT1 differentiation by AT1 deficit (unitless)")    # PAR k_diff_AT1
     b_at2         <- 1.6045e-4   ; label("Death rate of healthy AT2 cells (1/h)")                                  # PAR b_AT2
     b_at1         <- 1.6045e-4   ; label("Death rate of healthy AT1 cells (1/h)")                                  # PAR b_AT1
-    b_i           <- 0.015       ; label("Non-specific death rate of infected cells (1/h)")                        # PAR b_I
+    kdeath_infected           <- 0.015       ; label("Non-specific death rate of infected cells (1/h)")                        # PAR b_I
     b_dat1        <- 0.05        ; label("Death rate of damaged AT1 (and AT2) cells (1/h)")                        # PAR b_dAT1
     k_kill        <- 1.841659e-8 ; label("CTL-mediated killing rate of infected cells (1/cell/h)")                 # PAR k_kill
     k_ifnb_kill   <- 0.022       ; label("Type I IFN potentiation of infected-cell death (1/pmol)")                # PAR k_IFNb_kill
-    hat1          <- 2e10        ; label("Homeostatic healthy AT1 cell number (cells)")                            # PAR IC sheet AT1; DXDT p.hAT1
-    hat2          <- 3e10        ; label("Homeostatic healthy AT2 cell number (cells)")                            # PAR IC sheet AT2; DXDT p.hAT2
+    rbase_at1          <- 2e10        ; label("Homeostatic healthy AT1 cell number (cells)")                            # PAR IC sheet AT1; DXDT p.hAT1
+    rbase_at2          <- 3e10        ; label("Homeostatic healthy AT2 cell number (cells)")                            # PAR IC sheet AT2; DXDT p.hAT2
 
     # ---- Cytokine-mediated alveolar damage (Suppl. Eq. 2) ---------------
     k_damage_cyt   <- 0.05       ; label("Overall scaling of cytokine-mediated alveolar damage (1/h)")             # PAR k_damage_cyt
@@ -407,26 +414,26 @@ Rao_2023_covid19_qsp <- function() {
     km_damage_ifng <- 5.32224e4  ; label("EC50 for IFN-g-induced alveolar damage (pmol)")                          # PAR km_damage_IFNg
 
     # ---- Log-sensing innate activation (Rao 2023 Methods; Suppl. Eq. 7-9)
-    k_v   <- 3e-3   ; label("Log-sensing weight of viable virus on innate-cell activation (unitless)")             # PAR k_v
-    k_i   <- 3e-4   ; label("Log-sensing weight of infected cells on innate-cell activation (unitless)")           # PAR k_I
+    slope_logsense_virus   <- 3e-3   ; label("Log-sensing weight of viable virus on innate-cell activation (unitless)")             # PAR k_v
+    slope_logsense_infected   <- 3e-4   ; label("Log-sensing weight of infected cells on innate-cell activation (unitless)")           # PAR k_I
     k_dat <- 3e-5   ; label("Log-sensing weight of damaged alveolar cells on innate-cell activation (unitless)")   # PAR k_dAT
 
     # ---- Dendritic cells (Suppl. Eq. 7) ---------------------------------
-    a_dc       <- 6.9e5      ; label("Rate constant for maturation of dendritic cells (cells/h)")                  # PAR a_DC
+    kprod_dc       <- 6.9e5      ; label("Rate constant for maturation of dendritic cells (cells/h)")                  # PAR a_DC
     kbasal_dc  <- 0          ; label("Basal activation of dendritic cells (unitless)")                             # PAR kbasal_DC
-    b_dc       <- 5.208333e-3; label("Death rate of mature dendritic cells (1/h)")                                 # PAR b_DC
-    lb_dc      <- 2          ; label("Lung clearance adjustment factor for dendritic cells (unitless)")            # PAR lb_DC
+    kdeath_dc       <- 5.208333e-3; label("Death rate of mature dendritic cells (1/h)")                                 # PAR b_DC
+    sf_kdeath_dc_lung      <- 2          ; label("Lung clearance adjustment factor for dendritic cells (unitless)")            # PAR lb_DC
     k_dc_tnfa  <- 10         ; label("DC maturation induced by TNFa (unitless)")                                   # PAR k_DC_TNFa
     km_dc_tnfa <- 3.193344e3 ; label("EC50 for DC maturation by TNFa (pmol)")                                      # PAR km_DC_TNFa
     k_dc_ifng  <- 10         ; label("DC maturation induced by IFN-g (unitless)")                                  # PAR k_DC_IFNg
     km_dc_ifng <- 1.064448e3 ; label("EC50 for DC maturation by IFN-g (pmol)")                                     # PAR km_DC_IFNg
     km_dc_il10 <- 46.2672    ; label("IC50 for IL-10 inhibition of DC maturation (pmol)")                          # PAR km_DC_IL10
-    mtr        <- 0.05       ; label("Transit rate of mature DC into the antigen-presenting pool pDC1 (1/h)")       # DXDT mtr (and kdie = mtr)
+    k_pdc_pdc1        <- 0.05       ; label("Transit rate of mature DC into the antigen-presenting pool pDC1 (1/h)")       # DXDT mtr (and kdie = mtr)
 
     # ---- Macrophages (Suppl. Eq. 8) -------------------------------------
-    a_m1        <- 2.5e6      ; label("Rate constant for activation of macrophages (cells/h)")                     # PAR a_M1
+    kprod_m1        <- 2.5e6      ; label("Rate constant for activation of macrophages (cells/h)")                     # PAR a_M1
     kbasal_m1   <- 0          ; label("Basal activation of macrophages (unitless)")                                # PAR kbasal_M1
-    b_m1        <- 2.791667e-3; label("Death rate of activated macrophages (1/h)")                                 # PAR b_M1
+    kdeath_m1        <- 2.791667e-3; label("Death rate of activated macrophages (1/h)")                                 # PAR b_M1
     pb_m1       <- 4          ; label("Plasma monocyte clearance adjustment factor (unitless)")                    # PAR pb_M1
     k_m1_tnfa   <- 10         ; label("Macrophage activation induced by TNFa (unitless)")                          # PAR k_M1_TNFa
     km_m1_tnfa  <- 3.2006e3   ; label("EC50 for macrophage activation by TNFa (pmol)")                             # PAR km_M1_TNFa
@@ -437,9 +444,9 @@ Rao_2023_covid19_qsp <- function() {
     km_m1_il10  <- 167.409    ; label("IC50 for IL-10 inhibition of macrophage activation (pmol)")                 # PAR km_M1_IL10
 
     # ---- Neutrophils (Suppl. Eq. 9) -------------------------------------
-    a_n        <- 7.935427e10; label("Rate constant for activation of neutrophils (cells/h)")                      # PAR a_N
+    kprod_neutrophil        <- 7.935427e10; label("Rate constant for activation of neutrophils (cells/h)")                      # PAR a_N
     kbasal_n   <- 0          ; label("Basal recruitment of activated neutrophils (unitless)")                      # PAR kbasal_N
-    b_n        <- 0.1236014  ; label("Death rate of activated neutrophils (1/h)")                                  # PAR b_N
+    kdeath_neutrophil        <- 0.1236014  ; label("Death rate of activated neutrophils (1/h)")                                  # PAR b_N
     k_n_ifng   <- 10         ; label("Neutrophil activation induced by IFN-g (unitless)")                          # PAR k_N_IFNg
     km_n_ifng  <- 5.32224e4  ; label("EC50 for neutrophil activation by IFN-g (pmol)")                             # PAR km_N_IFNg
     k_n_tnfa   <- 0.1        ; label("Neutrophil activation induced by TNFa (unitless)")                           # PAR k_N_TNFa
@@ -622,7 +629,7 @@ Rao_2023_covid19_qsp <- function() {
     kbasal_crp        <- 7.816667   ; label("Basal production rate of CRP in blood (pmol/mL/h)")                   # PAR kbasal_CRP
 
     # ---- Infection switch and abortive-infection threshold --------------
-    hvi     <- 1    ; label("Viral-infection switch: 1 = infection simulation, 0 = healthy burn-in (unitless)")    # DXDT p.hVI; function_run_model_noplots.m
+    flag_viral_infection     <- 1    ; label("Viral-infection switch: 1 = infection simulation, 0 = healthy burn-in (unitless)")    # DXDT p.hVI; function_run_model_noplots.m
     v_abort <- 1e4  ; label("Post-peak viral load below which new infection ceases; viral RNA (copies/mL)")         # Rao 2023 Methods; DXDT covidEventsFcn.m
     t_vpeak_arm <- 1; label("Time above v_abort needed to arm the abortive-infection switch (h)")                  # numerical regularization of the MATLAB terminal event; see vignette Errata
 
@@ -649,7 +656,7 @@ Rao_2023_covid19_qsp <- function() {
     v_ab2b     <- 1.98      ; label("Peripheral volume of nAb 2 (L)")                                              # DXDT case 'LY' V_Ab2b
 
     # ---- Endogenous antibody response ------------------------------------
-    tau_Ab_Igx  <- 504  ; label("Time post infection at which the endogenous Ab response starts (h)")              # DXDT scripts p.tau_Ab_Igx = 24*21
+    tlag_Ab_Igx  <- 504  ; label("Time post infection at which the endogenous Ab response starts (h)")              # DXDT scripts p.tau_Ab_Igx = 24*21
     k_prod_igx  <- 2    ; label("Zero-order production rate of endogenous antibody (mg/h)")                        # DXDT k_prod_igx
     thalf_Igx   <- 51   ; label("Half-life parameter of the endogenous antibody (h)")                              # DXDT thalf_Igx
     v_ab_igx    <- 3.5  ; label("Distribution volume of the endogenous antibody (L)")                              # DXDT V_Ab_Igx
@@ -733,25 +740,25 @@ Rao_2023_covid19_qsp <- function() {
 
     # Alveolar-cell deficit relative to the homeostatic totals, floored at 0
     # (MATLAB max(...,0)).
-    dAT_def_raw <- ((hat1) + (hat2)) - (AT2 + AT1)
+    dAT_def_raw <- ((rbase_at1) + (rbase_at2)) - (AT2 + AT1)
     dAT_def     <- dAT_def_raw * (dAT_def_raw > 0)
-    AT1_def_raw <- hat1 - AT1
+    AT1_def_raw <- rbase_at1 - AT1
     AT1_def     <- AT1_def_raw * (AT1_def_raw > 0)
 
-    growth_AT2 <- mu_at2 *
-      (1 + k_mu_at2 * (dAT_def / (km_at1_at2 * ((hat1) + (hat2)) + dAT_def))) * AT2
+    growth_AT2 <- kgrow_at2 *
+      (1 + k_mu_at2 * (dAT_def / (km_at1_at2 * ((rbase_at1) + (rbase_at2)) + dAT_def))) * AT2
     diff_AT2   <- k_at1_at2 * AT2 *
-      (1 + k_diff_at1 * AT1_def / (km_at1_at2 * hat1 + AT1_def))
-    growth_AT1 <- mu_at1 * (hat1 - AT1)
+      (1 + k_diff_at1 * AT1_def / (km_at1_at2 * rbase_at1 + AT1_def))
+    growth_AT1 <- kgrow_at1 * (rbase_at1 - AT1)
 
-    virus_endocytosis <- kint_on * k_int * AT2 * V *
+    virus_endocytosis <- kint_on * kinfect * AT2 * V *
       (km_int_ifnb / (km_int_ifnb + IFNb)) * nab_inhib * igx_inhib
 
-    prod_virus_shedding <- a_v * I * av_inhib
+    prod_virus_shedding <- prod_virus * I * av_inhib
     kill_CTL_I          <- k_kill * I * CTL
-    deg_I               <- b_i * I * (1 + k_ifnb_kill * IFNb)
+    deg_I               <- kdeath_infected * I * (1 + k_ifnb_kill * IFNb)
 
-    d/dt(V)    <- hvi * (prod_virus_shedding - b_v * V)
+    d/dt(V)    <- flag_viral_infection * (prod_virus_shedding - kel_virus * V)
     d/dt(AT2)  <- growth_AT2 - virus_endocytosis - damage_ROS_AT2 * AT2 -
       b_at2 * AT2 - damage_cyt_AT * AT2 - diff_AT2
     d/dt(I)    <- virus_endocytosis - deg_I - kill_CTL_I - damage_ROS_AT2 * I
@@ -768,7 +775,7 @@ Rao_2023_covid19_qsp <- function() {
     # 4. Innate immune cells (Suppl. Eq. 7-9)
     # =====================================================================
     # Log-sensing (Weber-Fechner) antigen term shared by DC, M1 and N.
-    logsense <- k_v * log(1 + V) + k_i * log(1 + I) +
+    logsense <- slope_logsense_virus * log(1 + V) + slope_logsense_infected * log(1 + I) +
       k_dat * log(dAT1 + dAT2)
 
     act_pDC_TNFa  <- k_dc_tnfa * (TNFa / (km_dc_tnfa + TNFa))
@@ -777,13 +784,13 @@ Rao_2023_covid19_qsp <- function() {
     inh_pDC_IL10  <- km_dc_il10 / (km_dc_il10 + IL10)
     tr_pDC        <- ktr_pDC * (pDC / vol_alv_ml - pDC_c)
 
-    d/dt(pDC) <- a_dc * (kbasal_dc + logsense) *
+    d/dt(pDC) <- kprod_dc * (kbasal_dc + logsense) *
       (1 + act_pDC_TNFa + act_pDC_IFNg + act_pDC_GMCSF) * inh_pDC_IL10 -
-      lb_dc * b_dc * pDC - tr_pDC * vol_alv_ml
+      sf_kdeath_dc_lung * kdeath_dc * pDC - tr_pDC * vol_alv_ml
 
     # Transit compartment introducing the delay between DC maturation and
     # activation of the adaptive immune cells.
-    d/dt(pDC1) <- mtr * (pDC - mtr * pDC1)
+    d/dt(pDC1) <- k_pdc_pdc1 * (pDC - k_pdc_pdc1 * pDC1)
 
     act_M1_TNFa  <- k_m1_tnfa * (TNFa / (km_m1_tnfa + TNFa))
     act_M1_GMCSF <- k_m1_gmcsf * (GMCSF / (km_m1_gmcsf + GMCSF))
@@ -791,9 +798,9 @@ Rao_2023_covid19_qsp <- function() {
     inh_M1_IL10  <- km_m1_il10 / (km_m1_il10 + IL10)
     tr_M1        <- ktr_M1 * (M1 / vol_alv_ml - M1_c)
 
-    d/dt(M1) <- a_m1 * (kbasal_m1 + logsense) *
+    d/dt(M1) <- kprod_m1 * (kbasal_m1 + logsense) *
       (1 + act_M1_TNFa + act_M1_GMCSF + act_M1_IFNg) * inh_M1_IL10 -
-      b_m1 * M1 - tr_M1 * vol_alv_ml
+      kdeath_m1 * M1 - tr_M1 * vol_alv_ml
 
     act_N_IFNg  <- k_n_ifng * IFNg / (IFNg + km_n_ifng)
     act_N_TNFa  <- k_n_tnfa * TNFa / (TNFa + km_n_tnfa)
@@ -801,9 +808,9 @@ Rao_2023_covid19_qsp <- function() {
     rec_N_IL17c <- k_n_il17c * IL17_c / (IL17_c + km_n_il17c)
     tr_N        <- ktr_N * (N / vol_alv_ml - N_c)
 
-    d/dt(N) <- a_n * (kbasal_n + logsense) *
+    d/dt(N) <- kprod_neutrophil * (kbasal_n + logsense) *
       (1 + act_N_IFNg + act_N_TNFa + act_N_GMCSF) + rec_N_IL17c -
-      b_n * N - tr_N * vol_alv_ml
+      kdeath_neutrophil * N - tr_N * vol_alv_ml
 
     # =====================================================================
     # 5. Adaptive immune cells (Suppl. Eq. 10-13)
@@ -939,9 +946,9 @@ Rao_2023_covid19_qsp <- function() {
     d/dt(SPD_c)   <- tr_SPD / vol_plasma - b_spd * SPD_c
     d/dt(FER_c)   <- a_fer_c + tr_FER / vol_plasma - b_fer * FER_c
 
-    d/dt(pDC_c)  <- tr_pDC * vol_alv_ml / vol_plasma - pDC_c * b_dc
-    d/dt(M1_c)   <- tr_M1 * vol_alv_ml / vol_plasma - pb_m1 * M1_c * b_m1
-    d/dt(N_c)    <- tr_N * vol_alv_ml / vol_plasma - N_c * b_n
+    d/dt(pDC_c)  <- tr_pDC * vol_alv_ml / vol_plasma - pDC_c * kdeath_dc
+    d/dt(M1_c)   <- tr_M1 * vol_alv_ml / vol_plasma - pb_m1 * M1_c * kdeath_m1
+    d/dt(N_c)    <- tr_N * vol_alv_ml / vol_plasma - N_c * kdeath_neutrophil
     d/dt(Th1_c)  <- tr_Th1 * vol_alv_ml / vol_plasma - Th1_c * b_th1
     d/dt(Th17_c) <- tr_Th17 * vol_alv_ml / vol_plasma - Th17_c * b_th17
     d/dt(CTL_c)  <- tr_CTL * vol_alv_ml / vol_plasma - CTL_c * b_ctl
@@ -964,15 +971,15 @@ Rao_2023_covid19_qsp <- function() {
     # =====================================================================
     # Exogenous nAb cocktail: two independent two-compartment models.
     # Ab / Ab12 hold nAb 1; Ab21 / Ab22 hold nAb 2 (amounts, mg).
-    d/dt(Ab)   <- hvi * (-Ab * cl_aba / v_ab1a - q_aba / v_ab1a * Ab +
+    d/dt(Ab)   <- flag_viral_infection * (-Ab * cl_aba / v_ab1a - q_aba / v_ab1a * Ab +
       q_aba / v_ab2a * Ab12)
-    d/dt(Ab12) <- hvi * (q_aba / v_ab1a * Ab - q_aba / v_ab2a * Ab12)
-    d/dt(Ab21) <- hvi * (-Ab21 * cl_abb / v_ab1b - q_abb / v_ab1b * Ab21 +
+    d/dt(Ab12) <- flag_viral_infection * (q_aba / v_ab1a * Ab - q_aba / v_ab2a * Ab12)
+    d/dt(Ab21) <- flag_viral_infection * (-Ab21 * cl_abb / v_ab1b - q_abb / v_ab1b * Ab21 +
       q_abb / v_ab2b * Ab22)
-    d/dt(Ab22) <- hvi * (q_abb / v_ab1b * Ab21 - q_abb / v_ab2b * Ab22)
+    d/dt(Ab22) <- flag_viral_infection * (q_abb / v_ab1b * Ab21 - q_abb / v_ab2b * Ab22)
 
     # Endogenous antibody: zero-order production switched on at tau_Ab_Igx.
-    d/dt(Ab_Igx) <- hvi * (t >= tau_Ab_Igx) *
+    d/dt(Ab_Igx) <- flag_viral_infection * (t >= tlag_Ab_Igx) *
       (k_prod_igx - Ab_Igx * (log(2) / thalf_Igx) / v_ab_igx)
 
     # =====================================================================

@@ -436,7 +436,7 @@ erTab <- erTab |>
   mutate(
     ini = list(rxode2::rxode2(readModelDb(model))$iniDf),
     b0 = ini$est[ini$name == "logit_ref"],
-    b1 = ini$est[grepl("^e_.*_logit$", ini$name)],
+    b1 = ini$est[grepl("^cov_.*_logit$", ini$name)],
     div = c(AUC_ATEZO = 1000, CTROUGH = 10, CMAX = 100)[[cov]]
   ) |>
   ungroup() |>
@@ -554,10 +554,10 @@ refPatient <- data.frame(TUMTP_BLADDER = 0L, ECOG_GE1 = 1L, ALB = 40, TUM_SLD = 
                          LDH = 250, PDL1_IC23 = 0L, ALP = 100)
 osIni <- rxode2::rxode2(osMod)$iniDf
 th <- setNames(osIni$est, osIni$name)
-muClosed <- function(d, kg) with(d, th[["lt_median"]] + th[["e_tumtpbladder_tmed"]] * TUMTP_BLADDER +
-  th[["e_logkg_tmed"]] * log(kg) + th[["e_ecogge1_tmed"]] * ECOG_GE1 + th[["e_alb_tmed"]] * ALB +
-  th[["e_tumsld_tmed"]] * TUM_SLD + th[["e_ldh_tmed"]] * LDH + th[["e_pdl1ic23_tmed"]] * PDL1_IC23 +
-  th[["e_alp_tmed"]] * ALP)
+muClosed <- function(d, kg) with(d, th[["lt_median"]] + th[["cov_tumtpbladder_tmed"]] * TUMTP_BLADDER +
+  th[["cov_logkg_tmed"]] * log(kg) + th[["cov_ecogge1_tmed"]] * ECOG_GE1 + th[["cov_alb_tmed"]] * ALB +
+  th[["cov_tumsld_tmed"]] * TUM_SLD + th[["cov_ldh_tmed"]] * LDH + th[["cov_pdl1ic23_tmed"]] * PDL1_IC23 +
+  th[["cov_alp_tmed"]] * ALP)
 
 evOS <- refPatient[rep(1, 3 * 61), ] |>
   mutate(id = rep(1:3, each = 61), KG = rep(c(0.002, 0.01, 0.05), each = 61),

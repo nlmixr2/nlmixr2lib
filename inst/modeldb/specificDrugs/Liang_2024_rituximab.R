@@ -21,7 +21,7 @@ Liang_2024_rituximab <- function() {
       verified = TRUE
     ),
     peripheral1 = list(analyte = "rituximab (free)", units = "umol", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "CD20 (total: free + rituximab-bound)",
       units = "umol/L",
       specimen = "whole blood",
@@ -160,7 +160,7 @@ Liang_2024_rituximab <- function() {
     # paper or the Supplementary Material, so both are encoded as zero rather
     # than invented. See the vignette Errata.
     propSd              <- fixed(0); label("Proportional residual standard deviation for rituximab concentration (fraction)")
-    propSd_total_target <- fixed(0); label("Proportional residual standard deviation for total CD20 (fraction)")
+    propSd_target_total <- fixed(0); label("Proportional residual standard deviation for total CD20 (fraction)")
   })
 
   model({
@@ -176,7 +176,7 @@ Liang_2024_rituximab <- function() {
     # CD20 starts at its drug-free steady state, ksyn / kdeg = 3.104e-5 umol/L,
     # which back-converts to 199 CD20+ B cells/uL - the baseline plateau of
     # Liang 2024 Figure 4.
-    total_target(0) <- ksyn / kdeg
+    target_total(0) <- ksyn / kdeg
 
     # Quasi-steady-state TMDD (Gibiansky 2008), as described in Liang 2024
     # Section 2.3: free rituximab is eliminated by a first-order rate constant
@@ -187,18 +187,18 @@ Liang_2024_rituximab <- function() {
     # drug cfree is recovered from the QSS binding quadratic
     # ctot = cfree + total_target * cfree / (kss + cfree). Only free drug
     # distributes to the peripheral compartment.
-    ctot  <- central / vc
-    disc  <- ctot - total_target - kss
-    cfree <- 0.5 * (disc + sqrt(disc * disc + 4 * kss * ctot))
-    cplx  <- total_target * cfree / (kss + cfree)
+    Cc_total  <- central / vc
+    disc  <- Cc_total - target_total - kss
+    Cc_unbound <- 0.5 * (disc + sqrt(disc * disc + 4 * kss * Cc_total))
+    cplx  <- target_total * Cc_unbound / (kss + Cc_unbound)
 
     d/dt(central) <-
-      -(cl / vc) * cfree * vc - (q / vc) * cfree * vc +
+      -(cl / vc) * Cc_unbound * vc - (q / vc) * Cc_unbound * vc +
         (q / vp) * peripheral1 - kint * cplx * vc
     d/dt(peripheral1) <-
-       (q / vc) * cfree * vc - (q / vp) * peripheral1
-    d/dt(total_target) <-
-       ksyn - kdeg * (total_target - cplx) - kint * cplx
+       (q / vc) * Cc_unbound * vc - (q / vp) * peripheral1
+    d/dt(target_total) <-
+       ksyn - kdeg * (target_total - cplx) - kint * cplx
 
     # Rituximab was assayed by ELISA (Liang 2024 Section 2.2), i.e. total drug.
     # Free and total differ by the complex concentration, which is at most
@@ -207,6 +207,6 @@ Liang_2024_rituximab <- function() {
     Cc <- central / vc
 
     Cc              ~ prop(propSd)
-    total_target    ~ prop(propSd_total_target)
+    target_total    ~ prop(propSd_target_total)
   })
 }

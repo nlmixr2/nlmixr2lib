@@ -26,7 +26,7 @@ Park_2026b_tigecycline_qsp <- function() {
     "bfmat"
   )
   paper_specific_parameters <- c(
-    "ladjk0",
+    "lsf_kgrow_biofilm",
     "ladjnmax",
     "lkbfform",
     "lkbtoc",
@@ -36,7 +36,7 @@ Park_2026b_tigecycline_qsp <- function() {
     "lvcart",
     "lvcent",
     "micls",
-    "mics"
+    "ltime_weibull_bf"
   )
 
   compartmentData <- list(
@@ -119,9 +119,9 @@ Park_2026b_tigecycline_qsp <- function() {
     label("Log first-order chemical degradation rate constant of tigecycline in 7H9, kdeg (1/h)") # Table 1: kdeg = 0.046 1/h, 'Fixed' (Park 2026a stability study)
 
     # ---- Tigecycline absorption into biofilm: Weibull ka,BF (Table 1) ------
-    lalpha_bf <- fixed(log(518.12))
+    ltime_weibull_bf <- fixed(log(518.12))
     label("Log Weibull scale parameter for biofilm absorption, alpha (h)") # Table 1: alpha = 518.12, 'Fixed'
-    lbeta_bf <- fixed(log(0.78))
+    lshape_weibull_bf <- fixed(log(0.78))
     label("Log Weibull shape parameter for biofilm absorption, beta (unitless)") # Table 1: beta = 0.78, 'Fixed'
 
     # ---- Biofilm formation (Table 1) --------------------------------------
@@ -131,9 +131,9 @@ Park_2026b_tigecycline_qsp <- function() {
     label("Log first-order biofilm formation rate constant per bacterium, kBF,form (%/CFU/h)") # Table 1: kBF.form = 8.7e-10 %/CFU/h, 'Fixed' (calibrated from Li 2022)
 
     # ---- Bacterial growth, killing and relocation (Table 1) ---------------
-    linoc <- log(10^5.68)
+    linoculum <- log(10^5.68)
     label("Log initial M. abscessus density in the cartridge, N0 (CFU/mL)") # Table 1: N0 = 5.68 log10(CFU/mL) (RSE 13.2%)
-    lk0 <- log(0.12)
+    lkgrow <- log(0.12)
     label("Log net bacterial growth rate constant, k0 (1/h)") # Table 1: K0 = 0.12 1/h (RSE 9.56%)
     lpopmax <- log(10^9.43)
     label("Log maximum M. abscessus density in cartridge media, Nmax (CFU/mL)") # Table 1: Nmax = 9.43 log10(CFU/mL) (RSE 81.5%)
@@ -147,20 +147,20 @@ Park_2026b_tigecycline_qsp <- function() {
     label("Log first-order migration rate constant, biofilm to cartridge media, kBtoC (1/h)") # Table 1: kBtoC = 0.00032 1/h (RSE 93.2%)
     ladjnmax <- log(4.13)
     label("Log adjustment factor for maximum density of biofilm-embedded M. abscessus, ADJNmax (unitless)") # Table 1: ADJNmax = 4.13 (RSE 37.9%)
-    ladjk0 <- log(0.96)
+    lsf_kgrow_biofilm <- log(0.96)
     label("Log adjustment factor for growth rate of biofilm-embedded M. abscessus, ADJk0 (unitless)") # Table 1: ADJk0 = 0.96 (RSE 4.11%)
 
     # ---- MIC ratio for the less-susceptible KC50 (Eq 20) ------------------
     # KC50,ls = (MICls / MICs) * KC50,s. MICs and MICls are fixed inputs so
     # the framework can be extended to isolates of other susceptibilities.
-    mics <- fixed(3.13)
+    mic_susceptible <- fixed(3.13)
     label("Tigecycline MIC of the susceptible (naive) population, MICs (mg/L)") # Results: naive M. abscessus MIC 3.13 mg/L (Ferro 2016 / Pearce 2020, cited)
     micls <- fixed(50)
     label("Tigecycline MIC of the less-susceptible population, MICls (mg/L)") # Supplementary Figure 2: regrown (without biofilm) MIC 50 mg/L
 
     # ---- Between-experiment variability (Table 1, CV%) --------------------
     # Monolix log-normal random effects reported as CV%; omega^2 = log(1 + CV^2).
-    etalk0 ~ 0.008050 # Table 1: [K0] 8.99 CV% -> log(1 + 0.0899^2)
+    etalkgrow ~ 0.008050 # Table 1: [K0] 8.99 CV% -> log(1 + 0.0899^2)
     etalpopmax ~ 0.010030 # Table 1: [Nmax] 10.04 CV% -> log(1 + 0.1004^2)
     etalkkill_max ~ 0.009174 # Table 1: [Kkill.max] 9.60 CV% -> log(1 + 0.0960^2)
   })
@@ -173,21 +173,21 @@ Park_2026b_tigecycline_qsp <- function() {
     k21 <- exp(lk21)
     kel <- exp(lkel)
     kdeg <- exp(lkdeg)
-    alpha_bf <- exp(lalpha_bf)
-    beta_bf <- exp(lbeta_bf)
+    time_weibull_bf <- exp(ltime_weibull_bf)
+    shape_weibull_bf <- exp(lshape_weibull_bf)
     vbfmax <- exp(lvbfmax)
     kbfform <- exp(lkbfform)
     kbfel <- 0 # fixed to a negligible value (biofilm persists once formed; Methods, Biofilm formation)
-    n0 <- exp(linoc)
-    k0 <- exp(lk0 + etalk0)
+    n0 <- exp(linoculum)
+    kgrow <- exp(lkgrow + etalkgrow)
     popmax <- exp(lpopmax + etalpopmax)
     kkill_max <- exp(lkkill_max + etalkkill_max)
     kc50s <- exp(lkc50s)
     kctob <- exp(lkctob)
     kbtoc <- exp(lkbtoc)
     adjnmax <- exp(ladjnmax)
-    adjk0 <- exp(ladjk0)
-    kc50ls <- kc50s * micls / mics # Eq 20
+    sf_kgrow_biofilm <- exp(lsf_kgrow_biofilm)
+    kc50ls <- kc50s * micls / mic_susceptible # Eq 20
 
     # ---- Time-dependent biofilm absorption rate: Weibull density (Eq 4) ----
     # beta < 1 makes the Weibull hazard infinite at t = 0; `teps` floors the
@@ -196,7 +196,7 @@ Park_2026b_tigecycline_qsp <- function() {
     # before any biofilm has formed. Both are numerical regularizations.
     teps <- 1e-6
     veps <- 1e-8
-    ka_bf <- (beta_bf / alpha_bf) * ((t + teps) / alpha_bf)^(beta_bf - 1)
+    ka_bf <- (shape_weibull_bf / time_weibull_bf) * ((t + teps) / time_weibull_bf)^(shape_weibull_bf - 1)
 
     # ---- Biofilm volume and compartment concentrations (Eq 6, 8, 10, 11) ---
     vbf <- vbfmax * bfmat / 100
@@ -223,27 +223,27 @@ Park_2026b_tigecycline_qsp <- function() {
 
     # ---- Bacterial growth, killing, transition and relocation (Eq 12-19) ---
     nmaxbf <- popmax * adjnmax # Eq 14
-    k0bf <- k0 * adjk0 # Eq 15
+    kgrow_biofilm <- kgrow * sf_kgrow_biofilm # Eq 15
     # Susceptible -> less-susceptible transition occurs only under local TGC
     # exposure (Eq 12, 13).
-    ktr_cart <- k0 * (Ncart / popmax) * (Ccart > 1e-8)
-    ktr_bf <- k0bf * (Nbf / nmaxbf) * (Cbf > 1e-8)
+    ktr_cart <- kgrow * (Ncart / popmax) * (Ccart > 1e-8)
+    ktr_bf <- kgrow_biofilm * (Nbf / nmaxbf) * (Cbf > 1e-8)
     kill_s_cart <- kkill_max * Ccart / (kc50s + Ccart)
     kill_ls_cart <- kkill_max * Ccart / (kc50ls + Ccart)
     kill_s_bf <- kkill_max * Cbf / (kc50s + Cbf)
     kill_ls_bf <- kkill_max * Cbf / (kc50ls + Cbf)
 
     d/dt(Ns_cart) <- Ns_cart *
-      (k0 * (1 - Ncart / popmax) - kill_s_cart - ktr_cart) -
+      (kgrow * (1 - Ncart / popmax) - kill_s_cart - ktr_cart) -
       Ns_cart * kctob + Ns_bf * kbtoc * vbf / vcart
     d/dt(Nls_cart) <- Ns_cart * ktr_cart +
-      Nls_cart * (k0 * (1 - Ncart / popmax) - kill_ls_cart) -
+      Nls_cart * (kgrow * (1 - Ncart / popmax) - kill_ls_cart) -
       Nls_cart * kctob + Nls_bf * kbtoc * vbf / vcart
     d/dt(Ns_bf) <- Ns_bf *
-      (k0bf * (1 - Nbf / nmaxbf) - kill_s_bf - ktr_bf) -
+      (kgrow_biofilm * (1 - Nbf / nmaxbf) - kill_s_bf - ktr_bf) -
       Ns_bf * kbtoc + Ns_cart * kctob * vcart / vbfd
     d/dt(Nls_bf) <- Ns_bf * ktr_bf +
-      Nls_bf * (k0bf * (1 - Nbf / nmaxbf) - kill_ls_bf) -
+      Nls_bf * (kgrow_biofilm * (1 - Nbf / nmaxbf) - kill_ls_bf) -
       Nls_bf * kbtoc + Nls_cart * kctob * vcart / vbfd
 
     Ns_cart(0) <- n0

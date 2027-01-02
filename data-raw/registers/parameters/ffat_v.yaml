@@ -6,5 +6,10 @@ example_models:
 - Huang_2026_busulfan.R
 - Morse_2022_acetaminophen.R
 - Westra_2019_vancomycin.R
+former_names:
+- name: ffat_vc
+  now: ffat_v
+  models: 2
+  step: grandfathered-list
 gloss: canonical fat-mass fraction in normal fat mass for distribution volume
 section: Paper-named mechanistic parameters

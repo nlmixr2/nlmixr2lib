@@ -66,6 +66,8 @@ Smart_2020_emactuzumab_cd163 <- function() {
     )
   )
 
+  paper_specific_compartments <- c("skin_cd163_macrophagescfb")
+
   ini({
     # Supplement Table S2 (part A, CD163+) and the Smart 2020 Figure 2b inset
     # (same values); model form from the Supplement 4 control stream:

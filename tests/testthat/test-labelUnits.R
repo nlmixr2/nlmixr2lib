@@ -69,7 +69,8 @@ test_that(".labelUnitProblem() accepts compound, scaled and logarithmic units", 
     "mmHg",
     "dm^2/(count*day)",
     "IU/mL",
-    "pmol/min/mg"
+    "pmol/min/mg",
+    "(mg/day)/(fmol/punch)"
   )
   res <- vapply(ok, .labelUnitProblem, character(1), conv = conv)
   expect_equal(res[!is.na(res)], setNames(character(0), character(0)))
@@ -137,7 +138,7 @@ test_that("checkModelConventions() is silent on readable label units", {
       label("Clearance at the 70 kg reference (L/h)")
       lvc <- 1
       label("Central volume (L)")
-      e_wt_cl <- 0.75
+      cov_wt_cl <- 0.75
       label("Allometric exponent on CL (unitless)")
       propSd <- 0.1
       label("Proportional residual error; not reported by the source (fraction)")
@@ -145,7 +146,7 @@ test_that("checkModelConventions() is silent on readable label units", {
       label("Additive residual error (not stated)")
     })
     model({
-      cl <- exp(lcl) * (WT / 70)^e_wt_cl
+      cl <- exp(lcl) * (WT / 70)^cov_wt_cl
       vc <- exp(lvc)
       d/dt(central) <- -cl / vc * central
       Cc <- central / vc

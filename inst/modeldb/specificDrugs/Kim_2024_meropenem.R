@@ -32,7 +32,6 @@ Kim_2024_meropenem <- function() {
   # biological matrix. Verified against Kim 2024 Methods 4.2 (plasma
   # meropenem measured by LC-MS/MS) and 4.3 (ADVAN3 TRANS4 two-compartment
   # model with central and one peripheral compartment).
-  paper_specific_parameters <- c("scale_etalvc")
 
   compartmentData <- list(
     central = list(analyte = "meropenem", units = "mg", specimen = "plasma", verified = TRUE),
@@ -173,6 +172,8 @@ Kim_2024_meropenem <- function() {
     )
   )
 
+  paper_specific_parameters <- c("scale_etalvc")
+
   ini({
     # ---- Structural parameters (Kim 2024 Table 2, final model) ----
     # Reported as linear-scale typical values; log-transformed here.
@@ -188,7 +189,7 @@ Kim_2024_meropenem <- function() {
     # in the Discussion reproduce exactly:
     #   CREAT = 0.6 -> 12.4 * (0.6/0.86)^-0.392 = 14.28 L/h  (paper: 14.3)
     #   CREAT = 1.0 -> 12.4 * (1.0/0.86)^-0.392 = 11.69 L/h  (paper: 11.7)
-    e_creat_cl <- -0.392; label("Power exponent of serum creatinine on CL (unitless)")           # Table 2 theta2 = -0.392 (RSE 19.2%; bootstrap -0.378, 95% CI -0.579 to -0.115)
+    cov_creat_cl <- -0.392; label("Power exponent of serum creatinine on CL (unitless)")           # Table 2 theta2 = -0.392 (RSE 19.2%; bootstrap -0.378, 95% CI -0.579 to -0.115)
 
     # ---- Plasma protein binding ----
     # Kim 2024 Methods 4.5 "Dosage Simulation": "The fraction of unbound
@@ -223,7 +224,7 @@ Kim_2024_meropenem <- function() {
     #    random effect is the CL eta scaled by scale_etalvc (perfect
     #    correlation, matching the paper's shared-eta coding); Q and Vp
     #    carry their own etas whose variances were fixed.
-    cl <- exp(lcl + etalcl) * (CREAT / 0.86)^e_creat_cl
+    cl <- exp(lcl + etalcl) * (CREAT / 0.86)^cov_creat_cl
     vc <- exp(lvc + scale_etalvc * etalcl)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)
@@ -244,7 +245,7 @@ Kim_2024_meropenem <- function() {
     #    for the fT>MIC targets; it is a deterministic transform of Cc and is
     #    not separately measured, so it carries no residual error.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     Cc ~ prop(propSd)
   })

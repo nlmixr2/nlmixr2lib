@@ -37,7 +37,7 @@ Miroshnichenko_2025_covid19_immune_qsp <- function() {
   vignette <- "Miroshnichenko_2025_covid19_immune"
 
   # Every state is a paper-specific immune/viral entity with no canonical
-  # analogue in inst/references/compartment-names.md.
+  # analogue in data-raw/registers/compartments/.
   paper_specific_compartments <- c(
     "EP_ua",
     "EPe_ua",
@@ -174,7 +174,13 @@ Miroshnichenko_2025_covid19_immune_qsp <- function() {
     "t_ctl_l",
     "t_ctl_ua",
     "t_idc_lnl",
-    "v0_ua"
+    "v0_ua",
+    "e_EPi_CTL_l",
+    "e_V_IgA_l",
+    "e_V_IgG_l",
+    "e_V_IgM_l",
+    "e_EPi_CTL_ua",
+    "e_V_Ig_ua"
   )
 
   units <- list(
@@ -421,9 +427,9 @@ Miroshnichenko_2025_covid19_immune_qsp <- function() {
     label("migration rate CTL_lungs (1/day)")   # lungs; Table S1 / SBML Lungs_comp
     m_v_lungs_l <- fixed(0.0749)
     label("migration rate V_lungs (1/day)")   # lungs; Table S1 / SBML Lungs_comp
-    p_IDC_l <- fixed(0.146)
+    kgrow_IDC_l <- fixed(0.146)
     label("proliferation/recruitment rate of IDC (1/day)")   # lungs; Table S1 / SBML Lungs_comp
-    p_Mr_l <- fixed(0.215)
+    kprod_Mr_l <- fixed(0.215)
     label("proliferation/recruitment rate of Mr (1/day)")   # lungs; Table S1 / SBML Lungs_comp
     r_v_epi_l <- fixed(10.0)
     label("production rate of V by EPi (copies/cells/day)")   # lungs; Table S1 / SBML Lungs_comp
@@ -484,11 +490,11 @@ Miroshnichenko_2025_covid19_immune_qsp <- function() {
     label("degradation/death rate of Th1 (1/day)")   # lung lymph node; Table S1 / SBML Lymph_nodes_lungs_comp
     m_idc_ln_lnl <- fixed(1.942)
     label("migration rate IDC_ln (1/day)")   # lung lymph node; Table S1 / SBML Lymph_nodes_lungs_comp
-    p_B_lnl <- fixed(1.39)
+    kgrow_B_lnl <- fixed(1.39)
     label("proliferation/recruitment rate of B (1/day)")   # lung lymph node; Table S1 / SBML Lymph_nodes_lungs_comp
-    p_CD4_lnl <- fixed(1.02)
+    kgrow_CD4_lnl <- fixed(1.02)
     label("proliferation/recruitment rate of CD4 (1/day)")   # lung lymph node; Table S1 / SBML Lymph_nodes_lungs_comp
-    p_CD8_lnl <- fixed(3.94)
+    kgrow_CD8_lnl <- fixed(3.94)
     label("proliferation/recruitment rate of CD8 (1/day)")   # lung lymph node; Table S1 / SBML Lymph_nodes_lungs_comp
     r_ifn_ctl_lnl <- fixed(0.0065)
     label("production rate of IFN by CTL (pg/cells/day)")   # lung lymph node; Table S1 / SBML Lymph_nodes_lungs_comp
@@ -559,9 +565,9 @@ Miroshnichenko_2025_covid19_immune_qsp <- function() {
     label("degradation/death rate of P (1/day)")   # UA lymph node; Table S1 / SBML Lymph_nodes_upper_airways_comp
     m_idc_ln_lnua <- fixed(0.26)
     label("migration rate IDC_ln (1/day)")   # UA lymph node; Table S1 / SBML Lymph_nodes_upper_airways_comp
-    p_B_lnua <- fixed(4.782)
+    kgrow_B_lnua <- fixed(4.782)
     label("proliferation/recruitment rate of B (1/day)")   # UA lymph node; Table S1 / SBML Lymph_nodes_upper_airways_comp
-    p_CD8_lnua <- fixed(11.37)
+    kgrow_CD8_lnua <- fixed(11.37)
     label("proliferation/recruitment rate of CD8 (1/day)")   # UA lymph node; Table S1 / SBML Lymph_nodes_upper_airways_comp
     r_ig_lnua <- fixed(3.0E-5)
     label("r_Ig (ug/cells/day)")   # UA lymph node; Table S1 / SBML Lymph_nodes_upper_airways_comp
@@ -600,7 +606,7 @@ Miroshnichenko_2025_covid19_immune_qsp <- function() {
     label("infection rate of epithelial cells by virus (mL/copies/day)")   # upper airways; Table S1 / SBML Upper_airways_comp
     m_ctl_ua_ua <- fixed(0.0126)
     label("migration rate CTL_ua (1/day)")   # upper airways; Table S1 / SBML Upper_airways_comp
-    p_IDC_ua <- fixed(0.18)
+    kgrow_IDC_ua <- fixed(0.18)
     label("proliferation/recruitment rate of IDC (1/day)")   # upper airways; Table S1 / SBML Upper_airways_comp
     r_v_epi_ua <- fixed(10.0)
     label("production rate of V by EPi (copies/cells/day)")   # upper airways; Table S1 / SBML Upper_airways_comp
@@ -629,10 +635,10 @@ Miroshnichenko_2025_covid19_immune_qsp <- function() {
     d/dt(EPe_ua) <- + ((i_v_ep_ua * V_ua) * EP_ua) - (a_epe_epi_ua * EPe_ua)
     d/dt(EPi_ua) <- + (a_epe_epi_ua * EPe_ua) - (d_ep_i_ua * EPi_ua) - ((e_EPi_CTL_ua * EPi_ua) * CTL_ua)
     d/dt(V_ua) <- - (m_v_lungs_l * V_ua) - (d_v_ua * V_ua) - ((e_V_Ig_ua * V_ua) * Ig_lnua) + (r_v_epi_ua * EPi_ua)
-    d/dt(IDC_ua) <- - ((m_idc_ln_lnua * IDC_ua) * (V_ua / (V_ua + s_v_idc_migr_lnua))) - (d_idc_ua * IDC_ua) + ((p_IDC_ua * IDC_ua) * (V_ua / (V_ua + s_v_idc_recr_ua))) + (d_idc_ua * idc_0_ua)
+    d/dt(IDC_ua) <- - ((m_idc_ln_lnua * IDC_ua) * (V_ua / (V_ua + s_v_idc_migr_lnua))) - (d_idc_ua * IDC_ua) + ((kgrow_IDC_ua * IDC_ua) * (V_ua / (V_ua + s_v_idc_recr_ua))) + (d_idc_ua * idc_0_ua)
     d/dt(CTL_ua) <- - (d_ctl_ua * CTL_ua) + (m_ctl_ua_ua * delay(CTL_lnua, t_ctl_ua))
-    d/dt(Bn_lnua) <- - (d_b_lnua * Bn_lnua) - ((a_b_p_lnua * Bn_lnua) * (MDC_lnua / (MDC_lnua + s_mdc_b_diff_lnua))) + ((p_B_lnua * Bn_lnua) * (MDC_lnua / (MDC_lnua + s_mdc_b_prol_lnua))) + (d_b_lnua * b_0_lnua)
-    d/dt(Tn_lnua) <- - (d_cd8_lnua * Tn_lnua) - ((a_cd8_ctl_lnua * Tn_lnua) * (MDC_lnua / (MDC_lnua + s_mdc_cd8_diff_lnua))) + ((p_CD8_lnua * Tn_lnua) * (MDC_lnua / (MDC_lnua + s_mdc_cd8_prol_lnua))) + (d_cd8_lnua * cd8_0_lnua)
+    d/dt(Bn_lnua) <- - (d_b_lnua * Bn_lnua) - ((a_b_p_lnua * Bn_lnua) * (MDC_lnua / (MDC_lnua + s_mdc_b_diff_lnua))) + ((kgrow_B_lnua * Bn_lnua) * (MDC_lnua / (MDC_lnua + s_mdc_b_prol_lnua))) + (d_b_lnua * b_0_lnua)
+    d/dt(Tn_lnua) <- - (d_cd8_lnua * Tn_lnua) - ((a_cd8_ctl_lnua * Tn_lnua) * (MDC_lnua / (MDC_lnua + s_mdc_cd8_diff_lnua))) + ((kgrow_CD8_lnua * Tn_lnua) * (MDC_lnua / (MDC_lnua + s_mdc_cd8_prol_lnua))) + (d_cd8_lnua * cd8_0_lnua)
     d/dt(CTL_lnua) <- + ((a_cd8_ctl_lnua * Tn_lnua) * (MDC_lnua / (MDC_lnua + s_mdc_cd8_diff_lnua))) - (d_ctl_lnua * CTL_lnua)
     d/dt(MDC_lnua) <- + ((m_idc_ln_lnua * IDC_ua) * (V_ua / (V_ua + s_v_idc_migr_lnua))) - (d_mdc_lnua * MDC_lnua)
     d/dt(P_lnua) <- + ((a_b_p_lnua * Bn_lnua) * (MDC_lnua / (MDC_lnua + s_mdc_b_diff_lnua))) - (d_p_lnua * P_lnua)
@@ -641,13 +647,13 @@ Miroshnichenko_2025_covid19_immune_qsp <- function() {
     d/dt(EPe_lung) <- + (((i_v_ep_l * EP_lung) * V_lung) * (s_ifn_ep_inf_l / (s_ifn_ep_inf_l + IFNg_ln))) - (a_epe_epi_l * EPe_lung)
     d/dt(EPi_lung) <- - (d_ep_i_l * EPi_lung) - (((e_EPi_CTL_l * EPi_lung) * CTL_lung) * (s_il6_epi_elim_l / (s_il6_epi_elim_l + IL6_ln))) + (a_epe_epi_l * EPe_lung)
     d/dt(V_lung) <- + (m_v_lungs_l * V_ua) - (V_lung * d_v_l) - ((((e_V_IgG_l * V_lung) * IgG_ln) + ((e_V_IgA_l * V_lung) * IgA_ln)) + ((e_V_IgM_l * V_lung) * IgM_ln)) + (r_v_epi_l * EPi_lung)
-    d/dt(IDC_lung) <- - (d_idc_l * IDC_lung) + ((p_IDC_l * IDC_lung) * (V_lung / (V_lung + s_v_idc_recr_l))) + (d_idc_l * idc_0_l) - ((m_idc_ln_lnl * delay(IDC_lung, t_idc_lnl)) * (delay(V_lung, t_idc_lnl) / (delay(V_lung, t_idc_lnl) + s_v_idc_migr_lnl)))
-    d/dt(Mr_lung) <- + (a_ma_mr_l * Ma_lung) - (((a_mr_ma_l * Mr_lung) * (IFNg_ln / (IFNg_ln + s_ifn_mr_act_l))) * (V_lung / (V_lung + s_v_mr_act_l))) - (Mr_lung * d_mr_l) + (p_Mr_l * Ma_lung) + (m_0_l * d_mr_l)
+    d/dt(IDC_lung) <- - (d_idc_l * IDC_lung) + ((kgrow_IDC_l * IDC_lung) * (V_lung / (V_lung + s_v_idc_recr_l))) + (d_idc_l * idc_0_l) - ((m_idc_ln_lnl * delay(IDC_lung, t_idc_lnl)) * (delay(V_lung, t_idc_lnl) / (delay(V_lung, t_idc_lnl) + s_v_idc_migr_lnl)))
+    d/dt(Mr_lung) <- + (a_ma_mr_l * Ma_lung) - (((a_mr_ma_l * Mr_lung) * (IFNg_ln / (IFNg_ln + s_ifn_mr_act_l))) * (V_lung / (V_lung + s_v_mr_act_l))) - (Mr_lung * d_mr_l) + (kprod_Mr_l * Ma_lung) + (m_0_l * d_mr_l)
     d/dt(Ma_lung) <- - (a_ma_mr_l * Ma_lung) - (d_ma_l * Ma_lung) + (((a_mr_ma_l * Mr_lung) * (IFNg_ln / (IFNg_ln + s_ifn_mr_act_l))) * (V_lung / (V_lung + s_v_mr_act_l)))
     d/dt(CTL_lung) <- - (d_ctl_l * CTL_lung) + (m_ctl_lungs_l * delay(CTL_ln, t_ctl_l))
-    d/dt(Bn_ln) <- - (d_b_lnl * Bn_ln) - ((a_b_p_lnl * Bn_ln) * (Tfh_ln / (Tfh_ln + s_tfh_b_lnl))) + (((p_B_lnl * Bn_ln) * (MDC_ln / (MDC_ln + s_mdc_b_prol_lnl))) * (Tfh_ln / (Tfh_ln + s_tfh_b_lnl))) + (d_b_lnl * b_0_lnl)
-    d/dt(Hn_ln) <- - (d_t_lnl * Hn_ln) - ((a_cd4_th1_lnl * Hn_ln) * (IL12_ln / (IL12_ln + s_il12_cd4_diff_lnl))) - ((a_cd4_tfh_lnl * Hn_ln) * (IL6_ln / (IL6_ln + s_il6_cd4_diff_lnl))) + (((p_CD4_lnl * Hn_ln) * (MDC_ln / (MDC_ln + s_mdc_cd4_prol_lnl))) * (s_il6_t_prol_lnl / (IL6_ln + s_il6_t_prol_lnl))) + (d_t_lnl * cd4_0_lnl)
-    d/dt(Tn_ln) <- - (d_t_lnl * Tn_ln) - ((a_cd8_ctl_lnl * Tn_ln) * (IL2_ln / (IL2_ln + s_il2_t_diff_lnl))) + ((((p_CD8_lnl * Tn_ln) * (MDC_ln / (MDC_ln + s_mdc_cd8_prol_lnl))) * (s_il6_t_prol_lnl / (IL6_ln + s_il6_t_prol_lnl))) * (IL2_ln / (IL2_ln + s_il2_t_prol_lnl))) + (d_t_lnl * cd8_0_lnl)
+    d/dt(Bn_ln) <- - (d_b_lnl * Bn_ln) - ((a_b_p_lnl * Bn_ln) * (Tfh_ln / (Tfh_ln + s_tfh_b_lnl))) + (((kgrow_B_lnl * Bn_ln) * (MDC_ln / (MDC_ln + s_mdc_b_prol_lnl))) * (Tfh_ln / (Tfh_ln + s_tfh_b_lnl))) + (d_b_lnl * b_0_lnl)
+    d/dt(Hn_ln) <- - (d_t_lnl * Hn_ln) - ((a_cd4_th1_lnl * Hn_ln) * (IL12_ln / (IL12_ln + s_il12_cd4_diff_lnl))) - ((a_cd4_tfh_lnl * Hn_ln) * (IL6_ln / (IL6_ln + s_il6_cd4_diff_lnl))) + (((kgrow_CD4_lnl * Hn_ln) * (MDC_ln / (MDC_ln + s_mdc_cd4_prol_lnl))) * (s_il6_t_prol_lnl / (IL6_ln + s_il6_t_prol_lnl))) + (d_t_lnl * cd4_0_lnl)
+    d/dt(Tn_ln) <- - (d_t_lnl * Tn_ln) - ((a_cd8_ctl_lnl * Tn_ln) * (IL2_ln / (IL2_ln + s_il2_t_diff_lnl))) + ((((kgrow_CD8_lnl * Tn_ln) * (MDC_ln / (MDC_ln + s_mdc_cd8_prol_lnl))) * (s_il6_t_prol_lnl / (IL6_ln + s_il6_t_prol_lnl))) * (IL2_ln / (IL2_ln + s_il2_t_prol_lnl))) + (d_t_lnl * cd8_0_lnl)
     d/dt(CTL_ln) <- + ((a_cd8_ctl_lnl * Tn_ln) * (IL2_ln / (IL2_ln + s_il2_t_diff_lnl))) - (d_ctl_lnl * CTL_ln)
     d/dt(Th1_ln) <- + ((a_cd4_th1_lnl * Hn_ln) * (IL12_ln / (IL12_ln + s_il12_cd4_diff_lnl))) - (d_th1_lnl * Th1_ln)
     d/dt(Tfh_ln) <- + ((a_cd4_tfh_lnl * Hn_ln) * (IL6_ln / (IL6_ln + s_il6_cd4_diff_lnl))) - (d_tfh_lnl * Tfh_ln)

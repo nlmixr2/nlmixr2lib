@@ -48,7 +48,7 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lka_caf` (caffeine ka_C)       | log(0.064 1/min)     | Csajka 2005 Table 3 |
 | `lcl_caf` (caffeine CL_C/F_C)   | log(0.083 L/min)     | Csajka 2005 Table 3 |
 | `lvc_caf` (caffeine V_C/F_C)    | log(38.6 L)          | Csajka 2005 Table 3 |
-| `e_conmed_birthcontrol_cl_caf`  | 0.54                 | Csajka 2005 Table 3 (d_OC_CL) |
+| `cov_conmed_birthcontrol_cl_caf`  | 0.54                 | Csajka 2005 Table 3 (d_OC_CL) |
 | `lka` (ephedrine ka_E)          | log(0.036 1/min)     | Csajka 2005 Table 3 |
 | `lcl_renal` (CL_RE/F_E)         | log(0.34 L/min)      | Csajka 2005 Table 3 |
 | `lvc` (V_E/F_E)                 | log(181 L)           | Csajka 2005 Table 3 |

@@ -103,7 +103,7 @@ Mao_2018_pravastatin_invitro_plasma <- function() {
     # Table 1 'fu,inc 0.485 Same as fu,p'; Methods 'Clearance': "Because the
     # incubation medium is 100% human plasma, the fu,inc was assumed to be the
     # same as the fu,p 0.485". An assumption of the authors, not an estimate.
-    fu_inc <- fixed(0.485); label("Fraction of pravastatin unbound in the incubation, set equal to fu,p (unitless)") # Table 1 'fu,inc' = 0.485 'Same as fu,p'
+    fu_incubation <- fixed(0.485); label("Fraction of pravastatin unbound in the incubation, set equal to fu,p (unitless)") # Table 1 'fu,inc' = 0.485 'Same as fu,p'
 
     # No residual error model is reported for the GraphPad fit; held at 0
     # rather than invented.
@@ -123,9 +123,9 @@ Mao_2018_pravastatin_invitro_plasma <- function() {
     # cells): Simcyp applies fu,inc to the entered Km, so these are the
     # values its OATP1B1 term effectively used (Discussion: "the apparent Km
     # was corrected with human plasma protein binding").
-    km_u <- km * fu_inc
+    km_unbound <- km * fu_incubation
     clint_uptake <- vmax / km
-    clint_uptake_u <- vmax / km_u
+    clint_uptake_unbound <- vmax / km_unbound
 
     # The fit used nominal concentrations, so the medium is not depleted.
     d/dt(pravastatin) <- 0

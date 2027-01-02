@@ -180,6 +180,15 @@ Desai_2024_crisprCas9_nhp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lldlr_total",
+    "lk_deopsonization",
+    "lk_opsonization",
+    "lkrelease",
+    "lpow_ldlc",
+    "kphagocytosis_lnp"
+  )
+
   ini({
     # ---------------------------------------------------------------
     # Estimated drug-specific attributes -- Table 2, NHP column
@@ -187,7 +196,7 @@ Desai_2024_crisprCas9_nhp <- function() {
     lkin_endo <- log(0.039); label("Rate of endocytosis for LNP, sgRNA and mRNA (1/h)")   # Table 2, NHP (43% RSE)
     lkout_exo <- log(2690); label("Rate of exocytosis for LNP, sgRNA and mRNA (1/h)")     # Table 2, NHP (65.4% RSE)
     lkdeg_dr <- log(2.04); label("Rate of degradation of the LNP-LDL receptor complex (1/h)")  # Table 2, NHP (12% RSE)
-    lldltot <- log(539); label("Total LDL receptor concentration (ug/mL)")                # Table 2, NHP (66.2% RSE)
+    lldlr_total <- log(539); label("Total LDL receptor concentration (ug/mL)")                # Table 2, NHP (66.2% RSE)
     lk_deopsonization <- log(8.64); label("Rate of dissociation from opsonins (1/h)")                 # Table 2, NHP (39% RSE)
     lk_opsonization <- log(5.06); label("Rate of association to opsonins (1/h)")                    # Table 2, NHP (14.5% RSE)
     lkrelease <- log(0.634); label("Rate of release of sgRNA and mRNA from LNP (1/h)")    # Table 2, NHP (5.31% RSE)
@@ -201,12 +210,12 @@ Desai_2024_crisprCas9_nhp <- function() {
     kdeg_mrna <- fixed(0.1232); label("Rate of degradation of mRNA; literature value from Miyazawa 2024 (1/h)")        # Table 2, NHP
     koff_rnp <- fixed(0.00188); label("Rate of dissociation of the RNP complex; taken from the step-1 mechanistic model (1/h)")  # Table 2, NHP footnote c
     kd <- fixed(0.49); label("Equilibrium dissociation constant for Cas9-sgRNA; literature value from Sternberg 2014 (nM)")      # Table 2
-    kint <- fixed(0.9063); label("Rate of phagocytosis into the mononuclear phagocyte system; literature value from Miyazawa 2024 (1/h)")  # Table 2
+    kphagocytosis_lnp <- fixed(0.9063); label("Rate of phagocytosis into the mononuclear phagocyte system; literature value from Miyazawa 2024 (1/h)")  # Table 2
     kon_lnp <- fixed(0.18); label("Rate of association of LNP with the LDL receptor; literature value from Harwood 1997 (mL/ug/h)")       # Table 2
     koff_lnp <- fixed(33.12); label("Rate of dissociation of the LNP-LDL receptor complex; literature value from Harwood 1997 (1/h)")     # Table 2
     fu_lnp <- fixed(0.002); label("Plasma free fraction of LNP; literature value from Mager 2012 (unitless)")   # Table 2
     fu_rna <- fixed(0.15); label("Plasma free fraction of sgRNA and mRNA; literature value from Ayyar 2021 (unitless)")  # Table 2
-    ktrans <- fixed(0.36); label("Rate of translation from mRNA to Cas9; taken from the step-1 mechanistic model (1/h)")  # Table 2, NHP footnote c
+    ktranslation <- fixed(0.36); label("Rate of translation from mRNA to Cas9; taken from the step-1 mechanistic model (1/h)")  # Table 2, NHP footnote c
 
     # ---------------------------------------------------------------
     # TTR pharmacodynamics (NTLA-2001) -- Table 2, NHP column
@@ -225,9 +234,9 @@ Desai_2024_crisprCas9_nhp <- function() {
     lmtt <- log(14.5); label("Mean transit time for PCSK9 (day)")              # Table 2, NHP (0.563% RSE)
     limax_pcsk9 <- log(0.771); label("Maximum inhibition of PCSK9 precursor proliferation (unitless)")  # Table 2, NHP (14.2% RSE)
     lic50_pcsk9 <- log(21.5); label("Liver RNP concentration at 50% inhibition of PCSK9 (ug/mL)")       # Table 2, NHP (0.994% RSE)
-    gamma_pcsk9 <- fixed(1.1); label("Feedback exponent on circulating PCSK9 (unitless)")               # Table 2, NHP
+    pow_feedback_pcsk9 <- fixed(1.1); label("Feedback exponent on circulating PCSK9 (unitless)")               # Table 2, NHP
     rbase_ldlc <- fixed(100); label("Baseline serum LDL cholesterol; % of baseline (%)")                   # Suppl Info S1, LDL equation initial condition
-    lgamma_ldlc <- log(0.672); label("Precursor exponent linking PCSK9 to LDL-cholesterol synthesis (unitless)")  # Table 2, NHP (18.5% RSE)
+    lpow_ldlc <- log(0.672); label("Precursor exponent linking PCSK9 to LDL-cholesterol synthesis (unitless)")  # Table 2, NHP (18.5% RSE)
     lkdeg_ldlc <- log(4.66); label("Rate of degradation of LDL cholesterol (1/day)")                    # Table 2 continued, NHP (67.4% RSE)
 
     # ---------------------------------------------------------------
@@ -286,7 +295,7 @@ Desai_2024_crisprCas9_nhp <- function() {
     kin_endo <- exp(lkin_endo)
     kout_exo <- exp(lkout_exo)
     kdeg_dr <- exp(lkdeg_dr)
-    ldltot <- exp(lldltot)
+    ldlr_total <- exp(lldlr_total)
     k_deopsonization <- exp(lk_deopsonization)
     k_opsonization <- exp(lk_opsonization)
     krelease <- exp(lkrelease)
@@ -311,7 +320,7 @@ Desai_2024_crisprCas9_nhp <- function() {
 
     # LDL-receptor synthesis balances elimination at baseline,
     # k_syn = LDL_tot * k_el.
-    ksyn_ldlr <- ldltot * kel
+    ksyn_ldlr <- ldlr_total * kel
 
     # Cas9-sgRNA association rate, kon = koff / KD (Table 2). KD is
     # tabulated in nM while every concentration in the model is in
@@ -378,13 +387,13 @@ Desai_2024_crisprCas9_nhp <- function() {
       ql * c_lnp_plasma - (ql - ll) * c_lnp_livervas -
       clin_livervas * c_lnp_livervas -
       ll * (1 - sigma_v) * c_lnp_livervas -
-      kint * vlivervas * c_lnp_livervas -
+      kphagocytosis_lnp * vlivervas * c_lnp_livervas -
       k_opsonization * vlivervas * c_lnp_livervas +
       k_deopsonization * lnp_opsonin +
       clout_endo * c_lnp_ldlr
 
     d/dt(lnp_mps) <-
-      kint * vlivervas * c_lnp_livervas - kdeg_lnp * vmps * c_lnp_mps
+      kphagocytosis_lnp * vlivervas * c_lnp_livervas - kdeg_lnp * vmps * c_lnp_mps
 
     d/dt(lnp_opsonin) <-
       k_opsonization * vlivervas * c_lnp_livervas - k_deopsonization * lnp_opsonin
@@ -513,7 +522,7 @@ Desai_2024_crisprCas9_nhp <- function() {
       ll * (1 - sigma_v) * c_mrna_livervas +
       krelease * vliverinter * c_lnp_liverinter -
       ll * (1 - sigma_l) * c_mrna_liverinter -
-      ktrans * vliverinter * c_mrna_liverinter
+      ktranslation * vliverinter * c_mrna_liverinter
 
     d/dt(mrna_rem) <-
       qt * c_mrna_plasma - (qt - lt) * c_mrna_rem -
@@ -531,7 +540,7 @@ Desai_2024_crisprCas9_nhp <- function() {
       koff_rnp * vliverinter * c_rnp
 
     d/dt(cas9) <-
-      ktrans * vliverinter * c_mrna_liverinter +
+      ktranslation * vliverinter * c_mrna_liverinter +
       koff_rnp * vliverinter * c_rnp -
       kon_rnp * c_sgrna_cell * c_cas9 * vliverinter
 
@@ -554,7 +563,7 @@ Desai_2024_crisprCas9_nhp <- function() {
     ktr <- 2 / mtt
     imax_pcsk9 <- exp(limax_pcsk9)
     ic50_pcsk9 <- exp(lic50_pcsk9)
-    gamma_ldlc <- exp(lgamma_ldlc)
+    pow_ldlc <- exp(lpow_ldlc)
     kdeg_ldlc <- exp(lkdeg_ldlc) / 24
     ksyn_ldlc <- kdeg_ldlc * rbase_ldlc
 
@@ -575,7 +584,7 @@ Desai_2024_crisprCas9_nhp <- function() {
     inh_pcsk9 <- imax_pcsk9 * c_rnp / (ic50_pcsk9 + c_rnp)
     d/dt(pcsk9_prol) <-
       ktr * pcsk9_prol * (1 - inh_pcsk9) *
-      (rbase_pcsk9 / pcsk9_circ)^gamma_pcsk9 -
+      (rbase_pcsk9 / pcsk9_circ)^pow_feedback_pcsk9 -
       ktr * pcsk9_prol
     d/dt(pcsk9_transit1) <- ktr * pcsk9_prol - ktr * pcsk9_transit1
     d/dt(pcsk9_circ) <- ktr * pcsk9_transit1 - ktr * pcsk9_circ
@@ -587,14 +596,14 @@ Desai_2024_crisprCas9_nhp <- function() {
     # PCSK9. The synthesis rate is not tabulated; it is pinned by the
     # printed initial condition LDL0 = 100 at Circ = Circ0.
     d/dt(ldlc) <-
-      ksyn_ldlc * (pcsk9_circ / rbase_pcsk9)^gamma_ldlc -
+      ksyn_ldlc * (pcsk9_circ / rbase_pcsk9)^pow_ldlc -
       kdeg_ldlc * ldlc
     ldlc(0) <- rbase_ldlc
 
     # ===============================================================
     # 9. Initial condition for the free LDL receptor pool
     # ===============================================================
-    ldlr(0) <- ldltot * vliverendo
+    ldlr(0) <- ldlr_total * vliverendo
 
     # ===============================================================
     # 10. Observations

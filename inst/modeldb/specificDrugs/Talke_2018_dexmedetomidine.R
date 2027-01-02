@@ -47,6 +47,8 @@ Talke_2018_dexmedetomidine <- function() {
     notes = "BMI 20-27 kg/m^2 (mean 23, SD 2), height 160-183 cm (mean 174, SD 9). Sympathetic fibres of the left arm were blocked with axillary perivascular brachial plexus block (30 mL 1% mepivacaine) prior to dexmedetomidine infusion to isolate the direct peripheral vasoconstrictive effect (Talke 2018 Methods)."
   )
 
+  paper_specific_parameters <- c("lt12keo")
+
   ini({
     # Structural PK parameters - reference weight 70 kg (Talke 2018 Methods + Table 3A)
     lcl  <- log(0.751); label("Clearance CL at 70 kg (L/min)")                          # Talke 2018 Table 3A: CL = 0.751 L/min/70kg (SE 4.6%; bootstrap 0.712, 95% CI 0.107-0.872)
@@ -59,13 +61,13 @@ Talke_2018_dexmedetomidine <- function() {
     # PD parameters - sigmoid Emax effect-compartment model (Talke 2018 Methods + Table 4A)
     le0      <- log(5860);  label("Baseline ADC effect E0; ADC units (unitless)")                     # Talke 2018 Table 4A: E0 = 5860 ADC units (bootstrap 5666, 95% CI 4549-7527)
     lemax    <- log(3090);  label("Maximum vasoconstriction effect EMAX; ADC units (unitless)")       # Talke 2018 Table 4A: EMAX = 3090 ADC units (bootstrap 3160, 95% CI 1540-7777)
-    lc50     <- log(0.233); label("Effect-compartment concentration giving 50% EMAX, C50 (ug/L)") # Talke 2018 Table 4A: C50 = 0.233 ug/L (bootstrap 0.211, 95% CI 0.098-0.390)
+    lec50     <- log(0.233); label("Effect-compartment concentration giving 50% EMAX, C50 (ug/L)") # Talke 2018 Table 4A: C50 = 0.233 ug/L (bootstrap 0.211, 95% CI 0.098-0.390)
     lhill    <- log(2.83);  label("Hill coefficient N (unitless)")                          # Talke 2018 Table 4A: N = 2.83 (bootstrap 3.28, 95% CI 1.70-4.35); no IIV reported
     lt12keo  <- log(2.16);  label("Effect-compartment equilibration half-life t1/2 keo (min)") # Talke 2018 Table 4A: t1/2 keo = 2.16 min (bootstrap 2.01, 95% CI 1.37-2.90); keo = log(2)/t1/2 keo
 
     # Allometric scaling exponents - fixed a priori per Talke 2018 Methods (theoretical allometric)
-    e_wt_cl <- fixed(0.75); label("Body-weight allometric exponent shared by CL, Q2, Q3 (unitless)")  # Talke 2018 Methods: PWR = 0.75 for clearance terms; fixed (no SE reported)
-    e_wt_vc <- fixed(1);    label("Body-weight allometric exponent shared by V1, V2, V3 (unitless)")  # Talke 2018 Methods: PWR = 1 for distribution volumes; fixed (no SE reported)
+    cov_wt_cl <- fixed(0.75); label("Body-weight allometric exponent shared by CL, Q2, Q3 (unitless)")  # Talke 2018 Methods: PWR = 0.75 for clearance terms; fixed (no SE reported)
+    cov_wt_vc <- fixed(1);    label("Body-weight allometric exponent shared by V1, V2, V3 (unitless)")  # Talke 2018 Methods: PWR = 1 for distribution volumes; fixed (no SE reported)
 
     # PK IIV - full BLOCK(4) on log(CL), log(V1), log(Q2), log(V2).
     # PPV reported in Talke 2018 Table 3A as sqrt(NONMEM Omega) on the log scale -> variance = PPV^2.
@@ -95,7 +97,7 @@ Talke_2018_dexmedetomidine <- function() {
     # PPV E0=0.462, EMAX=1.349, C50=1.628, t12=0.841.
     # Correlations: rho(E0,EMAX)=0.116, rho(E0,C50)=0.374, rho(EMAX,C50)=0.897,
     # rho(E0,t12)=0.458, rho(EMAX,t12)=0.716, rho(C50,t12)=0.913.
-    etale0 + etalemax + etalc50 + etalt12keo ~ c(0.213444,
+    etale0 + etalemax + etalec50 + etalt12keo ~ c(0.213444,
                                                  0.072296, 1.819801,
                                                  0.281299, 1.969641, 2.650384,
                                                  0.177952, 0.812308, 1.250032, 0.707281)
@@ -110,17 +112,17 @@ Talke_2018_dexmedetomidine <- function() {
   })
   model({
     # Individual PK parameters with a priori allometric weight scaling (reference 70 kg)
-    cl  <- exp(lcl  + etalcl) * (WT / 70)^e_wt_cl                  # Talke 2018 Methods: CL  scales as (WT/70)^0.75
-    vc  <- exp(lvc  + etalvc) * (WT / 70)^e_wt_vc                  # Talke 2018 Methods: V1  scales as (WT/70)^1
-    q   <- exp(lq   + etalq)  * (WT / 70)^e_wt_cl                  # Talke 2018 Methods: Q2  scales as (WT/70)^0.75
-    vp  <- exp(lvp  + etalvp) * (WT / 70)^e_wt_vc                  # Talke 2018 Methods: V2  scales as (WT/70)^1
-    q2  <- exp(lq2)           * (WT / 70)^e_wt_cl                  # Talke 2018 Methods: Q3  scales as (WT/70)^0.75 (no IIV per Table 3A)
-    vp2 <- exp(lvp2)          * (WT / 70)^e_wt_vc                  # Talke 2018 Methods: V3  scales as (WT/70)^1    (no IIV per Table 3A)
+    cl  <- exp(lcl  + etalcl) * (WT / 70)^cov_wt_cl                  # Talke 2018 Methods: CL  scales as (WT/70)^0.75
+    vc  <- exp(lvc  + etalvc) * (WT / 70)^cov_wt_vc                  # Talke 2018 Methods: V1  scales as (WT/70)^1
+    q   <- exp(lq   + etalq)  * (WT / 70)^cov_wt_cl                  # Talke 2018 Methods: Q2  scales as (WT/70)^0.75
+    vp  <- exp(lvp  + etalvp) * (WT / 70)^cov_wt_vc                  # Talke 2018 Methods: V2  scales as (WT/70)^1
+    q2  <- exp(lq2)           * (WT / 70)^cov_wt_cl                  # Talke 2018 Methods: Q3  scales as (WT/70)^0.75 (no IIV per Table 3A)
+    vp2 <- exp(lvp2)          * (WT / 70)^cov_wt_vc                  # Talke 2018 Methods: V3  scales as (WT/70)^1    (no IIV per Table 3A)
 
     # Individual PD parameters
     e0      <- exp(le0     + etale0)                               # baseline ADC effect (ADC units)
     emax    <- exp(lemax   + etalemax)                             # maximum vasoconstriction effect (ADC units)
-    c50     <- exp(lc50    + etalc50)                              # half-maximal effect-site concentration (ug/L)
+    ec50     <- exp(lec50    + etalec50)                              # half-maximal effect-site concentration (ug/L)
     hill    <- exp(lhill)                                          # Hill coefficient (no IIV per Table 4A)
     t12keo  <- exp(lt12keo + etalt12keo)                           # t1/2 keo (min)
     keo     <- log(2) / t12keo                                     # Talke 2018 Methods: keo derived from t1/2 keo
@@ -146,7 +148,7 @@ Talke_2018_dexmedetomidine <- function() {
     # effect-site concentration slightly negative, where the non-integer
     # Hill power is NaN.
     effect_pos <- max(effect, 0)
-    vasocon <- e0 + emax * effect_pos^hill / (c50^hill + effect_pos^hill)
+    vasocon <- e0 + emax * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     # Observation models
     Cc      ~ add(addSd)         + prop(propSd)                    # plasma concentration residual error

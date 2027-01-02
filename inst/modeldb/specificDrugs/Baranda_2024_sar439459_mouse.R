@@ -64,6 +64,8 @@ Baranda_2024_sar439459_mouse <- function() {
     notes = "Plasma SAR439459 and intratumoral active TGF-beta were sampled at several times after dosing. The fitted model set the PK concentration thresholds (EC50 about 30 ug/mL, about 90% inhibition near 200 ug/mL) used to choose the 7.5 and 22.5 mg/kg Q3W clinical doses."
   )
 
+  paper_specific_compartments <- c("tgfb_tumor")
+
   ini({
     # Table S3 (supplement), final PK/PD model estimates.
     le0_tgfb_tumor <- log(52.5); label("Baseline intratumoral active TGF-beta, study 1; per mg protein (pg/mg)") # Table S3 'E0 study 1' = 52.5 (RSE 4.2%)

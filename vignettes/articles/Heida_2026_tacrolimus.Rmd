@@ -1,0 +1,333 @@
+---
+title: "Tacrolimus in paediatric kidney transplantation (Heida 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tacrolimus in paediatric kidney transplantation (Heida 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Heida_2026_tacrolimus"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Heida_2026_tacrolimus"))$description`
+* Article: <https://doi.org/10.1007/s40262-026-01708-3> (open access;
+  PMC13877754). The electronic supplementary material (ESM) holds the NONMEM
+  control stream (S1) and the final estimates (Table S1) of the tacrolimus
+  model.
+
+Heida 2026 evaluated model-informed precision dosing (MIPD) of mycophenolic
+acid and tacrolimus in children with kidney disease: selection of population
+PK models, evaluation against retrospective data, limited sampling strategies
+for AUC0-12h, and a prospective evaluation of next-occasion AUC prediction.
+
+For mycophenolic acid the paper evaluated five previously published models
+with their original estimates and selected Heida 2024
+(`Heida_2024_mycophenolic_acid` in this library); Zhao 2010
+(`Zhao_2010_mycophenolic_acid`) and Dong 2014 (`Dong_2014_mycophenolic_acid`)
+were also among those evaluated. No new mycophenolic acid model was estimated.
+
+For tacrolimus the paper used the semi-physiological model of Schijvens 2020,
+developed in the same centre, but **refitted it with weight and haematocrit
+only** because height was not consistently available. The refitted model,
+printed in full in ESM S1 and Table S1, is the model packaged here:
+
+* Oral dose into a depot, then two transit compartments and the liver, all at
+  rate `ka` (`ka` and bioavailability differ between capsules and the oral
+  suspension).
+* A well-stirred liver: hepatic plasma flow `QHP = 90 * (1 - HT) * (WT/70)^0.75`
+  L/h, extraction `EH = CLint * fu / (QHP + CLint * fu)` with `fu = 1`, hepatic
+  clearance `EH * QHP` out of the liver compartment, and the non-extracted
+  fraction returned to plasma. Liver volume `VL = 0.0437 * WT^0.9` L.
+* Two-compartment plasma disposition (`V3`, `V4`, `Q`).
+* Whole blood from plasma through saturable erythrocyte binding,
+  `Cwb = Cplasma * (1 + Bmax * HT / (Cplasma + Kd))`, with `Bmax = 418` ug/L
+  and `Kd = 3.8` ug/L. The model output `Cc` is this whole-blood
+  concentration; `Cplasma` is also returned.
+
+# Population
+
+The model development dataset is that of Schijvens 2020 (Heida 2026 Table 1,
+third column): 38 paediatric kidney transplant recipients at the Radboudumc,
+Nijmegen, aged 8.5 (1-17) years, weighing 24.7 (9.1-78) kg, 60.5% male, with
+7 (3-10) whole-blood tacrolimus concentrations each, receiving 0.4 (0.2-0.6)
+mg/kg/day of oral tacrolimus twice daily, a median 11 days after
+transplantation. The model was evaluated externally in 46 children from
+Erasmus MC (722 concentrations; ESM Figs S8-S9) and prospectively in 14
+children (Table 6; haematocrit 0.37 (0.29-0.45) L/L).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| `lka_capsule` | 2.83 1/h | ESM Table S1 THETA 1; S1 `IF (FORM.EQ.0) KA = THETA(1)` |
+| `lka_suspension` | 18 1/h | ESM Table S1 THETA 2; S1 `IF (FORM.EQ.1) KA = THETA(2)` |
+| `lclint` | 987 L/h (70 kg) | ESM Table S1 THETA 3 |
+| `lvc` | 508 L (70 kg) | ESM Table S1 THETA 4 (V3) |
+| `lvp` | 487 L (70 kg) | ESM Table S1 THETA 5 (V4) |
+| `lq` | 112 L/h (70 kg) | ESM Table S1 THETA 6 |
+| `lfdepot_suspension` | 0.46 | ESM Table S1 THETA 7 'Form-F'; S1 `F1 = 1*(THETA(7)**FORM)` |
+| `lq_liver` | 90 L/h, fixed | S1 `QHP = 90*(1-HT)*CLWT` |
+| `fu` | 1, fixed | S1 `FU = 1` |
+| `lbmax` | 418 ug/L, fixed | S1 `$ERROR BMAX = 418` |
+| `lkd` | 3.8 ug/L, fixed | S1 `$ERROR KD = 3.8` |
+| `etalka` | 0.644 | ESM Table S1 Omega 2 |
+| `etalclint` | 0.456 | ESM Table S1 Omega 3 |
+| `etalvc` | 0.692 | ESM Table S1 Omega 4 |
+| `propSd` | sqrt(0.0374) = 0.193 | ESM Table S1 Sigma 1 (variance) |
+| Allometry | (WT/70)^0.75 on CLint, QHP, Q; WT/70 on V3, V4 | S1 `CLWT`, `VWT` |
+| Liver volume | 0.0437 * WT^0.9 L | S1 `VL` |
+| Rate constants | K15 = K56 = K62 = KA; K20 = CLH/VL; K23 = QHP(1-EH)/VL; K32 = QHP/V3; K34 = Q/V3; K43 = Q/V4 | S1 `$PK` / `$DES` |
+| Whole blood | CPL * (1 + BMAX*HT/(CPL + KD)) | S1 `$ERROR` |
+| Residual error | proportional, `Y = IPRED + IPRED*ERR(1)` | S1 `$ERROR` |
+
+# Virtual cohort and simulation
+
+The paper reports no simulated exposure for the tacrolimus model, so the
+replication is of the observed range in the visual predictive check on the
+development dataset (ESM Fig. S1, whole blood over the 12 h dosing interval).
+The virtual cohort draws body weight log-normally around the development
+median 24.7 kg, rejecting and redrawing outside the observed 9.1-78 kg, and
+haematocrit uniformly over the 29-45% range reported for the prospective
+tacrolimus cohort (Table 6), since the development dataset's haematocrit is not
+reported. Each child receives 0.2 mg/kg of capsules every 12 h (the 0.4
+mg/kg/day median) for 10 days.
+
+```{r cohort}
+mod <- readModelDb("Heida_2026_tacrolimus")
+
+set.seed(20261225)
+n_sub <- 200
+draw_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- exp(rnorm(n, log(24.7), 0.55))
+    out <- c(out, x[x >= 9.1 & x <= 78])
+  }
+  out[seq_len(n)]
+}
+cohort <- tibble(
+  id = seq_len(n_sub),
+  WT = draw_wt(n_sub),
+  HCT = runif(n_sub, 29, 45),
+  FORM_SUSPENSION = 0
+)
+
+tau <- 12
+n_dose <- 20
+obs_times <- c(seq(0, 228, by = 12), 228 + c(0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12))
+obs_times <- sort(unique(obs_times))
+
+make_events <- function(cov, mg_per_kg = 0.2) {
+  dose <- cov |>
+    mutate(time = 0, amt = mg_per_kg * WT, ii = tau, addl = n_dose - 1,
+           evid = 1L, cmt = "depot")
+  obs <- cov[rep(seq_len(nrow(cov)), each = length(obs_times)), ] |>
+    mutate(time = rep(obs_times, nrow(cov)), amt = 0, ii = 0, addl = 0,
+           evid = 0L, cmt = "central")
+  bind_rows(dose, obs) |> arrange(id, time, desc(evid))
+}
+
+ev <- make_events(cohort)
+rxode2::rxSetSeed(20261225)
+sim <- rxode2::rxSolve(mod, events = ev, returnType = "data.frame")
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+```{r vpc, fig.cap = "Simulated whole-blood tacrolimus over the last dosing interval at 0.2 mg/kg every 12 h (capsules): median and 5th-95th percentile band of the individual predictions. Compare with ESM Fig. S1 of Heida 2026, whose observed median lies at about 15-30 ug/L and whose observations lie mostly between about 4 and 90 ug/L."}
+last_int <- sim |>
+  filter(time >= 228) |>
+  mutate(tad = time - 228)
+band <- last_int |>
+  group_by(tad) |>
+  summarise(p05 = quantile(Cc, 0.05), p50 = median(Cc),
+            p95 = quantile(Cc, 0.95), .groups = "drop")
+ggplot(band, aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "Whole-blood tacrolimus (ug/L)") +
+  theme_bw()
+```
+
+```{r vpc-check}
+# Centre of the simulated distribution against the observed median of ESM
+# Fig. S1 (about 15-30 ug/L over the interval). A tenfold error in CLint, V3,
+# Bmax or the dose unit moves the median far outside this window.
+med_interval <- median(last_int$Cc)
+med_interval
+stopifnot(med_interval > 8, med_interval < 45)
+```
+
+The simulated median over the interval (about 31 ug/L) lies at the upper end
+of the observed median in ESM Fig. S1. The virtual cohort's haematocrit and
+the single fixed dose of 0.2 mg/kg are assumptions (see below), and both move
+the whole-blood level, so this is a range check rather than a replication.
+
+# Typical-value checks
+
+## Steady-state plasma AUC equals F x dose / CLint
+
+With the oral dose entering the liver and the well-stirred extraction applied
+to every pass, the steady-state plasma AUC over a dosing interval is
+`F * Dose / (fu * CLint)`, independent of hepatic plasma flow and hence of
+haematocrit. PKNCA computes the plasma AUC of the typical child (24.7 kg) at
+three haematocrit values for capsules and for the suspension; the closed form
+uses the same parameters, so the difference is trapezoidal error only.
+
+```{r pknca}
+mod_typ <- rxode2::zeroRe(mod)
+scen <- expand.grid(HCT = c(29, 37, 45), FORM_SUSPENSION = c(0, 1)) |>
+  mutate(id = row_number(), WT = 24.7,
+         treatment = paste0(ifelse(FORM_SUSPENSION == 1, "suspension", "capsule"),
+                            ", HCT ", HCT, "%"))
+nca_times <- seq(0, tau, by = 0.05)
+ev_ss <- bind_rows(
+  scen |> mutate(time = 0, amt = 0.2 * WT, ii = tau, ss = 1L, evid = 1L,
+                 cmt = "depot"),
+  scen[rep(seq_len(nrow(scen)), each = length(nca_times)), ] |>
+    mutate(time = rep(nca_times, nrow(scen)), amt = 0, ii = 0, ss = 0L,
+           evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+sim_ss <- rxode2::rxSolve(mod_typ, events = ev_ss, keep = "treatment",
+                          returnType = "data.frame")
+stopifnot(!anyNA(sim_ss$Cc), !anyNA(sim_ss$Cplasma))
+
+conc_pl <- sim_ss |> select(id, treatment, time, Cplasma)
+conc_wb <- sim_ss |> select(id, treatment, time, Cc)
+dose_df <- ev_ss |> filter(evid == 1) |> select(id, treatment, time, amt)
+intervals <- data.frame(start = 0, end = tau, auclast = TRUE, cmax = TRUE,
+                        tmax = TRUE, cmin = TRUE)
+
+run_nca <- function(conc, formula) {
+  o <- PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, formula),
+    PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id),
+    intervals = intervals,
+    options = list(auc.method = "linear")
+  )
+  as.data.frame(PKNCA::pk.nca(o)) |>
+    select(treatment, PPTESTCD, PPORRES) |>
+    pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+}
+nca_pl <- run_nca(conc_pl, Cplasma ~ time | treatment + id)
+nca_wb <- run_nca(conc_wb, Cc ~ time | treatment + id)
+
+expected <- sim_ss |>
+  group_by(treatment) |>
+  slice(1) |>
+  ungroup() |>
+  # fu = 1, so fu * CLint = CLint
+  mutate(auc_expected = 1000 * fdepot * 0.2 * WT / clint) |>
+  select(treatment, auc_expected)
+
+chk <- nca_pl |>
+  select(treatment, auc_plasma = auclast) |>
+  left_join(expected, by = "treatment") |>
+  left_join(nca_wb |> select(treatment, auc_wb = auclast, cmax_wb = cmax,
+                             cmin_wb = cmin, tmax_wb = tmax),
+            by = "treatment")
+
+chk |>
+  rename(
+    "Scenario" = treatment,
+    "Plasma AUC0-12, PKNCA (ug*h/L)" = auc_plasma,
+    "Plasma AUC0-12, F x Dose / CLint (ug*h/L)" = auc_expected,
+    "Whole-blood AUC0-12 (ug*h/L)" = auc_wb,
+    "Whole-blood Cmax (ug/L)" = cmax_wb,
+    "Whole-blood Cmin (ug/L)" = cmin_wb,
+    "Whole-blood Tmax (h)" = tmax_wb
+  ) |>
+  knitr::kable(digits = 2, caption = paste(
+    "Steady-state exposure of the typical 24.7 kg child at 0.2 mg/kg every",
+    "12 h."))
+
+# Same parameters on both sides; trapezoidal error on a 0.05 h grid only.
+stopifnot(all(abs(chk$auc_plasma / chk$auc_expected - 1) < 0.005))
+```
+
+## Formulation and haematocrit
+
+The suspension's relative bioavailability of 0.46 carries straight through to
+the plasma AUC. Haematocrit leaves plasma AUC unchanged but raises the
+whole-blood concentration through erythrocyte binding, which is why the
+authors normalised tacrolimus AUCs to a haematocrit of 0.35 L/L before
+comparing them with the targets.
+
+```{r formulation}
+ratio <- chk |>
+  mutate(HCT = sub(".*HCT ", "", treatment),
+         form = sub(",.*", "", treatment)) |>
+  select(HCT, form, auc_plasma, auc_wb) |>
+  pivot_wider(names_from = form, values_from = c(auc_plasma, auc_wb)) |>
+  mutate(plasma_ratio = auc_plasma_suspension / auc_plasma_capsule)
+ratio |>
+  rename("Haematocrit" = HCT,
+         "Plasma AUC ratio suspension / capsule" = plasma_ratio,
+         "Whole-blood AUC, capsule (ug*h/L)" = auc_wb_capsule,
+         "Whole-blood AUC, suspension (ug*h/L)" = auc_wb_suspension) |>
+  select(-starts_with("auc_plasma")) |>
+  knitr::kable(digits = 3)
+
+stopifnot(all(abs(ratio$plasma_ratio - 0.46) < 0.005))
+# Whole-blood AUC rises with haematocrit at a fixed plasma exposure.
+cap_wb <- ratio |>
+  arrange(as.numeric(sub("%", "", HCT))) |>
+  pull(auc_wb_capsule)
+stopifnot(all(diff(cap_wb) > 0))
+```
+
+At the development dataset's median dose (0.4 mg/kg/day as 0.2 mg/kg twice
+daily) the typical child on capsules has a whole-blood AUC0-12h of roughly
+290-440 ug*h/L across haematocrit 29-45%, above the early post-transplant
+target of 180-270 ug*h/L (Table 2 of the paper). The paper reports no
+typical-value exposure for the model, so this is context, not a check.
+
+# Assumptions and deviations
+
+* **Refitted model, not Schijvens 2020.** The packaged estimates are those of
+  the Heida 2026 refit (ESM Table S1), in which height was dropped as a
+  covariate. They should not be read as the published Schijvens 2020 model.
+* **IIV on F.** The control stream carries an IIV on bioavailability with
+  variance `0 FIX`. A zero-variance random effect has no effect and is not
+  encoded.
+* **One `ka` eta for both formulations.** The control stream applies `ETA(2)`
+  to both `THETA(1)` (capsules) and `THETA(2)` (suspension); the model does
+  the same with `etalka`.
+* **Haematocrit units.** The control stream uses `HT` as a fraction (L/L).
+  The model takes the canonical `HCT` column in percent and divides by 100.
+* **Dose units.** The control stream doses in ug; the model doses in mg and
+  multiplies the plasma concentration by 1000, so concentrations stay in ug/L
+  (= ng/mL).
+* **AUC compartment.** The control stream integrates the whole-blood
+  concentration in a seventh compartment (`DADT(7) = C3WBL`) to report AUC.
+  This bookkeeping state is not part of the PK structure and is not encoded;
+  AUCs here are computed with PKNCA.
+* **Haematocrit normalisation of AUC.** Heida 2026 normalised tacrolimus AUCs
+  to a haematocrit of 0.35 L/L following Schijvens 2019. That is a
+  post-processing step of the AUC, not part of the model, and is not
+  reproduced.
+* **Suspension.** The source does not describe how the oral suspension was
+  prepared. It is encoded with the `FORM_SUSPENSION` column (1 = oral
+  suspension, 0 = Prograf capsules).
+* **Virtual cohort.** Weight distribution (log-normal around 24.7 kg, SD 0.55
+  on the log scale, restricted to 9.1-78 kg) and haematocrit (uniform 29-45%,
+  from the prospective cohort in Table 6) are assumptions; the development
+  dataset's haematocrit distribution is not reported.
+* **Not reproduced.** The visual predictive checks and goodness-of-fit plots
+  (ESM Figs S1-S2, S8-S9) and the limited-sampling and prospective results
+  (Tables 4-7) need the observed data, which are not public. ESM Fig. S1 is
+  used only as a range check on the centre of the simulated distribution.
+* **Errata.** No correction notice is linked to this article in Europe PMC as
+  of 2026-12-30.

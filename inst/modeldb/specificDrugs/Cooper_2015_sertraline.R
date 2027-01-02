@@ -63,7 +63,7 @@ Cooper_2015_sertraline <- function() {
 
     # Covariate effect of single-dose activated charcoal on CL (final-model
     # parameterisation CL = theta_CL * f_CL-char from Cooper 2015 Eq.).
-    e_charcoal_cl <- 1.92;       label("Fractional effect on CL when CONMED_CHARCOAL = 1; f_CL-char (unitless)")   # Cooper 2015 Table 2 final: f_CL-char = 1.92 (RSE 70%)
+    cov_charcoal_cl <- 1.92;       label("Fractional effect on CL when CONMED_CHARCOAL = 1; f_CL-char (unitless)")   # Cooper 2015 Table 2 final: f_CL-char = 1.92 (RSE 70%)
 
     # Between-subject variability (Cooper 2015 Table 2 final-model column,
     # 'Between subject variance (omega)' rows). The paper Methods state Monolix
@@ -88,7 +88,7 @@ Cooper_2015_sertraline <- function() {
     ka     <- exp(lka   + etalka)
     vc     <- exp(lvc   + etalvc)
     fdepot <- exp(lfdepot + etalfdepot)
-    cl     <- exp(lcl   + etalcl) * (1 + (e_charcoal_cl - 1) * CONMED_CHARCOAL)
+    cl     <- exp(lcl   + etalcl) * (1 + (cov_charcoal_cl - 1) * CONMED_CHARCOAL)
 
     kel <- cl / vc
 

@@ -12,7 +12,7 @@ Ramakrishnan_2019_bortezomib_ncih929 <- function() {
   vignette <- "Ramakrishnan_2019_bortezomib_myeloma"
 
   # Paper-mechanistic states with no canonical analogue in
-  # inst/references/compartment-names.md: bortezomib in the culture medium,
+  # data-raw/registers/compartments/: bortezomib in the culture medium,
   # the nine measured signaling proteins (relative expression), the transit
   # compartments that delay pNFkB / pAKT / pBAD (pattern below), and the
   # treated and untreated relative myeloma cell numbers.
@@ -163,6 +163,8 @@ Ramakrishnan_2019_bortezomib_ncih929 <- function() {
     notes = "Data from Ramakrishnan and Mager 2018 (J Pharmacol Exp Ther 365:734-751). Protein data truncated at 24 h for model development; cell proliferation followed to 96 h and fitted without holding any protein at its 24 h value."
   )
 
+  paper_specific_parameters <- c("pow_cas8", "pow_pbad", "pow_bcl2")
+
   ini({
     # Bortezomib loss from the medium -- main text Methods: 'mono-exponential
     # decay with a half-life of 144 hours'; Data S2 code KDEG = 0.0048135208.
@@ -192,15 +194,15 @@ Ramakrishnan_2019_bortezomib_ncih929 <- function() {
     label("pmTOR degradation rate constant kdpmTOR (1/h)") # Table 1 NCI-H929 'k dpmTOR' = 0.005520
     lkdeg_cas8 <- log(0.2219)
     label("Caspase 8 degradation rate constant kdCas8 (1/h)") # Table 1 NCI-H929 'k dCas8' = 0.2219
-    gamma_cas8 <- 3.163
+    pow_cas8 <- 3.163
     label("Power coefficient on pJNK stimulation of caspase 8 synthesis (unitless)") # Table 1 NCI-H929 'gamma Cas8' = 3.163
     lktr_pbad <- log(0.3298)
     label("pBAD transit rate constant (1/h)") # Table 1 NCI-H929 'k dpBAD' (described as 'pBAD transit rate constant') = 0.3298
-    gamma_pbad <- 1.103
+    pow_pbad <- 1.103
     label("Power coefficient on pJNK-stimulated loss of pBAD (unitless)") # Table 1 NCI-H929 'gamma pBAD' = 1.103
     lkdeg_bcl2 <- log(0.1105)
     label("Bcl-2 degradation rate constant kdBcl2 (1/h)") # Table 1 NCI-H929 'k dBcl-2' = 0.1105
-    gamma_bcl2 <- 6.167
+    pow_bcl2 <- 6.167
     label("Power coefficient on pBAD stimulation of Bcl-2 synthesis (unitless)") # Table 1 NCI-H929 'gamma Bcl-2' = 6.167
     lkdeg_cas9 <- log(1.544)
     label("Caspase 9 degradation rate constant kdCas9 (1/h)") # Table 1 NCI-H929 'k dCas9' = 1.544
@@ -276,16 +278,16 @@ Ramakrishnan_2019_bortezomib_ncih929 <- function() {
     d/dt(pmtor) <- kdeg_pmtor * pakt - kdeg_pmtor * pmtor
 
     # MM.1S Eq. 30: caspase 8 stimulated by pJNK^gamma, inhibited by pNFkB.
-    d/dt(cas8) <- kdeg_cas8 / pnfkb * pjnk^gamma_cas8 - kdeg_cas8 * cas8
+    d/dt(cas8) <- kdeg_cas8 / pnfkb * pjnk^pow_cas8 - kdeg_cas8 * cas8
 
     # pBAD with one transit compartment (Figure 1d 'pBAD 1TC') and a power
     # on the pJNK-stimulated loss (Data S1), as in RPMI8226 code XP(10)-XP(13).
-    d/dt(pbad_transit1) <- ktr_pbad - ktr_pbad * pjnk^gamma_pbad * pbad_transit1
+    d/dt(pbad_transit1) <- ktr_pbad - ktr_pbad * pjnk^pow_pbad * pbad_transit1
     d/dt(pbad) <- ktr_pbad * (pbad_transit1 - pbad)
 
     # MM.1S Eq. 32 plus the pNFkB stimulation of Bcl-2 'retained for
     # NCI-H929' (Data S1), multiplicative as in U266 Eq. 17.
-    d/dt(bcl2) <- kdeg_bcl2 * pbad^gamma_bcl2 * pnfkb - kdeg_bcl2 * bcl2
+    d/dt(bcl2) <- kdeg_bcl2 * pbad^pow_bcl2 * pnfkb - kdeg_bcl2 * bcl2
 
     # MM.1S Eq. 33: caspase 9 stimulated by caspase 8, inhibited by Bcl-2 and pNFkB.
     d/dt(cas9) <- kdeg_cas9 / (bcl2 * pnfkb) * cas8 - kdeg_cas9 * cas9

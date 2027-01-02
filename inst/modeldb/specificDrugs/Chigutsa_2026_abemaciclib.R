@@ -160,7 +160,7 @@ Chigutsa_2026_abemaciclib <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkgl")
+  paper_specific_parameters <- c("ltumor_lin_growth", "ltdelay_res")
 
   compartmentData <- list(
     depot = list(analyte = "abemaciclib", units = "umol", specimen = "administration site", verified = TRUE),
@@ -220,10 +220,10 @@ Chigutsa_2026_abemaciclib <- function() {
     lclint_form_m2 <- log(285); label("Unbound hepatic intrinsic clearance of abemaciclib forming M2, 70 kg (L/h)") # Chigutsa 2020 Table S2: THETA10 = 285
     lclint_form_m20 <- log(819); label("Unbound hepatic intrinsic clearance of abemaciclib forming M20, 70 kg (L/h)") # Chigutsa 2020 Table S2: THETA11 = 819
     boxcox_ld1 <- 0.292; label("Box-Cox shape of the zero-order-duration random effect (unitless)") # Chigutsa 2020 Table S2: THETA16 = 0.292
-    e_ae_diarrhea_fa <- -1.28; label("Additive effect of diarrhea on logit(Fa) (unitless)") # Chigutsa 2020 Table S2: THETA17 = -1.28
-    e_form_c2_tlag <- 0.822; label("Fractional increase in lag time for the C2 capsule (unitless)") # Chigutsa 2020 Table S2: THETA19 = 0.822
-    e_form_c3_tlag <- 1.06; label("Fractional increase in lag time for the C3 capsule (unitless)") # Chigutsa 2020 Table S2: THETA20 = 1.06
-    e_form_c3_tmax_abs <- -0.16; label("Fractional change in ka,max for the C3 capsule (unitless)") # Chigutsa 2020 Table S2: THETA21 = -0.16
+    cov_ae_diarrhea_fa <- -1.28; label("Additive effect of diarrhea on logit(Fa) (unitless)") # Chigutsa 2020 Table S2: THETA17 = -1.28
+    cov_form_c2_tlag <- 0.822; label("Fractional increase in lag time for the C2 capsule (unitless)") # Chigutsa 2020 Table S2: THETA19 = 0.822
+    cov_form_c3_tlag <- 1.06; label("Fractional increase in lag time for the C3 capsule (unitless)") # Chigutsa 2020 Table S2: THETA20 = 1.06
+    cov_form_c3_tmax_abs <- -0.16; label("Fractional change in ka,max for the C3 capsule (unitless)") # Chigutsa 2020 Table S2: THETA21 = -0.16
     fu <- fixed(0.027); label("Fraction unbound of abemaciclib in plasma (unitless)") # Chigutsa 2020 control stream: FU = 0.027 (measured, ADME study)
     bpr <- fixed(0.84); label("Blood-to-plasma concentration ratio of abemaciclib (unitless)") # Chigutsa 2020 / 2026 control streams: EH uses FU/0.84
 
@@ -248,7 +248,7 @@ Chigutsa_2026_abemaciclib <- function() {
     # ---- Tumor-size layer: Chigutsa 2026 Table 1 ----
     lrbase <- log(36.7); label("Baseline tumor size, sum of longest diameters (mm)") # Table 1: 36.7 mm
     lktr <- log(0.934); label("Damaged-cell transit rate constant (1/week)") # Table 1: 0.934 /week
-    lkgl <- log(0.00715); label("Zero-order tumor growth rate (mm/week)") # Table 1: 0.00715 mm/week
+    ltumor_lin_growth <- log(0.00715); label("Zero-order tumor growth rate (mm/week)") # Table 1: 0.00715 mm/week
     lkkill <- log(0.00647); label("Tumor damage rate constant due to fulvestrant (1/week)") # Table 1: 0.00647 /week
     lkkill_slope <- log(0.0399); label("Abemaciclib tumor damage rate per unit plasma concentration (1/week/(umol/L))") # Table 1: 0.0399 /week
     lthalf_res <- log(2.51); label("Half-life of the waning tumor drug effect, control arm (week)") # Table 1: 2.51 weeks
@@ -256,7 +256,7 @@ Chigutsa_2026_abemaciclib <- function() {
     ltdelay_res <- log(7.11); label("Delay before the tumor drug effect starts to wane (week)") # Table 1: 7.11 weeks
 
     # Tumor IIV: omega^2 = log(1 + CV^2) (Table 1 footnote a); correlations from Table 1.
-    etalrbase + etalkgl ~ c(0.484954, 0.567973, 9.47247) # Table 1: BSV 79.0% and 11400%, correlation 0.265
+    etalrbase + etaltumor_lin_growth ~ c(0.484954, 0.567973, 9.47247) # Table 1: BSV 79.0% and 11400%, correlation 0.265
     etalktr ~ fixed(0.0225) # Table 1: 15.1% (OMEGA 0.0225, not estimated; footnote b)
     etalkkill + etalkkill_slope + etalthalf_res + etalthalf_res_abemaciclib + etaltdelay_res ~ c(
       2.10199,
@@ -272,12 +272,12 @@ Chigutsa_2026_abemaciclib <- function() {
     # ---- PFS hazard layer: Chigutsa 2026 Table 2 ----
     lhaz_base_measurable <- log(0.0157); label("Baseline PFS hazard, measurable disease (1/week)") # Table 2: 0.0157
     lhaz_base_nonmeasurable <- log(0.0103); label("Baseline PFS hazard, non-measurable disease (1/week)") # Table 2: 0.0103
-    e_cfb_haz <- 0.0156; label("Coefficient of change-from-baseline tumor size on the log hazard (1/mm)") # Table 2: 0.0156
-    e_mix_high_ts_hazard_cfb <- 13.6; label("Fractional increase in the tumor-size coefficient in the mixture subpopulation (unitless)") # Table 2: 13.6
+    cov_cfb_haz <- 0.0156; label("Coefficient of change-from-baseline tumor size on the log hazard (1/mm)") # Table 2: 0.0156
+    cov_mix_high_ts_hazard_cfb <- 13.6; label("Fractional increase in the tumor-size coefficient in the mixture subpopulation (unitless)") # Table 2: 13.6
     slope_haz <- 1.42; label("Coefficient of the non-tumor-size drug effect on the log hazard (L/umol)") # Table 2: 1.42
     lthalf_haz <- log(12.2); label("Half-life of the waning drug effect on the hazard, measurable disease (week)") # Table 2: 12.2 weeks
-    e_lmet_haz <- 1.23; label("Fractional increase in baseline hazard with hepatic metastases (unitless)") # Table 2: 1.23
-    e_ecog_ge1_haz <- 0.479; label("Fractional increase in baseline hazard for ECOG 1 (unitless)") # Table 2: 0.479
+    cov_lmet_haz <- 1.23; label("Fractional increase in baseline hazard with hepatic metastases (unitless)") # Table 2: 1.23
+    cov_ecog_ge1_haz <- 0.479; label("Fractional increase in baseline hazard for ECOG 1 (unitless)") # Table 2: 0.479
   })
 
   model({
@@ -294,9 +294,9 @@ Chigutsa_2026_abemaciclib <- function() {
     qh <- 1.35 * 60 * hweek * (WT / 70)^0.75
 
     # ---- PK individual parameters ----
-    fa <- expit(logitfa + etalogitfa + e_ae_diarrhea_fa * AE_DIARRHEA)
+    fa <- expit(logitfa + etalogitfa + cov_ae_diarrhea_fa * AE_DIARRHEA)
     fdepot <- expit(logitfdepot + etalogitfdepot)
-    tmax_abs <- exp(ltmax_abs + etaltmax_abs) * (1 + e_form_c3_tmax_abs * FORM_ABEMACICLIB_C3) * hweek
+    tmax_abs <- exp(ltmax_abs + etaltmax_abs) * (1 + cov_form_c3_tmax_abs * FORM_ABEMACICLIB_C3) * hweek
     kt_abs <- exp(lkt_abs + etalkt_abs)
     mtt <- exp(lmtt + etalmtt) / hweek
     ktr_abs <- (4 + 1) / mtt
@@ -305,8 +305,8 @@ Chigutsa_2026_abemaciclib <- function() {
     q <- exp(lq + etalq) * (WT / 70)^0.75 * hweek
     bc_d1 <- (exp(etald1)^boxcox_ld1 - 1) / boxcox_ld1
     d1 <- exp(ld1 + bc_d1) / hweek
-    tlag <- exp(ltlag + etaltlag) * (1 + e_form_c2_tlag * FORM_ABEMACICLIB_C2) *
-      (1 + e_form_c3_tlag * FORM_ABEMACICLIB_C3) / hweek
+    tlag <- exp(ltlag + etaltlag) * (1 + cov_form_c2_tlag * FORM_ABEMACICLIB_C2) *
+      (1 + cov_form_c3_tlag * FORM_ABEMACICLIB_C3) / hweek
     kgutex_m2 <- exp(lkgutex_m2 + etalkgutex_m2)
     kgutex_m20 <- exp(lkgutex_m20 + etalkgutex_m20)
     kgutex <- (kgutex_m2 + kgutex_m20) * hweek
@@ -347,7 +347,7 @@ Chigutsa_2026_abemaciclib <- function() {
     # ---- Tumor-size layer ----
     rbase <- exp(lrbase + etalrbase)
     ktr <- exp(lktr + etalktr)
-    kgl <- exp(lkgl + etalkgl)
+    tumor_lin_growth <- exp(ltumor_lin_growth + etaltumor_lin_growth)
     kkill <- exp(lkkill + etalkkill)
     kkill_slope <- exp(lkkill_slope + etalkkill_slope)
     thalf_res <- exp(lthalf_res + etalthalf_res)
@@ -360,7 +360,7 @@ Chigutsa_2026_abemaciclib <- function() {
     kdamage <- (kkill + kkill_slope * cmolar) * exp(-kres * t_res)
 
     cycling_cells(0) <- rbase
-    d/dt(cycling_cells) <- kgl - kdamage * cycling_cells
+    d/dt(cycling_cells) <- tumor_lin_growth - kdamage * cycling_cells
     d/dt(damaged_cells1) <- kdamage * cycling_cells - ktr * damaged_cells1
     d/dt(damaged_cells2) <- ktr * damaged_cells1 - ktr * damaged_cells2
     d/dt(damaged_cells3) <- ktr * damaged_cells2 - ktr * damaged_cells3
@@ -369,16 +369,24 @@ Chigutsa_2026_abemaciclib <- function() {
     # ---- PFS hazard layer ----
     measurable <- 1 - RECIST_NONMEASURABLE
     hbase <- (exp(lhaz_base_measurable) * measurable + exp(lhaz_base_nonmeasurable) * RECIST_NONMEASURABLE) *
-      (1 + e_lmet_haz * LMET) * (1 + e_ecog_ge1_haz * ECOG_GE1)
-    thaz <- e_cfb_haz * (1 + e_mix_high_ts_hazard_cfb * MIX_HIGH_TS_HAZARD) * measurable
+      (1 + cov_lmet_haz * LMET) * (1 + cov_ecog_ge1_haz * ECOG_GE1)
+    thaz <- cov_cfb_haz * (1 + cov_mix_high_ts_hazard_cfb * MIX_HIGH_TS_HAZARD) * measurable
     cfb <- (tumor_size - rbase) * measurable
     kdecay_haz <- log(2) / exp(lthalf_haz) * measurable
-    hazard <- hbase * exp(thaz * cfb - slope_haz * cmolar * exp(-kdecay_haz * t))
-    # Numerical guard: stop integrating once survival < exp(-50). The
-    # 11400% CV on the growth rate gives a few subjects tumor growth of tens
-    # of mm/week, whose hazard then overflows and fails the solve.
-    hazard_ode <- hazard
-    if (cumhaz > 50) hazard_ode <- 0
+    # Published hazard: hbase * exp(log_hr), with no cap.
+    log_hr <- thaz * cfb - slope_haz * cmolar * exp(-kdecay_haz * t)
+    # Numerical guard (not part of the published model): the 11400% CV on the
+    # growth rate gives a few subjects tumor growth of tens of mm/week, whose
+    # hazard would overflow and fail the solve. Two smooth saturations keep it
+    # finite: the hazard ratio saturates at exp(25), i.e.
+    # hazard = hbase * exp(log_hr) / (1 + exp(log_hr - 25)), and the hazard
+    # feeding cumhaz is damped by expit(70 - cumhaz), which bounds cumhaz below
+    # about 100. Both are smooth, replacing a discontinuous cut-off at
+    # cumhaz > 50 at which the solver could fail. The relative change is below
+    # 1.4e-11 while log_hr <= 0 and below 2.1e-9 from the cumhaz damping up to
+    # cumhaz = 50 (survival 1.9e-22).
+    hazard <- hbase * exp(25) * expit(log_hr - 25)
+    hazard_ode <- hazard * expit(70 - cumhaz)
     d/dt(cumhaz) <- hazard_ode
     surv <- exp(-cumhaz)
 

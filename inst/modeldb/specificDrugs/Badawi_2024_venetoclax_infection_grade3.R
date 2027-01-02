@@ -80,9 +80,9 @@ Badawi_2024_venetoclax_infection_grade3 <- function() {
 
   ini({
     # Badawi 2024 Supplementary Table S4, 'AUCss Grade >=3 infection' block. Uncentred model:
-    #   logit(p) = logit_ref + e_auc_logit * log(1 + AUC_VENETOCLAX_SS)
+    #   logit(p) = logit_ref + cov_auc_logit * log(1 + AUC_VENETOCLAX_SS)
     logit_ref <- -1.6607; label("Logit of the probability of grade >= 3 infection at zero venetoclax exposure (Kd control) (unitless)") # Table S4 'AUCss Grade >=3 infection' Intercept = -1.6607
-    e_auc_logit <- 0.6166; label("Log-odds of grade >= 3 infection per unit of log(1 + venetoclax AUCss in ug*day/mL) (unitless)") # Table S4 'AUCss Grade >=3 infection' log(1+AUCss) = 0.6166, p = 0.35376
+    cov_auc_logit <- 0.6166; label("Log-odds of grade >= 3 infection per unit of log(1 + venetoclax AUCss in ug*day/mL) (unitless)") # Table S4 'AUCss Grade >=3 infection' log(1+AUCss) = 0.6166, p = 0.35376
 
     # Logistic regression: Bernoulli likelihood, no random effects and no
     # residual error. The tiny additive residual exists only so rxode2 has
@@ -92,7 +92,7 @@ Badawi_2024_venetoclax_infection_grade3 <- function() {
   })
 
   model({
-    logit_infection_grade3 <- logit_ref + e_auc_logit * log(1 + AUC_VENETOCLAX_SS)
+    logit_infection_grade3 <- logit_ref + cov_auc_logit * log(1 + AUC_VENETOCLAX_SS)
     prob_infection_grade3 <- expit(logit_infection_grade3)
 
     prob_infection_grade3 ~ add(addSd_prob_infection_grade3)

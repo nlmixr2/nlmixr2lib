@@ -45,7 +45,7 @@ Osborne_2025_lidocaine <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkaag")
+  paper_specific_parameters <- c("ltm50_kin_aag", "lt50_pain")
 
   compartmentData <- list(
     depot_ip = list(analyte = "lidocaine", units = "mg", specimen = "administration site", verified = TRUE),
@@ -80,9 +80,9 @@ Osborne_2025_lidocaine <- function() {
     lq <- log(195); label("Intercompartmental clearance; for a 70 kg reference (L/h)") # Table 2 Q = 195 L/h/70 kg
     lvp <- log(555); label("Peripheral volume of unbound lidocaine; for a 70 kg reference (L)") # Table 2 V2 = 555 L/70 kg
     lv_intraperitoneal <- fixed(log(0.1)); label("Volume of the intraperitoneal compartment; for a 70 kg reference (L)") # Table 2 VIP = 0.1 L/70 kg, held constant (Methods)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on clearances and AAG production (unitless)") # Supplementary Methods 1 Eq. 11; code 1 FSZCL
-    e_wt_vc <- fixed(1); label("Allometric exponent on volumes (unitless)") # Supplementary Methods 1; code 1 FSZV
-    e_wt_tabs <- fixed(0.25); label("Allometric exponent on the absorption half-life (unitless)") # Code 1 FSZT = FSZV^0.25
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on clearances and AAG production (unitless)") # Supplementary Methods 1 Eq. 11; code 1 FSZCL
+    cov_wt_vc <- fixed(1); label("Allometric exponent on volumes (unitless)") # Supplementary Methods 1; code 1 FSZV
+    cov_wt_tabs <- fixed(0.25); label("Allometric exponent on the absorption half-life (unitless)") # Code 1 FSZT = FSZV^0.25
 
     # AAG turnover and lidocaine binding (Table 2 'AAG model' / 'Total binding model')
     lkin_aag <- log(0.0579); label("AAG production rate; for a 70 kg reference (umol/h)") # Code 1 POP_RATEIN = 0.0579; Table 2 RATEIN_AAG = 0.058
@@ -90,7 +90,7 @@ Osborne_2025_lidocaine <- function() {
     lvc_aag <- fixed(log(3.5)); label("Plasma volume for AAG; for a 70 kg reference (L)") # Table 2 V_AAG = 3.5 L/70 kg, held constant (code 1: plasma volume of a 70 kg male)
     lthalf_stim <- log(34.64); label("Half-life of the surgical stimulus on AAG synthesis (h)") # Table 2 t1/2 = 34.64 h
     lslope_stim <- log(11.9); label("Slope of AAG synthesis on the surgical stimulus (unitless)") # Code 1 POPSLOPE = 11.9; Table 2 Slope = 12
-    lkaag <- log(2.98); label("Lidocaine-AAG dissociation constant KD (umol/L)") # Table 2 KD = 2.98 umol/L
+    lkd_aag <- log(2.98); label("Lidocaine-AAG dissociation constant KD (umol/L)") # Table 2 KD = 2.98 umol/L
     ltm50_kin_aag <- fixed(log(32)); label("Postmenstrual age at 50% maturation of AAG production (week)") # Code 1 POPPMA50 = 32 weeks, held constant
     lhill_kin_aag <- fixed(log(8.94)); label("Hill coefficient of AAG production maturation (unitless)") # Code 1 POPHILL = 8.94, held constant
 
@@ -124,8 +124,8 @@ Osborne_2025_lidocaine <- function() {
     # is the SD itself; Table 2 / 3 print sqrt() of the proportional thetas.
     propSd <- 0.271; label("Proportional residual SD, total lidocaine (fraction)") # Code 1 CV_LTOT = 0.271 (Table 2 Errprop,LTOT 52% = sqrt(0.271))
     addSd <- 0.0419; label("Additive residual SD, total lidocaine (mg/L)") # Code 1 SD_LTOT = 0.0419; Table 2 Erradd,LTOT = 0.04
-    propSd_Cunbound <- 0.26; label("Proportional residual SD, unbound lidocaine (fraction)") # Code 1 CV_LUN = 0.26 (Table 2 Errprop,LUB 51% = sqrt(0.26))
-    addSd_Cunbound <- 0.0304; label("Additive residual SD, unbound lidocaine (mg/L)") # Code 1 SD_LUN = 0.0304; Table 2 Erradd,LUB = 0.03
+    propSd_Cc_unbound <- 0.26; label("Proportional residual SD, unbound lidocaine (fraction)") # Code 1 CV_LUN = 0.26 (Table 2 Errprop,LUB 51% = sqrt(0.26))
+    addSd_Cc_unbound <- 0.0304; label("Additive residual SD, unbound lidocaine (mg/L)") # Code 1 SD_LUN = 0.0304; Table 2 Erradd,LUB = 0.03
     propSd_aag <- sqrt(0.0372); label("Proportional residual SD, AAG (fraction)") # Code 1 SIGMA ERRCV = 0.0372 (variance); SD = 0.1929
     propSd_score <- 0.462; label("Proportional residual SD, pain score (fraction)") # Code 2 CV_PDE = 0.462 (Table 3 Errprop,PD 68% = sqrt(0.462))
     addSd_score <- 0.127; label("Additive residual SD, pain score; VAS (cm)") # Code 2 SD_PDE = 0.127; Table 3 Erradd,PD = 0.13
@@ -133,9 +133,9 @@ Osborne_2025_lidocaine <- function() {
 
   model({
     # Size and maturation (supplementary model code 1)
-    fsz_cl <- (WT / 70)^e_wt_cl
-    fsz_v <- (WT / 70)^e_wt_vc
-    fsz_t <- (WT / 70)^e_wt_tabs
+    fsz_cl <- (WT / 70)^cov_wt_cl
+    fsz_v <- (WT / 70)^cov_wt_vc
+    fsz_t <- (WT / 70)^cov_wt_tabs
     tm50_kin_aag <- exp(ltm50_kin_aag + etaltm50_kin_aag)
     hill_kin_aag <- exp(lhill_kin_aag)
     fmat <- PAGE^hill_kin_aag / (PAGE^hill_kin_aag + tm50_kin_aag^hill_kin_aag)
@@ -160,7 +160,7 @@ Osborne_2025_lidocaine <- function() {
     vc_aag <- exp(lvc_aag) * fsz_v
     thalf_stim <- exp(lthalf_stim)
     slope_stim <- exp(lslope_stim)
-    kaag <- exp(lkaag)
+    kd_aag <- exp(lkd_aag)
     stim <- exp(-log(2) / thalf_stim * t)
     syn <- 1 + slope_stim * stim
 
@@ -173,10 +173,10 @@ Osborne_2025_lidocaine <- function() {
     d/dt(aag) <- (kin_aag * syn - cl_aag * aag) / vc_aag
     aag(0) <- kin_aag / cl_aag
 
-    Cunbound <- central / vc
+    Cc_unbound <- central / vc
     Cip <- depot_ip / v_intraperitoneal
-    fu <- 1 / (1 + aag / kaag)
-    Cc <- Cunbound / fu
+    fu <- 1 / (1 + aag / kd_aag)
+    Cc <- Cc_unbound / fu
 
     # Pain score (supplementary model code 2)
     e0 <- exp(le0)
@@ -189,11 +189,12 @@ Osborne_2025_lidocaine <- function() {
     tpost <- t - T_SURG
     if (tpost <= 0) tpost <- 0
     pain_res <- emax_pain * tpost^hill_pain / (tpost^hill_pain + t50_pain^hill_pain)
-    drug_eff <- emax * Cunbound^hill / (Cunbound^hill + ec50^hill)
+    # Cc_unbound can dip just below zero in the solve, and a fractional hill then gives NaN.
+    drug_eff <- emax * max(Cc_unbound, 0)^hill / (max(Cc_unbound, 0)^hill + ec50^hill)
     score <- e0 * (1 - pain_res) * (1 - drug_eff)
 
     Cc ~ add(addSd) + prop(propSd)
-    Cunbound ~ add(addSd_Cunbound) + prop(propSd_Cunbound)
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)
     aag ~ prop(propSd_aag)
     score ~ add(addSd_score) + prop(propSd_score)
   })

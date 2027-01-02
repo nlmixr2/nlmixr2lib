@@ -232,14 +232,14 @@ Leebeek_2024_vonicogAlfa_bleed <- function() {
     lq <- log(3.55); label("Intercompartmental clearance of VWF:RCo (dL/h)") # Table S5: Q 3.55 dL/h (RSE 11.5%)
     lvp <- log(15.8); label("Peripheral volume of distribution of VWF:RCo (dL)") # Table S5: Vp 15.8 dL (RSE 4.7%)
 
-    e_wt_cl <- 0.596; label("Power exponent of (WT/70) on CL and Q (unitless)") # Table S5: CL and Q x (WT/70)^0.596
-    e_wt_vc <- 0.598; label("Power exponent of (WT/70) on Vc and Vp (unitless)") # Table S5: Vc and Vp x (WT/70)^0.598
-    e_age_cl <- 0.148; label("Power exponent of (AGE/35) on CL (unitless)") # Table S5: CL x (Age/35)^0.148
-    e_pdvwf_cl <- 1.59; label("Multiplicative factor on CL for pdVWF/FVIII vs rVWF (unitless)") # Table S5 note: CL after pdVWF/FVIII 59% faster than rVWF
-    e_study_nct02973087_cl <- 1.50; label("Multiplicative factor on CL in the prophylaxis study NCT02973087 (unitless)") # Table S5: CL x 1.50 if prophylaxis study (NCT02973087)
-    e_study_nct02973087_vc <- 1.20; label("Multiplicative factor on Vc in the prophylaxis study NCT02973087 (unitless)") # Table S5: Vc x 1.20 if prophylaxis study (NCT02973087)
-    e_study_nct00816660_cl <- 1.26; label("Multiplicative factor on CL in the phase 1 study NCT00816660 (unitless)") # Table S5 note: CL in NCT00816660 26% higher than in NCT01410227
-    e_study_nct00816660_vc <- 1.22; label("Multiplicative factor on Vc in the phase 1 study NCT00816660 (unitless)") # Table S5 note: Vc in NCT00816660 22% higher than in NCT01410227
+    cov_wt_cl <- 0.596; label("Power exponent of (WT/70) on CL and Q (unitless)") # Table S5: CL and Q x (WT/70)^0.596
+    cov_wt_vc <- 0.598; label("Power exponent of (WT/70) on Vc and Vp (unitless)") # Table S5: Vc and Vp x (WT/70)^0.598
+    cov_age_cl <- 0.148; label("Power exponent of (AGE/35) on CL (unitless)") # Table S5: CL x (Age/35)^0.148
+    cov_pdvwf_cl <- 1.59; label("Multiplicative factor on CL for pdVWF/FVIII vs rVWF (unitless)") # Table S5 note: CL after pdVWF/FVIII 59% faster than rVWF
+    cov_study_nct02973087_cl <- 1.50; label("Multiplicative factor on CL in the prophylaxis study NCT02973087 (unitless)") # Table S5: CL x 1.50 if prophylaxis study (NCT02973087)
+    cov_study_nct02973087_vc <- 1.20; label("Multiplicative factor on Vc in the prophylaxis study NCT02973087 (unitless)") # Table S5: Vc x 1.20 if prophylaxis study (NCT02973087)
+    cov_study_nct00816660_cl <- 1.26; label("Multiplicative factor on CL in the phase 1 study NCT00816660 (unitless)") # Table S5 note: CL in NCT00816660 26% higher than in NCT01410227
+    cov_study_nct00816660_vc <- 1.22; label("Multiplicative factor on Vc in the phase 1 study NCT00816660 (unitless)") # Table S5 note: Vc in NCT00816660 22% higher than in NCT01410227
 
     lbl_vwf <- log(8.94); label("Endogenous VWF:RCo activity, VWD type 1 or 2 (IU/dL)") # Table S5: baseline endogenous VWF:RCo 8.94 IU/dL (RSE 13.4%) if VWD type 1 or type 2
     bl_vwf_type3 <- fixed(0.5); label("Endogenous VWF:RCo activity, VWD type 3 (IU/dL)") # Table S5: 0.5 if VWD type 3 (fixed)
@@ -250,7 +250,7 @@ Leebeek_2024_vonicogAlfa_bleed <- function() {
     # 10 IU/dL; exp(-0.043 * 20) = 0.423 (printed 0.424); and
     # exp(-0.043 * (0.5 - 14.0)) = 1.79 (Figure 3 'No treatment' 1.78).
     # -----------------------------------------------------------------
-    e_cavg24_haz <- -0.043; label("Log hazard ratio per IU/dL of 24-hour average VWF:RCo (dL/IU)") # Results: exposure estimate for VWF:RCo over 24 h prior to the spontaneous BE -0.043 +/- 0.021 (p = 0.041)
+    cov_cavg24_haz <- -0.043; label("Log hazard ratio per IU/dL of 24-hour average VWF:RCo (dL/IU)") # Results: exposure estimate for VWF:RCo over 24 h prior to the spontaneous BE -0.043 +/- 0.021 (p = 0.041)
 
     # Baseline log hazard (per day, at zero VWF:RCo) at days since the
     # last bleed or treatment start. Figure-derived: digitised by the
@@ -281,17 +281,17 @@ Leebeek_2024_vonicogAlfa_bleed <- function() {
 
   model({
     # 1. Embedded VWF:RCo PK (Supplementary Figure S1, Table S5) --------
-    wt_cl <- (WT / 70)^e_wt_cl
-    wt_v <- (WT / 70)^e_wt_vc
+    wt_cl <- (WT / 70)^cov_wt_cl
+    wt_v <- (WT / 70)^cov_wt_vc
     type12 <- 1 - DIS_VON_WILLEBRAND_TYPE3
 
-    cl <- exp(lcl + etalcl) * wt_cl * (AGE / 35)^e_age_cl *
-      e_pdvwf_cl^TRT_PDFVIII_VWF *
-      e_study_nct02973087_cl^STUDY_NCT02973087 *
-      e_study_nct00816660_cl^STUDY_NCT00816660
+    cl <- exp(lcl + etalcl) * wt_cl * (AGE / 35)^cov_age_cl *
+      cov_pdvwf_cl^TRT_PDFVIII_VWF *
+      cov_study_nct02973087_cl^STUDY_NCT02973087 *
+      cov_study_nct00816660_cl^STUDY_NCT00816660
     vc <- exp(lvc + etalvc) * wt_v *
-      e_study_nct02973087_vc^STUDY_NCT02973087 *
-      e_study_nct00816660_vc^STUDY_NCT00816660
+      cov_study_nct02973087_vc^STUDY_NCT02973087 *
+      cov_study_nct00816660_vc^STUDY_NCT00816660
     q <- exp(lq) * wt_cl
     vp <- exp(lvp) * wt_v
 
@@ -350,7 +350,7 @@ Leebeek_2024_vonicogAlfa_bleed <- function() {
     }
 
     # Hazard per hour (Figure 2 is per day).
-    hazard <- exp(lhaz_base + e_cavg24_haz * cavg24) / 24
+    hazard <- exp(lhaz_base + cov_cavg24_haz * cavg24) / 24
 
     d/dt(cumhaz) <- hazard
     sur <- exp(-cumhaz)

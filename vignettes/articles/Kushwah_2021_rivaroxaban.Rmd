@@ -88,8 +88,8 @@ FaSSIF for 5.5 h in the fasted test; FeSSGF then FeSSIF in the fed test).
 |---|---|---|
 | Weibull dissolution, `Finf * (1 - exp(-(t/MDT)^b))` | Eq. 3 | Section 3.3.1 |
 | `lfdepot` (Finf) | 0.862838 | Figure 7 inset table, FINF |
-| `lra` (1/MDT) | 1 / 2.711759 h | Figure 7 inset table, MDT |
-| `lgam1` (b) | 1.178319 | Figure 7 inset table, B |
+| `lrate_weibull` (1/MDT) | 1 / 2.711759 h | Figure 7 inset table, MDT |
+| `lshape_weibull` (b) | 1.178319 | Figure 7 inset table, B |
 | Correlation `Fabs = AbsScale * Diss(Tscale * t - Tshift)` | Eq. 5 | Section 3.3.3 |
 | `ivivc_slope` (AbsScale) | 0.595 | Section 3.3.3 |
 | `livivc_tscale` (Tscale) | 1.494 | Section 3.3.3 |
@@ -232,8 +232,8 @@ fed_par
 mod_fed <- mod |>
   ini(
     lfdepot = log(fed_par[["finf"]]),
-    lra = log(1 / fed_par[["mdt"]]),
-    lgam1 = log(fed_par[["b"]])
+    lrate_weibull = log(1 / fed_par[["mdt"]]),
+    lshape_weibull = log(fed_par[["b"]])
   )
 sim_fed <- solve_typical(mod_fed, ev_tab, returnType = "data.frame") |>
   mutate(condition = "Fed (maintainers' fed Weibull)")

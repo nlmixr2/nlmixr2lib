@@ -74,11 +74,11 @@ vanEsdonk_2018_pregabalin <- function() {
     # Allometric exponents are theory-based constants the paper imposed
     # rather than estimated (no RSE is reported for either), so both are
     # encoded with fixed().
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric body-weight exponent on apparent clearance (unitless)")
     # Covariate analysis: 'clearance (CL; exponent = 0.75)'
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric body-weight exponent on apparent volume of distribution (unitless)")
     # Covariate analysis: 'volume of distribution (V d ; exponent = 1)'
 
@@ -111,8 +111,8 @@ vanEsdonk_2018_pregabalin <- function() {
     #    reference subject.
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # 2. Micro-constant.
     kel <- cl / vc

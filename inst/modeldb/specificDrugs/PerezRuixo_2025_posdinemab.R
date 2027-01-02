@@ -16,7 +16,7 @@ PerezRuixo_2025_posdinemab <- function() {
 
   # Issue #482: what molecule each compartment holds, in what units, in what
   # biological matrix. Verified against Perez-Ruixo 2025 Methods / Figure 1.
-  paper_specific_parameters <- c("lkc")
+  paper_specific_parameters <- c("aff_isf_ratio", "seed_ratio")
 
   compartmentData <- list(
     central = list(analyte = "posdinemab", units = "pmol", specimen = "serum", verified = TRUE),
@@ -43,7 +43,7 @@ PerezRuixo_2025_posdinemab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (healthy participant)",
-      notes = "Multiplicative log-shift on baseline free p217+tau in CSF (R0): exp(e_ad_rbase_target) = 5.995 / 0.793 = 7.56-fold higher in AD vs healthy. No PK-parameter effects.",
+      notes = "Multiplicative log-shift on baseline free p217+tau in CSF (R0): exp(cov_ad_rbase_target) = 5.995 / 0.793 = 7.56-fold higher in AD vs healthy. No PK-parameter effects.",
       source_name = "STATUS"
     )
   )
@@ -73,17 +73,17 @@ PerezRuixo_2025_posdinemab <- function() {
     # ----- Posdinemab CSF / ISF distribution (Table 2; allometric) -----------
     lq_csf  <- log(4.02e-6);  label("Posdinemab intercompartmental clearance central<->CSF; 70 kg ref (L/h)") # Table 2: 4.02 x 10^-6 L/h
     lv_csf  <- log(229e-3);   label("Posdinemab CSF volume of distribution; 70 kg ref (L)")        # Table 2: 229 x 10^-3 L = 0.229 L
-    lqisf  <- log(1.83e-3);  label("Posdinemab intercompartmental clearance CSF<->ISF; 70 kg ref (L/h)") # Table 2: 1.83 x 10^-3 L/h
-    lvisf  <- log(43.4e-3);  label("Posdinemab ISF volume of distribution; 70 kg ref (L)")        # Table 2: 43.4 x 10^-3 L = 0.0434 L
+    lq_isf  <- log(1.83e-3);  label("Posdinemab intercompartmental clearance CSF<->ISF; 70 kg ref (L/h)") # Table 2: 1.83 x 10^-3 L/h
+    lv_isf  <- log(43.4e-3);  label("Posdinemab ISF volume of distribution; 70 kg ref (L)")        # Table 2: 43.4 x 10^-3 L = 0.0434 L
 
     # ----- Allometric exponents (Results: fixed; Germovsek 2021 priors) ------
-    e_wt_cl_q  <- fixed(0.75);  label("Allometric WT exponent shared across all clearance-like terms CL, Q, QCSF, QISF; Results: estimating exponents did not improve MOFV (unitless)")
-    e_wt_vc_vp <- fixed(1.00);  label("Allometric WT exponent shared across all volume-like terms Vc, Vp, VCSF, VISF; Results (unitless)")
+    cov_wt_cl_q  <- fixed(0.75);  label("Allometric WT exponent shared across all clearance-like terms CL, Q, QCSF, QISF; Results: estimating exponents did not improve MOFV (unitless)")
+    cov_wt_vc_vp <- fixed(1.00);  label("Allometric WT exponent shared across all volume-like terms Vc, Vp, VCSF, VISF; Results (unitless)")
 
     # ----- Mechanistic p217+tau / tau-seed parameters (Table 2) --------------
     lrbase_target    <- log(0.793);                  label("Baseline free p217+tau in CSF, healthy (pmol/L)") # Table 2: R0 healthy 0.793 pmol/L
-    e_ad_rbase_target <- log(5.995/0.793);           label("Log-shift on R0 for AD, additive on the log scale; exp = 7.56-fold higher (unitless)") # Table 2: R0 AD 5.995 pmol/L => log(5.995/0.793) = 2.023
-    lkc    <- log(0.040);                  label("First-order elimination of free p217+tau / tau seeds (1/h)") # Table 2: 0.040 1/h
+    cov_ad_rbase_target <- log(5.995/0.793);           label("Log-shift on R0 for AD, additive on the log scale; exp = 7.56-fold higher (unitless)") # Table 2: R0 AD 5.995 pmol/L => log(5.995/0.793) = 2.023
+    lkdeg    <- log(0.040);                  label("First-order elimination of free p217+tau / tau seeds (1/h)") # Table 2: 0.040 1/h
     lkint  <- log(0.299);                  label("First-order elimination of free posdinemab in CSF and posdinemab-target complex (1/h)") # Table 2: 0.299 1/h
 
     # kon reported in Table 2 as 264 nmol/mL^-1 /h. Converting to (pmol/L)^-1 / h:
@@ -107,25 +107,25 @@ PerezRuixo_2025_posdinemab <- function() {
     etalvp   ~ 0.04764  # V2 CV 22.1%
     etalq_csf ~ 0.08300  # QCSF CV 29.4%
     etalv_csf ~ log(1 + 0.255^2)  # VCSF CV 25.5%
-    etalvisf ~ log(1 + 0.91^2)  # VISF CV 91.0%
+    etalv_isf ~ log(1 + 0.91^2)  # VISF CV 91.0%
     etalrbase_target   ~ log(1 + 0.677^2)  # R0   CV 67.7%
-    etalkc   ~ 0.26156  # kc   CV 54.7%
+    etalkdeg   ~ 0.26156  # kc   CV 54.7%
     etalkint ~ log(1 + 0.382^2)  # kint CV 38.2%
 
     # ----- Residual unexplained variability (Table 2) ------------------------
     # Paper Methods: "an additive error model after natural logarithmic
-    # transformation was used", which is proportional in linear space. Table 2
+    # transformation was used", which is lnorm(). Table 2
     # sigma values match the IIV CV% column convention (bare percentages).
-    propSd         <- 0.0873; label("Proportional residual error on serum posdinemab; sigma_1 = 8.73 (fraction)")        # Table 2: sigma_1 8.73
-    propSd_Ccsf      <- 0.164;  label("Proportional residual error on CSF posdinemab; sigma_2 = 16.4 (fraction)")          # Table 2: sigma_2 16.4
-    propSd_TotalTau  <- 0.112;  label("Proportional residual error on CSF total p217+tau; sigma_3 = 11.2 (fraction)")      # Table 2: sigma_3 11.2
-    propSd_FreeTau   <- 0.133;  label("Proportional residual error on CSF free p217+tau; sigma_4 = 13.3 (fraction)")       # Table 2: sigma_4 13.3
+    expSd         <- 0.0873; label("Residual SD on the log scale, serum posdinemab; sigma_1 = 8.73 (unitless)")        # Table 2: sigma_1 8.73
+    expSd_Ccsf      <- 0.164;  label("Residual SD on the log scale, CSF posdinemab; sigma_2 = 16.4 (unitless)")          # Table 2: sigma_2 16.4
+    expSd_Tau_total  <- 0.112;  label("Residual SD on the log scale, CSF total p217+tau; sigma_3 = 11.2 (unitless)")      # Table 2: sigma_3 11.2
+    expSd_Tau_unbound   <- 0.133;  label("Residual SD on the log scale, CSF free p217+tau; sigma_4 = 13.3 (unitless)")       # Table 2: sigma_4 13.3
   })
 
   model({
     # Allometric scaling to 70 kg (Results: fixed exponents).
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v  <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v  <- (WT / 70)^cov_wt_vc_vp
 
     # Individual structural parameters.
     cl    <- exp(lcl   + etalcl)   * wt_cl
@@ -134,15 +134,15 @@ PerezRuixo_2025_posdinemab <- function() {
     vp    <- exp(lvp   + etalvp)   * wt_v
     q_csf  <- exp(lq_csf + etalq_csf) * wt_cl
     v_csf  <- exp(lv_csf + etalv_csf) * wt_v
-    qisf  <- exp(lqisf)            * wt_cl
-    visf  <- exp(lvisf + etalvisf) * wt_v
+    q_isf  <- exp(lq_isf)            * wt_cl
+    v_isf  <- exp(lv_isf + etalv_isf) * wt_v
 
     # Mechanistic parameters.
-    kc    <- exp(lkc   + etalkc)
+    kdeg    <- exp(lkdeg   + etalkdeg)
     kint  <- exp(lkint + etalkint)
     kon   <- exp(lkon)
     koff  <- exp(lkoff)
-    R0    <- exp(lrbase_target + e_ad_rbase_target * DIS_AD + etalrbase_target)
+    R0    <- exp(lrbase_target + cov_ad_rbase_target * DIS_AD + etalrbase_target)
 
     # ISF binding rate constants implementing the 20-fold higher ISF affinity
     # (kd_ISF = kd_CSF / aff_isf_ratio). Decomposition: hold kon constant
@@ -156,9 +156,9 @@ PerezRuixo_2025_posdinemab <- function() {
     # initial condition RISF(0) = 10 * R(0) requires that ksyn for ISF be 10x
     # larger than for CSF so that the system is in baseline steady state.
     # See vignette "Errata".
-    ksyn_csf <- kc * R0
+    ksyn_csf <- kdeg * R0
     R0_isf   <- seed_ratio * R0
-    ksyn_isf <- kc * R0_isf
+    ksyn_isf <- kdeg * R0_isf
 
     # Concentrations (pmol/L). Drug compartments are tracked in pmol so that
     # central / vc yields pmol/L directly. csf and isf are the canonical
@@ -166,7 +166,7 @@ PerezRuixo_2025_posdinemab <- function() {
     Cc   <- central    / vc
     Cp   <- peripheral1 / vp
     Ccsf <- csf        / v_csf
-    Cisf <- isf        / visf
+    Cisf <- isf        / v_isf
 
     # ODE system. Drug compartments (central, peripheral1, csf, isf) are in
     # pmol; target species (target, complex in CSF; target_isf, complex_isf
@@ -178,19 +178,19 @@ PerezRuixo_2025_posdinemab <- function() {
     # species in the physiologic compartment.
     d/dt(central)    <- -cl * Cc - q * Cc + q * Cp - q_csf * Cc + q_csf * Ccsf
     d/dt(peripheral1) <-  q * Cc - q * Cp
-    d/dt(csf)        <-  q_csf * Cc - q_csf * Ccsf - qisf * Ccsf + qisf * Cisf -
+    d/dt(csf)        <-  q_csf * Cc - q_csf * Ccsf - q_isf * Ccsf + q_isf * Cisf -
                           kon * target * csf + koff * complex * v_csf
-    d/dt(isf)        <-  qisf * Ccsf - qisf * Cisf -
-                          kon_isf * target_isf * isf + koff_isf * complex_isf * visf
+    d/dt(isf)        <-  q_isf * Ccsf - q_isf * Cisf -
+                          kon_isf * target_isf * isf + koff_isf * complex_isf * v_isf
 
     # Free p217+tau in CSF (pmol/L).
-    d/dt(target)     <-  ksyn_csf - kc * target - kon * target * Ccsf + koff * complex
+    d/dt(target)     <-  ksyn_csf - kdeg * target - kon * target * Ccsf + koff * complex
 
     # Posdinemab-p217+tau complex in CSF (pmol/L).
     d/dt(complex)    <-  kon * target * Ccsf - (koff + kint) * complex
 
     # Free tau seeds in ISF (pmol/L).
-    d/dt(target_isf) <-  ksyn_isf - kc * target_isf - kon_isf * target_isf * Cisf + koff_isf * complex_isf
+    d/dt(target_isf) <-  ksyn_isf - kdeg * target_isf - kon_isf * target_isf * Cisf + koff_isf * complex_isf
 
     # Posdinemab-tau seed complex in ISF (pmol/L).
     d/dt(complex_isf) <- kon_isf * target_isf * Cisf - (koff_isf + kint) * complex_isf
@@ -205,12 +205,12 @@ PerezRuixo_2025_posdinemab <- function() {
     f(central) <- 1e9 / mw_da
 
     # Outputs (pmol/L).
-    TotalTau <- target + complex
-    FreeTau  <- target
+    Tau_total <- target + complex
+    Tau_unbound  <- target
 
-    Cc       ~ prop(propSd)
-    Ccsf     ~ prop(propSd_Ccsf)
-    TotalTau ~ prop(propSd_TotalTau)
-    FreeTau  ~ prop(propSd_FreeTau)
+    Cc       ~ lnorm(expSd)
+    Ccsf     ~ lnorm(expSd_Ccsf)
+    Tau_total ~ lnorm(expSd_Tau_total)
+    Tau_unbound  ~ lnorm(expSd_Tau_unbound)
   })
 }

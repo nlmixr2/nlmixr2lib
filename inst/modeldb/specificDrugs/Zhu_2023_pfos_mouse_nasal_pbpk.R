@@ -36,11 +36,7 @@ Zhu_2023_pfos_mouse_nasal_pbpk <- function() {
   dosing <- "lung"
 
   paper_specific_compartments <- c("plasma", "lung", "rest", "filtrate")
-  paper_specific_parameters <- c(
-    "perfused_frac",
-    "qfilc",
-    "tmc"
-  )
+  paper_specific_parameters <- c("perfused_frac", "qfilc")
 
   compartmentData <- list(
     plasma = list(analyte = "PFOS", units = "ng", specimen = "plasma", verified = TRUE),
@@ -86,7 +82,7 @@ Zhu_2023_pfos_mouse_nasal_pbpk <- function() {
     fu    <- fixed(4.30e-2) ; label("Free fraction of PFOS in plasma (unitless)")           # Table S7 PFOS 4.30E-2
     kbile  <- fixed(5.56e-3) ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Table S7 PFOS nasal 5.56E-3
     kurine_scaled <- fixed(10.59)   ; label("Urinary elimination rate constant (1/h/g^-0.25)")      # Table S7 PFOS 10.59
-    tmc     <- fixed(1.20e5)  ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Table S7 PFOS 1.20E+05
+    vmax_renal_reabsorption_scaled     <- fixed(1.20e5)  ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Table S7 PFOS 1.20E+05
     km_renal_reabsorption      <- fixed(1.67e4)  ; label("Renal transporter affinity constant (ng/mL)")          # Table S7 PFOS 1.67E+04
 
     bw     <- fixed(33)     ; label("Body weight (g)")                              # Table S6 BW = 33 (this study)
@@ -127,7 +123,7 @@ Zhu_2023_pfos_mouse_nasal_pbpk <- function() {
     VRest <- (perfused_frac - (fvol_plasma + fvol_liver + fvol_kidney + fvol_lung + fvol_skin + fvol_stomach + fvol_small_intestine)) * bw
     Kbile  <- kbile * bw^(-0.25)
     Kurine <- kurine_scaled * bw^(-0.25)
-    Tm     <- tmc * bw^0.75
+    Tm     <- vmax_renal_reabsorption_scaled * bw^0.75
     PL     <- exp(lkp_liver)
     PK     <- exp(lkp_kidney)
     PLung  <- exp(lkp_lung)

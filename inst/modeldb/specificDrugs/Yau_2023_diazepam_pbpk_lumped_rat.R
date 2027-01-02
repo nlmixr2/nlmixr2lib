@@ -111,9 +111,9 @@ Yau_2023_diazepam_pbpk_lumped_rat <- function() {
     # follows the Appendix S1 rat V1/V2/V3 definitions - see the vignette
     # "Assumptions and deviations" for the conflict with the Table S6
     # footnote and Table 1 rank column, and how it was resolved.
-    lkpu1 <- log(73.0); label("Kpu of the central lump - blood + lung (unitless)")                # Yau 2023 Table S6 (73.0, CV 54%)
-    lkpu2 <- log(30.6); label("Kpu of the peripheral1 lump - all tissues except skin (unitless)")  # Yau 2023 Table S6 (30.6, CV 0.3%)
-    lkpu3 <- log(90.0); label("Kpu of the peripheral2 lump - skin (unitless)")                     # Yau 2023 Table S6 (90.0, CV 3%)
+    lkpu_blood_lung <- log(73.0); label("Kpu of the central lump - blood + lung (unitless)")                # Yau 2023 Table S6 (73.0, CV 54%)
+    lkpu_all_tissues_except_skin <- log(30.6); label("Kpu of the peripheral1 lump - all tissues except skin (unitless)")  # Yau 2023 Table S6 (30.6, CV 0.3%)
+    lkpu_skin <- log(90.0); label("Kpu of the peripheral2 lump - skin (unitless)")                     # Yau 2023 Table S6 (90.0, CV 3%)
 
     # Exponential IIV on clearance only (paper Data analysis). Reported as
     # 15.1% CV; back-transformed with omega^2 = log(1 + CV^2).
@@ -128,10 +128,10 @@ Yau_2023_diazepam_pbpk_lumped_rat <- function() {
     # Measured internally by equilibrium dialysis / LC-MS/MS for rat plasma
     # and blood (Appendix S1 "Determination of plasma protein binding and
     # blood to plasma partitioning ratio").
-    fup  <- 0.1        # fraction unbound in rat plasma
+    fu_plasma  <- 0.1        # fraction unbound in rat plasma
     bp    <- 0.836     # blood:plasma concentration ratio, rat
     fexc  <- 0.009     # fraction of dose excreted unchanged in urine (paper ref 31)
-    fub   <- fup / bp  # fraction unbound in blood
+    fu_blood   <- fu_plasma / bp  # fraction unbound in blood
 
     # ================= Physiology: body-weight-scaled rat =================
     # Appendix S1 example NONMEM control stream, $PK block. Cardiac output
@@ -200,14 +200,14 @@ Yau_2023_diazepam_pbpk_lumped_rat <- function() {
 
     # ================= Individual parameters =================
     cl   <- exp(lcl + etalcl)
-    kpu1 <- exp(lkpu1)
-    kpu2 <- exp(lkpu2)
-    kpu3 <- exp(lkpu3)
+    kpu_blood_lung <- exp(lkpu_blood_lung)
+    kpu_all_tissues_except_skin <- exp(lkpu_all_tissues_except_skin)
+    kpu_skin <- exp(lkpu_skin)
 
     # Blood tissue:plasma partition coefficients, Eq S7: Kb = Kpu * fu_p / BP
-    kb_central <- kpu1 * fub
-    kb_p1      <- kpu2 * fub
-    kb_p2      <- kpu3 * fub
+    kb_central <- kpu_blood_lung * fu_blood
+    kb_p1      <- kpu_all_tissues_except_skin * fu_blood
+    kb_p2      <- kpu_skin * fu_blood
 
     # ================= Lumped compartment flows and volumes =================
     # Appendix S1, "For the lumped model in rat":

@@ -120,7 +120,7 @@ source location. They are collected here for review.
 | nifedipine | `d/dt(ehs)` | n/a | Methods 2.5 `dC4/dt` equation (see Errata) |
 | nifedipine | `lvc` / `lkel` / `lk12` / `lk21` | 54.9 mL / 0.0218 / 0.0121 / 0.0165 min<sup>-1</sup> | Table 2, nifedipine Monotherapy |
 | nifedipine | `lke0_bp`, `le0_bp`, `lemax_bp`, `lec50_bp` | 0.135 min<sup>-1</sup>, 96.8, 67.1 mmHg, 86.3 ng/mL | Table 3, nifedipine BP |
-| nifedipine | `lkin_ehs`, `lkout_ehs`, `lgamma_bp` | 0.0217 unit/min, 0.0119 min<sup>-1</sup>, 1.17 | Table 3, nifedipine BP (K<sub>EHS,in</sub>, k<sub>EHS,out</sub>, alpha) |
+| nifedipine | `lkin_ehs`, `lkout_ehs`, `lgain_feedback_bp` | 0.0217 unit/min, 0.0119 min<sup>-1</sup>, 1.17 | Table 3, nifedipine BP (K<sub>EHS,in</sub>, k<sub>EHS,out</sub>, alpha) |
 | nifedipine | `lemax_bp_ehs`, `lec50_bp_ehs` | 49 338 mmHg, 1450 unit | Table 3, nifedipine BP (E<sub>max,2</sub>, EC<sub>50,2</sub>) |
 | nifedipine | `lke0_hr`, `le0_hr`, `lemax_hr`, `lec50_hr`, `lhill_hr` | 0.006589 min<sup>-1</sup>, 306, 63.3 beat/min, 115 ng/mL, 0.931 | Table 3, nifedipine HR |
 | nifedipine | `lke0_qt`, `le0_qt`, `lemax_qt`, `lec50_qt`, `lhill_qt` | 0.0117 min<sup>-1</sup>, 75.8, 76.3 msec, 3227 ng/mL, 0.857 | Table 3, nifedipine QT |

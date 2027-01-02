@@ -75,6 +75,8 @@ Hu_2019_coptisine_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_tnf_lung", "lk_inos_lp", "lpow_inos_plasma")
+
   ini({
     # Hu 2019 Table 1 is the only parameter table. Its 'CV%' column is the
     # relative standard error of each estimate, not between-animal
@@ -128,7 +130,7 @@ Hu_2019_coptisine_rat <- function() {
     label("Plasma iNOS elimination rate constant koutiNOSp (1/h)") # Table 1 'koutiNOSp' = 1.92 (RSE 6.25%)
     lkin_nopre <- log(772.17)
     label("NO-precursor production rate constant from plasma iNOS kiNOSNO (1/h)") # Table 1 'kiNOSNO' = 772.17 (RSE 21.58%)
-    ldelta <- log(1.23)
+    lpow_inos_plasma <- log(1.23)
     label("Amplification exponent on plasma iNOS for NO-precursor production (unitless)") # Table 1 'Delta' = 1.23 (RSE 29.71%); exponent per the Eq 9 MathML superscript
     lkin_no <- log(354.68)
     label("NO production rate constant from the NO precursor kinNO (1/h)") # Table 1 'kinNO' = 354.68 (RSE 63.97%)
@@ -174,7 +176,7 @@ Hu_2019_coptisine_rat <- function() {
     k_inos_lp <- exp(lk_inos_lp)
     kout_inosp <- exp(lkout_inosp)
     kin_nopre <- exp(lkin_nopre)
-    delta <- exp(ldelta)
+    pow_inos_plasma <- exp(lpow_inos_plasma)
     kin_no <- exp(lkin_no)
     kout_no <- exp(lkout_no)
 
@@ -217,7 +219,7 @@ Hu_2019_coptisine_rat <- function() {
     d/dt(inos_plasma) <- k_inos_lp * inos - kout_inosp * inos_plasma
     # max() keeps the power term defined if the solver steps plasma iNOS
     # fractionally below zero near t = 0.
-    d/dt(no_pre) <- kin_nopre * max(inos_plasma, 0)^delta - kin_no * no_pre
+    d/dt(no_pre) <- kin_nopre * max(inos_plasma, 0)^pow_inos_plasma - kin_no * no_pre
     d/dt(no) <- kin_no * no_pre - kout_no * no
 
     Cc ~ add(addSd)

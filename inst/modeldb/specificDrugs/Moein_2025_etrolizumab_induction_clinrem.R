@@ -150,10 +150,10 @@ Moein_2025_etrolizumab_induction_clinrem <- function() {
     # NOT significant for this endpoint; retained because it is the
     # model's structural exposure term and the paper reports it as the
     # final-model estimate.
-    e_ctrough_clinrem <- 0.0259; label("Log-odds of clinical remission at end of induction per ug/mL of single-dose week-4 trough (unitless)")  # Table S8 'ER effect' = 0.0259 (RSE 126%); main-text Table 2 gives the same value with P = 0.426
+    cov_ctrough_clinrem <- 0.0259; label("Log-odds of clinical remission at end of induction per ug/mL of single-dose week-4 trough (unitless)")  # Table S8 'ER effect' = 0.0259 (RSE 126%); main-text Table 2 gives the same value with P = 0.426
 
     # ----- Covariate effect on the logit -----
-    e_tnfnaive_clinrem <- 0.580; label("Log-odds shift for TNF-naive vs TNF-experienced patients (unitless)")  # Table S8 'TNF-naive' = 0.580 (RSE 39.2%, P < 0.05)
+    cov_tnfnaive_clinrem <- 0.580; label("Log-odds shift for TNF-naive vs TNF-experienced patients (unitless)")  # Table S8 'TNF-naive' = 0.580 (RSE 39.2%, P < 0.05)
 
     # ----- No between-subject variability, no residual error -----
     # The source likelihood is Bernoulli: no omega and no sigma is
@@ -177,8 +177,8 @@ Moein_2025_etrolizumab_induction_clinrem <- function() {
     # ------------------------------------------------------------------
     logit_clinrem <-
       logite0 +
-      e_ctrough_clinrem * CTROUGH +
-      e_tnfnaive_clinrem * (1 - PRIOR_TNF)
+      cov_ctrough_clinrem * CTROUGH +
+      cov_tnfnaive_clinrem * (1 - PRIOR_TNF)
 
     prob_clinrem <- expit(logit_clinrem)
 

@@ -133,7 +133,7 @@ Suparmi_2020_bixin_pbpk <- function() {
     # =====================================================================
     qcc <- fixed(15)
     label("Cardiac output allometric coefficient (L/h/kg^0.74)") # Table S1 QC = 15 L/h/kg0.74; SI3 QC = 15*BW^0.74
-    e_wt_qc <- fixed(0.74)
+    cov_wt_qc <- fixed(0.74)
     label("Allometric exponent on cardiac output (unitless)") # Table S1 kg0.74; SI3 QC = 15*BW^0.74
 
     # Tissue volumes as fractions of body weight (Table S1 % BW; SI3 V*c)
@@ -194,7 +194,7 @@ Suparmi_2020_bixin_pbpk <- function() {
     v_rapidly_perfused <- fvol_rapidly_perfused * WT
     v_slowly_perfused <- fvol_slowly_perfused * WT
 
-    qc <- qcc * WT^e_wt_qc
+    qc <- qcc * WT^cov_wt_qc
     q_fat <- fq_fat * qc
     q_liver <- fq_liver * qc
     q_rapidly_perfused <- fq_rapidly_perfused * qc

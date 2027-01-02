@@ -259,9 +259,9 @@ switch terms), and V0 is not reported; 200 mm^3, the middle of the
 randomization range, is used.
 
 ```{r tsc}
-tsc_eq7 <- function(kgex, kg, vmax, kkmax, kc50, n, v0, psi = 20) {
+tsc_eq7 <- function(kgex, kg, vmax, kkmax, kc50, n, v0, pow_growth_switch = 20) {
   a <- kgex * (1 - v0 / vmax)
-  b <- kkmax * (1 + (kgex / kg * v0)^psi)^(1 / psi)
+  b <- kkmax * (1 + (kgex / kg * v0)^pow_growth_switch)^(1 / pow_growth_switch)
   (a * kc50^n / (b - a))^(1 / n)
 }
 tgi_par <- function(name) {

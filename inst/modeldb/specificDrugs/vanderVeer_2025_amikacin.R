@@ -80,11 +80,11 @@ vanderVeer_2025_amikacin <- function() {
     # Covariate effects (Table S5 equations:
     # CL = CLp x (bBW/median)^m x (1 + n x [PNA/median]);
     # V1 = Vp x (cBW/median)^p; V2 = V1).
-    e_wt_birth_cl <- 1.34
+    cov_wt_birth_cl <- 1.34
     label("Power exponent of birth weight on CL (unitless)") # Table S5: m = 1.34 (RSE 2.4%)
-    e_pna_cl <- 0.597
+    cov_pna_cl <- 0.597
     label("Linear coefficient of PNA / 5 days on CL (unitless)") # Table S5: n = 0.597 (RSE 7.8%)
-    e_wt_vc <- 0.903
+    cov_wt_vc <- 0.903
     label("Power exponent of current weight on V1 (unitless)") # Table S5: p = 0.903 (RSE 2.6%)
 
     # IIV: Table S5 reports omega^2 (the 'IIV on V1' entry 0.09 is the
@@ -104,9 +104,9 @@ vanderVeer_2025_amikacin <- function() {
     pna_days <- PNA * 30.4375
 
     cl <- exp(lcl + etalcl) *
-      (WT_BIRTH / 1.685)^e_wt_birth_cl *
-      (1 + e_pna_cl * (pna_days / 5))
-    vc <- exp(lvc + etalvc) * (WT / 1.700)^e_wt_vc
+      (WT_BIRTH / 1.685)^cov_wt_birth_cl *
+      (1 + cov_pna_cl * (pna_days / 5))
+    vc <- exp(lvc + etalvc) * (WT / 1.700)^cov_wt_vc
     vp <- vc
     q <- qclratio * cl
 

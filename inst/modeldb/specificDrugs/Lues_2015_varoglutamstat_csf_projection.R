@@ -71,6 +71,8 @@ Lues_2015_varoglutamstat_csf_projection <- function() {
     )
   )
 
+  paper_specific_compartments <- c("glutaminyl_cyclase_activity")
+
   ini({
     # Lues 2015 Table 2 footnote and Results 3.4, 'assumptions of model'.
     lkp_csf <- fixed(log(0.05))

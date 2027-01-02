@@ -98,22 +98,24 @@ Holford_1992_tacrine <- function() {
     notes = "Pooled analysis of two clinical trials of identical design conducted under Parke-Davis sponsorship (US trial 970-01 led by Davis / Thal and the Tacrine Collaborative Study group; French trial 970-04 led by Forette and the French Tacrine Study group). Outcome was ADAS-cog (cognitive subscale of Alzheimer's Disease Assessment Scale, 0-70). The model accommodates titration sequences (placebo / 40 / 80 mg/day in three orderings labeled tacseq114, tacseq214, tacseq314) and does not require all patients to complete all phases; the full tacalll4 analysis dataset pools all phases and protocols. Observation period up to 5 months per subject."
   )
 
+  paper_specific_parameters <- c("lt12eqa", "lt12eqp", "lt12elp", "lt12tolp")
+
   ini({
     # Disease-progression structural parameters
     # Source: Holford 1992 Table 2 'Full data set parameter estimates'
     # S0 (baseline ADAS-cog) = 28.7 units, SE 0.44
     # alpha (progression rate) = 6.17 units/year, SE 1.27
     lrbase     <- log(28.7);  label("Baseline ADAS-cog at study entry; 0-70 score (unitless)")  # Table 2, Disease class, S_o units
-    lalpha  <- log(6.17);  label("Disease-progression rate; ADAS-cog units/year (1/year)")        # Table 2, Disease class, a units/year
+    lslope_progression  <- log(6.17);  label("Disease-progression rate; ADAS-cog units/year (1/year)")        # Table 2, Disease class, a units/year
 
     # Tacrine pharmacodynamic structural parameter
     # beta_a = -2.99 units per 80 mg/day at IBW = 60 kg, SE 0.67
     # Stored as the absolute magnitude (the negative sign is applied in model()).
-    lbeta_a <- log(2.99);  label("Absolute tacrine potency at steady state on 80 mg/day at IBW 60 kg; ADAS-cog units, sign negative (unitless)")  # Table 2, Pharmacodynamic class, beta_a units/80 mg/day
+    lslope_tacrine <- log(2.99);  label("Absolute tacrine potency at steady state on 80 mg/day at IBW 60 kg; ADAS-cog units, sign negative (unitless)")  # Table 2, Pharmacodynamic class, beta_a units/80 mg/day
 
     # Placebo pharmacodynamic structural parameter
     # beta_p = -1.42 units, SE 0.20 (US cohort; France gets the multiplicative Fpp4 scaling)
-    lbeta_p <- log(1.42);  label("Absolute placebo potency at full effect; US cohort baseline; ADAS-cog units, sign negative (unitless)")  # Table 2, Pharmacodynamic class, beta_p units
+    lemax_placebo <- log(1.42);  label("Absolute placebo potency at full effect; US cohort baseline; ADAS-cog units, sign negative (unitless)")  # Table 2, Pharmacodynamic class, beta_p units
 
     # Effect-compartment time constants (typical-value only; no IIV reported in Table 2)
     # t1/2,eq,a = 20.9 days (tacrine effect compartment equilibration half-time), SE 6.0
@@ -127,14 +129,14 @@ Holford_1992_tacrine <- function() {
 
     # Protocol scale factors (France vs US reference)
     # Source: Holford 1992 Table 2 'Scale' class. Reported as multiplicative scalars
-    # F_x4; encoded here as fractional shifts e_region_france_<param> = F_x4 - 1.
-    # FS0_4         = 1.08, SE 0.03  -> e_region_france_s0     = 0.08
-    # F_betap_4     = 1.76, SE 0.25  -> e_region_france_betap  = 0.76
-    # F_t1/2,el,p,4 = 2.78, SE 1.09  -> e_region_france_t12elp = 1.78
+    # F_x4; encoded here as fractional shifts cov_region_france_<param> = F_x4 - 1.
+    # FS0_4         = 1.08, SE 0.03  -> cov_region_france_s0     = 0.08
+    # F_betap_4     = 1.76, SE 0.25  -> cov_region_france_betap  = 0.76
+    # F_t1/2,el,p,4 = 2.78, SE 1.09  -> cov_region_france_t12elp = 1.78
     # All three are estimated (have SEs), not fixed.
-    e_region_france_s0     <- 0.08; label("Fractional shift on baseline ADAS-cog S0 in France (REGION_FRANCE = 1) vs US reference (unitless)")        # Table 2, Scale class, FS0,4
-    e_region_france_betap  <- 0.76; label("Fractional shift on placebo potency beta_p in France vs US reference (unitless)")                            # Table 2, Scale class, F_beta-p,4
-    e_region_france_t12elp <- 1.78; label("Fractional shift on placebo elimination half-time t1/2,el,p in France vs US reference (unitless)")           # Table 2, Scale class, F_t1/2,el,p,4
+    cov_region_france_s0     <- 0.08; label("Fractional shift on baseline ADAS-cog S0 in France (REGION_FRANCE = 1) vs US reference (unitless)")        # Table 2, Scale class, FS0,4
+    cov_region_france_betap  <- 0.76; label("Fractional shift on placebo potency beta_p in France vs US reference (unitless)")                            # Table 2, Scale class, F_beta-p,4
+    cov_region_france_t12elp <- 1.78; label("Fractional shift on placebo elimination half-time t1/2,el,p in France vs US reference (unitless)")           # Table 2, Scale class, F_t1/2,el,p,4
 
     # Inter-individual variability
     # Source: Holford 1992 Table 2 'Population CV, %' column and Results text on correlations.
@@ -150,13 +152,13 @@ Holford_1992_tacrine <- function() {
     #   cov(S0,alpha)   = 0.37 * sqrt(0.1329 * 1.6727) = 0.1745
     #   cov(S0,beta_a)  = 0.31 * sqrt(0.1329 * 0.9507) = 0.1102
     #   cov(alpha,beta_a) = 0.52 * sqrt(1.6727 * 0.9507) = 0.6557
-    etalrbase + etalalpha + etalbeta_a ~ c(log(1 + 0.377^2),
+    etalrbase + etalslope_progression + etalslope_tacrine ~ c(log(1 + 0.377^2),
                                         0.37 * sqrt(log(1 + 0.377^2) * log(1 + 2.08^2)), log(1 + 2.08^2),
                                         0.31 * sqrt(log(1 + 0.377^2) * log(1 + 1.26^2)), 0.52 * sqrt(log(1 + 2.08^2) * log(1 + 1.26^2)), log(1 + 1.26^2))
 
     # Diagonal IIV on placebo potency
     #   beta_p CV 128%   -> omega^2 = log(1 + 1.28^2)  = 0.9702
-    etalbeta_p ~ 0.9702
+    etalemax_placebo ~ 0.9702
 
     # Residual error: proportional ("Error SD ADASC 3.14", SE 0.08).
     # The paper reports the residual SD on the ADAS-cog scale at typical observation;
@@ -173,12 +175,12 @@ Holford_1992_tacrine <- function() {
     # alpha needs conversion: 6.17 units/year / 365.25 days/year = 0.01689 units/day.
 
     # 1. Individual structural parameters with log-normal IIV and protocol scaling
-    S0_indiv     <- exp(lrbase     + etalrbase)     * (1 + e_region_france_s0     * REGION_FRANCE)
-    alpha_yr     <- exp(lalpha  + etalalpha)
+    S0_indiv     <- exp(lrbase     + etalrbase)     * (1 + cov_region_france_s0     * REGION_FRANCE)
+    alpha_yr     <- exp(lslope_progression  + etalslope_progression)
     alpha_day    <- alpha_yr / 365.25
-    beta_a_indiv <- -exp(lbeta_a + etalbeta_a)
-    beta_p_indiv <- -exp(lbeta_p + etalbeta_p) * (1 + e_region_france_betap  * REGION_FRANCE)
-    t12elp_indiv <- exp(lt12elp)              * (1 + e_region_france_t12elp * REGION_FRANCE)
+    beta_a_indiv <- -exp(lslope_tacrine + etalslope_tacrine)
+    beta_p_indiv <- -exp(lemax_placebo + etalemax_placebo) * (1 + cov_region_france_betap  * REGION_FRANCE)
+    t12elp_indiv <- exp(lt12elp)              * (1 + cov_region_france_t12elp * REGION_FRANCE)
 
     # 2. Effect-compartment rate constants (1/day; typical-value, no IIV)
     keqa  <- log(2) / exp(lt12eqa)

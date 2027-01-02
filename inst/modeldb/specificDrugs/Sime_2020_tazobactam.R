@@ -196,6 +196,8 @@ Sime_2020_tazobactam <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_depot_csf")
+
   ini({
     # STRUCTURAL PARAMETERS -- Table 2, 'Tazobactam' block, 'Mean' column.
     # Each mean is carried as the median of a log-normal marginal, following
@@ -216,7 +218,7 @@ Sime_2020_tazobactam <- function() {
     label("Fraction of each dose entering the CSF arm, Fcsf (unitless)") # Table 2 Fcsf mean 0.18 (SD 0.068, median 0.19)
     ltlag <- log(4.801)
     label("Lag time for penetration into CSF, Tlag_csf (h)") # Table 2 Tlag_csf mean 4.801 (SD 1.973, median 5.652)
-    lka <- log(0.846)
+    lk_depot_csf <- log(0.846)
     label("First-order penetration rate constant into CSF, Kp_csf (1/h)") # Table 2 Kp_csf mean 0.846 (SD 0.761, median 0.467)
     lkel_csf <- log(0.694)
     label("Elimination rate constant from CSF, Ke_csf (1/h)") # Table 2 Ke_csf mean 0.694 (SD 0.283, median 0.662)
@@ -231,7 +233,7 @@ Sime_2020_tazobactam <- function() {
     etalk21 ~ 0.925123 # Table 2 Kpc: CV 0.38/0.308 = 123.4%
     etalfdepot ~ 0.133408 # Table 2 Fcsf: CV 0.068/0.18 = 37.8%
     etaltlag ~ 0.15605 # Table 2 Tlag_csf: CV 1.973/4.801 = 41.1%
-    etalka ~ 0.592857 # Table 2 Kp_csf: CV 0.761/0.846 = 90.0%
+    etalk_depot_csf ~ 0.592857 # Table 2 Kp_csf: CV 0.761/0.846 = 90.0%
     etalkel_csf ~ 0.153824 # Table 2 Ke_csf: CV 0.283/0.694 = 40.8%
     etalv_csf ~ 0.089046 # Table 2 VCSF: CV 38.851/127.308 = 30.5%
 
@@ -262,7 +264,7 @@ Sime_2020_tazobactam <- function() {
     kpc <- exp(lk21 + etalk21)
     fcsf <- exp(lfdepot + etalfdepot)
     tlag <- exp(ltlag + etaltlag)
-    ka <- exp(lka + etalka)
+    k_depot_csf <- exp(lk_depot_csf + etalk_depot_csf)
     kel_csf <- exp(lkel_csf + etalkel_csf)
     v_csf <- exp(lv_csf + etalv_csf) * (WT / 74)
 
@@ -280,8 +282,8 @@ Sime_2020_tazobactam <- function() {
 
     # CSF arm: a second dose record of the same amount into depot; Fcsf and
     # Tlag_csf apply to it, and it reaches CSF by first-order penetration.
-    d/dt(depot) <- -ka * depot
-    d/dt(csf) <- ka * depot - kel_csf * csf
+    d/dt(depot) <- -k_depot_csf * depot
+    d/dt(csf) <- k_depot_csf * depot - kel_csf * csf
     f(depot) <- fcsf
     alag(depot) <- tlag
 

@@ -74,7 +74,7 @@ Kim_2021_lidocaine_rat <- function() {
   ini({
     lka <- log(5.92)
     label("First-order absorption rate constant of the direct path (1/h)") # Table 4 'Ka1' = 5.92 1/h (CV 12.97%)
-    lffo <- log(0.373)
+    lf_first_order <- log(0.373)
     label("Fraction of the dose absorbed by the direct first-order path (unitless)") # Table 4 'Fr' = 0.373 (CV 1.19%)
     lmtt <- log(0.64)
     label("Mean transit time of the transit-chain path (h)") # Table 4 'MTT' = 0.64 h (CV 11.35%)
@@ -123,7 +123,7 @@ Kim_2021_lidocaine_rat <- function() {
   })
   model({
     ka <- exp(lka)
-    ffo <- exp(lffo)
+    f_first_order <- exp(lf_first_order)
     mtt <- exp(lmtt)
     ntr <- exp(lntr)
     ka_depot2 <- exp(lka_depot2)
@@ -149,7 +149,7 @@ Kim_2021_lidocaine_rat <- function() {
     transit_in <- 0
     if (!is.na(tad_depot)) {
       if (tad_depot > 0) {
-        transit_in <- (1 - ffo) * podo(depot) *
+        transit_in <- (1 - f_first_order) * podo(depot) *
           exp(log(ktr) + ntr * log(ktr * tad_depot) - ktr * tad_depot - lgamma(ntr + 1))
       }
     }
@@ -159,7 +159,7 @@ Kim_2021_lidocaine_rat <- function() {
     mm_flux <- vmax * Cc / (km + Cc)
 
     d / dt(depot) <- -ka * depot
-    f(depot) <- ffo
+    f(depot) <- f_first_order
     d / dt(depot2) <- transit_in - ka_depot2 * depot2
     d / dt(central) <- ka * depot + ka_depot2 * depot2 - mm_flux -
       q / vc * central + q / vp * peripheral1

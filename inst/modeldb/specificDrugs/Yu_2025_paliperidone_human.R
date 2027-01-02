@@ -81,6 +81,46 @@ Yu_2025_paliperidone_human <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lvregion",
+    "rad_bin1",
+    "rad_bin2",
+    "rad_bin3",
+    "rad_bin4",
+    "rad_bin5",
+    "rad_bin6",
+    "rad_bin7",
+    "rad_bin8",
+    "rad_bin9",
+    "rad_bin10",
+    "rad_bin11",
+    "rad_bin12",
+    "rad_t1_bin1",
+    "rad_t1_bin2",
+    "rad_t1_bin3",
+    "rad_t1_bin4",
+    "rad_t1_bin5",
+    "rad_t1_bin6",
+    "rad_t1_bin7",
+    "rad_t1_bin8",
+    "rad_t1_bin9",
+    "rad_t1_bin10",
+    "rad_t1_bin11",
+    "rad_t1_bin12",
+    "rad_t2_bin1",
+    "rad_t2_bin2",
+    "rad_t2_bin3",
+    "rad_t2_bin4",
+    "rad_t2_bin5",
+    "rad_t2_bin6",
+    "rad_t2_bin7",
+    "rad_t2_bin8",
+    "rad_t2_bin9",
+    "rad_t2_bin10",
+    "rad_t2_bin11",
+    "rad_t2_bin12"
+  )
+
   ini({
     # ---- Disposition (Section 3.3, Table 4) ----
     # ke = CL / Vd = 4.95 L/h / 391 L from Samtani 2009 (Section 3.3).
@@ -93,10 +133,10 @@ Yu_2025_paliperidone_human <- function() {
     # Carried over from the dog model (Table 1, Section 3.1.1); the
     # diffusion coefficient is scaled by the muscle blood-flow ratio.
     lvregion <- fixed(log(0.5)); label("Injection-site fluid volume (mL)")  # Section 3.1.1 depot volume 0.5 mL
-    ldcoef <- fixed(log(9.78e-13)); label("Diffusion coefficient of paliperidone at the injection site (m^2/s)")  # Table 4 D; Section 3.3 (73/350) x 4.69e-12
-    lhdl <- fixed(log(3)); label("Diffusion-layer thickness (um)")  # Table 1 h = 3 um (dog value carried over)
-    rho <- fixed(1.2); label("Solid particle density (g/cm^3)")  # Table 1 rho
-    sol <- fixed(0.00704); label("Solubility of paliperidone at the injection site (mg/mL)")  # Table 1 Cs
+    ldiffusion_coefficient <- fixed(log(9.78e-13)); label("Diffusion coefficient of paliperidone at the injection site (m^2/s)")  # Table 4 D; Section 3.3 (73/350) x 4.69e-12
+    lthickness_diffusion_layer <- fixed(log(3)); label("Diffusion-layer thickness (um)")  # Table 1 h = 3 um (dog value carried over)
+    density_particle <- fixed(1.2); label("Solid particle density (g/cm^3)")  # Table 1 rho
+    csol <- fixed(0.00704); label("Solubility of paliperidone at the injection site (mg/mL)")  # Table 1 Cs
 
     # ---- Bioavailability by product (Table 6, dog) ----
     # Dog values carried over; the simulated human AUC0-t of T1 and T2 in
@@ -210,14 +250,14 @@ Yu_2025_paliperidone_human <- function() {
     vc <- exp(lvc)
     cl_injection_site <- exp(lcl_injection_site)
     vregion <- exp(lvregion)
-    hdl <- exp(lhdl)
+    thickness_diffusion_layer <- exp(lthickness_diffusion_layer)
 
     # Unit conversions to a um / mg / h frame: D from m^2/s to um^2/h,
     # density from g/cm^3 to mg/um^3, solubility and the local dissolved
     # concentration from mg/mL to mg/um^3.
-    dcoef_um <- exp(ldcoef) * 3.6e15
-    rho_um <- rho * 1e-9
-    sol_um <- sol * 1e-12
+    dcoef_um <- exp(ldiffusion_coefficient) * 3.6e15
+    rho_um <- density_particle * 1e-9
+    sol_um <- csol * 1e-12
     csite <- injsite / vregion
     csite_um <- csite * 1e-12
 
@@ -267,7 +307,7 @@ Yu_2025_paliperidone_human <- function() {
     npart1 <- m0_1 / (rho_um * 4 / 3 * pi * r0_1^3)
     rad1 <- r0_1 * xrem1^(1 / 3)
     rdiss1 <- 0
-    if (tinj > tlag1) rdiss1 <- npart1 * dcoef_um / hdl * 4 * pi * rad1 * (rad1 + hdl) * (sol_um - csite_um)
+    if (tinj > tlag1) rdiss1 <- npart1 * dcoef_um / thickness_diffusion_layer * 4 * pi * rad1 * (rad1 + thickness_diffusion_layer) * (sol_um - csite_um)
     m0_2 <- frac_bin2 * minj
     xrem2 <- 0
     if (m0_2 > 0) xrem2 <- (m0_2 - diss_bin2) / m0_2
@@ -275,7 +315,7 @@ Yu_2025_paliperidone_human <- function() {
     npart2 <- m0_2 / (rho_um * 4 / 3 * pi * r0_2^3)
     rad2 <- r0_2 * xrem2^(1 / 3)
     rdiss2 <- 0
-    if (tinj > tlag2) rdiss2 <- npart2 * dcoef_um / hdl * 4 * pi * rad2 * (rad2 + hdl) * (sol_um - csite_um)
+    if (tinj > tlag2) rdiss2 <- npart2 * dcoef_um / thickness_diffusion_layer * 4 * pi * rad2 * (rad2 + thickness_diffusion_layer) * (sol_um - csite_um)
     m0_3 <- frac_bin3 * minj
     xrem3 <- 0
     if (m0_3 > 0) xrem3 <- (m0_3 - diss_bin3) / m0_3
@@ -283,7 +323,7 @@ Yu_2025_paliperidone_human <- function() {
     npart3 <- m0_3 / (rho_um * 4 / 3 * pi * r0_3^3)
     rad3 <- r0_3 * xrem3^(1 / 3)
     rdiss3 <- 0
-    if (tinj > tlag3) rdiss3 <- npart3 * dcoef_um / hdl * 4 * pi * rad3 * (rad3 + hdl) * (sol_um - csite_um)
+    if (tinj > tlag3) rdiss3 <- npart3 * dcoef_um / thickness_diffusion_layer * 4 * pi * rad3 * (rad3 + thickness_diffusion_layer) * (sol_um - csite_um)
     m0_4 <- frac_bin4 * minj
     xrem4 <- 0
     if (m0_4 > 0) xrem4 <- (m0_4 - diss_bin4) / m0_4
@@ -291,7 +331,7 @@ Yu_2025_paliperidone_human <- function() {
     npart4 <- m0_4 / (rho_um * 4 / 3 * pi * r0_4^3)
     rad4 <- r0_4 * xrem4^(1 / 3)
     rdiss4 <- 0
-    if (tinj > tlag4) rdiss4 <- npart4 * dcoef_um / hdl * 4 * pi * rad4 * (rad4 + hdl) * (sol_um - csite_um)
+    if (tinj > tlag4) rdiss4 <- npart4 * dcoef_um / thickness_diffusion_layer * 4 * pi * rad4 * (rad4 + thickness_diffusion_layer) * (sol_um - csite_um)
     m0_5 <- frac_bin5 * minj
     xrem5 <- 0
     if (m0_5 > 0) xrem5 <- (m0_5 - diss_bin5) / m0_5
@@ -299,7 +339,7 @@ Yu_2025_paliperidone_human <- function() {
     npart5 <- m0_5 / (rho_um * 4 / 3 * pi * r0_5^3)
     rad5 <- r0_5 * xrem5^(1 / 3)
     rdiss5 <- 0
-    if (tinj > tlag5) rdiss5 <- npart5 * dcoef_um / hdl * 4 * pi * rad5 * (rad5 + hdl) * (sol_um - csite_um)
+    if (tinj > tlag5) rdiss5 <- npart5 * dcoef_um / thickness_diffusion_layer * 4 * pi * rad5 * (rad5 + thickness_diffusion_layer) * (sol_um - csite_um)
     m0_6 <- frac_bin6 * minj
     xrem6 <- 0
     if (m0_6 > 0) xrem6 <- (m0_6 - diss_bin6) / m0_6
@@ -307,7 +347,7 @@ Yu_2025_paliperidone_human <- function() {
     npart6 <- m0_6 / (rho_um * 4 / 3 * pi * r0_6^3)
     rad6 <- r0_6 * xrem6^(1 / 3)
     rdiss6 <- 0
-    if (tinj > tlag6) rdiss6 <- npart6 * dcoef_um / hdl * 4 * pi * rad6 * (rad6 + hdl) * (sol_um - csite_um)
+    if (tinj > tlag6) rdiss6 <- npart6 * dcoef_um / thickness_diffusion_layer * 4 * pi * rad6 * (rad6 + thickness_diffusion_layer) * (sol_um - csite_um)
     m0_7 <- frac_bin7 * minj
     xrem7 <- 0
     if (m0_7 > 0) xrem7 <- (m0_7 - diss_bin7) / m0_7
@@ -315,7 +355,7 @@ Yu_2025_paliperidone_human <- function() {
     npart7 <- m0_7 / (rho_um * 4 / 3 * pi * r0_7^3)
     rad7 <- r0_7 * xrem7^(1 / 3)
     rdiss7 <- 0
-    if (tinj > tlag7) rdiss7 <- npart7 * dcoef_um / hdl * 4 * pi * rad7 * (rad7 + hdl) * (sol_um - csite_um)
+    if (tinj > tlag7) rdiss7 <- npart7 * dcoef_um / thickness_diffusion_layer * 4 * pi * rad7 * (rad7 + thickness_diffusion_layer) * (sol_um - csite_um)
     m0_8 <- frac_bin8 * minj
     xrem8 <- 0
     if (m0_8 > 0) xrem8 <- (m0_8 - diss_bin8) / m0_8
@@ -323,7 +363,7 @@ Yu_2025_paliperidone_human <- function() {
     npart8 <- m0_8 / (rho_um * 4 / 3 * pi * r0_8^3)
     rad8 <- r0_8 * xrem8^(1 / 3)
     rdiss8 <- 0
-    if (tinj > tlag8) rdiss8 <- npart8 * dcoef_um / hdl * 4 * pi * rad8 * (rad8 + hdl) * (sol_um - csite_um)
+    if (tinj > tlag8) rdiss8 <- npart8 * dcoef_um / thickness_diffusion_layer * 4 * pi * rad8 * (rad8 + thickness_diffusion_layer) * (sol_um - csite_um)
     m0_9 <- frac_bin9 * minj
     xrem9 <- 0
     if (m0_9 > 0) xrem9 <- (m0_9 - diss_bin9) / m0_9
@@ -331,7 +371,7 @@ Yu_2025_paliperidone_human <- function() {
     npart9 <- m0_9 / (rho_um * 4 / 3 * pi * r0_9^3)
     rad9 <- r0_9 * xrem9^(1 / 3)
     rdiss9 <- 0
-    if (tinj > tlag9) rdiss9 <- npart9 * dcoef_um / hdl * 4 * pi * rad9 * (rad9 + hdl) * (sol_um - csite_um)
+    if (tinj > tlag9) rdiss9 <- npart9 * dcoef_um / thickness_diffusion_layer * 4 * pi * rad9 * (rad9 + thickness_diffusion_layer) * (sol_um - csite_um)
     m0_10 <- frac_bin10 * minj
     xrem10 <- 0
     if (m0_10 > 0) xrem10 <- (m0_10 - diss_bin10) / m0_10
@@ -339,7 +379,7 @@ Yu_2025_paliperidone_human <- function() {
     npart10 <- m0_10 / (rho_um * 4 / 3 * pi * r0_10^3)
     rad10 <- r0_10 * xrem10^(1 / 3)
     rdiss10 <- 0
-    if (tinj > tlag10) rdiss10 <- npart10 * dcoef_um / hdl * 4 * pi * rad10 * (rad10 + hdl) * (sol_um - csite_um)
+    if (tinj > tlag10) rdiss10 <- npart10 * dcoef_um / thickness_diffusion_layer * 4 * pi * rad10 * (rad10 + thickness_diffusion_layer) * (sol_um - csite_um)
     m0_11 <- frac_bin11 * minj
     xrem11 <- 0
     if (m0_11 > 0) xrem11 <- (m0_11 - diss_bin11) / m0_11
@@ -347,7 +387,7 @@ Yu_2025_paliperidone_human <- function() {
     npart11 <- m0_11 / (rho_um * 4 / 3 * pi * r0_11^3)
     rad11 <- r0_11 * xrem11^(1 / 3)
     rdiss11 <- 0
-    if (tinj > tlag11) rdiss11 <- npart11 * dcoef_um / hdl * 4 * pi * rad11 * (rad11 + hdl) * (sol_um - csite_um)
+    if (tinj > tlag11) rdiss11 <- npart11 * dcoef_um / thickness_diffusion_layer * 4 * pi * rad11 * (rad11 + thickness_diffusion_layer) * (sol_um - csite_um)
     m0_12 <- frac_bin12 * minj
     xrem12 <- 0
     if (m0_12 > 0) xrem12 <- (m0_12 - diss_bin12) / m0_12
@@ -355,7 +395,7 @@ Yu_2025_paliperidone_human <- function() {
     npart12 <- m0_12 / (rho_um * 4 / 3 * pi * r0_12^3)
     rad12 <- r0_12 * xrem12^(1 / 3)
     rdiss12 <- 0
-    if (tinj > tlag12) rdiss12 <- npart12 * dcoef_um / hdl * 4 * pi * rad12 * (rad12 + hdl) * (sol_um - csite_um)
+    if (tinj > tlag12) rdiss12 <- npart12 * dcoef_um / thickness_diffusion_layer * 4 * pi * rad12 * (rad12 + thickness_diffusion_layer) * (sol_um - csite_um)
 
     # Equation 1 (diffusion-layer dissolution of each bin), Equation 2
     # (injection-site dissolved drug) and Equation 3 (central compartment).

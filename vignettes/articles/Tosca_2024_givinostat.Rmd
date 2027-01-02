@@ -71,7 +71,7 @@ table collects them in one place.
 | `lq` (Q/F) | 33.3 L/h | Table S2.1 |
 | `lvp` (V3/F) | 491 L | Table S2.1 |
 | `ltlag` (ALAG) | 0.221 h | Table S2.1 |
-| `e_wt_cl` | 0.402 | Table S2.1 "Cov Weight" |
+| `cov_wt_cl` | 0.402 | Table S2.1 "Cov Weight" |
 | `etalka`, `etalcl`, `etalvc`, `etalvp` | 0.058, 0.083, 0.490, 0.070 | Table S2.1 |
 | `propSd` (PK) | sqrt(0.092) | Table S2.1 "Sigma" |
 | Friberg chains, `ktr = kprol = kcirc = 4 / MTT`, all states start at Circ0 | -- | Material S2, Model formulation; Material S3 `$DES` |
@@ -79,7 +79,7 @@ table collects them in one place.
 | `E_drug = Slope * conc_p` | -- | Methods; Material S2 |
 | `lmtt_plt`, `lmtt_wbc`, `lmtt_hct` | 297, 319, 610 h | Table 1 |
 | `lcirc0_plt`, `lcirc0_wbc`, `lcirc0_hct` | 670, 15 x 10^9/L; 46.1% (0.461) | Table 1 |
-| `lgamma_plt`, `lgamma_wbc`, `lgamma_hct` | 0.142, 0.097, 0.21 | Table 1 |
+| `lpow_feedback_plt`, `lpow_feedback_wbc`, `lpow_feedback_hct` | 0.142, 0.097, 0.21 | Table 1 |
 | `lslope_plt`, `lslope_wbc`, `lslope_hct` | 3.74, 1.94, 0.313 L/mg | Table 1 (unit printed "L/ng") |
 | PD variances and covariances | see model file | Table 1 |
 | `propSd_PLT`, `propSd_WBC`, `propSd_hct` | sqrt(0.088), sqrt(0.062), sqrt(0.004) | Table 1 |
@@ -87,7 +87,7 @@ table collects them in one place.
 | `lkout_phlebotomy` | -log(0.9) / 0.5 = 0.2107 1/h (fixed) | Methods: "lasting 30 min and with a total reduction of 10%" |
 | `prob_phlebotomy` (0 below 45%, logistic at or above) | -- | Equations 1 and 2 |
 | `logit_ref` (b0) | -29.957 | Results, Probabilistic model for phlebotomy events |
-| `e_hct_logit` (b1) | 0.601 per % | Results, Probabilistic model for phlebotomy events |
+| `cov_hct_logit` (b1) | 0.601 per % | Results, Probabilistic model for phlebotomy events |
 
 ```{r model}
 mod <- readModelDb("Tosca_2024_givinostat")
@@ -195,7 +195,7 @@ cl_typ <- exp(th[["lcl"]])
 pd_typ <- data.frame(
   lineage = c("PLT", "WBC", "HCT"),
   circ0 = exp(c(th[["lcirc0_plt"]], th[["lcirc0_wbc"]], th[["lcirc0_hct"]])),
-  gamma = exp(c(th[["lgamma_plt"]], th[["lgamma_wbc"]], th[["lgamma_hct"]])),
+  gamma = exp(c(th[["lpow_feedback_plt"]], th[["lpow_feedback_wbc"]], th[["lpow_feedback_hct"]])),
   slope = exp(c(th[["lslope_plt"]], th[["lslope_wbc"]], th[["lslope_hct"]])),
   target = c(400, 10, 0.45)
 ) |>

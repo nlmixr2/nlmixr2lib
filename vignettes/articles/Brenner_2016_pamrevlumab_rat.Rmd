@@ -70,18 +70,18 @@ Collected here for review.
 |---|---|---|
 | `lvc` (V) | 0.01512 L | Table I, CV 6.3% |
 | `cl_ctgf` (CLW) | 0.09243 L/h | Table I, CV 3.7% |
-| `vwt` (VWT) | 0.1160 L | Table I, CV 13.0% |
-| `clwt` (CLWT) | 1.380 L/h | Table I, CV 9.5% |
-| `cldw` (CLdW) | 10 L/h | Table I, FIXED |
-| `vnt` (VNT) | 0.04458 L | Table I, CV 11.5% |
-| `cldn` (CLdN) | 0.07998 L/h | Table I, CV 9.4% |
-| `kdw` (KDW) | 23.97 nM | Table I, CV 18.0% |
-| `kdn` (KDN) | 51.21 nM | Table I, CV 15.0% |
+| `vp_ctgf` (VWT) | 0.1160 L | Table I, CV 13.0% |
+| `cl_tissue_ctgf` (CLWT) | 1.380 L/h | Table I, CV 9.5% |
+| `q_ctgf` (CLdW) | 10 L/h | Table I, FIXED |
+| `vp_ctgfn` (VNT) | 0.04458 L | Table I, CV 11.5% |
+| `q_ctgfn` (CLdN) | 0.07998 L/h | Table I, CV 9.4% |
+| `kd_ctgf` (KDW) | 23.97 nM | Table I, CV 18.0% |
+| `kd_ctgfn` (KDN) | 51.21 nM | Table I, CV 15.0% |
 | `koffw`, `koffn` | 100 1/h | Table I, FIXED |
 | `bl_ctgf` (CW0) | 0.02591 nM | Table I, CV 15.6% |
 | `bl_ctgfn` (CN0) | 0.6572 nM | Table I, CV 10.6% |
-| `clab` (CLAb) | 0.0001321 L/h | Table I, CV 6.4% |
-| `vabt` (VAbT) | 0.01363 L | Table I, CV 12.5% |
+| `cl` (CLAb) | 0.0001321 L/h | Table I, CV 6.4% |
+| `vp` (VAbT) | 0.01363 L | Table I, CV 12.5% |
 | `cldab` (CLdAb) | 0.0005692 L/h | Table I, CV 27.7% |
 | `cldabw` (CLdAbW) | 10 L/h | Table I, FIXED |
 | `cln = cl_ctgf` | derived | Table I footnote a |
@@ -112,7 +112,7 @@ transcription of Eqs. 1-4) is right.
 p <- as.list(setNames(ui$theta, names(ui$theta)))
 vc <- exp(p$lvc)
 kw_paper <- 0.03382; kn_paper <- 0.06075
-kw_model <- p$bl_ctgf * (p$cl_ctgf + p$cldw * p$clwt / (p$cldw + p$clwt))  # Eq. (11)
+kw_model <- p$bl_ctgf * (p$cl_ctgf + p$q_ctgf * p$cl_tissue_ctgf / (p$q_ctgf + p$cl_tissue_ctgf))  # Eq. (11)
 kn_model <- p$cl_ctgf * p$bl_ctgfn                                         # Eq. (12), CLN = CLW
 c(kw_model = kw_model, kw_paper = kw_paper,
   kn_model = kn_model, kn_paper = kn_paper)
@@ -217,7 +217,7 @@ stopifnot(all(abs(balance$pct_recovered - 100) < 0.1))
 
 A model can reproduce a profile while silently ignoring the mechanism it was
 built to express. Re-solving with the complex's tissue elimination driven to
-zero (`clwt`, which also sets `clabwt` via Table I footnote d) must change the
+zero (`cl_tissue_ctgf`, which also sets `clabwt` via Table I footnote d) must change the
 antibody profile substantially at a low dose, where the paper says
 target-mediated clearance dominates.
 
@@ -225,7 +225,7 @@ target-mediated clearance dominates.
 ev_low <- rxode2::et(amt = 0.03 * wt_kg * nmol_per_mg_ab, cmt = "central", time = 0) |>
   rxode2::et(seq(0, 400, by = 1))
 s_on  <- as.data.frame(rxode2::rxSolve(mod, ev_low))
-s_off <- as.data.frame(rxode2::rxSolve(mod, ev_low, params = c(clwt = 1e-9)))
+s_off <- as.data.frame(rxode2::rxSolve(mod, ev_low, params = c(cl_tissue_ctgf = 1e-9)))
 
 rel_change <- max(abs(s_off$Cc - s_on$Cc) / pmax(s_on$Cc, 1e-12))
 rel_change

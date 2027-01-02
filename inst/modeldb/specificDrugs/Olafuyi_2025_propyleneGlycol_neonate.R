@@ -100,6 +100,8 @@ Olafuyi_2025_propyleneGlycol_neonate <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f_vmax_birth", "t50_vmax")
+
   ini({
     # ---------------------------------------------------------------------
     # Compound layer. Every value is a fixed model INPUT or a fixed quantity
@@ -139,7 +141,7 @@ Olafuyi_2025_propyleneGlycol_neonate <- function() {
     # with Fmax = 1, Fbirth = 0.18, Age50 = 0.9 years, n = 1.4. Fmax is 1 by
     # definition (maximal fraction of expression), so it is written as the
     # literal 1 in model() rather than carried as a parameter.
-    beta_vmax <- fixed(0.18); label("Fraction of adult ADH activity at birth (unitless)")  # Equation 1: Fbirth = 0.18 (Table 1: F_ADH activity,neonate = 18%)
+    f_vmax_birth <- fixed(0.18); label("Fraction of adult ADH activity at birth (unitless)")  # Equation 1: Fbirth = 0.18 (Table 1: F_ADH activity,neonate = 18%)
     t50_vmax  <- fixed(0.9);  label("Age at half-maximal ADH activity (year)")            # Equation 1: Age50 = 0.9
     lhill     <- fixed(log(1.4)); label("Hill exponent of the ADH ontogeny function (unitless)")  # Equation 1: n = 1.4
 
@@ -174,7 +176,7 @@ Olafuyi_2025_propyleneGlycol_neonate <- function() {
     #    (Fmax - Fbirth) is written as (1 - beta_vmax). At AGE = 0 this returns
     #    beta_vmax = 0.18 exactly, matching Table 1.
     hill        <- exp(lhill)
-    matur_vmax  <- beta_vmax + (1 - beta_vmax) * AGE^hill / (t50_vmax^hill + AGE^hill)
+    matur_vmax  <- f_vmax_birth + (1 - f_vmax_birth) * AGE^hill / (t50_vmax^hill + AGE^hill)
 
     # 2. Individual parameters. vc is L (Vss per kg x body weight); vmax is
     #    mg/h; km and Cc are mg/L; cl_renal is L/h.

@@ -28,7 +28,7 @@ Duffull_2025_mab_tmdd_simplified <- function() {
       specimen = "plasma",
       verified = FALSE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "target receptor, free plus antibody-bound",
       units = "nmol",
       specimen = "plasma",
@@ -104,7 +104,7 @@ Duffull_2025_mab_tmdd_simplified <- function() {
     # so that no variance is invented. See the vignette's "Assumptions
     # and deviations" section.
     propSd               <- fixed(0); label("Proportional residual error on free antibody Cc; ZERO - not reported in source (fraction)")             # Duffull 2025: no residual-error model reported for case example 1
-    propSd_Ctotal_target <- fixed(0); label("Proportional residual error on total target Ctotal_target; ZERO - not reported in source (fraction)")  # Duffull 2025: no residual-error model reported for case example 1
+    propSd_Ctarget_total <- fixed(0); label("Proportional residual error on total target Ctotal_target; ZERO - not reported in source (fraction)")  # Duffull 2025: no residual-error model reported for case example 1
   })
 
   model({
@@ -135,7 +135,7 @@ Duffull_2025_mab_tmdd_simplified <- function() {
     # of the antibody amount -- a constant-rate sink whose size is set by
     # the target only. That is what makes this form valid only while the
     # target is saturated (see the description and the vignette).
-    d/dt(central) <- -(ke + k12) * central + k21 * peripheral1 - kint * total_target
+    d/dt(central) <- -(ke + k12) * central + k21 * peripheral1 - kint * target_total
 
     # Equation 2 (unchanged from the full model): dLT/dt = k12 LC - k21 LT
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
@@ -144,7 +144,7 @@ Duffull_2025_mab_tmdd_simplified <- function() {
     # Applying the same saturation limit to Equation 3 cancels kdeg
     # exactly:
     #   -(kint - kdeg) Rtot - kdeg Rtot + ksyn Vc = -kint Rtot + ksyn Vc
-    d/dt(total_target) <- -kint * total_target + ksyn * vc
+    d/dt(target_total) <- -kint * target_total + ksyn * vc
 
     # Initial conditions (Duffull 2025, stated with Equations 4-5):
     #   LC(t = 0) = 0, LT(t = 0) = 0, Rtot(t = 0) = ksyn VC / kdeg
@@ -155,7 +155,7 @@ Duffull_2025_mab_tmdd_simplified <- function() {
     # should: the target is saturated with antibody from the first
     # instant and is cleared by internalisation rather than by
     # degradation.
-    total_target(0) <- ksyn * vc / kdeg
+    target_total(0) <- ksyn * vc / kdeg
 
     # ----- Observations -----
     # Both source outputs are concentrations: "free drug concentrations"
@@ -163,9 +163,9 @@ Duffull_2025_mab_tmdd_simplified <- function() {
     # drug-target complex)" (Duffull 2025 Section 2.1.1). Dividing the
     # nmol amounts by Vc (L) gives nmol/L.
     Cc            <- central      / vc
-    Ctotal_target <- total_target / vc
+    Ctarget_total <- target_total / vc
 
     Cc            ~ prop(propSd)
-    Ctotal_target ~ prop(propSd_Ctotal_target)
+    Ctarget_total ~ prop(propSd_Ctarget_total)
   })
 }

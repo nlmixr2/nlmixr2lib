@@ -119,8 +119,8 @@ The remaining `ini()` values are the same for every VP:
 
 | Parameter | Value | Source |
 |---|---|---|
-| `sigma_crh`, `sigma_acth`, `sigma_cor` | 2 | Supplementary Table 1, F(W, 2) |
-| `sigma_gr` | 5 | Supplementary Table 1, F(W_GR, 5) |
+| `slope_crh`, `slope_acth`, `slope_cor` | 2 | Supplementary Table 1, F(W, 2) |
+| `slope_gr` | 5 | Supplementary Table 1, F(W_GR, 5) |
 | `stress0` | 0.1 | Methods; Supplementary Table 1, Stress(0) = 0.1 |
 | `kstress` | 0.6 | Methods; Supplementary Table 1, kStr = +/-0.6 |
 | `t_stress_on`, `t_stress_peak` | 10, 15 | Methods; Supplementary Table 1 |

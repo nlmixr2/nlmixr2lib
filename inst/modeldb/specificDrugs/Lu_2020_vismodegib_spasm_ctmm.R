@@ -30,7 +30,7 @@ Lu_2020_vismodegib_spasm_ctmm <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "umol/L")
 
   paper_specific_parameters <- c(
-    "llambda10",
+    "lk_muscle_spasm_g1_g0",
     "lslp01_ae",
     "lslp02_ae",
     "lslp10_ae",
@@ -118,6 +118,8 @@ Lu_2020_vismodegib_spasm_ctmm <- function() {
     notes = "Muscle-spasm incidence 72-79% across cohorts; 2 of 74 patients discontinued for muscle spasm (Methods, Clinical study design). PK covariates were each patient's age and weight with AAG fixed at the typical 30 uM."
   )
 
+  paper_specific_compartments <- c("s_muscle_spasm_g0", "s_muscle_spasm_g1", "s_muscle_spasm_g23", "muscle_spasm_grade")
+
   ini({
     # PK layer: Lu 2015 population PK at typical values, all FIXED in the
     # Lu 2020 control stream (Model S1 $THETA 1-10, identical in the PO, DTMM
@@ -126,12 +128,12 @@ Lu_2020_vismodegib_spasm_ctmm <- function() {
     lcl <- fixed(7.19); label("Log apparent clearance of unbound vismodegib at AGE = 60 y (L/day)") # Model S1 THETA(1) LN(CL/F) = 7.19 FIXED
     lvc <- fixed(4.06); label("Log apparent central volume at WT = 75 kg (L)") # Model S1 THETA(2) LN(V/F) = 4.06 FIXED
     lkd_aag <- fixed(-2.88); label("Log dissociation constant of vismodegib-AAG binding (uM)") # Model S1 THETA(3) LN(KDAAG) = -2.88 FIXED
-    e_healthy_ka <- fixed(0.671); label("Additive effect of healthy-volunteer status on log ka (unitless)") # Model S1 THETA(5) population on Ka = 0.671 FIXED
-    e_form_phaseI_f <- fixed(-1.06); label("Log relative bioavailability of the Phase I capsule in patients (unitless)") # Model S1 THETA(6) LN(F1) = -1.06 FIXED
-    e_healthy_f <- fixed(0.881); label("Additive effect of healthy-volunteer status on log F of the Phase I capsule (unitless)") # Model S1 THETA(7) population on F = 0.881 FIXED
-    e_form_phaseI_ka <- fixed(-0.602); label("Additive effect of the Phase I capsule on log ka (unitless)") # Model S1 THETA(8) formulation on Ka = -0.602 FIXED
-    e_age_cl <- fixed(-0.527); label("Power exponent of AGE on unbound clearance; reference 60 y (unitless)") # Model S1 THETA(9) age on CL = -0.527 FIXED
-    e_wt_vc <- fixed(0.66); label("Power exponent of WT on central volume; reference 75 kg (unitless)") # Model S1 THETA(10) weight on V = 0.66 FIXED
+    cov_healthy_ka <- fixed(0.671); label("Additive effect of healthy-volunteer status on log ka (unitless)") # Model S1 THETA(5) population on Ka = 0.671 FIXED
+    cov_form_phaseI_f <- fixed(-1.06); label("Log relative bioavailability of the Phase I capsule in patients (unitless)") # Model S1 THETA(6) LN(F1) = -1.06 FIXED
+    cov_healthy_f <- fixed(0.881); label("Additive effect of healthy-volunteer status on log F of the Phase I capsule (unitless)") # Model S1 THETA(7) population on F = 0.881 FIXED
+    cov_form_phaseI_ka <- fixed(-0.602); label("Additive effect of the Phase I capsule on log ka (unitless)") # Model S1 THETA(8) formulation on Ka = -0.602 FIXED
+    cov_age_cl <- fixed(-0.527); label("Power exponent of AGE on unbound clearance; reference 60 y (unitless)") # Model S1 THETA(9) age on CL = -0.527 FIXED
+    cov_wt_vc <- fixed(0.66); label("Power exponent of WT on central volume; reference 75 kg (unitless)") # Model S1 THETA(10) weight on V = 0.66 FIXED
 
     # Muscle-spasm CTMM, weekly-spaced data set (Table 1 'CTMM' rows;
     # Table S1c 'Weekly' column). Slopes and the baseline recovery rate were
@@ -140,7 +142,7 @@ Lu_2020_vismodegib_spasm_ctmm <- function() {
     lslp10_ae <- log(32.14); label("Slope of unbound vismodegib reducing the grade 1 -> 0 recovery rate (1/uM)") # Table 1 CTMM Slope10 = 32.14 (Model S1 THETA(13) final 3.47)
     lslp02_ae <- log(0.014); label("Slope of unbound vismodegib on the grade 0 -> 2/3 transition rate (1/(day*uM))") # Table 1 CTMM Slope02 = 0.014 (Model S1 THETA(14) final -4.28)
     lslp20_ae <- log(8.94); label("Slope of unbound vismodegib reducing the grade 2/3 -> 0 recovery rate (1/uM)") # Table 1 CTMM Slope20 = 8.94 (Model S1 THETA(15) final 2.19)
-    llambda10 <- log(0.115); label("Baseline grade 1 -> 0 recovery rate constant without drug, K10 (1/day)") # Table 1 CTMM K10 = 0.115 /day (Model S1 THETA(16) final -2.16)
+    lk_muscle_spasm_g1_g0 <- log(0.115); label("Baseline grade 1 -> 0 recovery rate constant without drug, K10 (1/day)") # Table 1 CTMM K10 = 0.115 /day (Model S1 THETA(16) final -2.16)
 
     # IIV: Table 1 'CV%' values are SDs of eta (sqrt(omega)*100), so
     # omega = (CV/100)^2. Model S1 estimates two OMEGA BLOCK(2)s,
@@ -158,21 +160,21 @@ Lu_2020_vismodegib_spasm_ctmm <- function() {
 
     # Individual PK parameters (Model S1 $PK). The 0 / 1 indicators reproduce
     # 'HV' (= DIS_HEALTHY) and 'FM' (= FORM_VISMO_PHASEI).
-    ka <- exp(lka + e_healthy_ka * DIS_HEALTHY + e_form_phaseI_ka * FORM_VISMO_PHASEI)
-    cl_unbound <- exp(lcl + e_age_cl * log(AGE / 60))
-    vc <- exp(lvc + e_wt_vc * log(WT / 75))
+    ka <- exp(lka + cov_healthy_ka * DIS_HEALTHY + cov_form_phaseI_ka * FORM_VISMO_PHASEI)
+    cl_unbound <- exp(lcl + cov_age_cl * log(AGE / 60))
+    vc <- exp(lvc + cov_wt_vc * log(WT / 75))
     kdAAG <- exp(lkd_aag)
-    F_rel <- exp(FORM_VISMO_PHASEI * (e_form_phaseI_f + e_healthy_f * DIS_HEALTHY))
+    F_rel <- exp(FORM_VISMO_PHASEI * (cov_form_phaseI_f + cov_healthy_f * DIS_HEALTHY))
 
     # Total plasma concentration (uM) from the total amount in mg, and the
     # unbound concentration from the fast-equilibrium binding quadratic
     # (Model S1 'CTOT', 'T1', 'U449').
     Cc <- central * 1000 / mw_vismo / vc
     bind_b <- AAG - Cc + kdAAG
-    Cu <- (-bind_b + sqrt(bind_b * bind_b + 4 * Cc * kdAAG)) / 2
+    Cc_unbound <- (-bind_b + sqrt(bind_b * bind_b + 4 * Cc * kdAAG)) / 2
 
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl_unbound * Cu * mw_vismo / 1000
+    d/dt(central) <- ka * depot - cl_unbound * Cc_unbound * mw_vismo / 1000
     f(depot) <- F_rel
 
     # Individual transition parameters (Model S1 $PK). The fixed relations
@@ -183,26 +185,26 @@ Lu_2020_vismodegib_spasm_ctmm <- function() {
     slp02 <- exp(lslp02_ae + etalslp02_ae)
     slp20 <- exp(lslp20_ae + etalslp20_ae)
     slp12 <- 0.1 * exp(lslp01_ae)
-    lambda10_base <- exp(llambda10)
+    lambda10_base <- exp(lk_muscle_spasm_g1_g0)
     lambda20_base <- lambda10_base
     lambda21 <- 0.01 * lambda10_base
 
     # Transition rate constants (Eqs. 11-13; Model S1 $DES). The drug driver
     # is the unbound plasma concentration (no biophase in the final CTMM).
     # Recovery rates are floored at zero ('IF (KT10.LT.0) KT10=0').
-    lambda01 <- slp01 * Cu
-    lambda02 <- slp02 * Cu
-    lambda12 <- slp12 * Cu
-    lambda10 <- lambda10_base * (1 - slp10 * Cu)
-    if (lambda10 < 0) lambda10 <- 0
-    lambda20 <- lambda20_base * (1 - slp20 * Cu)
+    lambda01 <- slp01 * Cc_unbound
+    lambda02 <- slp02 * Cc_unbound
+    lambda12 <- slp12 * Cc_unbound
+    k_muscle_spasm_g1_g0 <- lambda10_base * (1 - slp10 * Cc_unbound)
+    if (k_muscle_spasm_g1_g0 < 0) k_muscle_spasm_g1_g0 <- 0
+    lambda20 <- lambda20_base * (1 - slp20 * Cc_unbound)
     if (lambda20 < 0) lambda20 <- 0
 
     # Occupancy probabilities of grade 0, 1 and 2/3 (Eqs. 8-10). Every
     # subject starts free of muscle spasm.
     s_muscle_spasm_g0(0) <- 1
-    d/dt(s_muscle_spasm_g0) <- lambda10 * s_muscle_spasm_g1 + lambda20 * s_muscle_spasm_g23 - (lambda01 + lambda02) * s_muscle_spasm_g0
-    d/dt(s_muscle_spasm_g1) <- lambda01 * s_muscle_spasm_g0 + lambda21 * s_muscle_spasm_g23 - (lambda10 + lambda12) * s_muscle_spasm_g1
+    d/dt(s_muscle_spasm_g0) <- k_muscle_spasm_g1_g0 * s_muscle_spasm_g1 + lambda20 * s_muscle_spasm_g23 - (lambda01 + lambda02) * s_muscle_spasm_g0
+    d/dt(s_muscle_spasm_g1) <- lambda01 * s_muscle_spasm_g0 + lambda21 * s_muscle_spasm_g23 - (k_muscle_spasm_g1_g0 + lambda12) * s_muscle_spasm_g1
     d/dt(s_muscle_spasm_g23) <- lambda02 * s_muscle_spasm_g0 + lambda12 * s_muscle_spasm_g1 - (lambda20 + lambda21) * s_muscle_spasm_g23
 
     # Ordinal output: rxode2 categories 1-3 = muscle spasm grade 0, 1 and

@@ -64,7 +64,7 @@ str(mod$meta$population)
 | Model element | Value | Source |
 |---|---|---|
 | `lcl` (GH CL intercept at 70 kg) | 26.5 L/h | Table 2 'CLGH-intercept' |
-| `e_wt_cl` (CL slope on WT - 70) | 0.185 L/h/kg | Table 2 'CLGH-slope'; footnote gives CL = intercept + slope * (WT - 70) |
+| `cov_wt_cl` (CL slope on WT - 70) | 0.185 L/h/kg | Table 2 'CLGH-slope'; footnote gives CL = intercept + slope * (WT - 70) |
 | `lvp` (fast SAC volume) | 1.17 L | Table 2 'VSAC-Fast' |
 | `lq` (fast SAC flow; also GHRH plasma-ECF flow) | 10 000 L/h, fixed | Table 2 'QSAC-Fast'; Supporting Information 1 uses QSAC for both |
 | `lvp2` (slow SAC volume) | 2.29 L | Table 2 'VSAC-Slow' |

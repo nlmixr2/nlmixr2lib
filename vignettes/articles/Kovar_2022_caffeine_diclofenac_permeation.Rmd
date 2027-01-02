@@ -1,0 +1,280 @@
+---
+title: "Caffeine + diclofenac 16HBE lung permeation, static and fluidic (Kovar 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Caffeine + diclofenac 16HBE lung permeation, static and fluidic (Kovar 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Kovar et al. (2022) developed in vitro--in silico models describing the
+permeation of two probe substances -- caffeine (hydrophilic, uncharged,
+logP ~ -0.2) and diclofenac (lipophilic, mainly charged, logP ~ 4) -- across a
+16HBE human bronchial epithelial cell barrier, in two experimental systems:
+
+* a **static** Transwell culture insert (apical and basolateral culture-medium
+  compartments separated by a porous membrane carrying the cells), and
+* a **fluidic** MultiCompartmental Bioreactor (MCmB QuasiVivo QV600) with
+  continuously pumped apical and basolateral circuits.
+
+Each system was run both as a **control** (porous membrane only, no cells) and
+as a **cell** experiment (16HBE monolayer). The paper contributes four packaged
+models -- one structural model per (compound x system):
+
+```{r model-meta}
+cs <- readModelDb("Kovar_2022_caffeine_static_invitro")
+ds <- readModelDb("Kovar_2022_diclofenac_static_invitro")
+cf <- readModelDb("Kovar_2022_caffeine_fluidic_invitro")
+df <- readModelDb("Kovar_2022_diclofenac_fluidic_invitro")
+```
+
+* `Kovar_2022_caffeine_static_invitro` -- two-compartment bidirectional
+  single-barrier model (Equations 1-2).
+* `Kovar_2022_diclofenac_static_invitro` -- same structure, diclofenac.
+* `Kovar_2022_caffeine_fluidic_invitro` -- twelve-compartment fluidic-circuit
+  model (Equations 3-5, Figure 8).
+* `Kovar_2022_diclofenac_fluidic_invitro` -- same structure, diclofenac.
+
+Each file ships the **cell-barrier (16HBE)** estimate as its default; the
+drug-free **control** scenario is reproduced below by overriding the apparent
+permeability (and, where relevant, the residual error). All volumes, the
+membrane area and the flow rate are fixed to experimentally determined values;
+only the apparent permeabilities (static) and the fluidic adaptation factor were
+estimated.
+
+* Citation: `r rxode2::rxode(cs)$reference`
+* Article: <https://doi.org/10.3390/ph15020250> (open access, CC BY 4.0)
+
+# Population
+
+These are **in vitro** experiments, not a subject cohort. The barrier is the
+16HBE human bronchial epithelial cell line (4.3e4 cells seeded per insert,
+0.4 um pore, 0.6 cm2 growth area, cultured 5 days), qualified by transepithelial
+electrical resistance (TEER 671 +/- 46 Ohm*cm2) and a non-significant difference
+in viability between static and fluidic conditions. A single dose of 100 uM
+caffeine or diclofenac was applied to the apical side; apical and basolateral
+medium were sampled at 15 min, 1.25 h, 2 h, 22 h, 24 h, 46 h, 48 h and 72 h and
+quantified by HPLC (mean of n = 3-5 replicate experiments). The models are
+deterministic (no between-subject variability); they expose their provenance
+through `population` metadata, e.g. `readModelDb("Kovar_2022_caffeine_static_invitro")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(apical)`, `d/dt(basolateral)` | n/a | Equations 1-2 (static) |
+| area (A) | 0.6 cm2 | Methods 4.9 |
+| v1 (apical), v2 (basolateral) | 0.4 mL, 0.6 mL | Methods 4.9 |
+| static dose | 40 nmol (-> 100 uM in 0.4 mL) | Methods 4.9 |
+| `papp_caffeine` static, cell | 2.62e-3 cm/min | Table 1 (RSE 0.7%) |
+| `papp_diclofenac` static, cell | 1.38e-3 cm/min | Table 1 (RSE 0.9%) |
+| `papp_caffeine` static, control | 3.27e-3 cm/min | Table 1 (RSE 0.1%) |
+| `papp_diclofenac` static, control | 2.51e-3 cm/min | Table 1 (RSE 0%) |
+| cell residual `addSd`/`propSd` | sqrt(2.38), sqrt(0.00596) | Table 1 (cell) |
+| control residual `addSd`/`propSd` | sqrt(21.4), 0 (fixed) | Table 1 (control) |
+| `d/dt(c1..c12)` | n/a | Equations 3-5, Figure 8 (fluidic) |
+| fluidic volumes v1..v12 | 1.5, 0.53, 0.53, 11.62, 0.82, 2, 0.44, 2.5, 0.49, 0.53, 8.49, 0.55 mL | Methods 4.10 |
+| flow Q | 200 uL/min | Methods 4.10 |
+| fluidic dose | 1.5 umol into apical reservoir (C4) | Methods 4.10 |
+| `papp_caffeine` fluidic, cell (P16) | 8.92e-4 cm/min = 0.34 x 2.62e-3 | Results 2.2 / Discussion |
+| `papp_diclofenac` fluidic, cell (P16) | 2.35e-4 cm/min = 0.17 x 1.38e-3 | Results 2.2 / Discussion |
+| combined error model (Eq 6) | Y = c*(1+eps_p) + eps_a | Methods 4.11 |
+
+# Simulation helpers
+
+The models have two residual endpoints (apical concentration `Cc` and
+basolateral concentration `Cc_basolateral`), so observation rows carry an
+explicit `cmt` (a real ODE state) and `dvid`, and `useLinCmt = FALSE` keeps the
+endpoint mapping intact. `rxSolve()` returns both concentration columns plus all
+state amounts regardless of which compartment the observation row names.
+
+```{r helpers}
+solve_perm <- function(mod, dose_amt, dose_cmt, obs_cmt, times, overrides = NULL) {
+  ui <- rxode2::rxode(mod)
+  if (!is.null(overrides)) ui <- do.call(rxode2::ini, c(list(ui), overrides))
+  ev <- rbind(
+    data.frame(id = 1L, time = 0, amt = dose_amt, cmt = dose_cmt, evid = 1L, dvid = NA_integer_),
+    data.frame(id = 1L, time = times, amt = NA_real_, cmt = obs_cmt, evid = 0L, dvid = 1L)
+  )
+  rxode2::rxSolve(ui, ev, useLinCmt = FALSE, returnType = "data.frame")
+}
+
+tidy_conc <- function(s, scenario, drug) {
+  dplyr::bind_rows(
+    data.frame(time = s$time, conc = s$Cc, side = "apical"),
+    data.frame(time = s$time, conc = s$Cc_basolateral, side = "basolateral")
+  ) |>
+    dplyr::filter(time > 0) |>
+    dplyr::mutate(scenario = scenario, drug = drug)
+}
+```
+
+# Static system
+
+A 40 nmol dose into the 0.4 mL apical compartment gives the applied 100 uM. The
+apical concentration declines and the basolateral rises until the two
+equilibrate; because the total medium volume is 0.4 + 0.6 = 1.0 mL and no drug
+is eliminated, equilibrium sits at 40 nmol / 1.0 mL = 40 uM for both sides
+(matching the paper's observed ~40 uM plateau).
+
+```{r static-sim}
+ts <- seq(0, 72, by = 0.25)
+static_long <- dplyr::bind_rows(
+  tidy_conc(solve_perm(cs, 40, "apical", "apical", ts,
+                       overrides = list(papp_caffeine = 3.27e-3)), "control", "caffeine"),
+  tidy_conc(solve_perm(cs, 40, "apical", "apical", ts), "cell", "caffeine"),
+  tidy_conc(solve_perm(ds, 40, "apical", "apical", ts,
+                       overrides = list(papp_diclofenac = 2.51e-3)), "control", "diclofenac"),
+  tidy_conc(solve_perm(ds, 40, "apical", "apical", ts), "cell", "diclofenac")
+)
+```
+
+```{r static-fig}
+# Replicates Figures 1 (control) and 2 (cell) of Kovar 2022: static apical
+# (darker) and basolateral (lighter) caffeine (a) and diclofenac (b) profiles.
+ggplot(static_long, aes(time, conc, colour = side, linetype = scenario)) +
+  geom_line() +
+  facet_wrap(~drug) +
+  labs(x = "Time (h)", y = "Concentration (uM)",
+       title = "Static Transwell permeation (Kovar 2022 Fig 1-2)") +
+  theme_bw()
+```
+
+# Fluidic system
+
+A 1.5 umol dose enters the apical reservoir (C4). Drug is pumped around the
+apical circuit, reaching the apical sampling port (C2, reported as `Cc`) within
+~40 min, then slowly transfers across the barrier into the basolateral circuit
+(reported at port C9). The control scenario uses the static control
+permeabilities directly; the cell scenario uses the adapted P16 (static cell
+permeability x the estimated factor F).
+
+```{r fluidic-sim}
+tf <- seq(0, 72, by = 1 / 60)
+fluidic_long <- dplyr::bind_rows(
+  tidy_conc(solve_perm(cf, 1500, "apical_reservoir", "apical_port", tf,
+                       overrides = list(papp_caffeine = 3.27e-3)), "control", "caffeine"),
+  tidy_conc(solve_perm(cf, 1500, "apical_reservoir", "apical_port", tf), "cell", "caffeine"),
+  tidy_conc(solve_perm(df, 1500, "apical_reservoir", "apical_port", tf,
+                       overrides = list(papp_diclofenac = 2.51e-3)), "control", "diclofenac"),
+  tidy_conc(solve_perm(df, 1500, "apical_reservoir", "apical_port", tf), "cell", "diclofenac")
+)
+```
+
+```{r fluidic-fig}
+# Replicates Figures 3 (control) and 4c,d (cell, adjusted permeability) of
+# Kovar 2022: fluidic apical (port C2) and basolateral (port C9) profiles.
+ggplot(fluidic_long, aes(time, conc, colour = side, linetype = scenario)) +
+  geom_line() +
+  facet_wrap(~drug) +
+  labs(x = "Time (h)", y = "Concentration (uM)",
+       title = "Fluidic MCmB permeation (Kovar 2022 Fig 3-4)") +
+  theme_bw()
+```
+
+```{r fluidic-zoom}
+# Replicates Figure 6: the first 2.5 h, where the apical port concentration
+# rises to its Cmax (~99.5 uM at ~40 min for caffeine) as the apical circuit
+# equilibrates after dosing into the reservoir.
+ggplot(dplyr::filter(fluidic_long, time <= 2.5, side == "apical"),
+       aes(time, conc, colour = drug, linetype = scenario)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Apical port concentration (uM)",
+       title = "Fluidic apical equilibration, first 2.5 h (Kovar 2022 Fig 6)") +
+  theme_bw()
+```
+
+# Validation checks
+
+Because the models are deterministic closed-system mass-transfer models with no
+absorption or elimination, non-compartmental analysis (Cmax/AUC/half-life of a
+PK profile) is not the appropriate validation; instead we check conservation of
+mass, the equilibrium plateau, and the published fluidic landmark.
+
+```{r checks}
+# 1. Static mass balance: apical + basolateral amount is conserved at the 40 nmol
+#    dose for all times.
+s_mass <- solve_perm(cs, 40, "apical", "apical", ts)
+tot_static <- s_mass$apical + s_mass$basolateral
+stopifnot(all(abs(tot_static - 40) < 1e-6))
+
+# 2. Static equilibrium plateau at 40 uM (= 40 nmol / 1.0 mL) for both sides.
+stopifnot(
+  abs(tail(s_mass$Cc, 1) - 40) < 0.1,
+  abs(tail(s_mass$Cc_basolateral, 1) - 40) < 0.1
+)
+
+# 3. Fluidic caffeine (cell) apical-port Cmax ~99.5 uM at ~40 min (paper Discussion).
+s_cf <- solve_perm(cf, 1500, "apical_reservoir", "apical_port", tf)
+imax <- which.max(s_cf$Cc)
+cmax_fluidic <- s_cf$Cc[imax]
+tmax_fluidic_min <- s_cf$time[imax] * 60
+stopifnot(
+  cmax_fluidic > 95, cmax_fluidic < 102,
+  tmax_fluidic_min > 35, tmax_fluidic_min < 48
+)
+
+# 4. Fluidic mass balance: all 12 compartment amounts sum to the 1.5 umol dose.
+amt_cols <- c("lung_apical", "apical_port", "apical_tube1", "apical_reservoir",
+              "apical_tube2", "lung_basolateral", "baso_tube1", "second_chamber",
+              "baso_port", "baso_tube2", "baso_reservoir", "baso_tube3")
+tot_fluidic <- rowSums(s_cf[, amt_cols])
+stopifnot(all(abs(tot_fluidic - 1500) < 1e-3))
+
+data.frame(
+  check = c("static mass (nmol)", "static apical plateau (uM)",
+            "static baso plateau (uM)", "fluidic caffeine Cmax (uM)",
+            "fluidic caffeine tmax (min)", "fluidic mass (nmol)"),
+  value = round(c(max(tot_static), tail(s_mass$Cc, 1), tail(s_mass$Cc_basolateral, 1),
+                  cmax_fluidic, tmax_fluidic_min, max(tot_fluidic)), 2),
+  expected = c("40", "~40", "~40", "~99.5", "~40", "1500")
+)
+```
+
+The fluidic apical-port Cmax of about 99.5 uM reached near 40 min reproduces the
+value stated in the Kovar 2022 Discussion ("reaching its maximum concentration
+(Cmax) of ~99.5 uM after ~40 min").
+
+# Assumptions and deviations
+
+* **Cell-barrier estimate shipped; control reproduced by override.** Each model
+  file carries the 16HBE cell-experiment apparent permeability as its default.
+  The drug-free control scenario (porous membrane only) is reproduced here by
+  overriding the permeability to the Table 1 control value. The control fit
+  fixed the proportional residual variance to 0 (Table 1); the additive variance
+  was 21.4 uM2 (vs 2.38 uM2 for the cell experiment).
+* **Fluidic permeability is derived.** The fluidic cell permeabilities (P16) are
+  the static cell permeabilities multiplied by the estimated adaptation factor F
+  (0.34 caffeine, 0.17 diclofenac), per Results 2.2. The fluidic control
+  predictions use the static control permeabilities directly (no factor).
+* **Sampling-induced volume loss is not encoded.** The paper reduced the apical
+  and basolateral reservoir volumes (V4, V11) stepwise as 500 uL samples were
+  withdrawn without replacement, implemented as a zero-order removal over the
+  2.5 min sampling window (Methods 4.10). This second-order correction -- which
+  the paper notes mainly affects the apical concentrations and is negligible for
+  the basolateral side -- is not implemented here; the packaged fluidic models
+  use constant volumes. Late-time apical concentrations will therefore sit
+  slightly above the sampling-corrected profiles of Figure 5.
+* **Residual error per endpoint.** The paper estimated one combined
+  proportional + additive residual (Equation 6) pooled over the apical and
+  basolateral concentrations and both compounds; rxode2 requires a distinct
+  residual parameter per endpoint, so the single Table 1 estimate is repeated for
+  the apical (`Cc`) and basolateral (`Cc_basolateral`) outputs.
+* **Dose placement in the fluidic system.** The dose was injected at the apical
+  sampling port followed by a 0.5 mL rinse; following the paper, it is assumed to
+  start in the apical reservoir (C4) at t = 0 (Methods 4.10).
+* **Analytical mass recovery.** The paper reports apical+basolateral diclofenac
+  recovery ~10-14% above the applied dose at late static time points, attributed
+  to analytical misspecification; the model (which conserves mass) sits slightly
+  below those observed basolateral diclofenac concentrations (Figures 1b, 2b).

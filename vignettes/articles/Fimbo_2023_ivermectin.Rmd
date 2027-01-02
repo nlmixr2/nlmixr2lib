@@ -97,10 +97,10 @@ entry in `inst/modeldb/specificDrugs/Fimbo_2023_ivermectin.R`.
 | `lka` (ka) | 0.7082 /h | Table 2, row "K a (/h)", RSE 17% |
 | `ntr` (NN) | 6 (fixed) | Table 2, row "NN" = "6 (Fixed to this value)"; Data S3 `$THETA (6) FIX` |
 | `lfdepot` (reference F) | 1 (fixed) | Results: "F1 was fixed to 1"; Data S3 `TVBIO = 1 * (1 + THETA(10))**DOSE3MG` |
-| `e_wt_cl` | 0.75 (fixed) | Results equation `CLi = CLpop x (WT/70)^0.75`; Data S3 `TVCL = THETA(1) * (WT/70)**0.75` |
-| `e_wt_vc` | 1 (fixed) | Results equation `Vci = Vcpop x (WT/70)`; Data S3 `TVV2 = THETA(2) * (WT/70)` |
-| `e_dose_3mg_fdepot` | 0.4822 | Table 2, "Proportional increase in bioavailability for the 3 mg dose", RSE 40% |
-| `e_mix_long_mtt_mtt` | 0.9695 | Table 2, "Proportional difference in MTT between the subpopulation and the rest", RSE 12% |
+| `cov_wt_cl` | 0.75 (fixed) | Results equation `CLi = CLpop x (WT/70)^0.75`; Data S3 `TVCL = THETA(1) * (WT/70)**0.75` |
+| `cov_wt_vc` | 1 (fixed) | Results equation `Vci = Vcpop x (WT/70)`; Data S3 `TVV2 = THETA(2) * (WT/70)` |
+| `cov_dose_3mg_fdepot` | 0.4822 | Table 2, "Proportional increase in bioavailability for the 3 mg dose", RSE 40% |
+| `cov_mix_long_mtt_mtt` | 0.9695 | Table 2, "Proportional difference in MTT between the subpopulation and the rest", RSE 12% |
 | Mixture fraction P(long MTT) | 0.1606 | Table 2, "Proportion of a subpopulation with a different typical MTT", RSE 30% (carried in `covariateData`, not `ini()`, because it is a simulation input rather than a model parameter) |
 | `etalcl` | 0.4458^2 | Table 2, "Interindividual variability for CL (%CV)" |
 | `etalvc` | 0.3339^2 | Table 2, "Interindividual variability for Vc (%CV)" |

@@ -79,7 +79,7 @@ below collects them in one place for review.
 | Model | Equation / parameter | Value | Source location |
 |-------|----------------------|-------|-----------------|
 | mouse | `lka` (Ka)     | 17.605 1/h  | Table 2 Ka row, mean of the 1/10/25/100 mg/kg fits (8.28, 26.71, 26.79, 8.64) |
-| mouse | `lvelf` (Vc/F) | 0.5125 L/kg | Table 2 Vc/F row, mean of the 1/10/25/100 mg/kg fits (0.59, 0.52, 0.45, 0.49) |
+| mouse | `lv_elf` (Vc/F) | 0.5125 L/kg | Table 2 Vc/F row, mean of the 1/10/25/100 mg/kg fits (0.59, 0.52, 0.45, 0.49) |
 | mouse | `lkel` (Kel)   | 0.575 1/h   | Table 2 Kel row, mean of the 1/10/25/100 mg/kg fits (0.62, 0.48, 0.68, 0.52) |
 | mouse | averaging rule | n/a | Methods, "Pharmacokinetics/pharmacodynamics analyses": the four linear-range dose fits "were averaged to determine sulbactam exposures for doses <= 100 mg/kg" |
 | mouse | `d/dt(depot)`, `d/dt(elf)` | n/a | Results, "Sulbactam bronchopulmonary PKs": "ELF concentrations were best described by a one-compartment model with first-order elimination" |
@@ -88,7 +88,7 @@ below collects them in one place for review.
 | human | `lvc` (Vc)     | 2.49 L      | Results, same paragraph |
 | human | `lk12`, `lk21` | 7.47, 1.42 1/h | Results, same paragraph, printed as K13 / K31 (plasma peripheral pair) |
 | human | `lk_central_elf`, `lk_elf_central` | 10.65, 21.80 1/h | Results, same paragraph, printed as K12 / K21 (ELF pair; see Errata) |
-| human | `lvelf` (VELF) | 2.44 L      | Results, same paragraph |
+| human | `lv_elf` (VELF) | 2.44 L      | Results, same paragraph |
 | human | `eta*` variances | fixed(0.148420) | Methods, "Monte Carlo simulation and PTA estimation": "The CV was artificially inflated to 40% for all parameters"; log(1 + 0.40^2) = 0.148420 |
 | human | 2-compartment plasma base | n/a | Results: two-compartment selected over one-compartment on AIC (44.1 vs 54.6) |
 | human | `propSd`, `propSd_Celf` | fixed(0) | not reported in the source (see Errata) |
@@ -145,7 +145,7 @@ which validates the model structure against every published exposure.
 
 ```{r mouse-sim}
 tab2 <- tibble::tribble(
-  ~dose, ~velf, ~ka,   ~kel,  ~auc0_8, ~pen_ratio,
+  ~dose, ~v_elf, ~ka,   ~kel,  ~auc0_8, ~pen_ratio,
   1,     0.59,   8.28, 0.62,     2.72, 0.58,
   10,    0.52,  26.71, 0.48,    38.95, 0.67,
   25,    0.45,  26.79, 0.68,    79.22, 0.69,
@@ -165,7 +165,7 @@ mouse_sim <- dplyr::bind_rows(lapply(seq_len(nrow(tab2)), function(i) {
   ev <- mouse_events(r$dose, id = i)
   rxode2::rxSolve(
     mouse_ui, ev,
-    params = c(lka = log(r$ka), lvelf = log(r$velf), lkel = log(r$kel)),
+    params = c(lka = log(r$ka), lv_elf = log(r$v_elf), lkel = log(r$kel)),
     keep = c("treatment"), returnType = "data.frame"
   ) |>
     dplyr::mutate(id = i, dose = r$dose)
@@ -179,7 +179,7 @@ stopifnot(all(is.na(mouse_ui$iniDf$neta1)))
 
 ```{r human-sim-typical}
 etas <- c("etalcl", "etalvc", "etalk12", "etalk21",
-          "etalk_central_elf", "etalk_elf_central", "etalvelf")
+          "etalk_central_elf", "etalk_elf_central", "etalv_elf")
 
 # Typical-value (deterministic) solve: zero the etas explicitly and suppress
 # sampling with omega = NA, so the result is the mean-parameter prediction
@@ -204,10 +204,10 @@ evidence that fixes which printed rate-constant pair drives the ELF compartment
 
 ```{r human-closed-form}
 p <- c(cl = 13.69, vc = 2.49, k12 = 7.47, k21 = 1.42,
-       kce = 10.65, kec = 21.80, velf = 2.44)
+       kce = 10.65, kec = 21.80, v_elf = 2.44)
 
 auc_ratio_sim      <- mean(human_typ$Celf) / mean(human_typ$Cc)
-auc_ratio_analytic <- (p[["kce"]] / p[["kec"]]) * (p[["vc"]] / p[["velf"]])
+auc_ratio_analytic <- (p[["kce"]] / p[["kec"]]) * (p[["vc"]] / p[["v_elf"]])
 auc_plasma_sim     <- mean(human_typ$Cc) * he$tau
 auc_plasma_dose_cl <- 1000 / p[["cl"]]
 vss                <- p[["vc"]] * (1 + p[["k12"]] / p[["k21"]] + p[["kce"]] / p[["kec"]])

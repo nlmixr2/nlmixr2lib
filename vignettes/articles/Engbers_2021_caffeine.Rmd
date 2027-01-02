@@ -1,0 +1,551 @@
+---
+title: "Caffeine (Engbers 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Caffeine (Engbers 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Engbers_2021_caffeine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Engbers_2021_caffeine"))$description`
+* Source: PAGE 29 (2021) Abstract 9692 (<https://www.page-meeting.org/?abstract=9692>).
+* Later full publication (source note): A subsequent peer-reviewed journal
+  article on this study was published as Engbers AGJ et al., *Neonatology*
+  2021;118(1):106-113 (<https://doi.org/10.1159/000513413>). All parameter
+  values and model equations in `Engbers_2021_caffeine` are extracted strictly
+  from the PAGE 29 (2021) conference abstract.
+
+# Population
+
+The PAGE 29 (2021) abstract analyzed 166 caffeine plasma concentration samples
+collected from 39 preterm infants enrolled in the DINO study (NCT02421068) who
+received caffeine for apnea of prematurity with or without concomitant doxapram
+(NONMEM v7.3). Baseline and treatment characteristics reported in the abstract
+Results section were:
+
+* **Gestational age (GA):** median 25.6 weeks (range 24.0-28.0 weeks).
+* **Postnatal age (PNA) during treatment:** median 20 days (range 0-61 days).
+* **Birth weight (WTB):** median 0.8 kg (range 0.5-1.3 kg).
+* **Current body weight (WT):** median 1.0 kg (range 0.5-2.2 kg).
+* **Concomitant doxapram:** initiated in 27 of 39 infants (69%) due to
+  persistent apnea, yielding 65 samples (39%) taken during doxapram infusion
+  and 23 additional samples (13%) within 72 h after doxapram administration
+  (10 [6%] within 24 h and 21 [12%] within 48 h). No statistically significant
+  pharmacokinetic interaction between doxapram and caffeine clearance was
+  identified (+17% point difference, dOFV -3.5, p > 0.05, RSE 99%).
+
+Sex distribution and exact caffeine dosing regimens were not reported in the
+conference abstract. The same population metadata are available programmatically
+via `rxode2::rxode(readModelDb("Engbers_2021_caffeine"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Engbers_2021_caffeine.R` and
+summarized below against the PAGE 29 (2021) Abstract 9692 text.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (ka) | `fixed(log(4.0))` (4.0 1/h) | Abstract Methods: absorption rate fixed to 4.0 h^-1 (Patel et al. 2013) |
+| `lfdepot` (F) | `fixed(log(1))` (100%) | Abstract Methods: bioavailability assumed to be 100% (Patel et al. 2013) |
+| `lcl` (CL) | `log(0.00999)` (9.99 mL/h = 0.00999 L/h, RSE 4%) | Abstract Results: typical infant with birth weight 0.8 kg, current weight 1.0 kg, PNA 23 days |
+| `lvc` (V) | `log(0.513)` (513 mL = 0.513 L, RSE 16%) | Abstract Results: V = 513 mL (RSE 16%); no covariate scaling stated |
+| `cov_pna_cl` | `0.51` (RSE 16%) | Abstract Results: power exponent of PNA on CL (reference 23 days) |
+| `cov_wt_birth_cl` | `0.71` (RSE 20%) | Abstract Results: power exponent of birth weight on CL (reference 0.8 kg) |
+| `etalcl` | `log(1 + 0.205^2)` (20.5% CV, RSE 11%, shrinkage 11%) | Abstract Results: IIV identified on CL; no other IIV reported |
+| `propSd` | `fixed(0)` | Abstract: residual error not reported; held at zero (see Errata) |
+| `cl` equation | `exp(lcl + etalcl) * (pna_days / 23)^cov_pna_cl * (WT_BIRTH / 0.8)^cov_wt_birth_cl` | Abstract Results: power model with PNA and birth weight on CL |
+| `d/dt(depot)`, `d/dt(central)` | 1-compartment first-order oral absorption and linear elimination | Abstract Methods and Results |
+| `Cc` | `central / vc` (mg/L) | Dimensional consistency for mg doses and L volume |
+
+# Virtual cohort
+
+Original patient-level observations from the DINO study are not publicly
+available. Because the abstract does not report exact caffeine doses, the
+simulations below use an illustrative oral caffeine-base loading dose of
+10 mg (typical of a 10 mg/kg caffeine-base / 20 mg/kg caffeine-citrate loading
+dose in a 1 kg preterm infant) across three postnatal-age strata (PNA = 7, 23,
+and 45 days; 100 virtual infants per arm, birth weight sampled from the
+published range 0.5-1.3 kg around the 0.8 kg median). A second deterministic
+simulation follows a typical infant (`WT_BIRTH = 0.8 kg`) under an unadjusted
+maintenance regimen (10 mg oral loading dose, then 2.5 mg every 24 h) from PNA
+day 1 to day 42 to illustrate the abstract's clinical conclusion regarding
+maturing clearance.
+
+```{r cohort}
+set.seed(20219692L)
+
+# Dense observation grid through 480 h (20 days): 0.1 h spacing through 2 h
+# resolves oral Tmax (~1.34 h), and 480 h spans > 7 half-lives even at PNA = 7 d
+# (typical half-life ~65 h) for accurate AUC0-inf and t1/2.
+obs_times <- sort(unique(c(
+  seq(0, 2, by = 0.1),
+  3, 4, 6, 8, 12, 18, 24,
+  seq(36, 480, by = 12)
+)))
+
+make_cohort <- function(n, pna_days_val, label_str, id_offset = 0L) {
+  # Sample birth weight on a truncated log-normal around median 0.8 kg within
+  # the reported cohort range [0.5, 1.3] kg.
+  wt_birth <- pmin(pmax(rlnorm(n, meanlog = log(0.8), sdlog = 0.22), 0.5), 1.3)
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT_BIRTH = wt_birth,
+    PNA = pna_days_val / 30.4375,
+    treatment = label_str
+  )
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = 10,
+      evid = 1L,
+      cmt = "depot"
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(100L, pna_days_val = 7,  label_str = "PNA 7 days",  id_offset = 0L),
+  make_cohort(100L, pna_days_val = 23, label_str = "PNA 23 days", id_offset = 100L),
+  make_cohort(100L, pna_days_val = 45, label_str = "PNA 45 days", id_offset = 200L)
+)
+
+# Verify disjoint subject IDs across arms.
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Engbers_2021_caffeine")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT_BIRTH", "PNA"),
+  addDosing = FALSE
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Deterministic typical-value verification for the abstract's reference infant
+# (WT_BIRTH = 0.8 kg, PNA = 23 days) against the analytical 1-cmt oral formula.
+mod_typ <- rxode2::zeroRe(mod)
+ev_ref <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = 0, amt = 10, evid = 1L, cmt = "depot",
+    WT_BIRTH = 0.8, PNA = 23 / 30.4375
+  ),
+  tibble::tibble(
+    id = 1L, time = obs_times, amt = 0, evid = 0L, cmt = "central",
+    WT_BIRTH = 0.8, PNA = 23 / 30.4375
+  )
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_ref <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_ref,
+  rtol = 1e-10,
+  atol = 1e-12,
+  addDosing = FALSE
+) |>
+  as.data.frame()
+if (!"id" %in% names(sim_ref)) sim_ref$id <- 1L
+stopifnot(!anyNA(sim_ref$Cc))
+
+ka_ref <- 4.0
+cl_ref <- 0.00999
+vc_ref <- 0.513
+kel_ref <- cl_ref / vc_ref
+cc_analytic <- (10 * ka_ref) / (vc_ref * (ka_ref - kel_ref)) *
+  (exp(-kel_ref * sim_ref$time) - exp(-ka_ref * sim_ref$time))
+
+pos_idx <- sim_ref$time > 0 & cc_analytic > 1e-4
+rel_err_ref <- max(abs(sim_ref$Cc[pos_idx] / cc_analytic[pos_idx] - 1))
+# Typical numeric ODE relative error is ~1e-8 at rtol=1e-10, atol=1e-12.
+stopifnot(rel_err_ref < 1e-6)
+```
+
+For the reference preterm infant (`WT_BIRTH = 0.8 kg`, `PNA = 23 days`), the
+ODE solution matches the exact one-compartment analytical oral trajectory with
+maximum relative error `r signif(rel_err_ref, 3)` (`CL = 9.99 mL/h`,
+`V = 513 mL`, terminal half-life `r round(log(2) / kel_ref, 2)` h,
+`AUC0-inf = Dose / CL =` `r round(10 / cl_ref, 1)` `mg*h/L`).
+
+# Structural predictions and covariate profiles
+
+The PAGE 29 conference abstract does not contain printed figures to replicate
+numerically. The two plots below illustrate the key quantitative properties
+reported in the abstract:
+
+1. **Single-dose caffeine concentration-time profiles stratified by postnatal
+   age** (5th, 50th, and 95th percentiles across 100 virtual infants per arm),
+   showing faster elimination and lower exposure at higher postnatal ages.
+2. **Clearance maturation with PNA and birth weight, and resulting maintenance
+   exposure decline**: a typical infant (`WT_BIRTH = 0.8 kg`) receiving an
+   unadjusted oral regimen (10 mg loading dose on day 1, then 2.5 mg every 24 h)
+   shows progressively declining trough concentrations as postnatal clearance
+   matures, illustrating the abstract's conclusion that age-unadjusted caffeine
+   dosing may partly explain the need for doxapram after the first week of life.
+
+```{r figure-vpc}
+vpc_df <- sim |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("PNA 7 days", "PNA 23 days", "PNA 45 days"))
+  ) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+vpc_df |>
+  dplyr::filter(time <= 240) |>
+  ggplot2::ggplot(ggplot2::aes(x = time, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  ggplot2::geom_line(color = "steelblue4", linewidth = 0.9) +
+  ggplot2::facet_wrap(~treatment) +
+  ggplot2::labs(
+    x = "Time after single 10 mg oral dose (h)",
+    y = "Caffeine plasma concentration (mg/L)",
+    title = "Simulated caffeine single-dose profiles by postnatal age",
+    caption = "Median (line) and 5th-95th percentiles (band); n = 100 virtual preterm infants per arm (WT_BIRTH 0.5-1.3 kg)."
+  ) +
+  ggplot2::theme_minimal()
+```
+
+```{r figure-maturation}
+# Longitudinal maintenance simulation with time-varying PNA from day 1 to day 42.
+# Records are spaced at 2 h intervals so linear and LOCF interpolation agree closely.
+maint_times <- seq(0, 41 * 24, by = 2)
+dose_days <- 0:40
+
+ev_maint <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L,
+    time = dose_days * 24,
+    amt = c(10, rep(2.5, length(dose_days) - 1L)),
+    evid = 1L,
+    cmt = "depot",
+    WT_BIRTH = 0.8,
+    PNA = (1 + dose_days) / 30.4375
+  ),
+  tibble::tibble(
+    id = 1L,
+    time = maint_times,
+    amt = 0,
+    evid = 0L,
+    cmt = "central",
+    WT_BIRTH = 0.8,
+    PNA = (1 + maint_times / 24) / 30.4375
+  )
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_maint_lin <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_maint,
+  covsInterpolation = "linear",
+  addDosing = FALSE
+) |>
+  as.data.frame()
+sim_maint_locf <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_maint,
+  covsInterpolation = "locf",
+  addDosing = FALSE
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_maint_lin$Cc), !anyNA(sim_maint_locf$Cc))
+# Confirm linear and LOCF agree tightly on the 2-hour grid (< 1% on steady troughs;
+# measured ~0.38%).
+trough_idx <- sim_maint_lin$time >= 7 * 24 & (sim_maint_lin$time %% 24 == 0)
+stopifnot(max(abs(sim_maint_lin$Cc[trough_idx] / sim_maint_locf$Cc[trough_idx] - 1)) < 0.01)
+
+# Confirm trough concentration falls as PNA matures from day 7 to day 42.
+c_day7 <- sim_maint_lin$Cc[sim_maint_lin$time == 6 * 24]
+c_day42 <- sim_maint_lin$Cc[sim_maint_lin$time == 41 * 24]
+stopifnot(c_day42 < c_day7)
+
+sim_maint_lin |>
+  dplyr::mutate(pna_day = 1 + time / 24) |>
+  ggplot2::ggplot(ggplot2::aes(x = pna_day, y = Cc)) +
+  ggplot2::geom_line(color = "firebrick", linewidth = 0.8) +
+  ggplot2::labs(
+    x = "Postnatal age (days)",
+    y = "Caffeine plasma concentration (mg/L)",
+    title = "Typical-value caffeine exposure during unadjusted maintenance dosing",
+    caption = "WT_BIRTH = 0.8 kg; 10 mg oral loading dose on day 1, then 2.5 mg every 24 h (time-varying PNA, linear interpolation)."
+  ) +
+  ggplot2::theme_minimal()
+```
+
+# PKNCA validation
+
+Non-compartmental parameters (`Cmax`, `Tmax`, `AUClast`, `AUC0-inf`, and
+terminal half-life) are computed with `PKNCA` for the three single-dose
+postnatal-age arms (`10 mg` oral dose, `n = 100` per arm) and cross-checked
+against the analytical typical-value expectations for the reference infant.
+
+```{r pknca, message = FALSE, warning = FALSE}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+sim_nca <- sim |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a time = 0 row per (id, treatment).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+nca_tbl <- as.data.frame(nca_res$result)
+
+stopifnot(!anyNA(nca_tbl$PPORRES))
+
+nca_summary <- nca_tbl |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES),
+    q05 = stats::quantile(PPORRES, 0.05),
+    q95 = stats::quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary_str = sprintf("%.2f (%.2f-%.2f)", med, q05, q95)
+  ) |>
+  dplyr::select(treatment, PPTESTCD, summary_str) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_str) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("PNA 7 days", "PNA 23 days", "PNA 45 days"))
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+nca_summary |>
+  dplyr::rename(
+    "Postnatal-age stratum" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (mg*h/L)" = auclast,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "Half-life (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated PKNCA summary (median and 5th-95th percentile) after a single 10 mg oral caffeine dose (n = 100 per stratum)."
+  )
+
+# Verify cohort median AUC0-inf and half-life at PNA = 23 days sit close to the
+# analytical typical-value reference (AUC0-inf = 1001 mg*h/L, t1/2 = 35.6 h).
+# Wide enough for cross-thread RNG variation (20.5% IIV on CL + WT_BIRTH spread)
+# while still failing on any unit or clearance transcription error.
+med_23 <- nca_tbl |>
+  dplyr::filter(treatment == "PNA 23 days") |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(med = stats::median(PPORRES), .groups = "drop")
+
+auc_23 <- med_23$med[med_23$PPTESTCD == "aucinf.obs"]
+thalf_23 <- med_23$med[med_23$PPTESTCD == "half.life"]
+stopifnot(
+  length(auc_23) == 1L,
+  length(thalf_23) == 1L,
+  abs(auc_23 / (10 / cl_ref) - 1) < 0.15,
+  abs(thalf_23 / (log(2) / kel_ref) - 1) < 0.15
+)
+```
+
+## Comparison against published NCA
+
+The PAGE 29 (2021) conference abstract does not report observed NCA summary
+statistics (`Cmax`, `Tmax`, `AUC`, or half-life), so no published observed NCA
+row is available for `nlmixr2lib::ncaComparisonTable()`. Instead, we verify
+PKNCA on the deterministic typical-value reference infant (`WT_BIRTH = 0.8 kg`,
+`PNA = 23 days`, single 10 mg oral dose) directly against the closed-form
+one-compartment analytical values implied by the published structural
+parameters (`CL = 9.99 mL/h`, `V = 513 mL`, `ka = 4.0 1/h`, `F = 1`).
+
+```{r nca_compare, message = FALSE, warning = FALSE}
+sim_ref_nca <- sim_ref |>
+  dplyr::mutate(
+    treatment = "Reference infant (WT_BIRTH 0.8 kg, PNA 23 d)",
+    Cc = pmax(Cc, 0)
+  ) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_ref_nca <- tibble::tibble(
+  id = 1L,
+  time = 0,
+  amt = 10,
+  treatment = "Reference infant (WT_BIRTH 0.8 kg, PNA 23 d)"
+)
+
+nca_ref_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_ref_nca, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_ref_nca, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = intervals
+  )
+)
+
+tmax_analytic <- log(ka_ref / kel_ref) / (ka_ref - kel_ref)
+cmax_analytic <- (10 * ka_ref) / (vc_ref * (ka_ref - kel_ref)) *
+  (exp(-kel_ref * tmax_analytic) - exp(-ka_ref * tmax_analytic))
+
+analytic_ref <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "Reference infant (WT_BIRTH 0.8 kg, PNA 23 d)",
+  cmax_analytic, tmax_analytic, 10 / cl_ref, log(2) / kel_ref
+)
+
+cmp_analytic <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ref_res,
+  reference = analytic_ref,
+  by = "treatment",
+  units = c(cmax = "mg/L", tmax = "h", aucinf.obs = "mg*h/L", half.life = "h"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_analytic,
+  caption = "Typical-value PKNCA vs. closed-form analytical 1-compartment reference (10 mg oral dose; WT_BIRTH = 0.8 kg, PNA = 23 days).",
+  align = c("l", "l", "r", "r", "r")
+)
+
+ref_tbl <- as.data.frame(nca_ref_res$result)
+ref_auc <- ref_tbl$PPORRES[ref_tbl$PPTESTCD == "aucinf.obs"]
+ref_thalf <- ref_tbl$PPORRES[ref_tbl$PPTESTCD == "half.life"]
+stopifnot(
+  length(ref_auc) == 1L,
+  length(ref_thalf) == 1L,
+  abs(ref_auc / (10 / cl_ref) - 1) < 0.02,
+  abs(ref_thalf / (log(2) / kel_ref) - 1) < 0.02
+)
+```
+
+# Assumptions and deviations
+
+* **Conference-abstract source and later full publication.** All parameter
+  estimates and model structure come strictly from Engbers et al., PAGE 29
+  (2021) Abstract 9692 (<https://www.page-meeting.org/?abstract=9692>), which
+  has no DOI. A subsequent peer-reviewed journal article reporting this study
+  was published as Engbers AGJ et al., *Neonatology* 2021;118(1):106-113
+  (<https://doi.org/10.1159/000513413>); values from the later journal article
+  are not used here.
+* **Erratum -- residual error not reported (`propSd = fixed(0)`).** The PAGE 29
+  abstract does not report the residual unexplained variability model or its
+  magnitude. Rather than substituting a class-typical placeholder, proportional
+  residual error is encoded as `propSd <- fixed(0)`. Users fitting data or
+  simulating noisy observations should supply an appropriate residual-error
+  magnitude.
+* **Erratum -- inter-individual variability on V and absorption.** The abstract
+  reports IIV on clearance (`20.5%`, RSE `11%`, shrinkage `11%`) and reports no
+  IIV on volume of distribution (`V`), `ka`, or bioavailability (`F`, both
+  fixed from Patel et al. 2013). Accordingly, `etalcl` is the sole random
+  effect in `ini()`.
+* **Erratum -- constant volume of distribution (`V = 513 mL`).** Although the
+  abstract states `V = 513 mL` (RSE `16%`) for a typical preterm infant with
+  birth weight `0.8 kg`, current weight `1.0 kg`, and PNA `23 days`, and lists
+  current weight (`WT`) among covariates tested in Methods, it does not state a
+  covariate relationship or exponent on `V`. The model therefore encodes `V` as
+  a constant `0.513 L`; a body-weight scaling on `V` in the full analysis
+  cannot be excluded from the abstract text alone.
+* **Unit scaling (`mL/h` and `mL` to `L/h` and `L`; `PNA` in months).** Typical
+  `CL` (`9.99 mL/h`) and `V` (`513 mL`) are stored in `L/h` (`0.00999 L/h`) and
+  `L` (`0.513 L`) so doses in `mg` yield concentrations in `mg/L` (`= ug/mL`)
+  directly through `Cc <- central / vc`. Canonical `PNA` is supplied in months
+  and converted to days inside `model()` via `pna_days <- PNA * 30.4375`.
+* **Power model at `PNA = 0` days.** The cohort PNA range in the abstract
+  starts at `0` days (`0-61` days), but the power term `(pna_days / 23)^0.51`
+  evaluates to `0` at `PNA = 0` exactly. Simulations should supply strictly
+  positive postnatal ages (`PNA > 0`).
+* **Unreported caffeine dosing regimen and sex distribution.** The conference
+  abstract does not report the exact caffeine dose or salt/base form or the sex
+  split of the 39 infants. Virtual-cohort simulations use illustrative neonatal
+  caffeine-base regimens (`10 mg` single dose; `10 mg` loading plus `2.5 mg`
+  every `24 h` maintenance) and a truncated log-normal birth-weight
+  distribution matching the reported median (`0.8 kg`) and range
+  (`0.5-1.3 kg`).
+* **Covariate interpolation.** The single-dose cohorts hold covariates constant
+  per subject. The longitudinal maintenance simulation varies `PNA` continuously
+  on a 2-hour grid and uses `covsInterpolation = "linear"`, which agrees with
+  `covsInterpolation = "locf"` within 1% at steady troughs.
+* **ASCII spelling in metadata.** Co-author Swantje Voller's surname is
+  transliterated to ASCII `Voller` in the package metadata and vignette for
+  cross-platform R CMD check compatibility.

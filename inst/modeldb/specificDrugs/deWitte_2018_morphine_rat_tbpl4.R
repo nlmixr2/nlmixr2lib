@@ -64,10 +64,7 @@ deWitte_2018_morphine_rat_tbpl4 <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lkefflux_bbb",
-    "lnstar_max"
-  )
+  paper_specific_parameters <- c("lkefflux_bbb", "lnstar_max")
 
   compartmentData <- list(
     central = list(analyte = "morphine", units = "nmol", specimen = "plasma", verified = TRUE),
@@ -138,7 +135,7 @@ deWitte_2018_morphine_rat_tbpl4 <- function() {
     # dataset, same ECF structure, which S1 calls 'the original one
     # compartment ECF model'), converted with the morphine free-base molar
     # mass 285.34 g/mol: 9.92 * 1000 / 285.34 = 34.77 nM.
-    lc50 <- fixed(log(9.92 * 1000 / 285.34)); label("Plasma concentration giving half-maximal saturable influx, C50 (nM)") # Groenendaal 2007 Table 3 (non-paper provenance; see vignette Errata)
+    lkm_influx_bbb <- fixed(log(9.92 * 1000 / 285.34)); label("Plasma concentration giving half-maximal saturable influx, C50 (nM)") # Groenendaal 2007 Table 3 (non-paper provenance; see vignette Errata)
 
     # ------------------------------------------------------------------
     # EEG PD -- Table 5, column 'TBPL4 selected model' (OFV 45092.1,
@@ -147,8 +144,8 @@ deWitte_2018_morphine_rat_tbpl4 <- function() {
     lkoff <- log(0.009); label("Drug-target dissociation rate constant, koff (1/min)") # Table 5: koff = 0.009 /min (CV 26%)
     lkd <- log(1570); label("Equilibrium dissociation constant, KD (nM)") # Table 5: KD = 1570 nM (CV 59%)
     # Table 5 estimates a separate KD-Pgp for the GF120918 arm; koff is shared.
-    e_conmed_elacridar_kd <- log(381 / 1570); label("Log-ratio of KD with GF120918 to KD without (unitless)") # Table 5: KD-Pgp = 381 nM (CV 88%)
-    lrtot <- fixed(log(1)); label("Total target concentration, Rtot (nM)") # Table 5: Rtot = 1 FIX nM (text: fixed to an arbitrary low value)
+    cov_conmed_elacridar_kd <- log(381 / 1570); label("Log-ratio of KD with GF120918 to KD without (unitless)") # Table 5: KD-Pgp = 381 nM (CV 88%)
+    ltarget_total <- fixed(log(1)); label("Total target concentration, Rtot (nM)") # Table 5: Rtot = 1 FIX nM (text: fixed to an arbitrary low value)
     le0 <- log(45.4); label("Baseline EEG delta amplitude at t = 0, E0 (uV)") # Table 5: E0 = 45.4 uV (CV 4%)
     lemax <- log(32.9); label("EEG amplitude increase at full target occupancy, Emax (uV)") # Table 5: Emax = 32.9 uV (CV 20%)
     slope_time <- -0.0299; label("Linear change of the EEG amplitude per minute of experiment time, slope (uV/min)") # Table 5: slope = -0.0299 uV/min (CV 12%)
@@ -206,10 +203,10 @@ deWitte_2018_morphine_rat_tbpl4 <- function() {
     kdiff_bbb <- exp(lkdiff_bbb + etalkdiff_bbb)
     kefflux_bbb <- exp(lkefflux_bbb)
     NstarMax <- exp(lnstar_max + etalnstar_max)
-    c50 <- exp(lc50)
+    km_influx_bbb <- exp(lkm_influx_bbb)
 
     d/dt(brain_ecf) <- kdiff_bbb * (Cc - brain_ecf) +
-      NstarMax * Cc / (c50 + Cc) -
+      NstarMax * Cc / (km_influx_bbb + Cc) -
       kefflux_bbb * brain_ecf
 
     Cbrain_ecf <- brain_ecf
@@ -220,16 +217,16 @@ deWitte_2018_morphine_rat_tbpl4 <- function() {
     # depletion by binding is negligible and occupancy RL / Rtot does not
     # depend on the Rtot value.
     koff <- exp(lkoff)
-    kd <- exp(lkd + e_conmed_elacridar_kd * CONMED_ELACRIDAR)
+    kd <- exp(lkd + cov_conmed_elacridar_kd * CONMED_ELACRIDAR)
     kon <- koff / kd
-    rtot <- exp(lrtot)
+    target_total <- exp(ltarget_total)
 
-    d/dt(complex) <- kon * Cc * (rtot - complex) - koff * complex
+    d/dt(complex) <- kon * Cc * (target_total - complex) - koff * complex
 
     # ---- EEG amplitude, linear in occupancy (Supplement S1 eq 17) ----
     e0 <- exp(le0 + etale0)
     emax <- exp(lemax)
-    eeg <- e0 + slope_time * t + emax * complex / rtot
+    eeg <- e0 + slope_time * t + emax * complex / target_total
 
     Cc ~ prop(propSd)
     Cbrain_ecf ~ prop(propSd_Cbrain_ecf)

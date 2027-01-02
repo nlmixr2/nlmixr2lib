@@ -21,12 +21,7 @@ Byun_2024_HL2351_qtmdd <- function() {
   vignette <- "Byun_2024_tmdd_approximations"
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
 
-  paper_specific_parameters <- c(
-    "lc_il1r_t",
-    "lkrec",
-    "lkss2",
-    "lkup"
-  )
+  paper_specific_parameters <- c("lc_il1r_t", "lk_recycling_fcrn", "lk_depot_abs_site")
 
   compartmentData <- list(
     depot = list(analyte = "HL2351", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -69,14 +64,14 @@ Byun_2024_HL2351_qtmdd <- function() {
     # Table 4 does not list (Ka2, Alag1, and the IIVs on Ka2 and Alag1) are taken
     # from the S1 Text (c) $THETA / $OMEGA, which carry the final estimates re-used
     # as starting values.
-    lka1 <- log(1.21); label("Absorption rate from injection-site depot to the absorption space (1/h)") # Table 4 case 1 qTMDD Ka = 1.21; S1 Text (c) THETA(1) 1.19
-    lka2 <- log(0.017); label("Direct rate of free drug from the absorption space to central (1/h)") # S1 Text (c) THETA(4) Ka2 = 0.017 (not in Table 4)
-    lkrec <- log(0.0332); label("Recycling rate of the drug-FcRn complex into central (1/h)") # Table 4 case 1 qTMDD Krecycle = 0.0332; S1 Text (c) THETA(5) 0.0331
+    lk_depot_abs_site <- log(1.21); label("Absorption rate from injection-site depot to the absorption space (1/h)") # Table 4 case 1 qTMDD Ka = 1.21; S1 Text (c) THETA(1) 1.19
+    lk_abs_site_central <- log(0.017); label("Direct rate of free drug from the absorption space to central (1/h)") # S1 Text (c) THETA(4) Ka2 = 0.017 (not in Table 4)
+    lk_recycling_fcrn <- log(0.0332); label("Recycling rate of the drug-FcRn complex into central (1/h)") # Table 4 case 1 qTMDD Krecycle = 0.0332; S1 Text (c) THETA(5) 0.0331
     lcl <- log(0.207); label("Apparent clearance of free drug from central (L/h)") # Table 4 case 1 qTMDD CL = 0.207; S1 Text (c) THETA(7) 0.208
     lvc <- log(11.2); label("Apparent central volume of distribution (L)") # Table 4 case 1 qTMDD Vc = 11.2; S1 Text (c) THETA(8) 11.1
     lq <- log(0.0292); label("Apparent inter-compartmental clearance (L/h)") # Table 4 case 1 qTMDD Q = 0.0292; S1 Text (c) THETA(9)
     la_kss1 <- log(233); label("Drug-FcRn QSS constant in the absorption space (nmol)") # Table 4 case 1 qTMDD KSS1 = 233; S1 Text (c) THETA(2) 227
-    lkss2 <- log(14.1); label("Drug-IL1R QSS constant in central (nmol/L)") # Table 4 case 1 qTMDD KSS2 = 14.1; S1 Text (c) THETA(13) 14
+    lkss_il1r <- log(14.1); label("Drug-IL1R QSS constant in central (nmol/L)") # Table 4 case 1 qTMDD KSS2 = 14.1; S1 Text (c) THETA(13) 14
     ltlag <- log(0.304); label("Subcutaneous absorption lag time (h)") # S1 Text (c) THETA(15) Alag1 = 0.304 (not in Table 4)
 
     # Held constant at literature values (Table 4 asterisk; S1 Text (c) FIX).
@@ -88,9 +83,9 @@ Byun_2024_HL2351_qtmdd <- function() {
     lvp <- fixed(log(5.06)); label("Apparent peripheral volume of distribution (L)") # S1 Text (c) THETA(10) V4 = 5.06 FIX
 
     # IIV: log-normal; Table 4 prints variances (omega^2).
-    etalka1 ~ 0.94 # Table 4 case 1 qTMDD IIV Ka = 0.94; S1 Text (c) OMEGA 1 = 0.927
-    etalka2 ~ 0.524 # S1 Text (c) OMEGA 2 on Ka2 = 0.524 (not in Table 4)
-    etalkrec ~ 0.110 # Table 4 case 1 qTMDD IIV Krecycle = 0.110; S1 Text (c) OMEGA 3 = 0.109
+    etalk_depot_abs_site ~ 0.94 # Table 4 case 1 qTMDD IIV Ka = 0.94; S1 Text (c) OMEGA 1 = 0.927
+    etalk_abs_site_central ~ 0.524 # S1 Text (c) OMEGA 2 on Ka2 = 0.524 (not in Table 4)
+    etalk_recycling_fcrn ~ 0.110 # Table 4 case 1 qTMDD IIV Krecycle = 0.110; S1 Text (c) OMEGA 3 = 0.109
     etalkdeg ~ 0.0751 # Table 4 case 1 qTMDD IIV Kdeg = 0.0751; S1 Text (c) OMEGA 4 = 0.0752
     etalcl ~ 0.0532 # Table 4 case 1 qTMDD IIV CL = 0.0532; S1 Text (c) OMEGA 5 = 0.0535
     etalkup ~ 0.813 # Table 4 case 1 qTMDD IIV Kuptake = 0.813; S1 Text (c) OMEGA 6 = 0.801
@@ -102,9 +97,9 @@ Byun_2024_HL2351_qtmdd <- function() {
   })
 
   model({
-    ka1 <- exp(lka1 + etalka1)
-    ka2 <- exp(lka2 + etalka2)
-    krec <- exp(lkrec + etalkrec)
+    k_depot_abs_site <- exp(lk_depot_abs_site + etalk_depot_abs_site)
+    k_abs_site_central <- exp(lk_abs_site_central + etalk_abs_site_central)
+    k_recycling_fcrn <- exp(lk_recycling_fcrn + etalk_recycling_fcrn)
     kdeg <- exp(lkdeg + etalkdeg)
     cl <- exp(lcl + etalcl)
     kup <- exp(lkup + etalkup)
@@ -113,7 +108,7 @@ Byun_2024_HL2351_qtmdd <- function() {
     q <- exp(lq)
     vp <- exp(lvp)
     a_kss1 <- exp(la_kss1)
-    kss2 <- exp(lkss2)
+    kss_il1r <- exp(lkss_il1r)
     kint <- exp(lkint)
     c_il1r_t <- exp(lc_il1r_t)
     a_fcrn_t <- exp(la_fcrn_t)
@@ -126,26 +121,26 @@ Byun_2024_HL2351_qtmdd <- function() {
     # DAA = A(2)-FcRn-KSS1; Afree = 0.5*(DAA+SQRT(DAA^2+4*KSS1*A(2)));
     # Acpx = FcRn*Afree/(KSS1+Afree).
     daa <- abs_site - a_fcrn_t - a_kss1
-    a_free <- 0.5 * (daa + sqrt(daa * daa + 4 * a_kss1 * abs_site))
-    a_fcrn_d <- a_fcrn_t * a_free / (a_kss1 + a_free)
+    a_unbound <- 0.5 * (daa + sqrt(daa * daa + 4 * a_kss1 * abs_site))
+    a_fcrn_d <- a_fcrn_t * a_unbound / (a_kss1 + a_unbound)
     # Central (concentrations): D = Ct-Rtot-KSS2; CP = 0.5*(D+SQRT(D^2+4*KSS2*Ct));
     # Ccpx = Rtot*CP/(KSS2+CP).
-    c_tot <- central / vc
-    dcen <- c_tot - c_il1r_t - kss2
-    c_free <- 0.5 * (dcen + sqrt(dcen * dcen + 4 * kss2 * c_tot))
-    c_cpx <- c_il1r_t * c_free / (kss2 + c_free)
+    Cc_total <- central / vc
+    dcen <- Cc_total - c_il1r_t - kss_il1r
+    Cc_unbound <- 0.5 * (dcen + sqrt(dcen * dcen + 4 * kss_il1r * Cc_total))
+    c_cpx <- c_il1r_t * Cc_unbound / (kss_il1r + Cc_unbound)
 
     # States in the S1 Text (c) $MODEL order: DEPOT, ABS, CENTRAL, PERIPH.
-    d/dt(depot) <- -ka1 * depot
-    d/dt(abs_site) <- ka1 * depot - (kdeg + ka2) * a_free - krec * a_fcrn_d + kup * c_free * vc
-    d/dt(central) <- krec * a_fcrn_d + ka2 * a_free + kpc * peripheral1 - (kel + kcp) * c_free * vc -
-      kint * c_cpx * vc - kup * c_free * vc
-    d/dt(peripheral1) <- kcp * c_free * vc - kpc * peripheral1
+    d/dt(depot) <- -k_depot_abs_site * depot
+    d/dt(abs_site) <- k_depot_abs_site * depot - (kdeg + k_abs_site_central) * a_unbound - k_recycling_fcrn * a_fcrn_d + kup * Cc_unbound * vc
+    d/dt(central) <- k_recycling_fcrn * a_fcrn_d + k_abs_site_central * a_unbound + kpc * peripheral1 - (kel + kcp) * Cc_unbound * vc -
+      kint * c_cpx * vc - kup * Cc_unbound * vc
+    d/dt(peripheral1) <- kcp * Cc_unbound * vc - kpc * peripheral1
 
     alag(depot) <- tlag
 
     # S1 Text (c) $ERROR: IPRED = Cfree from the same quadratic, the FREE concentration.
-    Cc <- c_free
+    Cc <- Cc_unbound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

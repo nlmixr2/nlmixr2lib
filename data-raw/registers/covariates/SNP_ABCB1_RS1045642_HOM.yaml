@@ -23,6 +23,7 @@ source_aliases:
 example_models:
 - Gu_2025_rivaroxaban.R
 - Wang_2019_lamotrigine.R
+- Yamamoto_2018_axitinib.R
 notes: 'The homozygous half of the paired-indicator decomposition anticipated in the
   `SNP_ABCB1_RS1045642` notes, following the `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM`,
   `CYP2D6_STAR10_HET` / `CYP2D6_STAR10_HOM` and `CYP3A5_STAR1_HET` / `CYP3A5_STAR1_HOM`

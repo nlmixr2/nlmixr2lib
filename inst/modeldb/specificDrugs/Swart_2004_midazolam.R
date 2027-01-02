@@ -81,8 +81,8 @@ Swart_2004_midazolam <- function() {
     lq        <- log(40.8);  label("Intercompartmental clearance Q at APACHE_II = 26 (L/h)")  # Swart 2004 Table 5 Model-with-covariates: 40.8
 
     # Covariate effects (linear-scale slopes; Swart 2004 Table 5 Model-with-covariates).
-    e_age_cl     <- 0.145; label("Additive linear slope of (AGE - 57) on CL; subtractive; same slope in both alcohol strata (L/h/year)")  # Swart 2004 Table 5: coefficient 0.145 in CL formulas for both alcohol strata
-    e_apache_q   <- 2.75;  label("Additive linear slope of (APACHE_II - 26) on Q; per point, subtractive (L/h)")                              # Swart 2004 Table 5: coefficient in Q = 40.8 - (APACHE - 26) * 2.75
+    cov_age_cl     <- 0.145; label("Additive linear slope of (AGE - 57) on CL; subtractive; same slope in both alcohol strata (L/h/year)")  # Swart 2004 Table 5: coefficient 0.145 in CL formulas for both alcohol strata
+    cov_apache_q   <- 2.75;  label("Additive linear slope of (APACHE_II - 26) on Q; per point, subtractive (L/h)")                              # Swart 2004 Table 5: coefficient in Q = 40.8 - (APACHE - 26) * 2.75
 
     # Inter-individual variability (Swart 2004 Table 5 Model-with-covariates CV %).
     # The paper assumes a proportional, log-normal distribution for IIV (Methods,
@@ -110,12 +110,12 @@ Swart_2004_midazolam <- function() {
     # selector picks the correct intercept, and the AGE effect uses the same
     # slope in both strata. The APACHE_II effect is an additive linear deviation
     # on Q from the baseline at APACHE_II = 26.
-    cl_noalc <- (exp(lcl_noalc) - (AGE - 57) * e_age_cl)
-    cl_alc   <- (exp(lcl_alc)   - (AGE - 57) * e_age_cl)
+    cl_noalc <- (exp(lcl_noalc) - (AGE - 57) * cov_age_cl)
+    cl_alc   <- (exp(lcl_alc)   - (AGE - 57) * cov_age_cl)
     cl       <- ifelse(ALCOHOL_ABUSE == 1, cl_alc, cl_noalc) * exp(etalcl)
     vc       <- exp(lvc + etalvc)
     vp       <- exp(lvp + etalvp)
-    q        <- (exp(lq) - (APACHE_II - 26) * e_apache_q) * exp(etalq)
+    q        <- (exp(lq) - (APACHE_II - 26) * cov_apache_q) * exp(etalq)
 
     # Two-compartment IV disposition micro-constants.
     kel <- cl / vc

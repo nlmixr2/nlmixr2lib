@@ -77,8 +77,8 @@ Oliveira_2026_bictegravir_rabbit <- function() {
     # greater than 1 here: the fit only spans the first year, over which 35%
     # of the load is absorbed (Results: 65% remains at 12 months).
     lfdepot <- log(1.666046); label("Asymptotic fraction of the loaded implant mass absorbed, Finf (unitless)") # Table S1 BIC Weibull FINF = 1.666046 (SE 0.178462)
-    lra <- log(1 / 39994.39); label("Weibull rate-scaling parameter of implant absorption, ra = 1/MDT (1/h)") # Table S1 BIC Weibull MDT = 39994.39 h (SE 5537.618); ra = 1/MDT
-    lgam1 <- log(0.949174); label("Weibull shape of implant absorption, b (unitless)") # Table S1 BIC Weibull B = 0.949174 (SE 0.007761)
+    lrate_weibull <- log(1 / 39994.39); label("Weibull rate-scaling parameter of implant absorption, ra = 1/MDT (1/h)") # Table S1 BIC Weibull MDT = 39994.39 h (SE 5537.618); ra = 1/MDT
+    lshape_weibull <- log(0.949174); label("Weibull shape of implant absorption, b (unitless)") # Table S1 BIC Weibull B = 0.949174 (SE 0.007761)
 
     # Results: 'BIC and ISL included random effects on all four parameters'
     # (A, Alpha, B, Beta), but no variance is reported. The etas on alpha and
@@ -117,10 +117,10 @@ Oliveira_2026_bictegravir_rabbit <- function() {
     #    for a shape below 1, and capped where the cumulative hazard reaches
     #    40 (depot below exp(-40) of its dose).
     fdepot <- exp(lfdepot)
-    ra <- exp(lra)
-    gam1 <- exp(lgam1)
-    tr1 <- min(max(tad0(depot), 1e-6), 40^(1 / gam1) / ra)
-    h1 <- gam1 * ra * (ra * tr1)^(gam1 - 1)
+    rate_weibull <- exp(lrate_weibull)
+    shape_weibull <- exp(lshape_weibull)
+    tr1 <- min(max(tad0(depot), 1e-6), 40^(1 / shape_weibull) / rate_weibull)
+    h1 <- shape_weibull * rate_weibull * (rate_weibull * tr1)^(shape_weibull - 1)
 
     # 4. ODE system
     d/dt(depot) <- -h1 * depot

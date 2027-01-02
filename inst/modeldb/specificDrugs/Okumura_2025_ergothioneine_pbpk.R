@@ -180,6 +180,8 @@ Okumura_2025_ergothioneine_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lrdiet", "lk_rbc_diff", "lk_rbc_deg", "lr_muscle", "lr_skin", "lr_adipose", "crbc0")
+
   ini({
     # -----------------------------------------------------------------
     # Estimated parameters -- Supplementary Table S5, the paper's final
@@ -312,7 +314,7 @@ Okumura_2025_ergothioneine_pbpk <- function() {
     # 20 mg/day", but the simple mean of those three is 3.30; see the
     # vignette Errata.
     # -----------------------------------------------------------------
-    cp0 <- fixed(4.07)
+    rbase_conc_plasma <- fixed(4.07)
     label("Baseline plasma ergothioneine concentration (umol/L)")                 # Table S5, 8 mg/day: CPlasma 4.07 uM
     crbc0 <- fixed(594)
     label("Baseline red-cell ergothioneine concentration (umol/L)")               # Table S5, 8 mg/day: CRBC 594 uM
@@ -397,7 +399,7 @@ Okumura_2025_ergothioneine_pbpk <- function() {
 
     #    Steady-state hepatic initial concentrations (Supporting
     #    Information S1, "Estimation of initial values").
-    che0 <- rdiet / q_liver + cp0
+    che0 <- rdiet / q_liver + rbase_conc_plasma
     chi0 <- vmax_liver * che0 / (km + che0) / pseff_liver
 
     # 3. ODE system -- transcribed from the Napp code block of Supporting
@@ -499,7 +501,7 @@ Okumura_2025_ergothioneine_pbpk <- function() {
     #    concentration; plasma and red cells start at the observed blank
     #    values of the arm being simulated.
     depot(0) <- rdiet / ka
-    central(0) <- cp0
+    central(0) <- rbase_conc_plasma
     is_liver1(0) <- che0
     is_liver2(0) <- che0
     is_liver3(0) <- che0
@@ -510,13 +512,13 @@ Okumura_2025_ergothioneine_pbpk <- function() {
     int_liver3(0) <- chi0
     int_liver4(0) <- chi0
     int_liver5(0) <- chi0
-    is_muscle(0) <- cp0
-    int_muscle(0) <- vmax_muscle * cp0 / (km + cp0) / pseff_muscle
-    is_skin(0) <- cp0
-    int_skin(0) <- vmax_skin * cp0 / (km + cp0) / pseff_skin
-    is_adipose(0) <- cp0
-    int_adipose(0) <- vmax_adipose * cp0 / (km + cp0) / pseff_adipose
-    rbc_precursor(0) <- vmax_precursor * cp0 / (km + cp0) / k_rbc_diff
+    is_muscle(0) <- rbase_conc_plasma
+    int_muscle(0) <- vmax_muscle * rbase_conc_plasma / (km + rbase_conc_plasma) / pseff_muscle
+    is_skin(0) <- rbase_conc_plasma
+    int_skin(0) <- vmax_skin * rbase_conc_plasma / (km + rbase_conc_plasma) / pseff_skin
+    is_adipose(0) <- rbase_conc_plasma
+    int_adipose(0) <- vmax_adipose * rbase_conc_plasma / (km + rbase_conc_plasma) / pseff_adipose
+    rbc_precursor(0) <- vmax_precursor * rbase_conc_plasma / (km + rbase_conc_plasma) / k_rbc_diff
     rbc_egt(0) <- crbc0
     renal_duct(0) <- rdiet / q_urine
 

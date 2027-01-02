@@ -522,7 +522,7 @@ summary_tbl |>
   assuming constant nominal medium concentrations over the 24 h incubation
   window (`t = 0` to `24 h`, corresponding to `24` to `48 hpi`). The
   maintainers ratified `CONC_CABAMIQUINE_NM` and `CONC_GANAPLACIDE_NM` in
-  `inst/references/covariate-columns.md` under the `CONC_<DRUG>_<UNITS>` static
+  `data-raw/registers/covariates/` under the `CONC_<DRUG>_<UNITS>` static
   *in vitro* concentration family.
 - **Interexperiment variability conversion.** Methods specify log-normal
   interexperiment variability across the 4 independent experiments, and Table 2

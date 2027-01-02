@@ -89,6 +89,29 @@ AlHuniti_2016_naloxegol_sbm <- function() {
     notes = "Intention-to-treat population of the two identical phase III studies KODIAC 4 (NCT01309841) and KODIAC 5 (NCT01323790). 108,051 daily diary entries from day -13 to day 84; 55.1% recorded 0 and 40.1% recorded 1 SBM. About two thirds of patients took strong opioids at baseline."
   )
 
+  paper_specific_compartments <- c("sbm")
+
+  paper_specific_parameters <- c(
+    "b1_post_pdv0",
+    "b1_post_pdv1",
+    "b1_base_pdv0",
+    "b1_base_pdv1",
+    "lb2_post_pdv0",
+    "lb2_post_pdv1",
+    "lb2_base_pdv0",
+    "lb2_base_pdv1",
+    "lb3_post_pdv0",
+    "lb3_post_pdv1",
+    "lb3_base_pdv0",
+    "lb3_base_pdv1",
+    "lb4_post_pdv0",
+    "lb4_post_pdv1",
+    "lb5_post_pdv0",
+    "lb5_post_pdv1",
+    "lb6_post_pdv0",
+    "lb6_post_pdv1"
+  )
+
   ini({
     # Threshold logits, Supplementary Table S4 and the final control stream.
     # The model is written for P(SBM >= m): b1 is the logit of P(SBM >= 1) and
@@ -142,7 +165,7 @@ AlHuniti_2016_naloxegol_sbm <- function() {
     # Naloxegol dose-response (Emax on dose).
     emax <- 1.46
     label("Maximum naloxegol effect on the SBM logit, Emax (unitless)") # Table S4: Emax = 1.46
-    e_opioid_weak_only_emax <- -0.978
+    cov_opioid_weak_only_emax <- -0.978
     label("Additive shift in Emax when baseline opioids were weak opioids only; logit scale (unitless)") # Table S4: Weak baseline opioid type on Emax = -0.978 (67% lower Emax, Results)
     led50 <- 2.94
     label("Log of the naloxegol daily dose giving half the maximum effect, ED50 (mg)") # Table S4: LN ED50 (mg) = 2.94 (ED50 = 18.9 mg, Results)
@@ -184,7 +207,7 @@ AlHuniti_2016_naloxegol_sbm <- function() {
     fnd <- post * ndm * (1 - exp(-ndk * (time - 1)))
 
     # Drug effect: Emax function of the daily naloxegol dose.
-    emax_i <- emax + e_opioid_weak_only_emax * OPIOID_WEAK_ONLY + etaemax
+    emax_i <- emax + cov_opioid_weak_only_emax * OPIOID_WEAK_ONLY + etaemax
     ed50 <- exp(led50)
     fd <- emax_i * DOSE / (ed50 + DOSE)
 

@@ -3,5 +3,69 @@ names:
 type: paper-named-param
 role: First-order internalisation rate constant for receptor-mediated endocytosis
   of a drug-target complex (1 / time).
+example_models:
+- Aguiar_2021_ustekinumab.R
+- Jamois_2025_tocilizumab_ra.R
+former_names:
+- name: lkdeg2
+  now: lkint
+  models: 1
+  step: one-meaning
+- name: lki
+  now: lkint
+  models: 1
+  step: one-meaning
+- name: kint_free
+  now: kint_unbound
+  models: 3
+  step: binding-state
+- name: k_int
+  now: kint
+  models: 2
+  step: grandfathered-list
+- name: k_int_l
+  now: kint_l
+  models: 1
+  step: grandfathered-list
+- name: ke1
+  now: kint_egf
+  models: 1
+  step: grandfathered-list
+- name: kp
+  now: kint_fgfr3_dimer
+  models: 1
+  step: grandfathered-list
+- name: lkep
+  now: lkint
+  models: 2
+  step: grandfathered-list
+- name: alpha_ag_e
+  now: kint_ag_e
+  models: 1
+  step: greek-letters
+- name: alpha_p
+  now: kint_paclitaxel
+  models: 1
+  step: greek-letters
+- name: ke2
+  now: kint_ifn
+  models: 1
+  step: short-names
+- name: kin
+  now: kint_mhc
+  models: 12
+  step: short-stems
+- name: kin
+  now: kint_mhc2
+  models: 1
+  step: short-stems
+- name: lkp_il6
+  now: lkint_il6
+  models: 1
+  step: short-stems
+- name: alphaAgE
+  now: kint_ag_e
+  models: 1
+  step: greek-fused
 gloss: canonical internalisation rate
 section: Paper-named mechanistic parameters

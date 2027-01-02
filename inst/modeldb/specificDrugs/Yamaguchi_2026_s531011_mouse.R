@@ -30,7 +30,7 @@ Yamaguchi_2026_s531011_mouse <- function() {
     "complex2_peripheral1",
     "complex2_tumor"
   )
-  paper_specific_parameters <- c("lpdist")
+  paper_specific_parameters <- c("lf_interstitial_tumor", "sf_kd_in_vitro")
 
   compartmentData <- list(
     central = list(analyte = "S-531011 (free)", units = "mg", specimen = "serum", verified = TRUE),
@@ -91,13 +91,13 @@ Yamaguchi_2026_s531011_mouse <- function() {
 
     # --- Tumor distribution ---
     lv_tumor <- fixed(log(1.70e-4)); label("Volume of the tumor compartment (L)") # Table 1 Mouse Vtum 1.70e-4 L; Methods 'baseline tumor volume in mice was obtained from the literature [23]'
-    lpdist <- fixed(log(0.61)); label("Tumor-to-serum concentration ratio of S-531011, Pdist (unitless)") # Results 'mean concentration ratio ... in the tumor to serum ... was 0.61'; Methods mouse Pdist same as human
-    lfint <- fixed(log(0.55)); label("Fraction of interstitial space volume in the tumor, fint (unitless)") # Methods 'the value of fint (0.55) for mice was reported [17]'
+    lkp_tumor <- fixed(log(0.61)); label("Tumor-to-serum concentration ratio of S-531011, Pdist (unitless)") # Results 'mean concentration ratio ... in the tumor to serum ... was 0.61'; Methods mouse Pdist same as human
+    lf_interstitial_tumor <- fixed(log(0.55)); label("Fraction of interstitial space volume in the tumor, fint (unitless)") # Methods 'the value of fint (0.55) for mice was reported [17]'
 
     # --- Binding and turnover (in vitro; same as human) ---
     lkon <- fixed(log(11.85)); label("Association rate constant of S-531011 and CCR8 (L/nmol/h)") # Table 1 Mouse kon 11.85; Table S4 kon mean 11.85 L/nmol/hr
     lkd <- fixed(log(0.01862)); label("In vitro equilibrium dissociation constant of S-531011 for CCR8 (nmol/L)") # Table S4 Kd mean 18.62 pmol/L; Methods mouse kon and koff same as human
-    fadj <- 30; label("Multiplier on the in vitro Kd, selected against observed mouse tumor RO (unitless)") # Results 'optimal value for Kd was ... 558.6 pmol/L, which was 30 times the initial value' (Figure S5)
+    sf_kd_in_vitro <- 30; label("Multiplier on the in vitro Kd, selected against observed mouse tumor RO (unitless)") # Results 'optimal value for Kd was ... 558.6 pmol/L, which was 30 times the initial value' (Figure S5)
     lthalf_cpx <- fixed(log(1.71)); label("Half-life of cell-surface CCR8-bound S-531011, Thalf,CPX (h)") # Table S4 Thalf,CPX 1.71 hr; Table 1 Mouse kdeg 0.4053
     mw <- fixed(148653.5); label("Molecular weight of S-531011 (g/mol)") # Data S1 parameter 67 MW 148653.5 gram/mole
 
@@ -125,17 +125,17 @@ Yamaguchi_2026_s531011_mouse <- function() {
     vc <- exp(lvc)
     vp <- exp(lvp)
     v_tumor <- exp(lv_tumor)
-    pdist <- exp(lpdist)
-    fint <- exp(lfint)
+    kp_tumor <- exp(lkp_tumor)
+    f_interstitial_tumor <- exp(lf_interstitial_tumor)
     kon <- exp(lkon)
     kd <- exp(lkd + etalkd)
     thalf_cpx <- exp(lthalf_cpx)
 
     # Derived constants (Table S2, applied to mouse values per Methods)
     tdist <- ln2c / k12
-    k13 <- (ln2c / tdist) * (pdist / fint) / ((pdist / fint) + vc / (fint * v_tumor))
-    k31 <- (ln2c / tdist) / (1 + (pdist / fint) * (fint * v_tumor) / vc)
-    koff <- kd * fadj * kon
+    k13 <- (ln2c / tdist) * (kp_tumor / f_interstitial_tumor) / ((kp_tumor / f_interstitial_tumor) + vc / (f_interstitial_tumor * v_tumor))
+    k31 <- (ln2c / tdist) / (1 + (kp_tumor / f_interstitial_tumor) * (f_interstitial_tumor * v_tumor) / vc)
+    koff <- kd * sf_kd_in_vitro * kon
     kdeg <- ln2c / thalf_cpx
 
     # CCR8 is at steady state before dosing

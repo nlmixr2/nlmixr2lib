@@ -97,6 +97,8 @@ Cai_2024_als_alsfrsr_placebo_mbma <- function() {
     notes = "MBMA at the STUDY-ARM level: 47 placebo-controlled trials (6118 placebo participants) were included, of which 29 arms (2337 participants; arm size 11-441, median 52) reported ALSFRS-R change from baseline over time (Results; Table 1). Treatment durations 3-48 months. Values read from figures were digitized with Engauge Digitizer. sex_female_pct is 100 minus the arm-median male percentage of 61.3 (Table 1). The random effects are BETWEEN-STUDY, not between-subject. Covariates screened and not retained: age at onset, male percentage, riluzole percentage, bulbar-onset percentage, symptom duration, baseline ALSFRS-R score, publication year and basic treatment (Table S4, Figure S2, Figure 4b). Fitted in NONMEM 7.4 with FOCE-I."
   )
 
+  paper_specific_compartments <- c("alsfrsrcfb")
+
   ini({
     # Sigmoid Emax in time (Additional file 1 Method 2 Equation 6):
     #   E(t) = Emax * time^gamma / (ET50^gamma + time^gamma)

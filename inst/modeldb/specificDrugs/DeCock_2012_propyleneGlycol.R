@@ -56,7 +56,7 @@ DeCock_2012_propyleneGlycol <- function() {
       notes = paste(
         "Time-varying. Drives an allometric power effect on CL relative to a 3-day",
         "reference: (PNA_days / 3)^0.201. The canonical PNA is in months (per",
-        "inst/references/covariate-columns.md); the source paper reports the formula",
+        "data-raw/registers/covariates/); the source paper reports the formula",
         "in days, so the model converts internally as PNA_days = PNA_months *",
         "30.4375 and keeps the 3-day reference on the source-paper days scale for",
         "traceability against the published equation. Source range 1-30 days; the",
@@ -74,7 +74,7 @@ DeCock_2012_propyleneGlycol <- function() {
         "Drives a multiplicative effect on V: V is 1.77x higher when PG is",
         "co-administered with phenobarbital compared with paracetamol (De Cock 2012,",
         "Table 2 parameter p and abstract). Encoded log-additively on lvc as",
-        "e_conmedpb_vc * CONMED_PB with e_conmedpb_vc = log(1.77). In the source",
+        "cov_conmedpb_vc * CONMED_PB with cov_conmedpb_vc = log(1.77). In the source",
         "cohort 25 subjects received phenobarbital-PG only, 34 received",
         "paracetamol-PG only, and 3 received both (Table 1); the dual-treatment",
         "subjects carry CONMED_PB = 1 whenever any phenobarbital-PG is in the",
@@ -122,15 +122,15 @@ DeCock_2012_propyleneGlycol <- function() {
 
     # Allometric exponents (Table 2 parameters m, n, o). All three exponents
     # were estimated, not fixed, per the Table 2 bootstrap CV%.
-    e_wtbirth_cl <- 1.69;  label("Allometric exponent on WT_BIRTH for CL (unitless)")  # Table 2 m = 1.69 (CV 10.2%)
-    e_pna_cl     <- 0.201; label("Allometric exponent on PNA for CL (unitless)")       # Table 2 n = 0.20 / abstract 0.201 (CV 31.9%)
-    e_wt_vc      <- 1.45;  label("Allometric exponent on WT for V (unitless)")          # Table 2 o = 1.45 (CV 10.4%)
+    cov_wtbirth_cl <- 1.69;  label("Allometric exponent on WT_BIRTH for CL (unitless)")  # Table 2 m = 1.69 (CV 10.2%)
+    cov_pna_cl     <- 0.201; label("Allometric exponent on PNA for CL (unitless)")       # Table 2 n = 0.20 / abstract 0.201 (CV 31.9%)
+    cov_wt_vc      <- 1.45;  label("Allometric exponent on WT for V (unitless)")          # Table 2 o = 1.45 (CV 10.4%)
 
     # Phenobarbital-coadministration effect on V (Table 2 parameter p): V is
     # 1.77x higher with phenobarbital-PG vs paracetamol-PG. Encoded log-
     # additively on lvc; e^log(1.77) = 1.77 so CONMED_PB = 1 multiplies V by
     # 1.77 and CONMED_PB = 0 leaves V unchanged.
-    e_conmedpb_vc <- log(1.77); label("Log multiplicative effect of phenobarbital coadministration on V (unitless)")  # Table 2 p = 1.77 (CV 12.1%; 95% CI 1.35-2.19)
+    cov_conmedpb_vc <- log(1.77); label("Log multiplicative effect of phenobarbital coadministration on V (unitless)")  # Table 2 p = 1.77 (CV 12.1%; 95% CI 1.35-2.19)
 
     # Inter-individual variability. Table 2 reports omega^2 directly on the
     # log-normal scale; final-model values 0.12 (CL) and 0.18 (V) are
@@ -153,12 +153,12 @@ DeCock_2012_propyleneGlycol <- function() {
     # 2. Allometric / covariate factors (Table 2 final-model equations).
     #    The kg reference 2.72 is numerically equivalent to the source's
     #    2720 g median because both ratios cancel units.
-    cl_size <- (WT_BIRTH / 2.72)^e_wtbirth_cl * (pna_days / 3)^e_pna_cl
-    vc_size <- (WT       / 2.72)^e_wt_vc
+    cl_size <- (WT_BIRTH / 2.72)^cov_wtbirth_cl * (pna_days / 3)^cov_pna_cl
+    vc_size <- (WT       / 2.72)^cov_wt_vc
 
     # 3. Individual PK parameters with covariate effects and IIV
     cl <- exp(lcl + etalcl) * cl_size
-    vc <- exp(lvc + etalvc + e_conmedpb_vc * CONMED_PB) * vc_size
+    vc <- exp(lvc + etalvc + cov_conmedpb_vc * CONMED_PB) * vc_size
 
     # 4. Micro-constant for the 1-compartment ODE
     kel <- cl / vc

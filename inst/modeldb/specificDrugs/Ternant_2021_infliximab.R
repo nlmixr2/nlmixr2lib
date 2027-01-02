@@ -8,7 +8,7 @@ Ternant_2021_infliximab <- function() {
   # (central) with a second, peripheral pool. `targetLocationRegex` covers only
   # `target_*` / `complex_*`, so the name is declared here, following
   # Le_2015_lampalizumab_cyno.R.
-  paper_specific_compartments <- c("total_target_peripheral1")
+  paper_specific_compartments <- c("target_peripheral1_total")
 
   compartmentData <- list(
     central = list(
@@ -23,13 +23,13 @@ Ternant_2021_infliximab <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "TNF-alpha (total: unbound + infliximab-bound), central compartment",
       units = "nM",
       specimen = "not applicable",
       verified = TRUE
     ),
-    total_target_peripheral1 = list(
+    target_peripheral1_total = list(
       analyte = "TNF-alpha (total: unbound + infliximab-bound), peripheral compartment",
       units = "nM",
       specimen = "not applicable",
@@ -51,7 +51,7 @@ Ternant_2021_infliximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female)",
-      notes = "Ternant 2021 codes SX with females as the reference category and estimates a log-additive shift for males: ln(theta_TV) = ln(theta_female) + beta_SX * SX_male (Methods 2.2.2). The model derives the male indicator as 1 - SEXF and applies exp(e_sexmale_vc * (1 - SEXF)) on V1 and exp(e_sexmale_cl * (1 - SEXF)) on CL.",
+      notes = "Ternant 2021 codes SX with females as the reference category and estimates a log-additive shift for males: ln(theta_TV) = ln(theta_female) + beta_SX * SX_male (Methods 2.2.2). The model derives the male indicator as 1 - SEXF and applies exp(cov_sexmale_vc * (1 - SEXF)) on V1 and exp(cov_sexmale_cl * (1 - SEXF)) on CL.",
       source_name = "SX"
     ),
     DIS_CD = list(
@@ -110,10 +110,10 @@ Ternant_2021_infliximab <- function() {
     lkdeg <- fixed(log(20)); label("TNF-alpha first-order elimination rate kout, shared by both compartments (1/day)") # Table 2 k out = 20 day-1 (fixed); Results 3.1 and Supplement Table S1 (value selected by AIC scan over 5-200 day-1)
 
     # ---- Covariate effects (Table 2 final model; Methods 2.2.2 forms) ----
-    e_wt_vc <- 0.33; label("Power exponent of (WT/65) on V1 (unitless)") # Table 2 'BW_V 1' = 0.33 (RSE 35%)
-    e_sexmale_vc <- 0.13; label("Log-additive shift on V1 for males vs female reference (unitless)") # Table 2 'SX_V 1' = 0.13 (RSE 40%)
-    e_sexmale_cl <- 0.36; label("Log-additive shift on CL for males vs female reference (unitless)") # Table 2 'SX_CL' = 0.36 (RSE 26%); Results 3.2 CL_males = 0.23 L/day
-    e_dis_uc_rbase_target <- 0.57; label("Log-additive shift on central baseline TNF-alpha R0_C for ulcerative colitis vs Crohn's disease (unitless)") # Table 2 'UC_R C 0' = 0.57 (RSE 47%); Results 3.2 R0_C = 5.8 nM in UC
+    cov_wt_vc <- 0.33; label("Power exponent of (WT/65) on V1 (unitless)") # Table 2 'BW_V 1' = 0.33 (RSE 35%)
+    cov_sexmale_vc <- 0.13; label("Log-additive shift on V1 for males vs female reference (unitless)") # Table 2 'SX_V 1' = 0.13 (RSE 40%)
+    cov_sexmale_cl <- 0.36; label("Log-additive shift on CL for males vs female reference (unitless)") # Table 2 'SX_CL' = 0.36 (RSE 26%); Results 3.2 CL_males = 0.23 L/day
+    cov_dis_uc_rbase_target <- 0.57; label("Log-additive shift on central baseline TNF-alpha R0_C for ulcerative colitis vs Crohn's disease (unitless)") # Table 2 'UC_R C 0' = 0.57 (RSE 47%); Results 3.2 R0_C = 5.8 nM in UC
 
     # ---- Inter-individual variability ----
     # Monolix reports omega as the SD of the normally distributed eta of an
@@ -142,13 +142,13 @@ Ternant_2021_infliximab <- function() {
 
     # ---- Individual parameters ----
     sexmale <- 1 - SEXF
-    cl <- exp(lcl + etalcl + e_sexmale_cl * sexmale)
-    vc <- exp(lvc + etalvc + e_sexmale_vc * sexmale) * (WT / 65)^e_wt_vc
+    cl <- exp(lcl + etalcl + cov_sexmale_cl * sexmale)
+    vc <- exp(lvc + etalvc + cov_sexmale_vc * sexmale) * (WT / 65)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
 
     kss <- exp(lkss)
-    rbase_target <- exp(lrbase_target + etalrbase_target + e_dis_uc_rbase_target * DIS_UC)
+    rbase_target <- exp(lrbase_target + etalrbase_target + cov_dis_uc_rbase_target * DIS_UC)
     kint <- exp(lkint)
     kss_peripheral1 <- exp(lkss_peripheral1)
     rbase_target_peripheral1 <- exp(lrbase_target_peripheral1 + etalrbase_target_peripheral1)
@@ -170,43 +170,43 @@ Ternant_2021_infliximab <- function() {
     # both drug states as molar concentrations referenced to V1 (its peripheral
     # equation 'ddt_CP = k12*Cf - k21*Cp' makes CP = peripheral amount / V1), so
     # both amounts are divided by V1 here.
-    ctot <- central / vc / mgl_per_nm
-    ctot_peripheral1 <- peripheral1 / vc / mgl_per_nm
+    Cc_total <- central / vc / mgl_per_nm
+    c_peripheral1_total <- peripheral1 / vc / mgl_per_nm
 
     # ---- QSS unbound concentrations (Methods 2.2.1; Appendix A) ----
-    cinter <- ctot - total_target - kss
-    cdelta <- max(cinter^2 + 4 * kss * ctot, 0)
-    pinter <- ctot_peripheral1 - total_target_peripheral1 - kss_peripheral1
-    pdelta <- max(pinter^2 + 4 * kss_peripheral1 * ctot_peripheral1, 0)
+    cinter <- Cc_total - target_total - kss
+    cdelta <- max(cinter^2 + 4 * kss * Cc_total, 0)
+    pinter <- c_peripheral1_total - target_peripheral1_total - kss_peripheral1
+    pdelta <- max(pinter^2 + 4 * kss_peripheral1 * c_peripheral1_total, 0)
     if (ibd >= 1) {
-      cfree <- 0.5 * (cinter + sqrt(cdelta))
-      cfree_peripheral1 <- 0.5 * (pinter + sqrt(pdelta))
+      Cc_unbound <- 0.5 * (cinter + sqrt(cdelta))
+      c_peripheral1_unbound <- 0.5 * (pinter + sqrt(pdelta))
     } else {
-      cfree <- ctot
-      cfree_peripheral1 <- ctot_peripheral1
+      Cc_unbound <- Cc_total
+      c_peripheral1_unbound <- c_peripheral1_total
     }
 
     # ---- ODEs (Appendix A; the drug equations are scaled from nM/day to mg/day) ----
-    dctot <- -k10 * cfree - k12 * cfree + k21 * cfree_peripheral1 - kint * (ctot - cfree) * ibd
-    dctot_peripheral1 <- k12 * cfree - k21 * cfree_peripheral1 - kint_peripheral1 * (ctot_peripheral1 - cfree_peripheral1) * ibd
-    d/dt(central) <- dctot * vc * mgl_per_nm
-    d/dt(peripheral1) <- dctot_peripheral1 * vc * mgl_per_nm
-    d/dt(total_target) <- (kin - kdeg * (total_target - ctot + cfree) - kint * (ctot - cfree)) * ibd
-    d/dt(total_target_peripheral1) <- (kin_peripheral1 - kdeg * (total_target_peripheral1 - ctot_peripheral1 + cfree_peripheral1) - kint_peripheral1 * (ctot_peripheral1 - cfree_peripheral1)) * ibd
+    dCc_total <- -k10 * Cc_unbound - k12 * Cc_unbound + k21 * c_peripheral1_unbound - kint * (Cc_total - Cc_unbound) * ibd
+    dc_peripheral1_total <- k12 * Cc_unbound - k21 * c_peripheral1_unbound - kint_peripheral1 * (c_peripheral1_total - c_peripheral1_unbound) * ibd
+    d/dt(central) <- dCc_total * vc * mgl_per_nm
+    d/dt(peripheral1) <- dc_peripheral1_total * vc * mgl_per_nm
+    d/dt(target_total) <- (kin - kdeg * (target_total - Cc_total + Cc_unbound) - kint * (Cc_total - Cc_unbound)) * ibd
+    d/dt(target_peripheral1_total) <- (kin_peripheral1 - kdeg * (target_peripheral1_total - c_peripheral1_total + c_peripheral1_unbound) - kint_peripheral1 * (c_peripheral1_total - c_peripheral1_unbound)) * ibd
 
     # Target baselines; zero for ankylosing spondylitis (Appendix A
     # 'cRT_0 = cR0*IBD', 'pRT_0 = pR0*IBD').
-    total_target(0) <- rbase_target * ibd
-    total_target_peripheral1(0) <- rbase_target_peripheral1 * ibd
+    target_total(0) <- rbase_target * ibd
+    target_peripheral1_total(0) <- rbase_target_peripheral1 * ibd
 
     # ---- Derived target readouts (Methods 2.3) ----
-    target_free <- total_target - (ctot - cfree)
-    target_free_peripheral1 <- total_target_peripheral1 - (ctot_peripheral1 - cfree_peripheral1)
+    target_unbound <- target_total - (Cc_total - Cc_unbound)
+    target_peripheral1_unbound <- target_peripheral1_total - (c_peripheral1_total - c_peripheral1_unbound)
 
     # ---- Observation: unbound serum infliximab (mg/L) ----
     # The ELISA measures unbound infliximab (Methods 2.1); Appendix A
     # 'Cc = Cf*0.144200'.
-    Cc <- cfree * mgl_per_nm
+    Cc <- Cc_unbound * mgl_per_nm
     Cc ~ add(addSd) + prop(propSd)
   })
 }

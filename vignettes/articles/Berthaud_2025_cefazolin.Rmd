@@ -62,9 +62,9 @@ The same information is available programmatically via
 | `lcl` (CLpop) | 0.186 L/h | Table 2, "CL pop (L/h)", RSE 45.7% |
 | `lcl_hemodialysis` (CLdialpop) | 1.98 L/h | Table 2, "CLdial pop (L/h)", RSE 3.74% |
 | `lvc` (Vdpop) | 14.6 L | Table 2, "Vd pop (L)", RSE 10.9% |
-| `e_wt_cl` | 0.75 (fixed) | Table 2, "beta BW/CL", RSE column reads "Fixed"; Methods "beta values fixed at 0.75 for CL" |
-| `e_wt_vc` | 1 (fixed) | Table 2, "beta BW/Vd", RSE column reads "Fixed"; Methods "and 1 for Vd" |
-| `e_filt_sa_cl_hemodialysis` | 1.26 | Table 2, "beta DMSA/CLdial", RSE 1.06% |
+| `cov_wt_cl` | 0.75 (fixed) | Table 2, "beta BW/CL", RSE column reads "Fixed"; Methods "beta values fixed at 0.75 for CL" |
+| `cov_wt_vc` | 1 (fixed) | Table 2, "beta BW/Vd", RSE column reads "Fixed"; Methods "and 1 for Vd" |
+| `cov_filt_sa_cl_hemodialysis` | 1.26 | Table 2, "beta DMSA/CLdial", RSE 1.06% |
 | `etalcl` | omega = 1.07 -> var 1.1449 | Table 2, "omegaCL", RSE 33.7%, shrinkage 8.43%; footnote defines omega as the square root of the variance |
 | `etalvc` | omega = 0.197 -> var 0.038809 | Table 2, "omegaVd", RSE 49.9%, shrinkage 20.6% |
 | `propSd` | 0.398 | Table 2, "b (proportional)", RSE 9.33% |

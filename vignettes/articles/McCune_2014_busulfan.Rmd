@@ -81,12 +81,12 @@ Each `ini()` value carries a source comment in
 | `lq` (Q) | log(135.2) L/h per 62 kg NFM_CL | Table 2 (RSE 7.2%) |
 | `lvp` (V2) | log(29.9) L per 59 kg NFM_V | Table 2 (RSE 3.0%) |
 | `ffat_cl` | 0.509, fixed | Table 2 FFATCL and footnote b; Methods "Group parameter model" (estimated in the ABW cohort, then fixed) |
-| `ffat_vc` | 0.203, fixed | Table 2 FFATV and footnote b |
+| `ffat_v` | 0.203, fixed | Table 2 FFATV and footnote b |
 | `tm50_mat` | 45.7 weeks PMA | Table 2 TM50CL (RSE 4.3%) |
 | `hill_mat` | 2.3 | Table 2 HILLCL (RSE 9.7%) |
-| `e_sexf_vc_vp` | 1.07 | Table 2 FFEMV (RSE 1.2%) |
-| `e_time_cl` | 0.932 | Table 2 FT1_CL, "Fraction of 0-6 h clearance >6 and <36 h" |
-| `e_time2_cl` | 0.919 | Table 2 FT2_CL, "Fraction of 0-6 h clearance >=36 h" |
+| `cov_sexf_vc_vp` | 1.07 | Table 2 FFEMV (RSE 1.2%) |
+| `cov_time_cl` | 0.932 | Table 2 FT1_CL, "Fraction of 0-6 h clearance >6 and <36 h" |
+| `cov_time2_cl` | 0.919 | Table 2 FT2_CL, "Fraction of 0-6 h clearance >=36 h" |
 | `ltclchange`, `ltclchange2` | log(6), log(36) h, fixed | Table 2 FT1_CL / FT2_CL row labels; Results "Group parameter model" |
 | BSV on CL, V1, Q, V2 | SD 0.215, 0.410, 0.922, 0.120 | Table 2 (footnote: square root of the variance) |
 | BSV correlations | 0.168, 0.351, 0.486, 0.242, -0.292, 0.780 | Supplemental Table 5 |

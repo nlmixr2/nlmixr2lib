@@ -42,10 +42,7 @@ Kong_2020_vonoprazan_rat_pbpk <- function() {
     "gw_colon",
     "inhibition"
   )
-  paper_specific_parameters <- c(
-    "ki",
-    "pbsf"
-  )
+  paper_specific_parameters <- c("ki_atpase", "sf_microsomal_protein_body", "ph_basal")
 
   compartmentData <- list(
     stomach = list(analyte = "vonoprazan", units = "mg", specimen = "administration site", verified = TRUE),
@@ -134,7 +131,7 @@ Kong_2020_vonoprazan_rat_pbpk <- function() {
     v_cecum_wall    <- fixed(1.55);  label("Cecum wall volume (mL)")     # Table 1 Cecum
     v_colon_wall    <- fixed(2.5); label("Colon wall volume (mL)")     # Table 1 Colon
 
-    q_co      <- fixed(83.9);    label("Cardiac output = lung blood flow (mL/min)") # Table 1 Lungs blood flow; supplement tvQtotal
+    q_cardiac_output      <- fixed(83.9);    label("Cardiac output = lung blood flow (mL/min)") # Table 1 Lungs blood flow; supplement tvQtotal
     q_heart   <- fixed(4.07);     label("Heart blood flow (mL/min)")    # Table 1 Heart
     q_brain   <- fixed(1.66);     label("Brain blood flow (mL/min)")    # Table 1 Brain
     q_muscle  <- fixed(23.1);     label("Muscle blood flow (mL/min)")   # Table 1 Muscle
@@ -172,7 +169,7 @@ Kong_2020_vonoprazan_rat_pbpk <- function() {
     fu     <- fixed(0.32);   label("Fraction unbound in plasma (unitless)")               # Methods 'fu were 0.32 (rat), 0.17 (dog)'
     vmax   <- fixed(1.5);   label("Microsomal Vmax of M-I formation; per mg protein (nmol/min/mg)") # Results 'Vmax,M-I values ... of rats, dogs ... were 1.50, 0.16' nmol/min/mg protein
     km     <- fixed(12.94);  label("Microsomal Km of M-I formation (uM)")                 # Results 'Km,M-I values were 12.94 (rat), 90.97 (dog)' uM
-    pbsf   <- fixed(409.92);  label("Physiologically based scaling factor, microsomal protein per body (mg)") # Methods 'PBSF values were 409.92 (rat), 16592.7 (dog)' mg protein/body
+    sf_microsomal_protein_body   <- fixed(409.92);  label("Physiologically based scaling factor, microsomal protein per body (mg)") # Methods 'PBSF values were 409.92 (rat), 16592.7 (dog)' mg protein/body
     cl_other <- fixed(25);  label("Other (extrahepatic + non-M-I) clearance from venous blood (mL/min)") # Methods '25, 150, and 616 mL/min in rats, dogs and humans'; Results 'clearance of the extrahepatic metabolism was 100 mL/min/kg' (Eq 4)
     mw     <- fixed(345.08); label("Vonoprazan molecular weight used for uM <-> ng/mL conversion (g/mol)") # supplement tvKm 4693.14 ng/mL / Results Km 13.60 uM
     ps_stomach <- 0.6; label("Stomach permeability-surface area product PS (mL/min)") # Results 'PS value of vonoprazan in the rat stomach was estimated to be 0.6 mL/min' (fitted to rat stomach data)
@@ -190,8 +187,8 @@ Kong_2020_vonoprazan_rat_pbpk <- function() {
     ktr_colon    <- fixed(0); label("Colon transit rate constant k5 (1/min)")     # Table 1 k5 'ND' (not detected); no transit out of this segment
 
     # ---- PD: H+/K+-ATPase inhibition (Eqs 21-22) --------------------------
-    kd       <- fixed(0.00246); label("Dissociation rate constant of vonoprazan from H+/K+-ATPase (1/min)") # Methods 'kd was estimated to be 0.00246 min-1' (t1/2 4.7 h)
-    ki       <- fixed(0.035);   label("Unbound concentration at 50% maximal inhibition KI (uM)")           # Methods 'KI value was set to 35 nM'
+    koff       <- fixed(0.00246); label("Dissociation rate constant of vonoprazan from H+/K+-ATPase (1/min)") # Methods 'kd was estimated to be 0.00246 min-1' (t1/2 4.7 h)
+    ki_atpase       <- fixed(0.035);   label("Unbound concentration at 50% maximal inhibition KI (uM)")           # Methods 'KI value was set to 35 nM'
     imax     <- fixed(4.0);     label("Maximal increase in gastric perfusate pH Imax (unitless)")              # Results rat 'basal pH and I max were set to 2.0 and 4.0'
     ph_basal <- fixed(2.0);     label("Basal (predose) gastric perfusate pH (unitless)")                       # Results rat 'basal pH and I max were set to 2.0 and 4.0'
 
@@ -214,7 +211,7 @@ Kong_2020_vonoprazan_rat_pbpk <- function() {
     ka_ileum    <- 2 * peff / r_ileum
 
     # Binding rate constant k = kd / KI (Supplementary Eq 5).
-    kon <- kd / ki
+    kon <- koff / ki_atpase
 
     # ================= Concentrations (mg/mL; blood for the pools) =======
     c_venous   <- venous / v_venous
@@ -244,9 +241,9 @@ Kong_2020_vonoprazan_rat_pbpk <- function() {
     # Unbound liver concentration as coded in the supplement
     # (Cliver / (Kpliver / Rb) * fub), in mg/mL. Km and Vmax are converted
     # from uM and nmol/min/mg to mg/mL and mg/min/mg with mw.
-    cu_liver <- fu * cv_liver
+    c_liver_unbound <- fu * cv_liver
     km_mass  <- km * mw * 1e-6
-    met_liver <- pbsf * vmax * mw * 1e-6 * cu_liver / (km_mass + cu_liver)
+    met_liver <- sf_microsomal_protein_body * vmax * mw * 1e-6 * c_liver_unbound / (km_mass + c_liver_unbound)
 
     # ================= Gut lumen (Eqs 15-16), amounts in mg ==============
     d/dt(stomach)  <- -ktr_stomach * stomach
@@ -292,17 +289,17 @@ Kong_2020_vonoprazan_rat_pbpk <- function() {
       q_liver * cv_liver - met_liver
 
     # ================= Lung and blood pools (Eqs 3, 6, 7) ================
-    d/dt(lung) <- q_co * (c_venous - cv_lung)
-    d/dt(arterial) <- q_co * (cv_lung - c_arterial)
+    d/dt(lung) <- q_cardiac_output * (c_venous - cv_lung)
+    d/dt(arterial) <- q_cardiac_output * (cv_lung - c_arterial)
     d/dt(venous) <- q_heart * cv_heart + q_brain * cv_brain + q_muscle * cv_muscle +
       q_adipose * cv_adipose + q_skin * cv_skin + q_kidney * cv_kidney +
       q_liver * cv_liver + q_other * cv_other -
-      q_co * c_venous - cl_other * c_venous
+      q_cardiac_output * c_venous - cl_other * c_venous
 
     # ================= PD: H+/K+-ATPase inhibition (Eq 22) ===============
     # Unbound extravascular stomach concentration in uM drives binding.
-    cu_stomach_um <- fu * c_ev_stomach * 1e6 / mw
-    d/dt(inhibition) <- kon * cu_stomach_um * (imax - inhibition) - kd * inhibition
+    c_stomach_unbound_um <- fu * c_ev_stomach * 1e6 / mw
+    d/dt(inhibition) <- kon * c_stomach_unbound_um * (imax - inhibition) - koff * inhibition
 
     # ================= Outputs ===========================================
     Cc <- 1e6 * c_venous / bpr            # venous plasma, ng/mL (supplement Cvenous / Rb)

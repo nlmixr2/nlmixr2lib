@@ -86,6 +86,8 @@ IrurzunArana_2020_interferon_alfa_2b_s100b <- function() {
     notes = "Retrospective single-centre cohort (Table 1; demographics are for all 48 patients). NONMEM 7.3, FOCE-I; each biomarker was fitted separately."
   )
 
+  paper_specific_compartments <- c("lns100b")
+
   ini({
     # ---- S100B model: Table 3, 'Model for biomarker response', S100B block ----
     # Results: 'For S100B tumor marker the population estimate and BSV of
@@ -93,14 +95,14 @@ IrurzunArana_2020_interferon_alfa_2b_s100b <- function() {
     lmtt <- fixed(log(22.3)); label("MTT: mean transit time of the interferon signal, set to the LDH-model value (week)") # Table 3 S100B: MTT = 22.3 weeks (-), fixed
     la50 <- log(19.9); label("TR50: transit-compartment amount giving half the maximal kill rate (MU)") # Table 3 S100B: TR50 = 19.9 U*10^6 (90% CI 16.42-23.64)
     lrbase <- log(0.0503); label("S100B baseline at diagnosis (ng/mL)") # Table 3 S100B: S100B baseline = 0.0503 ng/mL (90% CI 0.038-0.0656)
-    lp <- log(0.0023); label("kprol: first-order tumour-activity proliferation rate (1/week)") # Table 3 S100B: kprol = 0.0023 1/week (90% CI 0.0017-0.0025)
+    lkgrow_tumor <- log(0.0023); label("kprol: first-order tumour-activity proliferation rate (1/week)") # Table 3 S100B: kprol = 0.0023 1/week (90% CI 0.0017-0.0025)
     lkkill <- log(0.0065); label("kkill_max: maximal interferon-induced tumour-activity kill rate (1/week)") # Table 3 S100B: kkill_max = 0.0065 1/week (90% CI 0.005-0.0072)
     lkout <- log(1.99); label("kout: first-order S100B elimination rate (1/week)") # Table 3 S100B: kout = 1.99 1/week (90% CI 1.71-2.49)
 
     # ---- IIV: exponential; Table 3 CV% converted with omega^2 = log(CV^2 + 1) ----
     etalmtt ~ fixed(log(1 + 0.598^2)) # Table 3 S100B: BSV MTT = 59.8% CV (-), set to the LDH-model value
     etalrbase ~ log(1 + 0.424^2) # Table 3 S100B: BSV S100B baseline = 42.4% CV
-    etalp ~ log(1 + 0.562^2) # Table 3 S100B: BSV kprol = 56.2% CV
+    etalkgrow_tumor ~ log(1 + 0.562^2) # Table 3 S100B: BSV kprol = 56.2% CV
 
     # ---- Residual error ----
     # Methods: proportional error model on the log-transformed biomarker
@@ -113,7 +115,7 @@ IrurzunArana_2020_interferon_alfa_2b_s100b <- function() {
     mtt <- exp(lmtt + etalmtt)
     a50 <- exp(la50)
     rbase <- exp(lrbase + etalrbase)
-    p <- exp(lp + etalp)
+    kgrow_tumor <- exp(lkgrow_tumor + etalkgrow_tumor)
     kkill <- exp(lkkill)
     kout <- exp(lkout)
 
@@ -131,7 +133,7 @@ IrurzunArana_2020_interferon_alfa_2b_s100b <- function() {
 
     # ---- 3. Tumour activity (Equations 14-15); TA0 = 1 at diagnosis ----
     fdrug <- kkill * transit1 / (a50 + transit1)
-    d/dt(tumor) <- p * tumor - fdrug * tumor
+    d/dt(tumor) <- kgrow_tumor * tumor - fdrug * tumor
     tumor(0) <- 1
 
     # ---- 4. S100B turnover (Equation 16); initial condition = baseline ----

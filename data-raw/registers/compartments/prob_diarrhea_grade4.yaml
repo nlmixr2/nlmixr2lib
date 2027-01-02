@@ -7,6 +7,7 @@ role: Probability (0..1) that a patient experiences diarrhea of NCI-CTC / CTCAE 
 example_models:
 - Xie_2002_irinotecan_diarrhea_irinotecan.R
 - Xie_2002_irinotecan_diarrhea_sn38g.R
+- Gupta_2022b_mobocertinib_diarrhea.R
 notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape (regex-validated).
   Usually derived from the same ordinal model as the `diarrhea` grade output; it is
   a probability, not a grade.

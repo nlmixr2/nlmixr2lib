@@ -69,11 +69,11 @@ place.
 | One-compartment IV model, first-order elimination | n/a | Results, 'Population PK Model' |
 | `lcl` (typical CL at WT 3.2 kg, PNA 5 days) | 14.4 mL/h | Table 3, row 'CL (mL/h) for a 3.2kg neonate' (RSE 6.22%, 95% CI 12.6-16.2) |
 | `lvc` (typical V at WT 3.2 kg, no ECMO, ALB 2.5 g/dL) | 3050 mL | Table 3, row 'V (mL/3.2kg)' (RSE 4.10%, 95% CI 2810-3300) |
-| `e_wt_cl` | 0.75 (fixed) | Methods, 'PK Analysis'; Table 3 CL equation |
-| `e_wt_vc` | 1 (fixed) | Methods, 'PK Analysis'; Table 3 row 'V (mL/3.2kg)'; Discussion (1153 mL/kg on ECMO) |
-| `e_pna_cl` | 0.25 | Table 3, row 'PNA on CL' (RSE 19.2%, 95% CI 0.15-0.34) |
-| `e_ecmo_status_vc` | 1.21 | Table 3, row 'ECMO on V' (RSE 8.15%, 95% CI 1.02-1.40) and V equation |
-| `e_alb_vc` | -0.43 | Table 3, row 'Albumin on V' (RSE 48.2%, 95% CI -0.84 to -0.02) and V equation |
+| `cov_wt_cl` | 0.75 (fixed) | Methods, 'PK Analysis'; Table 3 CL equation |
+| `cov_wt_vc` | 1 (fixed) | Methods, 'PK Analysis'; Table 3 row 'V (mL/3.2kg)'; Discussion (1153 mL/kg on ECMO) |
+| `cov_pna_cl` | 0.25 | Table 3, row 'PNA on CL' (RSE 19.2%, 95% CI 0.15-0.34) |
+| `cov_ecmo_status_vc` | 1.21 | Table 3, row 'ECMO on V' (RSE 8.15%, 95% CI 1.02-1.40) and V equation |
+| `cov_alb_vc` | -0.43 | Table 3, row 'Albumin on V' (RSE 48.2%, 95% CI -0.84 to -0.02) and V equation |
 | `etalcl` (IIV on CL) | 0.018496 (13.6% CV) | Table 3, row 'Interindividual variability on CL' (variance 0.02, CV 13.6%, RSE 91.9%) |
 | `etalvc` (IIV on V) | 0.024964 (15.8% CV) | Table 3, row 'Interindividual variability on V' (variance 0.03, CV 15.8%, RSE 42.4%) |
 | `propSd` (proportional residual error) | 0.159 (15.9% CV) | Table 3, row 'Residual variability' (variance 0.03, CV 15.9%, RSE 24.6%) and Footnote 2 |
@@ -621,7 +621,7 @@ NCA table is shown.
   3.0, and 3.5), which is a publication unit typo for g/dL (physiological
   neonatal serum albumin is 1.6-3.7 g/dL = 16-37 g/L). The packaged
   model accepts canonical SI `ALB` in g/L and converts inline via
-  `alb_gdL <- ALB * 0.1` before forming `(alb_gdL / 2.5)^e_alb_vc`.
+  `alb_gdL <- ALB * 0.1` before forming `(alb_gdL / 2.5)^cov_alb_vc`.
 - **Goal concentration units.** Abstract, Methods, Results, and the axes
   of Figures 2 and 3 state the therapeutic goal as 20-40 mg/L; the
   Discussion prose and captions of Figures 2 and 3 misprint "20-40

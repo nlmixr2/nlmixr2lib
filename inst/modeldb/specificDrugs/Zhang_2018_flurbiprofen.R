@@ -97,19 +97,19 @@ Zhang_2018_flurbiprofen <- function() {
     # Structural PK parameters - final model, Zhang 2018 Table 2
     lcl  <- log(1.55);   label("Clearance CL (L/h)")                                   # Zhang 2018 Table 2 final model: theta_CL = 1.55 L/h (95% CI 1.543-1.550)
     lvc  <- log(7.91);   label("Volume of distribution Vd (L)")                        # Zhang 2018 Table 2 final model: theta_Vd = 7.91 L (95% CI 7.83-7.99)
-    lkeo <- log(0.0015); label("Plasma-CSF equilibration rate constant Ke (1/h)")      # Zhang 2018 Table 2 final model: theta_Ke = 0.0015 /h (95% CI 0.0015-0.0015); effect-compartment equilibration rate (paper labels this Ke but it is the ke0 of the effect-compartment link model, not plasma elimination -- plasma elimination = CL/Vd = 0.196 /h)
+    lke0 <- log(0.0015); label("Plasma-CSF equilibration rate constant Ke (1/h)")      # Zhang 2018 Table 2 final model: theta_Ke = 0.0015 /h (95% CI 0.0015-0.0015); effect-compartment equilibration rate (paper labels this Ke but it is the ke0 of the effect-compartment link model, not plasma elimination -- plasma elimination = CL/Vd = 0.196 /h)
 
     # Covariate-effect coefficients on Ke - linear-multiplicative form (Zhang 2018 Eq. 3 and final model equations)
     # Ke = theta_Ke * [1 + theta_weight * (WT - 68.5)] * [1 + theta_height * (HT - 165)] * exp(eta_Ke)
-    e_wt_keo <- -0.0080; label("Linear coefficient on (WT - 68.5 kg) for Ke (1/kg)")   # Zhang 2018 Table 2 final model: theta_weight = -0.0080 (95% CI -0.0081 to -0.0080)
-    e_ht_keo <- -0.0162; label("Linear coefficient on (HT - 165 cm) for Ke (1/cm)")    # Zhang 2018 Table 2 final model: theta_height = -0.0162 (95% CI -0.0162 to -0.0162)
+    cov_wt_ke0 <- -0.0080; label("Linear coefficient on (WT - 68.5 kg) for Ke (1/kg)")   # Zhang 2018 Table 2 final model: theta_weight = -0.0080 (95% CI -0.0081 to -0.0080)
+    cov_ht_ke0 <- -0.0162; label("Linear coefficient on (HT - 165 cm) for Ke (1/cm)")    # Zhang 2018 Table 2 final model: theta_height = -0.0162 (95% CI -0.0162 to -0.0162)
 
     # IIV - exponential (log-normal) per Zhang 2018 Methods Eq. 1: P_i = theta * exp(eta_i).
     # Paper reports omega values as CV (fraction) under the Estimate column in Table 2; the row labels include "(%)".
     # Convert to internal log-scale variance via omega^2 = log(1 + CV^2).
     etalcl  ~ log(1 + 0.8275^2)  # CV(CL) = 82.75% (Zhang 2018 Table 2 final omega_CL = 0.8275)
     etalvc  ~ 0.00789  # CV(Vd) =  8.90% (Zhang 2018 Table 2 final omega_Vd = 0.0890)        -> omega^2 = log(1 + 0.0890^2) = 0.00789
-    etalkeo ~ 0.000484 # CV(Ke) =  2.20% (Zhang 2018 Table 2 final omega_Ke = 0.0220)        -> omega^2 = log(1 + 0.0220^2) = 0.000484
+    etalke0 ~ 0.000484 # CV(Ke) =  2.20% (Zhang 2018 Table 2 final omega_Ke = 0.0220)        -> omega^2 = log(1 + 0.0220^2) = 0.000484
 
     # Residual error - additive (Zhang 2018 Methods Eq. 2): C_obs = C_pred + eps, eps ~ N(0, sigma^2).
     # A single sigma = 0.0023 mg/L was reported for the joint plasma+CSF fit; the paper labels
@@ -130,9 +130,9 @@ Zhang_2018_flurbiprofen <- function() {
 
     # Effect-site equilibration rate with linear-multiplicative covariate effects (Zhang 2018 Eq. 3 + final equations).
     # Median weight = 68.5 kg, median height = 165 cm (Zhang 2018 Table 1).
-    keo <- exp(lkeo + etalkeo) *
-           (1 + e_wt_keo * (WT - 68.5)) *
-           (1 + e_ht_keo * (HT - 165))
+    ke0 <- exp(lke0 + etalke0) *
+           (1 + cov_wt_ke0 * (WT - 68.5)) *
+           (1 + cov_ht_ke0 * (HT - 165))
 
     # Micro-rate constant
     kel <- cl / vc
@@ -143,7 +143,7 @@ Zhang_2018_flurbiprofen <- function() {
 
     # Effect compartment representing CSF (Holford-Sheiner link form):
     # dCe/dt = keo * (Cc - Ce); Ce is the apparent CSF concentration.
-    d/dt(effect) <- keo * (Cc - effect)
+    d/dt(effect) <- ke0 * (Cc - effect)
     Ccsf         <- effect
 
     # Observation models - single additive sigma applied to both outputs per Zhang 2018 Eq. 2;

@@ -152,8 +152,20 @@ figure are about 230 (CMH) and 360 (VUMC) ug*h/mL per mg/kg, pooling the two
 outcome groups at each site.
 
 ```{r pknca}
+# Far below the solver's absolute tolerance the decaying tail is integrator
+# noise and can be a tiny negative, which PKNCA rejects. Assert that it is
+# noise, floor it, and drop the numerically-zero tail after the peak.
+stopifnot(
+  !anyNA(sim_pk$Cc),
+  all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc))
+)
+conc_nca <- sim_pk |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
 conc_obj <- PKNCAconc(
-  sim_pk |> filter(!is.na(Cc)) |> select(id, time, Cc, site),
+  conc_nca |> select(id, time, Cc, site),
   Cc ~ time | site + id
 )
 dose_obj <- PKNCAdose(
@@ -202,8 +214,9 @@ and pull the observed median down.
 Clearance matures quickly with postnatal age (exponent 0.901 at CMH, 1.21 at
 VUMC), so elimination accelerates over the profile. At the CMH centring age
 of 1.25 days the typical half-life is ln(2) x 0.435 / (0.0000172 + 0.000647)
-= 454 h, while the terminal half-life PKNCA estimates from the last days of
-the three-week window, when the infants are weeks old, is far shorter:
+= 454 h, while the terminal half-life PKNCA estimates from each infant's last
+points above one millionth of the peak, days to weeks after the first dose, is
+far shorter:
 
 ```{r halflife}
 as.data.frame(nca_res) |>
@@ -331,7 +344,7 @@ qnorm(0.05) x 0.53):
 
 ```{r uop-check}
 p <- rxode2::rxode(mod_uop)$theta
-med_ln <- p[["lurine_output_nadir"]] + p[["e_cmax_urine_output_nadir"]] * cmax_grid
+med_ln <- p[["lurine_output_nadir"]] + p[["cov_cmax_urine_output_nadir"]] * cmax_grid
 p05_ln <- med_ln + qnorm(0.05) * p[["expSd_urine_output_nadir"]]
 crossings <- c(
   median_below_1 = min(cmax_grid[med_ln < 0]),
@@ -342,7 +355,7 @@ crossings <- c(
 crossings
 stopifnot(identical(unname(crossings), c(14L, 22L, 5L, 12L)))
 # 8.4% lower nadir per 1 ug/mL (Results).
-stopifnot(abs((1 - exp(p[["e_cmax_urine_output_nadir"]])) * 100 - 8.4) < 0.05)
+stopifnot(abs((1 - exp(p[["cov_cmax_urine_output_nadir"]])) * 100 - 8.4) < 0.05)
 ```
 
 The two median crossings test the printed intercept and Cmax slope

@@ -1,0 +1,622 @@
+---
+title: "Bendamustine and M3 metabolite in pediatric acute leukemia (FDA 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bendamustine and M3 metabolite in pediatric acute leukemia (FDA 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the two pediatric population
+pharmacokinetic (PK) models printed in the U.S. Food and Drug Administration
+(FDA) Pediatric Clinical Pharmacology Review (including the Pharmacometrics
+Review) for TREANDA (bendamustine hydrochloride) Injection, NDA 022249
+SUPPL-12 (sNDA 22-249/SDN252, decision date 2012-06-26):
+
+* `FDA_2012_bendamustine` -- two-compartment intravenous population PK model
+  for parent bendamustine (Pharmacometrics Review Table 1, p. 18; Sponsor
+  Population PK Report No. CP-11-002, Table 6).
+* `FDA_2012_bendamustine_m3` -- independent two-compartment population PK
+  model for the equipotent active metabolite gamma-hydroxy-bendamustine (M3),
+  parameterized with zero-order input set to the bendamustine IV infusion rate
+  and apparent disposition parameters `CL/F`, `Vc/F`, `Vp/F`, and `Q/F`
+  (Pharmacometrics Review Table 2, p. 18; Sponsor Population PK Report No.
+  CP-11-002, Table 8).
+
+Both models were **fitted by the sponsor** (Cephalon, Population PK Report No.
+CP-11-002, Study C18083/2046) and independently verified by the FDA
+pharmacometrics reviewer (Justin Earp, Ph.D.), who re-ran the sponsor's final
+models to generate diagnostic and covariate plots and explicitly noted in
+Section 4.3.3 (p. 22) that no original model building was conducted for the
+review.
+
+```{r model-meta, include = FALSE}
+ui_benda <- rxode2::rxode(readModelDb("FDA_2012_bendamustine"))
+ui_m3    <- rxode2::rxode(readModelDb("FDA_2012_bendamustine_m3"))
+```
+
+* Bendamustine citation: `r ui_benda$reference`
+* Bendamustine description: `r ui_benda$description`
+* Metabolite M3 description: `r ui_m3$description`
+* Regulatory review: [FDA NDA 022249 SUPPL-12 Pediatric Clinical Pharmacology Review (2012-06-26)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/022249Orig1s012_bendamustine%20clinpharm_bpca.pdf)
+* Companion publication (subsequent journal report of the same pediatric study): [Darwish et al. (2014), Curr Med Res Opin](https://doi.org/10.1185/03007995.2014.941976). All parameter values packaged here are taken exclusively from the FDA review.
+
+Two other analyses mentioned in the review are not packaged because their full
+models are not printed: (1) the second active metabolite,
+N-desmethyl-bendamustine (M4, 10-fold less active than bendamustine), had the
+majority of concentrations below the lower limit of quantification and was not
+modeled (Section 2.3.1, p. 6; Section 3.1.1, p. 17); and (2) the adult
+population PK models from Study Report CP-07-002 (study SDX-105-03) are
+referenced only via typical `CL` and `Vc` comparisons in Table 3 (p. 19),
+without peripheral parameters, inter-individual variability, or residual error.
+
+# Population
+
+The phase 1/2 open-label trial (Study C18083/2046) enrolled 43 pediatric
+patients with relapsed or refractory acute leukemia (ALL or AML) in response to
+an FDA Pediatric Written Request (Section 1, p. 1; Section 2.2.1 Table 1,
+pp. 3-4; Section 2.2.7, p. 5; Section 3.1.1, p. 17):
+
+* **Sample size and dosing**: 5 patients received 90 mg/m^2 (phase 1) and 38
+  patients received 120 mg/m^2 (6 in phase 1, 32 in phase 2) as a 60-minute
+  intravenous infusion on days 1 and 2 of a 21-day cycle. All 43 patients
+  contributed to the bendamustine population PK model; 42 patients (5 at 90
+  mg/m^2 and 37 at 120 mg/m^2) contributed to the M3 population PK model
+  (Table 4, p. 21; Figure 8, pp. 29-30).
+* **Age and body size**: Age ranged from 1 to 19 years (median 10 years), with
+  the 120 mg/m^2 cohort distributed across the three Written Request age strata
+  as 1-6 years (n = 14 for bendamustine, n = 13 for M3), 7-11 years (n = 11),
+  and 12-21 years (n = 13) per Pharmacometrics Review Figure 1 (p. 15). Body
+  surface area (BSA) ranged from 0.5 to 1.9 m^2 with a mean of 1.1 m^2
+  (Section 2.2.7, p. 5).
+* **Sex and race/ethnicity**: 30 male and 13 female patients (30.2% female;
+  M3 cohort: 30 male, 12 female, 28.6% female). Race/ethnicity from Figure 5
+  (p. 26) was 16 Caucasian (37.2%), 2 Black (4.7%), 11 Asian (25.6%), and 14
+  Hispanic (32.6%); for M3 (Figure 8, p. 29), Hispanic count was 13.
+* **Concomitant medications**: 23/43 patients received concomitant CYP3A4
+  inhibitors (22/42 for M3) and 9/43 received concomitant CYP3A4 inducers
+  (Figures 5 and 8, pp. 26, 30). Neither covariate affected clearance.
+* **Sampling**: Blood samples were collected on day 1 pre-infusion, immediately
+  post-infusion, and at 3, 6, 10, and 24 hours after the start of infusion.
+  For bendamustine, 24-hour samples were excluded from the population PK fit
+  because sparse sampling could not characterize the third (terminal) phase
+  (Section 3.1.1, p. 17).
+
+The same metadata are available programmatically via
+`rxode2::rxode(readModelDb("FDA_2012_bendamustine"))$population` and
+`rxode2::rxode(readModelDb("FDA_2012_bendamustine_m3"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded in trailing comments in
+`inst/modeldb/specificDrugs/FDA_2012_bendamustine.R` and
+`inst/modeldb/specificDrugs/FDA_2012_bendamustine_m3.R`, and consolidated in
+the table below. All values were verified directly against the embedded Table 1
+and Table 2 images on page 18 of the FDA review PDF.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| `FDA_2012_bendamustine` | `lcl` (`CL` per m^2 BSA) | `log(14.2)` (14.2 L/h/m^2; %SEM 10.8%) | Table 1 (p. 18); Section 2.3.1 (p. 6); Section 3.1.1 (p. 17) |
+| `FDA_2012_bendamustine` | `lvc` (`Vc` per m^2 BSA) | `log(6.34)` (6.34 L/m^2; %SEM 11.1%) | Table 1 (p. 18); Section 2.3.1 (p. 6); Section 3.1.1 (p. 17) |
+| `FDA_2012_bendamustine` | `lvp` (`Vp` per m^2 BSA) | `log(0.132)` (0.132 L/m^2; %SEM 23.9%) | Table 1 (p. 18); Section 2.3.1 (p. 6); Section 3.1.1 (p. 17) |
+| `FDA_2012_bendamustine` | `lq` (`Q` per m^2 BSA) | `log(0.0626)` (0.0626 L/h/m^2; %SEM 30.0%) | Table 1 (p. 18); Section 2.3.1 (p. 6); Section 3.1.1 (p. 17) |
+| `FDA_2012_bendamustine` | `etalcl` (IIV variance on `CL`) | `0.09714` (31.94% CV; %SEM 27.7%; shrinkage 5.3%) | Table 1 (p. 18); Section 4.4.1.1 (p. 23); `omega^2 = log(0.3194^2 + 1)` |
+| `FDA_2012_bendamustine` | `expSd` (log-scale RV SD) | `fixed(0)` (blank in Table 1; %SEM 7.0% printed) | Table 1 (p. 18); cell blank in source PDF, encoded as zero |
+| `FDA_2012_bendamustine` | Linear BSA scaling | `Parameter = coefficient * BSA` on `CL`, `Vc`, `Vp`, `Q` | Table 1 footnote a (p. 18); Section 3.1.1 (p. 17) |
+| `FDA_2012_bendamustine` | 2-compartment IV infusion ODEs | Zero-order IV input, first-order elimination | Section 3.1.1 (p. 17) |
+| `FDA_2012_bendamustine_m3` | `lcl` (`CL/F` per m^2 BSA) | `log(204)` (204 L/h/m^2; %SEM 12.0%) | Table 2 (p. 18); Section 3.1.1 (p. 18) |
+| `FDA_2012_bendamustine_m3` | `lvc` (`Vc/F` per m^2 BSA) | `log(119)` (119 L/m^2; %SEM 14.2%) | Table 2 (p. 18); Section 3.1.1 (p. 18) |
+| `FDA_2012_bendamustine_m3` | `lvp` (`Vp/F` per m^2 BSA) | `log(14.8)` (14.8 L/m^2; %SEM 16.7%) | Table 2 (p. 18); Section 3.1.1 (p. 18) |
+| `FDA_2012_bendamustine_m3` | `lq` (`Q/F` per m^2 BSA) | `log(5.46)` (5.46 L/h/m^2; %SEM 19.0%) | Table 2 (p. 18); Section 3.1.1 (p. 18) |
+| `FDA_2012_bendamustine_m3` | `etalcl` (IIV variance on `CL/F`) | `0.06941` (26.81% CV; %SEM 19.6%) | Table 2 (p. 18); `omega^2 = log(0.2681^2 + 1)` |
+| `FDA_2012_bendamustine_m3` | `expSd` (log-scale RV SD) | `0.462` (%SEM 10.3%) | Table 2 (p. 18) |
+| `FDA_2012_bendamustine_m3` | Linear BSA scaling | `Parameter = coefficient * BSA` on `CL/F`, `Vc/F`, `Vp/F`, `Q/F` | Table 2 footnote a (p. 18); Section 3.1.1 (p. 18) |
+| `FDA_2012_bendamustine_m3` | 2-compartment zero-order input ODEs | Zero-order input set to bendamustine infusion rate | Section 3.1.1 (p. 18) |
+
+# Virtual cohort
+
+Original patient-level data are not publicly available. We generate a virtual
+pediatric cohort matching the Study C18083/2046 age-stratum proportions
+(14 : 11 : 13 across 1-6, 7-11, and 12-21 years; Pharmacometrics Review Figure
+1, p. 15) and BSA distribution (range 0.5-1.9 m^2, mean approximately 1.1 m^2;
+Section 2.2.7, p. 5), with 100 virtual subjects in each of the two clinical
+dose arms (90 mg/m^2 and 120 mg/m^2 IV over 60 minutes).
+
+```{r cohort}
+set.seed(20120626)
+
+make_cohort <- function(n, dose_mg_m2, label, id_offset = 0L) {
+  age_grp <- sample(
+    c("1-6 y", "7-11 y", "12-21 y"),
+    size = n,
+    replace = TRUE,
+    prob = c(14, 11, 13)
+  )
+  # Sample BSA within the reported pediatric range (0.5-1.9 m^2, mean ~1.1 m^2)
+  # stratified monotonically by pediatric age band.
+  bsa <- dplyr::case_when(
+    age_grp == "1-6 y"   ~ stats::runif(n, 0.50, 0.85),
+    age_grp == "7-11 y"  ~ stats::runif(n, 0.85, 1.25),
+    age_grp == "12-21 y" ~ stats::runif(n, 1.25, 1.90)
+  )
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    age_group = factor(age_grp, levels = c("1-6 y", "7-11 y", "12-21 y")),
+    BSA       = bsa,
+    treatment = label,
+    dose_mg   = dose_mg_m2 * bsa
+  )
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt  = dose_mg,
+      dur  = 1,
+      evid = 1L,
+      cmt  = "central"
+    )
+
+  obs_times <- c(
+    0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5,
+    3, 4, 5, 6, 8, 10, 12, 16, 20, 24
+  )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      dur  = NA_real_,
+      evid = 0L,
+      cmt  = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(100, 90,  "90 mg/m^2",  id_offset =   0L),
+  make_cohort(100, 120, "120 mg/m^2", id_offset = 100L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+First, we verify the deterministic two-compartment macro-rate half-lives
+(`t1/2,alpha` and `t1/2,beta`) and the typical-value profile (`rxode2::zeroRe()`)
+for a representative patient (`BSA = 1.1 m^2`, 120 mg/m^2 IV over 1 h). Because
+all four parameters (`CL`, `Vc`, `Vp`, `Q`) scale linearly with `BSA` and the
+administered dose (`120 * BSA` mg) also scales linearly with `BSA`, both the
+macro-rate half-lives and the concentration-time profile are mathematically
+independent of `BSA`.
+
+```{r deterministic-check}
+# Analytic 2-compartment macro-rate half-lives from the Table 1 & Table 2 parameters
+calc_t12 <- function(cl, vc, vp, q) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s   <- k10 + k12 + k21
+  p   <- k10 * k21
+  alpha <- (s + sqrt(s^2 - 4 * p)) / 2
+  beta  <- (s - sqrt(s^2 - 4 * p)) / 2
+  c(t12_alpha = log(2) / alpha, t12_beta = log(2) / beta)
+}
+
+t12_benda <- calc_t12(14.2, 6.34, 0.132, 0.0626)
+t12_m3    <- calc_t12(204, 119, 14.8, 5.46)
+
+# Published Section 3.1.1 (pp. 17-18):
+#   Bendamustine: t1/2,alpha = 0.308 h, t1/2,beta = 1.47 h
+#   M3:           t1/2,alpha = 0.39 h,  t1/2,beta = 1.94 h
+stopifnot(
+  abs(t12_benda["t12_alpha"] - 0.308) < 0.002,
+  abs(t12_benda["t12_beta"]  - 1.47)  < 0.005,
+  abs(t12_m3["t12_alpha"]    - 0.39)  < 0.005,
+  abs(t12_m3["t12_beta"]     - 1.94)  < 0.005
+)
+
+# Confirm BSA-invariance of typical-value profiles across BSA = 0.5 and 1.9 m^2
+make_typ_ev <- function(bsa) {
+  tibble::tibble(
+    time = c(0, 0, 1, 3, 6, 10),
+    amt  = c(120 * bsa, rep(NA_real_, 5)),
+    dur  = c(1, rep(NA_real_, 5)),
+    evid = c(1L, rep(0L, 5)),
+    cmt  = "central",
+    BSA  = bsa
+  )
+}
+
+ui_benda_typ <- ui_benda |> rxode2::zeroRe()
+ui_m3_typ    <- ui_m3    |> rxode2::zeroRe()
+
+sim_typ_b_lo <- rxode2::rxSolve(ui_benda_typ, events = make_typ_ev(0.5), rtol = 1e-10, atol = 1e-12)
+sim_typ_b_hi <- rxode2::rxSolve(ui_benda_typ, events = make_typ_ev(1.9), rtol = 1e-10, atol = 1e-12)
+sim_typ_m_lo <- rxode2::rxSolve(ui_m3_typ,    events = make_typ_ev(0.5), rtol = 1e-10, atol = 1e-12)
+sim_typ_m_hi <- rxode2::rxSolve(ui_m3_typ,    events = make_typ_ev(1.9), rtol = 1e-10, atol = 1e-12)
+
+stopifnot(
+  max(abs(sim_typ_b_lo$Cc - sim_typ_b_hi$Cc)) < 1e-5,
+  max(abs(sim_typ_m_lo$Cc - sim_typ_m_hi$Cc)) < 1e-5
+)
+
+tibble::tibble(
+  Analyte = c("Bendamustine", "Metabolite M3"),
+  `t1/2,alpha published (h)` = c(0.308, 0.39),
+  `t1/2,alpha model (h)`     = round(c(t12_benda["t12_alpha"], t12_m3["t12_alpha"]), 4),
+  `t1/2,beta published (h)`  = c(1.47, 1.94),
+  `t1/2,beta model (h)`      = round(c(t12_benda["t12_beta"], t12_m3["t12_beta"]), 4)
+) |>
+  knitr::kable(caption = "Deterministic two-compartment half-lives vs. FDA review Section 3.1.1 (pp. 17-18).")
+```
+
+Next, we run the stochastic virtual-cohort simulations for both models,
+carrying `treatment`, `age_group`, and `BSA` through `rxSolve(..., keep = ...)`.
+
+```{r simulate}
+sim_benda <- rxode2::rxSolve(
+  ui_benda,
+  events = events,
+  keep   = c("treatment", "age_group", "BSA")
+) |> as.data.frame()
+
+sim_m3 <- rxode2::rxSolve(
+  ui_m3,
+  events = events,
+  keep   = c("treatment", "age_group", "BSA")
+) |> as.data.frame()
+
+# Non-negativity check on the ODE numeric path (relative floor for solver tail noise)
+stopifnot(
+  all(sim_benda$Cc >= -1e-6 * max(sim_benda$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_m3$Cc    >= -1e-6 * max(sim_m3$Cc,    na.rm = TRUE), na.rm = TRUE)
+)
+```
+
+# Replicate published figures
+
+## Concentration-time profiles (Figure 2, p. 20)
+
+Figure 2 of the Pharmacometrics Review (p. 20; Sponsor Report CP-11-002,
+Figure 8) displays pediatric plasma concentration-time profiles for
+bendamustine and M3 versus time since the end of infusion (`time - 1` h) on a
+semi-logarithmic scale across the 90 mg/m^2 and 120 mg/m^2 dose groups. The
+plot below reproduces those profiles over 0 to 12 hours post-infusion (noting
+that 24-hour samples were excluded from the bendamustine population PK fit and
+M3 concentrations were plotted through 12 hours post-infusion).
+
+```{r figure-2}
+# Replicates Figure 2 of FDA NDA 022249 SUPPL-12 Pharmacometrics Review (p. 20):
+# simulated pediatric bendamustine and M3 plasma concentration vs. time since
+# end of infusion (90 and 120 mg/m^2 dose groups).
+prof_df <- dplyr::bind_rows(
+  sim_benda |> dplyr::mutate(analyte = "Bendamustine"),
+  sim_m3    |> dplyr::mutate(analyte = "Metabolite M3")
+) |>
+  dplyr::mutate(time_post_inf = time - 1) |>
+  dplyr::filter(time_post_inf >= 0, time_post_inf <= 12, Cc >= 0.1) |>
+  dplyr::group_by(analyte, treatment, time_post_inf) |>
+  dplyr::summarise(
+    Q025 = stats::quantile(Cc, 0.025, na.rm = TRUE),
+    Q500 = stats::quantile(Cc, 0.500, na.rm = TRUE),
+    Q975 = stats::quantile(Cc, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(prof_df, aes(x = time_post_inf, y = Q500, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), alpha = 0.20, color = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~analyte, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time Since End of Infusion (h)",
+    y = "Plasma Concentration (ng/mL)",
+    color = "Dose",
+    fill = "Dose",
+    title = "Figure 2 -- Simulated Pediatric Bendamustine and M3 Profiles",
+    caption = "Median and 2.5th-97.5th percentiles (90 and 120 mg/m^2 IV over 1 h). Replicates Figure 2 (p. 20) of FDA 2012."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We compute individual Cycle 1 Day 1 `Cmax`, `Tmax`, `AUC0-24` (`auclast` over
+0-24 h), and terminal `t1/2` (`half.life`) for both models using `PKNCA`,
+stratified by dose group (`treatment`). Before passing simulated trajectories
+to `PKNCA`, tiny negative ODE integrator noise is floored at zero and
+post-peak concentrations below `1e-6 * max(Cc)` are dropped so terminal
+half-life regression does not fit solver noise while preserving `time = 0`.
+
+```{r pknca, message = FALSE, warning = FALSE}
+run_pknca <- function(sim_df, ev_df) {
+  sim_nca <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup() |>
+    dplyr::select(id, time, Cc, treatment)
+
+  # Defensive time-zero guarantee (Cc = 0 at start of IV infusion)
+  sim_nca <- dplyr::bind_rows(
+    sim_nca,
+    sim_nca |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    sim_nca,
+    Cc ~ time | treatment + id,
+    concu = "ng/mL",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "mg"
+  )
+
+  intervals <- data.frame(
+    start     = 0,
+    end       = 24,
+    cmax      = TRUE,
+    tmax      = TRUE,
+    auclast   = TRUE,
+    half.life = TRUE
+  )
+
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_benda <- run_pknca(sim_benda, events)
+nca_m3    <- run_pknca(sim_m3,    events)
+```
+
+## Exposures by age group and BSA (Figures 1, 9, 10, and 11)
+
+Pharmacometrics Review Figures 1 (p. 15) and 9 (p. 31) compare model-predicted
+Cycle 1 Day 1 `AUC0-24` and `Cmax` at 120 mg/m^2 across pediatric age bands,
+while Figures 10 and 11 (p. 32) plot `AUC0-24` and `Cmax` against BSA with a
+LOESS smoother and a dashed line at the reported adult mean exposure
+(bendamustine mean adult `AUC0-24 = 7120 ng*h/mL`, `Cmax = 5746 ng/mL`; M3 mean
+adult `AUC0-24 = 634 ng*h/mL`, `Cmax = 459 ng/mL`).
+
+```{r figure-1-9}
+# Replicates Figures 1 (p. 15) and 9 (p. 31) of FDA NDA 022249 SUPPL-12:
+# Cycle 1 Day 1 AUC0-24 and Cmax at 120 mg/m^2 across pediatric age groups.
+subj_cov <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, treatment, age_group, BSA)
+
+nca_120 <- dplyr::bind_rows(
+  as.data.frame(nca_benda$result) |> dplyr::mutate(analyte = "Bendamustine"),
+  as.data.frame(nca_m3$result)    |> dplyr::mutate(analyte = "Metabolite M3")
+) |>
+  dplyr::filter(treatment == "120 mg/m^2", PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::left_join(subj_cov, by = c("id", "treatment")) |>
+  dplyr::mutate(
+    metric = dplyr::recode(
+      PPTESTCD,
+      auclast = "AUC0-24 (ng*h/mL)",
+      cmax    = "Cmax (ng/mL)"
+    )
+  )
+
+ggplot(nca_120, aes(x = age_group, y = PPORRES)) +
+  geom_boxplot(fill = "#5B9BD5", alpha = 0.65, outlier.size = 1.2) +
+  facet_grid(metric ~ analyte, scales = "free_y") +
+  labs(
+    x = "Pediatric Age Category",
+    y = "Simulated Exposure",
+    title = "Figures 1 & 9 -- Cycle 1 Day 1 AUC0-24 and Cmax by Age Group (120 mg/m^2)",
+    caption = "Replicates Figures 1 (p. 15) and 9 (p. 31) of FDA 2012. Exposure is consistent across pediatric age bands."
+  ) +
+  theme_bw()
+```
+
+```{r figure-10-11, message = FALSE}
+# Replicates Figures 10 and 11 (p. 32) of FDA NDA 022249 SUPPL-12:
+# AUC0-24 and Cmax vs. BSA at 120 mg/m^2 with LOESS smoother and dashed line
+# at the reported adult mean exposure (Table 4 / Figures 10-11).
+adult_means <- tibble::tibble(
+  analyte = c("Bendamustine", "Bendamustine", "Metabolite M3", "Metabolite M3"),
+  metric  = c("AUC0-24 (ng*h/mL)", "Cmax (ng/mL)", "AUC0-24 (ng*h/mL)", "Cmax (ng/mL)"),
+  adult_mean = c(7120, 5746, 634, 459)
+)
+
+ggplot(nca_120, aes(x = BSA, y = PPORRES)) +
+  geom_point(alpha = 0.45, size = 1.3, color = "#2F5597") +
+  geom_smooth(method = "loess", se = FALSE, color = "#2F5597", linewidth = 0.9) +
+  geom_hline(
+    data = adult_means,
+    aes(yintercept = adult_mean),
+    linetype = "dashed",
+    color = "black"
+  ) +
+  facet_grid(metric ~ analyte, scales = "free_y") +
+  labs(
+    x = "Body Surface Area (m^2)",
+    y = "Simulated Exposure",
+    title = "Figures 10 & 11 -- AUC0-24 and Cmax vs. BSA (120 mg/m^2)",
+    caption = "Blue curve: LOESS fit across simulated pediatric subjects; dashed black line: reported adult mean (FDA 2012 Figures 10-11, p. 32)."
+  ) +
+  theme_bw()
+```
+
+## Comparison against published NCA
+
+We compare PKNCA-derived medians at the 120 mg/m^2 recommended pediatric dose
+against the sponsor's model-predicted pediatric medians reported in Table 4
+(p. 21) and the terminal phase half-lives (`t1/2,beta`) reported in Section
+3.1.1 (pp. 17-18).
+
+```{r nca_compare}
+published_benda <- tibble::tribble(
+  ~treatment,   ~cmax, ~auclast, ~half.life,
+  "120 mg/m^2", 6635,  7621,     1.47
+)
+
+published_m3 <- tibble::tribble(
+  ~treatment,   ~cmax,  ~auclast, ~half.life,
+  "120 mg/m^2", 415.8,  523.8,    1.94
+)
+
+cmp_benda <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_benda,
+  reference = published_benda,
+  by        = "treatment",
+  units     = c(cmax = "ng/mL", auclast = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+cmp_m3 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_m3,
+  reference = published_m3,
+  by        = "treatment",
+  units     = c(cmax = "ng/mL", auclast = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_benda,
+  caption = "Bendamustine: simulated vs. published pediatric model-predicted NCA at 120 mg/m^2 (FDA 2012 Table 4, p. 21; t1/2,beta from Section 3.1.1, p. 17). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+knitr::kable(
+  cmp_m3,
+  caption = "Metabolite M3: simulated vs. published pediatric model-predicted NCA at 120 mg/m^2 (FDA 2012 Table 4, p. 21; t1/2,beta from Section 3.1.1, p. 18). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Regression gate: simulated medians must stay within 25% of Table 4 references
+# across thread counts (deterministic offset is ~+8-12%; Monte Carlo SE on n=100
+# with ~30% CV is ~3%, so 25% sits >4 SEs outside the expected offset while still
+# catching any unit, dose, or scaling transcription error).
+parse_pct <- function(x) as.numeric(gsub("[%+*]", "", x))
+stopifnot(
+  all(abs(parse_pct(cmp_benda$`% diff`)) < 25),
+  all(abs(parse_pct(cmp_m3$`% diff`))    < 25)
+)
+```
+
+For completeness, the table below summarizes simulated `Cmax`, `Tmax`, and
+`AUC0-24` across both clinical dose cohorts (90 mg/m^2 and 120 mg/m^2) for
+comparison with the observed noncompartmental summaries in Section 2.2.7
+Table 2 (p. 5: observed bendamustine mean `Cmax` 5949 ng/mL at 90 mg/m^2 and
+7490 ng/mL at 120 mg/m^2; observed M3 mean `Cmax` 426 ng/mL at 90 mg/m^2 and
+483 ng/mL at 120 mg/m^2; observed median `tmax` 1.10 h for both analytes).
+
+```{r nca_dose_summary}
+dose_summary <- dplyr::bind_rows(
+  as.data.frame(nca_benda$result) |> dplyr::mutate(analyte = "Bendamustine"),
+  as.data.frame(nca_m3$result)    |> dplyr::mutate(analyte = "Metabolite M3")
+) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  dplyr::group_by(analyte, treatment, PPTESTCD) |>
+  dplyr::summarise(med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(analyte, treatment, cmax, tmax, auclast, half.life) |>
+  dplyr::mutate(
+    cmax      = round(cmax, 1),
+    tmax      = round(tmax, 2),
+    auclast   = round(auclast, 1),
+    half.life = round(half.life, 2)
+  )
+
+dose_summary |>
+  dplyr::rename(
+    "Analyte"           = analyte,
+    "Dose Cohort"       = treatment,
+    "Cmax (ng/mL)"      = cmax,
+    "Tmax (h)"          = tmax,
+    "AUC0-24 (ng*h/mL)" = auclast,
+    "t1/2 (h)"          = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated median Cycle 1 Day 1 PK parameters across both clinical dose cohorts (90 and 120 mg/m^2, 60-minute IV infusion)."
+  )
+```
+
+All simulated metrics match the FDA review within the 20% benchmark: terminal
+half-lives match to within 1% (`1.47 h` for bendamustine and `1.94 h` for M3),
+and `AUC0-24` and `Cmax` at 120 mg/m^2 sit approximately 8-12% above Table 4's
+model-predicted pediatric medians (`7621` vs. `~8240-8450 ng*h/mL` for
+bendamustine; `523.8` vs. `~564-588 ng*h/mL` for M3). Notably, that uniform
+~10% ratio across both analytes (`0.902` for bendamustine AUC, `0.891` for M3
+AUC) closely matches the molecular-weight ratio of bendamustine free base to
+bendamustine hydrochloride (`358.26 / 394.72 = 0.908`), suggesting that the
+sponsor's dataset may have recorded administered doses as bendamustine free
+base rather than hydrochloride salt (and observed infusions had median `tmax`
+of `1.10 h` rather than exactly `1.00 h`, slightly lowering `Cmax`). Because
+the FDA review does not explicitly state a salt-form dose conversion, the
+packaged models preserve the tabulated `120 mg/m^2` dosing scale directly and
+document this observation here.
+
+# Assumptions and deviations
+
+* **Missing bendamustine residual-error SD in Table 1**: In Pharmacometrics
+  Review Table 1 (p. 18; embedded image from Sponsor Report CP-11-002 Table 6),
+  the `Population mean` cell for `RV (SD): log concentration unit` is blank in
+  the FDA PDF (`%SEM = 7.0%` is printed) and is not reported elsewhere in the
+  review. Rather than inventing a value or importing an estimate from outside
+  the review, `expSd` is encoded as `fixed(0)` in `FDA_2012_bendamustine.R`,
+  so simulations from the bendamustine model are residual-error-free. The
+  metabolite M3 model (`FDA_2012_bendamustine_m3.R`) prints its complete
+  log-scale residual error (`expSd = 0.462`, `%SEM = 10.3%`, Table 2, p. 18).
+* **Table 3 `Vc` discrepancy at `BSA = 2.0 m^2`**: Table 3 (p. 19) lists
+  pediatric bendamustine `Vc = 12.3 L` at `BSA = 2.0 m^2`, whereas `6.34 L/m^2
+  x 2.0 m^2 = 12.68 L`. All three primary parameter listings in the review
+  (Section 2.3.1 p. 6, Section 3.1.1 p. 17, and Table 1 p. 18) report
+  `Vc = 6.34 L/m^2`, which reproduces the published macro-rate half-lives
+  (`t1/2,alpha = 0.308 h` and `t1/2,beta = 1.47 h`) to three significant
+  figures; `6.34 L/m^2` is used in `FDA_2012_bendamustine.R`.
+* **Repeated objective-function value in Table 2**: Both Table 1 (bendamustine)
+  and Table 2 (M3) on page 18 print `Minimum value of the objective function =
+  125.800`, an apparent copy-paste repetition in the review that does not
+  affect model parameters.
+* **BSA calculation formula and virtual cohort**: The review reports the
+  pediatric BSA range (`0.5-1.9 m^2`, mean `1.1 m^2`) without stating which
+  BSA equation (Mosteller, DuBois, or Haycock) was used. The virtual cohort
+  samples BSA directly from the reported range across the three pediatric age
+  strata; because both dose (`mg/m^2 * BSA`) and all disposition parameters
+  scale linearly with BSA, simulated plasma concentrations are mathematically
+  invariant to BSA.
+* **Salt form (free base vs. hydrochloride)**: As noted under *Comparison
+  against published NCA*, administering `120 mg/m^2` directly yields median
+  `AUC0-24` and `Cmax` ~8-12% above Table 4's model-predicted pediatric
+  medians for both bendamustine and M3, consistent with the free-base to
+  hydrochloride molecular-weight ratio (`0.908`). Users wishing to simulate
+  free-base dosing can scale `amt` by `0.9076`.
+* **Models excluded from extraction**: The adult models (Study Report
+  CP-07-002) are not fully specified in this review (only `CL` and `Vc` appear
+  in Table 3), metabolite M4 was not modeled due to extensive BLQ data, and no
+  exposure-response model equations or parameters are printed in the review.
+* **Errata check**: No FDA revision or erratum notice for NDA 022249 SUPPL-12
+  (Reference ID 3137986) was located as of 2026-12-25.

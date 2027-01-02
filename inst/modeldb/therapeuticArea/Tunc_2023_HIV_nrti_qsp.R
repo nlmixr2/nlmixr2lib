@@ -49,13 +49,6 @@ Tunc_2023_HIV_nrti_qsp <- function() {
     "macro_infected"
   )
   paper_specific_parameters <- c(
-    "c_m",
-    "c_t",
-    "delta_m",
-    "delta_m_inf",
-    "delta_t",
-    "delta_t_inf",
-    "delta_v",
     "fc_3tc",
     "fc_abc",
     "fc_d4t",
@@ -68,8 +61,10 @@ Tunc_2023_HIV_nrti_qsp <- function() {
     "init_virus",
     "kprol_macrophage",
     "kprol_t_cell",
-    "s_m",
-    "s_t"
+    "k_infection_tcell",
+    "k_infection_macrophage",
+    "prod_virus_tcell",
+    "prod_virus_macrophage"
   )
 
   covariateData <- list()
@@ -207,21 +202,21 @@ Tunc_2023_HIV_nrti_qsp <- function() {
     fitcost <- fixed(0); label("Fitness cost of the strain c_i; 0 = wild type, 0.3015 = source value for every mutant (fraction)") # Eq. 1 (wild type); Methods, c_i = 0.3015 for i >= 2
 
     # ---- Within-host viral dynamics (Table 2; per mL of blood, 1/day) ------
-    s_t <- fixed(1e4); label("Homeostatic production of CD4+ T cells s_T (cells/mL/day)") # Table 2, s_T = 10^4
-    s_m <- fixed(150); label("Homeostatic production of macrophages s_M (cells/mL/day)") # Table 2, s_M = 150
-    k_t <- fixed(4.5714e-8); label("Infection rate constant of CD4+ T cells k_T (mL/virion/day)") # Table 2, k_T = 4.5714e-8
-    k_m <- fixed(4.3333e-11); label("Infection rate constant of macrophages k_M (mL/virion/day)") # Table 2, k_M = 4.3333e-11
-    p_t <- fixed(38); label("Virion production per infected CD4+ T cell p_T (virions/cell/day)") # Table 2, p_T = 38
-    p_m <- fixed(35); label("Virion production per infected macrophage p_M (virions/cell/day)") # Table 2, p_M = 35
-    delta_t <- fixed(0.01); label("Death rate of uninfected CD4+ T cells delta_T (1/day)") # Table 2, delta_T = 0.01
-    delta_t_inf <- fixed(0.4); label("Death rate of infected CD4+ T cells delta_T* (1/day)") # Table 2, delta_T* = 0.4
-    delta_m <- fixed(0.001); label("Death rate of uninfected macrophages delta_M (1/day)") # Table 2, delta_M = 0.001
-    delta_m_inf <- fixed(0.001); label("Death rate of infected macrophages delta_M* (1/day)") # Table 2, delta_M* = 0.001
-    delta_v <- fixed(2.4); label("Clearance rate of free virions delta_V (1/day)") # Table 2, delta_V = 2.4
+    kprod_tcell_uninfected <- fixed(1e4); label("Homeostatic production of CD4+ T cells s_T (cells/mL/day)") # Table 2, s_T = 10^4
+    kprod_macrophage_uninfected <- fixed(150); label("Homeostatic production of macrophages s_M (cells/mL/day)") # Table 2, s_M = 150
+    k_infection_tcell <- fixed(4.5714e-8); label("Infection rate constant of CD4+ T cells k_T (mL/virion/day)") # Table 2, k_T = 4.5714e-8
+    k_infection_macrophage <- fixed(4.3333e-11); label("Infection rate constant of macrophages k_M (mL/virion/day)") # Table 2, k_M = 4.3333e-11
+    prod_virus_tcell <- fixed(38); label("Virion production per infected CD4+ T cell p_T (virions/cell/day)") # Table 2, p_T = 38
+    prod_virus_macrophage <- fixed(35); label("Virion production per infected macrophage p_M (virions/cell/day)") # Table 2, p_M = 35
+    kdeath_tcell <- fixed(0.01); label("Death rate of uninfected CD4+ T cells delta_T (1/day)") # Table 2, delta_T = 0.01
+    kdeath_infected_tcell <- fixed(0.4); label("Death rate of infected CD4+ T cells delta_T* (1/day)") # Table 2, delta_T* = 0.4
+    kdeath_macrophage <- fixed(0.001); label("Death rate of uninfected macrophages delta_M (1/day)") # Table 2, delta_M = 0.001
+    kdeath_infected_macrophage <- fixed(0.001); label("Death rate of infected macrophages delta_M* (1/day)") # Table 2, delta_M* = 0.001
+    kel_virus <- fixed(2.4); label("Clearance rate of free virions delta_V (1/day)") # Table 2, delta_V = 2.4
     kprol_t_cell <- fixed(0.01); label("Maximum virus-driven proliferation rate of CD4+ T cells rho_T (1/day)") # Table 2, rho_T = 0.01
     kprol_macrophage <- fixed(0.003); label("Maximum virus-driven proliferation rate of macrophages rho_M (1/day)") # Table 2, rho_M = 0.003
-    c_t <- fixed(3e5); label("Virion level for half-maximal CD4+ T-cell proliferation c_T (virions/mL)") # Table 2, c_T = 3e5
-    c_m <- fixed(2.2e5); label("Virion level for half-maximal macrophage proliferation c_M (virions/mL)") # Table 2, c_M = 2.2e5
+    ec50_virus_tcell_proliferation <- fixed(3e5); label("Virion level for half-maximal CD4+ T-cell proliferation c_T (virions/mL)") # Table 2, c_T = 3e5
+    ec50_proliferation_macrophage <- fixed(2.2e5); label("Virion level for half-maximal macrophage proliferation c_M (virions/mL)") # Table 2, c_M = 2.2e5
 
     # ---- Initial conditions ('Details of model simulations') ---------------
     init_tcell <- fixed(1e6); label("Initial uninfected CD4+ T cells T(0) (cells/mL)") # Results 'Details of model simulations', 10^6 cell/ml
@@ -302,8 +297,8 @@ Tunc_2023_HIV_nrti_qsp <- function() {
     # reproduces both equations for every mono and dual regimen: an undosed
     # drug has r = 0 and drops out.
     inhib <- 1 / ((1 + r_zdv + r_d4t) * (1 + r_ddi + r_tfv) * (1 + r_3tc) * (1 + r_abc))
-    beta_t <- k_t * (1 - fitcost) * inhib
-    beta_m <- k_m * (1 - fitcost) * inhib
+    beta_t <- k_infection_tcell * (1 - fitcost) * inhib
+    beta_m <- k_infection_macrophage * (1 - fitcost) * inhib
 
     # ---- 4. Within-host model (Eq. 5 with a single strain; Eq. 1 when no
     # drug is given and fitcost = 0) -----------------------------------------
@@ -313,17 +308,17 @@ Tunc_2023_HIV_nrti_qsp <- function() {
     macro_infected(0) <- 1 / v_plasma
     virus(0) <- init_virus
 
-    d/dt(tcell_uninfected) <- s_t - beta_t * tcell_uninfected * virus -
-      delta_t * tcell_uninfected +
-      kprol_t_cell * virus / (c_t + virus) * tcell_uninfected
+    d/dt(tcell_uninfected) <- kprod_tcell_uninfected - beta_t * tcell_uninfected * virus -
+      kdeath_tcell * tcell_uninfected +
+      kprol_t_cell * virus / (ec50_virus_tcell_proliferation + virus) * tcell_uninfected
     d/dt(tcell_infected) <- beta_t * tcell_uninfected * virus -
-      delta_t_inf * tcell_infected
-    d/dt(macro_uninfected) <- s_m - beta_m * macro_uninfected * virus -
-      delta_m * macro_uninfected +
-      kprol_macrophage * virus / (c_m + virus) * macro_uninfected
+      kdeath_infected_tcell * tcell_infected
+    d/dt(macro_uninfected) <- kprod_macrophage_uninfected - beta_m * macro_uninfected * virus -
+      kdeath_macrophage * macro_uninfected +
+      kprol_macrophage * virus / (ec50_proliferation_macrophage + virus) * macro_uninfected
     d/dt(macro_infected) <- beta_m * macro_uninfected * virus -
-      delta_m_inf * macro_infected
-    d/dt(virus) <- p_t * tcell_infected + p_m * macro_infected - delta_v * virus
+      kdeath_infected_macrophage * macro_infected
+    d/dt(virus) <- prod_virus_tcell * tcell_infected + prod_virus_macrophage * macro_infected - kel_virus * virus
 
     # ---- 5. Observations ----------------------------------------------------
     # CD4+ count in cells/uL; the source defines the AIDS phase as fewer than

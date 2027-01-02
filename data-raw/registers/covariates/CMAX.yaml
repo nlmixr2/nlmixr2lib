@@ -91,6 +91,17 @@ example_models:
 - Sanghavi_2021_nivolumab_ae_grade3.R
 - Sanghavi_2021_nivolumab_imae_grade2.R
 - Yin_2021b_trastuzumabDeruxtecan_ild_grade3.R
+- Pariser_2021_glycopyrronium_anticholinergic_ae.R
+- Pariser_2021_glycopyrronium_anticholinergic_ae_grade.R
+- Huang_2025_dexmedetomidine_sedation.R
+- Umezaki_2022_pazufloxacin_mouse_cmaxmic.R
+- FDA_2018_nivolumab_ae_dcd_cmax.R
+- FDA_2018_nivolumab_ae_grade3_cmax.R
+- FDA_2018_nivolumab_imae_grade2_cmax.R
+- Kempsford_2014_vilanterol_peak_qtcf.R
+- Kempsford_2014_vilanterol_peak_hr.R
+- Sy_2017_sn38_neutropenia_day1_dog.R
+- Sy_2017_sn38_neutropenia_day22_dog.R
 notes: 'Reference: enters via a sigmoidal Emax form. `AUC_ANDRO = 0` makes the sigmoid
   vanish exactly and leaves the baseline effect. Reference values observed (Songvut
   2026 Table 2, 30 mg andrographolide per dose): single-dose day-1 AUC(0-4 h) 28.54

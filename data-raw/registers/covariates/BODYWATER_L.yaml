@@ -1,0 +1,23 @@
+names:
+- BODYWATER_L
+type: continuous
+scope: general
+units: L
+description: Absolute total body water volume in litres, either predicted anthropometrically
+  (e.g. Watson 1980 formula from sex, height, weight and age) or measured by dilution
+  / bioimpedance. Time-fixed at baseline unless the source paper states otherwise.
+source_aliases:
+- alias: TBW
+  note: '`TBW` -- Kanhai 2016 Supplement Eq. 2 and Kanhai 2022 Methods ("theoretical
+    estimate of subjects'' total body water -- based on their sex, height, weight,
+    and age", Watson 1980).'
+  from: bullet
+example_models: Kanhai_2022_deuterium.R
+notes: 'Reference: normalised to 35.6 L (`BODYWATER_L / 35.6`) as a proportional covariate
+  on daily water intake in `Kanhai_2022_deuterium.R` (Kanhai 2022 Table 2 footnote
+  a; Kanhai 2016 Supplement Eq. 2). Sibling of `BODYWATER_PCT` carrying absolute volume
+  in litres (`_L`) rather than a percentage of body weight. Deliberately NOT `TBW`:
+  "TBW" denotes total body weight across much of the obesity-dosing literature. Record
+  the estimation formula or assay method in the per-model `covariateData[[BODYWATER_L]]$notes`.'
+gloss: canonical for absolute total body water volume
+section: Demographics

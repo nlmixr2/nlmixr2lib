@@ -104,8 +104,8 @@ Konofal_2014_mazindol <- function() {
     lcl <- log(27.9);         label("Apparent oral clearance CL/F at FFM 28 kg (L/h)") # Konofal 2014 Table 3 'CL/F (L h-1) 27.9, RSE 6.5%'
     lvc <- log(234);          label("Apparent volume of distribution V/F at age 10 years (L)") # Konofal 2014 Table 3 'V/F (L) 234, RSE 4.0%'
 
-    e_ffm_cl <- 1.24; label("Power exponent of fat-free mass on CL/F (unitless)") # Konofal 2014 Table 3 'theta1 1.24, RSE 32.7%' in 'CL/F = CLref * (FFMi/28)^theta1'
-    e_age_vc <- 2.28; label("Power exponent of age on V/F (unitless)")            # Konofal 2014 Table 3 'theta2 2.28, RSE 15.4%' in 'V/F = V/Fref * (Agei/10)^theta2'
+    cov_ffm_cl <- 1.24; label("Power exponent of fat-free mass on CL/F (unitless)") # Konofal 2014 Table 3 'theta1 1.24, RSE 32.7%' in 'CL/F = CLref * (FFMi/28)^theta1'
+    cov_age_vc <- 2.28; label("Power exponent of age on V/F (unitless)")            # Konofal 2014 Table 3 'theta2 2.28, RSE 15.4%' in 'V/F = V/Fref * (Agei/10)^theta2'
 
     # Exponential IIV reported as CV% (Table 3, 'Interindividual variability
     # (%)'); converted with omega^2 = log(1 + CV^2).
@@ -117,8 +117,8 @@ Konofal_2014_mazindol <- function() {
 
   model({
     # Covariate equations: Results, 'Pharmacokinetics' and Table 3.
-    cl <- exp(lcl + etalcl) * (FFM / 28)^e_ffm_cl
-    vc <- exp(lvc + etalvc) * (AGE / 10)^e_age_vc
+    cl <- exp(lcl + etalcl) * (FFM / 28)^cov_ffm_cl
+    vc <- exp(lvc + etalvc) * (AGE / 10)^cov_age_vc
     ka <- exp(lka)
     tlag <- exp(ltlag)
 

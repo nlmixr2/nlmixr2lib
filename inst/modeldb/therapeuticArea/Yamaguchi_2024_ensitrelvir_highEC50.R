@@ -55,16 +55,14 @@ Yamaguchi_2024_ensitrelvir_highEC50 <- function() {
   # etaltinf, etalp, etalimmpow are the viral-dynamic IIVs (fixed from Ref 17);
   # etalEmax is the drug-effect IIV (estimated here). etalka, etalcl, etalvc
   # are canonical PK IIVs.
-  paper_specific_etas <- c("etaltinf", "etalp", "etalimmpow", "etalEmax")
+  paper_specific_etas <- c("etaltime_infection_to_symptom_onset", "etalprod_virus", "etalimmpow", "etalEmax")
 
   paper_specific_parameters <- c(
-    "ldF",
     "limmpow",
     "limmpow_vaccinated",
-    "lkia",
-    "ltinf",
-    "ltinf_vaccinated",
-    "teff"
+    "lkinactivate_virus",
+    "ltime_infection_to_symptom_onset",
+    "ltinf_vaccinated"
   )
   units <- list(
     time = "day",
@@ -235,38 +233,38 @@ Yamaguchi_2024_ensitrelvir_highEC50 <- function() {
     label("Apparent intercompartmental clearance Q/F (L/h)") # Table S2: Q/F = 0.539 /h (fixed)
     lvp <- fixed(log(2.50))
     label("Apparent peripheral volume Vp/F (L)") # Table S2: Vp/F = 2.50 L (fixed)
-    e_fed_ka <- fixed(0.594)
+    cov_fed_ka <- fixed(0.594)
     label("Fed-state multiplicative factor on ka; power-form base (unitless)") # Table S2: effect of food on Ka = 0.594 (fixed)
-    e_form_tablet_ka <- fixed(0.362)
+    cov_form_tablet_ka <- fixed(0.362)
     label("Tablet-formulation multiplicative factor on ka; power-form base (unitless)") # Table S2: effect of formulation on Ka = 0.362 (fixed)
-    e_wt_cl <- fixed(0.521)
+    cov_wt_cl <- fixed(0.521)
     label("Body-weight power exponent on CL/F (unitless)") # Table S2: effect of body weight on CL/F = 0.521 (fixed)
-    e_wt_vc <- fixed(1.04)
+    cov_wt_vc <- fixed(1.04)
     label("Body-weight power exponent on Vc/F (unitless)") # Table S2: effect of body weight on Vc/F = 1.04 (fixed)
 
     # ---- Viral-dynamic model (Ref 17, Table S1; all FIXED) ----
     # tinf in days (Table S1 reports hours: 73 h unvaccinated, 86 h vaccinated).
-    ltinf <- fixed(log(3.0416667))
+    ltime_infection_to_symptom_onset <- fixed(log(3.0416667))
     label("Time from infection to symptom onset, unvaccinated (day)") # Table S1: tinf_unvaccinated = 73 h (fixed from Ref 17)
     ltinf_vaccinated <- fixed(log(3.5833333))
     label("Time from infection to symptom onset, vaccinated (day)") # Table S1: tinf_vaccinated = 86 h (fixed)
-    lbeta <- fixed(log(1.78e-3))
+    lkinfect <- fixed(log(1.78e-3))
     label("Infection rate of target cells by infectious virus beta (mL/virion/day)") # Table S1: beta = 1.78e-3 /day (fixed)
-    lp <- fixed(log(2.89e3))
+    lprod_virus <- fixed(log(2.89e3))
     label("Production rate of infectious virus per infected cell p (virions/cell/day)") # Table S1: p = 2.89e3 /day (fixed)
-    ldelta <- fixed(log(0.0266))
+    lkdeath_infected <- fixed(log(0.0266))
     label("Loss rate of productively infected cells delta (1/day)") # Table S1: delta = 0.0266 /day (fixed)
-    lkia <- fixed(log(9.32e4))
+    lkinactivate_virus <- fixed(log(9.32e4))
     label("In-activation rate of infectious virus kia (1/day)") # Table S1 prints 0.0932; resolved to 9.32e4 /day via Ref 17 NONMEM code (see Yamaguchi_2024_covid19_viral_dynamics)
-    lc <- fixed(log(3.92))
+    lkel_virus <- fixed(log(3.92))
     label("Clearance rate of infectious and non-infectious virus c (1/day)") # Table S1: c = 3.92 /day (fixed; promoted by the drug effect below)
     limmpow <- fixed(log(0.295))
     label("Immune-effect power exponent, unvaccinated (unitless)") # Table S1: theta_unvaccinated = 0.295 (fixed)
     limmpow_vaccinated <- fixed(log(0.318))
     label("Immune-effect power exponent, vaccinated (unitless)") # Table S1: theta_vaccinated = 0.318 (fixed)
-    lk <- fixed(log(3))
+    lktr_eclipse <- fixed(log(3))
     label("Eclipse-to-productive transition rate k (1/day)") # Table S1: k = 3 /day (fixed)
-    ldF <- fixed(log(0.4))
+    lkdeath_effector <- fixed(log(0.4))
     label("Loss rate of the immune effector dF (1/day)") # Table S1: df = 0.4 /day (fixed)
     ltarget0 <- fixed(log(1.33e5))
     label("Target cells at infection T(0) (cells/mL)") # Ref 17 Methods: T0 = 1.33e5 cells/mL (fixed initial condition)
@@ -280,15 +278,15 @@ Yamaguchi_2024_ensitrelvir_highEC50 <- function() {
     label("Unbound fraction of ensitrelvir fu (unitless)") # Methods: fu = 0.023 fixed from an in-vitro protein-binding study
     emax <- 12.9
     label("Maximum fractional promotion of viral clearance Emax (unitless)") # Table 2 high model: Emax = 12.9 (RSE 14.2%)
-    teff <- -0.0233
+    slope_emax_symptom_onset_delay <- -0.0233
     label("Time effect on Emax per hour of treatment delay Teff (1/h)") # Table 2 high model: Teff = -0.0233 (RSE 9.1%)
 
     # ---- IIV ----
     # Viral-dynamic IIV (FIXED from Ref 17 Table S1), reported as CV% and
     # converted to log-normal variance omega^2 = log(1 + CV^2): tinf 19.3%,
     # p 15.9%, theta 9.5%.
-    etaltinf ~ fixed(0.03657202)
-    etalp ~ fixed(0.02496672)
+    etaltime_infection_to_symptom_onset ~ fixed(0.03657202)
+    etalprod_virus ~ fixed(0.02496672)
     etalimmpow ~ fixed(0.008984518)
     # PK IIV (FIXED from Ishibashi 2024 / Table S2), reported as SD on the log
     # scale: Ka 72.9% (0.729^2), CL/F 21.3%, Vc/F 14.7%, cov(CL,Vc) 0.0216.
@@ -306,9 +304,9 @@ Yamaguchi_2024_ensitrelvir_highEC50 <- function() {
 
   model({
     # ---- Ensitrelvir PK (per-day axis; x24 converts the per-hour THETAs) ----
-    ka <- (exp(lka + etalka) * e_fed_ka^FED * e_form_tablet_ka^FORM_TABLET) * 24
-    cl <- exp(lcl + etalcl) * (WT / 62.6)^e_wt_cl * 24
-    vc <- exp(lvc + etalvc) * (WT / 62.6)^e_wt_vc
+    ka <- (exp(lka + etalka) * cov_fed_ka^FED * cov_form_tablet_ka^FORM_TABLET) * 24
+    cl <- exp(lcl + etalcl) * (WT / 62.6)^cov_wt_cl * 24
+    vc <- exp(lvc + etalvc) * (WT / 62.6)^cov_wt_vc
     q <- exp(lq) * 24
     vp <- exp(lvp)
     kel <- cl / vc
@@ -324,21 +322,21 @@ Yamaguchi_2024_ensitrelvir_highEC50 <- function() {
 
     # ---- Viral-dynamic parameters ----
     # Vaccination selects the unvaccinated / vaccinated typical values.
-    tinf <- exp(
-      ltinf * (1 - SARS_VACCINATED) + ltinf_vaccinated * SARS_VACCINATED +
-        etaltinf
+    time_infection_to_symptom_onset <- exp(
+      ltime_infection_to_symptom_onset * (1 - SARS_VACCINATED) + ltinf_vaccinated * SARS_VACCINATED +
+        etaltime_infection_to_symptom_onset
     )
     immpow <- exp(
       limmpow * (1 - SARS_VACCINATED) + limmpow_vaccinated * SARS_VACCINATED +
         etalimmpow
     )
-    beta <- exp(lbeta)
-    p <- exp(lp + etalp)
-    delta <- exp(ldelta)
-    kia <- exp(lkia)
-    c <- exp(lc)
-    k <- exp(lk)
-    dF <- exp(ldF)
+    kinfect <- exp(lkinfect)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
+    kdeath_infected <- exp(lkdeath_infected)
+    kinactivate_virus <- exp(lkinactivate_virus)
+    kel_virus <- exp(lkel_virus)
+    ktr_eclipse <- exp(lktr_eclipse)
+    kdeath_effector <- exp(lkdeath_effector)
     target0 <- exp(ltarget0)
     ec50 <- exp(lec50)
     fu <- exp(lfu)
@@ -348,18 +346,18 @@ Yamaguchi_2024_ensitrelvir_highEC50 <- function() {
     # by the exponential time effect of treatment delay (Eq. for c'). The
     # maximum effect emaxi applies at T_SYMPTOM_ONSET = 0 and decays with delay.
     drugeff <- emaxi * (fu * Cc) / (ec50 + fu * Cc) *
-      exp(teff * T_SYMPTOM_ONSET)
-    ceff <- c * (1 + drugeff)
+      exp(slope_emax_symptom_onset_delay * T_SYMPTOM_ONSET)
+    ceff <- kel_virus * (1 + drugeff)
 
     # Equations 1-6 (per day); c is replaced by the drug-promoted clearance
     # ceff for both virus species. The immune-effector production coefficient
     # is 24/day, as in the viral-dynamic backbone (Ref 17 NONMEM code).
-    d/dt(target) <- -beta * virus_inf * target
-    d/dt(eclipse) <- beta * virus_inf * target - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * (1 + immune^immpow) * infected
-    d/dt(virus_inf) <- p * infected - kia * virus_inf - ceff * virus_inf
-    d/dt(virus_noninf) <- kia * virus_inf - ceff * virus_noninf
-    d/dt(immune) <- 24 * infected - dF * immune
+    d/dt(target) <- -kinfect * virus_inf * target
+    d/dt(eclipse) <- kinfect * virus_inf * target - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * (1 + immune^immpow) * infected
+    d/dt(virus_inf) <- prod_virus * infected - kinactivate_virus * virus_inf - ceff * virus_inf
+    d/dt(virus_noninf) <- kinactivate_virus * virus_inf - ceff * virus_noninf
+    d/dt(immune) <- 24 * infected - kdeath_effector * immune
 
     target(0) <- target0
     eclipse(0) <- 0

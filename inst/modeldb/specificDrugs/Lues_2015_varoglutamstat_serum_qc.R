@@ -74,6 +74,8 @@ Lues_2015_varoglutamstat_serum_qc <- function() {
     )
   )
 
+  paper_specific_compartments <- c("glutaminyl_cyclase_activity")
+
   ini({
     # Lues 2015 Methods 2.4: 'QC activity (% of baseline) = 100 x EC50 /
     # (EC50 + C)', i.e. Imax fixed at 100% and Hill coefficient 1.

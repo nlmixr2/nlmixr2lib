@@ -91,7 +91,7 @@ the 600 mg arm below.
 | `Int = A(exp(-B*t) - 1)` | -- | Review p. 39 |
 | `Grad = C(1 - exp(-k*t))` | -- | Review p. 39 |
 | `int_max` (A) | 84.3 cells/uL | Review p. 39 |
-| `lkint` (B) | log(0.264), 1/day | Review p. 39; day unit inferred (below) |
+| `lkdecay_intercept` (B) | log(0.264), 1/day | Review p. 39; day unit inferred (below) |
 | `slope_drug` (C) | 38.6 cells/uL per log10 unit | Review p. 39 |
 | `lkslope_drug` (K) | log(0.372), 1/day | Review p. 39; day unit inferred (below) |
 | `addSd` | 40 cells/uL | Review p. 39, 'error = 40', additive |

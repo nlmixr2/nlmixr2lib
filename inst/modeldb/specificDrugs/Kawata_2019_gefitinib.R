@@ -113,16 +113,16 @@ Kawata_2019_gefitinib <- function() {
 
     # Covariate effects on CL/F -- Table 2 equation
     # CL/F = theta1 * (AGP/121)^theta2 * theta3^(AGE>=65) * theta4^IND * (WGT/55.5)^theta5 * theta6^PERI
-    e_aag_cl <- -0.502; label("Power exponent of AGP/121 mg/dL on CL/F (unitless)") # Table 2: theta2 = -0.502
-    e_age_ge65_cl <- 0.759; label("Multiplicative factor on CL/F for age >= 65 years (unitless)") # Table 2: theta3 = 0.759
-    e_cyp3a4_ind_cl <- 1.82; label("Multiplicative factor on CL/F for concomitant CYP3A4 inducer (unitless)") # Table 2: theta4 = 1.82
-    e_wt_cl <- 0.503; label("Power exponent of WT/55.5 kg on CL/F (unitless)") # Table 2: theta5 = 0.503
-    e_dis_ild_acute_cl <- 0.743; label("Multiplicative factor on CL/F at the time of ILD diagnosis (unitless)") # Table 2: theta6 = 0.743
+    cov_aag_cl <- -0.502; label("Power exponent of AGP/121 mg/dL on CL/F (unitless)") # Table 2: theta2 = -0.502
+    cov_age_ge65_cl <- 0.759; label("Multiplicative factor on CL/F for age >= 65 years (unitless)") # Table 2: theta3 = 0.759
+    cov_cyp3a4_ind_cl <- 1.82; label("Multiplicative factor on CL/F for concomitant CYP3A4 inducer (unitless)") # Table 2: theta4 = 1.82
+    cov_wt_cl <- 0.503; label("Power exponent of WT/55.5 kg on CL/F (unitless)") # Table 2: theta5 = 0.503
+    cov_dis_ild_acute_cl <- 0.743; label("Multiplicative factor on CL/F at the time of ILD diagnosis (unitless)") # Table 2: theta6 = 0.743
 
     # Covariate effects on V/F -- Table 2 equation
     # V/F = theta7 * (AGP/121)^theta8 * (WGT/55.5)^theta9
-    e_aag_vc <- -0.447; label("Power exponent of AGP/121 mg/dL on V/F (unitless)") # Table 2: theta8 = -0.447
-    e_wt_vc <- 0.766; label("Power exponent of WT/55.5 kg on V/F (unitless)") # Table 2: theta9 = 0.766
+    cov_aag_vc <- -0.447; label("Power exponent of AGP/121 mg/dL on V/F (unitless)") # Table 2: theta8 = -0.447
+    cov_wt_vc <- 0.766; label("Power exponent of WT/55.5 kg on V/F (unitless)") # Table 2: theta9 = 0.766
 
     # IIV -- exponential model, no covariances (Online Resource). Table 2 prints
     # each row as a percentage, read as a log-normal CV:
@@ -145,12 +145,12 @@ Kawata_2019_gefitinib <- function() {
     ref_wt <- 55.5
 
     cl <- exp(lcl + etalcl) *
-      (AAG / ref_aag)^e_aag_cl *
-      e_age_ge65_cl^AGE_GE65 *
-      e_cyp3a4_ind_cl^CONMED_CYP3A4_IND *
-      (WT / ref_wt)^e_wt_cl *
-      e_dis_ild_acute_cl^DIS_ILD_ACUTE
-    vc <- exp(lvc + etalvc) * (AAG / ref_aag)^e_aag_vc * (WT / ref_wt)^e_wt_vc
+      (AAG / ref_aag)^cov_aag_cl *
+      cov_age_ge65_cl^AGE_GE65 *
+      cov_cyp3a4_ind_cl^CONMED_CYP3A4_IND *
+      (WT / ref_wt)^cov_wt_cl *
+      cov_dis_ild_acute_cl^DIS_ILD_ACUTE
+    vc <- exp(lvc + etalvc) * (AAG / ref_aag)^cov_aag_vc * (WT / ref_wt)^cov_wt_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
 

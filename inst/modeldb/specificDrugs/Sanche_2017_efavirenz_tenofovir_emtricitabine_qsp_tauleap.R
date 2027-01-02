@@ -44,7 +44,48 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
     "mrg6",
     "kleap"
   )
-  paper_specific_parameters <- c("tend")
+  paper_specific_parameters <- c(
+    "time_end_schedule",
+    "a_total",
+    "kl_efv",
+    "kl_tfv",
+    "kl_ftc",
+    "di_efv_tfv",
+    "di_efv_ftc",
+    "di_tfv_ftc",
+    "s_k103n",
+    "u_k103n",
+    "sf_ic50_k103n_efv",
+    "coef_hill_k103n_efv",
+    "s_y181c",
+    "u_y181c",
+    "sf_ic50_y181c_efv",
+    "coef_hill_y181c_efv",
+    "s_g190s",
+    "u_g190s",
+    "sf_ic50_g190s_efv",
+    "coef_hill_g190s_efv",
+    "s_m184v",
+    "u_m184v",
+    "sf_ic50_m184v_ftc",
+    "coef_hill_m184v_ftc",
+    "sf_ic50_m184v_tfv",
+    "coef_hill_m184v_tfv",
+    "s_k65r",
+    "u_k65r",
+    "sf_ic50_k65r_ftc",
+    "coef_hill_k65r_ftc",
+    "sf_ic50_k65r_tfv",
+    "coef_hill_k65r_tfv",
+    "lr_chronic",
+    "lrsd_chronic",
+    "lr_acute",
+    "lrsd_acute",
+    "acute_phase",
+    "cells_per_copy",
+    "start_suppressed",
+    "dt_leap"
+  )
 
   units <- list(
     time = "day",
@@ -252,7 +293,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
     lvc_ftc <- fixed(log(42.3)); label("Emtricitabine apparent central volume V1/F (L)")  # Supplement: V1 = 42.3 L
     lvp_ftc <- fixed(log(55.4)); label("Emtricitabine apparent peripheral volume V2/F (L)")  # Supplement: V2 = 55.4 L
     lq_ftc <- fixed(log(5.75)); label("Emtricitabine apparent intercompartmental clearance Q/F (L/h)")  # Supplement: Q = 5.75 L/h
-    e_crcl_cl_ftc <- fixed(0.278); label("Power exponent of CrCL on emtricitabine CL (unitless)")  # Supplement: theta_CLCR = 0.278
+    cov_crcl_cl_ftc <- fixed(0.278); label("Power exponent of CrCL on emtricitabine CL (unitless)")  # Supplement: theta_CLCR = 0.278
     
     # ---- Drug effect in lymph-node CD4+ T cells (Supplement Table S2, Hill slopes from Rosenbloom 2012 Suppl. Table 1) ----
     lic50_efv <- fixed(-7.49); label("Efavirenz log IC50 without plasma protein, wild type (mg/L)")  # Table S2: mu = -7.49
@@ -274,28 +315,28 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
     # ---- Resistance mutations (Rosenbloom 2012 Suppl. Table 3: cost s, mutation probability u, IC50 fold-change rho, slope change sigma) ----
     s_k103n <- fixed(0.3); label("Fitness cost of K103N (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K103N s = 0.3
     u_k103n <- fixed(1.5e-06); label("Probability of de novo K103N per infection (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K103N u = 1.5e-06
-    rho_k103n_efv <- fixed(85); label("EFV IC50 fold-change for K103N (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K103N / EFV rho = 85
-    sigma_k103n_efv <- fixed(-0.17); label("EFV Hill-slope change for K103N (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K103N / EFV sigma = -0.17
+    sf_ic50_k103n_efv <- fixed(85); label("EFV IC50 fold-change for K103N (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K103N / EFV rho = 85
+    coef_hill_k103n_efv <- fixed(-0.17); label("EFV Hill-slope change for K103N (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K103N / EFV sigma = -0.17
     s_y181c <- fixed(0.26); label("Fitness cost of Y181C (unitless)")  # Rosenbloom 2012 Suppl. Table 3: Y181C s = 0.26
     u_y181c <- fixed(1.1e-05); label("Probability of de novo Y181C per infection (unitless)")  # Rosenbloom 2012 Suppl. Table 3: Y181C u = 1.1e-05
-    rho_y181c_efv <- fixed(2.6); label("EFV IC50 fold-change for Y181C (unitless)")  # Rosenbloom 2012 Suppl. Table 3: Y181C / EFV rho = 2.6
-    sigma_y181c_efv <- fixed(-0.11); label("EFV Hill-slope change for Y181C (unitless)")  # Rosenbloom 2012 Suppl. Table 3: Y181C / EFV sigma = -0.11
+    sf_ic50_y181c_efv <- fixed(2.6); label("EFV IC50 fold-change for Y181C (unitless)")  # Rosenbloom 2012 Suppl. Table 3: Y181C / EFV rho = 2.6
+    coef_hill_y181c_efv <- fixed(-0.11); label("EFV Hill-slope change for Y181C (unitless)")  # Rosenbloom 2012 Suppl. Table 3: Y181C / EFV sigma = -0.11
     s_g190s <- fixed(0.79); label("Fitness cost of G190S (unitless)")  # Rosenbloom 2012 Suppl. Table 3: G190S s = 0.79
     u_g190s <- fixed(2.2e-05); label("Probability of de novo G190S per infection (unitless)")  # Rosenbloom 2012 Suppl. Table 3: G190S u = 2.2e-05
-    rho_g190s_efv <- fixed(70); label("EFV IC50 fold-change for G190S (unitless)")  # Rosenbloom 2012 Suppl. Table 3: G190S / EFV rho = 70
-    sigma_g190s_efv <- fixed(-0.40); label("EFV Hill-slope change for G190S (unitless)")  # Rosenbloom 2012 Suppl. Table 3: G190S / EFV sigma = -0.40
+    sf_ic50_g190s_efv <- fixed(70); label("EFV IC50 fold-change for G190S (unitless)")  # Rosenbloom 2012 Suppl. Table 3: G190S / EFV rho = 70
+    coef_hill_g190s_efv <- fixed(-0.40); label("EFV Hill-slope change for G190S (unitless)")  # Rosenbloom 2012 Suppl. Table 3: G190S / EFV sigma = -0.40
     s_m184v <- fixed(0.46); label("Fitness cost of M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V s = 0.46
     u_m184v <- fixed(1.1e-05); label("Probability of de novo M184V per infection (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V u = 1.1e-05
-    rho_m184v_ftc <- fixed(1186); label("FTC IC50 fold-change for M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V / FTC rho = 1186
-    sigma_m184v_ftc <- fixed(-0.49); label("FTC Hill-slope change for M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V / FTC sigma = -0.49
-    rho_m184v_tfv <- fixed(3); label("TFV IC50 fold-change for M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V / TDF rho = 3
-    sigma_m184v_tfv <- fixed(-0.27); label("TFV Hill-slope change for M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V / TDF sigma = -0.27
+    sf_ic50_m184v_ftc <- fixed(1186); label("FTC IC50 fold-change for M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V / FTC rho = 1186
+    coef_hill_m184v_ftc <- fixed(-0.49); label("FTC Hill-slope change for M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V / FTC sigma = -0.49
+    sf_ic50_m184v_tfv <- fixed(3); label("TFV IC50 fold-change for M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V / TDF rho = 3
+    coef_hill_m184v_tfv <- fixed(-0.27); label("TFV Hill-slope change for M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V / TDF sigma = -0.27
     s_k65r <- fixed(0.41); label("Fitness cost of K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R s = 0.41
     u_k65r <- fixed(1.1e-05); label("Probability of de novo K65R per infection (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R u = 1.1e-05
-    rho_k65r_ftc <- fixed(29); label("FTC IC50 fold-change for K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R / FTC rho = 29
-    sigma_k65r_ftc <- fixed(-0.04); label("FTC Hill-slope change for K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R / FTC sigma = -0.04
-    rho_k65r_tfv <- fixed(43); label("TFV IC50 fold-change for K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R / TDF rho = 43
-    sigma_k65r_tfv <- fixed(0.00); label("TFV Hill-slope change for K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R / TDF sigma = 0.00
+    sf_ic50_k65r_ftc <- fixed(29); label("FTC IC50 fold-change for K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R / FTC rho = 29
+    coef_hill_k65r_ftc <- fixed(-0.04); label("FTC Hill-slope change for K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R / FTC sigma = -0.04
+    sf_ic50_k65r_tfv <- fixed(43); label("TFV IC50 fold-change for K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R / TDF rho = 43
+    coef_hill_k65r_tfv <- fixed(0.00); label("TFV Hill-slope change for K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R / TDF sigma = 0.00
     
     # ---- Within-host viral dynamics ----
     lr_chronic <- fixed(-0.78); label("Mean log viral expansion rate, chronic phase (1/day)")  # Supplement: chronic ln(r) ~ N(-0.78, 0.52^2) (Ioannidis 2000)
@@ -303,13 +344,13 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
     lr_acute <- fixed(-0.07); label("Mean log viral expansion rate, acute phase (1/day)")  # Supplement: acute ln(r) ~ N(-0.07, 0.44^2) (Ribeiro 2010)
     lrsd_acute <- fixed(0.44); label("SD of log viral expansion rate, acute phase (1/day)")  # Supplement: sigma = 0.44
     acute_phase <- fixed(0); label("Infection-phase switch: 0 = chronic, 1 = acute; set per simulated group (unitless)")  # Methods 'Simulations': groups share an infection phase
-    tau_ecl <- fixed(1); label("Eclipse period tau (day)")  # Supplement 'Eclipse Period': tau = 1 day
-    dy <- fixed(1); label("Death rate of productively infected cells d_y (1/day)")  # Main text Methods: 1 per day (Markowitz 2003)
-    atot <- fixed(3000); label("Total latent-reservoir activation rate sum A_i (cells/day)")  # Main text Eq. (4) and Supplement: 3,000 cells per day
+    tdelay_ecl <- fixed(1); label("Eclipse period tau (day)")  # Supplement 'Eclipse Period': tau = 1 day
+    kdeath_infected <- fixed(1); label("Death rate of productively infected cells d_y (1/day)")  # Main text Methods: 1 per day (Markowitz 2003)
+    a_total <- fixed(3000); label("Total latent-reservoir activation rate sum A_i (cells/day)")  # Main text Eq. (4) and Supplement: 3,000 cells per day
     cells_per_copy <- fixed(1500); label("Infected cells per plasma HIV-1 RNA copy/mL (cells/(copies/mL))")  # Authors' MATLAB code: viral load = sum(y) / 1500 (3 L plasma, 2 RNA copies per virion)
     start_suppressed <- fixed(0); label("Trial-start switch: 0 = untreated at setpoint, 1 = suppressed on established therapy (unitless)")  # Rosenbloom 2012 Suppl. section 1.3: suppression vs maintenance trials
     dt_leap <- fixed(1 / 240); label("Tau-leap step (day)")  # Supplement 'Algorithm': Delta t = 0.1 hour
-    tend <- fixed(336); label("Last time at which leaps and delayed arrivals are scheduled (day)")  # Main text: 48-week trials
+    time_end_schedule <- fixed(336); label("Last time at which leaps and delayed arrivals are scheduled (day)")  # Main text: 48-week trials
     mrg_seed1 <- fixed(12345); label("MRG32k3a generator seed 1; set per subject (unitless)")
     mrg_seed2 <- fixed(12345); label("MRG32k3a generator seed 2; set per subject (unitless)")
     mrg_seed3 <- fixed(12345); label("MRG32k3a generator seed 3; set per subject (unitless)")
@@ -340,7 +381,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
     vp_tfv <- exp(lvp_tfv + etalvp_tfv)
     q_tfv <- exp(lq_tfv) * 24
     ka_ftc <- exp(lka_ftc) * 24
-    cl_ftc <- exp(lcl_ftc + etalcl_ftc) * (CRCL / 104.5)^e_crcl_cl_ftc * 24
+    cl_ftc <- exp(lcl_ftc + etalcl_ftc) * (CRCL / 104.5)^cov_crcl_cl_ftc * 24
     vc_ftc <- exp(lvc_ftc)
     vp_ftc <- exp(lvp_ftc)
     q_ftc <- exp(lq_ftc) * 24
@@ -364,7 +405,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
     lic50i_ftc <- lic50_ftc + etalic50_ftc
     # viral expansion rate r (1/day): log-normal, phase-specific mean and SD; R0 = (1 + r / dy) * exp(r * tau)
     rgrowth <- exp((1 - acute_phase) * lr_chronic + acute_phase * lr_acute + etalr * ((1 - acute_phase) * lrsd_chronic + acute_phase * lrsd_acute))
-    r0 <- (1 + rgrowth / dy) * exp(rgrowth * tau_ecl)
+    r0 <- (1 + rgrowth / kdeath_infected) * exp(rgrowth * tdelay_ecl)
     # strain replicative fitness (1 - s); double mutants: midpoint of min and product of the single-mutant fitnesses
     fit_wt <- 1
     fit_k103n <- (1 - s_k103n)
@@ -399,27 +440,27 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
     w_g190s_m184v <- u_g190s * u_m184v / (1 - fit_g190s_m184v)
     w_g190s_k65r <- u_g190s * u_k65r / (1 - fit_g190s_k65r)
     w_m184v_k65r <- u_m184v * u_k65r / (1 - fit_m184v_k65r)
-    wtot <- w_wt + w_k103n + w_y181c + w_g190s + w_m184v + w_k65r + w_k103n_y181c + w_k103n_g190s + w_k103n_m184v + w_k103n_k65r + w_y181c_g190s + w_y181c_m184v + w_y181c_k65r + w_g190s_m184v + w_g190s_k65r + w_m184v_k65r
-    f_wt <- w_wt / wtot
-    f_k103n <- w_k103n / wtot
-    f_y181c <- w_y181c / wtot
-    f_g190s <- w_g190s / wtot
-    f_m184v <- w_m184v / wtot
-    f_k65r <- w_k65r / wtot
-    f_k103n_y181c <- w_k103n_y181c / wtot
-    f_k103n_g190s <- w_k103n_g190s / wtot
-    f_k103n_m184v <- w_k103n_m184v / wtot
-    f_k103n_k65r <- w_k103n_k65r / wtot
-    f_y181c_g190s <- w_y181c_g190s / wtot
-    f_y181c_m184v <- w_y181c_m184v / wtot
-    f_y181c_k65r <- w_y181c_k65r / wtot
-    f_g190s_m184v <- w_g190s_m184v / wtot
-    f_g190s_k65r <- w_g190s_k65r / wtot
-    f_m184v_k65r <- w_m184v_k65r / wtot
+    w_total <- w_wt + w_k103n + w_y181c + w_g190s + w_m184v + w_k65r + w_k103n_y181c + w_k103n_g190s + w_k103n_m184v + w_k103n_k65r + w_y181c_g190s + w_y181c_m184v + w_y181c_k65r + w_g190s_m184v + w_g190s_k65r + w_m184v_k65r
+    f_wt <- w_wt / w_total
+    f_k103n <- w_k103n / w_total
+    f_y181c <- w_y181c / w_total
+    f_g190s <- w_g190s / w_total
+    f_m184v <- w_m184v / w_total
+    f_k65r <- w_k65r / w_total
+    f_k103n_y181c <- w_k103n_y181c / w_total
+    f_k103n_g190s <- w_k103n_g190s / w_total
+    f_k103n_m184v <- w_k103n_m184v / w_total
+    f_k103n_k65r <- w_k103n_k65r / w_total
+    f_y181c_g190s <- w_y181c_g190s / w_total
+    f_y181c_m184v <- w_y181c_m184v / w_total
+    f_y181c_k65r <- w_y181c_k65r / w_total
+    f_g190s_m184v <- w_g190s_m184v / w_total
+    f_g190s_k65r <- w_g190s_k65r / w_total
+    f_m184v_k65r <- w_m184v_k65r / w_total
     # setpoint (cells) and CD4+ T-cell supply rate lambda (cells/day) from the pre-treatment setpoint viral load
     setpoint <- HIV_VLOAD * cells_per_copy
-    lambda <- setpoint * dy * r0 / (r0 - 1)
-    y0tot <- (1 - start_suppressed) * setpoint + start_suppressed * atot / dy
+    lambda <- setpoint * kdeath_infected * r0 / (r0 - 1)
+    y0_total <- (1 - start_suppressed) * setpoint + start_suppressed * a_total / kdeath_infected
 
     # ---- Stochastic state: infected cells per strain, MRG32k3a generator, leap counter ----
     d/dt(inf_wt) <- 0
@@ -445,22 +486,22 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
     d/dt(mrg5) <- 0
     d/dt(mrg6) <- 0
     d/dt(kleap) <- 0
-    inf_wt(0) <- y0tot * f_wt
-    inf_k103n(0) <- y0tot * f_k103n
-    inf_y181c(0) <- y0tot * f_y181c
-    inf_g190s(0) <- y0tot * f_g190s
-    inf_m184v(0) <- y0tot * f_m184v
-    inf_k65r(0) <- y0tot * f_k65r
-    inf_k103n_y181c(0) <- y0tot * f_k103n_y181c
-    inf_k103n_g190s(0) <- y0tot * f_k103n_g190s
-    inf_k103n_m184v(0) <- y0tot * f_k103n_m184v
-    inf_k103n_k65r(0) <- y0tot * f_k103n_k65r
-    inf_y181c_g190s(0) <- y0tot * f_y181c_g190s
-    inf_y181c_m184v(0) <- y0tot * f_y181c_m184v
-    inf_y181c_k65r(0) <- y0tot * f_y181c_k65r
-    inf_g190s_m184v(0) <- y0tot * f_g190s_m184v
-    inf_g190s_k65r(0) <- y0tot * f_g190s_k65r
-    inf_m184v_k65r(0) <- y0tot * f_m184v_k65r
+    inf_wt(0) <- y0_total * f_wt
+    inf_k103n(0) <- y0_total * f_k103n
+    inf_y181c(0) <- y0_total * f_y181c
+    inf_g190s(0) <- y0_total * f_g190s
+    inf_m184v(0) <- y0_total * f_m184v
+    inf_k65r(0) <- y0_total * f_k65r
+    inf_k103n_y181c(0) <- y0_total * f_k103n_y181c
+    inf_k103n_g190s(0) <- y0_total * f_k103n_g190s
+    inf_k103n_m184v(0) <- y0_total * f_k103n_m184v
+    inf_k103n_k65r(0) <- y0_total * f_k103n_k65r
+    inf_y181c_g190s(0) <- y0_total * f_y181c_g190s
+    inf_y181c_m184v(0) <- y0_total * f_y181c_m184v
+    inf_y181c_k65r(0) <- y0_total * f_y181c_k65r
+    inf_g190s_m184v(0) <- y0_total * f_g190s_m184v
+    inf_g190s_k65r(0) <- y0_total * f_g190s_k65r
+    inf_m184v_k65r(0) <- y0_total * f_m184v_k65r
     mrg1(0) <- mrg_seed1
     mrg2(0) <- mrg_seed2
     mrg3(0) <- mrg_seed3
@@ -471,7 +512,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
     # leap k happens at t = k / nld exactly, so leap times coincide exactly with whole-day
     # dosing records instead of drifting from them by rounding error
     nld <- floor(1 / dt_leap + 0.5)
-    ntau <- floor(tau_ecl * nld + 0.5)
+    ntau <- floor(tdelay_ecl * nld + 0.5)
 
     # ---- Drug effect at the current time ----
     c_efv_cur <- Cc
@@ -492,7 +533,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -516,13 +557,13 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_wt <- expit(-uc)
     }
     rx_wt <- r0 * fit_wt * ufr_wt
     # strain k103n
-    n1 <- hill_efv * (1 + (sigma_k103n_efv) / 1)
-    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(rho_k103n_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_k103n_efv) / 1)
+    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(sf_ic50_k103n_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
     n2 <- hill_tfv * (1 + 0)
     if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(1) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
     n3 <- hill_ftc * (1 + 0)
@@ -535,7 +576,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -559,13 +600,13 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_k103n <- expit(-uc)
     }
     rx_k103n <- r0 * fit_k103n * ufr_k103n
     # strain y181c
-    n1 <- hill_efv * (1 + (sigma_y181c_efv) / 1)
-    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(rho_y181c_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_y181c_efv) / 1)
+    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(sf_ic50_y181c_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
     n2 <- hill_tfv * (1 + 0)
     if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(1) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
     n3 <- hill_ftc * (1 + 0)
@@ -578,7 +619,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -602,13 +643,13 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_y181c <- expit(-uc)
     }
     rx_y181c <- r0 * fit_y181c * ufr_y181c
     # strain g190s
-    n1 <- hill_efv * (1 + (sigma_g190s_efv) / 1)
-    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(rho_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_g190s_efv) / 1)
+    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(sf_ic50_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
     n2 <- hill_tfv * (1 + 0)
     if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(1) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
     n3 <- hill_ftc * (1 + 0)
@@ -621,7 +662,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -645,17 +686,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_g190s <- expit(-uc)
     }
     rx_g190s <- r0 * fit_g190s * ufr_g190s
     # strain m184v
     n1 <- hill_efv * (1 + 0)
     if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(1) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_m184v_tfv) / 1)
-    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(rho_m184v_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_m184v_ftc) / 1)
-    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(rho_m184v_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_m184v_tfv) / 1)
+    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(sf_ic50_m184v_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_m184v_ftc) / 1)
+    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(sf_ic50_m184v_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_m184v <- 1
     } else {
@@ -664,7 +705,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -688,17 +729,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_m184v <- expit(-uc)
     }
     rx_m184v <- r0 * fit_m184v * ufr_m184v
     # strain k65r
     n1 <- hill_efv * (1 + 0)
     if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(1) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_k65r_tfv) / 1)
-    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(rho_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_k65r_ftc) / 1)
-    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(rho_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_k65r_tfv) / 1)
+    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(sf_ic50_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_k65r_ftc) / 1)
+    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(sf_ic50_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_k65r <- 1
     } else {
@@ -707,7 +748,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -731,13 +772,13 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_k65r <- expit(-uc)
     }
     rx_k65r <- r0 * fit_k65r * ufr_k65r
     # strain k103n_y181c
-    n1 <- hill_efv * (1 + (sigma_k103n_efv + sigma_y181c_efv) / 2)
-    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(rho_k103n_efv * rho_y181c_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_k103n_efv + coef_hill_y181c_efv) / 2)
+    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(sf_ic50_k103n_efv * sf_ic50_y181c_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
     n2 <- hill_tfv * (1 + 0)
     if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(1) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
     n3 <- hill_ftc * (1 + 0)
@@ -750,7 +791,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -774,13 +815,13 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_k103n_y181c <- expit(-uc)
     }
     rx_k103n_y181c <- r0 * fit_k103n_y181c * ufr_k103n_y181c
     # strain k103n_g190s
-    n1 <- hill_efv * (1 + (sigma_k103n_efv + sigma_g190s_efv) / 2)
-    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(rho_k103n_efv * rho_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_k103n_efv + coef_hill_g190s_efv) / 2)
+    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(sf_ic50_k103n_efv * sf_ic50_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
     n2 <- hill_tfv * (1 + 0)
     if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(1) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
     n3 <- hill_ftc * (1 + 0)
@@ -793,7 +834,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -817,17 +858,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_k103n_g190s <- expit(-uc)
     }
     rx_k103n_g190s <- r0 * fit_k103n_g190s * ufr_k103n_g190s
     # strain k103n_m184v
-    n1 <- hill_efv * (1 + (sigma_k103n_efv) / 2)
-    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(rho_k103n_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_m184v_tfv) / 2)
-    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(rho_m184v_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_m184v_ftc) / 2)
-    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(rho_m184v_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_k103n_efv) / 2)
+    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(sf_ic50_k103n_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_m184v_tfv) / 2)
+    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(sf_ic50_m184v_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_m184v_ftc) / 2)
+    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(sf_ic50_m184v_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_k103n_m184v <- 1
     } else {
@@ -836,7 +877,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -860,17 +901,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_k103n_m184v <- expit(-uc)
     }
     rx_k103n_m184v <- r0 * fit_k103n_m184v * ufr_k103n_m184v
     # strain k103n_k65r
-    n1 <- hill_efv * (1 + (sigma_k103n_efv) / 2)
-    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(rho_k103n_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_k65r_tfv) / 2)
-    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(rho_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_k65r_ftc) / 2)
-    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(rho_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_k103n_efv) / 2)
+    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(sf_ic50_k103n_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_k65r_tfv) / 2)
+    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(sf_ic50_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_k65r_ftc) / 2)
+    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(sf_ic50_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_k103n_k65r <- 1
     } else {
@@ -879,7 +920,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -903,13 +944,13 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_k103n_k65r <- expit(-uc)
     }
     rx_k103n_k65r <- r0 * fit_k103n_k65r * ufr_k103n_k65r
     # strain y181c_g190s
-    n1 <- hill_efv * (1 + (sigma_y181c_efv + sigma_g190s_efv) / 2)
-    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(rho_y181c_efv * rho_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_y181c_efv + coef_hill_g190s_efv) / 2)
+    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(sf_ic50_y181c_efv * sf_ic50_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
     n2 <- hill_tfv * (1 + 0)
     if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(1) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
     n3 <- hill_ftc * (1 + 0)
@@ -922,7 +963,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -946,17 +987,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_y181c_g190s <- expit(-uc)
     }
     rx_y181c_g190s <- r0 * fit_y181c_g190s * ufr_y181c_g190s
     # strain y181c_m184v
-    n1 <- hill_efv * (1 + (sigma_y181c_efv) / 2)
-    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(rho_y181c_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_m184v_tfv) / 2)
-    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(rho_m184v_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_m184v_ftc) / 2)
-    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(rho_m184v_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_y181c_efv) / 2)
+    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(sf_ic50_y181c_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_m184v_tfv) / 2)
+    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(sf_ic50_m184v_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_m184v_ftc) / 2)
+    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(sf_ic50_m184v_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_y181c_m184v <- 1
     } else {
@@ -965,7 +1006,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -989,17 +1030,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_y181c_m184v <- expit(-uc)
     }
     rx_y181c_m184v <- r0 * fit_y181c_m184v * ufr_y181c_m184v
     # strain y181c_k65r
-    n1 <- hill_efv * (1 + (sigma_y181c_efv) / 2)
-    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(rho_y181c_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_k65r_tfv) / 2)
-    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(rho_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_k65r_ftc) / 2)
-    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(rho_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_y181c_efv) / 2)
+    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(sf_ic50_y181c_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_k65r_tfv) / 2)
+    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(sf_ic50_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_k65r_ftc) / 2)
+    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(sf_ic50_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_y181c_k65r <- 1
     } else {
@@ -1008,7 +1049,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -1032,17 +1073,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_y181c_k65r <- expit(-uc)
     }
     rx_y181c_k65r <- r0 * fit_y181c_k65r * ufr_y181c_k65r
     # strain g190s_m184v
-    n1 <- hill_efv * (1 + (sigma_g190s_efv) / 2)
-    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(rho_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_m184v_tfv) / 2)
-    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(rho_m184v_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_m184v_ftc) / 2)
-    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(rho_m184v_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_g190s_efv) / 2)
+    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(sf_ic50_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_m184v_tfv) / 2)
+    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(sf_ic50_m184v_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_m184v_ftc) / 2)
+    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(sf_ic50_m184v_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_g190s_m184v <- 1
     } else {
@@ -1051,7 +1092,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -1075,17 +1116,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_g190s_m184v <- expit(-uc)
     }
     rx_g190s_m184v <- r0 * fit_g190s_m184v * ufr_g190s_m184v
     # strain g190s_k65r
-    n1 <- hill_efv * (1 + (sigma_g190s_efv) / 2)
-    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(rho_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_k65r_tfv) / 2)
-    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(rho_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_k65r_ftc) / 2)
-    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(rho_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_g190s_efv) / 2)
+    if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(sf_ic50_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_k65r_tfv) / 2)
+    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(sf_ic50_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_k65r_ftc) / 2)
+    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(sf_ic50_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_g190s_k65r <- 1
     } else {
@@ -1094,7 +1135,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -1118,17 +1159,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_g190s_k65r <- expit(-uc)
     }
     rx_g190s_k65r <- r0 * fit_g190s_k65r * ufr_g190s_k65r
     # strain m184v_k65r
     n1 <- hill_efv * (1 + 0)
     if (c_efv_cur > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_cur) - log(1) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_m184v_tfv + sigma_k65r_tfv) / 2)
-    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(rho_m184v_tfv * rho_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_m184v_ftc + sigma_k65r_ftc) / 2)
-    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(rho_m184v_ftc * rho_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_m184v_tfv + coef_hill_k65r_tfv) / 2)
+    if (c_tfv_cur > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_cur) - log(sf_ic50_m184v_tfv * sf_ic50_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_m184v_ftc + coef_hill_k65r_ftc) / 2)
+    if (c_ftc_cur > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_cur) - log(sf_ic50_m184v_ftc * sf_ic50_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_m184v_k65r <- 1
     } else {
@@ -1137,7 +1178,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -1161,15 +1202,15 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_m184v_k65r <- expit(-uc)
     }
     rx_m184v_k65r <- r0 * fit_m184v_k65r * ufr_m184v_k65r
 
     # ---- Outputs ----
-    ytot <- inf_wt + inf_k103n + inf_y181c + inf_g190s + inf_m184v + inf_k65r + inf_k103n_y181c + inf_k103n_g190s + inf_k103n_m184v + inf_k103n_k65r + inf_y181c_g190s + inf_y181c_m184v + inf_y181c_k65r + inf_g190s_m184v + inf_g190s_k65r + inf_m184v_k65r
-    VL <- ytot / cells_per_copy
-    fmut <- 1 - inf_wt / ytot
+    y_total <- inf_wt + inf_k103n + inf_y181c + inf_g190s + inf_m184v + inf_k65r + inf_k103n_y181c + inf_k103n_g190s + inf_k103n_m184v + inf_k103n_k65r + inf_y181c_g190s + inf_y181c_m184v + inf_y181c_k65r + inf_g190s_m184v + inf_g190s_k65r + inf_m184v_k65r
+    VL <- y_total / cells_per_copy
+    fmut <- 1 - inf_wt / y_total
 
     # ---- Tau-leap step (Supplement 'Simulating viral kinetics'), run once per leap time ----
     # The model schedules its own leaps (obs()); every count is drawn from the
@@ -1177,7 +1218,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
     # y(t) to y(t + dt_leap): reservoir activations and deaths are applied at t, and the
     # new infections drawn at t are delivered tau later (between the leaps at t + tau and
     # t + tau + dt_leap), when those cells start producing virus.
-    if (t >= kleap / nld - 1e-9 && (kleap + 1) / nld <= tend + 1e-9) {
+    if (t >= kleap / nld - 1e-9 && (kleap + 1) / nld <= time_end_schedule + 1e-9) {
       r10 <- mrg1; r11 <- mrg2; r12 <- mrg3; r20 <- mrg4; r21 <- mrg5; r22 <- mrg6
       ycur_wt <- inf_wt
       ycur_k103n <- inf_k103n
@@ -1199,97 +1240,97 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
       if (kleap < 0.5) {
         # first leap: Poisson initial composition, then the infections generated during the
         # eclipse period before t = 0 by that constant pre-trial state
-        mu <- y0tot * f_wt
+        mu <- y0_total * f_wt
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ycur_wt <- nn
-        mu <- y0tot * f_k103n
+        mu <- y0_total * f_k103n
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ycur_k103n <- nn
-        mu <- y0tot * f_y181c
+        mu <- y0_total * f_y181c
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ycur_y181c <- nn
-        mu <- y0tot * f_g190s
+        mu <- y0_total * f_g190s
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ycur_g190s <- nn
-        mu <- y0tot * f_m184v
+        mu <- y0_total * f_m184v
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ycur_m184v <- nn
-        mu <- y0tot * f_k65r
+        mu <- y0_total * f_k65r
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ycur_k65r <- nn
-        mu <- y0tot * f_k103n_y181c
+        mu <- y0_total * f_k103n_y181c
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ycur_k103n_y181c <- nn
-        mu <- y0tot * f_k103n_g190s
+        mu <- y0_total * f_k103n_g190s
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ycur_k103n_g190s <- nn
-        mu <- y0tot * f_k103n_m184v
+        mu <- y0_total * f_k103n_m184v
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ycur_k103n_m184v <- nn
-        mu <- y0tot * f_k103n_k65r
+        mu <- y0_total * f_k103n_k65r
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ycur_k103n_k65r <- nn
-        mu <- y0tot * f_y181c_g190s
+        mu <- y0_total * f_y181c_g190s
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ycur_y181c_g190s <- nn
-        mu <- y0tot * f_y181c_m184v
+        mu <- y0_total * f_y181c_m184v
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ycur_y181c_m184v <- nn
-        mu <- y0tot * f_y181c_k65r
+        mu <- y0_total * f_y181c_k65r
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ycur_y181c_k65r <- nn
-        mu <- y0tot * f_g190s_m184v
+        mu <- y0_total * f_g190s_m184v
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ycur_g190s_m184v <- nn
-        mu <- y0tot * f_g190s_k65r
+        mu <- y0_total * f_g190s_k65r
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ycur_g190s_k65r <- nn
-        mu <- y0tot * f_m184v_k65r
+        mu <- y0_total * f_m184v_k65r
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
@@ -1298,208 +1339,208 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
         npre <- ntau
       }
       # latent-reservoir activations, then deaths of productively infected cells
-      mu <- atot * f_wt * dt_leap
+      mu <- a_total * f_wt * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       nres_wt <- nn
-      mu <- atot * f_k103n * dt_leap
+      mu <- a_total * f_k103n * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       nres_k103n <- nn
-      mu <- atot * f_y181c * dt_leap
+      mu <- a_total * f_y181c * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       nres_y181c <- nn
-      mu <- atot * f_g190s * dt_leap
+      mu <- a_total * f_g190s * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       nres_g190s <- nn
-      mu <- atot * f_m184v * dt_leap
+      mu <- a_total * f_m184v * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       nres_m184v <- nn
-      mu <- atot * f_k65r * dt_leap
+      mu <- a_total * f_k65r * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       nres_k65r <- nn
-      mu <- atot * f_k103n_y181c * dt_leap
+      mu <- a_total * f_k103n_y181c * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       nres_k103n_y181c <- nn
-      mu <- atot * f_k103n_g190s * dt_leap
+      mu <- a_total * f_k103n_g190s * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       nres_k103n_g190s <- nn
-      mu <- atot * f_k103n_m184v * dt_leap
+      mu <- a_total * f_k103n_m184v * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       nres_k103n_m184v <- nn
-      mu <- atot * f_k103n_k65r * dt_leap
+      mu <- a_total * f_k103n_k65r * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       nres_k103n_k65r <- nn
-      mu <- atot * f_y181c_g190s * dt_leap
+      mu <- a_total * f_y181c_g190s * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       nres_y181c_g190s <- nn
-      mu <- atot * f_y181c_m184v * dt_leap
+      mu <- a_total * f_y181c_m184v * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       nres_y181c_m184v <- nn
-      mu <- atot * f_y181c_k65r * dt_leap
+      mu <- a_total * f_y181c_k65r * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       nres_y181c_k65r <- nn
-      mu <- atot * f_g190s_m184v * dt_leap
+      mu <- a_total * f_g190s_m184v * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       nres_g190s_m184v <- nn
-      mu <- atot * f_g190s_k65r * dt_leap
+      mu <- a_total * f_g190s_k65r * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       nres_g190s_k65r <- nn
-      mu <- atot * f_m184v_k65r * dt_leap
+      mu <- a_total * f_m184v_k65r * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       nres_m184v_k65r <- nn
-      mu <- ycur_wt * (1 - exp(-dy * dt_leap))
+      mu <- ycur_wt * (1 - exp(-kdeath_infected * dt_leap))
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       ndth_wt <- nn
       ndth_wt <- min(ndth_wt, ycur_wt)
-      mu <- ycur_k103n * (1 - exp(-dy * dt_leap))
+      mu <- ycur_k103n * (1 - exp(-kdeath_infected * dt_leap))
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       ndth_k103n <- nn
       ndth_k103n <- min(ndth_k103n, ycur_k103n)
-      mu <- ycur_y181c * (1 - exp(-dy * dt_leap))
+      mu <- ycur_y181c * (1 - exp(-kdeath_infected * dt_leap))
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       ndth_y181c <- nn
       ndth_y181c <- min(ndth_y181c, ycur_y181c)
-      mu <- ycur_g190s * (1 - exp(-dy * dt_leap))
+      mu <- ycur_g190s * (1 - exp(-kdeath_infected * dt_leap))
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       ndth_g190s <- nn
       ndth_g190s <- min(ndth_g190s, ycur_g190s)
-      mu <- ycur_m184v * (1 - exp(-dy * dt_leap))
+      mu <- ycur_m184v * (1 - exp(-kdeath_infected * dt_leap))
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       ndth_m184v <- nn
       ndth_m184v <- min(ndth_m184v, ycur_m184v)
-      mu <- ycur_k65r * (1 - exp(-dy * dt_leap))
+      mu <- ycur_k65r * (1 - exp(-kdeath_infected * dt_leap))
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       ndth_k65r <- nn
       ndth_k65r <- min(ndth_k65r, ycur_k65r)
-      mu <- ycur_k103n_y181c * (1 - exp(-dy * dt_leap))
+      mu <- ycur_k103n_y181c * (1 - exp(-kdeath_infected * dt_leap))
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       ndth_k103n_y181c <- nn
       ndth_k103n_y181c <- min(ndth_k103n_y181c, ycur_k103n_y181c)
-      mu <- ycur_k103n_g190s * (1 - exp(-dy * dt_leap))
+      mu <- ycur_k103n_g190s * (1 - exp(-kdeath_infected * dt_leap))
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       ndth_k103n_g190s <- nn
       ndth_k103n_g190s <- min(ndth_k103n_g190s, ycur_k103n_g190s)
-      mu <- ycur_k103n_m184v * (1 - exp(-dy * dt_leap))
+      mu <- ycur_k103n_m184v * (1 - exp(-kdeath_infected * dt_leap))
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       ndth_k103n_m184v <- nn
       ndth_k103n_m184v <- min(ndth_k103n_m184v, ycur_k103n_m184v)
-      mu <- ycur_k103n_k65r * (1 - exp(-dy * dt_leap))
+      mu <- ycur_k103n_k65r * (1 - exp(-kdeath_infected * dt_leap))
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       ndth_k103n_k65r <- nn
       ndth_k103n_k65r <- min(ndth_k103n_k65r, ycur_k103n_k65r)
-      mu <- ycur_y181c_g190s * (1 - exp(-dy * dt_leap))
+      mu <- ycur_y181c_g190s * (1 - exp(-kdeath_infected * dt_leap))
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       ndth_y181c_g190s <- nn
       ndth_y181c_g190s <- min(ndth_y181c_g190s, ycur_y181c_g190s)
-      mu <- ycur_y181c_m184v * (1 - exp(-dy * dt_leap))
+      mu <- ycur_y181c_m184v * (1 - exp(-kdeath_infected * dt_leap))
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       ndth_y181c_m184v <- nn
       ndth_y181c_m184v <- min(ndth_y181c_m184v, ycur_y181c_m184v)
-      mu <- ycur_y181c_k65r * (1 - exp(-dy * dt_leap))
+      mu <- ycur_y181c_k65r * (1 - exp(-kdeath_infected * dt_leap))
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       ndth_y181c_k65r <- nn
       ndth_y181c_k65r <- min(ndth_y181c_k65r, ycur_y181c_k65r)
-      mu <- ycur_g190s_m184v * (1 - exp(-dy * dt_leap))
+      mu <- ycur_g190s_m184v * (1 - exp(-kdeath_infected * dt_leap))
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       ndth_g190s_m184v <- nn
       ndth_g190s_m184v <- min(ndth_g190s_m184v, ycur_g190s_m184v)
-      mu <- ycur_g190s_k65r * (1 - exp(-dy * dt_leap))
+      mu <- ycur_g190s_k65r * (1 - exp(-kdeath_infected * dt_leap))
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       ndth_g190s_k65r <- nn
       ndth_g190s_k65r <- min(ndth_g190s_k65r, ycur_g190s_k65r)
-      mu <- ycur_m184v_k65r * (1 - exp(-dy * dt_leap))
+      mu <- ycur_m184v_k65r * (1 - exp(-kdeath_infected * dt_leap))
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
@@ -1546,98 +1587,98 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
           rsrc_m184v_k65r <- rx_m184v_k65r
           tarr <- (kleap + ntau + 0.5) / nld
         }
-        sden <- lambda + dy * (rsrc_wt * ycur_wt + rsrc_k103n * ycur_k103n + rsrc_y181c * ycur_y181c + rsrc_g190s * ycur_g190s + rsrc_m184v * ycur_m184v + rsrc_k65r * ycur_k65r + rsrc_k103n_y181c * ycur_k103n_y181c + rsrc_k103n_g190s * ycur_k103n_g190s + rsrc_k103n_m184v * ycur_k103n_m184v + rsrc_k103n_k65r * ycur_k103n_k65r + rsrc_y181c_g190s * ycur_y181c_g190s + rsrc_y181c_m184v * ycur_y181c_m184v + rsrc_y181c_k65r * ycur_y181c_k65r + rsrc_g190s_m184v * ycur_g190s_m184v + rsrc_g190s_k65r * ycur_g190s_k65r + rsrc_m184v_k65r * ycur_m184v_k65r)
-        mu <- dt_leap * dy * lambda * rsrc_wt * ycur_wt / sden
+        sden <- lambda + kdeath_infected * (rsrc_wt * ycur_wt + rsrc_k103n * ycur_k103n + rsrc_y181c * ycur_y181c + rsrc_g190s * ycur_g190s + rsrc_m184v * ycur_m184v + rsrc_k65r * ycur_k65r + rsrc_k103n_y181c * ycur_k103n_y181c + rsrc_k103n_g190s * ycur_k103n_g190s + rsrc_k103n_m184v * ycur_k103n_m184v + rsrc_k103n_k65r * ycur_k103n_k65r + rsrc_y181c_g190s * ycur_y181c_g190s + rsrc_y181c_m184v * ycur_y181c_m184v + rsrc_y181c_k65r * ycur_y181c_k65r + rsrc_g190s_m184v * ycur_g190s_m184v + rsrc_g190s_k65r * ycur_g190s_k65r + rsrc_m184v_k65r * ycur_m184v_k65r)
+        mu <- dt_leap * kdeath_infected * lambda * rsrc_wt * ycur_wt / sden
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ninf_wt <- nn
-        mu <- dt_leap * dy * lambda * rsrc_k103n * ycur_k103n / sden
+        mu <- dt_leap * kdeath_infected * lambda * rsrc_k103n * ycur_k103n / sden
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ninf_k103n <- nn
-        mu <- dt_leap * dy * lambda * rsrc_y181c * ycur_y181c / sden
+        mu <- dt_leap * kdeath_infected * lambda * rsrc_y181c * ycur_y181c / sden
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ninf_y181c <- nn
-        mu <- dt_leap * dy * lambda * rsrc_g190s * ycur_g190s / sden
+        mu <- dt_leap * kdeath_infected * lambda * rsrc_g190s * ycur_g190s / sden
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ninf_g190s <- nn
-        mu <- dt_leap * dy * lambda * rsrc_m184v * ycur_m184v / sden
+        mu <- dt_leap * kdeath_infected * lambda * rsrc_m184v * ycur_m184v / sden
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ninf_m184v <- nn
-        mu <- dt_leap * dy * lambda * rsrc_k65r * ycur_k65r / sden
+        mu <- dt_leap * kdeath_infected * lambda * rsrc_k65r * ycur_k65r / sden
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ninf_k65r <- nn
-        mu <- dt_leap * dy * lambda * rsrc_k103n_y181c * ycur_k103n_y181c / sden
+        mu <- dt_leap * kdeath_infected * lambda * rsrc_k103n_y181c * ycur_k103n_y181c / sden
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ninf_k103n_y181c <- nn
-        mu <- dt_leap * dy * lambda * rsrc_k103n_g190s * ycur_k103n_g190s / sden
+        mu <- dt_leap * kdeath_infected * lambda * rsrc_k103n_g190s * ycur_k103n_g190s / sden
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ninf_k103n_g190s <- nn
-        mu <- dt_leap * dy * lambda * rsrc_k103n_m184v * ycur_k103n_m184v / sden
+        mu <- dt_leap * kdeath_infected * lambda * rsrc_k103n_m184v * ycur_k103n_m184v / sden
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ninf_k103n_m184v <- nn
-        mu <- dt_leap * dy * lambda * rsrc_k103n_k65r * ycur_k103n_k65r / sden
+        mu <- dt_leap * kdeath_infected * lambda * rsrc_k103n_k65r * ycur_k103n_k65r / sden
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ninf_k103n_k65r <- nn
-        mu <- dt_leap * dy * lambda * rsrc_y181c_g190s * ycur_y181c_g190s / sden
+        mu <- dt_leap * kdeath_infected * lambda * rsrc_y181c_g190s * ycur_y181c_g190s / sden
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ninf_y181c_g190s <- nn
-        mu <- dt_leap * dy * lambda * rsrc_y181c_m184v * ycur_y181c_m184v / sden
+        mu <- dt_leap * kdeath_infected * lambda * rsrc_y181c_m184v * ycur_y181c_m184v / sden
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ninf_y181c_m184v <- nn
-        mu <- dt_leap * dy * lambda * rsrc_y181c_k65r * ycur_y181c_k65r / sden
+        mu <- dt_leap * kdeath_infected * lambda * rsrc_y181c_k65r * ycur_y181c_k65r / sden
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ninf_y181c_k65r <- nn
-        mu <- dt_leap * dy * lambda * rsrc_g190s_m184v * ycur_g190s_m184v / sden
+        mu <- dt_leap * kdeath_infected * lambda * rsrc_g190s_m184v * ycur_g190s_m184v / sden
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ninf_g190s_m184v <- nn
-        mu <- dt_leap * dy * lambda * rsrc_g190s_k65r * ycur_g190s_k65r / sden
+        mu <- dt_leap * kdeath_infected * lambda * rsrc_g190s_k65r * ycur_g190s_k65r / sden
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ninf_g190s_k65r <- nn
-        mu <- dt_leap * dy * lambda * rsrc_m184v_k65r * ycur_m184v_k65r / sden
+        mu <- dt_leap * kdeath_infected * lambda * rsrc_m184v_k65r * ycur_m184v_k65r / sden
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
@@ -1809,22 +1850,22 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
         narr_g190s_m184v <- ninf_g190s_m184v - 0 + nmut16 + nmut20
         narr_g190s_k65r <- ninf_g190s_k65r - 0 + nmut17 + nmut24
         narr_m184v_k65r <- ninf_m184v_k65r - 0 + nmut21 + nmut25
-        if (narr_wt > 0 && tarr <= tend) { evid_(tarr, 1, narr_wt, 9) }
-        if (narr_k103n > 0 && tarr <= tend) { evid_(tarr, 1, narr_k103n, 10) }
-        if (narr_y181c > 0 && tarr <= tend) { evid_(tarr, 1, narr_y181c, 11) }
-        if (narr_g190s > 0 && tarr <= tend) { evid_(tarr, 1, narr_g190s, 12) }
-        if (narr_m184v > 0 && tarr <= tend) { evid_(tarr, 1, narr_m184v, 13) }
-        if (narr_k65r > 0 && tarr <= tend) { evid_(tarr, 1, narr_k65r, 14) }
-        if (narr_k103n_y181c > 0 && tarr <= tend) { evid_(tarr, 1, narr_k103n_y181c, 15) }
-        if (narr_k103n_g190s > 0 && tarr <= tend) { evid_(tarr, 1, narr_k103n_g190s, 16) }
-        if (narr_k103n_m184v > 0 && tarr <= tend) { evid_(tarr, 1, narr_k103n_m184v, 17) }
-        if (narr_k103n_k65r > 0 && tarr <= tend) { evid_(tarr, 1, narr_k103n_k65r, 18) }
-        if (narr_y181c_g190s > 0 && tarr <= tend) { evid_(tarr, 1, narr_y181c_g190s, 19) }
-        if (narr_y181c_m184v > 0 && tarr <= tend) { evid_(tarr, 1, narr_y181c_m184v, 20) }
-        if (narr_y181c_k65r > 0 && tarr <= tend) { evid_(tarr, 1, narr_y181c_k65r, 21) }
-        if (narr_g190s_m184v > 0 && tarr <= tend) { evid_(tarr, 1, narr_g190s_m184v, 22) }
-        if (narr_g190s_k65r > 0 && tarr <= tend) { evid_(tarr, 1, narr_g190s_k65r, 23) }
-        if (narr_m184v_k65r > 0 && tarr <= tend) { evid_(tarr, 1, narr_m184v_k65r, 24) }
+        if (narr_wt > 0 && tarr <= time_end_schedule) { evid_(tarr, 1, narr_wt, 9) }
+        if (narr_k103n > 0 && tarr <= time_end_schedule) { evid_(tarr, 1, narr_k103n, 10) }
+        if (narr_y181c > 0 && tarr <= time_end_schedule) { evid_(tarr, 1, narr_y181c, 11) }
+        if (narr_g190s > 0 && tarr <= time_end_schedule) { evid_(tarr, 1, narr_g190s, 12) }
+        if (narr_m184v > 0 && tarr <= time_end_schedule) { evid_(tarr, 1, narr_m184v, 13) }
+        if (narr_k65r > 0 && tarr <= time_end_schedule) { evid_(tarr, 1, narr_k65r, 14) }
+        if (narr_k103n_y181c > 0 && tarr <= time_end_schedule) { evid_(tarr, 1, narr_k103n_y181c, 15) }
+        if (narr_k103n_g190s > 0 && tarr <= time_end_schedule) { evid_(tarr, 1, narr_k103n_g190s, 16) }
+        if (narr_k103n_m184v > 0 && tarr <= time_end_schedule) { evid_(tarr, 1, narr_k103n_m184v, 17) }
+        if (narr_k103n_k65r > 0 && tarr <= time_end_schedule) { evid_(tarr, 1, narr_k103n_k65r, 18) }
+        if (narr_y181c_g190s > 0 && tarr <= time_end_schedule) { evid_(tarr, 1, narr_y181c_g190s, 19) }
+        if (narr_y181c_m184v > 0 && tarr <= time_end_schedule) { evid_(tarr, 1, narr_y181c_m184v, 20) }
+        if (narr_y181c_k65r > 0 && tarr <= time_end_schedule) { evid_(tarr, 1, narr_y181c_k65r, 21) }
+        if (narr_g190s_m184v > 0 && tarr <= time_end_schedule) { evid_(tarr, 1, narr_g190s_m184v, 22) }
+        if (narr_g190s_k65r > 0 && tarr <= time_end_schedule) { evid_(tarr, 1, narr_g190s_k65r, 23) }
+        if (narr_m184v_k65r > 0 && tarr <= time_end_schedule) { evid_(tarr, 1, narr_m184v_k65r, 24) }
         ipass <- ipass + 1
       }
       ynew_wt <- ycur_wt + nres_wt - ndth_wt

@@ -19,5 +19,50 @@ example_models:
 notes: Distinct from `lrbase` (turnover-state steady-state baseline). When `Emax =
   E0` is forced in the sigmoid (the standard NMB parameterisation), the readout decreases
   monotonically from `E0` toward 0 as the effect-compartment concentration rises.
+former_names:
+- name: lamp12_dbp
+  now: le0_circ_famp2_dbp
+  models: 1
+  step: one-meaning
+- name: lamp12_dbp_nondip
+  now: le0_circ_famp2_dbp_nondip
+  models: 1
+  step: one-meaning
+- name: lamp12_sbp
+  now: le0_circ_famp2_sbp
+  models: 1
+  step: one-meaning
+- name: lamp12_sbp_nondip
+  now: le0_circ_famp2_sbp_nondip
+  models: 1
+  step: one-meaning
+- name: lamp24_dbp
+  now: le0_circ_famp1_dbp
+  models: 1
+  step: one-meaning
+- name: lamp24_dbp_nondip
+  now: le0_circ_famp1_dbp_nondip
+  models: 1
+  step: one-meaning
+- name: lamp24_sbp
+  now: le0_circ_famp1_sbp
+  models: 1
+  step: one-meaning
+- name: lamp24_sbp_nondip
+  now: le0_circ_famp1_sbp_nondip
+  models: 1
+  step: one-meaning
+- name: la0
+  now: le0
+  models: 1
+  step: numbered-series
+- name: lcosine_coefficient
+  now: le0_anc_fourier_cos1
+  models: 1
+  step: numbered-series
+- name: lsine_coefficient
+  now: le0_anc_fourier_sin1
+  models: 1
+  step: numbered-series
 gloss: canonical log-transformed PD baseline parameter
 section: Paper-named mechanistic parameters

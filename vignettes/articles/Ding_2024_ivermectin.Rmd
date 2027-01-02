@@ -309,12 +309,12 @@ panel_def <- list(
 )
 typical_profiles <- sim_typical |>
   filter(time <= 21)
-fig4 <- dplyr::bind_rows(lapply(names(panel_def), function(p) {
-  keys <- do.call(rbind, panel_def[[p]])
+fig4 <- dplyr::bind_rows(lapply(names(panel_def), function(prod_virus) {
+  keys <- do.call(rbind, panel_def[[prod_virus]])
   dplyr::bind_rows(lapply(seq_len(nrow(keys)), function(k) {
     typical_profiles |>
       filter(scenario == keys[k, 1], dose == as.numeric(keys[k, 2])) |>
-      mutate(panel = p, arm = ifelse(scenario == "Placebo", "Placebo",
+      mutate(panel = prod_virus, arm = ifelse(scenario == "Placebo", "Placebo",
                                      paste0(scenario, ", ", dose, " ug/kg/d")))
   }))
 }))

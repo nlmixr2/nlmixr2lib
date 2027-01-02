@@ -1,0 +1,76 @@
+names:
+- sf_kp
+type: paper-named-param
+role: Common scaling factor on in silico tissue-to-plasma partition coefficients.
+example_models:
+- Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R
+- Asaumi_2022_quinidine_rifampicin_pbpk.R
+former_names:
+- name: kpscalar
+  now: sf_kp
+  models: 2
+  step: grandfathered-list
+- name: kpscalar_perpetrator
+  now: sf_kp_perpetrator
+  models: 1
+  step: grandfathered-list
+- name: kpscalar_perpetrator2
+  now: sf_kp_perpetrator2
+  models: 1
+  step: grandfathered-list
+- name: lfpc
+  now: lsf_kp
+  models: 4
+  step: short-names
+- name: lsfkp
+  now: lsf_kp
+  models: 6
+  step: short-stems
+- name: lsfkp_endox
+  now: lsf_kp_endox
+  models: 1
+  step: short-stems
+- name: lsfkp_ndmtam
+  now: lsf_kp_ndmtam
+  models: 1
+  step: short-stems
+- name: lsfkp_ohtam
+  now: lsf_kp_ohtam
+  models: 1
+  step: short-stems
+- name: lsfkp_ohtamg
+  now: lsf_kp_ohtamg
+  models: 1
+  step: short-stems
+- name: sfkp
+  now: sf_kp
+  models: 9
+  step: short-stems
+- name: sfkp_dam
+  now: sf_kp_damkier1999
+  models: 1
+  step: short-stems
+- name: sfkp_perpetrator
+  now: sf_kp_perpetrator
+  models: 1
+  step: short-stems
+- name: sfkp_perpetrator2
+  now: sf_kp_perpetrator2
+  models: 1
+  step: short-stems
+- name: sfkp_rif
+  now: sf_kp_rif
+  models: 7
+  step: short-stems
+- name: sfkp_tubic2006
+  now: sf_kp_tubic2006
+  models: 1
+  step: short-stems
+- name: sfkp_twiv
+  now: sf_kp_twum1981_iv
+  models: 1
+  step: short-stems
+- name: sfkp_twpo
+  now: sf_kp_twum1981_po
+  models: 1
+  step: short-stems

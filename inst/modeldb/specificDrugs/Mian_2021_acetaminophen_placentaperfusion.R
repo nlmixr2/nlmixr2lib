@@ -37,8 +37,20 @@ Mian_2021_acetaminophen_placentaperfusion <- function() {
     "fetal_reservoir"
   )
   paper_specific_parameters <- c(
-    "lfin",
-    "lfout"
+    "lsf_permeability_apical_influx",
+    "lsf_permeability_apical_efflux",
+    "fvas_mcot",
+    "fvas_fcot",
+    "fint_mcot",
+    "fint_fcot",
+    "fwater_int",
+    "fwater_perf",
+    "fprot_int_perf",
+    "sa_villi_placenta",
+    "n_cotyledon",
+    "k_sa_endo",
+    "perm_endothelium",
+    "perm_trophoblast"
   )
 
   # The reservoirs and the cotyledon perfusate compartments hold the perfusion
@@ -114,8 +126,8 @@ Mian_2021_acetaminophen_placentaperfusion <- function() {
     # ------------------------------------------------------------------
     # Permeabilities (dm/min) and surface areas (dm^2); P x SA is in L/min.
     # ------------------------------------------------------------------
-    p_endo <- fixed(10); label("Endothelial permeability, P_endo (dm/min)")                        # Text below Eq 4: P_endo 'set to a value of 100 cm/min' = 10 dm/min
-    p_tro <- fixed(0.00429); label("Trophoblast membrane permeability, P (dm/min)")                # Text below Eq 11: 'resulting in a value of 4.29 x 10^-2 cm/min for acetaminophen' = 4.29e-3 dm/min
+    perm_endothelium <- fixed(10); label("Endothelial permeability, P_endo (dm/min)")                        # Text below Eq 4: P_endo 'set to a value of 100 cm/min' = 10 dm/min
+    perm_trophoblast <- fixed(0.00429); label("Trophoblast membrane permeability, P (dm/min)")                # Text below Eq 11: 'resulting in a value of 4.29 x 10^-2 cm/min for acetaminophen' = 4.29e-3 dm/min
     sa_villi_placenta <- fixed(1178); label("Surface area of all fetal villi in the term placenta (dm^2)") # Text below Eq 11: 'the absolute surface area of all fetal villi in the term placenta, ~1178 dm2 (27)'
     n_cotyledon <- fixed(35); label("Number of cotyledons per term placenta (count)")              # Text below Eq 11: 'the average number of cotyledons in the placenta which varies around 35 at term (34)'
     k_sa_endo <- fixed(9500); label("Endothelial surface area per unit vascular volume (1/dm)")    # Not printed; authors' MoBi project, 'SA proportionality factor' = 9500 1/dm (SA_perf:int = k x fraction vascular x volume)
@@ -125,8 +137,8 @@ Mian_2021_acetaminophen_placentaperfusion <- function() {
     # transfer plus a common placental partition coefficient; fitted value
     # +/- 95% confidence interval, Monte-Carlo optimisation in MoBi).
     # ------------------------------------------------------------------
-    lfin <- log(0.060); label("Apical influx permeability factor, f_in, maternal perfusate to trophoblast (unitless)")   # Results: 'The fitted values +/- 95% confidence intervals for f in and fout were 0.060 +/- 0.0058' (MoBi project: 0.0595778)
-    lfout <- log(0.051); label("Apical efflux permeability factor, f_out, trophoblast to maternal perfusate (unitless)") # Results: 'and 0.051 +/- 0.0061, respectively' (MoBi project: 0.0507334)
+    lsf_permeability_apical_influx <- log(0.060); label("Apical influx permeability factor, f_in, maternal perfusate to trophoblast (unitless)")   # Results: 'The fitted values +/- 95% confidence intervals for f in and fout were 0.060 +/- 0.0058' (MoBi project: 0.0595778)
+    lsf_permeability_apical_efflux <- log(0.051); label("Apical efflux permeability factor, f_out, trophoblast to maternal perfusate (unitless)") # Results: 'and 0.051 +/- 0.0061, respectively' (MoBi project: 0.0507334)
     lkp_trophoblast <- log(4.31); label("Trophoblast-to-perfusate partition coefficient, K_FM_cell:perf = K_F_cell:perf (unitless)") # Results: 'The fitted value +/- 95% confidence interval for the placental partition coefficients ... was 4.31 +/- 0.57' (MoBi project: 4.313041)
 
     # The optimisation was a deterministic least-squares fit to pooled ex
@@ -135,8 +147,8 @@ Mian_2021_acetaminophen_placentaperfusion <- function() {
   })
 
   model({
-    fin <- exp(lfin)
-    fout <- exp(lfout)
+    sf_permeability_apical_influx <- exp(lsf_permeability_apical_influx)
+    sf_permeability_apical_efflux <- exp(lsf_permeability_apical_efflux)
     kp_trophoblast <- exp(lkp_trophoblast)
 
     # Compartment volumes (L). The two cotyledon perfusate volumes are set
@@ -173,12 +185,12 @@ Mian_2021_acetaminophen_placentaperfusion <- function() {
     # Intercompartmental fluxes (umol/min), Equations 1-11.
     j_mres_mperf <- q_mat * (c_mres - c_mperf)                                                     # Eq 1
     j_fres_fperf <- q_fet * (c_fres - c_fperf)                                                     # Eq 2
-    j_mperf_mint <- fu * p_endo * sa_mperf_int * (c_mperf - c_mint / kp_mint)                      # Eq 3
-    j_fperf_fint <- fu_fetus * p_endo * sa_fperf_int * (c_fperf - c_fint / kp_fint)                # Eq 4
-    j_fint_tro <- p_tro * sa_fint_cell *
+    j_mperf_mint <- fu * perm_endothelium * sa_mperf_int * (c_mperf - c_mint / kp_mint)                      # Eq 3
+    j_fperf_fint <- fu_fetus * perm_endothelium * sa_fperf_int * (c_fperf - c_fint / kp_fint)                # Eq 4
+    j_fint_tro <- perm_trophoblast * sa_fint_cell *
       (c_fint * fu_fetus / kp_fint - c_tro * fu / kp_trophoblast)                                  # Eq 10
-    j_mperf_tro <- p_tro * sa_villi * fu *
-      (fin * c_mperf - fout * c_tro / kp_trophoblast)                                              # Eq 11
+    j_mperf_tro <- perm_trophoblast * sa_villi * fu *
+      (sf_permeability_apical_influx * c_mperf - sf_permeability_apical_efflux * c_tro / kp_trophoblast)                                              # Eq 11
 
     # Equations 12-13 (the E matrix): amount balances for the seven states.
     d/dt(maternal_reservoir) <- -j_mres_mperf

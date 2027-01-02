@@ -1,0 +1,396 @@
+---
+title: "Carboplatin + ABT-737 ovarian-xenograft QSP (Jain 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Carboplatin + ABT-737 ovarian-xenograft QSP (Jain 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jain_2014_carboplatin_abt737_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Jain_2014_carboplatin_abt737_mouse"))$description`
+* Article: <https://doi.org/10.1371/journal.pone.0081582> (open access; PMC3882219)
+
+Jain et al. built a quantitative systems-pharmacology model of an IGROV-1
+ovarian-carcinoma xenograft treated with carboplatin, the Bcl-2/Bcl-xL
+inhibitor ABT-737, or both. It couples three layers:
+
+* **Carboplatin pharmacokinetics** (three compartments: intraperitoneal
+  cavity `Cperit`, plasma `CP`, peripheral tissue `CT`).
+* **ABT-737 pharmacokinetics and intracellular signalling** (peritoneal
+  `Aperit`, plasma `AP`, intracellular `AC`, and the Bcl-xL/Bax binding
+  network: free Bcl-xL `B`, free Bax `X`, the Bcl-xL-ABT-737 complex `P` and
+  the Bcl-xL-Bax complex `Q`). ABT-737 sequesters Bcl-xL, freeing pro-apoptotic
+  Bax.
+* **Tumour dynamics**: proliferating carboplatin-sensitive cells `N` grow
+  logistically and die at a Bax-dependent rate; tissue carboplatin arrests
+  cells into a growth-arrested pool `M(t, a)` structured by the time `a` each
+  cell has spent arrested. Arrested cells die at a rate that depends on the
+  tissue carboplatin *at the time of arrest* and on current free Bax, and
+  recover to the proliferating pool at the maximum arrest age `a_r`.
+
+The arrested-cell pool obeys a McKendrick first-order hyperbolic partial
+differential equation (Eqs. S1.2-S1.3). The packaged model writes it with
+rxode2's `grid()` declaration on a dimensionless arrest age `u = a / a_r` in
+`[0, 1]`, which expands by the method of lines into `na = 48` ordinary
+differential equations (cell 1 at arrest age 0, cell 48 at the recovery age
+`a_r`). The death rate needs the tissue carboplatin frozen at the moment each
+cohort was arrested, `C_T(t - a)`, which an ODE engine cannot carry directly;
+the model co-transports a damage-weighted density `DM = C_T * M` with the same
+death rate, so `DM / M` recovers `C_T(t - a)` in every age cell. Model time is
+in days.
+
+Jain et al. solve the drug and signalling equations with Matlab's stiff solver
+and the arrested-cell equation by the method of characteristics; they also give
+an asymptotically reduced ABT-737 signalling system (Eqs. S2.25-S2.29) that
+agrees with the full one (Fig. S1F). The packaged model solves the **full**
+dimensional ABT-737 system (Eqs. S1.7-S1.13) directly, since rxode2's stiff
+solver handles it in a fraction of a second.
+
+# Population
+
+The model was fitted (least squares, Matlab `lsqcurvefit`, 2-3 parameters per
+data set) to IGROV-1 human ovarian-carcinoma xenograft growth and
+growth-inhibition time-courses from Witham et al. (Clin Cancer Res 2007;13:7191),
+in which xenograft-bearing mice were left untreated or treated for four weeks
+with weekly intraperitoneal carboplatin (30 mg/kg), daily intraperitoneal
+ABT-737 (100 mg/kg), or both. `lambda_N`, the carrying capacity `K` and the
+Bax-death coefficient `r_X` come from the control / ABT-737-only fits (Fig. 1C);
+the carboplatin arrest and arrested-death parameters `r_C`, `rho_C` and `rho_S`
+come from the carboplatin / combination fits (Fig. 1D). The model is
+deterministic: no between-animal variability or residual error was estimated.
+
+The same information is available programmatically via
+`readModelDb("Jain_2014_carboplatin_abt737_mouse")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. Rates are per
+day; carboplatin concentrations in uM, ABT-737 / protein concentrations in nM,
+cell numbers in millions.
+
+| Parameter | Value | Source location |
+|-----------|-------|-----------------|
+| `k_peritoneum_plasma_carboplatin`, `k_plasma_tissue_carboplatin`, `k_tissue_plasma_carboplatin`, `kel_carboplatin` | 201.60, 201.60, 201.60, 90.72 /day | Table S3 (carboplatin PK) |
+| `v_peritoneum_carboplatin`, `v_plasma_carboplatin` | 3.23e-3, 2.50e-3 L | S3.2 prose (peritoneal = mean of plasma and tissue), Table S3 |
+| `k_peritoneum_plasma_abt737`, `kel_abt737`, `k_plasma_intracellular_abt737`, `k_intracellular_plasma_abt737` | 6, 3.36, 3e-3, 2.40 /day | Table S1 (ABT-737 PK) |
+| `kon_bclxl_abt737`, `koff_bclxl_abt737`, `kon_bclxl_bax`, `koff_bclxl_bax` | 172.80, 172.80, 172.80, 1728 | Table S1 (Bcl-xL/Bax binding) |
+| `bclxl_tot` (beta), `bax_tot` (chi) | 75, 83.33 nM | Table S1 |
+| `kgrow_tumor`, `popmax_tumor`, `slope_kdeath_bax` | 0.13 /day, 18.18e6 cells, 1.53e-3 | Table S4 (from Fig. 1C fit) |
+| `kmax_arrest_carboplatin`, `ec50_arrest_carboplatin`, `slope_kdeath_arrested_carboplatin`, `coef_bax_sensitivity_arrested` | 5.47 /day, 21 uM, 8.21e-3, 134 | Table S4 (from Fig. 1D fit) |
+| `time_arrest_recovery` | 2 day (48 h) | Jain 2014 inline equation (pone.0081582.e095) |
+| `time_arrest_apoptosis_initiation` | 0.5833 day (14 h) | Methods: apoptosis seen 12-16 h post dose; midpoint (see Errata) |
+| `n_grid_arrest_age` | 48 | method-of-lines resolution (numerical choice) |
+| Eqs. S1.1-S1.3, S1.14-S1.16 | n/a | tumour growth / arrest / death |
+| Eqs. S1.4-S1.6 | n/a | carboplatin PK (Option C; see Errata) |
+| Eqs. S1.7-S1.13 | n/a | ABT-737 PK and binding |
+
+# Assumptions and deviations
+
+* **Carboplatin tissue transfer (Eqs. S1.5-S1.6).** As printed, these equations
+  carry the volume ratios `V_T / V_P` and `V_P / V_T` (= 1.584) on the
+  plasma-tissue transfer terms, which make the tissue steady state `C_T,ss`
+  lower than `C_P,ss`. With those ratios the model cannot reproduce the paper's
+  own tumour figures: the optimal carboplatin infusion time comes out near 5 h
+  with a minimum cure time above 677 days, against the paper's 8 h and ~215 days
+  (Fig. 3B-C), and it also misses Figs. 2B-C, 3A, S3 and S4F. Dropping the
+  volume-ratio scaling so that `C_T,ss = C_P,ss` reproduces all of those figures.
+  The packaged model therefore omits the `V_P / V_T` scaling (maintainer ruling,
+  hierarchy level 2: a printed form that demonstrably breaks the paper's own
+  results loses to the form that reproduces them). The cost is that the modelled
+  12-h-infusion tissue steady state equals the plasma value (14.3 uM) rather than
+  the printed 9.0 uM of Fig. S2C.
+* **Pre-therapy free Bax `X_phys`.** The arrested-cell death rate contains
+  `rho_S * r_X * (X - X_phys)`. Table S4 gives `X_phys = 27.83 nM`, a rounded
+  value, but the binding network's own pre-therapy free-Bax steady state is
+  28.04 nM. Using the rounded 27.83 would leave `X - X_phys = 0.21` with no
+  ABT-737 present and inflate carboplatin-monotherapy arrested-cell death
+  roughly six-fold. The packaged model computes `X_phys` in closed form from the
+  binding constants (`kon_bclxl_bax`, `koff_bclxl_bax`, `bclxl_tot`, `bax_tot`), so it is exactly the
+  model's own baseline and the term vanishes when ABT-737 is absent.
+* **Apoptosis-initiation age `a_char`.** Eqs. S1.16 gate arrested-cell death
+  with `H(a - a_char)`, but `a_char` is not tabulated. The Methods state only
+  that apoptosis was "routinely observed in cells 12-16 hours post carboplatin".
+  The packaged model uses the 14 h midpoint; four-week tumour inhibition shifts
+  by only ~1 percentage point across 12-16 h.
+* **Acquired resistance.** The acquired- and intrinsic-resistance variants of
+  Fig. 4 (Eqs. S1.19-S1.22, a second resistant-cell compartment) are not
+  packaged. The acquired-resistance repair probability `p` is not tabulated, and
+  the main-text treatment figures use the monoclonal model.
+* **Peritoneal carboplatin volume.** Table S3 prints `V^C_perit = 2.50e-3 L`,
+  but the S3.2 prose defines it as the mean of the plasma and tissue volumes
+  (`(2.50 + 3.96) / 2 x 10^-3 = 3.23e-3 L`), which is the value that reproduces
+  the Table S4 bolus concentration `kappa_perit = 500.36 uM`. The packaged model
+  uses 3.23e-3 L (the Table S3 figure is a misprint).
+* **Full vs reduced ABT-737 signalling.** The packaged model solves the full
+  dimensional binding system (Eqs. S1.7-S1.13) rather than the paper's
+  asymptotic reduction (Eqs. S2.25-S2.29); the paper shows the two agree
+  (Fig. S1F).
+
+The maintainers have recorded an author query for the exact `a_char`, the
+acquired-resistance `p`, and the simulation code offered in File S1 S4.
+
+# Dosing convention
+
+Carboplatin (30 mg/kg) raises the intraperitoneal concentration `Cperit` by
+`kappa_perit = 500.36 uM` per bolus; ABT-737 (100 mg/kg) raises `Aperit` by
+`alpha_perit = 11560 nM` per dose. Because the peritoneal ODEs are written in
+concentration units, each intraperitoneal injection is a dose of that amount
+into the peritoneal compartment. Treatment is modelled from day 19, as in
+Witham et al.
+
+```{r doses}
+mod <- readModelDb("Jain_2014_carboplatin_abt737_mouse")
+carbo_dose <- 500.36 # uM into Cperit per 30 mg/kg bolus (Table S4 kappa_perit)
+abt_dose <- 11.56e3 # nM into Aperit per 100 mg/kg dose (Table S4 alpha_perit)
+
+# weekly carboplatin (optionally infused over Ti days) and/or daily ABT-737,
+# four weeks of treatment from day 19
+regimen <- function(carbo = FALSE, abt = FALSE, Ti = 0) {
+  ev <- rxode2::et()
+  if (carbo) {
+    ev <- if (Ti == 0) {
+      ev |> rxode2::et(amt = carbo_dose, cmt = "Cperit", time = 19, ii = 7, addl = 3)
+    } else {
+      ev |> rxode2::et(amt = carbo_dose, cmt = "Cperit", time = 19, ii = 7, addl = 3, dur = Ti)
+    }
+  }
+  if (abt) {
+    ev <- ev |> rxode2::et(amt = abt_dose, cmt = "Aperit", time = 19, ii = 1, addl = 27)
+  }
+  ev |> rxode2::et(seq(0, 47, by = 0.25))
+}
+```
+
+# Validation 1: pre-therapy free Bax is self-consistent
+
+With no ABT-737, the Bcl-xL/Bax binding network relaxes to a steady state whose
+free Bax is the `X_phys` the arrested-cell death rate subtracts. The closed-form
+`X_phys` computed inside the model must equal the solved steady-state free Bax,
+and the paper's quoted 19.83 / 27.83 nM for free Bcl-xL / Bax should be
+recovered.
+
+```{r baseline}
+base <- rxode2::rxSolve(mod, events = rxode2::et(seq(0, 10, by = 0.1)), returnType = "data.frame")
+stopifnot(!anyNA(base$X))
+xphys_model <- base$Xphys[1]
+free_bax_ss <- tail(base$X, 1)
+free_bclxl_ss <- tail(base$B, 1)
+c(
+  Xphys_closed_form = round(xphys_model, 3),
+  free_Bax_steady_state = round(free_bax_ss, 3),
+  free_BclXL_steady_state = round(free_bclxl_ss, 3)
+)
+# The closed-form X_phys must equal the solved baseline free Bax (self-
+# consistency), and both must match the paper's 27.83 / 19.83 nM to rounding.
+stopifnot(
+  abs(xphys_model - free_bax_ss) < 1e-2,
+  abs(free_bax_ss - 27.83) < 0.3,
+  abs(free_bclxl_ss - 19.83) < 0.3
+)
+```
+
+# Validation 2: ABT-737 reproduces the paper's intracellular steady states
+
+Under daily 100 mg/kg ABT-737 the paper reports (S2.2) plasma ABT-737 oscillating
+between 0.9 and 5.9 uM, intracellular ABT-737 between 4.0 and 4.5 nM, free Bcl-xL
+settling to 7.3-7.8 nM and free Bax rising to 46.7-48.0 nM.
+
+```{r abt-steady}
+abt_only <- rxode2::rxSolve(mod, events = regimen(abt = TRUE), returnType = "data.frame")
+stopifnot(!anyNA(abt_only$X))
+# one full inter-dose interval well inside the daily-dosing period
+win <- abt_only$time >= 39 & abt_only$time <= 40
+rng <- function(x) round(range(x), 2)
+abt_ranges <- data.frame(
+  quantity = c("free Bcl-xL B (nM)", "free Bax X (nM)", "intracellular ABT-737 AC (nM)"),
+  model = c(
+    paste(rng(abt_only$B[win]), collapse = " - "),
+    paste(rng(abt_only$X[win]), collapse = " - "),
+    paste(rng(abt_only$AC[win]), collapse = " - ")
+  ),
+  paper = c("7.3 - 7.8", "46.7 - 48.0", "4.0 - 4.5")
+)
+knitr::kable(abt_ranges)
+# The therapy-driven free Bcl-xL / Bax / intracellular ABT-737 must land on the
+# paper's reported windows (a mis-set binding constant moves them far outside).
+stopifnot(
+  min(abt_only$B[win]) > 6.5, max(abt_only$B[win]) < 8.5,
+  min(abt_only$X[win]) > 45, max(abt_only$X[win]) < 49,
+  min(abt_only$AC[win]) > 3.5, max(abt_only$AC[win]) < 5
+)
+```
+
+# Validation 3: carboplatin pharmacokinetics
+
+A single 30 mg/kg bolus gives transient plasma and tissue peaks; a 12-h infusion
+gives steady states within ~3 h (Fig. S2B-C). Under the Option-C transfer the
+tissue steady state equals the plasma steady state (see Errata).
+
+```{r carbo-pk}
+bol <- rxode2::rxSolve(mod,
+  events = rxode2::et(amt = carbo_dose, cmt = "Cperit", time = 0) |>
+    rxode2::et(seq(0, 0.5, by = 0.001)),
+  returnType = "data.frame"
+)
+inf <- rxode2::rxSolve(mod,
+  events = rxode2::et(amt = carbo_dose, cmt = "Cperit", time = 0, dur = 0.5) |>
+    rxode2::et(seq(0, 0.6, by = 0.002)),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(bol$CP), !anyNA(inf$CP))
+inf_ss <- inf$time >= 0.4 & inf$time <= 0.5
+carbo_tab <- data.frame(
+  quantity = c("bolus CP_max (uM)", "bolus CT_max (uM)", "12-h-infusion CP_ss (uM)", "12-h-infusion CT_ss (uM)"),
+  model = round(c(max(bol$CP), max(bol$CT), mean(inf$CP[inf_ss]), mean(inf$CT[inf_ss])), 1),
+  paper = c(283.0, 131.1, 14.3, 9.0)
+)
+knitr::kable(carbo_tab)
+# The infusion plasma steady state should match the paper (14.3 uM); the bolus
+# peaks are the right order of magnitude. CT_ss = CP_ss by Option C (Errata).
+stopifnot(
+  abs(mean(inf$CP[inf_ss]) - 14.3) < 1,
+  abs(mean(inf$CT[inf_ss]) - mean(inf$CP[inf_ss])) < 1e-6
+)
+```
+
+# Validation 4: the arrested-cell age structure
+
+The gridded states `M_1 ... M_48` carry the growth-arrested pool by arrest age.
+A week after a carboplatin bolus the distribution is smooth across the age axis
+and the recovery flux at the oldest age (`M_48`, arrest age `a_r`) feeds the
+proliferating pool; the integral over age is the total arrested-cell number
+`Mtot` the model reports.
+
+```{r age-structure, fig.width = 6, fig.height = 4, fig.cap = "Growth-arrested cell density by arrest age, 2, 4 and 6 days after a single carboplatin bolus on day 19 (na = 48 age cells)."}
+single <- rxode2::rxSolve(mod,
+  events = rxode2::et(amt = carbo_dose, cmt = "Cperit", time = 19) |>
+    rxode2::et(seq(0, 30, by = 0.25)),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(single$Mtot))
+age_prof <- single |>
+  filter(time %in% c(21, 23, 25)) |>
+  select(time, matches("^M_[0-9]+$")) |>
+  pivot_longer(-time, names_to = "cell", values_to = "M", names_prefix = "M_") |>
+  mutate(
+    arrest_age_h = 48 * (as.integer(cell) - 0.5) / 48,
+    days_post = factor(time - 19)
+  )
+ggplot(age_prof, aes(arrest_age_h, M, colour = days_post)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Arrest age a (hours)", y = "Arrested-cell density M (millions/day)", colour = "Days after bolus") +
+  theme_bw()
+# The age structure must be finite and non-negative everywhere (the frozen
+# arrest-time carboplatin tracker DM/M must not produce spurious negatives).
+stopifnot(all(age_prof$M >= -1e-6), max(single$Mtot) > 0)
+```
+
+# Validation 5: carboplatin + ABT-737 synergy (the paper's central result)
+
+Four-week treatment from day 19: control, carboplatin alone, ABT-737 alone, and
+the combination. The combination suppresses the tumour well below what the two
+single-agent inhibitions would predict under Bliss independence - the synergy
+the paper's title claims (Figs. 1, 3).
+
+```{r synergy}
+arms <- list(
+  control = regimen(),
+  carboplatin = regimen(carbo = TRUE),
+  `ABT-737` = regimen(abt = TRUE),
+  combination = regimen(carbo = TRUE, abt = TRUE)
+)
+endpoint <- sapply(arms, function(ev) {
+  s <- rxode2::rxSolve(mod, events = ev, returnType = "data.frame")
+  stopifnot(!anyNA(s$tumor_total))
+  s$tumor_total[s$time == 47]
+})
+tgi <- 100 * (1 - endpoint / endpoint["control"])
+bliss <- 100 * (1 - (endpoint["carboplatin"] / endpoint["control"]) *
+  (endpoint["ABT-737"] / endpoint["control"]))
+syn_tab <- data.frame(
+  arm = names(endpoint),
+  tumour_day47_millions = round(as.numeric(endpoint), 2),
+  TGI_pct = round(as.numeric(tgi), 1)
+)
+knitr::kable(syn_tab)
+cat(sprintf(
+  "Combination TGI %.1f%% exceeds the Bliss-independent expectation %.1f%% (synergy).\n",
+  tgi["combination"], bliss
+))
+# Combination must beat both monotherapies and exceed Bliss independence.
+stopifnot(
+  endpoint["combination"] < endpoint["carboplatin"],
+  endpoint["combination"] < endpoint["ABT-737"],
+  tgi["combination"] > bliss + 5
+)
+```
+
+# Validation 6: optimal carboplatin infusion time
+
+Fig. S4F varies the carboplatin infusion time `Ti` (weekly dose fixed) and plots
+proliferating and arrested cell numbers averaged over the treatment period. The
+paper predicts that a short infusion (1-2 h) maximises tumour-growth inhibition
+(a minimum in final tumour size), that long infusions (>= 2 days) lose almost all
+effect, and that an intermediate infusion leaves the most cells arrested.
+
+```{r infusion-sweep, fig.width = 6.5, fig.height = 4, fig.cap = "Mean tumour size and mean arrested-cell number over treatment days 40-47 as a function of carboplatin infusion time (weekly dose fixed; carboplatin only). Replicates the predictions of Figure S4F of Jain 2014."}
+Ti_days <- c(0, 2 / 24, 8 / 24, 12 / 24, 1, 2, 5)
+sweep <- lapply(Ti_days, function(Ti) {
+  s <- rxode2::rxSolve(mod, events = regimen(carbo = TRUE, Ti = Ti), returnType = "data.frame")
+  stopifnot(!anyNA(s$tumor_total))
+  w <- s$time >= 40 & s$time <= 47
+  data.frame(
+    Ti_h = Ti * 24,
+    tumour = mean(s$tumor_total[w]),
+    arrested = mean(s$tumor_total[w] - s$N[w])
+  )
+})
+sweep <- do.call(rbind, sweep)
+knitr::kable(sweep |> mutate(across(everything(), \(x) round(x, 3))) |>
+  rename("Infusion time (h)" = Ti_h, "Mean tumour (millions)" = tumour, "Mean arrested (millions)" = arrested))
+
+ggplot(sweep, aes(Ti_h)) +
+  geom_line(aes(y = tumour, colour = "Total tumour"), linewidth = 1) +
+  geom_point(aes(y = tumour, colour = "Total tumour")) +
+  geom_line(aes(y = arrested, colour = "Arrested cells"), linewidth = 1) +
+  geom_point(aes(y = arrested, colour = "Arrested cells")) +
+  scale_x_continuous(trans = "log1p", breaks = c(0, 2, 8, 12, 24, 48, 120)) +
+  scale_colour_manual(values = c("Total tumour" = "#1b4f91", "Arrested cells" = "#b5651d")) +
+  labs(x = "Carboplatin infusion time (hours)", y = "Mean cells (millions)", colour = NULL) +
+  theme_bw()
+
+Ti_opt <- sweep$Ti_h[which.min(sweep$tumour)]
+Ti_arr <- sweep$Ti_h[which.max(sweep$arrested)]
+cat(sprintf("Minimum tumour at Ti = %g h; maximum arrested fraction at Ti = %g h.\n", Ti_opt, Ti_arr))
+# A short infusion must minimise tumour size, a multi-day infusion must lose
+# most of the effect, and the arrested-cell maximum must be at an intermediate
+# infusion time (all qualitative predictions of Fig. S4F).
+stopifnot(
+  Ti_opt <= 2,
+  sweep$tumour[sweep$Ti_h == 120] > sweep$tumour[sweep$Ti_h == 2],
+  Ti_arr > 2 & Ti_arr < 48
+)
+```
+
+# Reproducibility notes
+
+* The model is deterministic (no random effects, no residual error), so every
+  result above is a single `rxSolve()` with no seed dependence.
+* The arrest-age grid uses `na = 48` cells. The resolution was checked against
+  finer grids during development; the frozen-arrest-time carboplatin tracker
+  (the paired `M` / `DM` upwind transport) cancels numerical dispersion in the
+  ratio `DM / M`, so 48 cells reproduce the method-of-characteristics solution
+  closely. To change the resolution, rebuild the model with `ini(na = ...)`
+  (the grid size is fixed when the model is compiled).

@@ -1,0 +1,9 @@
+names:
+- cerebellum
+role: The cerebellum, a brain region.
+example_models:
+- Campbell_2023_manganese_human_pbpk.R
+- Grimm_2023_gantenerumab.R
+- Linninger_2023_aso_monkey.R
+gloss: 'place word: cerebellum'
+section: Whole-organ and tissue places

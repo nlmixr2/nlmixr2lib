@@ -64,6 +64,8 @@ Sheiner_1994_bromfenac <- function() {
     notes = "376 patients from a series of previously reported bromfenac dental-pain studies (Forbes et al.; Methods section 4). PRL was recorded hourly at 1-8 h; patients who remedicated were not observed afterwards. The 8 patients who remedicated at 1 h were dropped, so remedication is modelled from 2 h. Age, sex and weight distributions are not reported."
   )
 
+  paper_specific_parameters <- c("ncsk1", "ncsk2", "ncskmax", "ncsy1", "ncsy2", "ncsymax", "lpow_time")
+
   ini({
     # Population-average PK from the healthy-volunteer study (Methods section 4,
     # p. 314), held fixed for every patient.
@@ -96,7 +98,7 @@ Sheiner_1994_bromfenac <- function() {
     lpow_time <- log(0.44); label("Power of time scaling the PRL sensitivity random effect, zeta (unitless)") # Appendix section 6, p. 322: zeta = 0.44 (Eq. A1.4, ft(t) = t^zeta)
 
     # Discrete-time logistic remedication hazard (Eq. A2, Appendix pp. 321-322)
-    logithaz0 <- 2.3; label("Logit remedication hazard at 2 h with PRL = 0, gamma10 on the logit scale (unitless)") # Appendix section 6, p. 322: gamma1m, m = 0: 2.3
+    logithaz_base <- 2.3; label("Logit remedication hazard at 2 h with PRL = 0, gamma10 on the logit scale (unitless)") # Appendix section 6, p. 322: gamma1m, m = 0: 2.3
     logithazstep_prl1 <- -3.1; label("Change in logit remedication hazard from PRL 0 to 1, gamma11 on the logit scale (unitless)") # Appendix section 6, p. 322: gamma1m, m = 1: -3.1
     logithazstep_prl2 <- -2.4; label("Change in logit remedication hazard from PRL 1 to 2, gamma12 on the logit scale (unitless)") # Appendix section 6, p. 322: gamma1m, m = 2: -2.4
     logithazstep_prl3 <- -1.4; label("Change in logit remedication hazard from PRL 2 to 3, gamma13 on the logit scale (unitless)") # Appendix section 6, p. 322: gamma1m, m = 3: -1.4
@@ -109,7 +111,7 @@ Sheiner_1994_bromfenac <- function() {
 
     # Independent random effects (Eq. A2.3)
     etalogite0 ~ 3.8 # Appendix section 6, p. 322: omega_Y^2 = 3.8 (PRL sensitivity eta_Y)
-    etalogithaz0 ~ 1.7 # Appendix section 6, p. 322: omega_T^2 = 1.7 (remedication eta_T)
+    etalogithaz_base ~ 1.7 # Appendix section 6, p. 322: omega_T^2 = 1.7 (remedication eta_T)
   })
   model({
     # Population-average PK (no random effects; Methods section 3.4).
@@ -186,7 +188,7 @@ Sheiner_1994_bromfenac <- function() {
     # Remedication hazard, Eq. A2: logit h(t | PRL_t = m) =
     # sum_{j <= m} gamma1j + sum_{2 < s <= t} gamma2s + eta_T for t in 2..7 h,
     # and 0 outside. haz_remed_prl<m> is the hazard if the score at t is m.
-    lhaz <- logithaz0 + etalogithaz0
+    lhaz <- logithaz_base + etalogithaz_base
     if (t >= 3) lhaz <- lhaz + logithazstep_t3
     if (t >= 4) lhaz <- lhaz + logithazstep_t4
     if (t >= 5) lhaz <- lhaz + logithazstep_t5

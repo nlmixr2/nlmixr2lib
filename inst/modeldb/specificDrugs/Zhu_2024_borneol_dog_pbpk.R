@@ -48,8 +48,6 @@ Zhu_2024_borneol_dog_pbpk <- function() {
   # See the rat sibling for the compartment-name mapping to the paper's
   # notation: `vp_adipose` is the paper's C1 (Equation 11, "vascular"),
   # `adipose` is C2 (Equation 12, "extravascular"), `other` is "rest of body".
-  paper_specific_parameters <- c("ps")
-
   compartmentData <- list(
     lung = list(analyte = "SPT-07A (D-borneol)", units = "mg", specimen = "tissue", verified = TRUE),
     heart = list(analyte = "SPT-07A (D-borneol)", units = "mg", specimen = "tissue", verified = TRUE),
@@ -131,7 +129,7 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     # of 1120 -- a 0.13% rounding mismatch in the source table, carried
     # through unchanged rather than silently reconciled (see vignette Errata).
     # ------------------------------------------------------------------
-    qtotal     <- fixed(1120)  ; label("Cardiac output (mL/min)")                    # Table 1 dog Lung Blood Flow (= cardiac output, Eq 8-10 Qtotal)
+    q_total_ml     <- fixed(1120)  ; label("Cardiac output (mL/min)")                    # Table 1 dog Lung Blood Flow (= cardiac output, Eq 8-10 Qtotal)
     q_heart_ml     <- fixed(43.3)  ; label("Heart blood flow (mL/min)")                  # Table 1 dog Heart Blood Flow
     q_brain_ml     <- fixed(145)   ; label("Brain blood flow (mL/min)")                  # Table 1 dog Brain Blood Flow
     q_muscle_ml    <- fixed(270)   ; label("Muscle blood flow (mL/min)")                 # Table 1 dog Muscle Blood Flow (footnote a: mean of PK-Sim 11.2 and [37])
@@ -192,7 +190,7 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     # diagnostics. Scaled here: 0.5 * (8.5 / 0.25) = 17.0 mL/min.
     # See the vignette Errata.
     # ------------------------------------------------------------------
-    ps <- fixed(17.0) ; label("Adipose permeability-surface product; figure-derived (mL/min)")  # Eq 13 from the rat value back-solved from Figure 4J: 0.5 * (8.5/0.25)
+    ps_adipose_ml <- fixed(17.0) ; label("Adipose permeability-surface product; figure-derived (mL/min)")  # Eq 13 from the rat value back-solved from Figure 4J: 0.5 * (8.5/0.25)
 
     # ------------------------------------------------------------------
     # Residual error -- simulation-only source; see the rat sibling.
@@ -221,7 +219,7 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     v_intestine <- v_intestine_ml * 1e-3
     v_other     <- v_other_ml     * 1e-3
 
-    q_total     <- qtotal     * 1e-3
+    q_total     <- q_total_ml     * 1e-3
     q_heart     <- q_heart_ml     * 1e-3
     q_brain     <- q_brain_ml     * 1e-3
     q_muscle    <- q_muscle_ml    * 1e-3
@@ -233,7 +231,7 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     q_hepart    <- q_hepatic_artery_ml    * 1e-3
     q_intestine <- q_intestine_ml * 1e-3
     q_other     <- q_other_ml     * 1e-3
-    ps_adipose  <- ps         * 1e-3
+    ps_adipose  <- ps_adipose_ml         * 1e-3
 
     q_liver <- q_hepart + q_stomach + q_intestine + q_spleen
 
@@ -269,7 +267,7 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     e_spleen    <- c_spleen    / (kp_spleen    / bpr)
     e_stomach   <- c_stomach   / (kp_stomach   / bpr)
     e_adipose   <- c_adipose2  / (kp_adipose   / bpr)
-    e_kidney    <- c_kidney    / (kp_kidney    / bpr)
+    cov_kidney    <- c_kidney    / (kp_kidney    / bpr)
     e_intestine <- c_intestine / (kp_intestine / bpr)
     e_liver     <- c_liver     / (kp_liver     / bpr)
 
@@ -304,7 +302,7 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     # ================================================================
     # 7. Eliminating organs (Equations 14-16).
     # ================================================================
-    d/dt(kidney)    <- q_kidney    * (c_arterial - e_kidney)    - elim_kidney
+    d/dt(kidney)    <- q_kidney    * (c_arterial - cov_kidney)    - elim_kidney
     d/dt(intestine) <- q_intestine * (c_arterial - e_intestine) - elim_intestine
     d/dt(liver)     <- q_hepart * c_arterial +
                        q_stomach   * e_stomach +
@@ -323,7 +321,7 @@ Zhu_2024_borneol_dog_pbpk <- function() {
                       q_muscle   * e_muscle +
                       q_skin     * e_skin +
                       q_other    * e_other +
-                      q_kidney   * e_kidney +
+                      q_kidney   * cov_kidney +
                       q_adipose  * c_adipose1 +
                       q_liver    * e_liver -
                       q_total    * c_venous

@@ -84,11 +84,11 @@ from Chien et al. 2006 with "Chien, 2006".
 The competitive and noncompetitive functions of s06 are the mixed function
 with, respectively, the noncompetitive term removed (`kin` infinite) and
 `kic = kin`. The packaged model is the mixed form; the other two are run below
-by overriding `kic` and `kin`.
+by overriding `ki_3a_competitive` and `kin`.
 
 ```{r inhibition-settings}
 inhibition <- tibble::tribble(
-  ~treatment,       ~kic,  ~kin,
+  ~treatment,       ~ki_3a_competitive,  ~kin,
   "Competitive",     4.2,  1e12, # Table 3, BIM / C
   "Noncompetitive", 33.5,  33.5, # Table 3, BIM / NC
   "Mixed",          19.2,  39.8  # Table 3, BIM / M (the packaged values)
@@ -117,20 +117,20 @@ ev_ddi <- rxode2::et(amt = 200, cmt = "depot_ketoconazole", time = 0, ii = 24, a
   rxode2::et(time = 120 + obs_grid, cmt = "central") |>
   as.data.frame()
 
-sim_one <- function(events, kic, kin) {
+sim_one <- function(events, ki_3a_competitive, kin) {
   rxode2::rxSolve(
     mod_rx, events,
-    params = c(kic = kic, kin = kin),
+    params = c(ki_3a_competitive = ki_3a_competitive, kin = kin),
     atol = 1e-10, rtol = 1e-8,
     returnType = "data.frame"
   )
 }
 
-sim_alone <- sim_one(ev_alone, kic = 19.2, kin = 39.8) |>
+sim_alone <- sim_one(ev_alone, ki_3a_competitive = 19.2, kin = 39.8) |>
   dplyr::mutate(treatment = "Midazolam alone", tad = time)
 
 sim_ddi <- dplyr::bind_rows(lapply(seq_len(nrow(inhibition)), function(i) {
-  sim_one(ev_ddi, kic = inhibition$kic[i], kin = inhibition$kin[i]) |>
+  sim_one(ev_ddi, ki_3a_competitive = inhibition$ki_3a_competitive[i], kin = inhibition$kin[i]) |>
     dplyr::mutate(treatment = inhibition$treatment[i], tad = time - 120)
 }))
 

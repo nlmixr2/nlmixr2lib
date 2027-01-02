@@ -178,7 +178,7 @@ Aoki_2024_intratarget_microdosing_pbpk <- function() {
     label("Drug-receptor equilibrium dissociation constant (umol/L)")             # Table S1 Pctl.50: Kd 0.0014; Table 2 IQR [0.0003, 0.006] from Dahl and Akerud (2013)
     lkon <- fixed(log(739))
     label("Drug-receptor association rate constant (L/(umol*h))")                 # Table S1 Pctl.50: k_on 739 (see vignette Errata on the printed '1/M hr' unit)
-    lrtot <- fixed(log(0.01))
+    ltarget_total <- fixed(log(0.01))
     label("Total receptor abundance in the target tissue (umol)")                  # Table S1 Pctl.50: X_TotalR 0.01; Table 2 IQR [0.001, 0.1]
 
     # --- Hepatic disposition --------------------------------------------
@@ -214,7 +214,7 @@ Aoki_2024_intratarget_microdosing_pbpk <- function() {
     # Table 2 states fp = fb (plasma and blood unbound fractions are taken
     # to be equal); the CSV that accompanies the code additionally carries
     # fh and ft as exactly equal to one another for every draw.
-    fu_b <- fixed(0.26)
+    fu_blood <- fixed(0.26)
     label("Unbound fraction in plasma / blood (unitless)")                          # Table S1 Pctl.50: fb 0.26, correlated draw from Kato et al. (2003)
     fu_liver <- fixed(0.83)
     label("Unbound fraction in the hepatocyte (unitless)")                          # Table S1 Pctl.50: fh 0.83
@@ -270,7 +270,7 @@ Aoki_2024_intratarget_microdosing_pbpk <- function() {
     # 1. Back-transform to the natural scale.
     kd <- exp(lkd)
     kon <- exp(lkon)
-    rtot <- exp(lrtot)
+    target_total <- exp(ltarget_total)
     vmax_uptake <- exp(lvmax_uptake)
     km_uptake <- exp(lkm_uptake)
     ps_dif <- exp(lps_dif)
@@ -341,13 +341,13 @@ Aoki_2024_intratarget_microdosing_pbpk <- function() {
     #    minus saturable active uptake plus passive influx into the
     #    hepatocyte, plus passive efflux back out of it.
     d/dt(is_liver) <- (q_liver * (central - is_liver) -
-      (vmax_uptake * fu_b * is_liver / (km_uptake + fu_b * is_liver) +
-        ps_dif * fu_b * is_liver) +
+      (vmax_uptake * fu_blood * is_liver / (km_uptake + fu_blood * is_liver) +
+        ps_dif * fu_blood * is_liver) +
       ps_dif * fu_liver * int_liver) / v_liver_ex
 
     #    Hepatocyte: uptake in, passive efflux out, saturable metabolism.
-    d/dt(int_liver) <- ((vmax_uptake * fu_b * is_liver / (km_uptake + fu_b * is_liver) +
-      ps_dif * fu_b * is_liver) -
+    d/dt(int_liver) <- ((vmax_uptake * fu_blood * is_liver / (km_uptake + fu_blood * is_liver) +
+      ps_dif * fu_blood * is_liver) -
       ps_dif * fu_liver * int_liver -
       vmax_met * fu_liver * int_liver / (km_met + fu_liver * int_liver)) / v_liver
 
@@ -360,8 +360,8 @@ Aoki_2024_intratarget_microdosing_pbpk <- function() {
     #    saturable active uptake plus passive influx into the cell, plus
     #    passive efflux back out. This is also where an ITM dose lands.
     d/dt(is_tumor) <- (q_tumor * (central - is_tumor) -
-      (vmax_uptake_tumor * fu_b * is_tumor / (km_uptake_tumor + fu_b * is_tumor) +
-        ps_dif_tumor * fu_b * is_tumor) +
+      (vmax_uptake_tumor * fu_blood * is_tumor / (km_uptake_tumor + fu_blood * is_tumor) +
+        ps_dif_tumor * fu_blood * is_tumor) +
       ps_dif_tumor * fu_tumor * int_tumor) / v_tumor
 
     #    Target-tissue intracellular space: uptake in, passive efflux out,
@@ -370,22 +370,22 @@ Aoki_2024_intratarget_microdosing_pbpk <- function() {
     #    fraction fu_b -- not the intracellular fu_tumor -- to the
     #    intracellular concentration in the binding term; that reading is
     #    transcribed verbatim and flagged in the vignette Errata.
-    d/dt(int_tumor) <- ((vmax_uptake_tumor * fu_b * is_tumor / (km_uptake_tumor + fu_b * is_tumor) +
-      ps_dif_tumor * fu_b * is_tumor) -
+    d/dt(int_tumor) <- ((vmax_uptake_tumor * fu_blood * is_tumor / (km_uptake_tumor + fu_blood * is_tumor) +
+      ps_dif_tumor * fu_blood * is_tumor) -
       ps_dif_tumor * fu_tumor * int_tumor -
       vmax_met_tumor * fu_tumor * int_tumor / (km_met_tumor + fu_tumor * int_tumor) +
       koff * complex -
-      kon * fu_b * int_tumor * target) / v_tumor_ic
+      kon * fu_blood * int_tumor * target) / v_tumor_ic
 
     #    Receptor binding layer, in AMOUNTS (umol): free receptor and the
     #    drug-receptor complex.
-    d/dt(target) <- koff * complex - kon * fu_b * int_tumor * target
-    d/dt(complex) <- kon * fu_b * int_tumor * target - koff * complex
+    d/dt(target) <- koff * complex - kon * fu_blood * int_tumor * target
+    d/dt(complex) <- kon * fu_blood * int_tumor * target - koff * complex
 
     #    Exposure integrators. auc_occupancy integrates the fractional
     #    receptor occupancy, so the paper's ITM-success criterion is
     #    auc_occupancy / 24 >= 0.60 at t = 24 h.
-    d/dt(auc_occupancy) <- complex / rtot
+    d/dt(auc_occupancy) <- complex / target_total
     d/dt(auc_central) <- central
     d/dt(auc_int_tumor) <- int_tumor
 
@@ -394,7 +394,7 @@ Aoki_2024_intratarget_microdosing_pbpk <- function() {
     #    the X_FreeR compartment at t = 0; an explicit initial condition is
     #    the equivalent idiomatic rxode2 form and spares the user's event
     #    table a receptor-priming dose row.
-    target(0) <- rtot
+    target(0) <- target_total
 
     # 6. Dose scaling. The published code doses amount / volume into the
     #    two dosing compartments because both hold CONCENTRATIONS
@@ -408,7 +408,7 @@ Aoki_2024_intratarget_microdosing_pbpk <- function() {
     # 7. Outputs. `central` already is the plasma concentration in umol/L,
     #    and fractional receptor occupancy is the bound fraction of the
     #    receptor pool -- the paper's measure of target engagement.
-    occupancy <- complex / rtot
+    occupancy <- complex / target_total
     Cc <- central
     Cc ~ prop(propSd)
   })

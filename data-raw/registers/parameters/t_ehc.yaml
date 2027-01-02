@@ -5,5 +5,22 @@ role: Time after dose at which enterohepatic recirculation starts.
 example_models:
 - Yamamoto_2017_acetaminophen_rat_pbpk.R
 - Yamamoto_2017b_acetaminophen_rat.R
+former_names:
+- name: lmtime
+  now: lt_ehc
+  models: 2
+  step: one-meaning
+- name: ltet1
+  now: lt_ehc_first
+  models: 1
+  step: short-names
+- name: ltet2
+  now: lt_ehc_second
+  models: 1
+  step: short-names
+- name: ltgb
+  now: lt_ehc
+  models: 1
+  step: short-names
 gloss: canonical time after dose at which enterohepatic recirculation starts
 section: Paper-named mechanistic parameters

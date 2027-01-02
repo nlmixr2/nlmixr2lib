@@ -38,7 +38,7 @@ Qi_2024_vosoritide <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (the 0.8 mg/mL and 2 mg/mL dosing solutions, which Qi 2024 Discussion states 'did not have any effect on F'; these are the phase III and commercial strengths).",
-      notes = "Per-dose-record indicator. The 0.2 mg/mL solution was used only in study 111-202 (Qi 2024 Sect. 2.3). Multiplies relative bioavailability by 1.56 (Qi 2024 Table 5 'Effect of SOLNC (0.2 mg/mL)' = 1.56; Table 3 shows the resulting relative bioavailability at 1.56 at time 0 and a constant 56% increase over the reference at every time point). Encoded on the log scale as e_form_voso_soln02_fdepot = log(1.56).",
+      notes = "Per-dose-record indicator. The 0.2 mg/mL solution was used only in study 111-202 (Qi 2024 Sect. 2.3). Multiplies relative bioavailability by 1.56 (Qi 2024 Table 5 'Effect of SOLNC (0.2 mg/mL)' = 1.56; Table 3 shows the resulting relative bioavailability at 1.56 at time 0 and a constant 56% increase over the reference at every time point). Encoded on the log scale as cov_form_voso_soln02_fdepot = log(1.56).",
       source_name = "SOLNC"
     ),
     ELISA = list(
@@ -190,28 +190,28 @@ Qi_2024_vosoritide <- function() {
     label("Log apparent clearance CL/F at the 20 kg reference weight (L/h)")     # Qi 2024 Table 5: CL/F = 47.47 L/h (%SE 1.8; bootstrap 40.45 / 47.7 / 57.97). Corroborated by Table 2 row 'WT 20 (reference)' = 47.47 L/h = 100.00% of reference.
     lvc <- log(17.99)
     label("Log apparent central volume of distribution V/F at the 20 kg reference weight (L)")  # Qi 2024 Table 5: V/F = 17.99 L (%SE 3.3; bootstrap 15.18 / 18.36 / 23.09). Corroborated by Table 2 row 'WT 20 (reference)' = 17.99 L = 100.00% of reference.
-    lka1 <- log(2.21)
+    lka_early <- log(2.21)
     label("Log first-order absorption rate constant Ka1, active before the change-point (1/h)")  # Qi 2024 Table 5: Ka1 = 2.21 1/h (%SE 14.7; bootstrap 1.8 / 2.3 / 3.19)
-    lka2 <- log(0.06)
+    lka_late <- log(0.06)
     label("Log first-order absorption rate constant Ka2, active from the change-point onward (1/h)")  # Qi 2024 Table 5: Ka2 = 0.06 1/h (%SE 3.8; bootstrap 0.04 / 0.06 / 0.09)
-    lmtime <- log(0.31)
+    ltkacut <- log(0.31)
     label("Log time after dose at which the absorption rate constant changes from Ka1 to Ka2 (h)")  # Qi 2024 Table 5: Change-point = 0.31 h (%SE 7.3; bootstrap 0.27 / 0.3 / 0.33). Estimated in NONMEM with the MTIME feature (Sect. 2.4).
 
     # ---------------- Covariate effects (Qi 2024 Table 5 covariate rows) ----------------
-    e_wt_cl <- 0.356
+    cov_wt_cl <- 0.356
     label("Power exponent of (WT/20) on CL/F (unitless)")                              # Qi 2024 Table 5 'Effect of weight on CL/F' = 0.356 (%SE 25.1; bootstrap 0.02 / 0.35 / 0.68). Verified against Table 2: (9/20)^0.356 = 0.7526 -> 75.26% and (74.5/20)^0.356 = 1.5971 -> 159.71%, matching the tabulated percentages exactly.
-    e_wt_vc <- 1.09
+    cov_wt_vc <- 1.09
     label("Power exponent of (WT/20) on V/F (unitless)")                               # Qi 2024 Table 5 'Effect of weight on V/F' = 1.09 (%SE 8.1; bootstrap 0.85 / 1.1 / 1.31). Verified against Table 2: (9/20)^1.09 = 0.4188 -> 41.88% and (74.5/20)^1.09 = 4.1930 -> 419.30%, matching the tabulated percentages exactly.
-    e_form_voso_soln02_fdepot <- log(1.56)
+    cov_form_voso_soln02_fdepot <- log(1.56)
     label("Log relative bioavailability multiplier for the 0.2 mg/mL dosing solution (unitless)")  # Qi 2024 Table 5 'Effect of SOLNC (0.2 mg/mL)' = 1.56 (%SE 15.3; bootstrap 1.18 / 1.54 / 2.03). Table 3 lists this as a constant 56% increase over the 0.8 / 2.0 mg/mL reference at every time point, i.e. a multiplicative factor of 1.56 on F.
-    e_time_fdepot <- 0.21
+    cov_time_fdepot <- 0.21
     label("Slope of log relative bioavailability on time after starting dose, per 10000 h (unitless)")  # Qi 2024 Table 5 'Effect of time on F' = 0.21 (%SE 8.1; bootstrap 0.16 / 0.21 / 0.26), entering as F = exp(0.21 * Time/10000) per the Sect. 2.4 equation. Verified against Table 4: exp(0.21 * 1000/10000) = 1.021 -> 2.12% and exp(0.21 * 25000/10000) = 1.690 -> 69.05%, matching the tabulated values.
 
     # ---------------- Subject-level between-subject variability (Table 5 IIV rows) ----------------
     # omega^2 = (CV/100)^2 per the scale note above.
     etalcl ~ 0.112896                                                                 # Qi 2024 Table 5 'IIV CL (CV, %)' = 33.6 (%SE 8.3; bootstrap 27.3 / 33 / 40.49); 0.336^2 = 0.112896
     etalvc ~ 0.058564                                                                 # Qi 2024 Table 5 'IIV V (CV, %)' = 24.2 (%SE 13.6; bootstrap 17.7 / 23.9 / 29.99); 0.242^2 = 0.058564
-    etalmtime ~ fixed(0.05)                                                           # Qi 2024 Table 5 'IIV change-point' = 22.4, %SE 0, bootstrap NE; 100*sqrt(0.05) = 22.36 -> 22.4
+    etaltkacut ~ fixed(0.05)                                                           # Qi 2024 Table 5 'IIV change-point' = 22.4, %SE 0, bootstrap NE; 100*sqrt(0.05) = 22.36 -> 22.4
 
     # ---------------- Study-level (nested) variability (Table 5 study IIV rows) ----------------
     # The additional hierarchical level of Qi 2024 Sect. 2.4 (eta6 on
@@ -243,11 +243,11 @@ Qi_2024_vosoritide <- function() {
     # subject-level eta (eta1 / eta2) and the study-level eta (eta6 /
     # eta7) both entering additively on the log scale.
     # ------------------------------------------------------------------
-    cl <- exp(lcl + etalcl + etalcl_study) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc + etalvc + etalvc_study) * (WT / ref_wt)^e_wt_vc
+    cl <- exp(lcl + etalcl + etalcl_study) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc + etalvc + etalvc_study) * (WT / ref_wt)^cov_wt_vc
 
-    ka1 <- exp(lka1)
-    ka2 <- exp(lka2)
+    ka_early <- exp(lka_early)
+    ka_late <- exp(lka_late)
 
     # Change-point time after dose. Qi 2024 prints "Change-point =
     # theta7 + eta9" (additive), but the fixed variability on that eta
@@ -258,7 +258,7 @@ Qi_2024_vosoritide <- function() {
     # is what the table reports -- and positivity is guaranteed. The two
     # readings give practically identical SDs on the change-point
     # (0.0693 h log-normal vs 0.0694 h additive).
-    t_change <- exp(lmtime + etalmtime)
+    t_change <- exp(ltkacut + etaltkacut)
 
     kel <- cl / vc
 
@@ -272,8 +272,8 @@ Qi_2024_vosoritide <- function() {
     # confirmed by Table 3, where the 0.2 mg/mL column is exactly 1.56x
     # the Table 4 time-only column at every tabulated time.
     # ------------------------------------------------------------------
-    f(depot) <- exp(e_form_voso_soln02_fdepot * FORM_VOSO_SOLN02 +
-                      e_time_fdepot * tafd() / 10000)
+    f(depot) <- exp(cov_form_voso_soln02_fdepot * FORM_VOSO_SOLN02 +
+                      cov_time_fdepot * tafd() / 10000)
 
     # ------------------------------------------------------------------
     # Change-point first-order absorption (Qi 2024 Sect. 2.4): "If the
@@ -289,10 +289,10 @@ Qi_2024_vosoritide <- function() {
     # every solver step. `t - tlast()` is time after the most recent
     # dose (equivalent to tad()).
     # ------------------------------------------------------------------
-    d/dt(depot) <- -(ka1 * ((t - tlast()) < t_change) +
-                       ka2 * ((t - tlast()) >= t_change)) * depot
-    d/dt(central) <- (ka1 * ((t - tlast()) < t_change) +
-                        ka2 * ((t - tlast()) >= t_change)) * depot -
+    d/dt(depot) <- -(ka_early * ((t - tlast()) < t_change) +
+                       ka_late * ((t - tlast()) >= t_change)) * depot
+    d/dt(central) <- (ka_early * ((t - tlast()) < t_change) +
+                        ka_late * ((t - tlast()) >= t_change)) * depot -
       kel * central
 
     # NOTE: deliberately no record-level `ka <- ka1 * (tad() < t_change) +

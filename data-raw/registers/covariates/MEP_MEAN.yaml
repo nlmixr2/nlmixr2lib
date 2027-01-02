@@ -20,7 +20,7 @@ notes: 'Reference: continuous; the reference is read from the model equations Po
   that Table 3''s sub-heading prints ''(mV)'' by typographical error; Section 3.4,
   Figure 3A, Table 2, and Table S2 confirm all MEP amplitudes are in microvolts (uV).
   Ratified by the maintainers 2026-12-19. Distinct from the model-predicted MEP amplitude
-  outputs `mep_<muscle>` in `compartment-names.md`, which are outputs of the rocuronium
+  outputs `mep_<muscle>` in `data-raw/registers/compartments/`, which are outputs of the rocuronium
   PKPD model rather than input covariates.'
 gloss: canonical for mean peak-to-peak intraoperative motor-evoked potential amplitude
   driving the bi-exponential

@@ -64,9 +64,9 @@ NavarroMora_2022_immunoglobulin <- function() {
 
     # Allometric exponents, all estimated (van der Zeeuw 2026 sections 3.2.1.3
     # and 3.2.1.4).
-    e_wt_cl <- 0.744; label("Allometric exponent on CL (unitless)")                     # van der Zeeuw 2026 Table 4: (BW/65.7)^0.744
-    e_wt_vc <- 0.686; label("Allometric exponent on Vc (unitless)")                     # van der Zeeuw 2026 Table 4: (BW/65.7)^0.686
-    e_wt_vp <- 1.04;  label("Allometric exponent on Vp (unitless)")                     # van der Zeeuw 2026 Table 4 and section 3.2.1.3: (BW/65.7)^1.04
+    cov_wt_cl <- 0.744; label("Allometric exponent on CL (unitless)")                     # van der Zeeuw 2026 Table 4: (BW/65.7)^0.744
+    cov_wt_vc <- 0.686; label("Allometric exponent on Vc (unitless)")                     # van der Zeeuw 2026 Table 4: (BW/65.7)^0.686
+    cov_wt_vp <- 1.04;  label("Allometric exponent on Vp (unitless)")                     # van der Zeeuw 2026 Table 4 and section 3.2.1.3: (BW/65.7)^1.04
 
     # Endogenous IgG. van der Zeeuw 2026 section 3.2.1.6: 'Navarro-Mora et al.
     # evaluated a fixed value of 4 g/L and a lower value of 1.5 g/L. However,
@@ -88,10 +88,10 @@ NavarroMora_2022_immunoglobulin <- function() {
     propSd <- 0.053009; label("Proportional residual error (fraction)")                 # van der Zeeuw 2026 Table 4: Prop sigma^2 = 0.00281; sqrt = 0.053009
   })
   model({
-    cl     <- exp(lcl + etalcl) * (WT / 65.7)^e_wt_cl
-    vc     <- exp(lvc + etalvc) * (WT / 65.7)^e_wt_vc
+    cl     <- exp(lcl + etalcl) * (WT / 65.7)^cov_wt_cl
+    vc     <- exp(lvc + etalvc) * (WT / 65.7)^cov_wt_vc
     q      <- exp(lq)
-    vp     <- exp(lvp)          * (WT / 65.7)^e_wt_vp
+    vp     <- exp(lvp)          * (WT / 65.7)^cov_wt_vp
     ka     <- exp(lka + etalka)
     fdepot <- exp(lfdepot)
 

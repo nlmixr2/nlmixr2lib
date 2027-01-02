@@ -111,7 +111,7 @@ entry in the four files under `inst/modeldb/specificDrugs/`. Collected here:
 | `lka` | 16.67 1/h | Table 1, SC (Group 3), row `k a` |
 | `lcl` | 248.61 mL/h (IV); 514.46 mL/h (SC and both depots) | Table 1, row `CL` |
 | `lvc` | 192.95 mL (IV); 487.40 mL (SC and both depots) | Table 1, row `V d` |
-| `lka2` (paper's `kd`) | 0.08 1/h both strains | Table 2, row `k d` |
+| `lka_depot2` (paper's `kd`) | 0.08 1/h both strains | Table 2, row `k d` |
 | `lktr` (paper's `kt`) | 0.0078 1/h (Wistar); 0.0193 1/h (Iar:COP) | Table 2, row `k t` |
 | `logitfrel`, `logitfrel2` (paper's `NR`, `DR`, `ER`) | 0.18 / 0.28 / 0.54 (Wistar); 0.08 / 0.43 / 0.49 (Iar:COP) | Table 2, rows `N R`, `D R`, `E R` |
 | `ltlag`, `ltlag2` | 0.47 / 3.61 h (Wistar); 0.35 / 2.58 h (Iar:COP) | Table 2, rows `t lag,d`, `t lag ,e` |
@@ -617,7 +617,7 @@ knitr::kable(flare, digits = 2, caption = "KNOWN DEVIATION: flare amplitude. Not
     unchanged, including into the Iar:COP model. The paper notes that PK did not
     differ significantly between strains while `Emax` and `EC50` did.
 
-11. **Naming.** The paper's `kd` and `kt` are encoded as the canonical `lka2`
+11. **Naming.** The paper's `kd` and `kt` are encoded as the canonical `lka_depot2`
     and `lktr`: Results 2.4 states that both "are rate constants that include
     both the release process in the biological systems and the absorption
     process of the released drug", i.e. apparent first-order input rate

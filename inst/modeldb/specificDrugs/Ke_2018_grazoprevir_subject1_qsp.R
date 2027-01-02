@@ -29,7 +29,7 @@ Ke_2018_grazoprevir_subject1_qsp <- function() {
 
   # Multistrain infected-hepatocyte (I1..I5) and plasma free-virion (V1..V5)
   # states have no strain-indexed canonical counterpart in
-  # inst/references/compartment-names.md; `target` (uninfected hepatocytes) is
+  # data-raw/registers/compartments/; `target` (uninfected hepatocytes) is
   # canonical.
   paper_specific_compartments <- c(
     "infected_s1",
@@ -46,26 +46,22 @@ Ke_2018_grazoprevir_subject1_qsp <- function() {
 
   paper_specific_parameters <- c(
     "d_target",
-    "delta_inf",
     "drug_on",
     "lkcure",
     "lksuper",
     "log10_i0_s2",
     "log10_i0_s3",
-
     "log10_i0_s4",
     "log10_i0_s5",
-    "log10_phi_s1",
-    "log10_phi_s3",
-    "log10_phi_s4",
-    "lr_s2",
-
-    "lr_s3",
-    "lr_s4",
-    "lr_s5",
-    "r_s1",
-    "rho_t",
-    "t_treat",
+    "log10_ratio_conc_ec50_s1",
+    "log10_ratio_conc_ec50_s3",
+    "log10_ratio_conc_ec50_s4",
+    "lfitness_s2",
+    "lfitness_s3",
+    "lfitness_s4",
+    "lfitness_s5",
+    "fitness_s1",
+    "t_stop_grazoprevir",
     "tmax_hep",
     "w_drug"
   )
@@ -167,15 +163,15 @@ Ke_2018_grazoprevir_subject1_qsp <- function() {
 
   ini({
     # ---- Fixed host, viral-kinetic, and drug-washout constants (SI Table S9) ----
-    rho_t <- fixed(2.0); label("Target hepatocyte logistic proliferation rate constant, from Rong 2010 (1/day)") # Table S9: rho_T = 2.0 day^-1 (Ref. 8)
+    kgrow_target <- fixed(2.0); label("Target hepatocyte logistic proliferation rate constant, from Rong 2010 (1/day)") # Table S9: rho_T = 2.0 day^-1 (Ref. 8)
     tmax_hep <- fixed(1.3e7); label("Hepatocyte carrying capacity, from Rong 2010 (cells/mL)") # Table S9: Tmax = 1.3e+7 (Ref. 8; Table S9 prints cells ml^-1 day^-1 with a stray day^-1)
     n_nontarget <- fixed(6.5e6); label("Concentration of non-target liver cells, from Rong 2010 (cells/mL)") # Table S9: N = 6.5e+6 cells ml^-1 (Ref. 8)
     d_target <- fixed(0.01); label("Death rate constant of uninfected target hepatocytes, from Rong 2010 (1/day)") # Table S9: d = 0.01 day^-1 (Ref. 8)
-    beta_inf <- fixed(8.88e-8); label("HCV infectivity rate constant, from Rong 2010 (mL/(virions*day))") # Table S9: beta = 8.88e-8 mL day^-1 (Ref. 8)
-    delta_inf <- fixed(0.14); label("Death rate constant of infected hepatocytes, from Neumann 1998 (1/day)") # Table S9: delta = 0.14 day^-1 (Ref. 7); Table S3 Full Model N/A (=0.14)
+    kinfect <- fixed(8.88e-8); label("HCV infectivity rate constant, from Rong 2010 (mL/(virions*day))") # Table S9: beta = 8.88e-8 mL day^-1 (Ref. 8)
+    kdeath_infected <- fixed(0.14); label("Death rate constant of infected hepatocytes, from Neumann 1998 (1/day)") # Table S9: delta = 0.14 day^-1 (Ref. 7); Table S3 Full Model N/A (=0.14)
     w_drug <- fixed(0.49); label("Grazoprevir exponential elimination rate constant post-treatment, from Brainard 2010 (1/day)") # Table S9: w = 0.49 day^-1 (Ref. 10)
-    t_treat <- fixed(7); label("Duration of once-daily grazoprevir monotherapy (day)") # Methods Eqs. 4 & 8: max(t - 7, 0)
-    r_s1 <- fixed(1); label("Relative replication fitness of baseline wild-type strain 1 (unitless)") # Methods: r1 = 1
+    t_stop_grazoprevir <- fixed(7); label("Duration of once-daily grazoprevir monotherapy (day)") # Methods Eqs. 4 & 8: max(t - 7, 0)
+    fitness_s1 <- fixed(1); label("Relative replication fitness of baseline wild-type strain 1 (unitless)") # Methods: r1 = 1
     drug_on <- fixed(1); label("Treatment switch; 1 = 7-day grazoprevir regimen, 0 = untreated steady state (unitless)") # Simulation switch for untreated baseline equilibrium
 
     # ---- In vitro fold-resistance ratios relative to wild-type (SI Table S2) ----
@@ -184,8 +180,8 @@ Ke_2018_grazoprevir_subject1_qsp <- function() {
     ec50_ratio_s5 <- fixed(1540 / 0.5); label("In vitro EC50 fold-resistance of strain 5 R155G/R155W+A156G vs wild-type, from Romano 2012 and Summa 2012 (unitless)") # Table S2: 1540 nM / 0.5 nM = 3080
 
     # ---- Fitted Subject 1 Full Model parameters (SI Table S3, Full Model column) ----
-    lp_virus <- log(28.1); label("Wild-type viral production rate per infected cell (1/day)") # Table S3 Full Model: p = 28.1 (95% CI 20.4, 28.1) day^-1
-    lc_virus <- log(7.74); label("Free-virus plasma clearance rate constant (1/day)") # Table S3 Full Model: c = 7.74 (6.7, 9.1) day^-1
+    lprod_virus <- log(28.1); label("Wild-type viral production rate per infected cell (1/day)") # Table S3 Full Model: p = 28.1 (95% CI 20.4, 28.1) day^-1
+    lkel_virus <- log(7.74); label("Free-virus plasma clearance rate constant (1/day)") # Table S3 Full Model: c = 7.74 (6.7, 9.1) day^-1
     lkcure <- log(0.17); label("Rate constant for grazoprevir-induced cure of infected cells (1/day)") # Table S3 Full Model: kcure = 0.17 (0.13, 0.32) day^-1
     lksuper <- log(3.62); label("Efficiency constant for superinfection intracellular competition (unitless)") # Table S3 Full Model: ksuper = 3.62 (2.5, 4.6)
 
@@ -196,50 +192,50 @@ Ke_2018_grazoprevir_subject1_qsp <- function() {
     log10_i0_s5 <- -6.17; label("Pre-treatment log10 ratio of strain 5 R155G/R155W+A156G to strain 1 infected cells (unitless)") # Table S3 Full Model: Log10(I0,5/I0,1) = -6.17 (-7.2, -5.1)
 
     # Relative replication fitness of mutant strains (Table S3)
-    lr_s2 <- log(0.67); label("Relative replication fitness of strain 2 A156T/V (unitless)") # Table S3 Full Model: r2 (red) = 0.67 (0.51, 0.72)
-    lr_s3 <- log(0.79); label("Relative replication fitness of strain 3 Y56H+D168N/V (unitless)") # Table S3 Full Model: r3 (blue) = 0.79 (0.68, 0.86)
-    lr_s4 <- log(0.87); label("Relative replication fitness of strain 4 D168T/D168E+F169I/L (unitless)") # Table S3 Full Model: r4 (green) = 0.87 (0.72, 0.91)
-    lr_s5 <- log(0.62); label("Relative replication fitness of strain 5 R155G/R155W+A156G (unitless)") # Table S3 Full Model: r5 (orange) = 0.62 (0.51, 0.72)
+    lfitness_s2 <- log(0.67); label("Relative replication fitness of strain 2 A156T/V (unitless)") # Table S3 Full Model: r2 (red) = 0.67 (0.51, 0.72)
+    lfitness_s3 <- log(0.79); label("Relative replication fitness of strain 3 Y56H+D168N/V (unitless)") # Table S3 Full Model: r3 (blue) = 0.79 (0.68, 0.86)
+    lfitness_s4 <- log(0.87); label("Relative replication fitness of strain 4 D168T/D168E+F169I/L (unitless)") # Table S3 Full Model: r4 (green) = 0.87 (0.72, 0.91)
+    lfitness_s5 <- log(0.62); label("Relative replication fitness of strain 5 R155G/R155W+A156G (unitless)") # Table S3 Full Model: r5 (orange) = 0.62 (0.51, 0.72)
 
     # On-treatment log10(D/EC50,i) ratios; tabulated under row label 'Log10 (1-eps_i)**' in Table S3
-    log10_phi_s1 <- 3.64; label("On-treatment log10 drug-to-EC50 ratio for strain 1 wild-type (unitless)") # Table S3 Full Model: Log10(1-e1) = 3.64 (3.15, 3.76)
-    log10_phi_s3 <- -0.29; label("On-treatment log10 drug-to-EC50 ratio for strain 3 Y56H+D168N/V (unitless)") # Table S3 Full Model: Log10(1-e3) = -0.29 (-2.0, -0.20)
-    log10_phi_s4 <- 0.63; label("On-treatment log10 drug-to-EC50 ratio for strain 4 D168T/D168E+F169I/L (unitless)") # Table S3 Full Model: Log10(1-e4) = 0.63 (0.13, 0.70)
+    log10_ratio_conc_ec50_s1 <- 3.64; label("On-treatment log10 drug-to-EC50 ratio for strain 1 wild-type (unitless)") # Table S3 Full Model: Log10(1-e1) = 3.64 (3.15, 3.76)
+    log10_ratio_conc_ec50_s3 <- -0.29; label("On-treatment log10 drug-to-EC50 ratio for strain 3 Y56H+D168N/V (unitless)") # Table S3 Full Model: Log10(1-e3) = -0.29 (-2.0, -0.20)
+    log10_ratio_conc_ec50_s4 <- 0.63; label("On-treatment log10 drug-to-EC50 ratio for strain 4 D168T/D168E+F169I/L (unitless)") # Table S3 Full Model: Log10(1-e4) = 0.63 (0.13, 0.70)
   })
 
   model({
     # 1. Back-transformed kinetic and strain parameters
-    p_virus <- exp(lp_virus)
-    c_virus <- exp(lc_virus)
+    prod_virus <- exp(lprod_virus)
+    kel_virus <- exp(lkel_virus)
     kcure <- exp(lkcure)
     ksuper <- exp(lksuper)
 
-    r_s2 <- exp(lr_s2)
-    r_s3 <- exp(lr_s3)
-    r_s4 <- exp(lr_s4)
-    r_s5 <- exp(lr_s5)
+    fitness_s2 <- exp(lfitness_s2)
+    fitness_s3 <- exp(lfitness_s3)
+    fitness_s4 <- exp(lfitness_s4)
+    fitness_s5 <- exp(lfitness_s5)
 
     # On-treatment D / EC50,i ratios; strains 2 and 5 scaled from wild-type via Table S2 fold-resistance
-    phi_s1 <- 10^log10_phi_s1
+    phi_s1 <- 10^log10_ratio_conc_ec50_s1
     phi_s2 <- phi_s1 / ec50_ratio_s2
-    phi_s3 <- 10^log10_phi_s3
-    phi_s4 <- 10^log10_phi_s4
+    phi_s3 <- 10^log10_ratio_conc_ec50_s3
+    phi_s4 <- 10^log10_ratio_conc_ec50_s4
     phi_s5 <- phi_s1 / ec50_ratio_s5
 
     # 2. Pre-treatment chronic steady-state initial conditions (wild-type equilibrium)
-    t0_ss <- delta_inf * c_virus / (beta_inf * p_virus)
-    i0_s1 <- (rho_t * t0_ss * (1 - (t0_ss + n_nontarget) / tmax_hep) - d_target * t0_ss) /
-      (delta_inf + rho_t * t0_ss / tmax_hep)
+    t0_ss <- kdeath_infected * kel_virus / (kinfect * prod_virus)
+    i0_s1 <- (kgrow_target * t0_ss * (1 - (t0_ss + n_nontarget) / tmax_hep) - d_target * t0_ss) /
+      (kdeath_infected + kgrow_target * t0_ss / tmax_hep)
     i0_s2 <- i0_s1 * 10^log10_i0_s2
     i0_s3 <- i0_s1 * 10^log10_i0_s3
     i0_s4 <- i0_s1 * 10^log10_i0_s4
     i0_s5 <- i0_s1 * 10^log10_i0_s5
 
-    v0_s1 <- r_s1 * p_virus / c_virus * i0_s1
-    v0_s2 <- r_s2 * p_virus / c_virus * i0_s2
-    v0_s3 <- r_s3 * p_virus / c_virus * i0_s3
-    v0_s4 <- r_s4 * p_virus / c_virus * i0_s4
-    v0_s5 <- r_s5 * p_virus / c_virus * i0_s5
+    v0_s1 <- fitness_s1 * prod_virus / kel_virus * i0_s1
+    v0_s2 <- fitness_s2 * prod_virus / kel_virus * i0_s2
+    v0_s3 <- fitness_s3 * prod_virus / kel_virus * i0_s3
+    v0_s4 <- fitness_s4 * prod_virus / kel_virus * i0_s4
+    v0_s5 <- fitness_s5 * prod_virus / kel_virus * i0_s5
     v0_total <- v0_s1 + v0_s2 + v0_s3 + v0_s4 + v0_s5
 
     target(0) <- t0_ss
@@ -257,7 +253,7 @@ Ke_2018_grazoprevir_subject1_qsp <- function() {
     # 3. Time-varying grazoprevir efficacy and cure rates (Methods Eq. 8)
     # Drug concentration is constant for 0 <= t <= 7 days and decays as exp(-w*(t-7)) for t > 7.
     # Note: -log10(1 - eps_i) = log10(1 + phi_i * decay), avoiding cancellation near eps_i = 1.
-    decay <- drug_on * exp(-w_drug * max(t - t_treat, 0))
+    decay <- drug_on * exp(-w_drug * max(t - t_stop_grazoprevir, 0))
     u_s1 <- phi_s1 * decay
     u_s2 <- phi_s2 * decay
     u_s3 <- phi_s3 * decay
@@ -277,11 +273,11 @@ Ke_2018_grazoprevir_subject1_qsp <- function() {
     cure_s5 <- kcure * log10(1 + u_s5)
 
     # 4. Pairwise superinfection fluxes M_ij (Methods Eq. 9; antisymmetric M_ji = -M_ij)
-    er1 <- (1 - eps_s1) * r_s1
-    er2 <- (1 - eps_s2) * r_s2
-    er3 <- (1 - eps_s3) * r_s3
-    er4 <- (1 - eps_s4) * r_s4
-    er5 <- (1 - eps_s5) * r_s5
+    er1 <- (1 - eps_s1) * fitness_s1
+    er2 <- (1 - eps_s2) * fitness_s2
+    er3 <- (1 - eps_s3) * fitness_s3
+    er4 <- (1 - eps_s4) * fitness_s4
+    er5 <- (1 - eps_s5) * fitness_s5
 
     d12 <- er1 - er2
     d13 <- er1 - er3
@@ -294,42 +290,42 @@ Ke_2018_grazoprevir_subject1_qsp <- function() {
     d35 <- er3 - er5
     d45 <- er4 - er5
 
-    m12 <- beta_inf * (max(d12, 0) * infected_s2 * virus_s1 - max(-d12, 0) * infected_s1 * virus_s2)
-    m13 <- beta_inf * (max(d13, 0) * infected_s3 * virus_s1 - max(-d13, 0) * infected_s1 * virus_s3)
-    m14 <- beta_inf * (max(d14, 0) * infected_s4 * virus_s1 - max(-d14, 0) * infected_s1 * virus_s4)
-    m15 <- beta_inf * (max(d15, 0) * infected_s5 * virus_s1 - max(-d15, 0) * infected_s1 * virus_s5)
-    m23 <- beta_inf * (max(d23, 0) * infected_s3 * virus_s2 - max(-d23, 0) * infected_s2 * virus_s3)
-    m24 <- beta_inf * (max(d24, 0) * infected_s4 * virus_s2 - max(-d24, 0) * infected_s2 * virus_s4)
-    m25 <- beta_inf * (max(d25, 0) * infected_s5 * virus_s2 - max(-d25, 0) * infected_s2 * virus_s5)
-    m34 <- beta_inf * (max(d34, 0) * infected_s4 * virus_s3 - max(-d34, 0) * infected_s3 * virus_s4)
-    m35 <- beta_inf * (max(d35, 0) * infected_s5 * virus_s3 - max(-d35, 0) * infected_s3 * virus_s5)
-    m45 <- beta_inf * (max(d45, 0) * infected_s5 * virus_s4 - max(-d45, 0) * infected_s4 * virus_s5)
+    m12 <- kinfect * (max(d12, 0) * infected_s2 * virus_s1 - max(-d12, 0) * infected_s1 * virus_s2)
+    m13 <- kinfect * (max(d13, 0) * infected_s3 * virus_s1 - max(-d13, 0) * infected_s1 * virus_s3)
+    m14 <- kinfect * (max(d14, 0) * infected_s4 * virus_s1 - max(-d14, 0) * infected_s1 * virus_s4)
+    m15 <- kinfect * (max(d15, 0) * infected_s5 * virus_s1 - max(-d15, 0) * infected_s1 * virus_s5)
+    m23 <- kinfect * (max(d23, 0) * infected_s3 * virus_s2 - max(-d23, 0) * infected_s2 * virus_s3)
+    m24 <- kinfect * (max(d24, 0) * infected_s4 * virus_s2 - max(-d24, 0) * infected_s2 * virus_s4)
+    m25 <- kinfect * (max(d25, 0) * infected_s5 * virus_s2 - max(-d25, 0) * infected_s2 * virus_s5)
+    m34 <- kinfect * (max(d34, 0) * infected_s4 * virus_s3 - max(-d34, 0) * infected_s3 * virus_s4)
+    m35 <- kinfect * (max(d35, 0) * infected_s5 * virus_s3 - max(-d35, 0) * infected_s3 * virus_s5)
+    m45 <- kinfect * (max(d45, 0) * infected_s5 * virus_s4 - max(-d45, 0) * infected_s4 * virus_s5)
 
     # 5. ODE system (Methods Eqs. 5-7)
     infected_total <- infected_s1 + infected_s2 + infected_s3 + infected_s4 + infected_s5
     virus_total <- virus_s1 + virus_s2 + virus_s3 + virus_s4 + virus_s5
 
-    d/dt(target) <- rho_t * target * (1 - (target + infected_total + n_nontarget) / tmax_hep) -
-      d_target * target - beta_inf * target * virus_total +
+    d/dt(target) <- kgrow_target * target * (1 - (target + infected_total + n_nontarget) / tmax_hep) -
+      d_target * target - kinfect * target * virus_total +
       cure_s1 * infected_s1 + cure_s2 * infected_s2 + cure_s3 * infected_s3 +
       cure_s4 * infected_s4 + cure_s5 * infected_s5
 
-    d/dt(infected_s1) <- beta_inf * target * virus_s1 - delta_inf * infected_s1 +
+    d/dt(infected_s1) <- kinfect * target * virus_s1 - kdeath_infected * infected_s1 +
       ksuper * (m12 + m13 + m14 + m15) - cure_s1 * infected_s1
-    d/dt(infected_s2) <- beta_inf * target * virus_s2 - delta_inf * infected_s2 +
+    d/dt(infected_s2) <- kinfect * target * virus_s2 - kdeath_infected * infected_s2 +
       ksuper * (-m12 + m23 + m24 + m25) - cure_s2 * infected_s2
-    d/dt(infected_s3) <- beta_inf * target * virus_s3 - delta_inf * infected_s3 +
+    d/dt(infected_s3) <- kinfect * target * virus_s3 - kdeath_infected * infected_s3 +
       ksuper * (-m13 - m23 + m34 + m35) - cure_s3 * infected_s3
-    d/dt(infected_s4) <- beta_inf * target * virus_s4 - delta_inf * infected_s4 +
+    d/dt(infected_s4) <- kinfect * target * virus_s4 - kdeath_infected * infected_s4 +
       ksuper * (-m14 - m24 - m34 + m45) - cure_s4 * infected_s4
-    d/dt(infected_s5) <- beta_inf * target * virus_s5 - delta_inf * infected_s5 +
+    d/dt(infected_s5) <- kinfect * target * virus_s5 - kdeath_infected * infected_s5 +
       ksuper * (-m15 - m25 - m35 - m45) - cure_s5 * infected_s5
 
-    d/dt(virus_s1) <- er1 * p_virus * infected_s1 - c_virus * virus_s1
-    d/dt(virus_s2) <- er2 * p_virus * infected_s2 - c_virus * virus_s2
-    d/dt(virus_s3) <- er3 * p_virus * infected_s3 - c_virus * virus_s3
-    d/dt(virus_s4) <- er4 * p_virus * infected_s4 - c_virus * virus_s4
-    d/dt(virus_s5) <- er5 * p_virus * infected_s5 - c_virus * virus_s5
+    d/dt(virus_s1) <- er1 * prod_virus * infected_s1 - kel_virus * virus_s1
+    d/dt(virus_s2) <- er2 * prod_virus * infected_s2 - kel_virus * virus_s2
+    d/dt(virus_s3) <- er3 * prod_virus * infected_s3 - kel_virus * virus_s3
+    d/dt(virus_s4) <- er4 * prod_virus * infected_s4 - kel_virus * virus_s4
+    d/dt(virus_s5) <- er5 * prod_virus * infected_s5 - kel_virus * virus_s5
 
     # 6. Derived outputs (total viral load, relative log10 viral load, and strain frequencies)
     log10_viral_load <- log10(max(virus_total, 1e-30))

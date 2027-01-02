@@ -33,5 +33,14 @@ notes: '**Do NOT reuse `k1` for this role.** The registered `k1` is a second-ord
   is the reason this canonical was ratified rather than reparameterising Bouazza 2025
   onto `bmax` + `kd`. Held `fixed()` whenever the constant is carried in from an external
   in-vitro or literature binding study rather than estimated from the popPK data.'
+former_names:
+- name: Kab
+  now: kaff_bcr
+  models: 1
+  step: short-names
+- name: kab
+  now: kaff_bcr
+  models: 1
+  step: short-names
 gloss: canonical equilibrium affinity constant of a saturable binding site
 section: Paper-named mechanistic parameters

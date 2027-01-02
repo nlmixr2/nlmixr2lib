@@ -93,11 +93,13 @@ Pai_2025_ceftolozane_tazobactam <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_depot_outflow")
+
   ini({
     # Dosing-compartment outflow. Supplement Figure S1 writes
     # ddt_A1 = -F*A1 - (1-F)*A1, i.e. A1 empties with an implicit first-order
     # rate constant of 1/h, a fraction F to tazobactam and 1 - F to ceftolozane.
-    lka <- fixed(log(1)); label("Dosing-compartment outflow rate constant (1/h)") # Supplement Figure S1 ODE 'ddt_A1 = -F*A1 - (1-F)*A1' (unit rate constant, not estimated)
+    lk_depot_outflow <- fixed(log(1)); label("Dosing-compartment outflow rate constant (1/h)") # Supplement Figure S1 ODE 'ddt_A1 = -F*A1 - (1-F)*A1' (unit rate constant, not estimated)
 
     # Fraction of the combined dose that is tazobactam. Supplement Figure S1:
     # 'F represented in this model was set based on the known formulation
@@ -115,8 +117,8 @@ Pai_2025_ceftolozane_tazobactam <- function() {
     lcl_taz <- log(6.73); label("Tazobactam clearance CLTAZ at CRCL = 60 mL/min (L/h)") # Table S6 Cltaz_pop = 6.73 (RSE 6.68%)
 
     # Power exponents on (CRCL / 60); Monolix 'logt' covariate transform.
-    e_crcl_cl <- 0.74; label("Power exponent of (CRCL/60) on ceftolozane CL (unitless)") # Table S6 beta_Cltol_logtCkdepi2021mlmin_bsa_dd = 0.74 (RSE 10.9%)
-    e_crcl_cl_taz <- 0.84; label("Power exponent of (CRCL/60) on tazobactam CL (unitless)") # Table S6 beta_Cltaz_logtCkdepi2021mlmin_bsa_dd = 0.84 (RSE 11.1%)
+    cov_crcl_cl <- 0.74; label("Power exponent of (CRCL/60) on ceftolozane CL (unitless)") # Table S6 beta_Cltol_logtCkdepi2021mlmin_bsa_dd = 0.74 (RSE 10.9%)
+    cov_crcl_cl_taz <- 0.84; label("Power exponent of (CRCL/60) on tazobactam CL (unitless)") # Table S6 beta_Cltaz_logtCkdepi2021mlmin_bsa_dd = 0.84 (RSE 11.1%)
 
     # IIV. Monolix reports omega as the SD of the log-normal random effect
     # with the CV in the next column. Variances use omega^2 = log(1 + CV^2)
@@ -143,9 +145,9 @@ Pai_2025_ceftolozane_tazobactam <- function() {
   model({
     # Individual parameters; clearances are power functions of the
     # BSA-de-indexed CKD-EPI 2021 eGFR centred at 60 mL/min.
-    ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (CRCL / 60)^e_crcl_cl
-    cl_taz <- exp(lcl_taz + etalcl_taz) * (CRCL / 60)^e_crcl_cl_taz
+    k_depot_outflow <- exp(lk_depot_outflow)
+    cl <- exp(lcl + etalcl) * (CRCL / 60)^cov_crcl_cl
+    cl_taz <- exp(lcl_taz + etalcl_taz) * (CRCL / 60)^cov_crcl_cl_taz
     vc <- exp(lvc + etalvc)
     vc_taz <- exp(lvc_taz + etalvc_taz)
 
@@ -155,9 +157,9 @@ Pai_2025_ceftolozane_tazobactam <- function() {
     # Supplement Figure S1: zero-order input of the combined dose into A1
     # (rate or dur on the dosing records), split F to tazobactam (A3) and
     # 1 - F to ceftolozane (A2).
-    d/dt(depot) <- -ka * depot
-    d/dt(central) <- (1 - frac) * ka * depot - kel * central
-    d/dt(central_taz) <- frac * ka * depot - kel_taz * central_taz
+    d/dt(depot) <- -k_depot_outflow * depot
+    d/dt(central) <- (1 - frac) * k_depot_outflow * depot - kel * central
+    d/dt(central_taz) <- frac * k_depot_outflow * depot - kel_taz * central_taz
 
     # Total plasma concentrations (mg/L). The paper's PK/PD targets use free
     # concentrations, 0.81 x Cc for ceftolozane and 0.70 x Cc_taz for

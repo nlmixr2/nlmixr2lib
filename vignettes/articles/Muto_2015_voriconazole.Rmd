@@ -59,7 +59,7 @@ collects them in one place for review.
 | `lkm`           (Km)        |  0.922 ug/mL      | Table 3 Km (RSE 30%) |
 | `lvmax`         (Vmax,1)    |  118 mg/h per 70 kg | Table 3 Vmax,1 (RSE 14%) |
 | `logitvmaxinh`  (logit Vmax_inh, EM/UM) | 2.61   | Table 3 Vmax,inh logit (RSE 19%); expit -> 93.2% |
-| `lt50`          (T50)       |  2.45 h           | Table 3 T50 (RSE 6.3%) |
+| `lvmax_t50`          (T50)       |  2.45 h           | Table 3 T50 (RSE 6.3%) |
 | `lvmaxscale`    (theta_Vmax,scale) | 1.25       | Table 3 theta_Vmax,scale (RSE 12%) |
 | `lcl`           (CL)        |  6.02 L/h per 70 kg | Table 3 CL (RSE 11%) |
 | `lvc`           (V2)        |  75.0 L per 70 kg | Table 3 V2 (RSE 3.2%) |
@@ -69,8 +69,8 @@ collects them in one place for review.
 | `ltlag`         (Alag)      |  0.121 h          | Table 3 Alag (RSE 2.8%) |
 | `logitfdepot`   (logit F1)  |  0.597            | Table 3 F1 logit (RSE 13%); expit -> 64.5% |
 | `lbcflambda`    (Manly lambda) | 0.330          | Table 3 theta_BC-F (RSE 23%) |
-| `e_wt_cl`       (allometric exp on clearances) | 0.75 (fixed) | Methods page 3217 |
-| `e_wt_vc`       (allometric exp on volumes)    | 1 (fixed)    | Methods page 3217 |
+| `cov_wt_cl`       (allometric exp on clearances) | 0.75 (fixed) | Methods page 3217 |
+| `cov_wt_vc`       (allometric exp on volumes)    | 1 (fixed)    | Methods page 3217 |
 | `expSd`         (residual SD) | 0.239           | Table 3 residual error (RSE 5.8%) |
 | `etalkm_vmax` SD             | 1.36            | Table 3 omega Km-Vmax,1 |
 | `etalvp` SD                  | 0.784           | Table 3 omega V3 |

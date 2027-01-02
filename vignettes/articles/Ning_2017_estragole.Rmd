@@ -59,7 +59,7 @@ The per-parameter provenance is recorded as an in-file trailing comment on every
 | `fv_rapidly_perfused_total` | `0.076` | `0.076` | fraction | Supp 6 (`VRc = 0.076 - VLc`; gives 0.053 Chinese, 0.050 Caucasian, matching Table 1) |
 | `fv_slowly_perfused_total` | `0.81` | `0.81` | fraction | Supp 6 (`VSc = 0.81 - VFc - VAc - VVc`; gives 0.544 Chinese [Table 1: 54.3%], 0.517 Caucasian) |
 | `qc_per_kg` | `15` | `15` | L/h/kg^0.74 | Table 1; Supp 6 (`QC = 15*BW**0.74`) |
-| `e_wt_flow` | `0.74` | `0.74` | unitless | Table 1; Supp 6 (`QC = 15*BW**0.74`) |
+| `cov_wt_flow` | `0.74` | `0.74` | unitless | Table 1; Supp 6 (`QC = 15*BW**0.74`) |
 | `fq_liver` (`QLc`) | `0.2625` | `0.227` | fraction | Supp 6 (`QLc = 0.2625`; Table 1: 26.3% Chinese, 22.7% Caucasian) |
 | `fq_fat` (`QFc`) | `0.0675` | `0.052` | fraction | Table 1 (6.75%, 5.2%); Supp 6 (`QFc = 0.0675`) |
 | `fq_rapidly_perfused_total` | `0.70` | `0.70` | fraction | Supp 6 (`QRc = 0.70 - QLc`; gives 0.4375 Chinese [Table 1: 43.8%], 0.473 Caucasian) |

@@ -63,7 +63,7 @@ regimens were simulated (Table 1, S13-S16):
 | Plasminogen activation by tPA | Michaelis-Menten, `kcat_plg`, `km_plg` | SI Eq A12 |
 | Plasmin + antiplasmin binding and inactivation | `kon_ap`, `koff_ap`, `kcat_ap` | SI Eq A13 |
 | Fibrinogen degradation by plasmin | Michaelis-Menten, `kcat_fbg`, `km_fbg` | SI Eq A14 |
-| Plasmin inactivation by alpha2-macroglobulin | `k_mg` | SI Eq A15 |
+| Plasmin inactivation by alpha2-macroglobulin | `kinact_plasmin_macroglobulin` | SI Eq A15 |
 | tPA inactivation by PAI-1 | `k_pai` | SI Eq A16 |
 | Passive tPA leakage from NV | `r_leak = Kleak (vrel C_NV - C_tPA)`, NV -> vrel tPA + NVemp | SI Eq A26 |
 | Elimination rate constants | `kel_i = ln2 / t1/2,i` | SI Eq A30 |
@@ -72,8 +72,8 @@ regimens were simulated (Table 1, S13-S16):
 | `kcat_plg`, `km_plg` | 0.3 1/s, 28.03 uM | SI Table B.1 |
 | `kon_ap`, `koff_ap`, `kcat_ap` | 10 1/(uM s), 0.0021 1/s, 0.004 1/s | SI Table B.1 |
 | `kcat_fbg`, `km_fbg` | 250 1/s, 55 uM | SI Table B.1 |
-| `k_mg`, `k_pai` | 0.35, 37 1/(uM s) | SI Table B.1 |
-| `kleak`, `vrel` | 2.946e-9 1/s, 3570 | SI Table B.1 |
+| `kinact_plasmin_macroglobulin`, `k_pai` | 0.35, 37 1/(uM s) | SI Table B.1 |
+| `kleak`, `n_tpa_per_nanovesicle` | 2.946e-9 1/s, 3570 | SI Table B.1 |
 | `bl_tpa`, `bl_plg`, `bl_pls`, `bl_ap`, `bl_fbg`, `bl_mg`, `bl_pai` | 0.05e-3, 2.0, 0, 1, 8, 3, 5.23e-4 uM | SI Table B.3 |
 | `thalf_tpa`, `thalf_np`, `thalf_plg`, `thalf_pls` | 4 min, 132.61 min, 2.2 day, 0.1 s | SI Table B.3 |
 | `thalf_ap`, `thalf_fbg`, `thalf_mg`, `thalf_pai` | 2.64 day, 4.14 day, 3 min, 1.5 h | SI Table B.3 |

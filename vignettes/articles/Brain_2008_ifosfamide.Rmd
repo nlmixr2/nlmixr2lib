@@ -81,7 +81,7 @@ collects them in one place.
 | `lslope_anc` -- ANC drug-effect slope `SLOPEIF` | 0.014 L/umol | Results paragraph, page 609 column 2 |
 | `lmtt_anc` -- ANC chain mean transit time `MTT` | 150 h | Results paragraph, page 609 column 2 |
 | `lrbase_anc` -- ANC baseline `CIRC0` | 4490 cells/mm^3 | Results paragraph, page 609 column 2 |
-| `lgamma` -- Friberg feedback exponent | 0.16 | Results paragraph, page 609 column 2 |
+| `lpow_feedback` -- Friberg feedback exponent | 0.16 | Results paragraph, page 609 column 2 |
 | Auto-induction ODE: `dCL/dt = CLINIT * {K_TR - K_TR * (1 - Cif/(Cif+EC50))}` | n/a | Equation on page 608 column 1 (printed form); structural form follows Kerbusch 2000 BJCP Equation 4 with `enzyme(0) = 1` and `CL = CLINIT * enzyme` |
 | Metabolite ODE: `V_m * dC_m/dt = f_m * CL_IF * C_IF - CL_m * C_m` | n/a | Equation on page 608 column 1 |
 | BMG ODE: `dR/dt = K_TR * (1 + CIF*SLOPEIF) - K_TR * R` | n/a | Equation on page 608 column 1 |

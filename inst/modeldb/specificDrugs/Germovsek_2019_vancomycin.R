@@ -73,8 +73,8 @@ Germovsek_2019_vancomycin <- function() {
     # A priori size and maturation (Methods 'Population pharmacokinetic
     # analysis': fixed allometric exponent; PMA maturation with parameters
     # fixed to Rhodin 2009, ref 31).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)") # Methods 'fixed exponent'; Rhodin 2009 Abstract 'allometric coefficient of 3/4'
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT on V (unitless)") # Methods 'fixed exponent'; Table 3 'L/70kg'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)") # Methods 'fixed exponent'; Rhodin 2009 Abstract 'allometric coefficient of 3/4'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT on V (unitless)") # Methods 'fixed exponent'; Table 3 'L/70kg'
     tmat50_cl <- fixed(47.7); label("Postmenstrual age at half-maximal maturation of CL (week)") # Rhodin 2009 Abstract 'Half of the adult value is reached at 47.7 post-menstrual weeks'
     h_pma_cl <- fixed(3.4); label("Hill coefficient of maturation of CL (unitless)") # Rhodin 2009 Abstract 'Hill coefficient of 3.40'
 
@@ -91,8 +91,8 @@ Germovsek_2019_vancomycin <- function() {
     # Fixed Rhodin 2009 sigmoid maturation on postmenstrual age (weeks)
     fmat_cl <- PAGE^h_pma_cl / (PAGE^h_pma_cl + tmat50_cl^h_pma_cl)
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fmat_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fmat_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

@@ -385,7 +385,7 @@ knitr::kable(
   intercept values for `lcl_nonrenal` and `lvc` while leaving fitted
   individual values unchanged at the cohort median.
 - **CRCL register entry for the weight-normalized Cockcroft-Gault form.**
-  The canonical `CRCL` covariate in `inst/references/covariate-columns.md`
+  The canonical `CRCL` covariate in `data-raw/registers/covariates/`
   is described as BSA-normalized (mL/min/1.73 m^2) for the dominant
   MDRD/CKD-EPI variants, but the register also documents alternate
   Cockcroft-Gault forms with per-model `notes` describing the assay

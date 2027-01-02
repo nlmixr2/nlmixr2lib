@@ -1,0 +1,292 @@
+---
+title: "Zirconium biokinetics (Schmidl 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Zirconium biokinetics (Schmidl 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Schmidl et al. (2012) used a Bayesian model-selection framework (thermodynamic
+integration with a copula-based Metropolis-Hastings sampler) to compare two
+competing linear compartmental biokinetic models for ingested zirconium against
+human plasma and urine data. They concluded that the Helmholtz Zentrum Muenchen
+(HMGU) model is superior to the standard model of the International Commission on
+Radiological Protection (ICRP), chiefly because it predicts lower accretion of
+zirconium in bone and therefore a lower bone radiation dose.
+
+Two models are packaged from this paper:
+
+* `Schmidl_2012_zirconium_hmgu` -- the validated HMGU model (10 compartments,
+  12 transfer rates), with maximum-a-posteriori (MAP) transfer rates for an
+  average subject.
+* `Schmidl_2012_zirconium_icrp` -- the standard ICRP comparator model
+  (11 compartments, 15 transfer rates), parameterised with the
+  ICRP-recommended transfer rates.
+
+```{r modinfo}
+hmgu <- readModelDb("Schmidl_2012_zirconium_hmgu")
+icrp <- readModelDb("Schmidl_2012_zirconium_icrp")
+cat(rxode2::rxode2(hmgu)$reference)
+```
+
+* Article: <https://doi.org/10.1186/1752-0509-6-95> (BMC Syst Biol 2012;6:95; PMCID PMC3529705, open access)
+* Supplement (Additional file 1): ODE systems (sections 1.1, 1.2), prior / ICRP transfer rates (Table 1), HMGU MAP estimates (Table 6), urine extrapolation factors (main-text Table 2).
+
+# Population
+
+The human data were measured in a stable-tracer study at the Helmholtz Zentrum
+Muenchen: 16 investigations of 12 healthy adults, each ingesting an amount of
+isotopically enriched stable zirconium targeting 0.09 mg per kg body weight.
+Tracer was measured in blood plasma and in urine out to 100 days and normalised
+to the ingested amount, so the whole dose is 100% in the stomach at time zero.
+Peak plasma concentrations varied up to 50-fold between investigations; the
+packaged parameters are the MAP estimates from the concatenated (complete) data,
+representing an average subject. No population random-effect variance was
+reported, so both models are encoded as deterministic typical-value models.
+
+```{r population}
+hmgu()$population[c("species", "n_subjects", "n_studies", "disease_state")]
+```
+
+# Source trace
+
+Both models are linear donor-controlled compartmental systems: every transfer
+rate `k_<from>_<to>` moves mass out of its source compartment and into its
+target. All states are percent of the ingested dose and all rate constants are
+in units of 1/day. The transfer compartment (`central`) is blood plasma, the
+measured plasma pool; the measured urinary quantity is the excretion *rate*,
+`urine_rate = k_bladder_urine * bladder` (percent of dose per day).
+
+HMGU model transfer rates (Additional file 1, Table 6, MAP row):
+
+| Paper | Route | Value (1/day) | Parameter |
+|-------|-------|---------------|-----------|
+| x1 | plasma -> bone | 0.08 | `lk_central_bone` |
+| x2 | plasma -> other tissue | 1.48 | `lk_central_other` |
+| x3 | bladder -> urine | 9.54 | `lk_bladder_urine` |
+| x4 | upper -> lower large intestine | 1.28 | `lk_upper_large_intestine_lower_large_intestine` |
+| x5 | lower large intestine -> faeces | 1.03 | `lk_lower_large_intestine_feces` |
+| x6 | stomach -> small intestine | 37.43 | `lk_stomach_small_intestine` |
+| x7 | small intestine -> plasma | 0.19 | `lk_small_intestine_central` |
+| x8 | small intestine -> upper large intestine | 41.86 | `lk_small_intestine_upper_large_intestine` |
+| x9 | plasma -> bladder | 0.20 | `lk_central_bladder` |
+| x10 | plasma -> upper large intestine | 0.0028 | `lk_central_upper_large_intestine` |
+| x11 | bone -> plasma | 3.57e-5 | `lk_bone_central` |
+| x12 | other tissue -> plasma | 0.27 | `lk_other_central` |
+
+ICRP model transfer rates (Additional file 1, Table 1, ICRP model; ICRP
+1989/1993 recommendations). In the ICRP model nothing returns to plasma; the two
+bone surfaces and other tissue drain directly to the bladder and the upper large
+intestine:
+
+| Paper | Route | Value (1/day) | Parameter |
+|-------|-------|---------------|-----------|
+| x1 | plasma -> cortical bone surface | 0.69 | `lk_central_cortical_bone` |
+| x2 | plasma -> other tissue | 1.39 | `lk_central_other` |
+| x3 | bladder -> urine | 12 | `lk_bladder_urine` |
+| x4 | upper -> lower large intestine | 1.8 | `lk_upper_large_intestine_lower_large_intestine` |
+| x5 | lower large intestine -> faeces | 1 | `lk_lower_large_intestine_feces` |
+| x6 | stomach -> small intestine | 24 | `lk_stomach_small_intestine` |
+| x7 | small intestine -> plasma | 0.06 | `lk_small_intestine_central` |
+| x8 | small intestine -> upper large intestine | 6 | `lk_small_intestine_upper_large_intestine` |
+| x13 | plasma -> trabecular bone surface | 0.69 | `lk_central_trabecular_bone` |
+| x14 | cortical bone -> bladder | 5.78e-5 | `lk_cortical_bone_bladder` |
+| x15 | cortical bone -> upper large intestine | 1.16e-5 | `lk_cortical_bone_upper_large_intestine` |
+| x16 | other tissue -> bladder | 0.083 | `lk_other_bladder` |
+| x17 | other tissue -> upper large intestine | 0.0165 | `lk_other_upper_large_intestine` |
+| x18 | trabecular bone -> bladder | 5.78e-5 | `lk_trabecular_bone_bladder` |
+| x19 | trabecular bone -> upper large intestine | 1.16e-5 | `lk_trabecular_bone_upper_large_intestine` |
+
+# Mass balance
+
+Neither model eliminates mass outside the system -- urine and faeces are
+terminal compartments *within* the model -- so the sum of all compartments must
+equal the ingested 100% at every time point. This is the strongest check that
+the ODE signs and connectivity are transcribed correctly.
+
+```{r massbalance}
+hmgu_states <- c("stomach", "small_intestine", "central", "bone", "other",
+                 "bladder", "upper_large_intestine", "lower_large_intestine",
+                 "urine", "feces")
+icrp_states <- c("stomach", "small_intestine", "central", "cortical_bone",
+                 "trabecular_bone", "other", "bladder", "upper_large_intestine",
+                 "lower_large_intestine", "urine", "feces")
+
+grid <- c(seq(0, 2, by = 0.02), seq(2.5, 20, by = 0.5), seq(21, 365, by = 1))
+dose100 <- function() et(amt = 100, cmt = "stomach", time = 0) %>% et(grid)
+
+sim_hmgu <- rxSolve(hmgu, dose100(), returnType = "data.frame")
+sim_icrp <- rxSolve(icrp, dose100(), returnType = "data.frame")
+
+stopifnot(!anyNA(sim_hmgu$Cc), !anyNA(sim_icrp$Cc))
+
+total_hmgu <- rowSums(sim_hmgu[, hmgu_states])
+total_icrp <- rowSums(sim_icrp[, icrp_states])
+# Dose is conserved to solver tolerance at every time point.
+stopifnot(
+  all(abs(total_hmgu - 100) < 1e-4),
+  all(abs(total_icrp - 100) < 1e-4)
+)
+range(total_hmgu)
+range(total_icrp)
+```
+
+# Figure 2 / 3 -- plasma and urinary excretion time courses
+
+The paper's Figure 2 and Figure 3 show a pulse-like time course in the transfer
+compartment (plasma) and an exponential-decay-like urinary excretion rate. Both
+rise to an early peak and then decay. Because zirconium is poorly absorbed from
+the gut (x8 >> x7, so most tracer bypasses plasma and leaves in faeces), the
+plasma and urine levels are a small fraction of the dose.
+
+```{r fig23}
+plt <- sim_hmgu %>%
+  dplyr::transmute(time,
+                   `Plasma (percent of dose)` = central,
+                   `Urinary excretion rate (percent of dose/day)` = urine_rate) %>%
+  tidyr::pivot_longer(-time, names_to = "quantity", values_to = "value") %>%
+  dplyr::filter(time > 0, time <= 100)
+
+ggplot(plt, aes(time, value)) +
+  geom_line(color = "#2166ac") +
+  facet_wrap(~quantity, scales = "free_y") +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = NULL,
+       title = "HMGU model: plasma and urine time courses",
+       caption = "Reproduces the shape of Figure 2/3 of Schmidl 2012 (average subject).")
+```
+
+# Figure 4 -- zirconium retention in bone, HMGU vs ICRP
+
+The central finding is that the ICRP model retains substantially more zirconium
+in bone than the HMGU model. Figure 4 shows the 95Zr bone retention after
+correcting for radioactive decay (95Zr half-life 64.032 days). For the ICRP
+model, bone is the sum of the cortical and trabecular bone surfaces.
+
+```{r fig4}
+bone_hmgu <- sim_hmgu$bone
+bone_icrp <- sim_icrp$cortical_bone + sim_icrp$trabecular_bone
+
+# ICRP retains much more zirconium in bone than HMGU (the paper's key result).
+at100 <- which.min(abs(grid - 100))
+ratio_100 <- bone_icrp[at100] / bone_hmgu[at100]
+stopifnot(ratio_100 > 2)   # observed ~3.9-fold at 100 days
+ratio_100
+
+thalf_95zr <- 64.032
+decay <- exp(-log(2) / thalf_95zr * grid)
+bone <- dplyr::bind_rows(
+  tibble(time = grid, model = "HMGU", stable = bone_hmgu, zr95 = bone_hmgu * decay),
+  tibble(time = grid, model = "ICRP", stable = bone_icrp, zr95 = bone_icrp * decay)
+) %>% dplyr::filter(time > 0)
+
+ggplot(bone, aes(time, zr95, color = model)) +
+  geom_line() +
+  scale_color_manual(values = c(HMGU = "#2166ac", ICRP = "#b2182b")) +
+  labs(x = "Time (days)", y = "95Zr retained in bone (percent of intake)",
+       color = "Model",
+       title = "Figure 4: 95Zr bone retention (decay-corrected)",
+       caption = "Reproduces Figure 4 of Schmidl 2012: the ICRP model retains more zirconium in bone than HMGU.")
+```
+
+# Table 2 -- retrospective dose assessment (HMGU)
+
+Schmidl 2012 Table 2 reports factors that convert a measured urinary excretion
+rate at time *t* into the initially ingested amount, exploiting the linearity of
+the HMGU model. The median factor is `mf(t) = 100 / u(t)`, where `u(t)` is the
+model urinary excretion rate (percent of dose per day) for an intake normalised
+to 100%. Below, the factors computed from the packaged MAP model are compared
+with the paper's published median factors on the 6-60 hour grid.
+
+The paper's factors are posterior medians over the full MCMC sample, whereas the
+packaged model uses the single MAP parameter vector; the two therefore differ by
+the (small) gap between a median-of-function and a function-of-MAP. They agree to
+within about 11% across the grid.
+
+```{r table2}
+t_hours <- c(6, 12, 18, 24, 30, 36, 42, 48, 54, 60)
+sim_t2 <- rxSolve(hmgu, et(amt = 100, cmt = "stomach", time = 0) %>% et(t_hours / 24),
+                  returnType = "data.frame")
+sim_t2 <- sim_t2[sim_t2$time > 0, ]
+mf_model <- 100 / sim_t2$urine_rate
+mf_paper <- c(1763.73, 2225.90, 3153.70, 4228.19, 5340.23,
+              6364.76, 7250.67, 7977.31, 8557.87, 9006.97)
+
+tab2 <- tibble(
+  `Time (h)` = t_hours,
+  `Median factor (model)` = round(mf_model, 1),
+  `Median factor (paper)` = mf_paper,
+  `Ratio` = round(mf_model / mf_paper, 3)
+)
+knitr::kable(tab2, caption = "HMGU urine extrapolation factors: packaged MAP model vs Schmidl 2012 Table 2.")
+
+# Deterministic known-answer check: the packaged model reproduces the paper's
+# published median factors within 20% across the whole grid (observed ~11%).
+stopifnot(all(abs(mf_model / mf_paper - 1) < 0.20))
+```
+
+# Terminal fate
+
+Over 200 days essentially all ingested zirconium leaves the body in urine and
+faeces (with a small long-lived bone depot). This confirms that no compartment
+traps mass permanently.
+
+```{r terminal}
+sim_long <- rxSolve(hmgu, et(amt = 100, cmt = "stomach", time = 0) %>% et(c(100, 200)),
+                    returnType = "data.frame")
+excreted_hmgu <- sim_long$urine + sim_long$feces
+sim_long_i <- rxSolve(icrp, et(amt = 100, cmt = "stomach", time = 0) %>% et(c(100, 200)),
+                      returnType = "data.frame")
+excreted_icrp <- sim_long_i$urine + sim_long_i$feces
+stopifnot(all(excreted_hmgu > 99), all(excreted_icrp > 99))
+data.frame(time = c(100, 200),
+           HMGU_excreted = round(excreted_hmgu, 3),
+           ICRP_excreted = round(excreted_icrp, 3))
+```
+
+# Assumptions and deviations
+
+- **Two models, one paper.** The validated HMGU model and the standard ICRP
+  comparator are packaged as separate files (`Schmidl_2012_zirconium_hmgu`,
+  `Schmidl_2012_zirconium_icrp`) because they are distinct model structures the
+  paper compares. The paper also evaluated an *extended* HMGU model (an extra
+  urinary-path compartment `y12` and rates `x20`-`x22`); the authors found it did
+  not improve on the original HMGU model, so it is not packaged.
+- **Parameter provenance differs by model.** The HMGU parameters are Schmidl
+  2012's posterior MAP estimates for an average subject (Additional file 1
+  Table 6). The ICRP parameters are the ICRP-recommended transfer rates (ICRP
+  1989/1993) as tabulated in Additional file 1 Table 1 -- Schmidl 2012 used them
+  as the prior and fitted the ICRP model, but published a posterior
+  average-subject estimate only for the HMGU model, so the ICRP file carries the
+  recommended (prior-median) values, not a Schmidl 2012 posterior fit.
+- **No between-subject variability and no residual error.** Each investigation
+  was fitted its own residual standard deviations by simulated annealing, and
+  between-investigation variability was handled by separate per-investigation
+  fits rather than a population random-effect variance. No single residual-error
+  magnitude or IIV variance is reported, so both models are encoded as
+  deterministic typical-value models (no etas, no error model), as the
+  endogenous / mechanistic convention allows.
+- **Units.** All states are percent of the ingested dose; rate constants are
+  1/day. The dose is entered as a bolus of 100 into the `stomach` compartment.
+  The transfer compartment is identified with blood plasma, and the observed
+  plasma quantity is its content in percent of dose (the paper's plasma
+  normalisation to percent per kg plasma is a data-processing step and is not
+  re-applied here).
+- **Figure 4 radioactive decay.** The model describes stable zirconium; the
+  Figure 4 reproduction multiplies the stable-isotope bone retention by the
+  radioactive decay of 95Zr (half-life 64.032 days, from the paper) to match the
+  paper's decay-corrected figure.
+- No correction notice or erratum for this article was found as of 2026-12-30.

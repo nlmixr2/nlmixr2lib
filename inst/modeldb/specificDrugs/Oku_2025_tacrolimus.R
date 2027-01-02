@@ -25,7 +25,7 @@ Oku_2025_tacrolimus <- function() {
       units = "g/dL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters Vd via the power model (HGB / 8.6)^e_hgb_vc (Table 4, Methods Eq. 3), centered on the cohort median of 8.6 g/dL (IQR 8.1-9.1, range 6.9-12.5 g/dL; Table 1). Reflects red blood cell (RBC) binding capacity of tacrolimus; varies longitudinally during HSCT conditioning, transfusion, and engraftment and may be supplied as time-varying.",
+      notes = "Enters Vd via the power model (HGB / 8.6)^cov_hgb_vc (Table 4, Methods Eq. 3), centered on the cohort median of 8.6 g/dL (IQR 8.1-9.1, range 6.9-12.5 g/dL; Table 1). Reflects red blood cell (RBC) binding capacity of tacrolimus; varies longitudinally during HSCT conditioning, transfusion, and engraftment and may be supplied as time-varying.",
       source_name = "Hb"
     ),
     WT = list(
@@ -33,7 +33,7 @@ Oku_2025_tacrolimus <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters Vd via the power model (WT / 54.5)^e_wt_vc (Table 4, Methods Eq. 3), centered on the cohort median of 54.5 kg (range 34.5-146.8 kg; Table 1).",
+      notes = "Enters Vd via the power model (WT / 54.5)^cov_wt_vc (Table 4, Methods Eq. 3), centered on the cohort median of 54.5 kg (range 34.5-146.8 kg; Table 1).",
       source_name = "TBW"
     )
   )
@@ -100,8 +100,8 @@ Oku_2025_tacrolimus <- function() {
     lkel <- log(0.027); label("First-order elimination rate constant (1/h)") # Table 4, theta4 = 0.027 1/h (RSE 6.5%, bootstrap median 0.027 [0.023, 0.032])
 
     # Covariate effects on Vd (Methods Eq. 3; Table 4)
-    e_hgb_vc <- -1.10; label("Power exponent of hemoglobin on Vd (unitless)") # Table 4, theta2 = -1.10 (RSE 7.2%, bootstrap median -1.10 [-1.28, -0.93])
-    e_wt_vc <- 0.57; label("Power exponent of total-body weight on Vd (unitless)") # Table 4, theta3 = 0.57 (RSE 11.1%, bootstrap median 0.56 [0.30, 0.90])
+    cov_hgb_vc <- -1.10; label("Power exponent of hemoglobin on Vd (unitless)") # Table 4, theta2 = -1.10 (RSE 7.2%, bootstrap median -1.10 [-1.28, -0.93])
+    cov_wt_vc <- 0.57; label("Power exponent of total-body weight on Vd (unitless)") # Table 4, theta3 = 0.57 (RSE 11.1%, bootstrap median 0.56 [0.30, 0.90])
 
     # Interindividual variability (Methods Eq. 1 exponential model; Table 4 CV% converted via omega^2 = log(CV^2 + 1))
     etalvc ~ 0.026861 # Table 4, IIV 'Vd (%)' = 16.5% (RSE 18.1%, bootstrap median 16.1 [3.64, 29.8]); omega^2 = log(0.165^2 + 1)
@@ -113,7 +113,7 @@ Oku_2025_tacrolimus <- function() {
 
   model({
     # 1. Individual PK parameters (Methods Eq. 1 & Eq. 3; Table 4)
-    vc <- exp(lvc + etalvc) * (HGB / 8.6)^e_hgb_vc * (WT / 54.5)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (HGB / 8.6)^cov_hgb_vc * (WT / 54.5)^cov_wt_vc
     kel <- exp(lkel + etalkel)
 
     # 2. ODE system (one-compartment IV disposition with first-order elimination)
