@@ -1,0 +1,295 @@
+---
+title: "HIV viral dynamics with VRC01 in the AMP trials (Reeves 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HIV viral dynamics with VRC01 in the AMP trials (Reeves 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Reeves and colleagues built a mathematical framework to simulate the HIV
+Antibody Mediated Prevention (AMP) trials (HVTN 703/HPTN 081 and
+HVTN 704/HPTN 085), in which the broadly neutralizing antibody (bNAb) VRC01 is
+infused to prevent HIV acquisition. The framework couples a deterministic
+within-host viral-dynamics model of HIV primary infection with a VRC01
+pharmacokinetic/pharmacodynamic (PK/PD) layer. This article packages the
+deterministic model as a single `nlmixr2lib` model file,
+`Reeves_2020_vrc01_qsp`.
+
+```{r citation}
+m <- readModelDb("Reeves_2020_vrc01_qsp")
+rxode2::rxode2(m)$reference
+```
+
+* Article: <https://doi.org/10.1371/journal.pcbi.1007626> (PLoS Comput Biol
+  2020;16(2):e1007626, PMCID PMC7055956, open access).
+* Authors' code and data deposit:
+  <https://github.com/dbrvs/AMP-mechanisms>.
+
+The seven ordinary differential equations (Eq. 5) describe susceptible CD4+ T
+cells, four infected-cell pools (active/latent x productive/unproductive), an
+adaptive-immune effector pool, and free virus. VRC01 enters through a
+bi-exponential serum concentration (Eq. 6) that neutralizes a Hill-shaped
+fraction of virus (Eq. 11), reducing the virus available to infect cells
+(Eq. 12). The analytical basic reproductive number (Eq. 17-18) summarizes
+whether an exposure at a given time after infusion can establish infection.
+
+# Biological context and population
+
+The model is not fitted to individual subjects as a mixed-effects model; it is a
+literature-parameterised, deterministic simulation model (no between-subject
+variability, no residual error). Its parameters come from three sources:
+
+* **Viral-dynamics structure** fit to human primary-infection viral loads from
+  the RV217 study (30 individuals from Thailand and Uganda). Eight of the 14
+  parameters were held fixed from prior experimental studies (Table 2); the
+  other six (`kdeath_target`, `kinfect`, `kkill_infected`, `kdeath_immune`,
+  `e50_immune`, `krecruit_immune`) are cohort-median estimates.
+* **VRC01 serum PK** from HVTN 104 (HIV-uninfected adults, 10 and 30 mg/kg IV),
+  summarized as the median bi-exponential parameters.
+* **VRC01 in vitro PD** from 782 VRC01 neutralization isolates in the LANL
+  CATNAP database, summarized as the median IC50 and Hill coefficient.
+
+The population is simulated HIV-1 primary infection under passive VRC01
+immunization (the AMP trials HVTN 703/HPTN 081 and HVTN 704/HPTN 085); natural
+infection is recovered with `y1_vrc01 = y2_vrc01 = 0`.
+
+Cell concentrations are in cells/uL, virus in copies/uL (plasma viral load in
+copies/mL is `1000 * virus`), VRC01 serum concentration `Cc` in ug/mL, and time
+in days. The model has no event-table dosing: infection is seeded from a small
+virus inoculum `v_init`, and VRC01 enters as an algebraic bi-exponential in
+time. By default VRC01 is the 10 mg/kg arm; setting `y1_vrc01 = y2_vrc01 = 0`
+gives natural (placebo) infection.
+
+# Source trace
+
+| Quantity | Symbol | Value | Source |
+| --- | --- | --- | --- |
+| `kprod_target` | alpha_S | 70 cells/uL/day | Table 2 (fixed) |
+| `kdeath_target` | delta_S | 0.34916 /day | n=30 fit median (GitHub) |
+| `kinfect` | beta | 1.3546e-4 uL/virion/day | reconstructed (see Errata) |
+| `frac_productive` | tau | 0.05 | Table 2 (fixed) |
+| `frac_latency` | lambda | 1e-4 | Table 2 (fixed) |
+| `kdeath_infected` | delta_I | 0.8 /day | Table 2 (fixed) |
+| `kdeath_latent` | theta_L | 5.2e-4 /day | Table 2 (fixed) |
+| `kprod_immune` | alpha_E | 1e-5 cells/uL/day | Table 2 (fixed) |
+| `kdeath_immune` | delta_E | 0.0031781 /day | n=30 fit median (GitHub) |
+| `kkill_infected` | kappa | 0.71743 uL/cell/day | n=30 fit median (GitHub) |
+| `krecruit_immune` | omega | 2.77225 /day | n=30 fit median (GitHub) |
+| `e50_immune` | E50 | 242.947 cells/uL | n=30 fit median (GitHub) |
+| `prod_virus` | pi | 5e4 virions/cell/day | Table 2 (fixed) |
+| `kel_virus` | gamma | 23 /day | Table 2 (fixed) |
+| `y1_vrc01`, `y2_vrc01` | Y1, Y2 | 568.58, 51.661 ug/mL | PK10.csv median (GitHub) |
+| `kdist_vrc01`, `kel_vrc01` | k1, k2 | 1.1922, 0.045068 /day | PK10.csv median (GitHub) |
+| `ic50`, `hill` | IC50, h | 0.389 ug/mL, 1.1121 | PDall.csv median (GitHub) |
+| `v_init` | V(0) | 0.03 copies/uL | Methods (30 copies/mL) |
+
+# Natural primary infection (Fig 2E)
+
+With VRC01 switched off, the median parameter set reproduces the
+semi-quantitative features of natural HIV primary infection reported in Fig 2E.
+
+```{r natural}
+tgrid <- seq(0, 70, by = 0.05)
+nat <- rxode2::rxSolve(
+  m, rxode2::et(tgrid),
+  params = c(y1_vrc01 = 0, y2_vrc01 = 0),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(nat$virus))
+
+peak_vl <- max(nat$log10_viral_load)
+peak_day <- nat$time[which.max(nat$log10_viral_load)]
+setpoint_vl <- tail(nat$log10_viral_load, 1)
+s_drop <- nat$susceptible[1] - min(nat$susceptible)
+
+# Immune-mediated killing fraction kappa*E / (kappa*E + delta_I) at set-point
+kappa <- 0.71743
+delta_I <- 0.8
+E_sp <- tail(nat$immune, 1)
+kill_frac <- kappa * E_sp / (kappa * E_sp + delta_I)
+
+c(
+  peak_log10_VL = peak_vl, peak_day = peak_day,
+  setpoint_log10_VL = setpoint_vl,
+  susceptible_drop = s_drop, immune_kill_fraction = kill_frac
+)
+```
+
+The published targets: a peak viral load near 10^7 copies/mL roughly 10 days
+after first positive, a set-point around 10^4 copies/mL, a susceptible-cell
+depletion of roughly 200 cells/uL, and an immune-mediated killing fraction
+comparable to the cytopathic death rate (~73%) by set-point.
+
+```{r natural-assert}
+stopifnot(
+  # Structural: a mis-transcribed rate moves the whole trajectory; the model is
+  # fully deterministic here (no random draws), so these are tight bounds on a
+  # reproducible solve, not cohort quantiles.
+  peak_vl > 6.8 && peak_vl < 7.2,
+  peak_day > 7 && peak_day < 12,
+  setpoint_vl > 4.0 && setpoint_vl < 4.35,
+  s_drop > 120 && s_drop < 210,
+  kill_frac > 0.68 && kill_frac < 0.78
+)
+```
+
+```{r fig2e, fig.cap = "Replicates Fig 2E of Reeves 2020: natural HIV primary-infection dynamics."}
+nat_long <- nat |>
+  transmute(
+    week = time / 7,
+    `viral load (log10 copies/mL)` = log10_viral_load,
+    `susceptible (cells/uL)` = susceptible,
+    `effector immunity (cells/uL)` = immune
+  ) |>
+  pivot_longer(-week)
+ggplot(nat_long, aes(week, value)) +
+  geom_line(linewidth = 1, colour = "purple") +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "time (weeks after first positive)", y = NULL) +
+  theme_bw()
+```
+
+# VRC01 PK and PD (Fig 3A, 3B)
+
+VRC01 serum concentration `Cc` follows the bi-exponential (Eq. 6) over an 8-week
+(56-day) dosing interval, and the neutralized fraction follows the Hill curve
+(Eq. 11). The terminal half-life is `ln(2)/k2`.
+
+```{r pk}
+ivl <- seq(0, 56, by = 0.1)
+pk10 <- rxode2::rxSolve(m, rxode2::et(ivl), returnType = "data.frame")
+pk30 <- rxode2::rxSolve(
+  m, rxode2::et(ivl),
+  params = c(y1_vrc01 = 1881.2, y2_vrc01 = 154.52, kdist_vrc01 = 1.2457, kel_vrc01 = 0.035335),
+  returnType = "data.frame"
+)
+half_life <- log(2) / 0.045068
+c(
+  Cc0_10mg = pk10$Cc[1], Cc56_10mg = tail(pk10$Cc, 1),
+  Cc0_30mg = pk30$Cc[1], terminal_half_life_days = half_life
+)
+stopifnot(
+  # Terminal half-life ~2 weeks (paper text).
+  half_life > 13 && half_life < 18,
+  # 30 mg/kg sits above 10 mg/kg throughout.
+  all(pk30$Cc >= pk10$Cc)
+)
+```
+
+```{r fig3b, fig.cap = "Replicates Fig 3B of Reeves 2020: VRC01 neutralization dose-response."}
+conc <- 10^seq(-3, 4, length.out = 200)
+pd <- data.frame(
+  Cc = conc,
+  neut = conc^1.1121 / (0.389^1.1121 + conc^1.1121)
+)
+ggplot(pd, aes(Cc, neut)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = 0.389, linetype = "dashed") +
+  scale_x_log10() +
+  labs(x = "VRC01 concentration (ug/mL)", y = "neutralized fraction") +
+  theme_bw()
+```
+
+# Reproductive number and protection (Fig 3E, 3F)
+
+The VRC01-modulated reproductive number `r0_t = r0 * (1 - neut_frac)` is below 1
+throughout the dosing interval for both arms using the median serum PK and in
+vitro PD, indicating strong predicted protection (the paper's initial model,
+which it notes likely overestimates real-trial protection).
+
+```{r r0t}
+r0_nat <- pk10$r0[1]
+c(R0 = r0_nat, R0t_10mg_max = max(pk10$r0_t), R0t_30mg_max = max(pk30$r0_t))
+stopifnot(
+  # Median serum-PK / in-vitro-PD protection keeps R0(t) < 1 all interval.
+  all(pk10$r0_t < 1),
+  all(pk30$r0_t < 1),
+  # Natural R0 from median parameters exceeds 1 (infection establishes).
+  r0_nat > 1
+)
+```
+
+```{r fig3e, fig.cap = "Replicates Fig 3E-F of Reeves 2020: VRC01-modulated reproductive number over a dosing interval."}
+r0_long <- bind_rows(
+  transmute(pk10, week = time / 7, R0t = r0_t, arm = "10 mg/kg"),
+  transmute(pk30, week = time / 7, R0t = r0_t, arm = "30 mg/kg")
+)
+ggplot(r0_long, aes(week, R0t, colour = arm)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  labs(x = "time since infusion (weeks)", y = expression(R[0](t)), colour = NULL) +
+  theme_bw()
+```
+
+# Deterministic viral suppression under VRC01
+
+With VRC01 present (10 mg/kg default), a functional exposure seeded at the start
+of the dosing interval cannot establish productive infection: the virus decays
+instead of growing, in contrast to the natural-infection trajectory above.
+
+```{r suppress}
+sup <- rxode2::rxSolve(m, rxode2::et(tgrid), returnType = "data.frame")
+stopifnot(!anyNA(sup$virus))
+c(
+  natural_peak_log10_VL = max(nat$log10_viral_load),
+  vrc01_peak_log10_VL = max(sup$log10_viral_load)
+)
+stopifnot(
+  # VRC01 suppresses the peak by several orders of magnitude.
+  max(sup$log10_viral_load) < max(nat$log10_viral_load) - 3
+)
+```
+
+# Assumptions and deviations / Errata
+
+* **Fitted viral-dynamics parameters reconstructed from the authors' code.**
+  The six estimated viral-dynamics parameters for the published revised fit are
+  not tabulated in the paper or its supplements; Table 2 prints only initial
+  guesses. The revised fit holds `tau = 0.05` fixed and estimates `beta`, but
+  that final `beta` is not printed. The maintainers took the six medians from
+  the authors' own published notebook (`code/fittingODE.ipynb` cell 9, the
+  n = 30 RV217 fit: `delta_S = 0.34916`, `kappa = 0.71743`,
+  `delta_E = 0.0031781`, `E50 = 242.947`, `omega = 2.77225`), which instead
+  fixed `beta = 1e-4` and estimated `tau` (median 0.067732). The infectivity was
+  mapped to the Table 2 parameterization by preserving the identifiable
+  productive-infection flux `beta * tau`:
+  `beta = 1e-4 * 0.067732 / 0.05 = 1.3546e-4`. The resulting model reproduces
+  the semi-quantitative predictions of Fig 2E (peak, time-to-peak, set-point,
+  susceptible depletion, immune killing fraction), as the assertions above
+  confirm.
+* **Fixed constants from Table 2, including `alpha_E = 1e-5`.** The notebook
+  `fittingODE.ipynb` used `alpha_E = 1e-4`, but the authors' published VRC01
+  simulator (`AMPmodule.py`) and the paper's Table 2 use `alpha_E = 1e-5`; the
+  packaged model follows Table 2.
+* **Basic reproductive number.** `r0` is computed from the single median
+  parameter set (`R0 ~ 3.7`). The paper's Fig 2D shows the median of the
+  per-subject `R0` distribution (~2.75); the median of a ratio is not the ratio
+  of medians, so the two differ. Both use Eq. 17.
+* **VRC01 PK is an algebraic bi-exponential, not a dosed compartment.** Per the
+  authors' `ab_sim()`, the serum concentration resets each 8-week dosing
+  interval with no inter-dose accumulation; the packaged model uses absolute
+  time as time since a single infusion at `t = 0`. Defaults are the 10 mg/kg
+  arm; PK30.csv medians give the 30 mg/kg arm, and zero amplitudes give placebo.
+* **Deterministic vs stochastic.** The paper's trial prevention-efficacy
+  simulations (Fig 4-6) use a discrete stochastic tau-leap branching process
+  that allows stochastic extinction of single-cell exposures. This model solves
+  the deterministic Eq. 5 system (reproducing Fig 2B/2E, the PK/PD of Fig 3A-D,
+  and the analytical reproductive number of Fig 3E-F, plus deterministic viral
+  suppression under VRC01). The stochastic simulator and the clinical-trial
+  regression model of Fig 5-6 are out of scope for an ODE model file.
+* **No NCA.** This is a within-host viral-dynamics model with no standard PK
+  dosing events; the paper reports no non-compartmental analysis, so the
+  validation uses figure reproduction and the reproductive-number threshold
+  instead of a PKNCA comparison.
