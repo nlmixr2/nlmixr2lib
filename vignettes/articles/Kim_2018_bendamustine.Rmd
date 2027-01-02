@@ -1,0 +1,603 @@
+---
+title: "Bendamustine (Kim 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bendamustine (Kim 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kim_2018_bendamustine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kim_2018_bendamustine"))$description`
+* Article: [BMC Cancer 2018;18:729](https://doi.org/10.1186/s12885-018-4632-y) ([PMC6038347](https://pmc.ncbi.nlm.nih.gov/articles/PMC6038347/))
+* Supplement: Additional file 1 (Supplementary Figure S1, simulated concentration-time profiles for C1-C4), available with the open-access article.
+
+# Population
+
+The population pharmacokinetic model was developed from a prospective, open-label,
+single-center pilot trial conducted in South Korea (NCT03392714, January 2016 to
+March 2017; Kim 2018 Table 1). Ten adult patients (5 female, 5 male; age range
+42-78 years, median 66.5 years) with relapsed (30%) or refractory (70%) primary
+central nervous system lymphoma (PCNSL) of diffuse large B-cell lymphoma (DLBCL)
+origin were enrolled. Seventy percent had high International Extranodal Lymphoma
+Study Group (IELSG) prognostic risk scores (4-5), 30% had intermediate scores
+(2-3), and 50% had deep brain structure involvement (periventricular regions,
+basal ganglia, or corpus callosum).
+
+Patients received salvage R-B(O)AD combination therapy every 4 weeks for up to
+4 cycles (27 cycles administered total), including intravenous bendamustine at
+75 mg/m^2 infused over 1 h on days 2 and 3 of each cycle. Four elderly patients
+(>70 years) received an initial 25% bendamustine dose reduction (56.25 mg/m^2).
+Individual body surface area (BSA) values were not tabulated; the Results text
+cites BSA = 1.675 m^2 as a reference when comparing central clearance
+(32.5 L/h) to prior literature. Paired venous plasma (28 observations) and
+lumbar-puncture CSF (16 observations) samples were collected sparsely on day 2
+at 0, 0.5, 1, 3, and 8 h after completion of the 1-h bendamustine infusion and
+assayed by validated LC-MS/MS (LLOQ 5 ng/mL in plasma and 0.05 ng/mL in CSF).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Kim_2018_bendamustine"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file trailing comment next to
+each `ini()` entry in `inst/modeldb/specificDrugs/Kim_2018_bendamustine.R`. The
+table below collects every parameter and structural equation in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (`V1`) | `log(14.9)` (14.9 L; RSE 19.2%) | Kim 2018 Table 2 (bootstrap median 14.1 L, 90% CI 4.9-20.7 L) |
+| `lcl` (`CL`) | `log(32.5)` (32.5 L/h; RSE 10.5%) | Kim 2018 Table 2 (bootstrap median 31.4 L/h, 90% CI 23.9-39.2 L/h) |
+| `lvp` (`V2`) | `log(0.508)` (0.508 L; RSE 14.4%) | Kim 2018 Table 2 (bootstrap median 0.455 L, 90% CI 0.186-0.846 L) |
+| `lq` (`Q1`) | `log(0.238)` (0.238 L/h; RSE 15.3%) | Kim 2018 Table 2 (bootstrap median 0.205 L/h, 90% CI 0.041-0.660 L/h) |
+| `lv_biophase` (`V3`) | `log(0.323)` (0.323 L; RSE 9.8%) | Kim 2018 Table 2 (bootstrap median 0.322 L, 90% CI 0.186-0.442 L) |
+| `lq_central_biophase` (`Q2`) | `log(0.569)` (0.569 L/h; RSE 15.8%) | Kim 2018 Table 2 (bootstrap median 0.569 L/h, 90% CI 0.344-0.836 L/h) |
+| `lv_csf` (`V4`) | `log(0.032)` (0.032 L; RSE 40.9%) | Kim 2018 Table 2 (bootstrap median 0.032 L, 90% CI 0.014-0.041 L) |
+| `lq_biophase_csf` (`Q3`) | `log(0.793)` (0.793 L/h; RSE 16.8%) | Kim 2018 Table 2 (bootstrap median 0.795 L/h, 90% CI 0.573-1.360 L/h) |
+| `lcl_csf` (`CLcsf`) | `log(0.075)` (0.075 L/h; RSE 43.5%) | Kim 2018 Table 2 (bootstrap median 0.075 L/h, 90% CI 0.059-0.140 L/h) |
+| `etalvc` (`IIV V1`) | `0.230` (variance; 50.9% CV) | Kim 2018 Table 2, row `IIV V1` (bootstrap median 0.220, 90% CI 0.011-0.480) |
+| `etalcl` (`IIV CL`) | `0.089` (variance; 30.5% CV) | Kim 2018 Table 2, row `IIV CL` (bootstrap median 0.086, 90% CI 0.014-0.190) |
+| `propSd`, `propSd_Ccsf` (`RV`) | `0.420` (42.0% proportional SD) | Kim 2018 Table 2, row `RV` (bootstrap median 0.390, 90% CI 0.210-0.620); shared across plasma and CSF |
+| `d/dt(central)` | `-kel*central - k12*central + k21*peripheral1 - k13*central` | Kim 2018 Methods ('CSF exposure estimates and PK model') and Figure 3 (NONMEM ADVAN6) |
+| `d/dt(peripheral1)` | `k12*central - k21*peripheral1` | Kim 2018 Methods and Figure 3 |
+| `d/dt(biophase)` | `k13*central - k34*biophase` | Kim 2018 Methods and Figure 3 (unidirectional central -> biophase -> CSF) |
+| `d/dt(csf)` | `k34*biophase - k40*csf` | Kim 2018 Methods and Figure 3 (first-order elimination `CLcsf` from CSF) |
+| `Cc` | `central / vc * 1000` | mg/L to ng/mL unit conversion (NONMEM `S1 = V1 / 1000` for mg doses) |
+| `Ccsf` | `csf` | Replicates the authors' NONMEM `S4 = 1` output scaling matching Figure 4 and Figure S1 (see Assumptions and deviations) |
+
+# Virtual cohort
+
+Original individual patient data and BSA values are not publicly available.
+Because the final model contains no covariates, the virtual cohort varies only
+the administered 1-h IV bendamustine dose across three clinically relevant
+regimens:
+
+1. **100 mg (study average)**: the effective 1-h IV dose (~100 mg) that directly
+   reproduces the published population concentration-time profiles in Figure 4
+   and Supplementary Figure S1 (reflecting the cohort mix of 6 patients at full
+   dose and 4 elderly patients with 25% dose reduction).
+2. **125.6 mg (75 mg/m^2, BSA 1.675 m^2)**: the protocol standard dose at the
+   reference BSA cited in the Results text.
+3. **94.2 mg (56.25 mg/m^2, 25% reduced)**: the 25%-reduced dose administered to
+   elderly patients (>70 years) at the reference BSA.
+
+```{r cohort}
+set.seed(20180709)
+
+obs_times <- c(
+  0, 0.25, 0.5, 0.75, 0.8, 0.9, 1.0, 1.1, 1.25, 1.45, 1.5, 1.75,
+  2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 6.0, 7.0, 8.0, 9.0, 9.5, 10.0, 12.0
+)
+
+make_cohort <- function(n, dose_mg, treatment_label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = dose_mg,
+    dur = 1,
+    evid = 1L,
+    cmt = "central",
+    dvid = NA_integer_,
+    treatment = treatment_label,
+    dose_mg = dose_mg
+  )
+  obs <- tidyr::crossing(
+    id = ids,
+    time = obs_times
+  ) |>
+    dplyr::mutate(
+      amt = 0,
+      dur = 0,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      treatment = treatment_label,
+      dose_mg = dose_mg
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 150L
+events <- dplyr::bind_rows(
+  make_cohort(n_per_arm, 100.0,   "100 mg (study average)",          id_offset = 0L),
+  make_cohort(n_per_arm, 125.625, "125.6 mg (75 mg/m^2, BSA 1.675)", id_offset = n_per_arm),
+  make_cohort(n_per_arm, 94.219,  "94.2 mg (25% reduced, BSA 1.675)", id_offset = 2L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We run both a stochastic population simulation (including IIV on `V1` and `CL`,
+150 virtual patients per dose arm) and a deterministic typical-value simulation
+(`rxode2::zeroRe()`) for direct comparison against the published population
+best-fit curves in Figure 4 and Supplementary Figure S1.
+
+```{r simulate}
+mod <- readModelDb("Kim_2018_bendamustine")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "dose_mg")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  !anyNA(sim$Ccsf),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  all(sim$Ccsf >= -1e-6 * max(sim$Ccsf))
+)
+
+# Typical-value simulation (zero random effects) for 100 mg study-average dose
+ev_typ <- make_cohort(1L, 100.0, "100 mg (study average)", id_offset = 0L)
+mod_typ <- mod |> rxode2::zeroRe()
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("treatment", "dose_mg"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+if (is.null(sim_typ$id)) sim_typ$id <- 1L
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  !anyNA(sim_typ$Ccsf),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc)),
+  all(sim_typ$Ccsf >= -1e-6 * max(sim_typ$Ccsf))
+)
+```
+
+# Replicate published figures
+
+## Figure 4 -- Plasma and CSF bendamustine concentration-time profiles
+
+Figure 4 of Kim 2018 displays observed and population-predicted bendamustine
+concentrations in plasma (solid curve, peaking near 2700 ng/mL at 1 h and
+declining biphasically to ~0.3 ng/mL at 9 h) and CSF (dashed curve, peaking
+near 0.40 ng/mL at 1.5 h and declining to ~0.0001 ng/mL at 9 h) over 0-10 h.
+
+```{r figure-4, fig.width = 7, fig.height = 5}
+# Replicates Figure 4 of Kim 2018: plasma (Cc) and CSF (Ccsf) concentration-time
+# profiles after a 1-h IV infusion of 100 mg bendamustine.
+vpc_100 <- sim |>
+  dplyr::filter(treatment == "100 mg (study average)", time >= 0.8, time <= 10) |>
+  dplyr::select(id, time, Plasma = Cc, CSF = Ccsf) |>
+  tidyr::pivot_longer(cols = c("Plasma", "CSF"), names_to = "matrix", values_to = "conc") |>
+  dplyr::group_by(time, matrix) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(conc, 0.05),
+    Q50 = stats::quantile(conc, 0.50),
+    Q95 = stats::quantile(conc, 0.95),
+    .groups = "drop"
+  )
+
+typ_100 <- sim_typ |>
+  dplyr::filter(time >= 0.8, time <= 10) |>
+  dplyr::select(time, Plasma = Cc, CSF = Ccsf) |>
+  tidyr::pivot_longer(cols = c("Plasma", "CSF"), names_to = "matrix", values_to = "conc")
+
+ggplot2::ggplot(vpc_100, ggplot2::aes(x = time, group = matrix)) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = Q05, ymax = Q95, fill = matrix),
+    alpha = 0.20
+  ) +
+  ggplot2::geom_line(
+    data = typ_100,
+    ggplot2::aes(y = conc, linetype = matrix, color = matrix),
+    linewidth = 0.9
+  ) +
+  ggplot2::scale_y_log10(
+    limits = c(1e-4, 1e4),
+    breaks = 10^(-4:4),
+    labels = c("0.0001", "0.001", "0.01", "0.1", "1", "10", "100", "1000", "10000")
+  ) +
+  ggplot2::scale_x_continuous(limits = c(0, 10), breaks = seq(0, 10, by = 2)) +
+  ggplot2::scale_linetype_manual(values = c(Plasma = "solid", CSF = "dashed")) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Bendamustine Concentration (ng/mL)",
+    color = "Matrix",
+    fill = "Matrix (5th-95th pct)",
+    linetype = "Matrix",
+    title = "Figure 4 -- Plasma and CSF bendamustine profiles (100 mg, 1-h IV)",
+    caption = "Replicates Figure 4 of Kim 2018. Lines: typical-value predictions; ribbons: 5th-95th percentile IIV."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Additional file 1 (Figure S1) -- All four compartment profiles
+
+Supplementary Figure S1 of Kim 2018 plots simulated profiles for all four model
+compartments (`C1` central plasma, `C2` peripheral plasma, `C3` biophase
+reservoir, and `C4` CSF) from 0.8 to 10 h on a log10 scale spanning 0.0001 to
+10,000 ng/mL. Under the authors' NONMEM scaling (`S1 = V1 / 1000` for `C1` in
+ng/mL, and `S2 = S3 = S4 = 1` outputting compartment amounts in mg for `C2`,
+`C3`, and `C4`), all four curves match Figure S1 quantitatively across five
+orders of magnitude.
+
+```{r figure-s1, fig.width = 7, fig.height = 5}
+# Replicates Additional file 1 (Figure S1) of Kim 2018: C1 (Cc), C2 (peripheral1),
+# C3 (biophase), and C4 (Ccsf = csf) over 0.8-10 h after 100 mg 1-h IV infusion.
+s1_df <- sim_typ |>
+  dplyr::filter(time >= 0.8, time <= 10) |>
+  dplyr::transmute(
+    time = time,
+    `C1 (Central plasma)` = Cc,
+    `C2 (Peripheral plasma, S2=1)` = peripheral1,
+    `C3 (Biophase, S3=1)` = biophase,
+    `C4 (CSF, S4=1)` = Ccsf
+  ) |>
+  tidyr::pivot_longer(
+    cols = -time,
+    names_to = "compartment",
+    values_to = "value"
+  )
+
+ggplot2::ggplot(s1_df, ggplot2::aes(x = time, y = value, linetype = compartment, color = compartment)) +
+  ggplot2::geom_line(linewidth = 0.85) +
+  ggplot2::scale_y_log10(
+    limits = c(1e-4, 1e4),
+    breaks = 10^(-4:4),
+    labels = c("0.0001", "0.001", "0.01", "0.1", "1", "10", "100", "1000", "10000")
+  ) +
+  ggplot2::scale_x_continuous(limits = c(0, 10), breaks = seq(0, 10, by = 2)) +
+  ggplot2::scale_linetype_manual(values = c(
+    `C1 (Central plasma)` = "solid",
+    `C2 (Peripheral plasma, S2=1)` = "dotdash",
+    `C3 (Biophase, S3=1)` = "dotted",
+    `C4 (CSF, S4=1)` = "dashed"
+  )) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Bendamustine Concentration / Unscaled Output (ng/mL)",
+    color = "Compartment",
+    linetype = "Compartment",
+    title = "Supplementary Figure S1 -- Four-compartment profiles (100 mg, 1-h IV)",
+    caption = "Replicates Additional file 1 (Figure S1) of Kim 2018."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed separately for plasma (`Cc`) and CSF
+(`Ccsf`) across all three dose groups using `PKNCA`, with treatment grouping
+included before `id`.
+
+```{r pknca}
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# Plasma PKNCA input: assert no NA and relative non-negativity floor, trim
+# post-peak solver-noise tail, and guarantee a time = 0 row per (id, treatment).
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+sim_nca_plasma <- sim |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_nca_plasma <- dplyr::bind_rows(
+  sim_nca_plasma,
+  sim_nca_plasma |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj_plasma <- PKNCA::PKNCAconc(
+  sim_nca_plasma,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_plasma <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_plasma, dose_obj, intervals = intervals)
+)
+
+# CSF PKNCA input (using column Cc for PKNCA compatibility on Ccsf output)
+stopifnot(
+  !anyNA(sim$Ccsf),
+  all(sim$Ccsf >= -1e-6 * max(sim$Ccsf))
+)
+sim_nca_csf <- sim |>
+  dplyr::select(id, time, Ccsf, treatment) |>
+  dplyr::mutate(Ccsf = pmax(Ccsf, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Ccsf)] | Ccsf >= 1e-6 * max(Ccsf)) |>
+  dplyr::ungroup()
+
+sim_nca_csf <- dplyr::bind_rows(
+  sim_nca_csf,
+  sim_nca_csf |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Ccsf = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj_csf <- PKNCA::PKNCAconc(
+  sim_nca_csf,
+  Ccsf ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+nca_csf <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_csf, dose_obj, intervals = intervals)
+)
+```
+
+## Comparison against published NCA
+
+Kim 2018 reports observed mean plasma `Cmax = 2669 ng/mL` (SD 1176 ng/mL) at
+`Tmax = 1.0 h` (end of 1-h infusion), observed mean CSF `Cmax = 0.397 ng/mL`
+(SD 0.160 ng/mL) at `Tmax = 1.5 h` (0.5 h post end of infusion), CSF-to-plasma
+exposure ratios of `0.015%` for `Cmax` and `0.025%` for `AUC0-inf`, and a
+model-derived CSF elimination half-life of `t1/2,csf = 0.30 h`
+(`ln(2) * V4 / CLcsf = 0.296 h`).
+
+Below, we compare the simulated plasma and CSF `Cmax` and `Tmax` for the
+100 mg study-average arm directly against the published cohort means using
+`nlmixr2lib::ncaComparisonTable()`, followed by the dose-independent CSF/plasma
+exposure ratios and model-derived CSF elimination half-life.
+
+```{r nca_compare}
+pub_plasma <- tibble::tribble(
+  ~treatment,                ~cmax, ~tmax,
+  "100 mg (study average)",  2669,  1.0
+)
+
+cmp_plasma <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_plasma,
+  reference = pub_plasma,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_plasma,
+  caption = "Plasma simulated vs. published NCA (100 mg study-average arm). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+pub_csf <- tibble::tribble(
+  ~treatment,                ~cmax,  ~tmax,
+  "100 mg (study average)",  0.397,  1.5
+)
+
+cmp_csf <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_csf,
+  reference = pub_csf,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_csf,
+  caption = "CSF simulated vs. published NCA (100 mg study-average arm). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca_ratios_and_all_arms}
+# Per-arm summary of simulated plasma and CSF NCA (median across virtual cohort)
+summarize_nca <- function(nca_obj, matrix_label) {
+  as.data.frame(nca_obj$result) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs")) |>
+    dplyr::group_by(treatment, PPTESTCD) |>
+    dplyr::summarise(val = stats::median(PPORRES), .groups = "drop") |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = val) |>
+    dplyr::mutate(matrix = matrix_label) |>
+    dplyr::select(matrix, treatment, cmax, tmax, aucinf.obs)
+}
+
+all_arms_tbl <- dplyr::bind_rows(
+  summarize_nca(nca_plasma, "Plasma"),
+  summarize_nca(nca_csf, "CSF")
+)
+
+all_arms_tbl |>
+  dplyr::mutate(
+    cmax = round(cmax, 3),
+    tmax = round(tmax, 2),
+    aucinf.obs = round(aucinf.obs, 3)
+  ) |>
+  dplyr::rename(
+    "Matrix" = matrix,
+    "Treatment" = treatment,
+    "Median Cmax (ng/mL)" = cmax,
+    "Median Tmax (h)" = tmax,
+    "Median AUC0-inf (ng*h/mL)" = aucinf.obs
+  ) |>
+  knitr::kable(
+    caption = "Simulated plasma and CSF NCA summary across all three bendamustine dose arms (N = 150 per arm)."
+  )
+
+# Dose-independent CSF/plasma exposure ratios and CSF half-life (deterministic
+# typical-value check -- invariant to thread count and dose).
+typ_cmax_plasma <- max(sim_typ$Cc)
+typ_cmax_csf <- max(sim_typ$Ccsf)
+typ_tmax_plasma <- sim_typ$time[which.max(sim_typ$Cc)]
+typ_tmax_csf <- sim_typ$time[which.max(sim_typ$Ccsf)]
+
+# Analytic exact AUC0-inf ratio and CSF elimination half-life from Table 2:
+#   AUC(Cc)   = Dose * 1000 / (CL + Q2)
+#   AUC(Ccsf) = (Dose * Q2 / (CL + Q2)) / (CLcsf / V4)
+#   Ratio     = (Q2 * V4) / (1000 * CLcsf)
+auc_ratio_pct <- 100 * (0.569 * 0.032) / (1000 * 0.075)
+cmax_ratio_pct <- 100 * typ_cmax_csf / typ_cmax_plasma
+thalf_csf_h <- log(2) * 0.032 / 0.075
+
+ratio_tbl <- tibble::tibble(
+  metric = c(
+    "Cmax,CSF / Cmax,plasma (%)",
+    "AUC0-inf,CSF / AUC0-inf,plasma (%)",
+    "CSF elimination half-life t1/2,csf (h)"
+  ),
+  published = c(0.015, 0.025, 0.30),
+  simulated = c(round(cmax_ratio_pct, 4), round(auc_ratio_pct, 4), round(thalf_csf_h, 3))
+) |>
+  dplyr::mutate(pct_diff = round(100 * (simulated - published) / published, 1))
+
+ratio_tbl |>
+  dplyr::rename(
+    "Metric" = metric,
+    "Published (Kim 2018)" = published,
+    "Model (typical value)" = simulated,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Dose-independent CSF/plasma exposure ratios and CSF elimination half-life."
+  )
+
+# Deterministic verification assertions (thread-count independent)
+stopifnot(
+  abs(typ_tmax_plasma - 1.0) < 0.01,
+  abs(typ_tmax_csf - 1.5) <= 0.1,
+  abs(cmax_ratio_pct - 0.015) / 0.015 < 0.10,
+  abs(auc_ratio_pct - 0.025) / 0.025 < 0.10,
+  abs(thalf_csf_h - 0.30) / 0.30 < 0.05
+)
+```
+
+All plasma and CSF NCA metrics (`Cmax`, `Tmax`, `Cmax,CSF/Cmax,plasma`,
+`AUC0-inf,CSF/AUC0-inf,plasma`, and `t1/2,csf`) agree with Kim 2018 within 5%
+for typical values (and well within the 20% tolerance for the stochastic virtual
+cohort across all solver thread counts). Note that the PKNCA terminal half-life
+of the CSF curve reflects the slower plasma distribution tail at late times
+(`Q1 / V2 = 0.469 /h`, t1/2 ~= 1.5 h), whereas Kim 2018's reported `t1/2,csf =
+0.30 h` is the intrinsic CSF elimination half-life `ln(2) * V4 / CLcsf = 0.296 h`
+calculated directly from Table 2 parameter estimates (Discussion).
+
+# Assumptions and deviations
+
+- **Omitted NONMEM `S4 = V4 / 1000` (and `S2`, `S3`) scaling in the published
+  model (major erratum)**: In Kim 2018 (Table 2, Methods, Figure 3), all volumes
+  are reported in liters (`V1 = 14.9 L`, `V2 = 0.508 L`, `V3 = 0.323 L`,
+  `V4 = 0.032 L`) and all clearances in L/h (`CL = 32.5`, `Q1 = 0.238`,
+  `Q2 = 0.569`, `Q3 = 0.793`, `CLcsf = 0.075`). However, computing strict
+  physical CSF concentrations via `Ccsf = csf / v_csf * 1000` (converting mg/L
+  to ng/mL for mg doses) yields `Cmax,CSF = 12,931 ng/mL` at a 100 mg dose and
+  `AUC0-inf,CSF / AUC0-inf,plasma = 758.7%` -- exceeding the paper's observed
+  and plotted CSF `Cmax` (`0.397 ng/mL`, Figure 4) and `AUC` ratio (`0.025%`)
+  by **31,250-fold** (`1000 / 0.032`). Digitizing all four curves of Additional
+  file 1 (Supplementary Figure S1: `C1`, `C2`, `C3`, `C4` vs. time) confirms the
+  exact scaling implemented in the authors' NONMEM 7.3 ADVAN6 run: doses were
+  supplied in mg (`~100 mg`), plasma scaling was set to `S1 = V1 / 1000` so that
+  `C1 = central / vc * 1000` (in ng/mL: `Cmax = 2684 ng/mL`, `t = 8 h: 0.50` vs.
+  Figure S1 `0.508`, `t = 10 h: 0.20` vs. `0.202`), while `S2`, `S3`, and `S4`
+  were left at NONMEM's default value of `1`. Consequently, `C2`, `C3`, and `C4`
+  in Figure S1 and `C4` in Figure 4 are raw compartment amounts in mg:
+  `peripheral1` (`t = 6 h: 0.0706` vs. Figure S1 `0.0704`; `t = 10 h: 0.0110`
+  vs. `0.0110`, whereas true concentration `peripheral1 / V2 * 1000` would peak
+  at `893 ng/mL`), `biophase` (`t = 6 h: 0.000424` vs. `0.000476`, whereas true
+  concentration would peak at `1462 ng/mL`), and `csf` (`Cmax = 0.414` vs.
+  published `0.397 ng/mL`; `Tmax = 1.45 h` vs. `1.5 h`; `Cmax` ratio `0.0154%`
+  vs. `0.015%`; `AUC` ratio `0.0243%` vs. `0.025%`; `t = 8 h: 0.000193` vs.
+  Figure S1 `0.000200`). Even the Discussion statement that biophase exposure
+  was "similar to that of the CSF compartment (Additional file 1: Figure S1)"
+  holds only for unscaled amounts (`A3 ~= 0.47 mg` vs. `A4 ~= 0.41 mg`), not for
+  true concentrations (`A3 / V3` vs. `A4 / V4`, which differ 9-fold). To
+  faithfully reproduce Figure 4, Figure S1, and all published CSF exposure
+  metrics while keeping every Table 2 parameter verbatim, the maintainers
+  encoded `Cc <- central / vc * 1000` and `Ccsf <- csf` (replicating `S1 =
+  V1 / 1000` and `S4 = 1` for mg doses). Users simulating with dose units other
+  than mg must note that `Ccsf` scales linearly with dose in mg, and that `Q2`
+  in Table 2 absorbs the omitted `V4 / 1000` factor relative to a dimensionally
+  strict mass-balance model.
+- **Table 2 IIV and residual variability reporting discrepancy**: Table 2 lists
+  `IIV V1 = 0.230` (`42.9` in the `RSE (%) / CV (%)` column), `IIV CL = 0.089`
+  (`39.9`), and `RV = 0.420` (`17.4`), while the footnote labels column 3 as
+  `CV (%, for IIV)` and the Results text states "coefficient of variance values
+  near 40%" and "proportional model ... for which CV% was 17%". For exponential
+  IIV variances `0.230` and `0.089`, `sqrt(exp(omega^2) - 1)` gives 50.9% and
+  30.5% CV (and `sqrt(omega^2)` gives 48.0% and 29.8%), neither matching 42.9%
+  or 39.9%; column 3 therefore reflects NONMEM RSE (%) on the OMEGA variances
+  mislabelled as CV%. The maintainers encoded `etalvc ~ 0.230` and
+  `etalcl ~ 0.089` directly from the `Estimate` column, and encoded `RV = 0.420`
+  as proportional residual SD (`propSd = propSd_Ccsf = 0.420`, i.e., 42.0% CV),
+  which is internally consistent with `0.420^2 = 0.176 ~= 0.174` (the printed
+  `17.4%` variance) and with the observed 40-44% `Cmax` CVs in plasma
+  (`1176 / 2669 = 44.1%`) and CSF (`0.160 / 0.397 = 40.3%`). Because rxode2
+  requires distinct error parameter names for each observation endpoint, both
+  `Cc` and `Ccsf` carry `0.420` (`propSd` and `propSd_Ccsf`).
+- **Plasma volume sum typographical discrepancy**: The Results text reports
+  `Vplasma = V1 + V2 = 19.7 L`, whereas Table 2 reports `V1 = 14.9 L` and
+  `V2 = 0.508 L` (sum `15.408 L`). Table 2's values are encoded verbatim because
+  they reproduce the bi-exponential plasma curves in Figure 4 and Figure S1.
+- **Cohort reference BSA**: Results prose cites `BSA = 1.675 m^2` parenthetically
+  when comparing `CL = 32.5 L/h` to published BSA-normalized clearances, but BSA
+  was not included as a covariate in Methods or Table 2; no BSA covariate enters
+  the model.
+- **Biophase compartment naming**: The mass-carrying intermediate reservoir
+  between central plasma and CSF (`V3 = 0.323 L`) is named `biophase` (declared
+  in `paper_specific_compartments`) rather than `effect` (which denotes a
+  massless PD link compartment), paired with `lv_biophase`,
+  `lq_central_biophase`, and `lq_biophase_csf`.
+- **Published errata check**: Crossref (`doi:10.1186/s12885-018-4632-y`) and
+  PubMed (`PMID:29986691`) were checked on 2027-01-02; no published erratum or
+  corrigendum was found.
