@@ -1,0 +1,367 @@
+---
+title: "Norovirus GII.4 antibody kinetics (O'Reilly 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Norovirus GII.4 antibody kinetics (O'Reilly 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("OReilly_2026_norovirus"))$reference`
+* Description: `r rxode2::rxode(readModelDb("OReilly_2026_norovirus"))$description`
+* Article: [PLoS Pathog 2026;22(1):e1014059](https://doi.org/10.1371/journal.ppat.1014059)
+* Code and data: <https://github.com/kath-o-reilly/serosolver-norovirus-eng-serology-v2>
+
+This article validates the packaged model against the closed-form antibody
+landscape it encodes and illustrates the published model structure (Fig 3C/3D
+and S20 Fig of O'Reilly 2026). There is no drug and no pharmacokinetic profile,
+so there is no NCA section; the validation instead checks that the packaged
+state model reproduces the paper's algebraic antibody landscape exactly and that
+the acute-waning half-life matches the value the paper reports.
+
+# Population
+
+The analysis used 656 serum samples from children aged 8 months to 7 years
+sampled opportunistically across England between the 2007 and 2012 norovirus
+seasons (one sample per child; children born 2001-2011). Sera were residual
+samples from routine microbiological testing (Public Health England
+Seroepidemiology Unit). Each sample was assayed by a surrogate-neutralization
+blockade assay reporting the log2 IC50 titre against GII.4 variants Farmington
+Hills (FH-2002), Den Haag (DH-2006), New Orleans (NO-2009) and Sydney (SY-2012)
+(O'Reilly 2026, "Description of data" and "Serological data").
+
+serosolver shares one antibody-kinetics parameter set across the whole
+population (no random effects), so the model carries no between-subject
+variability; the only stochastic term is the Gaussian observation error. The
+`population` metadata is available programmatically via
+`readModelDb("OReilly_2026_norovirus")()$population`.
+
+# Model structure
+
+For an individual with latent infection history, the predicted antibody level at
+time `t` against measured variant `j` is (O'Reilly 2026, "Antibody kinetics
+model", exponential waning):
+
+$$
+A_{i,j,t} = \sum_{k} s(k)\left[\mu_{\text{long}}\, e^{-\sigma_{\text{long}}\,\delta_{k,j}}
+ + \mu_{\text{short}}\, e^{-\sigma_{\text{short}}\,\delta_{k,j}}\, e^{-\omega (t-k)}\right]
+$$
+
+where the sum runs over the individual's infections `k`,
+$s(k) = \max(0, 1 - \tau (N_k - 1))$ is the immune-imprinting suppression,
+$\delta_{k,j}$ is the antigenic distance between the infecting variant `k` and
+the measured variant `j`, and $\omega$ is the acute-waning rate.
+
+The packaged model encodes this as two paper-specific states per measured
+variant: `ab_long` (permanent long-term boost, `d/dt = 0`) and `ab_short`
+(transient boost, `d/dt = -kwane_short * ab_short`). Each infection is a unit
+bolus into both states, scaled by bioavailability to
+$s(k)\,\mu_{\text{long}}\,e^{-\sigma_{\text{long}}\delta}$ and
+$s(k)\,\mu_{\text{short}}\,e^{-\sigma_{\text{short}}\delta}$ respectively, where
+$\delta$ (`ANTIGENIC_DISTANCE`) and $N_k - 1$ (`N_PRIOR_INFECTIONS`) are
+per-infection covariates. The observed titre is `nab_activity = ab_long +
+ab_short`.
+
+# Source trace
+
+All kinetic parameters are the posterior means of Table 1 (Debbink antigenic
+map, exponential waning; the paper's primary model).
+
+| Parameter | Value (95% CrI) | Source |
+|-----------|-----------------|--------|
+| `mu_long` ($\mu_{\text{long}}$) | 1.48 (1.27, 1.72) | Table 1 |
+| `mu_short` ($\mu_{\text{short}}$) | 4.60 (4.30, 4.90) | Table 1 |
+| `sigma_long` ($\sigma_{\text{long}}$) | 1.81 (1.19, 2.56) | Table 1 |
+| `sigma_short` ($\sigma_{\text{short}}$) | 0.0163 (0.00445, 0.0281) | Table 1 |
+| `tau_imprint` ($\tau$) | 0.0630 (0.0125, 0.122) | Table 1 |
+| `kwane_short` ($\omega$) | 0.500 (0.439, 0.562) | Table 1 |
+| `addSd` ($\varepsilon$) | 1.12 (1.07, 1.17) | Table 1 |
+| $A_{i,j,t}$ (antibody landscape) | n/a | "Antibody kinetics model" eq. for $A_{i,j,t}$ |
+| $w(k,t) = e^{-\omega(t-k)}$ | n/a | Exponential waning eq. |
+| $d_l = e^{-\sigma_{\text{long}}\delta}$, $d_s = e^{-\sigma_{\text{short}}\delta}$ | n/a | Exponential cross-reactivity eqs. |
+| $s(k) = \max(0, 1 - \tau(N_k-1))$ | n/a | Immune-suppression eq. |
+
+# Antigenic distances (illustrative)
+
+The exact antigenic distances $\delta_{k,j}$ are ACMacs multidimensional-scaling
+output (O'Reilly 2026, "Antigenic cartography"); the Debbink map itself is shown
+in Fig 3A but the pairwise distances are not printed in the paper. The matrix
+below is a representative set, in antigenic units, consistent with the relative
+ordering the paper states for the Debbink map ("The antigenic distance between
+FH-2002 and DH-2006 is largest, followed by NO-2009, and the distance between
+NO-2009 and SY-2012 is comparatively small"). It is used only to drive the
+illustrative figures below, which mirror the paper's own schematic Fig 3C/3D;
+the kinetic parameters are the exact Table 1 values.
+
+```{r antigenic-distances}
+variants <- c("FH-2002", "DH-2006", "NO-2009", "SY-2012")
+# Symmetric, homotypic = 0; representative of the Debbink-map ordering.
+antigenic <- matrix(
+  c(
+    0.0, 3.5, 2.5, 3.0,
+    3.5, 0.0, 1.5, 2.0,
+    2.5, 1.5, 0.0, 0.8,
+    3.0, 2.0, 0.8, 0.0
+  ),
+  nrow = 4, byrow = TRUE,
+  dimnames = list(variants, variants)
+)
+antigenic
+```
+
+# Superposition check (the model reproduces the algebraic landscape)
+
+A faithful encoding must reproduce $A_{i,j,t}$ exactly. For an individual
+infected with FH-2002 in 2002 (first infection) and NO-2009 in 2010 (second
+infection), and a sample taken in 2012, we solve the packaged model against each
+of the four measured variants and compare to the closed form. Because both sides
+use the same parameter values and differ only by ODE-solver tolerance, a tight
+bound is correct here.
+
+```{r superposition}
+mod <- readModelDb("OReilly_2026_norovirus")
+mod_t <- rxode2::zeroRe(mod) # typical-value prediction (no observation error)
+
+pars <- mod_t$theta
+build_history <- function(measured, infections) {
+  # infections: data.frame(year, variant, rank) for one individual.
+  # Two dose rows per infection (ab_long, ab_short) carrying the antigenic
+  # distance to `measured` and the prior-infection count (rank - 1).
+  doses <- infections[rep(seq_len(nrow(infections)), each = 2L), ]
+  doses$cmt <- rep(c("ab_long", "ab_short"), times = nrow(infections))
+  data.frame(
+    id = 1L,
+    time = doses$year,
+    amt = 1,
+    evid = 1,
+    cmt = doses$cmt,
+    ANTIGENIC_DISTANCE = antigenic[doses$variant, measured],
+    N_PRIOR_INFECTIONS = doses$rank - 1L
+  )
+}
+
+closed_form <- function(measured, infections, t) {
+  delta <- antigenic[infections$variant, measured]
+  s_k <- pmax(0, 1 - pars[["tau_imprint"]] * (infections$rank - 1L))
+  sum(s_k * (
+    pars[["mu_long"]] * exp(-pars[["sigma_long"]] * delta) +
+      pars[["mu_short"]] * exp(-pars[["sigma_short"]] * delta) *
+        exp(-pars[["kwane_short"]] * (t - infections$year))
+  ))
+}
+
+infections <- data.frame(
+  year = c(2002, 2010),
+  variant = c("FH-2002", "NO-2009"),
+  rank = c(1L, 2L)
+)
+
+sample_year <- 2012
+chk <- lapply(variants, function(j) {
+  ev <- rbind(
+    build_history(j, infections),
+    data.frame(
+      id = 1L, time = sample_year, amt = NA, evid = 0, cmt = "ab_long",
+      ANTIGENIC_DISTANCE = 0, N_PRIOR_INFECTIONS = 0
+    )
+  )
+  s <- rxode2::rxSolve(
+    mod_t, ev,
+    covsInterpolation = "locf", addlKeepsCov = FALSE,
+    atol = 1e-10, rtol = 1e-10, returnType = "data.frame"
+  )
+  model_val <- s$nab_activity[s$time == sample_year]
+  data.frame(
+    variant = j,
+    model = model_val,
+    closed_form = closed_form(j, infections, sample_year)
+  )
+})
+chk <- do.call(rbind, chk)
+chk$abs_diff <- abs(chk$model - chk$closed_form)
+knitr::kable(chk, digits = 8, caption = "Packaged model vs closed-form landscape.")
+
+stopifnot(max(chk$abs_diff) < 1e-5)
+```
+
+# Fig 3D: predicted titre against each variant from one sample
+
+The bar chart below mirrors Fig 3D of O'Reilly 2026: the posterior-median
+predicted titre against each of the four strains for the 2012 sample of an
+individual infected with FH-2002 (2002) and NO-2009 (2010). The homotypic
+response to NO-2009 (the most recent infection) is strongest; the heterotypic
+responses decline with antigenic distance.
+
+```{r fig3d}
+ggplot(chk, aes(variant, model)) +
+  geom_col(fill = "steelblue") +
+  labs(
+    x = "Measured GII.4 variant", y = expression(A[i * "," * j * "," * t]),
+    title = "Fig 3D - predicted antibody landscape, sample taken 2012",
+    caption = "Mirrors Fig 3D of O'Reilly 2026 (illustrative antigenic distances)."
+  )
+```
+
+# Fig 3C: antibody landscape over time
+
+Trajectories of the predicted titre against each variant from 2002 to 2014 for
+the same infection history, showing the permanent long-term boost and the
+exponentially waning short-term boost after each infection (vertical dashed
+lines). Mirrors the schematic Fig 3C.
+
+```{r fig3c}
+grid <- seq(2002, 2014, by = 0.1)
+traj <- lapply(variants, function(j) {
+  ev <- rbind(
+    build_history(j, infections),
+    data.frame(
+      id = 1L, time = grid, amt = NA, evid = 0, cmt = "ab_long",
+      ANTIGENIC_DISTANCE = 0, N_PRIOR_INFECTIONS = 0
+    )
+  )
+  s <- rxode2::rxSolve(
+    mod_t, ev,
+    covsInterpolation = "locf", addlKeepsCov = FALSE,
+    atol = 1e-10, rtol = 1e-10, returnType = "data.frame"
+  )
+  data.frame(variant = j, time = s$time, titre = s$nab_activity)
+})
+traj <- do.call(rbind, traj)
+stopifnot(!anyNA(traj$titre))
+
+ggplot(traj, aes(time, titre, colour = variant)) +
+  geom_line() +
+  geom_vline(xintercept = c(2002, 2010), linetype = "dashed", colour = "grey50") +
+  labs(
+    x = "Year", y = expression(A[i * "," * j * "," * t]),
+    colour = "Measured variant",
+    title = "Fig 3C - antibody landscape over time",
+    caption = "Mirrors Fig 3C of O'Reilly 2026 (illustrative antigenic distances)."
+  )
+```
+
+# S20 Fig: single-infection kinetics (homotypic and heterotypic)
+
+S20 Fig shows the antibody kinetics from a single infection with each of the
+four strains, against all four measured variants. We place one infection at
+year 0 and follow the landscape for 12 years. Each panel is the infecting
+strain; the coloured lines are the measured variants. The homotypic response
+(infecting = measured, antigenic distance 0) is strongest, and heterotypic
+responses are governed by antigenic distance and the cross-reactivity model.
+
+```{r s20}
+single <- lapply(variants, function(infecting) {
+  inf1 <- data.frame(year = 0, variant = infecting, rank = 1L)
+  grid0 <- seq(0, 12, by = 0.1)
+  panel <- lapply(variants, function(j) {
+    ev <- rbind(
+      build_history(j, inf1),
+      data.frame(
+        id = 1L, time = grid0, amt = NA, evid = 0, cmt = "ab_long",
+        ANTIGENIC_DISTANCE = 0, N_PRIOR_INFECTIONS = 0
+      )
+    )
+    s <- rxode2::rxSolve(
+      mod_t, ev,
+      covsInterpolation = "locf", addlKeepsCov = FALSE,
+      atol = 1e-10, rtol = 1e-10, returnType = "data.frame"
+    )
+    data.frame(infecting = infecting, measured = j, time = s$time, titre = s$nab_activity)
+  })
+  do.call(rbind, panel)
+})
+single <- do.call(rbind, single)
+stopifnot(!anyNA(single$titre))
+
+ggplot(single, aes(time, titre, colour = measured)) +
+  geom_line() +
+  facet_wrap(~infecting) +
+  labs(
+    x = "Years since infection", y = expression(A[i * "," * j * "," * t]),
+    colour = "Measured variant",
+    title = "S20 Fig - single-infection antibody kinetics",
+    caption = "Mirrors S20 Fig of O'Reilly 2026 (illustrative antigenic distances)."
+  )
+```
+
+# Acute-waning half-life check
+
+The paper reports that "50% of the boost described by the parameter
+$\mu_{\text{short}}$ remains after approximately 1.4 years, and 5% after 6
+years" (Results, "Homologous and cross-reactive antibody responses"). With
+$\omega$ = `kwane_short` = 0.500 /year the waning is $e^{-\omega(t-k)}$, so the
+half-life is $\ln 2 / \omega$ and the 6-year fraction is $e^{-6\omega}$.
+
+```{r halflife}
+omega <- mod_t$theta[["kwane_short"]]
+t_half <- log(2) / omega
+frac_6yr <- exp(-6 * omega)
+cat(sprintf("Acute-waning half-life: %.3f years (paper: ~1.4)\n", t_half))
+cat(sprintf("Fraction remaining at 6 years: %.4f (paper: ~0.05)\n", frac_6yr))
+stopifnot(
+  abs(t_half - 1.4) < 0.1,
+  abs(frac_6yr - 0.05) < 0.01
+)
+```
+
+# Homotypic is the maximal response
+
+A structural property of the model: for a single infection, the titre against
+the infecting variant itself (antigenic distance 0) is at least as large as the
+titre against any other variant at the same time, because cross-reactivity
+factors $e^{-\sigma\delta} \le 1$.
+
+```{r homotypic}
+homotypic_max <- single |>
+  group_by(infecting, time) |>
+  summarise(
+    homo = titre[measured == infecting[1]],
+    max_all = max(titre),
+    .groups = "drop"
+  )
+stopifnot(all(homotypic_max$homo >= homotypic_max$max_all - 1e-8))
+cat("Homotypic response is the maximum at every time point: TRUE\n")
+```
+
+# Assumptions and deviations
+
+- **Primary model only.** The packaged model is the exponential-waning model
+  with the Debbink antigenic map (Table 1), which the authors present as their
+  primary model ("we focus on the results from the exponential waning model").
+  The linear-waning model (Table A4 / S3 Table) and the Kendra-map parameter set
+  are explicit sensitivity analyses and are not packaged. For reference, the
+  Kendra-map posterior means are $\mu_{\text{long}}$ = 1.78, $\mu_{\text{short}}$
+  = 4.07, $\sigma_{\text{long}}$ = 0.454, $\sigma_{\text{short}}$ = 0.0084,
+  $\tau$ = 0.0602, $\omega$ = 0.573, $\varepsilon$ = 1.13 (Table 1).
+- **Antigenic distances are illustrative.** The exact $\delta_{k,j}$ are ACMacs
+  multidimensional-scaling output and are not printed in the paper. The distance
+  matrix used for the figures above is a representative set consistent with the
+  relative ordering the paper states for the Debbink map; it drives only the
+  illustrative figures, not any packaged parameter. Supplying the actual ACMacs
+  distances (available in the authors' code deposit) as the
+  `ANTIGENIC_DISTANCE` covariate reproduces the paper's own figures.
+- **Infection histories are inputs.** serosolver infers the latent infection
+  histories jointly with the kinetics; here they are supplied to the model as
+  dosing events. The packaged model reproduces the antibody landscape for a
+  given history but does not perform the infection-history inference.
+- **Observation model simplified.** The paper's observation model is a Gaussian
+  on the log2 IC50 scale (SD $\varepsilon$ = 1.12) censored to [0, 12], with an
+  additional spike-and-slab component (probability 0.001 of a uniform draw when
+  the predicted level is undetectable). The packaged model carries the core
+  Gaussian error (`addSd`); the censoring and spike-and-slab refinements are
+  not encoded.
+- **No between-subject variability.** serosolver fixes one antibody-kinetics
+  parameter set for the whole population, so the model has no IIV (O'Reilly 2026
+  Discussion, fourth caveat).
+- No correction notice for this article was found on Crossref as of 2026-12-30.

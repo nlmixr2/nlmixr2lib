@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sbarra 2026 tetanus antitoxin IgG waning model ([doi:10.1093/infdis/jiag255](https://doi.org/10.1093/infdis/jiag255)) -- Ugandan children aged 6 months to 10 years, with faster antibody decay in the high-malaria-transmission district.
+- Add O'Reilly 2026 norovirus GII.4 multi-variant antibody kinetics ([doi:10.1371/journal.ppat.1014059](https://doi.org/10.1371/journal.ppat.1014059)) -- English children aged 8 months to 7 years, cross-sectional serology 2007-2012.
 
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 
