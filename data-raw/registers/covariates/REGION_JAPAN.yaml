@@ -30,6 +30,8 @@ example_models:
 - Yin_2021b_trastuzumabDeruxtecan_discontinuation.R
 - Yin_2021b_trastuzumabDeruxtecan_anemia_grade3.R
 - Yin_2021b_trastuzumabDeruxtecan_ild.R
+- Usansky_2026_brensocatib_exac_rate.R
+- Usansky_2026_brensocatib_ttfpex.R
 - Kristensen_2026_icodec.R
 notes: Distinct from `RACE_JAPANESE` (subject ancestry). A subject of Japanese ancestry
   enrolled at a US site has `RACE_JAPANESE = 1` but `REGION_JAPAN = 0`. Some papers
