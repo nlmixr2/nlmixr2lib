@@ -1,0 +1,688 @@
+---
+title: "Antimicrobial dose, resistance and disease burden within and between hosts (Scire 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Antimicrobial dose, resistance and disease burden within and between hosts (Scire 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Scire, Hoze and Uecker (2019) ask which dose of an antimicrobial drug is best when
+the answer may differ for the treated patient and for the population. They nest a
+within-host model of a drug-sensitive and a drug-resistant pathogen strain inside
+an agent-based epidemic, and reduce the epidemic to a deterministic SIR model whose
+dose-dependent rates they fit to simulations of the within-host model. The drug is
+generic and its concentration is a dimensionless dose level `c` between 0 and 1,
+held constant during treatment. The library packages the two ODE layers:
+
+| Layer | Source | Model |
+|---|---|---|
+| Within-host two-strain pathogen and immune dynamics | main-text Eq. 1-2 | `Scire_2019_antimicrobial_resistance_withinhost_qsp` |
+| Between-host SIR model with dose-dependent recovery and resistance emergence | main-text Eq. 3; S1 Text Eq. S3.3-S3.4, S4.8, S5.10, S5.17 | `Scire_2019_antimicrobial_resistance_sir_qsp` |
+
+* Citation: `r rxode2::rxode2(readModelDb("Scire_2019_antimicrobial_resistance_sir_qsp"))$reference`
+* Article: [PLoS Comput Biol 15:e1007223 (2019)](https://doi.org/10.1371/journal.pcbi.1007223),
+  with the S1 Text (full supporting information).
+
+The agent-based nested model itself (tau-leaping Gillespie simulation of every host
+and of transmission events) is not an ODE system and is not packaged. The packaged
+within-host model is the deterministic form of the paper's Eq. 1, which the paper
+simulates stochastically.
+
+# Population and biological context
+
+There is no study population: the paper is theoretical and fits no patient data.
+It models an acute self-limiting infection (acute otitis media, strep throat or
+tonsillitis are the examples given) that the immune system clears even without
+treatment. A host is infected by 7 sensitive pathogens, becomes infectious when the
+pathogen load reaches 50 and symptomatic at 100, and starts treatment one day after
+symptom onset. All within-host parameters are the authors' choices, made so that an
+untreated host becomes infectious about 5.5 days after infection and symptomatic
+2.5 days later. The between-host population is closed, 10,000 hosts, with one
+sensitively infected host at time 0 and life-long immunity after recovery.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| `kgrow` (`epsilon`) | 0.6 /day | Methods, Within-host dynamics, paragraph after Eq. 2 |
+| `cost_resistance` (`alpha`) | 0.017 | same |
+| `ec50_sensitive`, `ec50_resistant` (`theta_w`, `theta_m`) | 0.3, 0.6 | same |
+| `steep_tanh` (`omega`) | 15 | same |
+| `u_mut` (`mu`) | 0.002 | same |
+| `kdeath` (`eta`) | 0.02 /day | same |
+| `kimmune` (`kappa`) | 0.0225 /day | same |
+| `kstim_immune` (`lambda`) | 0.035 /day | same |
+| `kdeath_immune` (`delta`) | 0.01 /day | same |
+| `pathogen0`, `immune0` | 7, 7 | Methods, Within-host dynamics (inoculum; `I(t=0) = 7`) |
+| `thresh_infectious`, `thresh_symptoms` | 50, 100 | Methods, Within-host dynamics; Fig 1A |
+| Replication rates `r_w(c)`, `r_m(c)` | -- | Eq. 2a-2b |
+| Within-host ODEs | -- | Eq. 1a-1c |
+| `ktransmit` (`beta`) | 2.5e-5 /day | Fig 4 and Fig 5 captions (R0 = 2.3) |
+| `popsize` (`S0`) | 10,000 | Methods, Between-host dynamics |
+| `krecov0_*`, `krecov_max_*`, `ec50_recov_*`, `hill_recov_*` (`v`, `a`, `c0`, `b`) | sensitive 0.11, 0.076, 0.30, 10.4; resistant 0.11, 0.072, 0.60, 20.3 | S1 Text S3.1, Eq. S3.3 |
+| `emerge_amp1`, `emerge_mode1`, `emerge_width1`, `emerge_amp2`, `emerge_mode2`, `emerge_width2`, `emerge_base` | 0.0079, 0.42, 0.10, 0.0015, 0.10, 0.25, 0.00083 | S1 Text S3.1, Eq. S3.4 |
+| `frac_treated` (`f`) | 1 | S1 Text S4, Eq. S4.8 (main text: full coverage) |
+| `kbirth_host`, `kdeath_host` (`Lambda`, `delta`) | 0, 0 | S1 Text S5.1, Eq. S5.10 (Fig VII: 10, 0.001) |
+| `kwane_immunity` (`q`) | 0 | S1 Text S5.2, Eq. S5.17 (Fig VIII: 0.001, 0.002) |
+| SIR ODEs | -- | Eq. 3a-3d; S4.8a-f; S5.10; S5.17 |
+| Disease burden | -- | Eq. 5; S4.9 |
+| Resistant-strain transmissions `integral beta I_R S dt` | -- | Results, Transmission of the resistant strain |
+| Initial state: one sensitive case among 10,000 | -- | Methods, Between-host dynamics |
+
+# Within-host model
+
+```{r within-setup}
+wh <- rxode2::rxode2(readModelDb("Scire_2019_antimicrobial_resistance_withinhost_qsp"))
+dt_grid <- 0.005
+
+# Solve one host per dose. `strain = "sensitive"` is the paper's infection by 7
+# sensitive pathogens (the model's initial state); `strain = "resistant"` starts
+# the host with 7 resistant pathogens instead, the infection whose recovery rate
+# is gamma_R. `t_treat` is the treatment start (NA = untreated).
+solve_host <- function(doses, t_treat, strain = "sensitive", t_end = 60) {
+  ev <- lapply(seq_along(doses), function(i) {
+    obs <- data.frame(
+      id = i, time = seq(0, t_end, by = dt_grid), amt = 0, evid = 0,
+      cmt = "pathogen_sensitive"
+    )
+    rows <- list(obs)
+    if (strain == "resistant") {
+      rows <- c(rows, list(data.frame(id = i, time = 0, amt = 7, evid = 1, cmt = "pathogen_resistant")))
+    }
+    if (!is.na(t_treat) && doses[i] > 0) {
+      rows <- c(rows, list(data.frame(id = i, time = t_treat, amt = doses[i], evid = 1, cmt = "central")))
+    }
+    dplyr::bind_rows(rows)
+  }) |>
+    dplyr::bind_rows() |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  pars <- data.frame(id = seq_along(doses), pathogen0 = if (strain == "resistant") 0 else 7)
+  sim <- rxode2::rxSolve(wh, events = ev, params = pars, rtol = 1e-8, atol = 1e-8, returnType = "data.frame")
+  if (!"id" %in% names(sim)) sim$id <- 1L # a one-subject solve returns no id column
+  sim$dose <- doses[sim$id]
+  stopifnot(!anyNA(sim$pathogen_total))
+  sim
+}
+
+# First upward and last downward crossing of a threshold, by linear interpolation
+crossing <- function(time, load, threshold, direction = c("up", "down")) {
+  direction <- match.arg(direction)
+  above <- load >= threshold
+  i <- if (direction == "up") which(diff(above) == 1)[1] else utils::tail(which(diff(above) == -1), 1)
+  time[i] + (threshold - load[i]) / (load[i + 1] - load[i]) * (time[i + 1] - time[i])
+}
+```
+
+## Dose-response of the replication rates (Fig 2A)
+
+The replication rate of each strain falls with dose along the tanh curve of Eq. 2,
+reaching half its drug-free value at `theta_w = 0.3` (sensitive) and `theta_m = 0.6`
+(resistant). The model's `rep_sensitive` and `rep_resistant` outputs are compared
+with Eq. 2 written out.
+
+```{r fig2a}
+doses_fine <- seq(0, 1, by = 0.01)
+ev_rate <- data.frame(
+  id = seq_along(doses_fine), time = 0, amt = doses_fine, evid = 1, cmt = "central"
+) |>
+  dplyr::bind_rows(data.frame(id = seq_along(doses_fine), time = 0.1, amt = 0, evid = 0, cmt = "pathogen_sensitive")) |>
+  dplyr::arrange(id, time)
+rates <- rxode2::rxSolve(wh, events = ev_rate, returnType = "data.frame") |>
+  dplyr::mutate(dose = doses_fine[id])
+eq2_w <- 0.6 / 2 * (1 - tanh(15 * (rates$dose - 0.3)))
+eq2_m <- 0.6 * (1 - 0.017) / 2 * (1 - tanh(15 * (rates$dose - 0.6)))
+stopifnot(
+  max(abs(rates$rep_sensitive - eq2_w)) < 1e-12,
+  max(abs(rates$rep_resistant - eq2_m)) < 1e-12,
+  # theta is the dose at half the drug-free rate (Methods)
+  abs(rates$rep_sensitive[rates$dose == 0.3] / rates$rep_sensitive[1] - 0.5) < 1e-3
+)
+rates |>
+  dplyr::select(dose, Sensitive = rep_sensitive, Resistant = rep_resistant) |>
+  tidyr::pivot_longer(-dose, names_to = "strain", values_to = "rate") |>
+  ggplot(aes(dose, rate, colour = strain)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c(Resistant = "red", Sensitive = "steelblue")) +
+  labs(x = "Dose", y = "Replication rate (1/day)", colour = NULL,
+       title = "Replicates Figure 2A of Scire 2019")
+```
+
+## Timeline of an untreated infection (Fig 1A)
+
+Fig 1A gives the average timeline of an untreated infection: infectious at about
+t + 5.5 days, symptoms from about t + 8 to t + 12.5 days, non-infectious again at
+about t + 15 days, an infectious phase of about 9.5 days.
+
+```{r fig1a}
+untreated <- solve_host(0, t_treat = NA)
+tl <- data.frame(
+  event = c("becomes infectious", "symptom onset", "end of symptoms", "end of infectiousness", "infectious phase"),
+  paper = c(5.5, 8, 12.5, 15, 9.5)
+)
+t_inf_up <- crossing(untreated$time, untreated$pathogen_total, 50, "up")
+t_inf_dn <- crossing(untreated$time, untreated$pathogen_total, 50, "down")
+t_sym_up <- crossing(untreated$time, untreated$pathogen_total, 100, "up")
+t_sym_dn <- crossing(untreated$time, untreated$pathogen_total, 100, "down")
+tl$model <- c(t_inf_up, t_sym_up, t_sym_dn, t_inf_dn, t_inf_dn - t_inf_up)
+tl$difference <- tl$model - tl$paper
+knitr::kable(
+  tl |> dplyr::rename("Event (days after infection)" = event, "Fig 1A (approx.)" = paper,
+                      "Deterministic model" = model, "Difference (days)" = difference),
+  digits = 2
+)
+# The deterministic skeleton runs about half a day ahead of the stochastic
+# average (see Assumptions); symptom onset follows infectiousness by 2.5 days
+# as the Methods state.
+stopifnot(
+  all(abs(tl$difference) < 1),
+  abs((t_sym_up - t_inf_up) - 2.5) < 0.2,
+  max(untreated$pathogen_resistant) < 50
+)
+ggplot(untreated, aes(time, pathogen_total)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = c(50, 100), colour = c("orange", "red"), linetype = 2) +
+  labs(x = "Time since infection (days)", y = "Pathogen load",
+       title = "Untreated infection (analogue of Figure 1A of Scire 2019)")
+```
+
+## Infectious period and the fitted recovery rates (Fig 2B)
+
+The SIR model's recovery rates `gamma_S(c)` and `gamma_R(c)` are the inverse mean
+infectious periods of 10^5 stochastic within-host runs per dose, fitted with
+S1 Eq. S3.3. Here the deterministic within-host model is treated from one day
+after symptom onset, and the inverse of its infectious period is compared with
+the fitted curves carried by the SIR model.
+
+```{r fig2b}
+doses_coarse <- seq(0, 1, by = 0.05)
+untreated_res <- solve_host(0, NA, "resistant")
+t_sym_res <- crossing(untreated_res$time, untreated_res$pathogen_total, 100, "up")
+inf_period <- function(sim) {
+  sim |>
+    dplyr::group_by(dose) |>
+    dplyr::summarise(
+      period = crossing(time, pathogen_total, 50, "down") - crossing(time, pathogen_total, 50, "up"),
+      .groups = "drop"
+    )
+}
+per_s <- inf_period(solve_host(doses_coarse, t_treat = t_sym_up + 1)) |> dplyr::mutate(strain = "sensitive")
+per_r <- inf_period(solve_host(doses_coarse, t_treat = t_sym_res + 1, strain = "resistant")) |>
+  dplyr::mutate(strain = "resistant")
+gamma_fit <- function(c, a, b, c0, v) a * (c / c0)^b / (1 + (c / c0)^b) + v
+rec <- dplyr::bind_rows(per_s, per_r) |>
+  dplyr::mutate(
+    model_rate = 1 / period,
+    fitted_gamma = ifelse(strain == "sensitive",
+                          gamma_fit(dose, 0.076, 10.4, 0.30, 0.11),
+                          gamma_fit(dose, 0.072, 20.3, 0.60, 0.11)),
+    pct_diff = 100 * (model_rate - fitted_gamma) / fitted_gamma
+  )
+knitr::kable(
+  rec |>
+    dplyr::filter(round(dose, 2) %in% c(0, 0.25, 0.3, 0.35, 0.5, 0.6, 0.7, 1)) |>
+    dplyr::select("Strain" = strain, "Dose" = dose, "Infectious period (days)" = period,
+                  "1 / period (1/day)" = model_rate, "Fitted gamma, S3.3 (1/day)" = fitted_gamma,
+                  "Difference (%)" = pct_diff),
+  digits = 3
+)
+# Deterministic, same parameters on both sides: the difference is the gap
+# between the ODE skeleton and the mean of the stochastic runs, about 6.5% at most.
+stopifnot(all(abs(rec$pct_diff) < 10))
+ggplot(rec, aes(dose, model_rate, colour = strain)) +
+  geom_point() +
+  geom_line(aes(y = fitted_gamma)) +
+  scale_colour_manual(values = c(resistant = "red", sensitive = "steelblue")) +
+  labs(x = "Dose", y = "Recovery rate (1/day)", colour = NULL,
+       title = "Replicates Figure 2B of Scire 2019",
+       caption = "Points: 1 / infectious period of the deterministic within-host model. Lines: S1 Eq. S3.3 fits.")
+```
+
+## Treated infections
+
+```{r treated-traj}
+traj <- solve_host(c(0, 0.3, 0.45, 0.8), t_treat = t_sym_up + 1, t_end = 30) |>
+  dplyr::filter(time %% 0.1 < dt_grid / 2) |>
+  dplyr::select(time, dose, Sensitive = pathogen_sensitive, Resistant = pathogen_resistant) |>
+  tidyr::pivot_longer(c(Sensitive, Resistant), names_to = "strain", values_to = "load")
+ggplot(traj, aes(time, load, colour = strain)) +
+  geom_line() +
+  facet_wrap(~ paste("dose =", dose)) +
+  scale_colour_manual(values = c(Resistant = "red", Sensitive = "steelblue")) +
+  labs(x = "Time since infection (days)", y = "Pathogen load", colour = NULL,
+       title = "Within-host dynamics under treatment from one day after symptom onset")
+```
+
+At intermediate doses (0.45) the drug clears the sensitive strain before it
+provokes a strong immune response while barely slowing the resistant strain, which
+is where the paper locates the peak of the within-host probability of resistance
+emergence. That probability comes from the stochastic model (10^7 runs per dose)
+and is carried into the SIR model as the S3.4 fit, below.
+
+# Between-host SIR model
+
+```{r sir-setup}
+sir <- rxode2::rxode2(readModelDb("Scire_2019_antimicrobial_resistance_sir_qsp"))
+
+# One epidemic per row of `grid` (columns: dose and any model parameters),
+# solved together. The burden and transmission outputs are cumulative, so the
+# last time point holds the totals.
+solve_epidemics <- function(grid, times = seq(0, 3000, by = 5), ...) {
+  grid$id <- seq_len(nrow(grid))
+  ev <- dplyr::bind_rows(
+    data.frame(id = grid$id, time = 0, amt = grid$dose, evid = 1, cmt = "central"),
+    expand.grid(id = grid$id, time = times) |>
+      dplyr::mutate(amt = 0, evid = 0, cmt = "susceptible")
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  sim <- rxode2::rxSolve(sir, events = ev, params = dplyr::select(grid, -dose),
+                         rtol = 1e-10, atol = 1e-10, maxsteps = 1e6,
+                         returnType = "data.frame", ...)
+  if (!"id" %in% names(sim)) sim$id <- 1L
+  stopifnot(!anyNA(sim$infectious_total))
+  dplyr::left_join(sim, grid, by = "id")
+}
+final <- function(sim) dplyr::group_by(sim, id) |> dplyr::slice_tail(n = 1) |> dplyr::ungroup()
+```
+
+## The fitted dose-dependent rates (Fig 2B-C)
+
+```{r fig2c}
+fr <- solve_epidemics(data.frame(dose = doses_fine), times = 0)
+stopifnot(
+  abs(fr$krecov_sensitive[fr$dose == 0] - 0.11) < 1e-12,
+  abs(fr$krecov_resistant[fr$dose == 0] - 0.11) < 1e-12,
+  # Fig 2C: p_e peaks at about 0.009 near dose 0.42 and settles at 0.00083
+  abs(fr$dose[which.max(fr$pe_treated)] - 0.42) < 0.011,
+  abs(max(fr$pe_treated) - 0.00903) < 5e-5,
+  abs(fr$pe_treated[fr$dose == 1] - 0.00083) < 1e-6
+)
+fr |>
+  dplyr::select(dose, "gamma_S(c)" = krecov_sensitive, "gamma_R(c)" = krecov_resistant,
+                "p_e(c)" = pe_treated) |>
+  tidyr::pivot_longer(-dose) |>
+  ggplot(aes(dose, value)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Dose", y = NULL, title = "S1 Eq. S3.3-S3.4 fits (Figure 2B-C of Scire 2019)")
+```
+
+## Disease burden against dose at R0 = 2.3 (Fig 5A)
+
+Fig 5A shows the burden of the SIR model at `beta = 2.5e-5` per day: about
+7.85e4 patient-days without treatment, a local minimum (the "valley") of about
+5.5e4 near dose 0.30, a local maximum of about 7.35e4 near dose 0.44 where the
+resistant strain is released from competition, and about 2.55e4 at high doses.
+These reference values are read off the solid line of Fig 5A by the maintainers.
+
+```{r fig5a}
+b5a <- solve_epidemics(data.frame(dose = seq(0, 1, by = 0.02))) |> final()
+ref5a <- data.frame(
+  feature = c("no treatment (dose 0)", "valley (local minimum)", "local maximum", "dose 1"),
+  dose_paper = c(0, 0.30, 0.44, 1),
+  burden_paper = c(7.85e4, 5.5e4, 7.35e4, 2.55e4)
+)
+valley <- b5a |> dplyr::filter(dose >= 0.2, dose <= 0.36) |> dplyr::slice_min(burden)
+hump <- b5a |> dplyr::filter(dose >= 0.36, dose <= 0.6) |> dplyr::slice_max(burden)
+ref5a$dose_model <- c(0, valley$dose, hump$dose, 1)
+ref5a$burden_model <- c(b5a$burden[b5a$dose == 0], valley$burden, hump$burden, b5a$burden[b5a$dose == 1])
+ref5a$pct_diff <- 100 * (ref5a$burden_model - ref5a$burden_paper) / ref5a$burden_paper
+knitr::kable(
+  ref5a |> dplyr::rename("Feature" = feature, "Dose, Fig 5A" = dose_paper,
+                         "Burden, Fig 5A" = burden_paper, "Dose, model" = dose_model,
+                         "Burden, model" = burden_model, "Difference (%)" = pct_diff),
+  digits = c(0, 2, 0, 2, 0, 1)
+)
+stopifnot(
+  all(abs(ref5a$pct_diff) < 6),
+  abs(valley$dose - 0.30) < 0.03,
+  abs(hump$dose - 0.44) < 0.05
+)
+b5a |>
+  dplyr::select(dose, "integral I_S" = burden_sensitive, "integral I_R" = burden_resistant,
+                "integral (I_S + I_R)" = burden) |>
+  tidyr::pivot_longer(-dose) |>
+  ggplot(aes(dose, value, linetype = name)) +
+  geom_line() +
+  labs(x = "Dose", y = "Disease burden (patient-days)", linetype = NULL,
+       title = "Replicates Figure 5A of Scire 2019 (SIR curves)")
+```
+
+## Burden across R0 (Fig 5B)
+
+For Fig 5B the transmission coefficient is set from R0 as
+`beta = R0 * gamma_S(0) / S0`, with `gamma_S(0) = 0.11`, the value of the fitted
+curve the SIR model uses. Reference values are read off Fig 5B by the maintainers.
+
+```{r fig5b}
+r0s <- c(1.1, 1.2, 1.5, 2, 3, 4, 5)
+b5b <- solve_epidemics(
+  expand.grid(dose = seq(0, 1, by = 0.02), R0 = r0s) |>
+    dplyr::mutate(ktransmit = R0 * 0.11 / 10000)
+) |>
+  final()
+ref5b <- data.frame(
+  R0 = c(r0s, 2, 3, 4, 5),
+  dose = c(rep(0, 7), rep(1, 4)),
+  burden_paper = c(1.65e4, 2.9e4, 5.3e4, 7.25e4, 8.55e4, 8.9e4, 9.0e4, 1.6e4, 3.9e4, 4.7e4, 5.05e4)
+) |>
+  dplyr::left_join(dplyr::select(b5b, R0, dose, burden_model = burden), by = c("R0", "dose")) |>
+  dplyr::mutate(pct_diff = 100 * (burden_model - burden_paper) / burden_paper)
+knitr::kable(
+  ref5b |> dplyr::rename("Dose" = dose, "Burden, Fig 5B" = burden_paper,
+                         "Burden, model" = burden_model, "Difference (%)" = pct_diff),
+  digits = c(1, 0, 0, 0, 1)
+)
+# Burdens at R0 <= 1.5 and dose 1 are ~0 (the epidemic cannot spread)
+stopifnot(
+  all(abs(ref5b$pct_diff) < 6),
+  all(b5b$burden[b5b$R0 <= 1.5 & b5b$dose == 1] < 100),
+  # no valley at R0 = 5: burden never rises by more than 1% as dose increases
+  all(diff(b5b$burden[b5b$R0 == 5]) < 0.01 * b5b$burden[b5b$R0 == 5 & b5b$dose == 0])
+)
+ggplot(b5b, aes(dose, burden, colour = factor(R0))) +
+  geom_line(linewidth = 1) +
+  labs(x = "Dose", y = "Disease burden (patient-days)", colour = "R0",
+       title = "Replicates Figure 5B of Scire 2019")
+```
+
+## Epidemic dynamics at four doses (Fig 5C-F)
+
+In Fig 5C-F (R0 = 2.3) the number of susceptibles left after the epidemic is about
+1,600 at dose 0, 2,750 at dose 0.3, 1,850 at dose 0.46 and 5,450 at dose 0.8
+(measured on the figure by the maintainers; each line is about 4 pixels, or
+150 hosts, thick).
+
+```{r fig5cf}
+dyn <- solve_epidemics(data.frame(dose = c(0, 0.3, 0.46, 0.8)), times = seq(0, 300, by = 1))
+s_inf <- final(dyn) |>
+  dplyr::mutate(paper = c(1600, 2750, 1850, 5450),
+                pct_diff = 100 * (susceptible - paper) / paper)
+knitr::kable(
+  s_inf |> dplyr::select("Dose" = dose, "S at 300 days, Fig 5" = paper,
+                         "S at 300 days, model" = susceptible, "Difference (%)" = pct_diff),
+  digits = c(2, 0, 0, 1)
+)
+# The model's final sizes sit 3-12% below the figure at every dose (see
+# Assumptions); the ordering across doses is the paper's.
+stopifnot(
+  all(abs(s_inf$pct_diff) < 15),
+  identical(order(s_inf$susceptible), order(s_inf$paper))
+)
+dyn |>
+  dplyr::mutate(I_S = infectious_treated + infectious_untreated,
+                I_R = infectious_resistant_treated + infectious_resistant_untreated) |>
+  dplyr::select(time, dose, S = susceptible, I_S, I_R) |>
+  tidyr::pivot_longer(c(S, I_S, I_R)) |>
+  ggplot(aes(time, value, colour = name)) +
+  geom_line() +
+  facet_wrap(~ paste("dose =", dose), nrow = 1) +
+  scale_colour_manual(values = c(S = "green3", I_S = "blue", I_R = "red")) +
+  labs(x = "Time (days)", y = "Individuals", colour = NULL,
+       title = "Replicates Figure 5C-F of Scire 2019")
+```
+
+## Transmission of the resistant strain
+
+In the SIR model the integral of `beta I_R S` counts transmissions of the resistant
+strain; the paper notes that its peak "depends only weakly on R0" because the
+resistant strain is guaranteed to appear.
+
+```{r transmission}
+tr <- solve_epidemics(
+  expand.grid(dose = seq(0, 1, by = 0.02), ktransmit = c(1.5e-5, 2.5e-5, 4.5e-5))
+) |>
+  final()
+peaks <- tr |> dplyr::group_by(ktransmit) |> dplyr::slice_max(cum_transmission_resistant) |> dplyr::ungroup()
+knitr::kable(
+  peaks |> dplyr::select("beta (1/day)" = ktransmit, "Dose at the peak" = dose,
+                         "Resistant transmissions at the peak" = cum_transmission_resistant),
+  digits = c(6, 2, 0)
+)
+stopifnot(all(peaks$dose > 0.35), all(peaks$dose < 0.5))
+ggplot(tr, aes(dose, cum_transmission_resistant, colour = factor(ktransmit))) +
+  geom_line(linewidth = 1) +
+  labs(x = "Dose", y = "Transmissions of the resistant strain", colour = "beta (1/day)")
+```
+
+## Incomplete treatment coverage (Fig 7)
+
+S1 Eq. S4.8 splits new infections into a treated fraction `f` and an untreated
+fraction `1 - f`, which recover at the drug-free rates. Fig 7 shows that the burden
+becomes monotonically decreasing in dose as coverage falls, and that at
+intermediate doses a partial coverage gives a lower burden than either no or full
+coverage.
+
+```{r fig7, fig.height = 6}
+cov_grid <- expand.grid(dose = seq(0, 1, by = 0.04), frac_treated = c(0, 0.2, 0.4, 0.6, 0.8, 1),
+                        R0 = c(1.1, 2, 3, 4)) |>
+  dplyr::mutate(ktransmit = R0 * 0.11 / 10000)
+b7 <- solve_epidemics(cov_grid) |> final()
+flat_f0 <- b7 |> dplyr::filter(frac_treated == 0) |> dplyr::group_by(R0) |>
+  dplyr::summarise(spread = diff(range(burden)) / max(burden))
+mono_f02 <- b7 |> dplyr::filter(frac_treated == 0.2) |> dplyr::arrange(R0, dose) |>
+  dplyr::group_by(R0) |> dplyr::summarise(max_rise = max(diff(burden)) / max(burden))
+at04 <- b7 |> dplyr::filter(R0 == 2, abs(dose - 0.4) < 1e-9) |> dplyr::arrange(frac_treated)
+mono_f02
+stopifnot(
+  all(flat_f0$spread < 1e-8),  # untreated population: dose has no effect
+  # coverage 0.2: burden does not rise with dose for R0 >= 2. At R0 = 1.1 the
+  # valley survives at this coverage, as it does in Fig 7A.
+  all(mono_f02$max_rise[mono_f02$R0 >= 2] < 1e-3),
+  mono_f02$max_rise[mono_f02$R0 == 1.1] > 0.05,
+  # R0 = 2, dose 0.4: the minimum over coverage is at an intermediate f
+  which.min(at04$burden) %in% 2:5
+)
+ggplot(b7, aes(dose, burden, colour = frac_treated, group = frac_treated)) +
+  geom_line() +
+  facet_wrap(~ paste("R0 =", R0), scales = "free_y") +
+  scale_colour_gradient(low = "pink", high = "darkred") +
+  labs(x = "Dose", y = "Disease burden (patient-days)", colour = "Coverage f",
+       title = "Replicates Figure 7 of Scire 2019")
+```
+
+The untreated burdens of Fig 7 (the `f = 0` lines) are about 1.69e4 (the axis of
+Fig 7A is labelled without its factor of 10), 7.5e4, 8.85e4 and 9.2e4
+patient-days at R0 = 1.1, 2, 3 and 4 (read off the figure by the maintainers),
+about 3% above the same quantity in Fig 5B and in the model. An untreated epidemic
+depends only on R0 and `gamma_S(0)`, and the Fig 7 values are those of
+`gamma_S(0) = 0.1063`, the simulated recovery rate quoted in S1 section S3.2,
+rather than the fitted 0.11 the model carries:
+
+```{r fig7-untreated}
+f0 <- data.frame(R0 = c(1.1, 2, 3, 4), fig7 = c(1.69e4, 7.5e4, 8.85e4, 9.2e4))
+f0_fit <- solve_epidemics(data.frame(dose = 0, R0 = f0$R0, ktransmit = f0$R0 * 0.11 / 1e4)) |> final()
+f0_sim <- solve_epidemics(
+  data.frame(dose = 0, R0 = f0$R0, ktransmit = f0$R0 * 0.1063 / 1e4, krecov0_sensitive = 0.1063)
+) |> final()
+f0 <- f0 |>
+  dplyr::mutate(
+    model = f0_fit$burden, pct_model = 100 * (model - fig7) / fig7,
+    gamma_01063 = f0_sim$burden, pct_01063 = 100 * (gamma_01063 - fig7) / fig7
+  )
+knitr::kable(
+  f0 |> dplyr::rename("Untreated burden, Fig 7" = fig7, "Model (gamma_S(0) = 0.11)" = model,
+                      "Difference (%)" = pct_model, "gamma_S(0) = 0.1063" = gamma_01063,
+                      "Difference, 0.1063 (%)" = pct_01063),
+  digits = c(1, 0, 0, 1, 0, 1)
+)
+stopifnot(all(abs(f0$pct_model) < 6), all(abs(f0$pct_01063) < 2))
+```
+
+## Endemic disease: equilibria against the S1 Text closed forms
+
+With births `Lambda`, deaths `delta` and waning immunity `q` (S1 Eq. S5.10 and
+S5.17) and coverage `f` (S5.3), the endemic equilibrium before resistance emerges
+has the closed forms S5.11, S5.19 and S5.21. To reach that state the emergence
+probability is switched off (`emerge_amp1 = emerge_amp2 = emerge_base = 0`), and the
+model is solved to 30,000 days with the S5 parameters (`Lambda = 10`,
+`delta = 0.001`, R0 = 1.75 defined as `beta Lambda / ((gamma_S(0) + delta) delta)`).
+
+```{r endemic}
+lam <- 10
+del <- 0.001
+g0 <- 0.11
+b175 <- 1.75 * (g0 + del) * del / lam
+end_grid <- expand.grid(dose = c(0, 0.5, 1), frac_treated = c(1, 0.5), kwane_immunity = c(0, 0.002)) |>
+  dplyr::filter(frac_treated == 1 | kwane_immunity == 0) |>
+  dplyr::mutate(ktransmit = b175, kbirth_host = lam, kdeath_host = del,
+                emerge_amp1 = 0, emerge_amp2 = 0, emerge_base = 0)
+# A dense early grid keeps the solver from stepping over the first outbreak.
+endemic <- solve_epidemics(end_grid, times = c(seq(0, 2000, by = 1), seq(2100, 30000, by = 100))) |>
+  final()
+gS <- gamma_fit(endemic$dose, 0.076, 10.4, 0.30, g0)
+f <- endemic$frac_treated
+q <- endemic$kwane_immunity
+den <- b175 * ((1 - f) * gS + f * g0 + del)
+endemic <- endemic |>
+  dplyr::mutate(
+    S_closed = ifelse(f == 1, (del + gS) / b175, (gS + del) * (g0 + del) / den),
+    IT_closed = ifelse(f == 1,
+                       (del + gS) / (del + del * gS / (del + q)) * (lam / (del + gS) - del / b175),
+                       f * lam / (gS + del) - f * del * (g0 + del) / den),
+    IU_closed = ifelse(f == 1, 0, (1 - f) * lam / (g0 + del) - (1 - f) * del * (gS + del) / den)
+  )
+knitr::kable(
+  endemic |> dplyr::select("Dose" = dose, "f" = frac_treated, "q" = kwane_immunity,
+                           "S model" = susceptible, "S closed form" = S_closed,
+                           "I_S^T model" = infectious_treated, "I_S^T closed form" = IT_closed,
+                           "I_S^U model" = infectious_untreated, "I_S^U closed form" = IU_closed),
+  digits = 3
+)
+stopifnot(
+  max(abs(endemic$susceptible / endemic$S_closed - 1)) < 1e-5,
+  max(abs(endemic$infectious_treated / endemic$IT_closed - 1)) < 1e-4,
+  max(abs(endemic$infectious_untreated - endemic$IU_closed)) < 1e-4
+)
+```
+
+S1 Fig VII reports that treating at dose 1 instead of dose 0 lowers the number of
+sensitively infected hosts at equilibrium by about 97% at R0 = 1.75 (the S1 text:
+"more than 95%") and by about 55% at R0 = 4.
+
+```{r fig-vii}
+drop <- sapply(c(1.75, 4), function(r0) {
+  i <- solve_epidemics(
+    data.frame(dose = c(0, 1), ktransmit = r0 * (g0 + del) * del / lam, kbirth_host = lam,
+               kdeath_host = del, emerge_amp1 = 0, emerge_amp2 = 0, emerge_base = 0),
+    times = c(seq(0, 2000, by = 1), seq(2100, 30000, by = 100))
+  ) |> final()
+  1 - i$infectious_treated[2] / i$infectious_treated[1]
+})
+knitr::kable(
+  data.frame("R0" = c(1.75, 4), "Fig VII" = c("about 97%", "about 55%"),
+             "Model" = sprintf("%.1f%%", 100 * drop), check.names = FALSE)
+)
+stopifnot(drop[1] > 0.93, abs(drop[2] - 0.55) < 0.03)
+```
+
+# Exposure check with PKNCA
+
+The models have no pharmacokinetics: the dose level is held at `c` from the start
+of treatment. PKNCA confirms the exposure the event table delivers to the
+within-host model over the first ten days of treatment, `AUC = 10 c` and `Cmax = c`.
+
+```{r pknca}
+# Treatment start rounded onto the output grid, so a record sits at the dose time
+t0 <- round(t_sym_up + 1, 2)
+expo <- solve_host(c(0.3, 0.6), t_treat = t0, t_end = 30) |>
+  dplyr::filter(time >= t0 - 1e-9, time <= t0 + 10,
+                abs(time / 0.5 - round(time / 0.5)) < 1e-9 | abs(time - t0) < 1e-9) |>
+  dplyr::mutate(treatment = paste0("c = ", dose), tad = time - t0)
+stopifnot(!anyNA(expo$Cc), all(expo$Cc >= -1e-6 * max(expo$Cc)))
+conc_obj <- PKNCA::PKNCAconc(expo, Cc ~ tad | treatment + id)
+dose_df <- data.frame(id = c(1, 2), tad = 0, amt = c(0.3, 0.6), treatment = c("c = 0.3", "c = 0.6"))
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ tad | treatment + id)
+intervals <- data.frame(start = 0, end = max(expo$tad), cmax = TRUE, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals,
+                                      options = list(auc.method = "linear")))
+nca_res <- as.data.frame(nca$result)
+knitr::kable(nca_res[, c("treatment", "PPTESTCD", "PPORRES")])
+auc <- nca_res$PPORRES[nca_res$PPTESTCD == "auclast"]
+stopifnot(max(abs(auc / (max(expo$tad) * c(0.3, 0.6)) - 1)) < 1e-9)
+```
+
+# Assumptions and deviations
+
+- **What is packaged.** The paper's results come from an agent-based nested model
+  (stochastic within-host dynamics for every host plus stochastic transmission),
+  which is not an ODE system. The library packages the deterministic within-host
+  model (Eq. 1-2) and the deterministic SIR model (Eq. 3) with its S1 extensions.
+  The within-host probability of resistance emergence `p_e(c)` (Fig 2C, Fig 3A) and
+  the outbreak probability (Fig 4) are properties of the stochastic model and
+  cannot be computed from the ODEs; `p_e(c)` enters the SIR model as the authors'
+  fit (S1 Eq. S3.4), and the stochastic nested-model points of Figs 3-6 are not
+  reproduced.
+- **Deterministic within-host timeline.** The deterministic model becomes
+  infectious 0.5 days and symptomatic 0.6 days earlier than the averages of Fig 1A,
+  and its inverse infectious period differs from the fitted recovery rates of
+  S1 Eq. S3.3 by up to about 6.5% (6% below them without drug, 6-6.5% above them
+  at high doses). The paper's averages are over stochastic runs started from
+  7 pathogens, where early demographic fluctuations delay growth; the deterministic
+  skeleton cannot carry that delay. The interval from infectiousness to symptoms
+  (2.45 days) and the infectious phase (9.7 days against about 9.5) agree.
+- **Treatment start.** The paper starts treatment one day after the pathogen load
+  reaches the symptom threshold and continues it until the pathogen is extinct. In
+  the packaged model treatment is an event: a dose of amount `c` into `central`
+  (which has no elimination) at the treatment start. The deterministic pathogen
+  load never reaches exactly zero, so treatment simply stays on.
+- **Resistant-strain infections.** The recovery rate `gamma_R` is the rate for a
+  host infected with the resistant strain. The article starts such a host by
+  setting `pathogen0 = 0` and dosing 7 pathogens into `pathogen_resistant` at time 0.
+- **`gamma_S(0)`: 0.11 or 0.1063.** S1 Eq. S3.3 prints `v = 0.11` for both recovery
+  curves, and the SIR model uses it. S1 section S3.2 quotes `gamma_S(0) = 0.1063`
+  per day, the rounded-off simulated value, for converting `beta` to R0 in
+  Fig 4 and S1 Fig IV (`beta = 2.5e-5` gives R0 = 2.35 with 0.1063 and 2.27 with
+  0.11; the paper writes 2.3). The burden curves of Fig 5B and Fig 7 are
+  reproduced with `beta = R0 x 0.11 / S0` and not with 0.1063 (at R0 = 1.1 the two
+  give 1.64e4 against 1.09e4 patient-days; Fig 5B shows about 1.65e4), so the
+  article uses 0.11 there. The model's `r0_untreated` output uses 0.11.
+- **Fig 7 uses the simulated recovery rates.** The untreated burdens of Fig 7
+  are reproduced within 2% with `gamma_S(0) = 0.1063` and within about 3% with the
+  fitted 0.11 the model carries, so Fig 7 appears to have been computed from the
+  simulated recovery rates rather than the S1 Eq. S3.3 fit; its high-dose levels
+  are likewise a little above the model's. The axis of Fig 7A lacks its factor of
+  10 (an untreated epidemic at R0 = 1.1 in 10,000 hosts carries about 1.6e4
+  patient-days, not 1,700). The paper's statement that the burden becomes
+  monotonically decreasing in dose as coverage falls holds at `f = 0.2` for
+  R0 >= 2; at R0 = 1.1 the valley persists at that coverage, as the `f = 0.2`
+  line of Fig 7A also shows.
+- **Rounded fit constants.** The S3.3 fits are printed to two or three significant
+  figures, so the recovery-rate plateaus of the model (0.186 and 0.182 per day) sit
+  slightly above the plotted points of Fig 2B (about 0.183 and 0.179).
+- **Initial state of the SIR model.** The paper starts with one sensitively infected
+  host in a population of 10,000; the model starts with 9,999 susceptible hosts and
+  one infected. With coverage `f < 1` the S1 Text does not say whether the first
+  case is treated; the model splits it, `f` treated and `1 - f` untreated (the
+  expected value).
+- **Fig 5C-F final sizes.** The susceptibles left after the epidemic in the model
+  are 3-12% below the values measured on Fig 5C-F (1,415 against about 1,600 at
+  dose 0). At dose 0 the SIR final-size relation with `beta = 2.5e-5` and
+  `gamma_S(0) = 0.11` (R0 = 2.27) gives 1,430, and the same epidemic reproduces the
+  Fig 5A burden within 1%, so the gap is not a parameter the model misreads; the
+  figure may have been drawn with slightly different settings. The ordering across
+  doses agrees.
+- **Reference values read off figures.** The Fig 5A, 5B, 5C-F and S1 Fig VII
+  reference values in the tables above were read off the published figures by the
+  maintainers; they are approximate, which is why the checks allow a few percent.
+- **S1 Fig VII.** Treating at dose 1 lowers the equilibrium number of sensitive
+  infections by 94.8% at R0 = 1.75 in the model, against about 97% in Fig VII (the
+  S1 text: more than 95%). Fig VII was evaluated at the doses with simulated
+  recovery rates, not on the S3.3 fit the model carries.
+- **Endemic-model equilibria.** The closed forms of S1 S5 describe the state before
+  resistance emerges, so the article switches `p_e` off to check them. The S5
+  analysis of the hazard of resistance emergence (S5.13-S5.14, the two-type
+  branching process of S5.3) is stochastic and is not packaged.
+- **Units.** The paper gives no units for the dose, which is a dimensionless level
+  between 0 and 1, or for the immune response.
