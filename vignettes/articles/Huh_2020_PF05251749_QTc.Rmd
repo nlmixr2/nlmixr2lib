@@ -83,14 +83,14 @@ female (all in B8001002).
 |---|---|---|
 | LME structure | intercept, 25 nominal-time effects, sex and study shifts, linear slope; additive random effects on intercept and slope; additive residual | Eq. 1; Methods 'LME model development' |
 | `e0` (QTcF0, LME) | 410 ms | Table 1 |
-| `e_ntime_firstdose0p5_e0` ... `e_ntime_firstdose360_e0` | -2.60 ... -0.149 ms (25 levels) | Table 1 'NMTM' rows |
-| `e_sexf_e0`, `e_study_b8001002_e0` (LME) | 16.5 ms; -19.9 ms | Table 1 'SEXF', 'P1002' |
+| `cov_ntime_firstdose0p5_e0` ... `cov_ntime_firstdose360_e0` | -2.60 ... -0.149 ms (25 levels) | Table 1 'NMTM' rows |
+| `cov_sexf_e0`, `cov_study_b8001002_e0` (LME) | 16.5 ms; -19.9 ms | Table 1 'SEXF', 'P1002' |
 | `slope` (LME) | 0.00136 ms per ng/mL | Table 1 |
 | `etae0`, `etaslope` (LME) | SDs 15.0 ms and 0.00169 ms per ng/mL; covariance not reported | Table 1 and footnote a |
 | `addSd` (LME) | 6.61 ms | Table 1 |
 | NLME structure | covariate shifts inside the log-normal baseline, both multiplied by `circ`; linear slope | Methods 'NLME model development'; Supplementary model codes 1 and 2; Supplementary R simulation scripts |
 | `le0` (QTcF0, NLME) | log(410) ms | Table 2 model 1 |
-| `e_sexf_e0`, `e_study_b8001002_e0` (NLME) | 16.5 ms; -17.7 ms | Table 2 model 1 |
+| `cov_sexf_e0`, `cov_study_b8001002_e0` (NLME) | 16.5 ms; -17.7 ms | Table 2 model 1 |
 | `e0_circ_famp1`, `tacro1` | A1 = 0.00732; phi1 = 25.1 h | Table 2 model 1 |
 | `e0_circ_famp2`, `tacro2` | A2 = 0.00899; phi2 = 12.9 h | Table 2 model 1 |
 | `slope` (NLME) | 0.00121 ms per ng/mL | Table 2 model 1 |
@@ -109,7 +109,7 @@ ntfd_levels <- c(
   0, 0.5, 1.5, 2.5, 3, 4, 5, 8, 12, 24, 48, 73.5, 144, 144.5, 145.5, 147,
   149, 168, 217.5, 312, 312.5, 313.5, 315, 317, 336, 360
 )
-ntfd_param <- paste0("e_ntime_firstdose", sub(".", "p", format(ntfd_levels[-1], trim = TRUE, drop0trailing = TRUE), fixed = TRUE), "_e0")
+ntfd_param <- paste0("cov_ntime_firstdose", sub(".", "p", format(ntfd_levels[-1], trim = TRUE, drop0trailing = TRUE), fixed = TRUE), "_e0")
 stopifnot(all(ntfd_param %in% names(ini_lme)))
 ntfd_coef <- c(0, unname(ini_lme[ntfd_param]))
 
@@ -449,7 +449,10 @@ model of the same drug is packaged as `Lin_2022_PF05251749_400mg` and
   = 24 x (study day - 1) + the nominal hour after that day's dose. Each
   crossover period of the single-dose study counts as day 1 (Supplementary
   data sets, `DAYP = 1`). A value that is not a Table 1 level carries no time
-  effect.
+  effect. It is not the `NTIME` covariate of other concentration-QTc models in
+  the library, which counts whole hours after the most recent dose: day-7
+  pre-dose (144 h) and day-1 24 h are both 24 h after the most recent dose but
+  carry different effects here.
 * **LME random-effect covariance.** The Methods state that an unstructured
   covariance matrix was used, but Table 1 reports only the two SDs. The
   covariance is set to zero.

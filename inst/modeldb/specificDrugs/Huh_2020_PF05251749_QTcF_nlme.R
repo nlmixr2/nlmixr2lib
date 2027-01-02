@@ -22,7 +22,7 @@ Huh_2020_PF05251749_QTcF_nlme <- function() {
   reference <- paste(
     "Huh Y, Chen D, Riley S, Chang C, Nicholas T. (2020). Evaluation of QT",
     "liability for PF-05251749 in the presence of potential circadian",
-    "rhythm modification. CPT Pharmacometrics Syst Pharmacol 9(1):60-67.",
+    "rhythm modification. CPT Pharmacometrics Syst Pharmacol 9(1):60-69.",
     "doi:10.1002/psp4.12483.",
     "Parameter estimates from Table 2 (model 1); model form from the",
     "Supplementary NONMEM model codes 1 and 2 and the R simulation scripts.",
@@ -124,9 +124,9 @@ Huh_2020_PF05251749_QTcF_nlme <- function() {
     # BL = EXP(LOG(THETA(1) + SEXF*THETA(2) + PROT2*THETA(8)) + ETA(1)).
     le0 <- log(410)
     label("Typical baseline QTcF0 of a male in study B8001001 at the circadian mesor (ms)") # Table 2 model 1 'QTcF0, millisecond' = 410 (RSE 0.686%)
-    e_sexf_e0 <- 16.5
+    cov_sexf_e0 <- 16.5
     label("Additive shift of the baseline in females, SEXF (ms)") # Table 2 model 1 'SEXF, millisecond' = 16.5 (RSE 26.8%)
-    e_study_b8001002_e0 <- -17.7
+    cov_study_b8001002_e0 <- -17.7
     label("Additive shift of the baseline in study B8001002, P1002 (ms)") # Table 2 model 1 'P1002, millisecond' = -17.7 (RSE 18.5%)
 
     # Circadian function circ = 1 + A1*cos(2*pi*(t - phi1)/24) + A2*cos(4*pi*(t - phi2)/24)
@@ -154,7 +154,7 @@ Huh_2020_PF05251749_QTcF_nlme <- function() {
   model({
     # Individual baseline (Model code 1 MU_1 / BL): the sex and study shifts
     # sit inside the multiplicative random effect and the circadian factor.
-    e0_i <- (exp(le0) + e_sexf_e0 * SEXF + e_study_b8001002_e0 * STUDY_B8001002) * exp(etale0)
+    e0_i <- (exp(le0) + cov_sexf_e0 * SEXF + cov_study_b8001002_e0 * STUDY_B8001002) * exp(etale0)
 
     # Two-harmonic circadian rhythm on the 24-hour clock time (Model code 1
     # uses 0.2617994 = 2*pi/24 and 0.5235988 = 2*pi/12).

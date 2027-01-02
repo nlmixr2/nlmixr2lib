@@ -20,7 +20,7 @@ Huh_2020_PF05251749_QTcF_lme <- function() {
   reference <- paste(
     "Huh Y, Chen D, Riley S, Chang C, Nicholas T. (2020). Evaluation of QT",
     "liability for PF-05251749 in the presence of potential circadian",
-    "rhythm modification. CPT Pharmacometrics Syst Pharmacol 9(1):60-67.",
+    "rhythm modification. CPT Pharmacometrics Syst Pharmacol 9(1):60-69.",
     "doi:10.1002/psp4.12483.",
     "Parameter estimates from Table 1; model equation from Eq. 1.",
     sep = " "
@@ -77,7 +77,11 @@ Huh_2020_PF05251749_QTcF_lme <- function() {
         "non-reference levels are 0.5, 1.5, 2.5, 3, 4, 5, 8, 12, 24, 48, 73.5,",
         "144, 144.5, 145.5, 147, 149, 168, 217.5, 312, 312.5, 313.5, 315, 317,",
         "336 and 360 h. model() matches the supplied value exactly; any other",
-        "value carries no time effect (the reference)."
+        "value carries no time effect (the reference). Distinct from the",
+        "registered NTIME, which is whole hours after the MOST RECENT dose:",
+        "day-7 pre-dose (144 h) and day-1 24 h (24 h) are both 24 h after the",
+        "most recent dose but carry different effects here. A single-paper",
+        "column, not in the canonical register."
       ),
       source_name = "nominal time since first dose (NMTM index m); DAYP and NTPD in the Supplementary data sets"
     )
@@ -113,60 +117,60 @@ Huh_2020_PF05251749_QTcF_lme <- function() {
     label("Intercept QTcF0: mean QTcF without drug or covariate effects at day-1 pre-dose (ms)") # Table 1 'QTcF0 (millisecond)' = 410 (RSE 0.671%)
 
     # Nominal-time effects NMTM_m relative to nominal time 0 (Table 1).
-    e_ntime_firstdose0p5_e0 <- -2.60
+    cov_ntime_firstdose0p5_e0 <- -2.60
     label("Nominal-time effect at 0.5 h since first dose (ms)") # Table 1 'NMTM0.5' = -2.60 (RSE 29.7%)
-    e_ntime_firstdose1p5_e0 <- -0.601
+    cov_ntime_firstdose1p5_e0 <- -0.601
     label("Nominal-time effect at 1.5 h since first dose (ms)") # Table 1 'NMTM1.5' = -0.601 (RSE 129%)
-    e_ntime_firstdose2p5_e0 <- -1.73
+    cov_ntime_firstdose2p5_e0 <- -1.73
     label("Nominal-time effect at 2.5 h since first dose (ms)") # Table 1 'NMTM2.5' = -1.73 (RSE 56.4%)
-    e_ntime_firstdose3_e0 <- 2.91
+    cov_ntime_firstdose3_e0 <- 2.91
     label("Nominal-time effect at 3 h since first dose (ms)") # Table 1 'NMTM3' = 2.91 (RSE 32.3%)
-    e_ntime_firstdose4_e0 <- 1.05
+    cov_ntime_firstdose4_e0 <- 1.05
     label("Nominal-time effect at 4 h since first dose (ms)") # Table 1 'NMTM4' = 1.05 (RSE 91.6%)
-    e_ntime_firstdose5_e0 <- 7.16
+    cov_ntime_firstdose5_e0 <- 7.16
     label("Nominal-time effect at 5 h since first dose (ms)") # Table 1 'NMTM5' = 7.16 (RSE 13.0%)
-    e_ntime_firstdose8_e0 <- -3.53
+    cov_ntime_firstdose8_e0 <- -3.53
     label("Nominal-time effect at 8 h since first dose (ms)") # Table 1 'NMTM8' = -3.53 (RSE 26.8%)
-    e_ntime_firstdose12_e0 <- -1.68
+    cov_ntime_firstdose12_e0 <- -1.68
     label("Nominal-time effect at 12 h since first dose (ms)") # Table 1 'NMTM12' = -1.68 (RSE 57.7%)
-    e_ntime_firstdose24_e0 <- -0.643
+    cov_ntime_firstdose24_e0 <- -0.643
     label("Nominal-time effect at 24 h since first dose (ms)") # Table 1 'NMTM24' = -0.643 (RSE 115%)
-    e_ntime_firstdose48_e0 <- -6.28
+    cov_ntime_firstdose48_e0 <- -6.28
     label("Nominal-time effect at 48 h since first dose (ms)") # Table 1 'NMTM48' = -6.28 (RSE 17.7%)
-    e_ntime_firstdose73p5_e0 <- 0.263
+    cov_ntime_firstdose73p5_e0 <- 0.263
     label("Nominal-time effect at 73.5 h since first dose, day 4 1.5 h post-dose (ms)") # Table 1 'NMTM73.5' = 0.263 (RSE 379%)
-    e_ntime_firstdose144_e0 <- -0.497
+    cov_ntime_firstdose144_e0 <- -0.497
     label("Nominal-time effect at 144 h since first dose, day-7 pre-dose (ms)") # Table 1 'NMTM144' = -0.497 (RSE 192%)
-    e_ntime_firstdose144p5_e0 <- -2.24
+    cov_ntime_firstdose144p5_e0 <- -2.24
     label("Nominal-time effect at 144.5 h since first dose (ms)") # Table 1 'NMTM144.5' = -2.24 (RSE 44.0%)
-    e_ntime_firstdose145p5_e0 <- 1.41
+    cov_ntime_firstdose145p5_e0 <- 1.41
     label("Nominal-time effect at 145.5 h since first dose (ms)") # Table 1 'NMTM145.5' = 1.41 (RSE 70.6%)
-    e_ntime_firstdose147_e0 <- 4.32
+    cov_ntime_firstdose147_e0 <- 4.32
     label("Nominal-time effect at 147 h since first dose (ms)") # Table 1 'NMTM147' = 4.32 (RSE 22.6%)
-    e_ntime_firstdose149_e0 <- 5.30
+    cov_ntime_firstdose149_e0 <- 5.30
     label("Nominal-time effect at 149 h since first dose (ms)") # Table 1 'NMTM149' = 5.30 (RSE 18.2%)
-    e_ntime_firstdose168_e0 <- -0.581
+    cov_ntime_firstdose168_e0 <- -0.581
     label("Nominal-time effect at 168 h since first dose, day-8 pre-dose (ms)") # Table 1 'NMTM168' = -0.581 (RSE 165%)
-    e_ntime_firstdose217p5_e0 <- 3.14
+    cov_ntime_firstdose217p5_e0 <- 3.14
     label("Nominal-time effect at 217.5 h since first dose, day 10 1.5 h post-dose (ms)") # Table 1 'NMTM217.5' = 3.14 (RSE 31.8%)
-    e_ntime_firstdose312_e0 <- -1.37
+    cov_ntime_firstdose312_e0 <- -1.37
     label("Nominal-time effect at 312 h since first dose, day-14 pre-dose (ms)") # Table 1 'NMTM312' = -1.37 (RSE 70.5%)
-    e_ntime_firstdose312p5_e0 <- -1.44
+    cov_ntime_firstdose312p5_e0 <- -1.44
     label("Nominal-time effect at 312.5 h since first dose (ms)") # Table 1 'NMTM312.5' = -1.44 (RSE 69.4%)
-    e_ntime_firstdose313p5_e0 <- 1.39
+    cov_ntime_firstdose313p5_e0 <- 1.39
     label("Nominal-time effect at 313.5 h since first dose (ms)") # Table 1 'NMTM313.5' = 1.39 (RSE 72.7%)
-    e_ntime_firstdose315_e0 <- 4.10
+    cov_ntime_firstdose315_e0 <- 4.10
     label("Nominal-time effect at 315 h since first dose (ms)") # Table 1 'NMTM315' = 4.10 (RSE 24.2%)
-    e_ntime_firstdose317_e0 <- 5.44
+    cov_ntime_firstdose317_e0 <- 5.44
     label("Nominal-time effect at 317 h since first dose (ms)") # Table 1 'NMTM317' = 5.44 (RSE 17.9%)
-    e_ntime_firstdose336_e0 <- -0.877
+    cov_ntime_firstdose336_e0 <- -0.877
     label("Nominal-time effect at 336 h since first dose, 24 h after the day-14 dose (ms)") # Table 1 'NMTM336' = -0.877 (RSE 110%)
-    e_ntime_firstdose360_e0 <- -0.149
+    cov_ntime_firstdose360_e0 <- -0.149
     label("Nominal-time effect at 360 h since first dose, 48 h after the day-14 dose (ms)") # Table 1 'NMTM369' = -0.149 (RSE 648%); 369 read as 360 (Table S1 day-14 48 h slot; Supplementary data sets DAYP 14, NTPD 48)
 
-    e_sexf_e0 <- 16.5
+    cov_sexf_e0 <- 16.5
     label("Additive shift of the intercept in females, SEXF (ms)") # Table 1 'SEXF (millisecond)' = 16.5 (RSE 26.1%)
-    e_study_b8001002_e0 <- -19.9
+    cov_study_b8001002_e0 <- -19.9
     label("Additive shift of the intercept in study B8001002, P1002 (ms)") # Table 1 'P1002 (millisecond)' = -19.9 (RSE 16.2%)
 
     slope <- 0.00136
@@ -187,34 +191,34 @@ Huh_2020_PF05251749_QTcF_lme <- function() {
     # other value (including the day-1 pre-dose reference 0) has no effect.
     nt <- NTIME_FIRSTDOSE
     ntime_effect <-
-      e_ntime_firstdose0p5_e0 * (nt == 0.5) +
-      e_ntime_firstdose1p5_e0 * (nt == 1.5) +
-      e_ntime_firstdose2p5_e0 * (nt == 2.5) +
-      e_ntime_firstdose3_e0 * (nt == 3) +
-      e_ntime_firstdose4_e0 * (nt == 4) +
-      e_ntime_firstdose5_e0 * (nt == 5) +
-      e_ntime_firstdose8_e0 * (nt == 8) +
-      e_ntime_firstdose12_e0 * (nt == 12) +
-      e_ntime_firstdose24_e0 * (nt == 24) +
-      e_ntime_firstdose48_e0 * (nt == 48) +
-      e_ntime_firstdose73p5_e0 * (nt == 73.5) +
-      e_ntime_firstdose144_e0 * (nt == 144) +
-      e_ntime_firstdose144p5_e0 * (nt == 144.5) +
-      e_ntime_firstdose145p5_e0 * (nt == 145.5) +
-      e_ntime_firstdose147_e0 * (nt == 147) +
-      e_ntime_firstdose149_e0 * (nt == 149) +
-      e_ntime_firstdose168_e0 * (nt == 168) +
-      e_ntime_firstdose217p5_e0 * (nt == 217.5) +
-      e_ntime_firstdose312_e0 * (nt == 312) +
-      e_ntime_firstdose312p5_e0 * (nt == 312.5) +
-      e_ntime_firstdose313p5_e0 * (nt == 313.5) +
-      e_ntime_firstdose315_e0 * (nt == 315) +
-      e_ntime_firstdose317_e0 * (nt == 317) +
-      e_ntime_firstdose336_e0 * (nt == 336) +
-      e_ntime_firstdose360_e0 * (nt == 360)
+      cov_ntime_firstdose0p5_e0 * (nt == 0.5) +
+      cov_ntime_firstdose1p5_e0 * (nt == 1.5) +
+      cov_ntime_firstdose2p5_e0 * (nt == 2.5) +
+      cov_ntime_firstdose3_e0 * (nt == 3) +
+      cov_ntime_firstdose4_e0 * (nt == 4) +
+      cov_ntime_firstdose5_e0 * (nt == 5) +
+      cov_ntime_firstdose8_e0 * (nt == 8) +
+      cov_ntime_firstdose12_e0 * (nt == 12) +
+      cov_ntime_firstdose24_e0 * (nt == 24) +
+      cov_ntime_firstdose48_e0 * (nt == 48) +
+      cov_ntime_firstdose73p5_e0 * (nt == 73.5) +
+      cov_ntime_firstdose144_e0 * (nt == 144) +
+      cov_ntime_firstdose144p5_e0 * (nt == 144.5) +
+      cov_ntime_firstdose145p5_e0 * (nt == 145.5) +
+      cov_ntime_firstdose147_e0 * (nt == 147) +
+      cov_ntime_firstdose149_e0 * (nt == 149) +
+      cov_ntime_firstdose168_e0 * (nt == 168) +
+      cov_ntime_firstdose217p5_e0 * (nt == 217.5) +
+      cov_ntime_firstdose312_e0 * (nt == 312) +
+      cov_ntime_firstdose312p5_e0 * (nt == 312.5) +
+      cov_ntime_firstdose313p5_e0 * (nt == 313.5) +
+      cov_ntime_firstdose315_e0 * (nt == 315) +
+      cov_ntime_firstdose317_e0 * (nt == 317) +
+      cov_ntime_firstdose336_e0 * (nt == 336) +
+      cov_ntime_firstdose360_e0 * (nt == 360)
 
     # Huh 2020 Eq. 1: QTcF_ij = QTcF0 + eta_i1 + NMTM_m + COV + (slope + eta_i2) * conc_ij + eps_ij
-    e0_i <- e0 + etae0 + ntime_effect + e_sexf_e0 * SEXF + e_study_b8001002_e0 * STUDY_B8001002
+    e0_i <- e0 + etae0 + ntime_effect + cov_sexf_e0 * SEXF + cov_study_b8001002_e0 * STUDY_B8001002
     slope_i <- slope + etaslope
 
     QTcF <- e0_i + slope_i * CP_PF05251749_NGML

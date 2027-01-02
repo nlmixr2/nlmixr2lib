@@ -59,7 +59,12 @@ notes: 'General scope: nominal-time fixed effects are a standard element of the 
   tied to per-occasion `eta` slots for inter-occasion variability; `NTIME` carries
   FIXED effects and no random effects. (3) The `T_<event>` family members (`T_FIRSTDOSE`,
   `T_ENTRY`) are continuous elapsed-time-since-event covariates rather than a categorical
-  slot index. Also orthogonal to the `DAY<n>` landmark family: in the founding models
+  slot index. Nominal time anchored on the FIRST dose of the period (24 * (day
+  - 1) + nominal hour after that day''s dose, half-hour levels allowed) is a different
+  index: day-7 pre-dose and day-1 24 h are both 24 h after the most recent dose but
+  are separate slots there. Huh 2020 PF-05251749 uses it and carries it as the
+  single-paper column `NTIME_FIRSTDOSE`, defined in the `covariateData` of
+  `Huh_2020_PF05251749_QTcF_lme.R` and not registered. Also orthogonal to the `DAY<n>` landmark family: in the founding models
   `DAY21` selects the visit and `NTIME` the hour within it, and both appear together.
   Name and general scope ratified by the maintainers (PMC12555101, 2026-08-28) alongside
   the Zhou 2025 fruquintinib C-QTc extraction; the integer-plus-decomposition form
