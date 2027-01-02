@@ -1,0 +1,35 @@
+names:
+- THERAPEUTIC_HYPOTHERMIA
+type: binary
+scope: general
+units: (binary)
+description: 'Binary indicator of therapeutic hypothermia (controlled cooling) treatment;
+  `1` = subject treated with therapeutic hypothermia (whole-body cooling or selective
+  head cooling), `0` = no therapeutic hypothermia (normothermia). May be time-fixed
+  at the subject level (e.g., Deferm 2021 ALBINO mannitol cohort and Dhillon 2020
+  fetal sheep erythropoietin study) or time-varying when a model toggles cooling on
+  and off across phases; document temporal convention per-model in
+  `covariateData[["THERAPEUTIC_HYPOTHERMIA"]]$notes`.'
+reference_category: '0 (no therapeutic hypothermia / normothermia).'
+source_aliases:
+- alias: TH
+  note: '`TH` -- Deferm 2021 mannitol indicator for therapeutic whole-body hypothermia
+    (33.5 degC core temperature for 72 h); same orientation, no transformation. Used
+    in `Deferm_2021_mannitol.R`.'
+  from: bullet
+- alias: COOL
+  note: '`COOL` -- Dhillon 2020 fetal sheep NONMEM indicator for therapeutic head
+    cooling (extradural temperature 31-33 degC for 69 h starting 3 h post-ischemia);
+    same orientation, no transformation. Used in `Dhillon_2020_erythropoietin_sheep.R`.'
+  from: bullet
+example_models:
+- Deferm_2021_mannitol.R
+- Dhillon_2020_erythropoietin_sheep.R
+notes: 'General scope because therapeutic hypothermia is a standard-of-care
+  intervention in neonatal hypoxic-ischemic encephalopathy (HIE) and adult
+  post-cardiac-arrest popPK studies. Distinct from `BODYTEMP` (continuous body
+  temperature in degC): use `THERAPEUTIC_HYPOTHERMIA` when the source model encodes
+  cooling as a binary treatment indicator rather than as a continuous temperature
+  trajectory.'
+gloss: canonical for therapeutic hypothermia treatment indicator
+section: Critical-illness severity

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Dhillon 2020 recombinant erythropoietin ([doi:10.3390/ijms21093042](https://doi.org/10.3390/ijms21093042)) -- preterm and near-term fetal sheep with global asphyxia, cerebral ischemia, and therapeutic hypothermia (registers `THERAPEUTIC_HYPOTHERMIA`).
+
 - Add Suryavanshi & Dixit 2007 (`Suryavanshi_2007_hiv_recombination_qsp`, doi:10.1371/journal.pcbi.0030205) in vitro HIV-1 multiple-infection and recombination QSP model encoded via `rxode2` 1D method-of-lines PDE `grid()` on the transformed CD4 down-modulation age coordinate (requires an `rxode2` release with PDE support).
 
 - Add Ng 2022 dabrafenib, dab-SiR and encorafenib Krogh-cylinder tumor-penetration QSP models ([doi:10.1126/sciadv.abl6339](https://doi.org/10.1126/sciadv.abl6339)) -- mouse BRAF V600E solid tumor xenograft and allograft models.

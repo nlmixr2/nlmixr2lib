@@ -18,6 +18,12 @@ source_aliases:
   note: '`GAWK`, `GESTAGE`, `GAWEEK` -- common NONMEM column spellings for maternal
     gestational age in weeks; same orientation, no transformation.'
   from: bullet
+- alias: TIME_PCA
+  note: '`TIME_PCA` / `GEST_DAY` -- Dhillon 2020 fetal sheep NONMEM column (postconceptional
+    age in hours, converted to `GEST_DAY = TIME_PCA / 24` in days post-conception);
+    mapped onto `EGA` in weeks as `EGA = GEST_DAY / 7` with inline conversion `gest_day <- EGA * 7`
+    in `model()`. Used in `Dhillon_2020_erythropoietin_sheep.R`.'
+  from: bullet
 example_models:
 - Janssen_2023_docetaxel.R
 - Janssen_2023_paclitaxel.R
@@ -25,6 +31,7 @@ example_models:
 - Janssen_2023_epirubicin.R
 - Schalkwijk_2018_efavirenz.R
 - Scott_2023_tenofovir.R
+- Dhillon_2020_erythropoietin_sheep.R
 notes: 'Reference: `EGA = 0` is the non-pregnant reference value, not a category.
   Enters as the argument of the gestational physiology polynomials (serum albumin,
   alpha-1-acid glycoprotein, GFR, haematocrit, CYP3A4 activity, plasma volume, extracellular
@@ -39,6 +46,13 @@ notes: 'Reference: `EGA = 0` is the non-pregnant reference value, not a category
   the pregnant cohort should use a separate canonical... ratified separately when
   needed"). When a source paper reports trimesters rather than weeks, record the week
   value used per trimester in `covariateData[[EGA]]$notes` rather than introducing
-  a trimester-indicator canonical.'
+  a trimester-indicator canonical. Fetal day-scale gestational/postconceptional age
+  frames (such as in-utero sheep studies reporting gestation days since conception)
+  also map onto `EGA` by converting days to weeks (`EGA = days / 7`) and converting
+  back inline inside `model()` (`gest_day <- EGA * 7`) so the paper''s printed day-scale
+  constants stay visible; models using this mapping must note explicitly in `covariateData[["EGA"]]$notes`
+  and in their validation vignette that the source expresses gestational age in fetal
+  days since conception whereas `EGA` is maternal weeks and `EGA = 0` is the non-pregnant
+  anchor rather than conception.'
 gloss: canonical for maternal estimated gestational age during pregnancy
 section: Pregnancy / hormonal status
